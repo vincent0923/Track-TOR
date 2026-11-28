@@ -2307,10 +2307,7 @@ div.tile:active{transform:none}
 .plannote .pn-r{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
 .plannote .pn-r small{grid-column:1/-1;color:var(--muted);font-size:11.5px;line-height:1.35}
 .sp-grid .fr-h{grid-column:1/-1;margin:6px 0 -2px}
-/* free channels: four across so both shelves fit on most phones; where they still scroll, the edge that hides
-   more cards fades out, so nothing looks missing */
-.sp-grid.fr-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;max-height:64dvh}
-.fr-grid .sp-name{font-size:12px}
+/* free channels scroll inside the panel; the edge that hides more cards fades out, so nothing looks missing */
 .fr-grid.up{-webkit-mask-image:linear-gradient(transparent,#000 36px);mask-image:linear-gradient(transparent,#000 36px)}
 .fr-grid.dn{-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
 .fr-grid.up.dn{-webkit-mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent)}
