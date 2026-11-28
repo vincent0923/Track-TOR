@@ -109,10 +109,13 @@ const FR_LOGO={"radio:https://media-ssl.musicradio.com/ChillMP3":{u:"https://her
   "radio:https://stream.nightride.fm/datawave.mp3":{u:"https://f4.bcbits.com/img/0021204033_20.jpg"}};
 /* a cover never shows empty: the song's art on top, the station's own picture under it, the drawn card at the
    bottom, so whichever fails to load, the next one shows through */
-function frLayers(c,song){const L=[],q=u=>"url('"+esc(u)+"')";if(song&&/^https:/.test(song))L.push([q(song),"cover"]);
+function frLayers(c,song){const L=[],q=u=>"url('"+esc(u)+"')";
+  /* four songs or more: the channel's card is the four latest in a 2×2, like a playlist cover */
+  if(Array.isArray(song)){if(song.length>=4)song.slice(0,4).forEach((u,i)=>L.push([q(u),"51% 51%",["0 0","100% 0","0 100%","100% 100%"][i]]));song=song[0]}
+  if(!L.length&&song&&/^https:/.test(song))L.push([q(song),"cover"]);
   const g=c&&FR_LOGO[c.uri];if(g){L.push([q(g.u),g.fit||"cover"]);if(g.bg)L.push(["linear-gradient("+g.bg+","+g.bg+")","cover"])}
   if(c&&c.art)L.push([q(c.art),"cover"]);
-  return L.length?' style="background-image:'+L.map(x=>x[0]).join(",")+';background-size:'+L.map(x=>x[1]).join(",")+';background-repeat:no-repeat;background-position:center"':''}
+  return L.length?' style="background-image:'+L.map(x=>x[0]).join(",")+';background-size:'+L.map(x=>x[1]).join(",")+';background-repeat:no-repeat;background-position:'+L.map(x=>x[2]||"center").join(",")+'"':''}
 /* covers of songs heard lately, for the effects (Cover Flow, the MiniDisc discs): only real song art, never a
    station's drawn card; the addresses are kept (tracktor-md-covers) so a reload still has them, and they are fetched
    again at start so they are ready before the focus page draws */
@@ -123,8 +126,11 @@ function frCoversSave(){try{localStorage.setItem(MD_K,JSON.stringify(MD_COVERS.m
 try{(JSON.parse(localStorage.getItem(MD_K)||"[]")||[]).forEach(u=>frCovers(u,false))}catch(e){}
 /* each channel's last song cover (tracktor-fr-art), shown on its card in the channel list; a station that never
    names its songs keeps its drawn card */
+/* each channel's recent song covers, newest first (tracktor-fr-art; an older copy kept one address, not a list) */
 const FR_ART_K="tracktor-fr-art";let FR_ART={};try{FR_ART=JSON.parse(localStorage.getItem(FR_ART_K)||"{}")||{}}catch(e){}
-function frArt(c,u){if(!c||!/^https:/.test(u||"")||FR_ART[c.uri]===u)return;FR_ART[c.uri]=u;try{localStorage.setItem(FR_ART_K,JSON.stringify(FR_ART))}catch(e){}}
+for(const k in FR_ART)if(!Array.isArray(FR_ART[k]))FR_ART[k]=FR_ART[k]?[FR_ART[k]]:[];
+function frArt(c,u){if(!c||!/^https:/.test(u||""))return;const L=FR_ART[c.uri]||[];if(L[0]===u)return;FR_ART[c.uri]=[u].concat(L.filter(x=>x!==u)).slice(0,4);
+  try{localStorage.setItem(FR_ART_K,JSON.stringify(FR_ART))}catch(e){}}
 const FR={a:null,ch:null,q:[],qi:0,meta:0,want:false,host:"https://api.audius.co"};
 const frOn=()=>spMode()==="free";
 function frLast(){let u="";try{u=localStorage.getItem(SP_K+"-free")||""}catch(e){}return FR_CH.find(c=>c.uri===u)||FR_CH[0]}
@@ -187,7 +193,7 @@ function frSkipDead(c){clearTimeout(FR.dog);if(FR.ch!==c||!FR.want)return;FR.dea
   if(FR.dead>=FR_CH.filter(x=>x.k===c.k).length){FR.dead=0;FR.want=false;toast(T("电台都连不上，稍后再试","No station answers; try later"));return}frStep(1)}
 function frWatch(c){clearTimeout(FR.dog);FR.dog=setTimeout(()=>{const a=FR.a;if(FR.ch===c&&FR.want&&a&&(a.paused||a.currentTime<.5))frSkipDead(c)},10000)}
 /* the channel grid in the full player */
-function frGrid(f){const old=f.querySelector(".sp-grid"),top=old?old.scrollTop:-1,cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+frLayers(c,FR_ART[c.uri])+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
+function frGrid(f){const old=f.querySelector(".sp-grid"),top=old?old.scrollTop:-1,cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+frLayers(c,FR_ART[c.uri]||[])+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
   f.innerHTML='<div class="sp-grid fr-grid">'+sec("radio",T("电台","Radio"))+sec("aud",T("可切歌 · Audius","Skippable · Audius"))+'</div><div class="sp-plf"><span></span><button class="circ sp-x" type="button" data-spback aria-label="'+T('返回播放器','Back to the player')+'">'+ICON.x+'</button></div>';
   const g=f.querySelector(".sp-grid"),edge=()=>{g.classList.toggle("up",g.scrollTop>4);g.classList.toggle("dn",g.scrollTop+g.clientHeight<g.scrollHeight-4)};
   /* a re-draw after a pick keeps the place; a fresh open starts at the top, so the stations always show first */
