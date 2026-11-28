@@ -100,6 +100,19 @@ function frCover(c){const S=320,cv=document.createElement("canvas");cv.width=cv.
   lines.slice(-3).forEach((l,i,arr)=>g.fillText(l,24,S-30-(arr.length-1-i)*52));
   try{return cv.toDataURL("image/jpeg",.85)}catch(e){return ""}}
 FR_CH.forEach(c=>{c.art=frCover(c)});
+/* stations that never name their songs show their own picture (listed with each station in the Radio Browser
+   directory; linked, not copied); Smooth Chill's is a see-through wordmark, so it sits small on white */
+const FR_LOGO={"radio:https://media-ssl.musicradio.com/ChillMP3":{u:"https://herald.musicradio.com/media/914a4134-9987-41ca-b8b3-5d3f032ff6bf.png",fit:"74% auto",bg:"#fff"},
+  "radio:https://0nlineradio.radioho.st/technolovers-deep-house":{u:"https://i.ibb.co/Y7PzyGxb/Deep-House-TL.png"},
+  "radio:https://0nlineradio.radioho.st/lounge-ibiza-chillout-lounge":{u:"https://i.ibb.co/jPkfdprq/rb-Ibiza.png"},
+  "radio:https://stream.nightride.fm/chillsynth.mp3":{u:"https://f4.bcbits.com/img/0021204033_20.jpg"},
+  "radio:https://stream.nightride.fm/datawave.mp3":{u:"https://f4.bcbits.com/img/0021204033_20.jpg"}};
+/* a cover never shows empty: the song's art on top, the station's own picture under it, the drawn card at the
+   bottom, so whichever fails to load, the next one shows through */
+function frLayers(c,song){const L=[],q=u=>"url('"+esc(u)+"')";if(song&&/^https:/.test(song))L.push([q(song),"cover"]);
+  const g=c&&FR_LOGO[c.uri];if(g){L.push([q(g.u),g.fit||"cover"]);if(g.bg)L.push(["linear-gradient("+g.bg+","+g.bg+")","cover"])}
+  if(c&&c.art)L.push([q(c.art),"cover"]);
+  return L.length?' style="background-image:'+L.map(x=>x[0]).join(",")+';background-size:'+L.map(x=>x[1]).join(",")+';background-repeat:no-repeat;background-position:center"':''}
 /* covers of songs heard lately, for the effects (Cover Flow, the MiniDisc discs): only real song art, never a
    station's drawn card; the addresses are kept (tracktor-md-covers) so a reload still has them, and they are fetched
    again at start so they are ready before the focus page draws */
@@ -125,7 +138,7 @@ function frAudio(){if(FR.a)return FR.a;const a=FR.a=new Audio();a.preload="none"
   if(SP.st&&SP.st.vol!=null)a.volume=SP.st.vol/100;return a}
 /* the lock screen and the notification shade get the title, the art and the buttons */
 function frSession(){if(!("mediaSession" in navigator)||!SP.st)return;const s=SP.st;
-  try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title||"",artist:s.artist||"",album:FR.ch?FR.ch.name:"",artwork:s.art?[{src:s.art,sizes:"480x480"}]:[]});
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title||"",artist:s.artist||"",album:FR.ch?FR.ch.name:"",artwork:(u=>u?[{src:u,sizes:"480x480"}]:[])(/^https:/.test(s.art||"")?s.art:FR.ch&&FR_LOGO[FR.ch.uri]&&!FR_LOGO[FR.ch.uri].bg?FR_LOGO[FR.ch.uri].u:s.art)});
     navigator.mediaSession.playbackState=s.playing?"playing":"paused"}catch(e){}}
 function frSessionBind(){if(!("mediaSession" in navigator)||frSessionBind.done)return;frSessionBind.done=1;const m=navigator.mediaSession;
   [["play",()=>spCmd("toggle")],["pause",()=>spCmd("toggle")],["nexttrack",()=>spCmd("next")],["previoustrack",()=>spCmd("prev")]].forEach(([k,f])=>{try{m.setActionHandler(k,f)}catch(e){}})}
@@ -174,7 +187,7 @@ function frSkipDead(c){clearTimeout(FR.dog);if(FR.ch!==c||!FR.want)return;FR.dea
   if(FR.dead>=FR_CH.filter(x=>x.k===c.k).length){FR.dead=0;FR.want=false;toast(T("电台都连不上，稍后再试","No station answers; try later"));return}frStep(1)}
 function frWatch(c){clearTimeout(FR.dog);FR.dog=setTimeout(()=>{const a=FR.a;if(FR.ch===c&&FR.want&&a&&(a.paused||a.currentTime<.5))frSkipDead(c)},10000)}
 /* the channel grid in the full player */
-function frGrid(f){const old=f.querySelector(".sp-grid"),top=old?old.scrollTop:-1,cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+(c.art?' style="background-image:'+(FR_ART[c.uri]?'url(\''+esc(FR_ART[c.uri])+'\'),':'')+'url(\''+esc(c.art)+'\')"':' style="background:linear-gradient(135deg,hsl('+c.hue+' 70% 60%),hsl('+(c.hue+50)+' 60% 40%))"')+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
+function frGrid(f){const old=f.querySelector(".sp-grid"),top=old?old.scrollTop:-1,cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+frLayers(c,FR_ART[c.uri])+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
   f.innerHTML='<div class="sp-grid fr-grid">'+sec("radio",T("电台","Radio"))+sec("aud",T("可切歌 · Audius","Skippable · Audius"))+'</div><div class="sp-plf"><span></span><button class="circ sp-x" type="button" data-spback aria-label="'+T('返回播放器','Back to the player')+'">'+ICON.x+'</button></div>';
   const g=f.querySelector(".sp-grid"),edge=()=>{g.classList.toggle("up",g.scrollTop>4);g.classList.toggle("dn",g.scrollTop+g.clientHeight<g.scrollHeight-4)};
   /* a re-draw after a pick keeps the place; a fresh open starts at the top, so the stations always show first */
@@ -203,7 +216,7 @@ const SRC_I={radio:'<svg viewBox="-1.5 -1.5 27 27" overflow="visible" fill="none
 /* every free source (radio stations and Audius alike) shows the one generic broadcast mark; Spotify shows its own icon */
 function srcMark(big){const k=big?' big':'';if(SP.free)return '<i class="mp-src bare'+k+'">'+SRC_I.radio+'</i>';
   return '<i class="mp-src'+k+'">'+(typeof BRAND!=="undefined"?BRAND.sp:'')+'</i>'}
-const spArt=(s,cls)=>'<span class="'+cls+'"'+(s&&s.art?' style="background-image:url(\''+esc(s.art)+'\')"':'')+'>'+(s&&s.art?'':SPI.note)+'</span>';
+const spArt=(s,cls)=>{const c=SP.free&&s?(FR.ch||frLast()):null;return '<span class="'+cls+'"'+(c?frLayers(c,s.art):s&&s.art?' style="background-image:url(\''+esc(s.art)+'\')"':'')+'>'+(c||s&&s.art?'':SPI.note)+'</span>'};
 /* easter egg: while music plays, the calorie bricks sway a little and pick up a faint glow in the cover's colours */
 let spAlbArt="";
 /* the beat: each song's tempo and energy from ReccoBeats (free, no key; Spotify no longer gives new apps audio features),
