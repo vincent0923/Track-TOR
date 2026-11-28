@@ -213,7 +213,14 @@ function spGroove(){const de=document.documentElement,s=SP.st,on=!!(s&&s.playing
 function spPaint(){spGroove();let el=document.getElementById("mini");const on=SP.demo||SP.free||(spMode()==="on"&&SP.tok);
   document.body.classList.toggle("has-mini",!!on);if(!on){if(el)el.remove();return}
   if(!el){el=document.createElement("div");el.id="mini";el.className="mini-pl";document.body.appendChild(el);
-    el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();spCmd(b.dataset.sp);return}spOpen()});
+    el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}spOpen()});
+    /* free radio: hold the next button to change channel; a see-through fill sweeps across the cover from the left,
+       and when it covers it the channel changes; let go before that and it's an ordinary skip */
+    let hT=0;const hEnd=()=>{clearTimeout(hT);hT=0;const f=el.querySelector(".mp-hold>i");if(f){f.style.transition="transform .2s ease-out";f.style.transform="translateX(-101%)"}};
+    el.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-sp="next"]');if(!b||!SP.free)return;const f=el.querySelector(".mp-hold>i");if(!f)return;
+      f.style.transition="none";f.style.transform="translateX(-101%)";void f.offsetWidth;f.style.transition="transform .7s linear";f.style.transform="translateX(0)";
+      hT=setTimeout(()=>{hT=0;SP.chHeld=Date.now();buzz(15);spCmd("chnext");f.style.transition="opacity .3s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},320)},700)});
+    ["pointerup","pointercancel","pointerleave"].forEach(k=>el.addEventListener(k,()=>{if(hT)hEnd()}));
     /* a sideways swipe on the bar changes the song: left for the next, right for the previous */
     let x0=null,y0=0,dx=0;
     el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;el.style.transition="none"},{passive:true});
@@ -222,7 +229,7 @@ function spPaint(){spGroove();let el=document.getElementById("mini");const on=SP
       if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");spCmd(dx<0?"next":"prev")}})}
   const s=SP.st;
   const last=(!s||!s.title)&&spLast();
-  el.innerHTML='<span class="mp-artw">'+spArt(s,"mp-art")+srcMark()+'</span>'+'<span class="mp-t"><b>'+esc(s&&s.title||(SP.free?frLast().name:last?T("继续放「"+last.name+"」","Play "+last.name):T("Spotify 没在播放","Nothing playing")))+'</b><small>'+esc(s&&s.title?s.artist:last?T("上次的歌单","Your last playlist"):(s&&s.device)||"")+'</small></span>'
+  el.innerHTML='<span class="mp-artw">'+spArt(s,"mp-art")+'<i class="mp-hold" aria-hidden="true"><i></i></i>'+srcMark()+'</span>'+'<span class="mp-t"><b>'+esc(s&&s.title||(SP.free?frLast().name:last?T("继续放「"+last.name+"」","Play "+last.name):T("Spotify 没在播放","Nothing playing")))+'</b><small>'+esc(s&&s.title?s.artist:last?T("上次的歌单","Your last playlist"):(s&&s.device)||"")+'</small></span>'
     +'<button class="mp-b mp-p" data-sp="prev" aria-label="'+T("上一首","Previous")+'">'+SPI.prev+'</button>'
     +'<button class="mp-b" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s&&s.playing?SPI.pause:SPI.play)+'</button>'
     +'<button class="mp-b mp-n" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button><i class="mp-bar"></i>';

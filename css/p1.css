@@ -2351,3 +2351,10 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-artw{grid-row:1/3}
 .sh-h .sp-srch{margin-right:auto}
 .mp-src svg,.sp-srch svg{overflow:visible}
 .sp-srch{width:34px;height:34px;padding:2px}
+/* the hold-to-change-channel fill over the mini player's cover */
+.mp-hold{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.mp-hold>i{position:absolute;inset:0;background:rgba(255,255,255,.42);transform:translateX(-101%);will-change:transform}
+.mp-hold{border-radius:14px}
+.focus.on ~ .mini-pl .mp-hold{border-radius:10px}
+body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
+.mp-artw .mp-src{z-index:2}
