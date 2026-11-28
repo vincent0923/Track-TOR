@@ -218,7 +218,8 @@ const SPI={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13
    text colour, no background), the app's own mark for Audius and Spotify */
 const SRC_I={radio:'<svg viewBox="-1.5 -1.5 27 27" overflow="visible" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 8.2a5.6 5.6 0 0 0 0 7.6M16.2 8.2a5.6 5.6 0 0 1 0 7.6M5.1 5.5a9.4 9.4 0 0 0 0 13M18.9 5.5a9.4 9.4 0 0 1 0 13M2.4 2.9a13.2 13.2 0 0 0 0 18.2M21.6 2.9a13.2 13.2 0 0 1 0 18.2"/><path d="M9.2 12h1l.9-2 1.6 4.2.9-2.2h1.2"/></svg>',
   aud:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#CC0FE0"/><path d="M12 4.6 19.2 17.4H4.8z" fill="#fff"/><path d="M12 10.2 15.6 16.4H8.4z" fill="#CC0FE0"/></svg>',
-  ch:d=>'<svg viewBox="0 0 24 24" fill="currentColor">'+(d<0?'<path d="M15.6 5.2a1.3 1.3 0 0 1 0 1.8L10.6 12l5 5a1.3 1.3 0 1 1-1.8 1.8l-5.9-5.9a1.3 1.3 0 0 1 0-1.8l5.9-5.9a1.3 1.3 0 0 1 1.8 0z"/><rect x="18" y="7.5" width="2.6" height="9" rx="1.3"/>':'<path d="M8.4 5.2a1.3 1.3 0 0 0 0 1.8l5 5-5 5a1.3 1.3 0 1 0 1.8 1.8l5.9-5.9a1.3 1.3 0 0 0 0-1.8l-5.9-5.9a1.3 1.3 0 0 0-1.8 0z"/><rect x="3.4" y="7.5" width="2.6" height="9" rx="1.3"/>')+'</svg>'};
+  /* stroked at 2 units, the same weight as the bar of the skip buttons beside them */
+  ch:d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(d<0?'<path d="M14.5 6.5 9 12l5.5 5.5M19 8v8"/>':'<path d="M9.5 6.5 15 12l-5.5 5.5M5 8v8"/>')+'</svg>'};
 /* every free source (radio stations and Audius alike) shows the one generic broadcast mark; Spotify shows its own icon */
 function srcMark(big){const k=big?' big':'';if(SP.free)return '<i class="mp-src bare'+k+'">'+SRC_I.radio+'</i>';
   return '<i class="mp-src'+k+'">'+(typeof BRAND!=="undefined"?BRAND.sp:'')+'</i>'}
