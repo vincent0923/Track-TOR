@@ -811,10 +811,10 @@ function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],d
     /* many days: one column per week, its best */
     if(cols.length>30){const w={};cols.forEach(c=>{const k=wkMon(c.d);if(!w[k]||c.v>w[k].v)w[k]={d:k,v:c.v}});cols=Object.values(w).sort((a,b)=>a.d<b.d?-1:1)}
     const mx=Math.max(...cols.map(c=>c.v)),unit=brickUnit(mx),bi=cols.map(c=>c.v).lastIndexOf(mx);
-    body=bricksHtml(cols.map((c,k)=>({n:c.v>0?Math.max(1,Math.round(c.v/unit)):0,c:k===bi?"var(--push)":"var(--pull)",t:dayLabel(c.d)+' · '+f(c.v)+' '+u})))+foot(dayLabel(cols[0].d),unit,dayLabel(cols[cols.length-1].d))}
-/* the head (title, figure, line under it) switches the view; only the bricks open the chart */
-  return '<section class="card mcard"><span class="bkread n" aria-live="polite"></span><div class="mview" data-act="mainv" role="button" tabindex="0" aria-label="'+T('换视图','Change the view')+'">'+head+'</div>'
-    +(body?'<div class="mbody" data-act="metric" data-k="pull" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+body+'</div>':'')+'</section>'}
+    body='<div class="mbody" data-act="metric" data-k="pull" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+bricksHtml(cols.map((c,k)=>({n:c.v>0?Math.max(1,Math.round(c.v/unit)):0,c:k===bi?"var(--push)":"var(--pull)",t:dayLabel(c.d)+' · '+f(c.v)+' '+u})))+'</div>'+foot(dayLabel(cols[0].d),unit,dayLabel(cols[cols.length-1].d))}
+/* only two places answer a finger: the head (title, figure, line under it) switches the view, the bricks open
+   the chart; the card's padding, the gap between them and the dates under the bricks do nothing */
+  return '<section class="card mcard"><span class="bkread n" aria-live="polite"></span><div class="mview" data-act="mainv" role="button" tabindex="0" aria-label="'+T('换视图','Change the view')+'">'+head+'</div>'+body+'</section>'}
 function flapHtml(txt){return '<span class="flap">'+[...txt].map((c,i)=>'<span style="--i:'+i+'">'+c+'</span>').join("")+'</span>'}
 function gapCardHtml(){const {from,to,days,gaps}=gapData();
   /* long windows draw one bar per week so the bars stay readable */

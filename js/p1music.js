@@ -100,7 +100,14 @@ function frCover(c){const S=320,cv=document.createElement("canvas");cv.width=cv.
   lines.slice(-3).forEach((l,i,arr)=>g.fillText(l,24,S-30-(arr.length-1-i)*52));
   try{return cv.toDataURL("image/jpeg",.85)}catch(e){return ""}}
 FR_CH.forEach(c=>{c.art=frCover(c)});
-function frCovers(u){if(typeof MD_COVERS==="undefined"||!u||MD_COVERS.some(m=>m.src===u))return;const im=new Image();im.crossOrigin="anonymous";im.src=u;MD_COVERS.push(im);if(MD_COVERS.length>24)MD_COVERS.shift()}
+/* covers of songs heard lately, for the effects (Cover Flow, the MiniDisc discs): only real song art, never a
+   station's drawn card; the addresses are kept (tracktor-md-covers) so a reload still has them, and they are fetched
+   again at start so they are ready before the focus page draws */
+const MD_K="tracktor-md-covers";
+function frCovers(u,keep){if(typeof MD_COVERS==="undefined"||!u||!/^https:/.test(u)||MD_COVERS.some(m=>m.src===u))return;const im=new Image();im.crossOrigin="anonymous";
+  im.onerror=()=>{const i=MD_COVERS.indexOf(im);if(i>=0)MD_COVERS.splice(i,1);frCoversSave()};im.src=u;MD_COVERS.push(im);if(MD_COVERS.length>24)MD_COVERS.shift();if(keep!==false)frCoversSave()}
+function frCoversSave(){try{localStorage.setItem(MD_K,JSON.stringify(MD_COVERS.map(m=>m.src).filter(x=>/^https:/.test(x))))}catch(e){}}
+try{(JSON.parse(localStorage.getItem(MD_K)||"[]")||[]).forEach(u=>frCovers(u,false))}catch(e){}
 const FR={a:null,ch:null,q:[],qi:0,meta:0,want:false,host:"https://api.audius.co"};
 const frOn=()=>spMode()==="free";
 function frLast(){let u="";try{u=localStorage.getItem(SP_K+"-free")||""}catch(e){}return FR_CH.find(c=>c.uri===u)||FR_CH[0]}
@@ -125,10 +132,10 @@ async function frQueue(c){let list=[];try{list=await frAud("/v1/tracks/search?qu
 function frSetTrack(t){const s=SP.st,a=frAudio();frBeatReset("aud:"+t.id);if(t.artwork&&t.artwork["480x480"])frCovers(t.artwork["480x480"]);Object.assign(s,{title:t.title,artist:t.user&&t.user.name||"",art:(t.artwork&&(t.artwork["480x480"]||t.artwork["150x150"]))||(FR.ch&&FR.ch.art)||"",dur:(t.duration||0)*1000,pos:0});
   a.src=FR.host+"/v1/tracks/"+t.id+"/stream?app_name=bG";FR.want=true;a.play().catch(()=>{});SP.at=Date.now();spPaint();frSession()}
 async function frMeta(){const c=FR.ch;if(!c||!c.rp)return;try{const j=await (await fetch("https://api.radioparadise.com/api/now_playing?chan="+c.rp)).json();
-  if(j&&SP.st&&FR.ch===c){SP.st.title=j.title||c.name;SP.st.artist=j.artist||"";if(j.cover_med)SP.st.art=j.cover_med;spPaint();frSession()}}catch(e){}}
+  if(j&&SP.st&&FR.ch===c){SP.st.title=j.title||c.name;SP.st.artist=j.artist||"";if(j.cover_med){SP.st.art=j.cover_med;frCovers(j.cover_med)}spPaint();frSession()}}catch(e){}}
 async function frPlay(c){frBeatOn();FR.ch=c;FR.retry=0;clearInterval(FR.meta);try{localStorage.setItem(SP_K+"-free",c.uri)}catch(e){}frSessionBind();const a=frAudio();
   SP.st=Object.assign(SP.st||{},{title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,ctx:c.uri,device:T("博G","bG"),shuf:false,rep:"off"});spPaint();
-  frBeatReset(c.uri);frCovers(c.art);FR.want=true;if(c.k==="radio"){a.src=c.id;a.play().catch(()=>{});frWatch(c);if(c.rp){frMeta();FR.meta=setInterval(()=>{if(!document.hidden)frMeta()},20000)}return}
+  frBeatReset(c.uri);FR.want=true;if(c.k==="radio"){a.src=c.id;a.play().catch(()=>{});frWatch(c);if(c.rp){frMeta();FR.meta=setInterval(()=>{if(!document.hidden)frMeta()},20000)}return}
   FR.q=await frQueue(c);FR.qi=0;if(FR.ch!==c)return;if(!FR.q.length){toast(T("Audius 现在连不上","Audius isn't answering"));return}frSetTrack(FR.q[0])}
 function frStep(d){const c=FR.ch||frLast();FR.want=true;
   if(c.k==="radio"){const R=FR_CH.filter(x=>x.k==="radio"),i=R.indexOf(c);frPlay(R[(i+d+R.length)%R.length]);return}
@@ -163,8 +170,11 @@ function frSkipDead(c){clearTimeout(FR.dog);if(FR.ch!==c||!FR.want)return;FR.dea
   if(FR.dead>=FR_CH.filter(x=>x.k===c.k).length){FR.dead=0;FR.want=false;toast(T("电台都连不上，稍后再试","No station answers; try later"));return}frStep(1)}
 function frWatch(c){clearTimeout(FR.dog);FR.dog=setTimeout(()=>{const a=FR.a;if(FR.ch===c&&FR.want&&a&&(a.paused||a.currentTime<.5))frSkipDead(c)},10000)}
 /* the channel grid in the full player */
-function frGrid(f){const cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+(c.art?' style="background-image:url(\''+esc(c.art)+'\')"':' style="background:linear-gradient(135deg,hsl('+c.hue+' 70% 60%),hsl('+(c.hue+50)+' 60% 40%))"')+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
-  f.innerHTML='<div class="sp-grid">'+sec("radio",T("电台","Radio"))+sec("aud",T("可切歌 · Audius","Skippable · Audius"))+'</div><div class="sp-plf"><span></span><button class="circ sp-x" type="button" data-spback aria-label="'+T('返回播放器','Back to the player')+'">'+ICON.x+'</button></div>';
+function frGrid(f){const old=f.querySelector(".sp-grid"),top=old?old.scrollTop:-1,cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+(c.art?' style="background-image:url(\''+esc(c.art)+'\')"':' style="background:linear-gradient(135deg,hsl('+c.hue+' 70% 60%),hsl('+(c.hue+50)+' 60% 40%))"')+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
+  f.innerHTML='<div class="sp-grid fr-grid">'+sec("radio",T("电台","Radio"))+sec("aud",T("可切歌 · Audius","Skippable · Audius"))+'</div><div class="sp-plf"><span></span><button class="circ sp-x" type="button" data-spback aria-label="'+T('返回播放器','Back to the player')+'">'+ICON.x+'</button></div>';
+  const g=f.querySelector(".sp-grid"),edge=()=>{g.classList.toggle("up",g.scrollTop>4);g.classList.toggle("dn",g.scrollTop+g.clientHeight<g.scrollHeight-4)};
+  /* a re-draw after a pick keeps the place; a fresh open starts at the top, so the stations always show first */
+  if(top>0)g.scrollTop=top;edge();g.addEventListener("scroll",edge,{passive:true});
   f.querySelectorAll("[data-fi]").forEach(b=>b.addEventListener("click",()=>{buzz(10);frPlay(FR_CH[+b.dataset.fi]);frGrid(f)}));
   f.querySelector("[data-spback]").addEventListener("click",()=>{buzz(6);spPaintSheet()})}
 
@@ -355,7 +365,7 @@ p1Reg("music",openMusic);
    js/p1fx.js); without Spotify they stay plain */
 async function spMdCovers(){if(spMdCovers.done||typeof MD_COVERS==="undefined")return;spMdCovers.done=true;
   try{const r=await spApi("/me/player/recently-played?limit=30"),seen=new Set();
-    ((r&&r.items)||[]).forEach(it=>{const u=spCover(it.track&&it.track.album&&it.track.album.images);if(u&&!seen.has(u)&&seen.size<14){seen.add(u);const im=new Image();im.crossOrigin="anonymous";im.src=u;MD_COVERS.push(im)}})}
+    ((r&&r.items)||[]).forEach(it=>{const u=spCover(it.track&&it.track.album&&it.track.album.images);if(u&&!seen.has(u)&&seen.size<14){seen.add(u);frCovers(u)}})}
   catch(e){spMdCovers.done=false}}
 function spStart(){spStop();SP.demo=spMode()==="demo";SP.free=frOn();if(SP.free){const c=frLast();SP.st={title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,vol:70,device:T("博G","bG"),ctx:c.uri,shuf:false,rep:"off"};SP.at=Date.now();spPaint();SP.poll=setInterval(()=>{if(!document.hidden)spTick()},1000);return}if(SP.demo){SP.st=Object.assign({},SP_DEMO);SP.at=Date.now()}
   else if(!(spMode()==="on"&&SP.tok)){spPaint();return}
