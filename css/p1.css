@@ -2349,3 +2349,5 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-artw{grid-row:1/3}
 .sp-srch .mp-src.big.bare{color:var(--muted)}
 .sp-srch .mp-src.big svg{filter:none}
 .sh-h .sp-srch{margin-right:auto}
+.mp-src svg,.sp-srch svg{overflow:visible}
+.sp-srch{width:34px;height:34px;padding:2px}
