@@ -108,6 +108,10 @@ function frCovers(u,keep){if(typeof MD_COVERS==="undefined"||!u||!/^https:/.test
   im.onerror=()=>{const i=MD_COVERS.indexOf(im);if(i>=0)MD_COVERS.splice(i,1);frCoversSave()};im.src=u;MD_COVERS.push(im);if(MD_COVERS.length>24)MD_COVERS.shift();if(keep!==false)frCoversSave()}
 function frCoversSave(){try{localStorage.setItem(MD_K,JSON.stringify(MD_COVERS.map(m=>m.src).filter(x=>/^https:/.test(x))))}catch(e){}}
 try{(JSON.parse(localStorage.getItem(MD_K)||"[]")||[]).forEach(u=>frCovers(u,false))}catch(e){}
+/* each channel's last song cover (tracktor-fr-art), shown on its card in the channel list; a station that never
+   names its songs keeps its drawn card */
+const FR_ART_K="tracktor-fr-art";let FR_ART={};try{FR_ART=JSON.parse(localStorage.getItem(FR_ART_K)||"{}")||{}}catch(e){}
+function frArt(c,u){if(!c||!/^https:/.test(u||"")||FR_ART[c.uri]===u)return;FR_ART[c.uri]=u;try{localStorage.setItem(FR_ART_K,JSON.stringify(FR_ART))}catch(e){}}
 const FR={a:null,ch:null,q:[],qi:0,meta:0,want:false,host:"https://api.audius.co"};
 const frOn=()=>spMode()==="free";
 function frLast(){let u="";try{u=localStorage.getItem(SP_K+"-free")||""}catch(e){}return FR_CH.find(c=>c.uri===u)||FR_CH[0]}
@@ -129,10 +133,10 @@ async function frAud(path){const r=await fetch(FR.host+path+(path.includes("?")?
 async function frQueue(c){let list=[];try{list=await frAud("/v1/tracks/search?query="+encodeURIComponent(c.id)+"&limit=50")}catch(e){}
   if(list.length<8){try{list=list.concat(await frAud("/v1/tracks/trending?genre=Electronic&limit=50"))}catch(e){}}
   list=list.filter(t=>t&&t.is_streamable!==false&&t.duration>90&&t.duration<1500);for(let i=list.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[list[i],list[j]]=[list[j],list[i]]}return list}
-function frSetTrack(t){const s=SP.st,a=frAudio();frBeatReset("aud:"+t.id);if(t.artwork&&t.artwork["480x480"])frCovers(t.artwork["480x480"]);Object.assign(s,{title:t.title,artist:t.user&&t.user.name||"",art:(t.artwork&&(t.artwork["480x480"]||t.artwork["150x150"]))||(FR.ch&&FR.ch.art)||"",dur:(t.duration||0)*1000,pos:0});
+function frSetTrack(t){const s=SP.st,a=frAudio();frBeatReset("aud:"+t.id);if(t.artwork&&t.artwork["480x480"]){frCovers(t.artwork["480x480"]);frArt(FR.ch,t.artwork["480x480"])}Object.assign(s,{title:t.title,artist:t.user&&t.user.name||"",art:(t.artwork&&(t.artwork["480x480"]||t.artwork["150x150"]))||(FR.ch&&FR.ch.art)||"",dur:(t.duration||0)*1000,pos:0});
   a.src=FR.host+"/v1/tracks/"+t.id+"/stream?app_name=bG";FR.want=true;a.play().catch(()=>{});SP.at=Date.now();spPaint();frSession()}
 async function frMeta(){const c=FR.ch;if(!c||!c.rp)return;try{const j=await (await fetch("https://api.radioparadise.com/api/now_playing?chan="+c.rp)).json();
-  if(j&&SP.st&&FR.ch===c){SP.st.title=j.title||c.name;SP.st.artist=j.artist||"";if(j.cover_med){SP.st.art=j.cover_med;frCovers(j.cover_med)}spPaint();frSession()}}catch(e){}}
+  if(j&&SP.st&&FR.ch===c){SP.st.title=j.title||c.name;SP.st.artist=j.artist||"";if(j.cover_med){SP.st.art=j.cover_med;frCovers(j.cover_med);frArt(c,j.cover_med)}spPaint();frSession()}}catch(e){}}
 async function frPlay(c){frBeatOn();FR.ch=c;FR.retry=0;clearInterval(FR.meta);try{localStorage.setItem(SP_K+"-free",c.uri)}catch(e){}frSessionBind();const a=frAudio();
   SP.st=Object.assign(SP.st||{},{title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,ctx:c.uri,device:T("博G","bG"),shuf:false,rep:"off"});spPaint();
   frBeatReset(c.uri);FR.want=true;if(c.k==="radio"){a.src=c.id;a.play().catch(()=>{});frWatch(c);if(c.rp){frMeta();FR.meta=setInterval(()=>{if(!document.hidden)frMeta()},20000)}return}
@@ -170,7 +174,7 @@ function frSkipDead(c){clearTimeout(FR.dog);if(FR.ch!==c||!FR.want)return;FR.dea
   if(FR.dead>=FR_CH.filter(x=>x.k===c.k).length){FR.dead=0;FR.want=false;toast(T("电台都连不上，稍后再试","No station answers; try later"));return}frStep(1)}
 function frWatch(c){clearTimeout(FR.dog);FR.dog=setTimeout(()=>{const a=FR.a;if(FR.ch===c&&FR.want&&a&&(a.paused||a.currentTime<.5))frSkipDead(c)},10000)}
 /* the channel grid in the full player */
-function frGrid(f){const old=f.querySelector(".sp-grid"),top=old?old.scrollTop:-1,cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+(c.art?' style="background-image:url(\''+esc(c.art)+'\')"':' style="background:linear-gradient(135deg,hsl('+c.hue+' 70% 60%),hsl('+(c.hue+50)+' 60% 40%))"')+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
+function frGrid(f){const old=f.querySelector(".sp-grid"),top=old?old.scrollTop:-1,cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+(c.art?' style="background-image:'+(FR_ART[c.uri]?'url(\''+esc(FR_ART[c.uri])+'\'),':'')+'url(\''+esc(c.art)+'\')"':' style="background:linear-gradient(135deg,hsl('+c.hue+' 70% 60%),hsl('+(c.hue+50)+' 60% 40%))"')+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
   f.innerHTML='<div class="sp-grid fr-grid">'+sec("radio",T("电台","Radio"))+sec("aud",T("可切歌 · Audius","Skippable · Audius"))+'</div><div class="sp-plf"><span></span><button class="circ sp-x" type="button" data-spback aria-label="'+T('返回播放器','Back to the player')+'">'+ICON.x+'</button></div>';
   const g=f.querySelector(".sp-grid"),edge=()=>{g.classList.toggle("up",g.scrollTop>4);g.classList.toggle("dn",g.scrollTop+g.clientHeight<g.scrollHeight-4)};
   /* a re-draw after a pick keeps the place; a fresh open starts at the top, so the stations always show first */
