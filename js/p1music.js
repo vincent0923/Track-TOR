@@ -94,7 +94,7 @@ function frCover(c){const S=320,cv=document.createElement("canvas");cv.width=cv.
   const lg=g.createLinearGradient(0,0,S,S);lg.addColorStop(0,"hsl("+h+" 72% 58%)");lg.addColorStop(1,"hsl("+h2+" 64% 30%)");g.fillStyle=lg;g.fillRect(0,0,S,S);
   const rg=g.createRadialGradient(S*.25,S*.2,0,S*.25,S*.2,S*.75);rg.addColorStop(0,"rgba(255,255,255,.38)");rg.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=rg;g.fillRect(0,0,S,S);
   g.strokeStyle="rgba(255,255,255,.16)";g.lineWidth=2;for(let r=40;r<S*1.2;r+=34){g.beginPath();g.arc(S*.95,S*.95,r,0,7);g.stroke()}
-  g.fillStyle="rgba(255,255,255,.75)";g.font="700 20px -apple-system,Roboto,sans-serif";g.fillText(c.k==="radio"?"RADIO":"AUDIUS",24,40);
+  
   g.fillStyle="#fff";g.font="800 46px -apple-system,Roboto,sans-serif";const words=c.name.split(" "),lines=[];let cur="";
   words.forEach(w=>{const t=cur?cur+" "+w:w;if(g.measureText(t).width>S-48&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur);
   lines.slice(-3).forEach((l,i,arr)=>g.fillText(l,24,S-30-(arr.length-1-i)*52));
@@ -186,8 +186,8 @@ const SPI={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13
 const SRC_I={radio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 8.2a5.6 5.6 0 0 0 0 7.6M16.2 8.2a5.6 5.6 0 0 1 0 7.6M5.1 5.5a9.4 9.4 0 0 0 0 13M18.9 5.5a9.4 9.4 0 0 1 0 13M2.4 2.9a13.2 13.2 0 0 0 0 18.2M21.6 2.9a13.2 13.2 0 0 1 0 18.2"/><path d="M9.2 12h1l.9-2 1.6 4.2.9-2.2h1.2"/></svg>',
   aud:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#CC0FE0"/><path d="M12 4.6 19.2 17.4H4.8z" fill="#fff"/><path d="M12 10.2 15.6 16.4H8.4z" fill="#CC0FE0"/></svg>',
   ch:d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(d<0?'<path d="M14.5 6 8.5 12l6 6"/><path d="M19.5 8.6v6.8"/>':'<path d="M9.5 6l6 6-6 6"/><path d="M4.5 8.6v6.8"/>')+'</svg>'};
-function srcMark(){if(SP.free){const c=FR.ch||frLast();return '<i class="mp-src'+(c.k==="radio"?' bare':'')+'">'+(c.k==="radio"?SRC_I.radio:SRC_I.aud)+'</i>'}
-  return SP.demo?'':'<i class="mp-src">'+(typeof BRAND!=="undefined"?BRAND.sp:'')+'</i>'}
+function srcMark(big){const k=big?' big':'';if(SP.free){const c=FR.ch||frLast();return '<i class="mp-src'+k+(c.k==="radio"?' bare':'')+'">'+(c.k==="radio"?SRC_I.radio:SRC_I.aud)+'</i>'}
+  return '<i class="mp-src'+k+'">'+(typeof BRAND!=="undefined"?BRAND.sp:'')+'</i>'}
 const spArt=(s,cls)=>'<span class="'+cls+'"'+(s&&s.art?' style="background-image:url(\''+esc(s.art)+'\')"':'')+'>'+(s&&s.art?'':SPI.note)+'</span>';
 /* easter egg: while music plays, the calorie bricks sway a little and pick up a faint glow in the cover's colours */
 let spAlbArt="";
@@ -232,7 +232,7 @@ const spFmt=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)
 
 /* ---------- the full player (bottom sheet) ---------- */
 const spSheetOpen=()=>!!document.querySelector(".sheet.on .sp-full");
-function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span></span><button class="mini" data-act="close">'+ICON.x+'</button></div><div class="sp-full"></div>');spPaintSheet()}
+function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span class="sp-srch" role="button" tabindex="0" aria-label="'+T('音乐设置（长按）','Music settings (hold)')+'">'+srcMark(1)+'</span><button class="mini" data-act="close">'+ICON.x+'</button></div><div class="sp-full"></div>');spPaintSheet();const h=document.querySelector(".sheet.on .sp-srch");if(h&&typeof holdOpen==="function")holdOpen(h,()=>{closeSheet();setTimeout(()=>bridge("p1:music"),250)})}
 function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(!f)return;SP.view="player";const s=SP.st||{};
   f.innerHTML=spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||T("Spotify 没在播放","Nothing playing"))+'</b><span class="muted">'+esc(s.artist||"")+'</span></div>'
     +'<div class="sp-prog"><i></i></div><div class="sp-time n muted"><span></span><span></span></div>'

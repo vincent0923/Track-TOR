@@ -2340,3 +2340,12 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-artw{grid-row:1/3}
 :root[data-theme="ipsmk"][data-mode="dark"]{--mt:color-mix(in srgb,#62656B,#000 10%);--mt2:color-mix(in srgb,#3F4146,#000 10%);--cl-wheel:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,#8DAE86,#000 10%) 0%,color-mix(in srgb,#7A9E73,#000 10%) 55%,color-mix(in srgb,#6C9266,#000 10%) 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,color-mix(in srgb,#F6D85C,#000 10%) 0%,color-mix(in srgb,#EFCB3F,#000 10%) 60%,color-mix(in srgb,#E2BC2E,#000 10%) 100%)}
 :root[data-theme="ipylw"][data-mode="dark"]{--mt:color-mix(in srgb,#F0CF5A,#000 10%);--mt2:color-mix(in srgb,#D6A82A,#000 10%);--cl-wheel:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,#F6CC3A,#000 10%) 0%,color-mix(in srgb,#EDBB28,#000 10%) 55%,color-mix(in srgb,#E2AC1C,#000 10%) 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,color-mix(in srgb,#E3AE1E,#000 10%) 0%,color-mix(in srgb,#ECBC2A,#000 10%) 60%,color-mix(in srgb,#F2C634,#000 10%) 100%)}
 :root[data-theme="ipgrn"][data-mode="dark"]{--mt:color-mix(in srgb,#82AE78,#000 10%);--mt2:color-mix(in srgb,#5A8952,#000 10%);--cl-wheel:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,#76A565,#000 10%) 0%,color-mix(in srgb,#679A57,#000 10%) 55%,color-mix(in srgb,#5B8D4C,#000 10%) 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,color-mix(in srgb,#5B8D4C,#000 10%) 0%,color-mix(in srgb,#659752,#000 10%) 60%,color-mix(in srgb,#6EA05C,#000 10%) 100%)}
+/* the source mark kept quiet: small and in the muted ink on the mini player; in the player's head it is a plain icon */
+.mp-src.bare{color:var(--muted);width:15px;height:15px;left:-3px;top:-3px;opacity:.85}
+.mp-src.bare svg{filter:drop-shadow(0 0 1.5px var(--card))}
+.mp-src:not(.bare){width:15px;height:15px;left:-3px;top:-3px}
+.sp-srch{display:grid;place-items:center;width:30px;height:30px;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sp-srch .mp-src.big{position:static;width:22px;height:22px;opacity:1}
+.sp-srch .mp-src.big.bare{color:var(--muted)}
+.sp-srch .mp-src.big svg{filter:none}
+.sh-h .sp-srch{margin-right:auto}
