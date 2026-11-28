@@ -68,10 +68,10 @@ const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,s
   {id:"ipu2",ipod:1,zh:"U2 特别版",en:"U2 Special Edition",price:120,fix:"dark",sw:["#4E5155","#0A0A0B","#C42A22","#FFFFFF"],dz:"亮面黑色机身、红转盘，放在铝合金展示台上",de:"A glossy black body with a red wheel on an aluminium display stand"},
   {id:"ipice",ipod:1,zh:"冰蓝水钻",en:"Ice Crystal",price:120,fix:"light",sw:["#A9CCEC","#E9F1F8","#4F8FCF","#FFFFFF"],dz:"冰蓝机身、拉丝银转盘、一圈圈水钻",de:"An ice-blue body, a spun-silver wheel, rings of rhinestones"},
   {id:"iplav",ipod:1,zh:"紫晶贴纸",en:"Lavender Gems",price:120,fix:"light",sw:["#B7A5EE","#C9BCF4","#8A6CE8","#F05BA6"],dz:"闪粉紫机身、水晶中键、宝石和星星贴纸",de:"A glittery lavender body, a crystal centre button, gem and star stickers"},
-  {id:"ipsmk",ipod:1,zh:"陶瓷烟灰",en:"Ceramic Smoke",price:120,fix:"light",sw:["#55585D","#7A9E73","#EFCB3F","#EEF0F2"],dz:"烟灰亮面陶瓷机身、鼠尾草绿转盘、柠黄中键",de:"Glossy smoke-grey ceramic, a sage wheel, a lemon centre button"},
-  {id:"ipylw",ipod:1,zh:"陶瓷柠黄",en:"Ceramic Lemon",price:120,fix:"light",sw:["#EECE5C","#EDBB28","#5E5A3C","#F1F0EA"],dz:"柠黄亮面陶瓷机身、黄转盘",de:"Glossy lemon ceramic, a yellow wheel"},
-  {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,fix:"light",sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"青绿亮面陶瓷机身、绿转盘",de:"Glossy sage ceramic, a green wheel"},
-  {id:"ipclr",ipod:1,zh:"陶瓷宝蓝",en:"Ceramic Cobalt",price:120,fix:"light",sw:["#3E55C8","#2A3BB0","#DDE3F7","#7FA2FF"],dz:"宝蓝亮面陶瓷机身、宝蓝转盘",de:"Glossy cobalt ceramic, a cobalt wheel"},
+  {id:"ipsmk",ipod:1,zh:"陶瓷烟灰",en:"Ceramic Smoke",price:120,sw:["#55585D","#7A9E73","#EFCB3F","#EEF0F2"],dz:"亮：烟灰亮面陶瓷机身、鼠尾草绿转盘、柠黄中键；暗：同色深釉",de:"Light: Glossy smoke-grey ceramic, a sage wheel, a lemon centre button; dark: the same in a deep glaze"},
+  {id:"ipylw",ipod:1,zh:"陶瓷柠黄",en:"Ceramic Lemon",price:120,sw:["#EECE5C","#EDBB28","#5E5A3C","#F1F0EA"],dz:"亮：柠黄亮面陶瓷机身、黄转盘；暗：同色深釉",de:"Light: Glossy lemon ceramic, a yellow wheel; dark: the same in a deep glaze"},
+  {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"亮：青绿亮面陶瓷机身、绿转盘；暗：同色深釉",de:"Light: Glossy sage ceramic, a green wheel; dark: the same in a deep glaze"},
+  {id:"ipclr",ipod:1,zh:"陶瓷宝蓝",en:"Ceramic Cobalt",price:120,sw:["#3E55C8","#2A3BB0","#DDE3F7","#7FA2FF"],dz:"亮：宝蓝亮面陶瓷机身、宝蓝转盘；暗：同色深釉",de:"Light: Glossy cobalt ceramic, a cobalt wheel; dark: the same in a deep glaze"},
   {id:"clay",gloss:1,zh:"黏土 · 薄荷",en:"Clay · Mint",price:90,fix:"light",sw:["#E3E1DA","#FFFFFF","#C7C5BD","#7CE8C4"],dz:"斜投影积木、网格纸、发光圆环",de:"Blocks with slanted shadows, grid paper, a glowing ring"}];
 /* ---------- the app icon: a paper envelope with a scratch card, dyed in the look's own colour (tools/icons.py),
    with a symbol the user picks. icons/<theme>-<light|dark>-<symbol>.webp is the tile, -m.webp maskable, -a.png for
@@ -1054,7 +1054,7 @@ const SUNMOON='<svg class="sunmoon" viewBox="0 0 34 18" aria-label="'+T('亮暗�
 const thModes=th=>th.fix?[th.fix]:["light","dark"];
 function thPages(th,mode){return [].concat(...(mode?[mode]:thModes(th)).map(m=>[0,1,2].map(i=>({m,i}))))}
 /* TH_V: bump when tools/thumbs.js remakes the pictures (the service worker keeps images until their address changes) */
-const TH_V=11;
+const TH_V=12;
 const thPage=(th,p)=>'background-image:url(img/th/'+th.id+'-'+p.m+'.webp?v='+TH_V+');background-position:'+["0%","50%","100%"][p.i]+' 0';
 /* the stack: the first page on top, the rest stepped right and down behind it */
 function thStack(th,big,mode){const ps=thPages(th,mode);

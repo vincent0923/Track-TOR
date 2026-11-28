@@ -6,6 +6,14 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.85a] — 2026-11-29
+
+### 新增 / Added
+- 🌙 **陶瓷宝蓝、烟灰、柠黄、青绿都有暗色版**：同色深釉的 iPod，页面换成带一点主题色的近黑底，跟明暗开关切换。
+  Dark versions of the four ceramic iPods: a deep glaze of the same colour on a near-black page tinted with it, switched with the light/dark toggle.
+- 🎵 **免费电台带动特效**：「使用音乐封面」用电台和 Audius 歌的封面；「音乐律动」从正在播的声音里实时听鼓点。连不上的电台自动跳到下一个。
+  Free radio drives the effects: music covers come from the stations and Audius tracks, and the groove follows the beat heard live; a station that won't play skips to the next by itself.
+
 ## [v1.84a] — 2026-11-29
 
 ### 新增 / Added

@@ -106,11 +106,11 @@ const frOn=()=>spMode()==="free";
 function frLast(){let u="";try{u=localStorage.getItem(SP_K+"-free")||""}catch(e){}return FR_CH.find(c=>c.uri===u)||FR_CH[0]}
 function frAudio(){if(FR.a)return FR.a;const a=FR.a=new Audio();a.preload="none";a.crossOrigin="anonymous";
   const st=()=>{const s=SP.st;if(!s)return;s.playing=!a.paused;s.dur=isFinite(a.duration)?a.duration*1000:0;s.pos=a.currentTime*1000;SP.at=Date.now();spPaint();frSession()};
-  ["play","pause","loadedmetadata","durationchange"].forEach(k=>a.addEventListener(k,st));
+  ["play","pause","loadedmetadata","durationchange"].forEach(k=>a.addEventListener(k,st));a.addEventListener("playing",()=>{FR.dead=0;clearTimeout(FR.dog)});
   a.addEventListener("ended",()=>frStep(1));
   /* the user wants it playing (picked a channel, skipped, pressed play): whenever it can play, it plays */
   const go=()=>{if(FR.want&&a.paused)a.play().catch(()=>{})};["canplay","loadeddata","stalled"].forEach(k=>a.addEventListener(k,go));
-  a.addEventListener("error",()=>{const c=FR.ch;if(!c||!a.getAttribute("src"))return;if(c.k==="aud"){frStep(1);return}toast(T("这个电台连不上，换下一个","Couldn't reach that station; moving on"));setTimeout(()=>{if(FR.ch===c)frStep(1)},1200)});
+  a.addEventListener("error",()=>{const c=FR.ch;if(!c||!a.getAttribute("src"))return;if(c.k==="aud"){frStep(1);return}frSkipDead(c)});
   if(SP.st&&SP.st.vol!=null)a.volume=SP.st.vol/100;return a}
 /* the lock screen and the notification shade get the title, the art and the buttons */
 function frSession(){if(!("mediaSession" in navigator)||!SP.st)return;const s=SP.st;
@@ -128,7 +128,7 @@ async function frMeta(){const c=FR.ch;if(!c||!c.rp)return;try{const j=await (awa
   if(j&&SP.st&&FR.ch===c){SP.st.title=j.title||c.name;SP.st.artist=j.artist||"";if(j.cover_med)SP.st.art=j.cover_med;spPaint();frSession()}}catch(e){}}
 async function frPlay(c){frBeatOn();FR.ch=c;FR.retry=0;clearInterval(FR.meta);try{localStorage.setItem(SP_K+"-free",c.uri)}catch(e){}frSessionBind();const a=frAudio();
   SP.st=Object.assign(SP.st||{},{title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,ctx:c.uri,device:T("博G","bG"),shuf:false,rep:"off"});spPaint();
-  frBeatReset(c.uri);frCovers(c.art);FR.want=true;if(c.k==="radio"){a.src=c.id;a.play().catch(()=>{});if(c.rp){frMeta();FR.meta=setInterval(()=>{if(!document.hidden)frMeta()},20000)}return}
+  frBeatReset(c.uri);frCovers(c.art);FR.want=true;if(c.k==="radio"){a.src=c.id;a.play().catch(()=>{});frWatch(c);if(c.rp){frMeta();FR.meta=setInterval(()=>{if(!document.hidden)frMeta()},20000)}return}
   FR.q=await frQueue(c);FR.qi=0;if(FR.ch!==c)return;if(!FR.q.length){toast(T("Audius 现在连不上","Audius isn't answering"));return}frSetTrack(FR.q[0])}
 function frStep(d){const c=FR.ch||frLast();FR.want=true;
   if(c.k==="radio"){const R=FR_CH.filter(x=>x.k==="radio"),i=R.indexOf(c);frPlay(R[(i+d+R.length)%R.length]);return}
@@ -157,6 +157,11 @@ function frTempo(){const E=FB.env,n=E.length,dt=(E[n-1][0]-E[0][0])/(n-1);if(!(d
   const id=FB.id;if(!id||!SP.st||SP.st.id!==id)return;const old=SP_BPM[id];
   SP_BPM[id]={t:old?old.t*.6+bl*.4:bl,e:Math.min(1,FB.lv*2.2),ph:pt};spBeat.last=null;spGroove()}
 
+/* a station that fails, or hasn't made a sound 10 s after it was picked, gives way to the next one by itself; after
+   every station has failed in a row it stops trying */
+function frSkipDead(c){clearTimeout(FR.dog);if(FR.ch!==c||!FR.want)return;FR.dead=(FR.dead||0)+1;
+  if(FR.dead>=FR_CH.filter(x=>x.k===c.k).length){FR.dead=0;FR.want=false;toast(T("电台都连不上，稍后再试","No station answers; try later"));return}frStep(1)}
+function frWatch(c){clearTimeout(FR.dog);FR.dog=setTimeout(()=>{const a=FR.a;if(FR.ch===c&&FR.want&&a&&(a.paused||a.currentTime<.5))frSkipDead(c)},10000)}
 /* the channel grid in the full player */
 function frGrid(f){const cur=FR.ch&&FR.ch.uri,sec=(k,t)=>'<p class="eyebrow fr-h">'+t+'</p>'+FR_CH.map((c,i)=>c.k!==k?'':'<button class="sp-cell'+(c.uri===cur?' on':'')+'" type="button" data-fi="'+i+'"><span class="sp-cover"'+(c.art?' style="background-image:url(\''+esc(c.art)+'\')"':' style="background:linear-gradient(135deg,hsl('+c.hue+' 70% 60%),hsl('+(c.hue+50)+' 60% 40%))"')+'>'+(c.art?'':SPI.note)+(c.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(c.name)+'</span></button>').join("");
   f.innerHTML='<div class="sp-grid">'+sec("radio",T("电台","Radio"))+sec("aud",T("可切歌 · Audius","Skippable · Audius"))+'</div><div class="sp-plf"><span></span><button class="circ sp-x" type="button" data-spback aria-label="'+T('返回播放器','Back to the player')+'">'+ICON.x+'</button></div>';
