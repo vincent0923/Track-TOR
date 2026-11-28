@@ -2358,3 +2358,30 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-artw{grid-row:1/3}
 .focus.on ~ .mini-pl .mp-hold{border-radius:10px}
 body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .mp-artw .mp-src{z-index:2}
+/* ---------- the iPod in 3D: a holder with perspective, the face, and four side faces behind its outline ---------- */
+.ip-body{perspective:1500px}
+.ip3d{position:relative;transform-style:preserve-3d;transition:transform .55s var(--spring);will-change:transform;
+  width:min(100%,380px,calc((100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.597));aspect-ratio:61.8/103.5;--T:56px}
+.ip3d.tilting{transition:none}
+.ip3d>.ipod.ipod{width:100%;position:absolute;inset:0;transform:translateZ(0)}
+.ip3d>.ip-sd{position:absolute;display:block;pointer-events:none;backface-visibility:hidden;
+  background:var(--ip-side,linear-gradient(90deg,#DADCDF 0%,#C2C5CA 22%,#9DA1A7 40%,#E9EBEE 52%,#C9CCD1 64%,#8D9197 82%,#B8BBC0 100%))}
+.ip-sl{left:0;top:5.5%;bottom:5.5%;width:var(--T);transform-origin:0 50%;transform:rotateY(90deg)}
+.ip-sr{right:0;top:5.5%;bottom:5.5%;width:var(--T);transform-origin:100% 50%;transform:rotateY(-90deg);filter:brightness(.78)}
+.ip-st{top:0;left:9.2%;right:9.2%;height:var(--T);transform-origin:50% 0;transform:rotateX(-90deg);
+  background:var(--ip-side-h,linear-gradient(180deg,#DADCDF 0%,#C2C5CA 22%,#9DA1A7 40%,#E9EBEE 52%,#C9CCD1 64%,#8D9197 82%,#B8BBC0 100%));filter:brightness(1.06)}
+.ip-sb{bottom:0;left:9.2%;right:9.2%;height:var(--T);transform-origin:50% 100%;transform:rotateX(90deg);
+  background:var(--ip-side-h,linear-gradient(180deg,#B8BBC0 0%,#8D9197 18%,#C9CCD1 36%,#E9EBEE 48%,#9DA1A7 60%,#C2C5CA 78%,#DADCDF 100%));filter:brightness(.7)}
+/* the light on the face drifts as it tilts */
+.ip-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;z-index:0}
+.ip-sheen::before{content:"";position:absolute;inset:-20%;background:radial-gradient(45% 35% at 35% 22%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);transform:translate(var(--sx,0%),var(--sy,0%));transition:transform .55s var(--spring)}
+.ip3d.tilting .ip-sheen::before{transition:none}
+/* side colours by skin */
+:root[data-theme="ipc"][data-mode="dark"],:root[data-theme="ipu2"]{--ip-side:linear-gradient(90deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%);--ip-side-h:linear-gradient(180deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%)}
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]){--ip-side:linear-gradient(90deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%);--ip-side-h:linear-gradient(180deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%)}
+:root[data-theme="ipice"]{--ip-side:linear-gradient(90deg,#CFE2F4,#A9C9EA 40%,#86AED8 100%);--ip-side-h:linear-gradient(180deg,#CFE2F4,#A9C9EA 40%,#86AED8 100%)}
+:root[data-theme="iplav"]{--ip-side:linear-gradient(90deg,#D6CBF6,#B7A6EF 40%,#9B86E6 100%);--ip-side-h:linear-gradient(180deg,#D6CBF6,#B7A6EF 40%,#9B86E6 100%)}
+/* the silver classic's face, after the studio renders of the real one: one soft key light high on the left, the face
+   a cool even satin aluminium falling a little darker toward the bottom right, the wheel white with a grey centre */
+:root[data-theme="ipc"]:not([data-mode="dark"]){--ip-face:radial-gradient(120% 70% at 22% 6%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),linear-gradient(170deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 45%,rgba(40,44,52,.08) 100%),url(../img/tex-6.webp) 0 0/90px 90px,linear-gradient(180deg,#DADCDF 0%,#D0D2D6 50%,#C3C6CA 100%);
+  --ip-wheel:radial-gradient(110% 100% at 38% 22%,#FFFFFF 0%,#F7F7F8 45%,#E8E9EB 100%);--ip-center:radial-gradient(100% 100% at 40% 30%,#D3D5D8 0%,#C8CACE 60%,#BEC1C5 100%)}

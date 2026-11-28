@@ -320,9 +320,10 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
     +'<button type="button" class="ip-ok" data-ip="ok" aria-label="'+(feel?T('确定','OK'):ci<0?T('已练好','Done'):T('完成这一组','Set done'))+'"></button></div>';
   const old=f.querySelector(".ip-wheel"),swap=run.ipStk&&run.ipStk!==run.stk?ipSnap():null;run.ipStk=run.stk;
   f.innerHTML='<div class="f-top ip-top"><button class="mini" data-act="fclose" aria-label="'+T('退出','Leave')+'">'+ICON.x+'</button><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
-    +'<div class="f-body ip-body" id="fBody"><div class="ipod">'+(ipodDeco[document.documentElement.dataset.theme]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i>'+scr+wheel+'</div></div><div></div>';
+    +'<div class="f-body ip-body" id="fBody"><div class="ip3d"><div class="ipod">'+(ipodDeco[document.documentElement.dataset.theme]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
   /* the wheel stays the same element, so a finger still on it keeps turning across a redraw */
   if(old){f.querySelector(".ip-wheel").replaceWith(old)}else ipWheel(f.querySelector(".ip-wheel"));
+  ipTiltBind();
   run.ipDir=0;run.cfIn=0;run.cfKey=null;{const th=document.documentElement.dataset.theme;if(IP_ART[th])f.querySelector(".ipod").style.setProperty("--ip-deco",ipDecoUrl(th))}if(swap)ipSwapFx(swap);
   const s=Math.floor((Date.now()-run.t0)/1000);$("#fTime").textContent=Math.floor(s/60)+":"+pad(s%60);
   setsCenter();feelBind($(".feelbar"));setsHold()}
@@ -356,6 +357,19 @@ if(navigator.getBattery)navigator.getBattery().then(b=>{const up=()=>{IP_BAT.lev
 function planNote(lines){const old=$(".plannote");if(old)old.remove();const n=document.createElement("div");n.className="plannote card";n.setAttribute("role","status");
   n.innerHTML='<p class="eyebrow">'+T('接下来的训练调整了','Coming up has changed')+'</p>'+lines.map(L=>'<p class="pn-h">'+L.lab+'</p>'+L.ch.map(c=>'<div class="pn-r"><b>'+esc(c.n)+'</b><span class="n">'+(c.from?esc(c.from)+' → ':'')+esc(c.to)+'</span>'+(c.why?'<small>'+esc(c.why)+'</small>':'')+'</div>').join("")).join("");
   document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};n.addEventListener("click",bye);setTimeout(bye,9000)}
+/* the iPod as an object: four side faces stand back from its outline (10.5 mm deep, like the real one: a satin edge
+   turning into the polished back), and pushing the body's empty face tilts it up to 5° toward the finger, the
+   further the push the more, showing a side; the light on the face slides with it. Let go and it springs back */
+const IP_SIDES='<i class="ip-sd ip-sl" aria-hidden="true"></i><i class="ip-sd ip-sr" aria-hidden="true"></i><i class="ip-sd ip-st" aria-hidden="true"></i><i class="ip-sd ip-sb" aria-hidden="true"></i>';
+function ipTiltBind(){const w=$(".ip3d");if(!w||w.dataset.tilt)return;w.dataset.tilt=1;const ip=w.querySelector(".ipod");let st=null;
+  w.style.setProperty("--T",(ip.offsetWidth*10.5/61.8).toFixed(1)+"px");
+  const busy=e=>e.target.closest(".ip-wheel,.ip-scr [data-act],.ip-scr [role=button],.ip-scr .cf-mini,.feelbar,button");
+  w.addEventListener("pointerdown",e=>{if(busy(e)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;st={x:e.clientX,y:e.clientY,id:e.pointerId};try{w.setPointerCapture(e.pointerId)}catch(err){}w.classList.add("tilting")});
+  w.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;const k=Math.max(60,ip.offsetWidth*.35),c=v=>Math.max(-5,Math.min(5,v));
+    const ry=c((e.clientX-st.x)/k*5),rx=c(-(e.clientY-st.y)/k*5);w.style.transform="rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg)";
+    w.style.setProperty("--sx",(ry*3).toFixed(1)+"%");w.style.setProperty("--sy",(-rx*3).toFixed(1)+"%")});
+  const up=()=>{if(!st)return;st=null;w.classList.remove("tilting");w.style.transform="";w.style.setProperty("--sx","0%");w.style.setProperty("--sy","0%")};
+  w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up)}
 /* the numbers on the screen, redone in place while the wheel turns or the timer runs */
 function ipPaint(){const L=$("#ipL");if(!L)return;const nb=ipNums();L.innerHTML=nb.l;$("#ipR").textContent=nb.r;$("#ipF").style.width=nb.w+"%";L.parentNode.classList.toggle("over",!!nb.over)}
 function ipTurn(d){if(!run||run.finished)return;const fb=$(".feelbar");
