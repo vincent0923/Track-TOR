@@ -59,7 +59,7 @@ async function spResume(){const p=SP.pending;SP.pending=null;if(!p||Date.now()-p
   try{const j=await spApi("/me/player");if(j&&j.is_playing){spPull();return}}catch(e){}p.f()}
 async function spPhoneWait(){for(let i=0;i<5;i++){const ph=await spPhone();if(ph)return ph;await new Promise(r=>setTimeout(r,800))}return null}
 async function spCmd(kind,back){const s=SP.st;buzz(8);if(typeof SFX!=="undefined")SFX.tap();
-  if(SP.free){if(kind==='shuf'||kind==='rep')return;frCmd(kind);return}
+  if(SP.free){if(kind==='shuf'||kind==='rep')return;frCmd(kind);return}if(kind==='chprev'||kind==='chnext')return;
   if(kind==="shuf"||kind==="rep"){if(!s)return;if(kind==="shuf"){if(s.smart){s.smart=false;s.shuf=true}s.shuf=!s.shuf;try{localStorage.setItem(SP_K+"-shuf",s.shuf?"1":"0")}catch(e){}}else s.rep={off:"context",context:"track",track:"off"}[s.rep||"off"];
     spPaint();if(SP.demo)return;SP.busy=true;try{await spApi(kind==="shuf"?"/me/player/shuffle?state="+s.shuf:"/me/player/repeat?state="+s.rep,"PUT")}catch(e){if(e.status===403)toast(T("控制需要 Spotify Premium","Control needs Spotify Premium"))}SP.busy=false;setTimeout(spPull,600);return}
   /* nothing playing: start the last playlist again */
@@ -134,7 +134,7 @@ function frStep(d){const c=FR.ch||frLast();FR.want=true;
   if(c.k==="radio"){const R=FR_CH.filter(x=>x.k==="radio"),i=R.indexOf(c);frPlay(R[(i+d+R.length)%R.length]);return}
   if(d<0&&FR.a&&FR.a.currentTime>4){FR.a.currentTime=0;return}
   if(!FR.q.length){frPlay(c);return}FR.qi=(FR.qi+d+FR.q.length)%FR.q.length;frSetTrack(FR.q[FR.qi])}
-function frCmd(kind){const a=frAudio();if(kind==="toggle"){if(!FR.ch||!a.src){frPlay(frLast());return}if(a.paused){FR.want=true;a.play().catch(()=>{})}else{FR.want=false;a.pause()}return}
+function frCmd(kind){const a=frAudio();if(kind==="chprev"||kind==="chnext"){const c=FR.ch||frLast(),i=FR_CH.indexOf(c),n=FR_CH.length;frPlay(FR_CH[(i+(kind==="chnext"?1:-1)+n)%n]);return}if(kind==="toggle"){if(!FR.ch||!a.src){frPlay(frLast());return}if(a.paused){FR.want=true;a.play().catch(()=>{})}else{FR.want=false;a.pause()}return}
   if(kind==="next"||kind==="prev"){frStep(kind==="next"?1:-1);return}}
 /* the music groove from what actually plays: the sound goes through an analyser (only while the groove effect is on),
    the low end's energy is watched for kicks, and every two seconds the last eight seconds are autocorrelated for a
@@ -181,6 +181,13 @@ const SPI={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13
   rep1:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/><path d="M11 10h1v4" stroke-width="1.8"/></svg>',
   smart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4h4v4M7 20l14-14M21 16v4h-4M15 15l6 5"/><path d="M6 2.5l1 2.5 2.5 1-2.5 1L6 9.5 5 7 2.5 6 5 5z" fill="currentColor" stroke="none"/></svg>',
   shuf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20l17-17M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>'};
+/* where the sound comes from, in the corner of the mini player's cover: a broadcast mark for radio (drawn in the
+   text colour, no background), the app's own mark for Audius and Spotify */
+const SRC_I={radio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.8 8.2a5.6 5.6 0 0 0 0 7.6M16.2 8.2a5.6 5.6 0 0 1 0 7.6M5.1 5.5a9.4 9.4 0 0 0 0 13M18.9 5.5a9.4 9.4 0 0 1 0 13M2.4 2.9a13.2 13.2 0 0 0 0 18.2M21.6 2.9a13.2 13.2 0 0 1 0 18.2"/><path d="M9.2 12h1l.9-2 1.6 4.2.9-2.2h1.2"/></svg>',
+  aud:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#CC0FE0"/><path d="M12 4.6 19.2 17.4H4.8z" fill="#fff"/><path d="M12 10.2 15.6 16.4H8.4z" fill="#CC0FE0"/></svg>',
+  ch:d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(d<0?'<path d="M14.5 6 8.5 12l6 6"/><path d="M19.5 8.6v6.8"/>':'<path d="M9.5 6l6 6-6 6"/><path d="M4.5 8.6v6.8"/>')+'</svg>'};
+function srcMark(){if(SP.free){const c=FR.ch||frLast();return '<i class="mp-src'+(c.k==="radio"?' bare':'')+'">'+(c.k==="radio"?SRC_I.radio:SRC_I.aud)+'</i>'}
+  return SP.demo?'':'<i class="mp-src">'+(typeof BRAND!=="undefined"?BRAND.sp:'')+'</i>'}
 const spArt=(s,cls)=>'<span class="'+cls+'"'+(s&&s.art?' style="background-image:url(\''+esc(s.art)+'\')"':'')+'>'+(s&&s.art?'':SPI.note)+'</span>';
 /* easter egg: while music plays, the calorie bricks sway a little and pick up a faint glow in the cover's colours */
 let spAlbArt="";
@@ -214,7 +221,7 @@ function spPaint(){spGroove();let el=document.getElementById("mini");const on=SP
       if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");spCmd(dx<0?"next":"prev")}})}
   const s=SP.st;
   const last=(!s||!s.title)&&spLast();
-  el.innerHTML=spArt(s,"mp-art")+'<span class="mp-t"><b>'+esc(s&&s.title||(SP.free?frLast().name:last?T("继续放「"+last.name+"」","Play "+last.name):T("Spotify 没在播放","Nothing playing")))+'</b><small>'+esc(s&&s.title?s.artist:last?T("上次的歌单","Your last playlist"):(s&&s.device)||"")+'</small></span>'
+  el.innerHTML='<span class="mp-artw">'+spArt(s,"mp-art")+srcMark()+'</span>'+'<span class="mp-t"><b>'+esc(s&&s.title||(SP.free?frLast().name:last?T("继续放「"+last.name+"」","Play "+last.name):T("Spotify 没在播放","Nothing playing")))+'</b><small>'+esc(s&&s.title?s.artist:last?T("上次的歌单","Your last playlist"):(s&&s.device)||"")+'</small></span>'
     +'<button class="mp-b mp-p" data-sp="prev" aria-label="'+T("上一首","Previous")+'">'+SPI.prev+'</button>'
     +'<button class="mp-b" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s&&s.playing?SPI.pause:SPI.play)+'</button>'
     +'<button class="mp-b mp-n" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button><i class="mp-bar"></i>';
@@ -225,11 +232,11 @@ const spFmt=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)
 
 /* ---------- the full player (bottom sheet) ---------- */
 const spSheetOpen=()=>!!document.querySelector(".sheet.on .sp-full");
-function spOpen(){SP.view="player";openSheet('<div class="sh-h"><h3>'+T('正在播放','Now playing')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><div class="sp-full"></div>');spPaintSheet()}
+function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span></span><button class="mini" data-act="close">'+ICON.x+'</button></div><div class="sp-full"></div>');spPaintSheet()}
 function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(!f)return;SP.view="player";const s=SP.st||{};
   f.innerHTML=spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||T("Spotify 没在播放","Nothing playing"))+'</b><span class="muted">'+esc(s.artist||"")+'</span></div>'
     +'<div class="sp-prog"><i></i></div><div class="sp-time n muted"><span></span><span></span></div>'
-    +'<div class="sp-ctl"><button class="mp-b sp-mode'+(s.shuf||s.smart?' on':'')+'" data-sp="shuf" aria-pressed="'+!!(s.shuf||s.smart)+'" aria-label="'+(s.smart?T("智能随机（在 Spotify 里开的）","Smart shuffle (turned on in Spotify)"):T("随机播放","Shuffle"))+'">'+(s.smart?SPI.smart:SPI.shuf)+'</button><button class="mp-b" data-sp="prev" aria-label="'+T("上一首","Previous")+'">'+SPI.prev+'</button><button class="mp-b hgo sp-big" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s.playing?SPI.pause:SPI.play)+'</button><button class="mp-b" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button><button class="mp-b sp-mode'+(s.rep&&s.rep!=="off"?' on':'')+'" data-sp="rep" aria-label="'+T("循环","Repeat")+'">'+(s.rep==="track"?SPI.rep1:SPI.rep)+'</button></div>'
+    +'<div class="sp-ctl">'+(SP.free?'<button class="mp-b sp-mode" data-sp="chprev" aria-label="'+T("上一个台","Previous channel")+'">'+SRC_I.ch(-1)+'</button>':'<button class="mp-b sp-mode'+(s.shuf||s.smart?' on':'')+'" data-sp="shuf" aria-pressed="'+!!(s.shuf||s.smart)+'" aria-label="'+(s.smart?T("智能随机（在 Spotify 里开的）","Smart shuffle (turned on in Spotify)"):T("随机播放","Shuffle"))+'">'+(s.smart?SPI.smart:SPI.shuf)+'</button>')+'<button class="mp-b" data-sp="prev" aria-label="'+T("上一首","Previous")+'">'+SPI.prev+'</button><button class="mp-b hgo sp-big" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s.playing?SPI.pause:SPI.play)+'</button><button class="mp-b" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button>'+(SP.free?'<button class="mp-b sp-mode" data-sp="chnext" aria-label="'+T("下一个台","Next channel")+'">'+SRC_I.ch(1)+'</button>':'<button class="mp-b sp-mode'+(s.rep&&s.rep!=="off"?' on':'')+'" data-sp="rep" aria-label="'+T("循环","Repeat")+'">'+(s.rep==="track"?SPI.rep1:SPI.rep)+'</button>')+'</div>'
     +'<label class="sp-vol"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/></svg><input type="range" min="0" max="100" value="'+(s.vol==null?50:s.vol)+'" aria-label="'+T("音量","Volume")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></label>'
     +'<button class="btn ghost sp-plbtn" type="button" data-sppl>'+SPI.list+'<span>'+T('歌单','Playlists')+'</span>'+SPI.down+'</button>'
     +(s.device?'<p class="muted sp-dev">'+T('在「'+esc(s.device)+'」上播放','Playing on '+esc(s.device))+'</p>':'');

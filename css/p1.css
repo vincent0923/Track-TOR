@@ -2328,3 +2328,10 @@ html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 :root.glass[data-theme="ipylw"][data-mode="dark"]{--gl-dock:#1E1B12;--gl-mp:#221F15}
 :root.glass[data-theme="ipgrn"][data-mode="dark"]{--gl-dock:#181E18;--gl-mp:#1B221B}
 html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.ac,.dock .pc,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on),html:root[data-theme="ipylw"][data-mode="dark"] .dock button[aria-selected="true"]{color:#2A2208}
+/* the mark of where the sound comes from, on the mini player's cover's top left corner */
+.mp-artw{position:relative;flex:none;display:grid}
+.mp-src{position:absolute;left:-5px;top:-5px;width:20px;height:20px;display:grid;place-items:center;pointer-events:none;z-index:1}
+.mp-src svg,.mp-src img{width:100%;height:100%;display:block;border-radius:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.mp-src.bare{color:var(--ink);width:28px;height:28px;left:-8px;top:-8px}
+.mp-src.bare svg{filter:drop-shadow(0 0 2px var(--card)) drop-shadow(0 0 1px var(--card))}
+body.mini-big:not(:has(.focus.on)) .mini-pl .mp-artw{grid-row:1/3}
