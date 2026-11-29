@@ -6,6 +6,19 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.86a] — 2026-11-29
+
+### 新增 / Added
+- 🙈 **目标卡的隐私模式**：点一下目标卡的标题行，卡片翻过来，腰围和体重换成腰高比和 BMI（圆环和进度不变），标题旁一个闭眼图标；再点一下翻回来，记住上次的选择。
+  **Privacy mode on the goal card**: tap its title row and the card flips over; waist and weight become waist-to-height ratio and BMI (same rings, same progress), with a closed-eye mark by the title; tap again to flip back; the choice is remembered.
+- 👆 **底栏可以滑动选页**：手指在底栏上左右滑，高亮跟着走，松手停到最近的一页。
+  **Slide along the dock** to drag the highlight; let go and it settles on the nearest tab.
+
+### 改进 / Changed
+- 🎵 免费电台：没有歌曲封面的台显示电台自己的图；每台存够 4 张歌曲封面就拼成 2×2；封面一层层叠着，哪张加载失败都不会空白；特效用的歌曲封面重开后还在。
+  Free radio: stations without song art show their own picture; a channel with four song covers shows them as a 2×2; covers stack so a failed one never leaves a blank; song covers for the effects survive a reload.
+- 主项卡整个标题区都能点着换范围。 / The whole head of the main-move card switches the range.
+
 ## [v1.85a] — 2026-11-29
 
 ### 新增 / Added

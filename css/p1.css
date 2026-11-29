@@ -128,6 +128,9 @@ h1,h2,h3,p{margin:0}
 .dl .go{color:var(--muted);width:14px;height:14px}
 
 /* progress */
+.goalcard .ghead{margin:-18px -18px 0;padding:18px 18px 14px;cursor:pointer;-webkit-user-select:none;user-select:none;align-items:center}
+.goalcard .gpriv{display:inline-flex;color:var(--muted)}.goalcard .gpriv svg{width:16px;height:16px}
+.goalcard{will-change:transform;backface-visibility:hidden}
 .goals4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .goals4 button{display:grid;justify-items:center;gap:8px}
 .goals4 .gn{font-size:11px;font-weight:600;color:var(--muted)}
@@ -2288,7 +2291,7 @@ label:has(>select),.field:has(select){cursor:pointer}
 :root[data-theme="toy"] .mfoot .msyncb .puck{display:contents!important}
 .mcard .mview{cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:8px}
 .mcard .mview:active{opacity:.6}
-.mcard .mview{display:grid;justify-items:start;gap:2px;width:max-content;max-width:100%;padding-right:12px}
+.mcard .mview{display:grid;justify-items:start;gap:2px}
 .mcard .mbody{cursor:pointer}.mcard .mbody .bricks{margin-top:0}
 .tile .tchart{display:block;cursor:pointer}.tile .tchart svg{display:block;width:100%}
 .gapcard .gchart{cursor:pointer}
