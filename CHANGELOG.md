@@ -6,6 +6,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.87a] — 2026-11-29
+
+### 改进 / Changed
+- 🍽 **今天卡列出今天吃的东西**：一行一样（名字、蛋白质、热量），多了往下淡出，点一下打开今天的明细。
+  **The Today card lists today's food**, one row each (name, protein, calories), fading out when it runs long; a tap opens the day.
+- 🗂 **归档变成小卡**：只列最近三天，点开才是可以左右划、一张七天的卡堆；从卡堆里看完某天，关掉回到卡堆。
+  **The archive is a small card** with the last three days; tap it for the swipeable seven-day stack, and a day opened from there closes back to it.
+- 🎯 目标圆环：点一下手动记一笔，长按去设目标（和原来对调）。
+  Goal rings: a tap logs a number, a hold sets goals (swapped).
+- 编辑卡片时，完成和加回来的按钮在迷你播放器上方，而且不透明。
+  While arranging cards, the Done and add buttons sit above the mini player and are solid.
+
 ## [v1.86a] — 2026-11-29
 
 ### 新增 / Added

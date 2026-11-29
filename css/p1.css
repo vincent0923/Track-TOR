@@ -2400,3 +2400,19 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
    a cool even satin aluminium falling a little darker toward the bottom right, the wheel white with a grey centre */
 :root[data-theme="ipc"]:not([data-mode="dark"]){--ip-face:radial-gradient(120% 70% at 22% 6%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),linear-gradient(170deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 45%,rgba(40,44,52,.08) 100%),url(../img/tex-6.webp) 0 0/90px 90px,linear-gradient(180deg,#DADCDF 0%,#D0D2D6 50%,#C3C6CA 100%);
   --ip-wheel:radial-gradient(110% 100% at 38% 22%,#FFFFFF 0%,#F7F7F8 45%,#E8E9EB 100%);--ip-center:radial-gradient(100% 100% at 40% 30%,#D3D5D8 0%,#C8CACE 60%,#BEC1C5 100%)}
+
+/* Diet: today's food listed on the Today card, fading toward the bottom when it runs long */
+.tfood{margin-top:14px;max-height:min(44dvh,340px);overflow:hidden;display:grid;align-content:start;cursor:pointer}
+.tfood.long{-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.tfood .tf{display:flex;align-items:baseline;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.tfood .tf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tfood .tf small{font-size:12px;color:var(--muted);font-weight:600}
+.tfood .tf b{min-width:44px;text-align:right;font-weight:700}
+/* the archive card: three short rows; the stack itself lives in the panel */
+.archc{cursor:pointer}
+.archc .go{width:16px;height:16px;color:var(--muted)}
+.archc .dl{margin-top:6px}
+.archc .dr{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid var(--line)}
+.archc .dr:first-child{border-top:0}
+.archc .dr .pill{font-size:11px;padding:2px 8px}
+.archsh{padding-bottom:6px}

@@ -664,6 +664,14 @@ function dietCard(g){const all=dietDays(),keys=all.slice(g*7,g*7+7);
   const md=d=>(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate();
   return '<section class="card"><div class="row" style="margin-bottom:4px"><p class="eyebrow sp">'+T('归档','Archive')+'</p><span class="muted" style="font-size:12px;font-weight:600">'+md(keys[keys.length-1])+' – '+md(keys[0])+'</span>'+(g?'<button class="fsreset" data-act="dietnow" style="margin-left:8px" aria-label="'+T('回到最近','Back to the latest')+'">'+ICON.reset+'</button>':'')+'</div><div class="dl">'+keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);
       return '<button data-act="day" data-d="'+d+'"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>'}).join("")+'</div></section>'}
+/* the archive on the page is a small card: the three latest days at a glance; a tap opens the whole stack in a
+   panel, seven days to a card, swiped through as before, each day opening its record (and closing back here) */
+function archCardHtml(){const keys=dietDays().slice(0,3),md=d=>(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate();
+  if(!keys.length)return dietCard(0);
+  return '<section class="card archc" data-act="archopen" role="button" tabindex="0" aria-label="'+T('打开归档','Open the archive')+'"><div class="row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div><div class="dl">'
+    +keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);return '<div class="dr"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'</div>'}).join("")+'</div></section>'}
+function archSheet(){openSheet('<div class="sh-h"><h3>'+T('归档','Archive')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><div class="archsh">'+dietListHtml()+'</div>');
+  if($('#sheet .fstack[data-fs="diet"]'))fsBind("diet",DIET_FS)}
 function dietListHtml(){const n=Math.ceil(dietDays().length/7);if(dietGrp>=n)dietGrp=Math.max(0,n-1);return fsWrap("diet",dietCard(dietGrp),n-1)}
 const DIET_FS={get:dir=>{const n=Math.ceil(dietDays().length/7),g=dietGrp+dir;return g<0||g>=n?null:dietCard(g)},commit:dir=>{dietGrp+=dir},render:dietListHtml,peekDir:1};
 /* long-press (half a second, finger kept still) opens a panel */
@@ -736,9 +744,14 @@ function renderDietView(){const v=$("#v-diet"),t=today();
   hero+='</div>'+ringHtml(t)+'</div>';
   if(tin!=null&&tb!=null){const mx=Math.max(tin,tb),m=RING.find(r=>r.k===ringK());hero+='<div class="ib"><i style="width:'+(tin/mx*100)+'%;background:var(--ink)"></i><i style="width:'+(Math.max(0,tb-tin)/mx*100)+'%;background:var(--good);opacity:.35"></i></div>'
     +'<div class="legend"><span><i style="background:var(--ink)"></i>'+T('摄入','Intake')+'</span><span><i style="background:var(--good);opacity:.5"></i>'+T('缺口','Deficit')+'</span><span id="ringLeg" style="margin-left:auto"><i style="background:'+m.c+'"></i>'+T(m.zh,m.en)+'</span></div>'}
+  /* today's food under it, as many as fit; the list fades out toward the bottom when there's more */
+  const its=((state.diet[t]||{}).items||[]).filter(it=>it&&(it.name||it.kcal));
+  if(its.length&&!(its.length===1&&String(its[0].name||"").includes("当日合计")))hero+='<div class="tfood" data-act="day" data-d="'+t+'" role="button" tabindex="0" aria-label="'+T('今天的饮食','Today\'s food')+'">'
+    +its.map(it=>'<div class="tf"><span>'+escHtml(it.name||"")+'</span>'+(numVal(it.p)!=null?'<small>'+Math.round(numVal(it.p))+' g</small>':'')+'<b class="n">'+(numVal(it.kcal)!=null?fmt(Math.round(numVal(it.kcal))):'–')+'</b></div>').join("")+'</div>';
   hero+='</section>';
-  v.innerHTML='<div class="ptr" id="ptr" aria-hidden="true"><i></i></div>'+arrHtml("diet",{today:()=>hero,gap:gapCardHtml,arch:dietListHtml});
-  animateRings(v);if($('.fstack[data-fs="diet"]'))fsBind("diet",DIET_FS);holdOpen($("#protRing"),()=>{ringHeld=Date.now();openTarget(ringK())});arrBind("diet")}
+  v.innerHTML='<div class="ptr" id="ptr" aria-hidden="true"><i></i></div>'+arrHtml("diet",{today:()=>hero,gap:gapCardHtml,arch:archCardHtml});
+  const tf=v.querySelector(".tfood");if(tf)tf.classList.toggle("long",tf.scrollHeight>tf.clientHeight+2);
+  animateRings(v);if($('#v-diet .fstack[data-fs="diet"]'))fsBind("diet",DIET_FS);holdOpen($("#protRing"),()=>{ringHeld=Date.now();openTarget(ringK())});arrBind("diet")}
 /* the gap card: swipe it sideways (or tap a dot) to step through 7, 14, 30 days and since the first log; the
    big figure turns over like a split-flap board. Only finished days count (the window ends yesterday). */
 const GAP_RANGES=[3,7,14,30,60,90,0];
@@ -1004,7 +1017,8 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
   animateRings(v);tileBind();goalHolds(v)}
 /* a goal ring held opens its manual log (pull-ups or the main move, waist, weight); fat loss is worked out, so it has none */
 let goalHeld=0;
-function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>holdOpen(b,()=>{goalHeld=Date.now();if(b.dataset.rec)openRecord(b.dataset.rec)}))}
+/* a goal ring: a tap logs a number by hand, a hold sets the goals (fat loss has nothing to log, so its tap sets goals too) */
+function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>holdOpen(b,()=>{goalHeld=Date.now();bridge("goals")}))}
 /* a hold puts a page's cards into arranging only from a card's empty space: not from a button, a chart, a ring, a row
    or anything else that answers a touch of its own (a whole-card button, like a tile with no chart yet, counts as the card) */
 function blankHold(e,card){const hit=e.target.closest('[data-act],button,a,input,select,textarea,label,[role=button],.bricks,.fs-peek');
@@ -1291,7 +1305,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="tdone"){tileEdit=false;SFX.tap();renderProgView()}
   else if(a==="close")closeSheet();
   else if(a==="advmenu"){const up=CUR_SHEET;advSheet();SHEET_UP=up}
-  else if(a==="day")daySheet(b.dataset.d);
+  else if(a==="day"){const inArch=!!b.closest("#sheet .archsh");daySheet(b.dataset.d);if(inArch)SHEET_UP=archSheet}
+  else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
   else if(a==="metric"){if(tileEdit)return;chartRange=30;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
@@ -1307,7 +1322,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();ARR[id].render()}
   else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)ARR[id].render()}
   else if(a==="gpriv"){goalFlip()}
-  else if(a==="goal"){if(Date.now()-goalHeld<800)return;bridge("goals")}
+  else if(a==="goal"){if(Date.now()-goalHeld<800)return;if(b.dataset.rec)openRecord(b.dataset.rec);else bridge("goals")}
   else if(a==="coins")coinSheet(false);
   else if(a==="shop"){const up=b.closest("#sheet")?CUR_SHEET:null;coinSheet(true);SHEET_UP=up}
   else if(a==="go"){if(b.closest("#sheet")&&CUR_SHEET){const cur=CUR_SHEET,up=SHEET_UP;P1_BACK=()=>{cur();SHEET_UP=up}}bridge(b.dataset.to)}
