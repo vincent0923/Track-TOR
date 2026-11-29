@@ -6,6 +6,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.88a] — 2026-11-29
+
+### 改进 / Changed
+- 🃏 **训练卡分成两张：可练和待解锁**，这一摞永远两张，左右划对调；三分练、四分练有好几天时，点卡片上部整张卡水平翻到下一天，标题旁的小点显示一共几天、现在第几天。
+  **The training stack is two cards, Ready and Locked**, swiped to swap; with several days on a card (three- or four-day splits), a tap on its head flips it over to the next day, and dots show how many.
+
 ## [v1.87a] — 2026-11-29
 
 ### 改进 / Changed

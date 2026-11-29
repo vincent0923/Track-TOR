@@ -2416,3 +2416,10 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .archc .dr:first-child{border-top:0}
 .archc .dr .pill{font-size:11px;padding:2px 8px}
 .archsh{padding-bottom:6px}
+
+/* the hero's head flips the card to the next day when there are several; dots say how many and which */
+.hcard .hhead[data-act]{cursor:pointer;-webkit-user-select:none;user-select:none}
+.hcard .hdots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.hcard .hdots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.3}
+.hcard .hdots i.on{opacity:1}
+.hcard{backface-visibility:hidden}
