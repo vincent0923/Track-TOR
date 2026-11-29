@@ -165,7 +165,7 @@ function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)}
   const later=ks.map(x=>{const nx=PROGRAM.filter(q=>q.kind===x.k&&q.day>x.n.day&&!(state.sessions[q.sid]&&state.sessions[q.sid].done)).sort((a,b)=>a.day-b.day)[0];return nx?{p:nx,lock:x.n}:null}).filter(Boolean);
   return ks.map(x=>({p:x.n,lock:null})).concat(later)}
 /* gesture marks beside a head that can be tapped to flip (turn to the next view) or swiped to slide (a stack) */
-const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 .8v22.4" stroke-dasharray="2.4 1.7"/><path d="M10.3 4.2 6.4 5.3v13.4l3.9 1.1"/><path d="M13.7 3.2l4.4-1.2v20l-4.4-1.2"/><path d="M3.3 13.6c1.6 1.8 9 1.6 15.6-2.2"/><path d="M16.4 9.9l3.6.9-2 3.1"/></svg>';
+const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 2.8h3.8c4.1 0 6.7 2.6 6.7 6.2v3.1c0 3.4-3 5.6-7.2 5.6H9.4v2.6L3.2 15.4l6.2-4.9v2.6h2.3c2.5 0 3.9-1 3.9-2.6"/><path d="M8.5 2.8v4.6c3.3 0 6.6.9 7.1 3.2"/></svg>';
 /* turn a card over: it swings away to its edge, the new face (built when it's needed, so quick taps show the latest
    state) swings in on the spring curve. Used wherever a head carries the flip mark. */
 function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)return;el._flip=1;
