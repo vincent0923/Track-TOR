@@ -2446,3 +2446,6 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .goalcard .hdots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
 .goalcard .hdots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.3}
 .goalcard .hdots i.on{opacity:1}
+
+/* blank rows that keep a short archive card as tall as a full one: same box as a day row, nothing shown */
+.dl .dlpad{display:block;visibility:hidden;padding:13px 2px;border-top:1px solid transparent;font-size:14px;font-weight:700;line-height:inherit}
