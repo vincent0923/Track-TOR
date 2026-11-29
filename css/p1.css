@@ -485,6 +485,9 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 body.has-mini .tilebar{bottom:calc(174px + env(safe-area-inset-bottom))}
 body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))}
 .tilebar .fsreset{width:46px;height:46px}
+/* the edit bar floats over the cards, so its buttons are solid: the theme's own button look painted on the card
+   colour instead of see-through */
+.tilebar .fsreset{background-image:linear-gradient(color-mix(in srgb,var(--ink) 9%,transparent),color-mix(in srgb,var(--ink) 9%,transparent));background-color:var(--card)!important}
 .tilebar .fsreset svg{width:20px;height:20px}
 
 /* the deck (after codefronts "classic deck"): the cards behind sit square, each one a small step further right and
