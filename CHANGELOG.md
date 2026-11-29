@@ -6,6 +6,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.89a] — 2026-11-29
+
+### 删除 / Removed
+- 🧹 **删掉 9 套不常用的主题**：暖砂 · 流金、黏土 · 薄荷、奶油塑料、喷砂铝、黑皮压纹、冰蓝水钻、紫晶贴纸、陶瓷宝蓝、冰蓝拉丝。买它们花的 G 退回余额；正在用的自动换回草木 · 极光。只给它们用的字体和材质图也一起删了，App 更小。
+  **Nine little-used themes are gone**: Sand · Amber, Clay · Mint, Buttery Plastic, Bead-Blasted Aluminium, Pebbled Leather, Ice Crystal, Lavender Gems, Ceramic Cobalt, Ice-Blue Brushed. G spent on them is given back; anyone using one is moved to Aurora. The fonts and textures only they used are removed too.
+
+### 修复 / Fixed
+- 糖果塑料：一条只剩半截的样式让后面「加厚面板」那条一直没生效，现在卡片有了原本设计的亮边和更厚的唇边。
+  Candy Plastic: a broken half-rule had been swallowing the 'thicker panels' rule after it; cards now get their lit edge and deeper lip.
+
 ## [v1.88a] — 2026-11-29
 
 ### 改进 / Changed

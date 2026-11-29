@@ -49,30 +49,21 @@ function animateRings(root){requestAnimationFrame(()=>requestAnimationFrame(()=>
 /* ---------- theme: follow the phone, or fixed light / dark ---------- */
 /* themes: each has a light and a dark version. aurora is free; others are bought with G (settings.buys, settings.theme) */
 const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,sw:["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
-  {id:"ember",gloss:1,zh:"暖砂 · 流金",en:"Sand · Amber",price:60,sw:["#F4EFE9","#D9714E","#0B0908","#FFB020"]},
   {id:"toy",gloss:1,zh:"糖果塑料",en:"Candy Plastic",price:90,sw:["#F4F1EA","#EB3B24","#130C21","#9DF03A"],dz:"塑料按键、积木柱子、点阵底板",de:"Plastic keys, brick bars, a dotted board"},
-  {id:"pocket",gloss:1,zh:"奶油塑料",en:"Buttery Plastic",price:120,lit:1,sw:["#C6C9CB","#E7D4B4","#1B1C1E","#E39A2E"],dz:"油润塑料、凹碟方键、点阵屏、喇叭网孔",de:"Oily plastic, dished square keys, a dot-matrix screen, speaker holes"},
   {id:"eink",zh:"墨水屏",en:"E-Ink",price:120,sw:["#ECEBE6","#111111","#161616","#E6E5E0"],dz:"电子书屏：纸白底、墨黑字、细黑框、翻页时闪一下",de:"An e-reader screen: paper white, ink black, thin black rules, a flash as the page turns"},
-  {id:"mac",zh:"喷砂铝",en:"Bead-Blasted Aluminium",price:120,lit:1,sw:["#D6D7DA","#1C1C1E","#38393D","#0A84FF"],dz:"喷砂铝、钻石切边、黑色键帽",de:"Bead-blasted aluminium, diamond-cut edges, black keycaps"},
   {id:"aqua",zh:"水晶胶",en:"Aqua",price:120,sw:["#EEF0F3","#2F7DE0","#3B4048","#3A8AF0"],dz:"亮：蓝色水晶胶按钮、细条纹底、拉丝金属窗、半透明程序坞；暗：石墨灰的同一套",de:"Light: blue gel buttons, pinstripes, brushed-metal windows, a translucent dock; dark: the same in slate graphite"},
   {id:"ipod",zh:"白瓷",en:"Porcelain",price:120,lit:1,sw:["#FBFBFA","#2F7BEA","#151516","#2F7BEA"],dz:"高光白瓷面板、镀铬边、点按转盘",de:"Glossy porcelain face, chrome rim, a click wheel"},
   /* single-look themes: fix is the one mode they come in; the header switch hides */
   {id:"tm4",gloss:1,zh:"钴蓝磨砂",en:"Frosted Cobalt",price:120,fix:"dark",sw:["#123A6B","#2D76C6","#FFFFFF","#FF6E30"],dz:"圆柱按键、点阵屏、发光指示灯",de:"Cylinder keys, a dot-matrix screen, glowing LEDs"},
   {id:"skeuo",zh:"拉丝铝 · 霓虹",en:"Brushed Alloy",price:120,fix:"light",sw:["#86888D","#C4C6CA","#18191B","#1FF5DC"],dz:"金属旋钮、黑色表圈、青色霓虹",de:"Metal knobs, a black bezel, cyan neon"},
   {id:"braun",gloss:1,zh:"米白烤漆",en:"Cream Enamel",price:90,fix:"light",sw:["#D8D5CA","#F6F5EF","#1C1B18","#F26422"],dz:"方键、凹碟、滚花拨盘",de:"Square keys, concave dishes, a fluted dial"},
-  {id:"md",zh:"冰蓝拉丝",en:"Ice-Blue Brushed",price:120,fix:"light",sw:["#BFC6D0","#D3DAE3","#AEB9A2","#FF6A13"],dz:"冰蓝拉丝铝、段码液晶、橡胶小键",de:"Ice-blue brushed aluminium, a segment LCD, rubber keys"},
-  {id:"nikon",zh:"黑皮压纹",en:"Pebbled Leather",price:120,fix:"dark",sw:["#141517","#26272A","#9EA3AA","#E8302A"],dz:"压纹蒙皮、滚花拨盘、快门键",de:"Pebbled leatherette, knurled dials, a shutter button"},
   {id:"dyson",gloss:1,zh:"粉瓷 · 铜蓝",en:"Rose Ceramic · Copper Blue",price:120,lit:1,sw:["#EDDBD3","#C46F6C","#141936","#D49A5E"],dz:"亮：奶白陶瓷机身配玫瑰金属；暗：普鲁士蓝哑光配金铜；旋纹按钮、滤网纹样",de:"Light: cream ceramic with rose metal; dark: Prussian blue matte with rich copper; spun-ring buttons, filter grille"},
   /* iPod family (ipod:1): html[data-ipod]; the focus page becomes the player, a Now Playing screen over a click wheel (ipRender) */
   {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#D3B386","#D9DBDE","#4E5155","#3D3D41"],dz:"iPod classic：亮是银色铝机身、白转盘，放在 Apple Store 的木桌上；暗是黑色铝机身、黑转盘，放在铝合金展示台上",de:"iPod classic: light is silver aluminium with a white wheel on an Apple Store wooden table; dark is black aluminium with a black wheel on an aluminium display stand"},
   {id:"ipu2",ipod:1,zh:"U2 特别版",en:"U2 Special Edition",price:120,fix:"dark",sw:["#4E5155","#0A0A0B","#C42A22","#FFFFFF"],dz:"亮面黑色机身、红转盘，放在铝合金展示台上",de:"A glossy black body with a red wheel on an aluminium display stand"},
-  {id:"ipice",ipod:1,zh:"冰蓝水钻",en:"Ice Crystal",price:120,fix:"light",sw:["#A9CCEC","#E9F1F8","#4F8FCF","#FFFFFF"],dz:"冰蓝机身、拉丝银转盘、一圈圈水钻",de:"An ice-blue body, a spun-silver wheel, rings of rhinestones"},
-  {id:"iplav",ipod:1,zh:"紫晶贴纸",en:"Lavender Gems",price:120,fix:"light",sw:["#B7A5EE","#C9BCF4","#8A6CE8","#F05BA6"],dz:"闪粉紫机身、水晶中键、宝石和星星贴纸",de:"A glittery lavender body, a crystal centre button, gem and star stickers"},
   {id:"ipsmk",ipod:1,zh:"陶瓷烟灰",en:"Ceramic Smoke",price:120,sw:["#55585D","#7A9E73","#EFCB3F","#EEF0F2"],dz:"亮：烟灰亮面陶瓷机身、鼠尾草绿转盘、柠黄中键；暗：同色深釉",de:"Light: Glossy smoke-grey ceramic, a sage wheel, a lemon centre button; dark: the same in a deep glaze"},
   {id:"ipylw",ipod:1,zh:"陶瓷柠黄",en:"Ceramic Lemon",price:120,sw:["#EECE5C","#EDBB28","#5E5A3C","#F1F0EA"],dz:"亮：柠黄亮面陶瓷机身、黄转盘；暗：同色深釉",de:"Light: Glossy lemon ceramic, a yellow wheel; dark: the same in a deep glaze"},
-  {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"亮：青绿亮面陶瓷机身、绿转盘；暗：同色深釉",de:"Light: Glossy sage ceramic, a green wheel; dark: the same in a deep glaze"},
-  {id:"ipclr",ipod:1,zh:"陶瓷宝蓝",en:"Ceramic Cobalt",price:120,sw:["#3E55C8","#2A3BB0","#DDE3F7","#7FA2FF"],dz:"亮：宝蓝亮面陶瓷机身、宝蓝转盘；暗：同色深釉",de:"Light: Glossy cobalt ceramic, a cobalt wheel; dark: the same in a deep glaze"},
-  {id:"clay",gloss:1,zh:"黏土 · 薄荷",en:"Clay · Mint",price:90,fix:"light",sw:["#E3E1DA","#FFFFFF","#C7C5BD","#7CE8C4"],dz:"斜投影积木、网格纸、发光圆环",de:"Blocks with slanted shadows, grid paper, a glowing ring"}];
+  {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"亮：青绿亮面陶瓷机身、绿转盘；暗：同色深釉",de:"Light: Glossy sage ceramic, a green wheel; dark: the same in a deep glaze"}];
 /* ---------- the app icon: a paper envelope with a scratch card, dyed in the look's own colour (tools/icons.py),
    with a symbol the user picks. icons/<theme>-<light|dark>-<symbol>.webp is the tile, -m.webp maskable, -a.png for
    iPhone, .json its manifest. ICON_V: bump when the pictures are remade ---------- */
@@ -451,62 +442,8 @@ function ipRnd(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=M
 function ipDecoUrl(th){if(IP_DECO.has(th))return IP_DECO.get(th);const f=IP_ART[th];const svg=f?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 61.8 103.5" preserveAspectRatio="none">'+f()+'</svg>':"";
   const u=svg?'url("data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g,"%27")+'")':"none";IP_DECO.set(th,u);return u}
 const IP_STAR=(R,k)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*(k||.46):R;d+=(i?"L":"M")+(r*Math.cos(a)).toFixed(3)+","+(r*Math.sin(a)).toFixed(3)}return d+"Z"};
-const IP_ART={
-  /* ice crystal: rhinestones in silver cups, a ring round the screen window and one round the wheel, more scattered
-     over the lower half, a few catching the light in four-pointed glints */
-  ipice:()=>{const r=ipRnd(11),U=[];
-    const gem=(x,y,s)=>U.push('<use href="#rs" x="'+(x-s*1.3).toFixed(2)+'" y="'+(y-s*1.3).toFixed(2)+'" width="'+(s*2.6).toFixed(2)+'" height="'+(s*2.6).toFixed(2)+'"/>');
-    /* round the screen: a rounded rectangle 1.3 mm outside the window */
-    const x0=3.35,y0=6.25,x1=58.45,y1=48.75,rr=2.6,st=1.2;const per=[];
-    const seg=(ax,ay,bx,by)=>{const L=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.round(L/st));for(let i=0;i<n;i++)per.push([ax+(bx-ax)*i/n,ay+(by-ay)*i/n])};
-    const arc=(cx,cy,a0)=>{for(let i=0;i<3;i++){const a=a0+i*Math.PI/6;per.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)])}};
-    seg(x0+rr,y0,x1-rr,y0);arc(x1-rr,y0+rr,-Math.PI/2);seg(x1,y0+rr,x1,y1-rr);arc(x1-rr,y1-rr,0);seg(x1-rr,y1,x0+rr,y1);arc(x0+rr,y1-rr,Math.PI/2);seg(x0,y1-rr,x0,y0+rr);arc(x0+rr,y0+rr,Math.PI);
-    per.forEach(([x,y])=>gem(x,y,.5));
-    /* round the wheel */
-    const WR=20.05,n=Math.round(2*Math.PI*WR/1.22);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;gem(30.9+WR*Math.cos(a),75+WR*Math.sin(a),.5)}
-    /* scattered below, denser toward the bottom, never on the wheel */
-    const sc=[];for(let k=0;k<400&&sc.length<58;k++){const x=2.6+r()*56.6,y=52+Math.pow(r(),.7)*49,s=.3+r()*r()*.55;
-      if(Math.hypot(x-30.9,y-75)<21.3+s)continue;if(y>96&&(x<5+(y-96)||x>56.8-(y-96)))continue;if(sc.some(([a,b,c])=>Math.hypot(a-x,b-y)<c+s+.9))continue;sc.push([x,y,s])}
-    sc.forEach(([x,y,s])=>gem(x,y,s));
-    const glint=[];for(let k=0;k<7;k++){const p=k<3?per[(r()*per.length)|0]:sc[(r()*sc.length)|0];if(p)glint.push('<path transform="translate('+(p[0]+.15).toFixed(2)+' '+(p[1]-.15).toFixed(2)+') scale('+(1.1+r()*1.1).toFixed(2)+') rotate('+(r()*20-10).toFixed(1)+')" d="M0-1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1Z" fill="#fff" opacity=".95"/>')}
-    return '<defs><radialGradient id="rsc" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#F4F8FC"/><stop offset=".7" stop-color="#B9C8D7"/><stop offset="1" stop-color="#7F94AA"/></radialGradient>'
-      +'<radialGradient id="rsg" cx=".38" cy=".34" r=".72"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".32" stop-color="#EEF5FC"/><stop offset=".62" stop-color="#BDD2E6"/><stop offset=".86" stop-color="#7E9AB8"/><stop offset="1" stop-color="#5E7894"/></radialGradient>'
-      +'<symbol id="rs" viewBox="-1.3 -1.3 2.6 2.6"><ellipse cx=".12" cy=".22" rx="1.12" ry="1.1" fill="#3E5F86" opacity=".28"/><circle r="1.12" fill="url(#rsc)"/><circle r=".9" fill="url(#rsg)"/>'
-      +'<path d="M0-.9L.26-.26L.9 0L.26.26L0 .9L-.26.26L-.9 0L-.26-.26Z" fill="#fff" opacity=".5"/><path d="M-.64-.64L0-.3L.64-.64L.3 0L.64.64L0 .3L-.64.64L-.3 0Z" fill="#9FB8D2" opacity=".35"/>'
-      +'<circle r=".3" fill="#F7FBFF"/><circle cx="-.34" cy="-.4" r=".17" fill="#fff"/><circle r=".9" fill="none" stroke="#6E88A6" stroke-width=".07" opacity=".7"/></symbol></defs>'+U.join("")+glint.join("")},
-  /* lavender: a pearly glitter over the whole body and glossy faceted stickers: an emerald, stars, a crystal heart,
-     a gold flower, a round pink stone, a cut lavender stone and a button */
-  iplav:()=>{const r=ipRnd(23);let gl="";
-    for(let k=0;k<900;k++){const x=r()*61.8,y=r()*103.5,q=r(),s=.06+q*q*.22,c=q>.93?"#FFE3F6":q>.86?"#DDF3FF":"#FFFFFF";gl+='<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+s.toFixed(3)+'" fill="'+c+'" opacity="'+(.35+q*.6).toFixed(2)+'"/>'}
-    for(let k=0;k<14;k++){const x=r()*61.8,y=r()*103.5,z=.5+r()*.8;gl+='<path transform="translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+z.toFixed(2)+')" d="M0-1Q.08-.08 1 0Q.08.08 0 1Q-.08.08-1 0Q-.08-.08 0-1Z" fill="#fff" opacity=".85"/>'}
-    const star=(x,y,R,rot,c1,c2,c3)=>{let f="";const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?R*.47:R;pts.push([rr*Math.cos(a),rr*Math.sin(a)])}
-      for(let i=0;i<10;i++){const a=pts[i],b=pts[(i+1)%10];f+='<path d="M0,0L'+a[0].toFixed(3)+','+a[1].toFixed(3)+'L'+b[0].toFixed(3)+','+b[1].toFixed(3)+'Z" fill="'+(i%2?c2:c1)+'"/>'}
-      return '<g transform="translate('+x+' '+y+') rotate('+rot+')" filter="url(#sh)"><path d="'+IP_STAR(R,.47)+'" fill="'+c3+'"/>'+f+'<path d="'+IP_STAR(R,.47)+'" fill="none" stroke="'+c3+'" stroke-width="'+(R*.06).toFixed(3)+'" opacity=".7"/><ellipse cx="'+(-R*.18).toFixed(2)+'" cy="'+(-R*.38).toFixed(2)+'" rx="'+(R*.16).toFixed(2)+'" ry="'+(R*.08).toFixed(2)+'" fill="#fff" opacity=".85" transform="rotate(-30)"/></g>'};
-    const heart='M0 3.3C-.6 2.6-3.6.6-3.6-1.4A1.9 1.9 0 0 1 0-2.3A1.9 1.9 0 0 1 3.6-1.4C3.6.6.6 2.6 0 3.3Z';
-    return '<defs><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx=".18" dy=".4" stdDeviation=".35" flood-color="#4B2A92" flood-opacity=".45"/></filter>'
-      +'<radialGradient id="hg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FF9CCB"/><stop offset=".5" stop-color="#EC3E8D"/><stop offset="1" stop-color="#B01762"/></radialGradient>'
-      +'<radialGradient id="fg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".6" stop-color="#F4B63E"/><stop offset="1" stop-color="#C9811A"/></radialGradient>'
-      +'<radialGradient id="pg" cx=".38" cy=".34" r=".75"><stop offset="0" stop-color="#FFE0EC"/><stop offset=".45" stop-color="#F6A3C1"/><stop offset="1" stop-color="#C9608A"/></radialGradient>'
-      +'<linearGradient id="eg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C8F5B0"/><stop offset=".5" stop-color="#7FCF66"/><stop offset="1" stop-color="#3E9A3A"/></linearGradient>'
-      +'<linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBF6FF"/><stop offset=".55" stop-color="#E3D3FA"/><stop offset="1" stop-color="#B9A2EA"/></linearGradient>'
-      +'<radialGradient id="bg" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#C9B8FA"/><stop offset="1" stop-color="#8E74E4"/></radialGradient></defs>'
-      +'<g opacity=".9">'+gl+'</g>'
-      /* emerald, top left */
-      +'<g transform="translate(5.4 5.4) rotate(-14)" filter="url(#sh)"><path d="M-2.2-1.2L-1.4-1.9H1.4L2.2-1.2V1.2L1.4 1.9H-1.4L-2.2 1.2Z" fill="#3F9A3C"/><path d="M-2.2-1.2L-1.4-1.9H1.4L2.2-1.2L1.4-.9H-1.4Z" fill="#D2F7BE"/><path d="M2.2-1.2V1.2L1.4.9V-.9Z" fill="#5DB34E"/><path d="M-2.2-1.2V1.2L-1.4.9V-.9Z" fill="#9BE07E"/><path d="M-1.4-.9H1.4V.9H-1.4Z" fill="url(#eg)"/><path d="M-1.1-.7H.2L-.6.2H-1.1Z" fill="#fff" opacity=".55"/></g>'
-      +star(57.6,25,2.4,12,"#F6B7EE","#D776D2","#B4469F")
-      /* crystal heart, left */
-      +'<g transform="translate(7.6 64) rotate(-12)" filter="url(#sh)"><path d="'+heart+'" fill="url(#hg)"/><path d="M0-2.3L-1.6.2L0 3.3Z" fill="#FF8FC0" opacity=".55"/><path d="M0-2.3L1.6.2L0 3.3Z" fill="#B8145F" opacity=".35"/><path d="M-3.6-1.4L-1.6.2L0-2.3Z" fill="#FFC2DD" opacity=".5"/><ellipse cx="-1.9" cy="-1.5" rx=".8" ry=".35" fill="#fff" opacity=".85" transform="rotate(-35 -1.9 -1.5)"/></g>'
-      /* round pink stone */
-      +'<g transform="translate(5.6 73.6)" filter="url(#sh)"><circle r="1.25" fill="url(#pg)"/><path d="M0-1.25L.38-.38L1.25 0L.38.38L0 1.25L-.38.38L-1.25 0L-.38-.38Z" fill="#fff" opacity=".35"/><circle cx="-.42" cy="-.48" r=".24" fill="#fff"/></g>'
-      /* gold flower */
-      +'<g transform="translate(55 57.5) rotate(10)" filter="url(#sh)">'+[0,72,144,216,288].map(a=>'<circle cx="'+(1.35*Math.cos((a-90)*Math.PI/180)).toFixed(2)+'" cy="'+(1.35*Math.sin((a-90)*Math.PI/180)).toFixed(2)+'" r="1.3" fill="url(#fg)"/>').join("")+'<circle r=".95" fill="#FFE59A"/><circle cx="-.3" cy="-.35" r=".3" fill="#fff" opacity=".8"/>'+[0,72,144,216,288].map(a=>'<circle cx="'+(1.6*Math.cos((a-100)*Math.PI/180)).toFixed(2)+'" cy="'+(1.6*Math.sin((a-100)*Math.PI/180)).toFixed(2)+'" r=".28" fill="#fff" opacity=".7"/>').join("")+'</g>'
-      +star(59,59.6,.95,0,"#3E6EE8","#2449B8","#1C379A")
-      /* cut lavender stone, right */
-      +'<g transform="translate(56.6 82) rotate(18)" filter="url(#sh)"><path d="M-1.2-2H1.2L1.9-1.2V1.2L1.2 2H-1.2L-1.9 1.2V-1.2Z" fill="#A58BE6"/><path d="M-1.2-2H1.2L1.9-1.2V1.2L1.2 2H-1.2L-1.9 1.2V-1.2Z" fill="url(#lg)" opacity=".95"/><path d="M-.8-1.2H.8V1.2H-.8Z" fill="#CDB8F6"/><path d="M-1.2-2L-.8-1.2H.8L1.2-2Z" fill="#fff" opacity=".7"/><path d="M1.9-1.2L.8-1.2V1.2L1.9 1.2Z" fill="#9A80DC" opacity=".6"/></g>'
-      +star(6.2,91.5,1.5,-14,"#7AD3C2","#3FA898","#2C7F74")
-      /* button */
-      +'<g transform="translate(8.6 98)" filter="url(#sh)"><circle r="2.1" fill="url(#bg)"/><circle r="1.6" fill="none" stroke="#D8CCFB" stroke-width=".18"/>'+[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]].map(([a,b])=>'<circle cx="'+a+'" cy="'+b+'" r=".3" fill="#6247C4"/>').join("")+'<ellipse cx="-.9" cy="-1.1" rx=".6" ry=".25" fill="#fff" opacity=".6" transform="rotate(-35 -.9 -1.1)"/></g>'
-      +star(50.6,97.4,1.1,8,"#FFFFFF","#E3DEF2","#B5ACCF")+star(56.4,96.6,2.3,-10,"#C9A6FA","#9C72EA","#7550C9")}};
+const IP_ART={};
+
 /* the set being done sits in the middle of its row; done sets slide off to the left and fade (CSS mask) */
 function setsCenter(){const v=$(".f-sets"),t=v&&v.firstElementChild;if(!t)return;
   const c=t.querySelector(".cur")||[...t.querySelectorAll(".dn")].pop()||t.firstElementChild,ip=ipodOn(),

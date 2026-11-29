@@ -83,7 +83,7 @@ const PX=(function(){let cv=null,c=null,W=0,H=0,ps=[],run=false,led=null,flash=0
       c.fillStyle="rgba(107,184,255,"+(b*.28)+")";c.beginPath();c.arc(x,y,5.5,0,7);c.fill();
       c.fillStyle="rgba(235,246,255,"+b+")";c.beginPath();c.arc(x,y,2.3,0,7);c.fill()}}
   function frame(){c.clearRect(0,0,W,H);
-    if(flash>0){c.fillStyle="rgba("+(document.documentElement.dataset.theme==="nikon"?"255,255,255":"200,230,255")+","+(flash*.4)+")";c.fillRect(0,0,W,H);flash-=.09}
+    if(flash>0){c.fillStyle="rgba("+("200,230,255")+","+(flash*.4)+")";c.fillRect(0,0,W,H);flash-=.09}
     if(led)drawLed();
     for(let i=ps.length-1;i>=0;i--){const p=ps[i];p.vy+=p.g||0;if(p.drag){p.vx*=p.drag;p.vy*=p.drag}if(p.sway)p.vx+=Math.sin((p.t=(p.t||0)+.08))*p.sway;
       p.x+=p.vx;p.y+=p.vy;p.a=(p.a||0)+(p.va||0);if(p.sq)p.sq*=.86;
@@ -202,28 +202,19 @@ function mdP(x,y,ang,sp){const w=rnd(34,46),sh=pick(MD_SHELL),im=MD_COVERS.lengt
       c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1;c.stroke()}}}
 const THEME_FX={
   aurora:{make:leafP,snd:big=>{(big?[784,988,1175,1568]:[988,1319]).forEach((f,i)=>bell(f,i*.09,.05))}},
-  ember:{make:(x,y,a,s)=>foilP(x,y,a,s,["#FFB020","#F7D78A","#E8A64A","#D9714E"]),snd:big=>{(big?[659,831,988,1319]:[831,1109]).forEach((f,i)=>bell(f,i*.11,.055))}},
   dyson:{make:flowerP,snd:big=>{whoosh(0,big?.07:.045);(big?[880,1109,1319]:[1109]).forEach((f,i)=>bell(f,.12+i*.1,.045))}},
   eink:{make:inkP,snd:big=>{fxHit(0,.12,3200,.5,big?.06:.04,"highpass");fxHit(.05,.18,1400,.6,big?.05:.03,"bandpass");if(big)fxHit(.22,.14,3000,.5,.05,"highpass")}},
   aqua:{make:gelP,snd:big=>{(big?[784,1047,1319,1568]:[1047,1568]).forEach((f,i)=>bell(f,i*.08,.05));tone(2400,0,.01,"sine",.03)}},
-  mac:{make:glintP,snd:big=>{bell(big?1568:1760,0,.06);if(big)bell(2349,.12,.04)}},
   ipc:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);bell(big?1319:1568,.02,.06);if(big)bell(1976,.14,.04)}},
   ipu2:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[659,988,1319,1976]:[988,1319]).forEach((f,i)=>bell(f,.02+i*.09,.05))}},
-  ipice:{make:glintP,snd:big=>{(big?[1568,1976,2349,3136]:[1976,2637]).forEach((f,i)=>bell(f,i*.07,.04))}},
-  iplav:{make:flowerP,snd:big=>{(big?[1047,1319,1568,2093]:[1319,1760]).forEach((f,i)=>bell(f,i*.08,.05))}},
   ipsmk:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   ipylw:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[880,1319,1760]:[1319]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   ipgrn:{make:leafP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[698,1047,1397]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
-  ipclr:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1175,1568]:[1175]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   ipod:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);bell(big?1319:1568,.02,.06);if(big)bell(1976,.14,.04)}},
-  md:{make:mdP,snd:big=>{fxHit(0,.02,2600,1.4,.08);fxHit(.06,.03,1500,1.2,.07);(big?[784,988,1175,1568]:[1175,1568]).forEach((f,i)=>chip(f,.1+i*.05,.06,.03))}},
-  nikon:{make:silverP,shutter:true,snd:big=>{fxHit(0,.02,3000,1.5,.12);fxHit(.07,.03,1800,1.2,.1);tone(110,.0,.06,"sine",.12,70);if(big){fxHit(.25,.02,3000,1.5,.1);fxHit(.32,.03,1800,1.2,.08)}}},
   toy:{make:brickP,snd:big=>{const n=big?16:7;for(let k=0;k<n;k++)fxHit(k*.03+Math.random()*.03,.03,rnd(2400,5200),2.5,.08);tone(big?520:760,0,.12,"sine",.12,big?120:200)}},
   skeuo:{make:bearingP,ring:true,snd:big=>{tone(180,0,big?.6:.4,"sine",.14,big?1100:800);for(let k=0;k<(big?6:3);k++)clink(rnd(1800,3400),.05+k*.07,.06)}},
   tm4:{led:true,snd:big=>{(big?[523,659,784,1047,1319,1568,2093]:[784,1047,1568]).forEach((f,i)=>{chip(f,i*.045,.08,.05);tone(f/2,i*.045,.1,"sawtooth",.025)});if(big)tone(220,0,1,"sawtooth",.03,1760)}},
-  braun:{make:discP,snd:big=>{ding(big?1047:1319,0);if(big)ding(784,.22);tone(3000,0,.01,"square",.03)}},
-  clay:{make:blobP,snd:big=>{for(let k=0;k<(big?5:2);k++)plop(rnd(220,420),k*.08,.16)}},
-  pocket:{make:pixelP,snd:big=>{(big?[523,659,784,1047,784,1047,1319,1568]:[988,1319]).forEach((f,i)=>chip(f,i*.06,.06,.05));fxHit(0,.04,8000,1,.05,"highpass")}}};
+  braun:{make:discP,snd:big=>{ding(big?1047:1319,0);if(big)ding(784,.22);tone(3000,0,.01,"square",.03)}}};
 const themeFx=()=>THEME_FX[document.documentElement.dataset.theme];
 /* one burst: pieces fly from (x,y) in a cone around ang */
 function pxBurst(t,x,y,n,ang,spread,s0,s1,big){if(t.led){PX.wave(x,y,big);return}
@@ -246,7 +237,7 @@ function themedCannons(t){const [W,H]=PX.size();[0,250,500].forEach(d=>setTimeou
 /* themed sounds for ticks, a finished exercise, the end of a rest, the finished session and taps */
 /* the iPod skins: the wheel's own tiny click as it turns */
 const IP_SFX={detent:()=>click(3400,1.6,.05),tap:()=>tone(3000,0,.006,"square",.025)};
-const SFX_TH={ipc:IP_SFX,ipu2:IP_SFX,ipice:IP_SFX,iplav:IP_SFX,ipclr:IP_SFX,ipsmk:IP_SFX,ipylw:IP_SFX,ipgrn:IP_SFX,
+const SFX_TH={ipc:IP_SFX,ipu2:IP_SFX,ipsmk:IP_SFX,ipylw:IP_SFX,ipgrn:IP_SFX,
   tm4:{tick:()=>{chip(1047,0,.05,.05);chip(2093,.05,.07,.045)},ex:()=>[523,659,784,1047,1568].forEach((f,i)=>chip(f,i*.05,.07,.05)),
     rest:()=>{chip(1568,0,.06);chip(1568,.12,.06)},done:()=>{[523,659,784,1047,1319,1568,2093].forEach((f,i)=>{chip(f,i*.06,.1,.05);tone(f/2,i*.06,.12,"sawtooth",.02)})},tap:()=>chip(2400,0,.012,.03),detent:()=>click(1700,1,.07,190),land:()=>{click(1200,.9,.09,140);chip(523,.02,.05,.03)}},
   skeuo:{tick:()=>clink(2200,0,.09),ex:()=>[1600,2000,2400,3000].forEach((f,i)=>clink(f,i*.07,.07)),rest:()=>{clink(1500,0);clink(1500,.2)},
@@ -257,8 +248,4 @@ const SFX_TH={ipc:IP_SFX,ipu2:IP_SFX,ipice:IP_SFX,iplav:IP_SFX,ipclr:IP_SFX,ipsm
   aqua:{tick:()=>{bell(1568,0,.05);tone(3200,0,.008,"sine",.03)},ex:()=>[1047,1319,1568].forEach((f,i)=>bell(f,i*.08,.05)),rest:()=>{bell(1319,0,.05);bell(1319,.22,.05)},
     done:()=>[784,1047,1319,1568,2093].forEach((f,i)=>bell(f,i*.09,.05)),tap:()=>tone(3000,0,.008,"sine",.035)},
   braun:{tick:()=>{tone(2600,0,.008,"square",.04);ding(1319,.01,.1)},ex:()=>{ding(1319,0);ding(1047,.18)},rest:()=>{ding(1047,0);ding(1047,.3)},
-    done:()=>{ding(1047,0);ding(1319,.2);ding(1568,.4);ding(2093,.65,.1)},tap:()=>tone(2600,0,.008,"square",.04)},
-  clay:{tick:()=>plop(340,0,.22),ex:()=>[260,330,400,500].forEach((f,i)=>plop(f,i*.08,.17)),rest:()=>{plop(220,0);plop(220,.2)},
-    done:()=>[260,330,400,500,620].forEach((f,i)=>plop(f,i*.09,.18)),tap:()=>tone(520,0,.03,"sine",.08,300),detent:()=>{click(700,.7,.05);tone(320,0,.035,"sine",.09,200)},land:()=>plop(300,0,.2)},
-  pocket:{tick:()=>{chip(988,0,.04);chip(1319,.04,.06)},ex:()=>[659,784,988,1319].forEach((f,i)=>chip(f,i*.06)),rest:()=>{chip(1319,0,.06);chip(988,.1,.08)},
-    done:()=>{[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>chip(f,i*.07,.08));fxHit(.56,.05,8000,1,.05,"highpass")},tap:()=>chip(1800,0,.015,.03),detent:()=>click(1500,1,.07,180),land:()=>{click(1100,.9,.09,130);chip(659,.02,.04,.03)}}};
+    done:()=>{ding(1047,0);ding(1319,.2);ding(1568,.4);ding(2093,.65,.1)},tap:()=>tone(2600,0,.008,"square",.04)}};
