@@ -153,6 +153,7 @@ h1,h2,h3,p{margin:0}
 .dock button span{display:none}
 .dock button[aria-selected="true"]{color:var(--on-ac)}
 .dock button[aria-selected="true"] span{display:inline}
+.dock{touch-action:none}
 .dock .pc{position:absolute;z-index:0;top:6px;left:0;height:48px;border-radius:999px;background:var(--ac);box-shadow:0 6px 18px -6px var(--ac);transition:transform .45s var(--spring),width .45s var(--spring)}
 
 /* bottom sheet */

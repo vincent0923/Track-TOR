@@ -1212,7 +1212,20 @@ function show(v,anim,keep){if(anim)einkFlash();cur=v;dustApply();miniSize();docu
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
-document.querySelector(".dock").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}});
+document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}});
+/* sliding a finger along the dock drags the highlight with it; let go and it settles on the nearest tab */
+const dockDrag={x0:0,on:false,done:false,base:0};
+(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"),bs=()=>[...d.querySelectorAll("[data-v]")];let id=null,last=null;
+  const near=x=>{let best=null,bd=1e9;bs().forEach(b=>{const c=b.offsetLeft+b.offsetWidth/2,k=Math.abs(c-x);if(k<bd){bd=k;best=b}});return best};
+  d.addEventListener("pointerdown",e=>{id=e.pointerId;dockDrag.x0=e.clientX;dockDrag.on=false;const m=/translateX\(([-\d.]+)px/.exec(pc.style.transform);dockDrag.base=m?+m[1]:0});
+  d.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-dockDrag.x0;
+    if(!dockDrag.on){if(Math.abs(dx)<8)return;dockDrag.on=true;d.setPointerCapture(id);pc.style.transition="none";last=null}
+    const L=bs(),lo=L[0].offsetLeft-6,hi=L[L.length-1].offsetLeft+L[L.length-1].offsetWidth-pc.offsetWidth-6,x=Math.max(lo,Math.min(hi,dockDrag.base+dx));
+    pc.style.transform="translateX("+x+"px)";const b=near(x+6+pc.offsetWidth/2);if(b!==last){if(last)buzz(5);last=b}});
+  const end=e=>{if(e.pointerId!==id)return;id=null;if(!dockDrag.on)return;dockDrag.on=false;dockDrag.done=true;setTimeout(()=>{dockDrag.done=false},350);pc.style.transition="";
+    const m=/translateX\(([-\d.]+)px/.exec(pc.style.transform),b=near((m?+m[1]:0)+6+pc.offsetWidth/2);
+    if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}else placePc(true)};
+  d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)})();
 addEventListener("resize",()=>placePc(false));
 $("#meBtn").addEventListener("click",meSheet);
 /* COROS (js/coros.js): the header dot syncs; it turns while syncing and is green once synced today. On open, a
