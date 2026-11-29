@@ -193,11 +193,12 @@ function heroHtml(){const L=heroLists();
   if(heroSide&&!L.l.length)heroSide=0;if(!heroSide&&!L.r.length)heroSide=1;
   return fsWrap("hero",heroSideCard(heroSide),L.r.length&&L.l.length?1:0)}
 const HERO_FS={get:()=>heroSideCard(heroSide^1),commit:()=>{heroSide^=1},render:heroHtml,peekDir:-1};
-function heroFlip(){const host=fsHost("hero"),sc=host&&host.querySelector(".hcard:not(.fs-under)"),L=heroLists(),n=(heroSide?L.l:L.r).length;if(!sc||n<2)return;
-  SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY(90deg)";
-  setTimeout(()=>{if(heroSide)heroLi++;else heroRi++;const k=document.createElement("div");k.innerHTML=heroSideCard(heroSide);const nn=k.firstElementChild;
-    nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY(-90deg)";sc.replaceWith(nn);animateRings(nn);void nn.offsetWidth;
-    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";nn.style.transform=""},520)},180)}
+function heroFlip(){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),L=heroLists(),n=(heroSide?L.l:L.r).length;if(!sc||n<2||heroFlip.busy)return;
+  heroFlip.busy=true;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY(90deg)";
+  /* the stack is redrawn the usual way (so the new top card keeps its swipe), then the new card turns in */
+  setTimeout(()=>{if(heroSide)heroLi++;else heroRi++;fsRender("hero");const nn=fsHost("hero").querySelector(".fs-top");animateRings(nn);
+    nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY(-90deg)";void nn.offsetWidth;
+    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";heroFlip.busy=false},520)},180)}
 /* ---------- calendar: weeks (folded) or months, a frosted swipe stack; finger right goes back, "Today" returns ---------- */
 let weekOff=0;
 function calCard(off){const marks=dayMarks(),now=new Date(),t=today(),head='<div class="days">'+(LANG==="en"?["M","T","W","T","F","S","S"]:["一","二","三","四","五","六","日"]).map(w=>'<span class="dw">'+w+'</span>').join("");
