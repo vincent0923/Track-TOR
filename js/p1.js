@@ -164,6 +164,10 @@ function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)}
   /* ready ones first, then the session after each: it can be read but not started until the one before is done */
   const later=ks.map(x=>{const nx=PROGRAM.filter(q=>q.kind===x.k&&q.day>x.n.day&&!(state.sessions[q.sid]&&state.sessions[q.sid].done)).sort((a,b)=>a.day-b.day)[0];return nx?{p:nx,lock:x.n}:null}).filter(Boolean);
   return ks.map(x=>({p:x.n,lock:null})).concat(later)}
+/* gesture marks beside a head that can be tapped to flip (turn to the next view) or swiped to slide (a stack) */
+const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5H4v13h3"/><path d="M11 2l8 3.2v13.6L11 22z"/><path d="M3 11.2c3 3.2 8.2 4 15.6 3.4" stroke-width="2.6"/><path d="M15.6 11.4l4 3.1-3.6 3.6" stroke-width="2.6"/></svg>';
+const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="10" height="15" rx=".5"/><path d="M12.5 4.5h3v15h-3" opacity=".6"/><path d="M15.5 4.5h3v15h-3" opacity=".38"/><path d="M18.5 4.5h3v15h-3" opacity=".2"/></svg>';
+function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
 function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
   return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'" style="--kc:var(--'+p.kind+')"><i class="glowring"></i>'
     /* top right: start this one (ready cards), or in the same spot the ✨ explanation (previews only) */
@@ -171,7 +175,7 @@ function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=
       :(dn?'<button class="mini hreset" data-act="hreset" data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
       +'<button class="hgo" data-act="start" data-sid="'+p.sid+'">'+ICON.play+'<span>'+(dn?dn+'/'+tot:T('开练','Grind'))+'</span></button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
-    +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+'</p>'
+    +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,heroTwo())+'</p>'
     +'<h2><i class="kd" style="background:var(--'+p.kind+')"></i>'+LAB(p)+'</h2></div>'
     +'<p class="meta" data-act="hopen" role="button" tabindex="0" aria-expanded="'+heroOpen+'">'+T(p.ex.length+' 个动作 · '+tot+' 组 · 约 '+Math.round(tot*1.6)+' 分钟',p.ex.length+' moves · '+tot+' sets · ~'+Math.round(tot*1.6)+' min')+'<span class="hchev">'+ICON.chev+'</span></p>'
     +'<div class="exwrap" data-act="hopen"><div><ul class="exl">'+p.ex.map((e,i)=>'<li class="'+(sets[i].length&&sets[i].every(x=>x.d)?"dn":"")+'"><span>'+NS(e)+(engTempo(e)?' <i class="slow">'+T('慢速','Slow')+'</i>':'')+'</span><b>'+e.sets+' × '+e.target+(e.unit==="个"?"":" "+U(e.unit))+'</b></li>').join("")+'</ul>'
@@ -184,6 +188,7 @@ function freeHintHtml(){const f=typeof freePattern==="function"&&freePattern();i
    readable but not startable yet); swiping swaps which is on top. With a three- or four-day split each card holds
    several days: a tap on its head flips the card over to the next day (heroRi / heroLi), dots show how many. */
 let heroSide=0,heroRi=0,heroLi=0;
+function heroTwo(){const L=heroLists();return !!(L.r.length&&L.l.length)}
 function heroLists(){const deck=heroDeck();return {r:deck.filter(d=>!d.lock),l:deck.filter(d=>d.lock)}}
 function heroSideCard(side){const L=heroLists(),list=side?L.l:L.r;if(!list.length)return null;const n=list.length,i=side?heroLi:heroRi,x=list[((i%n)+n)%n];
   return heroCard(x.p,x.lock,n,((i%n)+n)%n)}
@@ -208,7 +213,7 @@ function calCard(off){const marks=dayMarks(),now=new Date(),t=today(),head='<div
   else{const first=new Date(now.getFullYear(),now.getMonth()+off,1),ms=weekStart(first);
     for(let i=0;i<42;i++){const d=new Date(ms);d.setDate(ms.getDate()+i);if(i===35&&d.getMonth()!==first.getMonth())break;if(d.getMonth()===first.getMonth())vis.push(ymd(d));body+=dayCell(ymd(d),marks,d.getMonth()!==first.getMonth())}label=first}
   body+="</div>";
-  return '<section class="card cal"><div class="wk-h"><b>'+(LANG==="en"?MON_EN[label.getMonth()]:(label.getMonth()+1)+'月')+(label.getFullYear()!==now.getFullYear()?" "+label.getFullYear():"")+'</b>'
+  return '<section class="card cal"><div class="wk-h"><b>'+(LANG==="en"?MON_EN[label.getMonth()]:(label.getMonth()+1)+'月')+(label.getFullYear()!==now.getFullYear()?" "+label.getFullYear():"")+'</b>'+gestHtml(0,1)
     +'<span class="sp"></span>'+(off?'<button class="fsreset" data-act="caltoday" aria-label="'+T('回到今天','Back to today')+'">'+ICON.reset+'</button>':'')
     +'<button class="mini chev" data-act="month" aria-expanded="'+monthOpen+'" aria-label="'+(monthOpen?T("收起整月","Collapse the month"):T("展开整月","Show the month"))+'">'+ICON.chev+'</button></div>'
     +body+calPill(vis)+'</section>'}
@@ -682,7 +687,7 @@ function archCardHtml(){const keys=dietDays().slice(0,3),md=d=>(dateObj(d).getMo
   if(!keys.length)return dietCard(0);
   return '<section class="card archc" data-act="archopen" role="button" tabindex="0" aria-label="'+T('打开归档','Open the archive')+'"><div class="row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div><div class="dl">'
     +keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);return '<div class="dr"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'</div>'}).join("")+'</div></section>'}
-function archSheet(){openSheet('<div class="sh-h"><h3>'+T('归档','Archive')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><div class="archsh">'+dietListHtml()+'</div>');
+function archSheet(){openSheet('<div class="sh-h"><h3>'+T('归档','Archive')+gestHtml(0,dietDays().length>7)+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><div class="archsh">'+dietListHtml()+'</div>');
   if($('#sheet .fstack[data-fs="diet"]'))fsBind("diet",DIET_FS)}
 function dietListHtml(){const n=Math.ceil(dietDays().length/7);if(dietGrp>=n)dietGrp=Math.max(0,n-1);return fsWrap("diet",dietCard(dietGrp),n-1)}
 const DIET_FS={get:dir=>{const n=Math.ceil(dietDays().length/7),g=dietGrp+dir;return g<0||g>=n?null:dietCard(g)},commit:dir=>{dietGrp+=dir},render:dietListHtml,peekDir:1};
@@ -830,7 +835,7 @@ function brickUnit(mx){return [1,2,5,10,20,25,50,100,200,500].find(u=>mx/u<=9)||
 function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],dec=M.dec,S=mainStats(R);
   const lab=R?T('过去 '+R+' 天','Last '+R+' days'):T('有史以来','All time'),f=v=>(+v).toFixed(dec);
   const rate=S.per!=null?(S.per<1.5?T('每天 +'+f(1/S.per)+' '+u,'+'+f(1/S.per)+' '+u+' a day'):T('平均 '+Math.round(S.per)+' 天 +1','+1 every '+Math.round(S.per)+' days')):S.dir<0?T('在下降','Going down'):S.days.length>=3?T('持平','Holding'):'';
-  const head='<span class="tl"><i style="background:var(--pull)"></i>'+mainName()+' · '+lab+'</span>'
+  const head='<span class="tl"><i style="background:var(--pull)"></i>'+mainName()+' · '+lab+gestHtml(1)+'</span>'
     +'<span class="tv">'+(S.top!=null?f(S.top)+'<small>'+u+'</small>':'–')+'</span>'
     +'<span class="td'+(S.dir>0?'" style="color:var(--good)"':S.dir<0?'" style="color:var(--bad)"':' muted"')+'>'+[S.total!=null&&S.days.length?T('共 '+fmt(S.total)+' '+u,fmt(S.total)+' '+u+' in all'):'',rate].filter(Boolean).join(' · ')+(S.days.length?'':T('这段时间还没有记录','Nothing logged in this time'))+'</span>';
   let body='';const foot=(a,unit,b)=>'<div class="row muted bkf"><span>'+a+'</span><span class="sp" style="text-align:center"><i class="kd" style="background:var(--pull)"></i>= '+unit+' '+u+'</span><span>'+b+'</span></div>';
@@ -856,7 +861,7 @@ function gapCardHtml(){const {from,to,days,gaps}=gapData();
 function gapHeadHtml(inSheet){const {from,to,days,known,sum}=gapData(),R=gapR;
   const label=R?T('过去 '+R+' 天','Last '+R+' days'):T('有记录以来 '+days.length+' 天','Since the first log · '+days.length+' days');
   const w=known.length?fatWord(sum/7700,from,to):"about",word=(LANG==="en"?{about:"about ",high:"aggressive: ",low:"conservative: "}:{about:"约 ",high:"激进估计 ",low:"保守估计 "})[w];
-  return '<div class="row gaphead'+(inSheet?' ihead':'')+'" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 天',' · '+known.length+' logged'):'')+'</p>'
+  return '<div class="row gaphead'+(inSheet?' ihead':'')+'" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 天',' · '+known.length+' logged'):'')+gestHtml(1)+'</p>'
     +'<div class="big">'+flapHtml(known.length?(sum>=0?"":"+")+fmt(Math.abs(sum)):"–")+'<small>kcal '+(sum>=0?T("缺口","deficit"):T("盈余","surplus"))+'</small></div></div>'
     +(known.length?'<span class="pill gpill '+(sum>=0?"good":"bad")+'"><span>'+(w==="about"?word:'')+(Math.abs(sum)/7700).toFixed(2)+T(' kg 脂肪',' kg fat')+'</span>'+(w==="about"?'':'<small>'+word.replace(/[:：]?\s*$/,'')+'</small>')+'</span>':'')+'</div>'}
 /* tap the head of the gap card to step through 7, 14, 30 days and since the first log (the figure turns over like a
@@ -1007,7 +1012,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
   if(goalPriv){G[1].n=T("腰高比","WHtR");G[1].show=G[1].cur!=null&&hm?(G[1].cur/(hm*100)).toFixed(2):"–";G[2].n="BMI";G[2].show=G[2].cur!=null&&hm?(G[2].cur/hm/hm).toFixed(1):"–"}
-  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="goals4" style="grid-template-columns:1fr"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
+  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="goals4" style="grid-template-columns:1fr"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
     return '<button data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="n" style="font-size:15px;font-weight:800">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'

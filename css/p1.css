@@ -2435,3 +2435,14 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .hcard .hgo{position:relative;isolation:isolate}
 .hcard .hgo::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--kc);mix-blend-mode:color;pointer-events:none}
 .hcard .hgo:active::after{opacity:.9}
+
+/* gesture marks: a small grey flip or slide sign beside a head that does that */
+.gst{display:inline-flex;gap:5px;margin-left:8px;vertical-align:-2px;color:var(--muted)}
+.gst.gst i{display:inline-grid;width:16px;height:16px;border-radius:0;background:none}
+.gst svg{width:100%;height:100%;overflow:visible}
+.wk-h .gst{margin-left:10px;align-self:center}
+.sh-h h3 .gst{vertical-align:middle}
+.sh-h h3 .gst.gst i{width:18px;height:18px}
+.goalcard .hdots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}
+.goalcard .hdots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.3}
+.goalcard .hdots i.on{opacity:1}
