@@ -2423,3 +2423,8 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .hcard .hdots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.3}
 .hcard .hdots i.on{opacity:1}
 .hcard{backface-visibility:hidden}
+
+/* the source mark sits at the start of the mini player's second line, like its first character */
+.mini-pl .mp-t small .mp-src.mp-src{position:static;display:inline-grid;width:1.1em;height:1.1em;vertical-align:-.18em;margin-right:5px;opacity:1}
+.mini-pl .mp-t small .mp-src.bare{color:var(--muted)}
+.mini-pl .mp-t small .mp-src svg{filter:none}
