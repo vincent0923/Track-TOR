@@ -165,7 +165,7 @@ function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)}
   const later=ks.map(x=>{const nx=PROGRAM.filter(q=>q.kind===x.k&&q.day>x.n.day&&!(state.sessions[q.sid]&&state.sessions[q.sid].done)).sort((a,b)=>a.day-b.day)[0];return nx?{p:nx,lock:x.n}:null}).filter(Boolean);
   return ks.map(x=>({p:x.n,lock:null})).concat(later)}
 function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
-  return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'"><i class="glowring"></i>'
+  return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'" style="--kc:var(--'+p.kind+')"><i class="glowring"></i>'
     /* top right: start this one (ready cards), or in the same spot the ✨ explanation (previews only) */
     +'<div class="htop">'+(lock?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.spark+'</button>'
       :(dn?'<button class="mini hreset" data-act="hreset" data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')

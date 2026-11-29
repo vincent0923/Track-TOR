@@ -2430,3 +2430,8 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 
 /* the training card: the head flips (or, with one day, opens), the line under it and the moves open and close */
 .hcard .meta[data-act],.hcard .exwrap[data-act],.hcard .hhead[data-act]{cursor:pointer;-webkit-user-select:none;user-select:none}
+/* the start key takes the colour of its training day (the dot before the name), so the kind reads at a glance:
+   a colour-blend layer over the key keeps each skin's own material, shading and highlights and only swaps the hue */
+.hcard .hgo{position:relative;isolation:isolate}
+.hcard .hgo::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--kc);mix-blend-mode:color;pointer-events:none}
+.hcard .hgo:active::after{opacity:.9}
