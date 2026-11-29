@@ -381,16 +381,16 @@ function planNote(lines){const old=$(".plannote");if(old)old.remove();const n=do
   n.innerHTML='<p class="eyebrow">'+T('接下来的训练调整了','Coming up has changed')+'</p>'+lines.map(L=>'<p class="pn-h">'+L.lab+'</p>'+L.ch.map(c=>'<div class="pn-r"><b>'+esc(c.n)+'</b><span class="n">'+(c.from?esc(c.from)+' → ':'')+esc(c.to)+'</span>'+(c.why?'<small>'+esc(c.why)+'</small>':'')+'</div>').join("")).join("");
   document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};n.addEventListener("click",bye);setTimeout(bye,9000)}
 /* the iPod as an object: four side faces stand back from its outline (10.5 mm deep, like the real one: a satin edge
-   turning into the polished back), and pushing the body's empty face tilts it up to 5° toward the finger, the
+   turning into the polished back), and pushing the body's empty face tilts it up to 12° toward the finger, the
    further the push the more, showing a side; the light on the face slides with it. Let go and it springs back */
 const IP_SIDES='<i class="ip-sd ip-sl" aria-hidden="true"></i><i class="ip-sd ip-sr" aria-hidden="true"></i><i class="ip-sd ip-st" aria-hidden="true"></i><i class="ip-sd ip-sb" aria-hidden="true"></i>';
 function ipTiltBind(){const w=$(".ip3d");if(!w||w.dataset.tilt)return;w.dataset.tilt=1;const ip=w.querySelector(".ipod");let st=null;
   w.style.setProperty("--T",(ip.offsetWidth*10.5/61.8).toFixed(1)+"px");
   const busy=e=>e.target.closest(".ip-wheel,.ip-scr [data-act],.ip-scr [role=button],.ip-scr .cf-mini,.feelbar,button");
   w.addEventListener("pointerdown",e=>{if(busy(e)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;st={x:e.clientX,y:e.clientY,id:e.pointerId};try{w.setPointerCapture(e.pointerId)}catch(err){}w.classList.add("tilting")});
-  w.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;const k=Math.max(60,ip.offsetWidth*.35),c=v=>Math.max(-5,Math.min(5,v));
-    const ry=c((e.clientX-st.x)/k*5),rx=c(-(e.clientY-st.y)/k*5);w.style.transform="rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg)";
-    w.style.setProperty("--sx",(ry*3).toFixed(1)+"%");w.style.setProperty("--sy",(-rx*3).toFixed(1)+"%")});
+  w.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;const M=12,k=Math.max(60,ip.offsetWidth*.35),c=v=>Math.max(-M,Math.min(M,v));
+    const ry=c((e.clientX-st.x)/k*M),rx=c(-(e.clientY-st.y)/k*M);w.style.transform="rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg)";
+    w.style.setProperty("--sx",(ry*1.25).toFixed(1)+"%");w.style.setProperty("--sy",(-rx*1.25).toFixed(1)+"%")});
   const up=()=>{if(!st)return;st=null;w.classList.remove("tilting");w.style.transform="";w.style.setProperty("--sx","0%");w.style.setProperty("--sy","0%")};
   w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up)}
 /* the numbers on the screen, redone in place while the wheel turns or the timer runs */
