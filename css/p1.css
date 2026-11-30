@@ -451,6 +451,19 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .hcard.locked .eyebrow svg{width:12px;height:12px}
 .hcard.locked h2,.hcard.locked .exl{opacity:.7}
 /* a text box with a paste button inside, on the right */
+/* a connected data source (js/p1settings.js srcHead/srcKeys): mark, name and state with the "i"; round icon keys */
+.srchead{display:flex;align-items:center;gap:12px}
+.srchead .brand{width:40px;height:40px;border-radius:10px;flex:none}
+.srchead .sp{display:grid;gap:2px;min-width:0}
+.srchead b{font-weight:700;font-size:16px}
+.srchead .muted{font-size:12.5px}
+.srckeys{display:flex;justify-content:center;gap:22px;padding:6px 0 2px}
+.srckey{width:56px;height:56px;border-radius:50%;border:0;background:var(--sub);color:var(--ink);display:grid;place-items:center;padding:0;transition:transform .3s var(--spring)}
+.srckey svg{width:24px;height:24px}
+.srckey.ac{background:var(--ac);color:var(--on-ac)}
+.srckey:active{transform:scale(.9)}
+.srckey.spin svg{animation:srcspin .9s linear infinite}
+@keyframes srcspin{to{transform:rotate(360deg)}}
 /* step-by-step setup in a panel (Strava): numbered steps, each a line to do and its keys; strings to copy in rows */
 .steps{margin:0;padding:0;list-style:none;counter-reset:st;display:grid;gap:18px}
 .steps>li{counter-increment:st;display:grid;gap:10px;padding-left:34px;position:relative;font-size:14px}

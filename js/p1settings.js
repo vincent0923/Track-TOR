@@ -8,6 +8,12 @@ const PASTE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 async function clipRead(){if(IN_APP){try{return (await window.Capacitor.Plugins.BgNative.paste()).text||""}catch(e){}}return await navigator.clipboard.readText()}
 async function clipCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
   try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}}
+/* a connected data source's panel (COROS, Strava, Health Connect): its mark, name and state in one line with the
+   "i" for the explanation, then its actions as round icon keys (srcKeys: [attr, icon, label, accent]) */
+function srcHead(mark,name,state,about){return '<div class="srchead">'+mark+'<span class="sp"><b>'+esc(name)+'</b><span class="muted">'+state+'</span></span><button class="mini info" type="button" data-srci aria-expanded="false" aria-label="'+T("说明","About")+'">i</button></div><p class="calc-msg theory" data-srcabout hidden>'+about+'</p>'}
+function srcKeys(keys){return '<div class="srckeys">'+keys.map(([a,ic,l,ac])=>'<button class="srckey'+(ac?' ac':'')+'" type="button" '+a+' aria-label="'+esc(l)+'" title="'+esc(l)+'">'+ic+'</button>').join("")+'</div>'}
+function srcBind(S){const b=S.q("[data-srci]"),p=S.q("[data-srcabout]");if(b&&p)b.addEventListener("click",()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));buzz(6)})}
+window.srcHead=srcHead;window.srcKeys=srcKeys;window.srcBind=srcBind;
 window.PASTE_ICON=PASTE_ICON;window.clipRead=clipRead;window.clipCopy=clipCopy;
 /* a box for a key or a link (data-sel) selects all it holds when tapped, so whatever is pasted replaces it */
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches("input[data-sel],textarea[data-sel]"))setTimeout(()=>{try{t.select()}catch(err){}},0)});
@@ -216,9 +222,8 @@ function openSources(prev){const back=prev||P1_BACK;P1_BACK=back;
     S.m.remove();P1_BACK=()=>openSources(back);OPEN[b.dataset.src]()})}
 /* COROS: connect, or sync now and sign out (two taps; with or without what it synced) */
 function openCoros(){if(!readCorosToken()){const back=P1_BACK;P1_BACK=null;promptCorosToken();P1_BACK=back;return}
-  const S=sheet(T("高驰","COROS"),'<p class="calc-msg">'+T("已连接。打开 App 时和点同步键时同步睡眠、HRV、静息心率、活动热量、步数和体重。","Connected. Sleep, HRV, resting heart rate, active calories, steps and weight sync when the app opens and when you tap sync.")+'</p>'
-    +'<button class="btn wide" type="button" data-cosync>'+T("现在同步","Sync now")+'</button>'
-    +'<div class="row" style="gap:8px"><button class="btn ghost" type="button" data-co="keep" style="flex:1">'+T("登出，保留数据","Sign out, keep data")+'</button><button class="btn ghost" type="button" data-co="wipe" style="flex:1;color:var(--bad)">'+T("登出并清除同步的数据","Sign out and delete synced data")+'</button></div>','<span></span>');
+  const S=sheet(T("高驰","COROS"),srcHead(BRAND.co,T("高驰","COROS"),T("已连接","Connected"),T("打开 App 时和点同步键时同步睡眠、HRV、静息心率、活动热量、步数和体重。断开（链条）留下同步来的数据；删除（垃圾桶）断开并清掉高驰同步来的数据，手动记的不动。两样都要点两下。","Sleep, HRV, resting heart rate, active calories, steps and weight sync when the app opens and when you tap sync. Disconnect (the chain) keeps what was synced; delete (the bin) disconnects and removes what COROS synced, keeping what you logged yourself. Both take two taps."))
+    +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\"",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\"",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]]),'<span></span>');srcBind(S);
   S.q("[data-cosync]").addEventListener("click",()=>{S.close();p1Sync()});
   S.m.querySelectorAll("[data-co]").forEach(c=>c.addEventListener("click",()=>{const wipe=c.dataset.co==="wipe";
     armTap(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},
