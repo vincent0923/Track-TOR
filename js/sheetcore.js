@@ -149,7 +149,8 @@ function sheetCandidates(u){
   if((m = /docs\.qq\.com\/sheet\/([A-Za-z0-9_-]+)/i.exec(u))){
     const tab = /[?&]tab=([A-Za-z0-9_-]+)/.exec(u);
     const base = "https://docs.qq.com/dop-api/opendoc?id=" + m[1] + "&outformat=1&normal=1&startrow=0&endrow=3000&wb=1&nowb=0" + (tab ? "&tab=" + tab[1] : "");
-    out.push({ how:"opendoc", url: base });
+    /* the data API answers 401 unless the request comes from the sheet's own page (Referer) */
+    out.push({ how:"opendoc", url: base, ref: "https://docs.qq.com/sheet/" + m[1] });
     out.push({ how:"opendoc-jsonp", url: base, jsonp: true });
   }
   out.push({ how:"direct", url: u });
@@ -202,8 +203,71 @@ async function inflateB64(b64){
   outs.push(new TextDecoder().decode(bytes));
   return outs;
 }
+/* Tencent Docs: the sheet comes as base64 zlib protobuf in clientVars…related_sheet. Inside: a sheet block (field 18)
+   holds the size, a value pool (strings; numbers) and one cell per grid slot {row, col, {type, {value}}}; a string
+   cell (type 4) points into the strings, a number cell (type 2) is the number itself up to 128, else numbers[v-129]. */
+function pbRead(b){
+  const out = []; let i = 0;
+  const vi = ()=>{ let r = 0, m = 1, c; do{ c = b[i++]; r += (c & 127) * m; m *= 128; }while(c & 128 && i < b.length); return r; };
+  while(i < b.length){
+    const k = vi(), f = Math.floor(k / 8), t = k & 7;
+    if(t === 0) out.push([f, vi()]);
+    else if(t === 2){ const n = vi(); out.push([f, b.subarray(i, i + n)]); i += n; }
+    else if(t === 1){ out.push([f, b.subarray(i, i + 8)]); i += 8; }
+    else if(t === 5){ out.push([f, b.subarray(i, i + 4)]); i += 4; }
+    else throw new Error("pb");
+  }
+  if(i !== b.length) throw new Error("pb");
+  return out;
+}
+const pbGet = (fs, f)=>{ const x = fs.find(e=>e[0] === f); return x ? x[1] : undefined; };
+async function qqSheetRows(js, tab){
+  let blobs = [];
+  try{ blobs = js.clientVars.collab_client_vars.initialAttributedText.text[0].block_datas.map(x=>x.related_sheet).filter(Boolean); }catch(e){ return null; }
+  const dec = new TextDecoder();
+  for(const b64 of blobs){
+    let bytes;
+    try{
+      const raw = Uint8Array.from(atob(b64), c=>c.charCodeAt(0));
+      bytes = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+    }catch(e){ continue; }
+    let top; try{ top = pbRead(pbGet(pbRead(bytes), 1)); }catch(e){ continue; }
+    const sheets = [];
+    for(const [f, v] of top){
+      if(f !== 5 || !(v instanceof Uint8Array)) continue;
+      try{ const x = pbRead(v); if(pbGet(x, 1) === 18 && pbGet(x, 19)) sheets.push(pbRead(pbGet(x, 19))); }catch(e){}
+    }
+    sheets.sort((a, b)=>{ const id = s=>{ try{ return dec.decode(pbGet(pbRead(pbGet(s, 3)), 1)); }catch(e){ return ""; } };
+      return (id(b) === tab) - (id(a) === tab); });
+    for(const sh of sheets){
+      const S = [], N = [];
+      try{
+        for(const [f, v] of pbRead(pbGet(sh, 5) || new Uint8Array())){
+          const p = pbRead(v), x = pbGet(p, 1);
+          if(f === 1) S.push(x ? dec.decode(x) : "");
+          else if(f === 3) N.push(x && x.length === 8 ? new DataView(x.buffer, x.byteOffset, 8).getFloat64(0, true) : 0);
+        }
+      }catch(e){ continue; }
+      const grid = [];
+      for(const [f, v] of sh){
+        if(f !== 6) continue;
+        try{
+          const c = pbRead(v), r = pbGet(c, 1) || 0, col = pbGet(c, 2) || 0, d = pbRead(pbGet(c, 3) || new Uint8Array());
+          const ty = pbGet(d, 1), val = pbGet(d, 2); if(!val) continue;
+          const k = pbGet(pbRead(val), 1) || 0;
+          const x = ty === 4 ? S[k] : ty === 2 ? (k <= 128 ? k : N[k - 129]) : undefined;
+          if(x == null || x === "") continue;
+          (grid[r] = grid[r] || [])[col] = String(x);
+        }catch(e){}
+      }
+      const rows = []; for(let r = 0; r < grid.length; r++) rows.push(Array.from(grid[r] || [], x=>x == null ? "" : x));
+      if(sheetDays(rows).rows) return rows;
+    }
+  }
+  return null;
+}
 /* any reply text → rows (with header) or null */
-async function rowsFromText(text, depth){
+async function rowsFromText(text, depth, tabHint){
   depth = depth || 0;
   text = String(text||"");
   const trimmed = text.trim();
@@ -217,6 +281,7 @@ async function rowsFromText(text, depth){
   const jp = /^[\w$.]+\s*\(([\s\S]*)\)\s*;?\s*$/.exec(trimmed);
   try{ js = JSON.parse(jp ? jp[1] : trimmed); }catch(e){}
   if(js != null){
+    if(js.clientVars && typeof DecompressionStream === "function"){ const q = await qqSheetRows(js, tabHint).catch(()=>null); if(q) return q; }
     const tbl = jsonTable(js); if(tbl) return tbl;
     const strs = jsonStrings(js, []);
     let t = tokensToRows(strs); if(t) return t;
@@ -264,7 +329,7 @@ async function readSheetRows(u){
       /* in the app the table is fetched natively, free of cross-origin rules (the JSONP variant isn't needed there) */
       if(typeof IN_APP!=="undefined"&&IN_APP){
         if(c.jsonp) continue;
-        const r = await window.Capacitor.Plugins.BgNative.fetchText({ url: c.url });
+        const r = await window.Capacitor.Plugins.BgNative.fetchText(c.ref ? { url: c.url, headers: { Referer: c.ref } } : { url: c.url });
         if(r.status >= 400){ notes.push(c.how + " " + r.status); continue; }
         text = r.text || "";
       }
@@ -275,7 +340,8 @@ async function readSheetRows(u){
         text = await r.text();
       }
     }catch(e){ notes.push(c.how + " ✕"); continue; }
-    const rows = await rowsFromText(text).catch(()=>null);
+    const tab = /[?&]tab=([A-Za-z0-9_-]+)/.exec(u);
+    const rows = await rowsFromText(text, 0, tab && tab[1]).catch(()=>null);
     if(rows) return { rows, how: c.how };
     notes.push(c.how + " ∅" + text.length);
   }

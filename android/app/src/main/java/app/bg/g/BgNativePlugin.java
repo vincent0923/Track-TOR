@@ -102,6 +102,8 @@ public class BgNativePlugin extends Plugin {
                 c.setInstanceFollowRedirects(true); c.setConnectTimeout(15000); c.setReadTimeout(30000);
                 c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36");
                 c.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+                JSObject hs = call.getObject("headers");
+                if (hs != null) { java.util.Iterator<String> it = hs.keys(); while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, hs.getString(k)); } }
                 int code = c.getResponseCode();
                 java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
                 java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;
