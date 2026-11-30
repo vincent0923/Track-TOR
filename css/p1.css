@@ -2257,3 +2257,6 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .ipod .ip-prog #ipL{color:color-mix(in srgb,var(--ac) 80%,#000);text-shadow:0 0 6px color-mix(in srgb,var(--ac) 55%,transparent),0 0 1px color-mix(in srgb,var(--ac) 40%,transparent)}
 .ipod .ip-prog #ipL small{color:inherit;font-weight:700}
 @media (prefers-reduced-motion: reduce){.ip-hold,.ip-hold.on .fg{transition:none}}
+/* the training card's fold: a small chevron centred under the moves (the top of the card flips) */
+.hcard .hbot{display:grid;width:44px;height:22px;margin:2px auto -8px;color:var(--muted);background:none;border:0;padding:0}
+.hcard .hbot svg{width:16px;height:16px}
