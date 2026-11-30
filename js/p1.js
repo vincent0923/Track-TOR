@@ -51,8 +51,11 @@ function ringSvg(size,stroke,pct,color,track){const r=(size-stroke)/2,c=2*Math.P
 function animateRings(root){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll("circle.rv").forEach(c=>c.style.strokeDashoffset=c.dataset.off)))}
 
 /* ---------- theme: follow the phone, or fixed light / dark ---------- */
-/* themes: each has a light and a dark version. aurora is free; others are bought with G (settings.buys, settings.theme) */
-const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,sw:["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
+/* themes: each has a light and a dark version. The default (sysbo, "默认") is free; others are bought with G (settings.buys,
+   settings.theme). Meadow · Aurora was the default until v1.97a: people already on it keep it (themeKeep below) */
+const DEF_THEME="sysbo";
+const THEMES=[{id:"sysbo",base:"aurora",zh:"默认",en:"Default",price:0,sw:["#E4E4EC","#F4513A","#000000","#F4513A"],dz:"默认主题：亮是灰白底、墨色字、橘红强调；暗是纯黑底",de:"Light: pale grey, ink, orange-red; dark: pure black"},
+  {id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:120,dz:"原来的默认主题：亮是石膏灰配绿，暗是夜空配青色极光",de:"The former default: plaster grey with green; dark night sky with cyan aurora",sw:["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
   {id:"toy",gloss:1,zh:"糖果塑料",en:"Candy Plastic",price:90,sw:["#F4F1EA","#EB3B24","#130C21","#9DF03A"],dz:"塑料按键、积木柱子、点阵底板",de:"Plastic keys, brick bars, a dotted board"},
   {id:"eink",zh:"墨水屏",en:"E-Ink",price:120,sw:["#ECEBE6","#111111","#161616","#E6E5E0"],dz:"电子书屏：纸白底、墨黑字、细黑框、翻页时闪一下",de:"An e-reader screen: paper white, ink black, thin black rules, a flash as the page turns"},
   {id:"aqua",zh:"水晶胶",en:"Aqua",price:120,sw:["#EEF0F3","#2F7DE0","#3B4048","#3A8AF0"],dz:"亮：蓝色水晶胶按钮、细条纹底、拉丝金属窗、半透明程序坞；暗：石墨灰的同一套",de:"Light: blue gel buttons, pinstripes, brushed-metal windows, a translucent dock; dark: the same in slate graphite"},
@@ -69,7 +72,6 @@ const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,s
   {id:"ipylw",ipod:1,zh:"陶瓷柠黄",en:"Ceramic Lemon",price:120,sw:["#EECE5C","#EDBB28","#5E5A3C","#F1F0EA"],dz:"亮：柠黄亮面陶瓷机身、黄转盘；暗：同色深釉",de:"Light: Glossy lemon ceramic, a yellow wheel; dark: the same in a deep glaze"},
   {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"亮：青绿亮面陶瓷机身、绿转盘；暗：同色深釉",de:"Light: Glossy sage ceramic, a green wheel; dark: the same in a deep glaze"},
   /* palette themes: the default theme's build in other colours (base:"aurora" → html[data-base]) */
-  {id:"sysbo",base:"aurora",zh:"系统 · 全黑",en:"System · Blackout",price:120,sw:["#E4E4EC","#F4513A","#000000","#F4513A"],dz:"亮：灰白底、墨色字、橘红强调；暗：纯黑底",de:"Light: pale grey, ink, orange-red; dark: pure black"},
   {id:"lidk",base:"aurora",zh:"亮 · 暗",en:"Light · Dark",price:120,sw:["#F7F7FB","#F4513A","#22222E","#F4513A"],dz:"亮：白底、墨色字、橘红强调；暗：深靛蓝底",de:"Light: white, ink, orange-red; dark: deep indigo"},
   {id:"sunoc",base:"aurora",zh:"日落 · 海洋",en:"Sunset · Ocean",price:120,sw:["#FDDDD8","#C8402C","#12385E","#4FA8F2"],dz:"亮：日落桃粉、砖红强调；暗：深海蓝、天蓝强调",de:"Light: sunset peach with brick red; dark: deep ocean blue with sky blue"},
   {id:"blobe",base:"aurora",zh:"花开 · 莓果",en:"Blossom · Berry",price:120,sw:["#FFE0F5","#C556B6","#3A3466","#8F87F0"],dz:"亮：花瓣粉、紫红强调；暗：莓果紫、薰衣草强调",de:"Light: petal pink with magenta; dark: berry purple with lavender"},
@@ -86,7 +88,7 @@ const ICON_V=2,ICON_G=100,ICONS=[["g1","钛彩","Titanium"],["g2","剪纸","Pape
 const iconPrice=id=>id==="g1"?0:ICON_G;
 const iconOwned=id=>!iconPrice(id)||(state.settings.buys||[]).some(b=>b.id==="icon:"+id);
 function iconCur(){let v="g1";try{v=localStorage.getItem(PK+"icon")||"g1"}catch(e){}return ICONS.some(x=>x[0]===v)&&iconOwned(v)?v:"g1"}
-const iconLook=()=>{const de=document.documentElement;return (de.dataset.theme||"aurora")+"-"+(de.dataset.mode||"light")};
+const iconLook=()=>{const de=document.documentElement;return (de.dataset.theme||DEF_THEME)+"-"+(de.dataset.mode||"light")};
 const iconSrc=id=>"icons/"+(id||iconCur())+".webp?v="+ICON_V;
 const envSrc=()=>"icons/"+iconLook()+"-heart.webp?v="+ICON_V;
 /* point the page at the chosen icon: favicon, iPhone icon and the manifest (js/early.js does the same from
@@ -96,9 +98,17 @@ function iconApply(){const n=iconCur();try{localStorage.setItem("tracktor-icon",
   set('link[rel="manifest"]',"icons/"+n+".json?v="+ICON_V);set('link[rel="icon"]',"icons/"+n+".webp?v="+ICON_V);set('link[rel="apple-touch-icon"]',"icons/"+n+"-a.png?v="+ICON_V);
   document.querySelectorAll(".ev i:not(.ev-hole)").forEach(e=>{e.style.backgroundImage="url("+envSrc()+")"});
   if(typeof appIcon==="function")appIcon(n)}
+/* Meadow · Aurora stopped being free when the default changed: whoever was already using it (chosen, or never
+   chose and has records) gets it as owned, once, so their look doesn't change */
+function themeKeep(){const st=state.settings,b=st.buys||(st.buys=[]);if(b.some(x=>x.id==="aurora"))return;
+  /* a progress file from before the change may name it too */
+  let used=st.theme==="aurora";
+  if(!used&&!st.theme){let seen=false;try{seen=!!localStorage.getItem(PK+"defth");localStorage.setItem(PK+"defth","1")}catch(e){seen=true}
+    used=!seen&&!!(Object.keys(state.sessions||{}).length||Object.keys(state.metrics||{}).length)}
+  if(used){b.push({id:"aurora",g:0,d:today()});st.theme="aurora";lsSave()}}
 function themeOwned(id){const t=THEMES.find(x=>x.id===id);return !!t&&(!t.price||(state.settings.buys||[]).some(b=>b.id===id))}
 function applyMode(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
-  const th=themeOwned(state.settings.theme)?state.settings.theme:"aurora",fix=(THEMES.find(x=>x.id===th)||{}).fix,
+  themeKeep();const th=themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME,fix=(THEMES.find(x=>x.id===th)||{}).fix,
     dark=fix?fix==="dark":m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches),de=document.documentElement;
   de.dataset.mode=dark?"dark":"light";de.dataset.theme=th;{const b=(THEMES.find(x=>x.id===th)||{}).base;if(b)de.dataset.base=b;else delete de.dataset.base}if((THEMES.find(x=>x.id===th)||{}).gloss)de.dataset.gloss="";else delete de.dataset.gloss;if(fix)de.dataset.fixed="";else delete de.dataset.fixed;if(fix||(THEMES.find(x=>x.id===th)||{}).lit)de.dataset.lit="";else delete de.dataset.lit;if((THEMES.find(x=>x.id===th)||{}).ipod)de.dataset.ipod="";else delete de.dataset.ipod;
   iconApply();const tc=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||(dark?"#070A10":"#F1F1EC");document.querySelector('meta[name="theme-color"]').content=tc;appBars(tc,dark)}
@@ -183,24 +193,31 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
    does (the training deck: finger left for the next day, right for the one before). Not from a button, a field or a
    brick chart (fingers read the bricks there), nor while a page's cards are being arranged */
 (function(){let st=null;
-  /* the card leans as the finger pushes it (more push, more lean, up to 28°), so a swipe reads as turning it over;
-     let go past the threshold and it carries on over, short of it and it springs back */
-  const lean=(c,deg)=>{c.style.transition="none";c.style.transform="perspective(1100px) rotateY("+deg.toFixed(1)+"deg)"};
-  const back=c=>{c.style.transition="transform .45s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip){c.style.transition="";c.style.transform=""}},460)};
-  addEventListener("touchstart",e=>{st=null;if(e.touches.length!==1||arrEdit)return;const t=e.target;
+  /* a press or a light push leans the card 5° (toward the finger's side, then the push's way) and it settles back
+     when let go; only a real swipe (far enough, or a quick flick) turns it over. Whatever happens, a card is never
+     left leaning: every way out of the gesture springs it back */
+  const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const lean=(c,deg)=>{if(RM()||c._flip)return;c.style.transition="transform .22s var(--ease)";c.style.transform="perspective(1100px) rotateY("+deg+"deg)";c._lean=1};
+  const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .45s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},470)};
+  addEventListener("touchstart",e=>{if(st)back(st.card);st=null;if(e.touches.length!==1||arrEdit)return;const t=e.target;
     if(t.closest("button,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])"))return;
     const card=t.closest("section");const fl=card&&card.querySelector(".gflip");if(!fl)return;const act=fl.closest("[data-act]");if(!act||!card.contains(act))return;
-    st={x:e.touches[0].clientX,y:e.touches[0].clientY,act,card,lock:null,dx:0}},{passive:true,capture:true});
+    const x=e.touches[0].clientX,r=card.getBoundingClientRect();
+    st={x,y:e.touches[0].clientY,t:Date.now(),act,card,lock:null,side:0};
+    /* the press: the side under the finger dips */
+    st.side=x<r.left+r.width/2?-1:1;lean(card,5*st.side)},{passive:true,capture:true});
   addEventListener("touchmove",e=>{if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
-    if(!st.lock&&(Math.abs(dx)>10||Math.abs(dy)>10))st.lock=Math.abs(dx)>Math.abs(dy)*1.3?"x":"y";
-    if(st.lock!=="x"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;st.dx=dx;
-    const k=Math.sign(dx)*Math.min(28,Math.abs(dx)*.32);lean(st.card,k)},{passive:true,capture:true});
-  addEventListener("touchcancel",()=>{if(st&&st.lock==="x")back(st.card);st=null},{passive:true,capture:true});
-  addEventListener("touchend",e=>{const s=st;st=null;if(!s||s.lock!=="x"||!s.act.isConnected)return;const dx=e.changedTouches[0].clientX-s.x;
-    if(Math.abs(dx)<50){back(s.card);return}
+    if(!st.lock&&(Math.abs(dx)>10||Math.abs(dy)>10)){st.lock=Math.abs(dx)>Math.abs(dy)*1.3?"x":"y";if(st.lock==="y")back(st.card)}
+    if(st.lock==="x"){const s=dx<0?-1:1;if(s!==st.side){st.side=s;lean(st.card,5*s)}}},{passive:true,capture:true});
+  addEventListener("touchcancel",()=>{if(st)back(st.card);st=null},{passive:true,capture:true});
+  addEventListener("touchend",e=>{const s=st;st=null;if(!s)return;const dx=e.changedTouches[0].clientX-s.x,dt=Math.max(1,Date.now()-s.t);
+    const swipe=s.lock==="x"&&(Math.abs(dx)>70||(Math.abs(dx)>30&&Math.abs(dx)/dt>.45));
+    if(!swipe||!s.act.isConnected){back(s.card);return}
     /* the turn goes on the way the finger went */
-    FLIP_DIR=dx<0?-1:1;
-    if(s.act.dataset.act==="hflip")heroFlip(dx<0?undefined:heroI-1);else s.act.click();FLIP_DIR=1;fsEatClick()},{passive:true,capture:true})})();
+    s.card._lean=0;FLIP_DIR=dx<0?-1:1;
+    if(s.act.dataset.act==="hflip")heroFlip(dx<0?undefined:heroI-1);else s.act.click();FLIP_DIR=1;fsEatClick();
+    /* if nothing took the turn (busy, or nothing to turn to), the card settles */
+    setTimeout(()=>{if(s.card.isConnected&&!s.card._flip&&s.card.style.transform){s.card._lean=1;back(s.card)}},260)},{passive:true,capture:true})})();
 /* turn a card over: it swings away to its edge, the new face (built when it's needed, so quick taps show the latest
    state) swings in on the spring curve. Used wherever a head carries the flip mark. */
 let FLIP_DIR=1;
@@ -244,10 +261,10 @@ function heroPaint(){const host=fsHost("hero");if(!host)return null;const k=docu
   const top=nh.firstElementChild;if(top)top.classList.add("fs-top");return top}
 /* to: the index to turn to (default the next one) */
 function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2||heroFlip.busy)return;
-  const D=FLIP_DIR;heroFlip.busy=true;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
+  const D=FLIP_DIR;heroFlip.busy=true;sc._flip=1;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
   setTimeout(()=>{heroI=to!=null?to:heroI+1;const nn=heroPaint();if(!nn){heroFlip.busy=false;return}animateRings(nn);
     nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";void nn.offsetWidth;
-    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";heroFlip.busy=false},520)},180);
+    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";nn.style.transform="";heroFlip.busy=false},520)},180);
   heroBackLater()}
 /* 15 s without a touch while another card is on top: back to the session being done */
 let heroBackT=0;
@@ -1228,7 +1245,7 @@ function coinSheet(shopFirst){const bs=coinBadges(),tot=coinTotal();
   openSheet('<div class="sh-h"><h3>G</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="row" style="margin-bottom:16px;align-items:center"><span class="coinbig">'+COIN+'</span><div class="sp"><div class="big">'+gShow(tot)+'</div></div>'
     +boxBtnHtml()+'</div>'
-    +'<p class="eyebrow" id="shop" style="margin-bottom:8px">'+T('主题','Themes')+'</p><div class="setlist">'+THEMES.filter(th=>themeOwned(th.id)).map(th=>{const own=themeOwned(th.id),on=(themeOwned(state.settings.theme)?state.settings.theme:"aurora")===th.id;
+    +'<p class="eyebrow" id="shop" style="margin-bottom:8px">'+T('主题','Themes')+'</p><div class="setlist">'+THEMES.filter(th=>themeOwned(th.id)).map(th=>{const own=themeOwned(th.id),on=(themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME)===th.id;
       const look=th.fix||document.documentElement.dataset.mode||"light";
       return '<button class="thc'+(on?' on':'')+'" data-act="theme" data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.fix?'':SUNMOON)
         +(on?'<span class="thok on" aria-label="'+T('使用中','In use')+'">'+ICON.check+'</span>':own?'<span class="thok" aria-hidden="true"></span>':'<span class="pill'+(tot>=th.price?' ac':'')+'">'+COIN+' '+th.price+'</span>')+'</button>'}).join("")+'</div><div style="height:18px"></div>'

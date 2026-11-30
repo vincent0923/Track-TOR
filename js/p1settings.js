@@ -145,7 +145,7 @@ function openBackup(){const t=lastBackupTs();
 function giftImport(txt){let o=null;try{o=JSON.parse(txt.slice(5))}catch(e){}
   /* {"id","lock":"themes"}: every bought theme goes back on the shelf (its G comes back), the free one is worn again */
   if(o&&o.lock==="themes"&&o.id){const s=st(),key="lock:"+String(o.id).slice(0,40);s.buys=s.buys||[];if(s.buys.some(b=>b.id===key)){toast(T("这份文件已经用过了","This file was already used"));return}
-    const ids=new Set(THEMES.map(t=>t.id));s.buys=s.buys.filter(b=>!ids.has(b.id));s.buys.push({id:key,g:0,d:today()});s.theme="aurora";lsSave();
+    const ids=new Set(THEMES.map(t=>t.id));s.buys=s.buys.filter(b=>!ids.has(b.id));s.buys.push({id:key,g:0,d:today()});s.theme=DEF_THEME;lsSave();
     if(typeof applyMode==="function")applyMode();toast(T("主题都锁上了，G 已退回","Themes locked again; your G is back"));if(typeof SFX!=="undefined")SFX.done();return}
   const g=o&&Math.round(+o.g),id=o&&String(o.id||"").slice(0,40);
   if(!id||!(g>0&&g<=100000)){toast(T("这不是有效的进度文件","Not a valid progress file"));return}

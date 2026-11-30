@@ -6,10 +6,20 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.97a] — 2026-12-01
+
+### 改动 / Changed
+- 🎨 **新的默认主题**：原来的「系统 · 全黑」改名「默认」，免费，排在最前面；草木 · 极光变成 120 G 的主题，之前在用它的人照旧有。
+  A new default theme: what was System · Blackout is now "Default", free and first; Meadow · Aurora costs 120 G, and whoever was using it keeps it.
+- 🃏 **翻面更顺**：按下或轻推，卡只斜 5° 再回正；真正划过去才翻面；不会再卡在斜着的样子。
+  Flipping is smoother: a press or a light push leans the card 5° and it settles back; only a real swipe turns it over, and it never stays tilted.
+
+---
+
 ## [v1.96a] — 2026-11-30
 
 ### 新增 / Added
-- 🎨 **8 套配色主题**（各 120 G）：系统 · 全黑、亮 · 暗、日落 · 海洋、花开 · 莓果、蓝白 · 黑黄、红白 · 蓝红、高对比、森林。样子和默认主题一样，只换颜色；每套的亮暗两版是一对配色，森林只有暗。
+- 🎨 **8 套配色主题**（各 120 G）：系统 · 全黑（v1.97a 起叫「默认」）、亮 · 暗、日落 · 海洋、花开 · 莓果、蓝白 · 黑黄、红白 · 蓝红、高对比、森林。样子和默认主题一样，只换颜色；每套的亮暗两版是一对配色，森林只有暗。
   8 palette themes (120 G each): System · Blackout, Light · Dark, Sunset · Ocean, Blossom · Berry, Blue & White · Black & Yellow, Red & White · Blue & Red, High contrast, Forest. The default theme's build in other colours; each light and dark pair is one theme, Forest is dark only.
 - 🃏 **翻面卡跟着手指倾斜**：手指一推，能翻面的卡就跟着斜，推得越多越斜，推够了松手就朝手指的方向翻过去，不够就弹回。
   Flip cards lean as the finger pushes (more push, more lean), turning over the way the finger went or springing back.

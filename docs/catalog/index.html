@@ -77,7 +77,8 @@ ol li{margin:4px 0}
 </div>
 <script>
 const THEMES=[
- ["aurora","草木 · 极光","两版","默认：石膏灰、细描边、柔和长阴影","Geist","绿色强调，冷淡克制",["#F1F1EC","#4FAF6A"]],
+ ["sysbo","默认","亮暗两版","默认：亮是灰白底，暗是纯黑","Geist","橘红强调",["#E4E4EC","#F4513A"]],
+ ["aurora","草木 · 极光","两版","原来的默认：石膏灰、细描边、柔和长阴影","Geist","绿色强调，冷淡克制",["#F1F1EC","#4FAF6A"]],
  ["toy","糖果塑料","两版","奶油 / 深紫塑料，唇边，点阵底板","等宽数字","积木柱子、塑料钉日历、拉动同步滑块",["#F4F1EA","#EB3B24"]],
  ["ipod","白瓷","两版","实心瓷块，彩色光斑底，亮顶边","系统字","蓝色渐变选中、点按转盘",["#FBFBFA","#2F7BEA"]],
  ["tm4","钴蓝磨砂","只有暗","斜面蓝色阳极件，点阵底板","Doto（点阵，带辉光）","推子开关、键帽排、LED 辉光",["#123A6B","#2D76C6"]],
@@ -91,7 +92,6 @@ const THEMES=[
  ["ipylw","陶瓷柠黄","亮暗两版","柠黄亮面陶瓷","系统字","黄转盘",["#EECE5C","#EDBB28"]],
  ["ipgrn","陶瓷青绿","亮暗两版","青绿亮面陶瓷","系统字","绿转盘",["#78A874","#679A57"]],
  ["dyson","粉瓷 · 铜蓝","亮暗两版","亮：奶白陶瓷、玫瑰金属；暗：普鲁士蓝哑光、金铜","系统几何字","金属色按键和大卡片、凸起的旋纹圆钮、穿孔滤网",["#EDDBD3","#C46F6C"]],
- ["sysbo","系统 · 全黑","亮暗两版","默认主题的做法：亮是灰白底，暗是纯黑","Geist","橘红强调",["#E4E4EC","#F4513A"]],
  ["lidk","亮 · 暗","亮暗两版","默认主题的做法：亮是白底，暗是深靛蓝","Geist","橘红强调、蓝色第二色",["#F7F7FB","#F4513A"]],
  ["sunoc","日落 · 海洋","亮暗两版","默认主题的做法：亮是日落桃粉，暗是深海蓝","Geist","砖红 / 天蓝强调",["#FDDDD8","#C8402C"]],
  ["blobe","花开 · 莓果","亮暗两版","默认主题的做法：亮是花瓣粉，暗是莓果紫","Geist","紫红 / 薰衣草强调",["#FFE0F5","#C556B6"]],
@@ -109,7 +109,7 @@ const GROUPS=[["确认 · 打勾 · 执行","按下去就做成一件事：打�
  ["展示 · 数据 · 状态","只看不按（或点开看详情）：训练卡、目标板、数据卡、积木图、标签、G 币、提示条。",["hero","goals","tile","bricks","pill","toast"]],
  ["音乐","迷你播放器和完整播放器的控制。",["mini","transport"]]];
 const NAMES={box:"主题盲盒 · 刮刮卡",cover:"动作唱片 · 牌堆",brand:"服务图标 · 主题键",tick:"打勾按钮",hgo:"开练",btn:"主 / 次按钮",switch:"开关",modesw:"明暗开关",seg:"分段按钮",optpick:"单选行",mode:"随机 / 循环",knob:"旋钮",stepper:"加减",sets:"组别",vol:"音量",thc:"主题行",preset:"计划卡",cal:"日历日子",plgrid:"歌单格子",dock:"底栏",headbtn:"顶栏圆钮",small:"小圆钮",row:"菜单行",pills:"歌单按钮 · 底排",hero:"训练卡",goals:"目标板",tile:"数据卡",bricks:"积木柱状图",pill:"标签 · G 币",toast:"提示条",mini:"迷你播放器",transport:"播放控制"};
-let st={v:"one",t:"aurora",m:"light",c:"tick"};
+let st={v:"one",t:"sysbo",m:"light",c:"tick"};
 try{Object.assign(st,JSON.parse(localStorage.getItem("cat-state")||"{}"))}catch(e){}
 const $=s=>document.querySelector(s);
 const src=(t,m,only)=>"board.html?t="+t+"&m="+(FIXED[t]||m)+(only?"&only="+only:"");
