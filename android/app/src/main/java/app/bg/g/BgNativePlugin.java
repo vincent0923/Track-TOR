@@ -59,6 +59,23 @@ public class BgNativePlugin extends Plugin {
             try { getActivity().startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); call.resolve(); }
             catch (Exception e2) { call.reject(String.valueOf(e2.getMessage())); } }
     }
+    /* a picture from the app's own files (www/…) into the phone's photos, Pictures/博G: something to upload where a
+       site insists on an image (Strava's API app icon) */
+    @PluginMethod
+    public void saveImage(PluginCall call) {
+        String path = call.getString("path", "icon-512.png"), name = call.getString("name", "bG.png");
+        if (path.contains("..")) { call.reject("bad path"); return; }
+        try (java.io.InputStream in = getContext().getAssets().open("public/" + path)) {
+            if (android.os.Build.VERSION.SDK_INT < 29) { call.reject("old android"); return; }
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name); v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+            v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/博G");
+            android.net.Uri uri = getContext().getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) { call.reject("no uri"); return; }
+            try (java.io.OutputStream out = getContext().getContentResolver().openOutputStream(uri)) { byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n); }
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
     /* what's on the clipboard, for the paste keys beside a key or link box (the web view may not read it itself) */
     @PluginMethod
     public void paste(PluginCall call) {

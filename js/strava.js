@@ -87,7 +87,8 @@ function panel(){const t=tok(),last=+get(LAST)||0;
         +'<button class="btn wide" type="button" data-svweb>'+T("打开 Strava 开发者页面","Open Strava's developer page")+'</button></li>'
       +'<li><b>'+T("照着填这几格，点右边的键复制，再到 Strava 页面里粘贴","Fill in these boxes: copy with the key on the right, paste on the Strava page")+'</b>'
         +cp("Application Name","博G")+cp("Website","http://localhost")+cp("Authorization Callback Domain","localhost")
-        +'<span class="muted">'+T("Category 随便选一个；勾选同意条款，点 Create。要传图标的话，选相册里任意一张图。","Pick any Category; tick the agreement and tap Create. If it asks for an icon, any photo will do.")+'</span></li>'
+        +'<span class="muted">'+T("Category 随便选一个；勾选同意条款，点 Create。Strava 一定要传一张图标：点下面的键把博G 的图标存进相册，上传时选它。","Pick any Category; tick the agreement and tap Create. Strava insists on an icon: tap below to put bG's icon in your photos and pick it when uploading.")+'</span>'
+        +'<button class="btn ghost wide" type="button" data-svicon>'+T("把图标存进相册","Save the icon to photos")+'</button></li>'
       +'<li><b>'+T("把页面上的 Client ID 和 Client Secret 复制过来（Secret 要先点 show 才看得到），点粘贴键","Copy the page's Client ID and Client Secret (tap show to see the Secret), then tap the paste keys")+'</b>'
         +'<label class="flabel">Client ID'+pf("svid",'inputmode="numeric"',get(CID))+'</label>'
         +'<label class="flabel">Client Secret'+pf("svsec",'spellcheck="false"',get(SEC))+'</label></li>'
@@ -103,6 +104,8 @@ function panel(){const t=tok(),last=+get(LAST)||0;
     v=clean[b.dataset.paste](String(v||""));if(!v){toast(T("剪贴板里没找到，先到 Strava 页面复制","Nothing usable on the clipboard; copy it on the Strava page first"));i.focus();return}
     i.value=v;keep();buzz(10);toast(T("已粘贴","Pasted"))}));
   on("[data-svgo]",()=>{keep();connect()});
+  on("[data-svicon]",async()=>{buzz(8);if(IN_APP){try{await window.Capacitor.Plugins.BgNative.saveImage({path:"icon-512.png",name:"bG-icon.png"});toast(T("图标存进相册了（博G 文件夹）","The icon is in your photos (the 博G album)"))}catch(e){toast(T("存不了，上传时选相册里任意一张图就行","Couldn't save it; any photo will do when uploading"))}return}
+    const a=document.createElement("a");a.href="icon-512.png";a.download="bG-icon.png";document.body.appendChild(a);a.click();a.remove()});
   on("[data-svsync]",async e=>{const b=e.currentTarget;b.disabled=true;const m=await stravaSync();b.disabled=false;toast(m);S.close();panel()});
   on("[data-svoff]",e=>armTap(e.currentTarget,()=>{put(K,null);put(ACTS,null);put(LAST,null);
     Object.values(state.metrics).forEach(m=>{delete m.sv});lsSave();renderAll();toast(T("已断开 Strava","Strava disconnected"));S.close();panel()},T("再点一次断开，Strava 算进来的运动会去掉","Tap again to disconnect; Strava's workouts come out of the burn")))}
