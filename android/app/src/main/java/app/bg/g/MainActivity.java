@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BgNativePlugin.class);
         registerPlugin(HealthPlugin.class);
+        registerPlugin(MediaPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
