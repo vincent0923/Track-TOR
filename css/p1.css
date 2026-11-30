@@ -222,10 +222,6 @@ h1,h2,h3,p{margin:0}
 @keyframes pop{40%{transform:scale(1.12)}}
 .f-num .mini{width:46px;height:46px;font-size:24px;font-weight:600;color:var(--ink);background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--line)}
 .f-bottom{display:grid;justify-items:center;gap:12px;max-width:480px;width:100%;margin:0 auto;min-height:150px;align-content:end}
-.tickb{position:relative;width:96px;height:96px;border-radius:50%;background:var(--ac);color:var(--on-ac);display:grid;place-items:center;box-shadow:0 0 0 8px var(--ac-soft),0 16px 30px -12px var(--ac);transition:transform .3s var(--spring),box-shadow .3s}
-.tickb:active{transform:scale(.92)}
-.tickb svg{width:40px;height:40px}
-.tickb.done{background:var(--sub);color:var(--muted);box-shadow:none}
 .f-hint{font-size:12px;color:var(--muted);font-weight:600}
 .feelbar{display:grid;grid-template-columns:4.6em auto;align-items:center;gap:12px;padding:8px 4px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
 .fl-lab{font-size:15px;font-weight:700;text-align:right;color:var(--ink)}
@@ -656,11 +652,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 :root[data-theme="toy"] .dock button{color:var(--muted)}
 :root[data-theme="toy"] .dock button[aria-selected="true"]{color:#fff}
 :root[data-theme="toy"] .dock .pc{border-radius:14px;box-shadow:0 4px 0 var(--ac-lip),inset 0 1.5px 0 rgba(255,255,255,.28);transition:transform .45s cubic-bezier(.34,1.8,.64,1),width .45s cubic-bezier(.34,1.8,.64,1)}
-/* bars are stacked bricks */
-/* the tick: a big round arcade button */
-:root[data-theme="toy"] .tickb{background:var(--red);color:#fff;box-shadow:0 8px 0 var(--red-lip),0 16px 28px rgba(0,0,0,.24),inset 0 3px 0 rgba(255,255,255,.28),inset 0 -4px 8px rgba(0,0,0,.2);transition:transform .1s,box-shadow .1s}
-:root[data-theme="toy"] .tickb:active{transform:translateY(6px);box-shadow:0 2px 0 var(--red-lip),inset 0 3px 0 rgba(255,255,255,.28)}
-:root[data-theme="toy"] .tickb.done{background:var(--sub);color:var(--muted);box-shadow:var(--well-sh)}
 /* calendar days are little pegs */
 :root[data-theme="toy"] .cal .dd.trn b{background:var(--kc);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--kc) 60%,#000)}
 :root[data-theme="toy"] .cal .dd.today b{background:var(--ink);color:var(--bg);box-shadow:0 3px 0 #000}
@@ -736,10 +727,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 :root[data-theme="tm4"] .dock{background:#0A2547;border:0;box-shadow:inset 0 3px 8px rgba(0,0,0,.75),0 1.5px 0 rgba(255,255,255,.22),0 14px 28px rgba(0,0,0,.45)}
 :root[data-theme="tm4"] .dock button{color:#6E98C9}
 :root[data-theme="tm4"] .dock button[aria-selected="true"]{color:#fff}
-:root[data-theme="tm4"] .tickb{background:radial-gradient(circle at 30% 25%,#4C98EA 0%,#2767B0 55%,#16437A 100%);color:#F0F7FF;box-shadow:0 5px 0 #0D2F59,0 6px 3px -1px rgba(2,10,24,.5),0 16px 22px -8px rgba(2,10,24,.55),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -12px 18px -12px rgba(4,18,40,.5);transition:transform .12s cubic-bezier(.34,1.56,.64,1),box-shadow .12s}
-:root[data-theme="tm4"] .tickb:active{transform:translate(1px,4px);box-shadow:1px 2px 4px rgba(4,15,32,.75),0 1px 0 #0F3460,inset 1px 1px 3px rgba(0,0,0,.5)}
-:root[data-theme="tm4"] .tickb.done{background:var(--sub);color:#fff;box-shadow:var(--well-sh),0 0 18px rgba(153,209,255,.45)}
-:root[data-theme="tm4"] .tickb.done svg{filter:drop-shadow(0 0 6px #99D1FF)}
 :root[data-theme="tm4"] .cal .dd.trn b{background:var(--cap);color:#fff;box-shadow:0 2px 0 #113A6B,inset 1px 1.5px 1px rgba(255,255,255,.45);text-shadow:0 0 6px var(--kc)}
 :root[data-theme="tm4"] .cal .dd.today b{background:#fff;color:#0B2D57;box-shadow:0 0 6px 2px #fff,0 0 16px 4px #6BB8FF}
 :root[data-theme="tm4"] .calpill .ci{box-shadow:0 0 8px var(--kc)}
@@ -777,10 +764,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 :root[data-theme="skeuo"] .dock button{color:#8A8D92}
 :root[data-theme="skeuo"] .dock .pc{background:var(--metal);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1.5px 1px #fff}
 :root[data-theme="skeuo"] .dock button[aria-selected="true"]{color:#1D1F22}
-:root[data-theme="skeuo"] .tickb{background:radial-gradient(circle at 38% 28%,#FFFFFF 0%,#E6E8EB 55%,#C4C7CC 100%);color:#26282B;box-shadow:0 0 0 9px #18191B,0 0 0 10px rgba(255,255,255,.35),0 18px 28px rgba(0,0,0,.6),inset 0 -3px 6px rgba(0,0,0,.25);transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
-:root[data-theme="skeuo"] .tickb:active{transform:scale(.95) rotate(20deg)}
-:root[data-theme="skeuo"] .tickb.done{background:#18191B;color:#24FCE2;box-shadow:0 0 0 9px #2B2D30,0 0 22px rgba(31,245,220,.55),inset 0 4px 8px rgba(0,0,0,.8)}
-:root[data-theme="skeuo"] .tickb.done svg{filter:drop-shadow(0 0 6px #1FF5DC)}
 :root[data-theme="skeuo"] .cal .dd.trn b{background:var(--metal);color:#1D1F22;box-shadow:0 3px 5px rgba(0,0,0,.4),inset 0 1px 1px #fff}
 :root[data-theme="skeuo"] .cal .dd.today b{background:#18191B;color:#24FCE2;text-shadow:var(--neon);box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 0 0 2px rgba(31,245,220,.6),0 0 10px rgba(31,245,220,.6)}
 :root[data-theme="skeuo"] .sheet .panel,:root[data-theme="skeuo"] .mask .sheet{background:var(--alu);box-shadow:0 -6px 0 #5E6064,inset 0 2px 1.5px rgba(255,255,255,.75)}
@@ -819,9 +802,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 :root[data-theme="braun"] .dock .pc{background:linear-gradient(180deg,#F7F5EE 0%,#E2DFD2 100%);box-shadow:0 3px 5px rgba(0,0,0,.45),inset 0 1.5px 1px #fff,inset 0 -2px 2px rgba(0,0,0,.12)}
 :root[data-theme="braun"] .dock button[aria-selected="true"]{color:#282622}
 :root[data-theme="braun"] .dock button[aria-selected="true"] svg{color:#D94E14}
-:root[data-theme="braun"] .tickb{background:radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:#282622;box-shadow:0 16px 24px rgba(0,0,0,.32),0 4px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.7);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-:root[data-theme="braun"] .tickb:active{transform:rotate(30deg) scale(.96)}
-:root[data-theme="braun"] .tickb.done{background:radial-gradient(circle closest-side,#FF7838 0%,#D94E14 66%,#A83608 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:#fff}
 :root[data-theme="braun"] .cal .dd b{border-radius:8px}
 :root[data-theme="braun"] .cal .dd.trn b{background:linear-gradient(180deg,#F7F5EE 0%,#E2DFD2 100%);color:var(--kc);box-shadow:0 2px 3px rgba(0,0,0,.28),inset 0 1px 1px #fff,inset 0 -2px 0 var(--kc)}
 :root[data-theme="braun"] .cal .dd.today b{background:var(--dot);color:#fff;border-radius:50%;box-shadow:0 2px 4px rgba(180,60,10,.45),inset 0 1px 1px rgba(255,255,255,.45)}
@@ -846,22 +826,16 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 :root[data-theme="tm4"] .card,:root[data-theme="tm4"] .tile,:root[data-theme="tm4"] .hero.dark,:root[data-theme="tm4"] .dark,:root[data-theme="tm4"] .sheet .panel,:root[data-theme="tm4"] .mask .sheet,:root[data-theme="tm4"] .dock{background:var(--spec),var(--grain),var(--mat);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal}
 :root[data-theme="tm4"] .dock{background:var(--grain),#0A2547;background-size:200px 200px,auto;background-blend-mode:soft-light,normal}
 :root[data-theme="tm4"] .btn,:root[data-theme="tm4"] .hgo,:root[data-theme="tm4"] .dock .pc,:root[data-theme="tm4"] .circ,:root[data-theme="tm4"] .fsreset,:root[data-theme="tm4"] .mini,:root[data-theme="tm4"] .tickb,:root[data-theme="tm4"] .cal .dd.trn b{background:radial-gradient(150% 95% at var(--lx) var(--ly),rgba(175,218,255,calc(.22*var(--rt))),rgba(175,218,255,0) 60%),var(--grain),var(--cap);background-size:100% 100%,120px 120px,100% 100%;background-blend-mode:normal,soft-light,normal}
-:root[data-theme="tm4"] .tickb{--cap:linear-gradient(150deg,#3683D6 0%,#2A6DBC 50%,#2261AA 100%)}
-:root[data-theme="tm4"] .tickb.done{background:var(--sub)}
 :root[data-theme="skeuo"]{--grain:url(../img/tex-1.webp);--fine:url(../img/tex-0.webp);--spec:linear-gradient(104deg,rgba(255,255,255,calc(0*var(--rt))) calc(var(--lx) - 30%),rgba(255,255,255,calc(.5*var(--rt))) var(--lx),rgba(255,255,255,calc(0*var(--rt))) calc(var(--lx) + 30%)),radial-gradient(95% 55% at 50% -8%,rgba(255,255,255,calc(.55*var(--rt))),rgba(255,255,255,calc(0*var(--rt))) 70%);--mat:linear-gradient(180deg,#C2C4C7 0%,#A9ABAF 55%,#97999D 100%);--metal:conic-gradient(from calc(-35deg + var(--rot)),#C4C6CA 0deg,#F7F9FB 40deg,#909296 95deg,#D8DADC 145deg,#FAFCFE 215deg,#888A8E 275deg,#E4E6E9 325deg,#C4C6CA 360deg);--shadow:0 6px 0 #5E6064,0 7px 2px -1px rgba(0,0,0,.45),0 16px 22px -8px rgba(0,0,0,.42),0 36px 48px -20px rgba(0,0,0,.5),inset 0 1.5px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(0,0,0,.25),inset 0 -14px 22px -14px rgba(0,0,0,.28)}
 :root[data-theme="skeuo"] body{background-image:radial-gradient(90% 50% at 50% -6%,rgba(255,255,255,.4),rgba(255,255,255,0) 65%),radial-gradient(140% 90% at 50% 115%,rgba(0,0,0,.35),rgba(0,0,0,0) 60%),var(--fine);background-size:100% 100%,100% 100%,200px 200px;background-blend-mode:normal,normal,soft-light;background-attachment:scroll}
 :root[data-theme="skeuo"] .card,:root[data-theme="skeuo"] .tile,:root[data-theme="skeuo"] .hero.dark,:root[data-theme="skeuo"] .sheet .panel,:root[data-theme="skeuo"] .mask .sheet{background:var(--spec),var(--grain),var(--mat);background-size:100% 100%,100% 100%,200px 200px,100% 100%;background-blend-mode:screen,normal,soft-light,normal}
 :root[data-theme="skeuo"] .circ,:root[data-theme="skeuo"] .fsreset,:root[data-theme="skeuo"] .mini,:root[data-theme="skeuo"] .dock .pc,:root[data-theme="skeuo"] .cal .dd.trn b{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,0) 58%,rgba(0,0,0,.18) 72%,rgba(0,0,0,0) 74%),var(--metal)}
 :root[data-theme="skeuo"] .dark:not(.hero),:root[data-theme="skeuo"] .dock,:root[data-theme="skeuo"] .btn,:root[data-theme="skeuo"] .hgo{background-image:radial-gradient(120% 80% at var(--lx) var(--ly),rgba(255,255,255,.14),rgba(255,255,255,0) 55%),var(--fine),linear-gradient(160deg,#34363A 0%,#141517 100%);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal}
-:root[data-theme="skeuo"] .tickb{background:radial-gradient(60% 45% at calc(var(--lx) - 5%) calc(var(--ly) + 5%),rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 50%,#F3F5F7 0%,#E2E4E7 55%,#BFC2C7 100%)}
-:root[data-theme="skeuo"] .tickb.done{background:#18191B}
 :root[data-theme="braun"]{--grain:url(../img/tex-0.webp);--spec:radial-gradient(130% 85% at var(--lx) var(--ly),rgba(255,255,255,calc(.75*var(--rt))),rgba(255,255,255,calc(.18*var(--rt))) 40%,rgba(255,255,255,calc(0*var(--rt))) 64%);--mat:linear-gradient(172deg,#F4F3EC 0%,#E8E6DC 62%,#DCD9CD 100%);--shadow:0 6px 0 #B9B5A7,0 7px 2px -1px rgba(60,52,38,.35),0 16px 22px -8px rgba(60,52,38,.28),0 36px 48px -22px rgba(60,52,38,.35),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06),inset 0 -14px 22px -14px rgba(90,80,60,.16)}
 :root[data-theme="braun"] body{background-image:radial-gradient(100% 55% at 40% -8%,rgba(255,255,255,.55),rgba(255,255,255,0) 65%),radial-gradient(140% 90% at 50% 118%,rgba(70,60,40,.22),rgba(70,60,40,0) 60%),var(--grain);background-size:100% 100%,100% 100%,200px 200px;background-blend-mode:normal,normal,soft-light;background-attachment:scroll}
 :root[data-theme="braun"] .card,:root[data-theme="braun"] .tile,:root[data-theme="braun"] .hero.dark,:root[data-theme="braun"] .sheet .panel,:root[data-theme="braun"] .mask .sheet{background:var(--spec),var(--grain),var(--mat);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal}
 :root[data-theme="braun"] .dark:not(.hero),:root[data-theme="braun"] .dock{background:radial-gradient(120% 80% at var(--lx) var(--ly),rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--grain),#1C1B18;background-size:100% 100%,200px 200px,auto;background-blend-mode:normal,soft-light,normal}
 :root[data-theme="braun"] .btn,:root[data-theme="braun"] .hgo{background:radial-gradient(80% 70% at calc(var(--lx) - 10%) 20%,rgba(255,255,255,.4),rgba(255,255,255,0) 60%),var(--dot)}
-:root[data-theme="braun"] .tickb{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.85),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
-:root[data-theme="braun"] .tickb.done{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#FF7838 0%,#D94E14 66%,#A83608 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
 
 :root[data-theme="skeuo"] .glowring,:root[data-theme="braun"] .glowring{display:none}
 
@@ -1057,9 +1031,6 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 :root[data-theme="dyson"] .circ:active,:root[data-theme="dyson"] .fsreset:active,:root[data-theme="dyson"] .mini:active{transform:translateY(2px);box-shadow:0 0 0 1.5px var(--rim),0 1px 0 1.5px var(--disc-edge),inset 0 1px 3px rgba(0,0,0,.3)}
 :root[data-theme="dyson"] .opt,:root[data-theme="dyson"] .seg,:root[data-theme="dyson"] .calpill,:root[data-theme="dyson"] .thc,:root[data-theme="dyson"] .preset,:root[data-theme="dyson"] .mask .mode-tabs,:root[data-theme="dyson"] .mask input,:root[data-theme="dyson"] .mask select,:root[data-theme="dyson"] .mask textarea{background:var(--sub);border-color:transparent;box-shadow:inset 0 1px 3px rgba(0,0,0,.14),0 1px 0 rgba(255,255,255,.35)}
 :root[data-theme="dyson"] .dock button{color:var(--muted)}
-/* the tick: the head seen end-on, a dark throat and the clear ring around it */
-:root[data-theme="dyson"] .tickb{background:radial-gradient(circle,var(--throat) 0 33%,rgba(0,0,0,.6) 34.5%,rgba(255,255,255,.35) 36%,rgba(255,255,255,.08) 38% 41%,rgba(0,0,0,.25) 42%,rgba(0,0,0,0) 44%),var(--fine),var(--metal);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal;color:#fff;box-shadow:0 0 0 1.5px var(--metal-edge),0 0 0 7px color-mix(in srgb,var(--bg) 80%,transparent),0 0 0 8px var(--line),0 18px 28px -8px var(--metal-sh),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -6px 12px rgba(60,20,0,.3)}
-:root[data-theme="dyson"] .tickb.done{background:var(--disc);color:var(--disc-ink);box-shadow:0 0 0 1.5px var(--rim),0 3px 0 1.5px var(--disc-edge)}
 :root[data-theme="dyson"] .cal .dd.trn b{background:color-mix(in srgb,var(--kc) 26%,var(--card));color:color-mix(in srgb,var(--kc) 78%,var(--ink));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 2px rgba(0,0,0,.15)}
 :root[data-theme="dyson"] .cal .dd.today b{background:var(--metal);color:var(--metal-ink);box-shadow:0 1.5px 0 var(--metal-edge)}
 :root[data-theme="dyson"] .fs-peek i,:root[data-theme="dyson"] .fstack[data-fs="hero"] .fs-peek i{background:var(--sub);border:0}
@@ -1085,11 +1056,6 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 :root[data-theme="ipod"] .opt,:root[data-theme="ipod"] .seg,:root[data-theme="ipod"] .calpill,:root[data-theme="ipod"] .thc,:root[data-theme="ipod"] .preset,:root[data-theme="ipod"] .mask .mode-tabs,:root[data-theme="ipod"] .mask input,:root[data-theme="ipod"] .mask select,:root[data-theme="ipod"] .mask textarea{background:var(--sub);border-color:transparent;box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
 :root[data-theme="ipod"] .dock{background:var(--coat),var(--porc);border:0;box-shadow:var(--shadow)}
 :root[data-theme="ipod"] .dock button{color:var(--muted)}
-:root[data-theme="ipod"] .tickb{width:112px;height:112px;background:radial-gradient(circle,var(--center) 0 31%,rgba(0,0,0,.14) 32%,rgba(0,0,0,0) 34%),radial-gradient(130% 80% at var(--lx) 0%,rgba(255,255,255,calc(.5*var(--rt))),rgba(255,255,255,0) 55%),var(--wheel);color:var(--muted);box-shadow:inset 0 1px 2px rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.08),0 10px 18px -8px rgba(0,0,0,.3)}
-:root[data-theme="ipod"] .tickb svg{color:var(--ink)}
-:root[data-theme="ipod"] .tickb:active{background:radial-gradient(circle,var(--center) 0 31%,rgba(0,0,0,.2) 32%,rgba(0,0,0,0) 34%),var(--wheel);filter:brightness(.97)}
-:root[data-theme="ipod"] .tickb.done{background:radial-gradient(circle,#2F7BEA 0 31%,rgba(0,0,0,.14) 32%,rgba(0,0,0,0) 34%),var(--wheel)}
-:root[data-theme="ipod"] .tickb.done svg{color:#fff}
 :root[data-theme="ipod"] .cal .dd.trn b{background:color-mix(in srgb,var(--kc) 16%,var(--card));color:color-mix(in srgb,var(--kc) 85%,var(--ink));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) 30%,transparent)}
 :root[data-theme="ipod"] .cal .dd.today b{background:var(--sel);color:#fff}
 :root[data-theme="ipod"] .fs-peek i,:root[data-theme="ipod"] .fstack[data-fs="hero"] .fs-peek i{background:var(--porc);border:0;box-shadow:var(--rim)}
@@ -1100,7 +1066,6 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 :root[data-theme="ipod"] .bricks{background:var(--sub);box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
 :root[data-theme="ipod"] .opt[aria-checked="true"] .sw{background:#34C759}
 :root[data-theme="ipod"][data-mode="dark"] .dark:not(.hero){background:linear-gradient(165deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.03) 34%,rgba(255,255,255,0) 35%),linear-gradient(180deg,#22406A 0%,#132744 100%);color:#EAF2FF;--muted:rgba(234,242,255,.6);--track:rgba(255,255,255,.12);box-shadow:var(--shadow);}
-:root[data-theme="ipod"][data-mode="dark"] .tickb{box-shadow:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -2px 4px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.06),0 10px 18px -8px rgba(0,0,0,.6)}
 
 /* the main exercise stack (best set by day / weekly total): tile type, bricks, a readout top right while a finger reads */
 .bento .tile.tstack{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:block;position:relative}
@@ -1217,65 +1182,17 @@ button,[role=button],a{touch-action:manipulation}
 body.has-mini .focus.on .f-body{padding-top:72px}
 .f-top{min-height:40px}
 .f-lab{font-size:13px;font-weight:700;color:var(--muted)}
-/* the move records: a cover flow (js: cfBind). A record is kept light for the GPU: no reflection, no clipping, one plain
-   shadow and none of the skins' card dressing (each of those cost an extra off-screen pass per record per frame) */
-/* geometry and reflection as in Bramus's CSS Cover Flow demo: a record is 1.5 slots wide in the middle and two thirds of
-   that on the sides (scaled down there, so the words in the middle are drawn at full size, not blown up), turned 45° and
-   pulled one slot in towards the middle; 640px of perspective */
-.cflow{--cf:150px;--slot:100px;position:relative;width:100%;height:calc(var(--cf)*1.75 + 18px);margin-top:4px}
-/* the row is exactly six slots wide, as in the demo (wider than the phone; what sticks out is never seen), so each
-   neighbour lands one slot out and five records show */
-.cf-scroll{position:absolute;top:0;bottom:0;left:calc(50% - var(--slot)*3);right:calc(50% - var(--slot)*3);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;perspective:640px;outline:none;-webkit-user-select:none;user-select:none}
-.cf-scroll::-webkit-scrollbar{display:none}
 /* while the focus page is up, the page under it is not drawn at all (hidden once the focus page has slid in) */
 html.infocus .wrap,html.infocus .dock{visibility:hidden;transition:visibility 0s .5s}
 /* and the page's own textured background, which the focus page covers anyway, becomes one flat colour: one full-screen
    layer fewer for the GPU to paint under the records */
 html.infocus body{background:var(--bg)!important;transition:background 0s .5s}
-.cf-scroll.lock{overflow-x:hidden}
-.cf-rail{display:flex;width:max-content;height:100%;padding-inline:calc(50% - var(--slot)/2);padding-top:22px;align-items:flex-start;transform-style:preserve-3d}
-/* swapping stacks fades the whole flow in from the side: on the flow, never on the 3D row itself (an opacity on that
-   flattens and hides the records on Android) */
-.cflow.in{animation:cfIn .45s var(--spring)}
 @keyframes cfIn{from{opacity:0;transform:translateX(48px) scale(.92)}to{opacity:1;transform:none}}
-.cf-slot{position:relative;flex:none;width:var(--slot);height:var(--cf);scroll-snap-align:center;transform-style:preserve-3d;view-timeline:--cfv inline}
 @keyframes cfTurn{0%{transform:translateX(-66.667%) rotateY(-45deg) translateZ(0) scale(.6667)}35%{transform:translateX(0) rotateY(-45deg) translateZ(0) scale(.6667)}50%{transform:translateX(0) rotateY(0deg) translateZ(16px) scale(1)}65%{transform:translateX(0) rotateY(45deg) translateZ(0) scale(.6667)}100%{transform:translateX(66.667%) rotateY(45deg) translateZ(0) scale(.6667)}}
-.cflow .cf-card.cf-card{position:absolute;left:50%;top:0;width:var(--cf);height:var(--cf);margin:0 0 0 calc(var(--cf)/-2);padding:12px 12px 10px;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;justify-items:center;align-items:center;gap:3px;text-align:center;
-  border-radius:12px;background-color:var(--card);color:var(--ink);will-change:transform;cursor:pointer;-webkit-box-reflect:below .5em linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.25));animation:cfTurn linear both;animation-timeline:--cfv}
 @supports not (animation-timeline:view()){.cflow{--slot:var(--cf)}.cflow .cf-card.cf-card{animation:none}}
-.cflow .cf-card.cf-card h2{font-family:var(--disp,inherit);font-size:19px;line-height:1.18;max-height:2.4em;width:100%;padding:0;overflow:hidden;word-break:keep-all;overflow-wrap:normal}
-.cf-sub{font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
-.cf-sum{font-family:var(--num);font-size:16px;font-weight:700;letter-spacing:-.02em}
-.cf-sum small{font-size:.55em;margin-left:.15em;letter-spacing:0}
-.cf-pips{display:flex;gap:4px}
-.cf-pips i{width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--ink) 16%,transparent)}
-.cf-pips i.dn{background:var(--ac)}
-/* a record with a cover (Apple Music style): the art fills it, the words sit top-left in dark ink on its pale corner */
-.cflow .cf-card.cf-card.art{background-size:cover;background-position:center;background-repeat:no-repeat;color:#141218;--muted:rgba(20,18,24,.66);grid-template-rows:auto auto auto minmax(0,1fr);justify-items:start;align-items:start;text-align:left;gap:1px;padding:10px 10px 9px;text-shadow:none}
-.cflow .cf-card.cf-card.art h2{font-size:17px;line-height:1.15;color:#141218;letter-spacing:-.01em}
-.cflow .cf-card.art .cf-sub{color:rgba(20,18,24,.66);font-size:10.5px}
-.cflow .cf-card.art .cf-sum{color:#141218;font-size:13px;margin-top:1px}
-.cflow .cf-card.art .cf-pips{align-self:end;justify-self:end}
-.cflow .cf-card.art .cf-pips i{background:rgba(255,255,255,.4)}
-.cflow .cf-card.art .cf-pips i.dn{background:#fff}
-.cflow .cf-fly.cf-fly{z-index:200!important;transform:none;animation:none;transition:transform .5s cubic-bezier(.5,0,.75,0),opacity .5s ease-in}
-.cflow .cf-fly.cf-fly.go{transform:translate(var(--fx),var(--fy)) scale(.16);opacity:.2}
 /* the other stack: small, at the right of the sets */
 .f-setrow{position:relative;width:100%}
-.f-setrow:has(.cf-mini) .f-sets{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 4%,#000 36%,#000 68%,transparent 82%);mask-image:linear-gradient(90deg,transparent 0,transparent 4%,#000 36%,#000 68%,transparent 82%)}
-.cf-mini{position:absolute;right:14px;top:50%;width:52px;height:46px;margin-top:-26px;transition:transform .3s var(--spring)}
-.cf-mini:active{transform:scale(.9)}
-.cf-mini .mc{position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:7px;background:var(--card) center/cover no-repeat;box-shadow:0 4px 10px -3px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
-.cf-mini .mc.plain{box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(0,0,0,.35)}
-.cf-mini.two .mc:first-child{right:12px;bottom:6px;transform:perspective(120px) rotateY(28deg) scale(.86);filter:brightness(.8)}
-.cf-mini .mb{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.35),0 0 0 1px var(--line)}
-.cf-mini.dn .mb{background:var(--ac);color:var(--on-ac)}
-.cf-mini .mb svg{width:11px;height:11px}
-.cf-mini.got{animation:cfGot .5s var(--spring)}
 @keyframes cfGot{40%{transform:scale(1.22)}to{transform:none}}
-:root[data-theme="eink"] .cflow .cf-card.cf-card{border:var(--ek-rule);-webkit-box-reflect:unset}
-/* e-ink stops time-based motion, not the records turning with the scroll */
-:root[data-theme="eink"] .cflow .cf-card.cf-card{animation-duration:auto!important}
 .f-bottom{grid-template-columns:46px minmax(0,1fr) 46px;align-items:end;justify-items:stretch;max-width:520px}
 .f-bc{display:grid;justify-items:center;gap:12px}
 .f-x{align-self:end;margin-bottom:24px}
@@ -1527,9 +1444,6 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
   box-shadow:inset 0 1px 0 var(--g-inset),0 1px 2px rgba(0,0,0,.3)}
 :root[data-gloss][data-gloss] .modesw .kn{background:var(--g-key),var(--g-btn);border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.4)}
 :root[data-gloss][data-gloss] .f-sets i.cur{background:var(--g-key),var(--g-btn);color:var(--on-ac);border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);text-shadow:var(--emb)}
-/* the big tick: a domed glass button with a bright crescent on top */
-:root[data-gloss][data-gloss] .tickb:not(.done){background:radial-gradient(ellipse 72% 42% at 50% 20%,rgba(255,255,255,.8),rgba(255,255,255,.12) 70%,rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 80%,color-mix(in srgb,var(--g-btn) 75%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 70%,#000) 100%);
-  color:var(--on-ac);border:1px solid color-mix(in srgb,var(--g-btn) 55%,#000);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.35),0 16px 28px -12px color-mix(in srgb,var(--g-btn) 70%,#000)}
 /* the dock: a glossy tab bar */
 :root[data-gloss][data-gloss] .dock{background:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 49%,rgba(255,255,255,0) 50.5%,rgba(0,0,0,.25) 100%),var(--dark-solid);border:1px solid rgba(0,0,0,.6);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 4px rgba(0,0,0,.35),0 16px 30px -12px rgba(0,0,0,.55)}
@@ -1598,10 +1512,6 @@ html:root .cal .dd.multi.multi.multi.multi b{--m1:color-mix(in srgb,var(--s1) 48
 :root[data-theme="eink"] :is(.opt,.thc,.preset,.xitem,.shopc,.badge){background:var(--card);border:1px solid var(--line);box-shadow:none;border-radius:10px}
 :root[data-theme="eink"] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){outline:2px solid var(--line);outline-offset:-3px}
 :root[data-theme="eink"] .fs-peek i{background:var(--card);border:var(--ek-rule);box-shadow:none}
-/* keys: solid ink with paper letters, or paper with an ink rule */
-:root[data-theme="eink"] :is(.btn:not(.ghost),.hgo,.pill.ac,.dock .pc,.tickb:not(.done),.f-sets i.cur){background:var(--ac);color:var(--on-ac);border:var(--ek-rule);box-shadow:none;border-radius:10px;text-shadow:none;filter:none}
-:root[data-theme="eink"] .tickb{border-radius:50%;width:92px;height:92px}
-:root[data-theme="eink"] .tickb.done{background:var(--card);color:var(--ink);border:var(--ek-rule);box-shadow:none}
 :root[data-theme="eink"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.pill,.f-sets i:not(.cur),.seg,.coinchip){background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none;text-shadow:none}
 :root[data-theme="eink"] .f-sets i.dn{background:var(--sub)}
 :root[data-theme="eink"] .modesw .kn{background:var(--ac);box-shadow:none}
@@ -1677,12 +1587,6 @@ html.touching.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-stat
 :root[data-theme="aqua"] .dock .pc{background:var(--gel);box-shadow:var(--gel-sh);overflow:hidden}
 :root[data-theme="aqua"] .dock .pc::before{content:"";position:absolute;left:8%;right:8%;top:2px;height:45%;border-radius:999px;background:var(--shine)}
 :root[data-theme="aqua"] .dock button[aria-selected="true"]{color:#fff;filter:drop-shadow(0 -1px 1px rgba(10,40,90,.45))}
-/* the big tick: a round gel button (dock icon), the done one green like the traffic light */
-:root[data-theme="aqua"] .tickb{overflow:hidden;background:var(--capsule);color:#3A3F47;box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 0 0 1px #8B909A,0 10px 20px -8px rgba(20,30,50,.35)}
-:root[data-theme="aqua"] .tickb::before{content:"";position:absolute;left:12%;right:12%;top:3%;height:45%;border-radius:999px;background:var(--shine);opacity:.7;pointer-events:none}
-:root[data-theme="aqua"] .tickb svg{position:relative}
-:root[data-theme="aqua"] .tickb:active{transform:scale(.96);filter:brightness(.95)}
-:root[data-theme="aqua"] .tickb.done{background:var(--gel);color:#fff;box-shadow:var(--gel-sh),0 10px 20px -8px rgba(20,60,130,.45)}
 :root[data-theme="aqua"] .cal .dd.trn b{background:color-mix(in srgb,var(--kc) 16%,#fff);color:color-mix(in srgb,var(--kc) 80%,#000);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) 35%,transparent)}
 :root[data-theme="aqua"] .cal .dd.today b{background:var(--gel);color:#fff;box-shadow:var(--gel-sh);text-shadow:0 -1px 1px rgba(10,40,90,.45)}
 :root[data-theme="aqua"] .fs-peek i,:root[data-theme="aqua"] .fstack[data-fs="hero"] .fs-peek i{background:#E4E7EC;border:0;box-shadow:0 0 0 1px rgba(40,45,55,.22)}
@@ -1711,8 +1615,6 @@ html.touching.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-stat
 :root[data-theme="aqua"][data-mode="dark"] .hero.dark,:root[data-theme="aqua"][data-mode="dark"] .dark:not(.hero){color:#F4F5F7;--muted:#CDD1D7;--track:rgba(0,0,0,.25);text-shadow:0 -1px 0 rgba(0,0,0,.45)}
 :root[data-theme="aqua"][data-mode="dark"] .btn.ghost,:root[data-theme="aqua"][data-mode="dark"] .circ,:root[data-theme="aqua"][data-mode="dark"] .fsreset,:root[data-theme="aqua"][data-mode="dark"] .mini,:root[data-theme="aqua"][data-mode="dark"] .tickb,:root[data-theme="aqua"][data-mode="dark"] .f-sets i{color:#F2F4F7;text-shadow:0 -1px 1px rgba(0,0,0,.5)}
 :root[data-theme="aqua"][data-mode="dark"] .btn.ghost::before{opacity:.35}
-:root[data-theme="aqua"][data-mode="dark"] .tickb::before{opacity:.4}
-:root[data-theme="aqua"][data-mode="dark"] .tickb{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 0 1px #23272C,0 10px 20px -8px rgba(0,0,0,.6)}
 :root[data-theme="aqua"][data-mode="dark"] .opt,:root[data-theme="aqua"][data-mode="dark"] .calpill,:root[data-theme="aqua"][data-mode="dark"] .thc,:root[data-theme="aqua"][data-mode="dark"] .preset,:root[data-theme="aqua"][data-mode="dark"] .mask input,:root[data-theme="aqua"][data-mode="dark"] .mask select,:root[data-theme="aqua"][data-mode="dark"] .mask textarea{background:#3F444C;box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 0 0 1px #2A2E34}
 :root[data-theme="aqua"][data-mode="dark"] .opt[aria-pressed="true"],:root[data-theme="aqua"][data-mode="dark"] .preset.on,:root[data-theme="aqua"][data-mode="dark"] .thc.on,:root[data-theme="aqua"][data-mode="dark"] .f-sets i.dn{background:linear-gradient(180deg,#405C80,#334A68);color:#D5E8FD;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 0 1px #1C3A66,0 0 0 4px rgba(90,162,245,.3)}
 :root[data-theme="aqua"][data-mode="dark"] .f-sets i.dn{box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 0 1px #1C3A66}
@@ -1763,267 +1665,12 @@ html:root body .arm.arm{background:var(--bad)!important;color:#fff!important;box
 .wxbadge{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;vertical-align:-5px;padding:0;background:none;border:0}
 .wxbadge svg{width:20px;height:20px}
 .wxbadge[hidden]{display:none}
-
-/* ---------- iPod family (THEMES ipod:1 → html[data-ipod]): ipc classic white / black with a red wheel, ipice ice blue
-   with rhinestones, iplav glittery lavender with stickers, ipclr a see-through cobalt shell over the circuit board.
-   Each skin sets --ip-body (the shell), --ip-wheel, --ip-wl (wheel labels), --ip-center, --ip-bezel round the screen ---------- */
-:root:is([data-theme="ipc"],[data-theme="ipu2"]){--bg:#EEF0F3;--glow:none;--card:#FFFFFF;--line:rgba(0,0,0,.06);--sub:#F2F3F5;--seg:#E6E8EB;--dark:linear-gradient(160deg,#3A3B3F 0%,#232427 100%);--dark-solid:#2A2B2E;--dark-line:rgba(255,255,255,.1);--track:rgba(255,255,255,.18);--ink:#1C1C1E;--muted:#6B6C71;--ac:#2F7BEA;--on-ac:#fff;--ac-soft:rgba(47,123,234,.13);--ac-text:#1E63CC;--st1:rgba(47,123,234,.22);--st2:rgba(47,123,234,.58);--push:#2F7BEA;--pull:#E8572E;--third:#8A8D93;--good:#2E9B5E;--bad:#D93B30;--sleep:#7C6CD8;
-  --ip-body:linear-gradient(180deg,#FCFCFB 0%,#F1F1EF 55%,#E6E6E4 100%);--ip-edge:inset 0 2px 0 #fff,inset 0 -3px 6px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.07),0 24px 40px -18px rgba(30,40,60,.35);--ip-wheel:radial-gradient(circle at 50% 30%,#DEDFE1 0%,#CFD0D3 100%);--ip-wl:#FFFFFF;--ip-center:linear-gradient(180deg,#FFFFFF 0%,#F0F0F0 100%);--ip-bezel:#4A4F56;
-  --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
-:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"]{--bg:#0F0F11;--card:#1C1C1E;--line:rgba(255,255,255,.07);--sub:#242427;--seg:#242427;--dark:linear-gradient(160deg,#2E2E31 0%,#1A1A1C 100%);--dark-solid:#232325;--ink:#F2F2F3;--muted:#9A9AA0;--ac:#D8372E;--ac-soft:rgba(216,55,46,.16);--ac-text:#FF6A60;--st1:rgba(216,55,46,.24);--st2:rgba(216,55,46,.6);--push:#E0453B;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;
-  --ip-body:linear-gradient(180deg,#2C2C2E 0%,#1E1E20 60%,#161617 100%);--ip-edge:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 6px rgba(0,0,0,.4),0 0 0 1px #000,0 24px 40px -18px rgba(0,0,0,.8);--ip-wheel:radial-gradient(circle at 50% 30%,#C42A22 0%,#A3221B 100%);--ip-wl:#F6E3E0;--ip-center:linear-gradient(180deg,#1A1A1B 0%,#0E0E0F 100%);--ip-bezel:#0A0A0B;color-scheme:dark}
-
-:root[data-ipod] .dock button[aria-selected="true"]{color:var(--on-ac)}
-:root.glass[data-theme="ipc"][data-mode="light"]{--gl-dock:#F6F7F8;--gl-mp:#F6F7F8}
-:root.glass:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"]{--gl-dock:#1E1E20;--gl-mp:#222224}
-
-/* the player: the shell, the screen, the set chips and the wheel */
-:root[data-ipod] .focus{grid-template-rows:auto 1fr 0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-.ip-top .f-lab{font-weight:600;color:var(--muted)}
-.ip-body{align-content:center;touch-action:none}
-.ipod{position:relative;width:min(100%,372px);height:min(calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),640px);grid-template-rows:auto auto minmax(0,1fr);align-items:center;border-radius:40px;padding:18px 18px 22px;display:grid;justify-items:center;gap:10px;background:var(--ip-body);box-shadow:var(--ip-edge);isolation:isolate}
-.ip-scr{width:100%;border-radius:10px;overflow:hidden;background:#FFFFFF;color:#1B1B1C;border:3px solid var(--ip-bezel);box-shadow:0 1px 0 rgba(255,255,255,.35),inset 0 1px 3px rgba(0,0,0,.12);text-align:left;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Noto Sans SC",sans-serif;color-scheme:light}
-.ip-bar{display:flex;align-items:center;gap:6px;height:26px;padding:0 9px;background:linear-gradient(180deg,#F7F8F9 0%,#E3E6E9 50%,#CFD3D8 100%);border-bottom:1px solid #A9AFB6;font-size:13px}
-.ip-bar b{font-weight:700;color:#2A2D31;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ip-bar .n{font-size:11px;color:#4A4E54;letter-spacing:0}
-.ip-st{display:grid;color:#3E8CF0}.ip-st svg{width:13px;height:13px;fill:currentColor}
-.ip-bat{position:relative;width:24px;height:11px;border-radius:2px;border:1px solid #8E949B;background:linear-gradient(#fff,#E4E6E8);padding:1px}
-.ip-bat::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:3px;border-radius:0 1px 1px 0;background:#8E949B}
-.ip-bat i{display:block;height:100%;min-width:2px;border-radius:1px;background:linear-gradient(180deg,#8EE07A,#3FB83A)}
-.ip-np{display:grid;grid-template-columns:42% minmax(0,1fr);gap:12px;padding:12px 12px 0;align-items:start}
-.ip-np.slr{animation:ipSlr .32s var(--ease)}.ip-np.sll{animation:ipSll .32s var(--ease)}
 @keyframes ipSlr{from{transform:translateX(26px);opacity:.2}to{transform:none;opacity:1}}
 @keyframes ipSll{from{transform:translateX(-26px);opacity:.2}to{transform:none;opacity:1}}
-.ip-art{aspect-ratio:1;border-radius:2px;background:var(--ac) center/cover;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:perspective(420px) rotateY(11deg);transform-origin:left center;-webkit-box-reflect:below 1px linear-gradient(rgba(0,0,0,0) 62%,rgba(0,0,0,.28))}
-.ip-art.plain{background:linear-gradient(135deg,var(--push),var(--pull))}
-.ip-info{min-width:0;padding-top:6px;text-align:left;display:grid;gap:3px}
-.ip-info h2{font-size:17px;line-height:1.2;font-weight:700;color:#1B1B1C;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.01em}
-.ip-info p{font-size:13px;line-height:1.3;color:#5A5D62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ip-info .ip-pos{color:#8A8D92;font-size:12px;letter-spacing:0}
-.ip-prog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 12px 12px;font-size:12px;color:#3A3D42}
-.ip-prog .n{letter-spacing:0;min-width:34px}.ip-prog #ipR{text-align:right}.ip-prog small{font-size:10px;margin-left:1px;color:#7A7D82}
-.ip-prog.over #ipR{color:#1E63CC;font-weight:700}
-.ip-trk{position:relative;height:9px;border-radius:2px;overflow:hidden;background:linear-gradient(180deg,#F6F6F6 0%,#E4E4E4 100%);box-shadow:inset 0 0 0 1px #C5C8CC}
-.ip-trk i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#8CC0FF 0%,#4D93F2 48%,#2F7BEA 52%,#3F8AF0 100%);box-shadow:inset 0 0 0 1px rgba(20,80,180,.35);transition:width .2s var(--ease)}
-.ip-scr .feelbar.ip-feel{margin:10px 12px 12px;width:auto;background:#F2F3F5;color:#2A2D31;box-shadow:inset 0 0 0 1px #D0D3D7}
-.ipod .f-setrow{max-width:100%}
-.ip-wheel{position:relative;width:min(66vw,250px,100%);aspect-ratio:1;border-radius:50%;margin-top:4px;background:var(--ip-wheel);box-shadow:inset 0 1px 2px rgba(255,255,255,.35),inset 0 -2px 5px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.3);touch-action:none;-webkit-user-select:none;user-select:none}
-.ip-ring{position:absolute;inset:0;border-radius:50%;pointer-events:none}
-.ip-k{position:absolute;display:grid;place-items:center;color:var(--ip-wl);font:600 14px/1 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;letter-spacing:.02em;width:64px;height:44px;text-shadow:0 1px 0 rgba(0,0,0,.08)}
-.ip-k svg{width:20px;height:20px}
-.ip-menu{top:6%;left:calc(50% - 32px)}.ip-play{bottom:6%;left:calc(50% - 32px)}
-.ip-prev{left:2%;top:calc(50% - 22px);width:50px}.ip-next{right:2%;top:calc(50% - 22px);width:50px}
-.ip-k:active{opacity:.6}
-.ip-ok{position:absolute;inset:33%;border-radius:50%;background:var(--ip-center);box-shadow:0 0 0 1px rgba(0,0,0,.1),inset 0 1px 1px rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.12)}
-.ip-ok:active{filter:brightness(.92)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] .ip-ok{box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
-/* ice crystal: rhinestones round the screen and the wheel */
-/* clear cobalt: the screen sits in a darker window */
-
-/* everything about the sets lives on the screen: the set chips and the other stack sit in a row above the progress bar */
-.ip-info h2{padding:0}
-.ipod{grid-template-rows:auto minmax(0,1fr)}
-.ip-scr .f-setrow{padding:4px 0 0}
-.ip-scr .f-sets{margin:0;padding:6px 0}
-.ip-scr .f-sets{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-.ip-scr .f-sets i{min-width:36px;height:24px;font-size:12px;background:#EEF0F2;color:#5A5D62;box-shadow:inset 0 0 0 1px #D5D8DC;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
-.ip-scr .f-sets i.dn{background:#E2EEFD;color:#1E63CC;box-shadow:inset 0 0 0 1px #B9D3F6}
-.ip-scr .f-sets i.dn svg{color:#2F7BEA;width:11px;height:11px}
-.ip-scr .f-sets i.cur{background:linear-gradient(180deg,#6FB0FF 0%,#3F8AF0 50%,#1F66D6 51%,#2F7BEA 100%);color:#fff;box-shadow:inset 0 0 0 1px rgba(20,80,180,.4)}
-.ip-scr .f-sets i.add{min-width:24px;width:24px;color:#7A7D82;opacity:1;background:none;box-shadow:inset 0 0 0 1px #C5C8CC}
-.ip-artw{position:relative}
-.ip-artm{transform-origin:0 0}
-/* the other stack sits on the lower left corner of the big cover */
-.ip-scr .cf-mini{right:auto;top:auto;left:-6px;bottom:-8px;width:46px;height:40px;margin:0;z-index:2}
-.ip-scr .cf-mini .mc{width:30px;height:30px;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.3);right:auto;left:0;outline:1.5px solid #fff}
-/* both small covers lean the same way as the big one, the back one a step behind and a little darker */
-.ip-scr .cf-mini .mc{transform:perspective(420px) rotateY(11deg);transform-origin:left center}
-.ip-scr .cf-mini.two .mc:first-of-type{right:auto;left:7px;bottom:4px;transform:perspective(420px) rotateY(11deg) scale(.94);filter:brightness(.82)}
-.ip-ghost{position:fixed;z-index:60;pointer-events:none;border-radius:2px;background:var(--ac) center/cover;transform-origin:0 0;will-change:transform;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.ip-ghost.plain{background:linear-gradient(135deg,var(--push),var(--pull))}
-.ip-scr .cf-mini .mb{width:15px;height:15px;right:auto;left:22px;bottom:-4px;background:#fff;color:#5A5D62}
-.ip-scr .cf-mini.dn .mb{background:#2F7BEA;color:#fff}
-.ip-scr .feelbar.ip-feel{background:none;box-shadow:none;margin:6px 12px 12px;padding:4px 0;grid-template-columns:4.2em 1fr}
-.ip-scr .fl-lab{font-size:13px;color:#2A2D31}
-.ip-scr .feelbar:not([data-lv]) .fl-lab{color:#8A8D92}
-.ip-scr .fl-bks{background:#EEF0F2;box-shadow:inset 0 0 0 1px #D5D8DC;padding:5px;border-radius:4px;justify-content:space-between}
-.ip-scr .fl-bks i{flex:1;width:auto;height:16px;border-radius:2px;background:#DCDFE3}
-.ip-scr .fl-bks i.on{background:var(--c)}
-.ip-scr .fl-bks i:nth-child(1){--c:#9CC6FF}.ip-scr .fl-bks i:nth-child(2){--c:#4D93F2}.ip-scr .fl-bks i:nth-child(3){--c:#2F7BEA}.ip-scr .fl-bks i:nth-child(4){--c:#1B5BC4}
-
-/* iPod OS buttons: the main ones are the classic glossy highlight bar in the skin's colour (light top half, a hard
-   line in the middle, white words pressed in); the small ones are the silver of the screen's title bar */
-:root[data-ipod]{--ipk:linear-gradient(180deg,color-mix(in srgb,var(--ac) 45%,#fff) 0%,color-mix(in srgb,var(--ac) 78%,#fff) 49%,var(--ac) 51%,color-mix(in srgb,var(--ac) 86%,#000) 100%);--ipk-rim:color-mix(in srgb,var(--ac) 65%,#000);
-  --ips:linear-gradient(180deg,#FCFCFD 0%,#ECEEF1 49%,#DFE2E6 51%,#D2D6DB 100%);--ips-rim:#AEB3BA;--ips-ink:#2A2D31}
-:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"]{--ips:linear-gradient(180deg,#55565A 0%,#3A3B3F 49%,#2C2D30 51%,#232426 100%);--ips-rim:#000;--ips-ink:#F2F2F3}
-html:root[data-ipod] :is(.btn:not(.ghost),.hgo,.pill.ac,.dock .pc,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on){background:var(--ipk);color:#fff;border:1px solid var(--ipk-rim);text-shadow:0 -1px 0 rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18)}
-html:root[data-ipod] :is(.btn:not(.ghost),.hgo,.dock .pc) svg{filter:drop-shadow(0 -1px 0 rgba(0,0,0,.3))}
-html:root[data-ipod] .dock button[aria-selected="true"]{color:#fff;text-shadow:0 -1px 0 rgba(0,0,0,.3)}
-html:root[data-ipod] .modesw .kn{background:var(--ipk);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px var(--ipk-rim),0 1px 2px rgba(0,0,0,.2)}
-html:root[data-ipod] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw){background:var(--ips);color:var(--ips-ink);border:1px solid var(--ips-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(0,0,0,.12)}
-html:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw){box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5)}
-html:root[data-ipod] :is(.btn,.hgo):active{filter:brightness(.92)}
-
-/* ---------- the iPod at its real proportions (iPod classic: 61.8 × 103.5 mm, a 2.5" 4:3 screen in a black glass
-   window 7.6 mm from the top, a 38 mm click wheel centred 75 mm down, its centre button 36% across). Everything inside
-   is sized in cqw of the body, 1 mm = 1.618cqw ---------- */
-.ipod.ipod{container-type:inline-size;display:block;padding:0;gap:0;height:auto;aspect-ratio:61.8/103.5;
-  width:min(100%,380px,calc((100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.597));border-radius:9.2%/5.5%}
-.ipod .ip-scr{position:absolute;left:7.6cqw;top:12.3cqw;width:84.8cqw;height:64.4cqw;border-width:1.6cqw;border-radius:2.2cqw;display:flex;flex-direction:column}
-.ipod .ip-wheel{position:absolute;left:19.25cqw;top:90.65cqw;width:61.5cqw;margin:0}
-.ipod .ip-ok{inset:32%}
-.ipod .ip-k{font-size:3.9cqw;width:17cqw;height:11cqw}
-.ipod .ip-k svg{width:5.2cqw;height:5.2cqw}
-.ipod .ip-menu{top:5%;left:calc(50% - 8.5cqw)}.ipod .ip-play{bottom:5%;left:calc(50% - 8.5cqw)}
-.ipod .ip-prev{left:1%;top:calc(50% - 5.5cqw);width:13cqw}.ipod .ip-next{right:1%;top:calc(50% - 5.5cqw);width:13cqw}
-/* the screen's own type and parts, scaled with the body */
-.ipod .ip-bar{height:7.2cqw;flex:none;padding:0 2.4cqw;gap:1.6cqw;font-size:3.6cqw}
-.ipod .ip-bar .n{font-size:3cqw}.ipod .ip-st svg{width:3.3cqw;height:3.3cqw}
-.ipod .ip-bat{width:6.4cqw;height:3cqw}
-.ipod .ip-np{flex:1;min-height:0;padding:3cqw 3cqw 0;gap:3cqw;grid-template-columns:40% minmax(0,1fr)}
-.ipod .ip-info{padding-top:1.2cqw;gap:.6cqw}
-.ipod .ip-info h2{font-size:4.6cqw}.ipod .ip-info p{font-size:3.4cqw}.ipod .ip-info .ip-pos{font-size:3.1cqw}
-.ipod .ip-prog{flex:none;padding:2.4cqw 3cqw 3cqw;gap:2.2cqw;font-size:3.2cqw}
-.ipod .ip-prog .n{min-width:9cqw}.ipod .ip-prog small{font-size:2.6cqw}
-.ipod .ip-trk{height:2.4cqw}
-.ipod .ip-scr .f-setrow{padding-top:1cqw}.ipod .ip-scr .f-sets{padding:1.4cqw 0}
-.ipod .ip-scr .f-sets i{height:6.2cqw;min-width:9.4cqw;padding:0 2cqw;font-size:3.1cqw}
-.ipod .ip-scr .f-sets i.add{min-width:6.2cqw;width:6.2cqw;padding:0;display:grid;place-items:center}
-.ipod .ip-scr .f-sets i.add svg{width:3cqw;height:3cqw;display:block}
-.ipod .ip-scr .feelbar.ip-feel{flex:none;margin:1.6cqw 3cqw 3cqw}
-
-/* ---------- 经典：the silver one is the last click-wheel iPod, anodised aluminium with a white wheel, on an Apple
-   Store maple table; the U2 one is glossy black with a red wheel on a brushed aluminium display stand. The table and
-   the stand are the page itself, on every page ---------- */
-:root:is([data-theme="ipc"],[data-theme="ipu2"]){--bg:#D3B386;--muted:#5E5850;--ip-wl:#B4B7BC;--ip-bezel:#0B0C0E;
-  --ip-wheel:radial-gradient(120% 90% at 50% 18%,#FFFFFF 0%,#F6F6F5 45%,#E9E9E8 100%);
-  --ip-center:radial-gradient(90% 90% at 50% 25%,#FFFFFF 0%,#F7F7F6 55%,#ECECEB 100%);
-  --ip-face:linear-gradient(172deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 70%,rgba(0,0,0,.07) 100%),radial-gradient(140% 60% at 30% 0%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%),url(../img/tex-6.webp) 0 0/90px 90px,linear-gradient(180deg,#E2E4E7 0%,#D3D6DA 55%,#C6C9CE 100%);
-  --ip-rim:linear-gradient(135deg,#FBFBFC 0%,#A5A9AF 22%,#EEF0F2 45%,#8C9096 70%,#DADCDF 88%,#A0A4AA 100%);
-  --ip-cast:0 .5px 1px rgba(40,25,10,.45),0 3px 6px -1px rgba(60,35,10,.35),0 18px 26px -8px rgba(70,40,10,.38),0 46px 60px -24px rgba(70,40,10,.35);
-  --store:linear-gradient(180deg,rgba(255,250,240,.28) 0%,rgba(255,250,240,0) 30%,rgba(60,35,10,0) 70%,rgba(60,35,10,.12) 100%) no-repeat,url(../img/tex-wood.webp) 0 0/800px 800px repeat}
-:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"]{--bg:#4E5155;--muted:#B5B8BE;--ip-wl:#F4DCDA;--ip-bezel:#050506;
-  --ip-wheel:radial-gradient(120% 90% at 50% 18%,#D0302B 0%,#B8211D 55%,#9F1A17 100%);
-  --ip-center:radial-gradient(90% 90% at 50% 20%,#2A2A2C 0%,#121213 60%,#070708 100%);
-  --ip-face:linear-gradient(158deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,0) 30.5%),radial-gradient(120% 50% at 70% 100%,rgba(255,255,255,.05),rgba(255,255,255,0) 60%),linear-gradient(180deg,#19191B 0%,#0D0D0E 60%,#08080A 100%);
-  --ip-cast:0 .5px 1px rgba(0,0,0,.6),0 3px 6px -1px rgba(0,0,0,.45),0 18px 26px -8px rgba(0,0,0,.5),0 46px 60px -24px rgba(0,0,0,.5);
-  --store:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%) no-repeat,linear-gradient(180deg,rgba(18,19,22,.42) 0%,rgba(18,19,22,.6) 100%) no-repeat,url(../img/tex-alu.webp) 0 0/600px 600px repeat}
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) body,:root:is([data-theme="ipc"],[data-theme="ipu2"]) .focus{background:var(--store);background-color:var(--bg)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-top .mini{background:var(--ips)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-top .f-lab{color:var(--ink);opacity:.75}
-/* the body: a polished steel edge, the face inset 0.4 mm inside it, the shadow it casts on the table */
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ipod.ipod{background:var(--ip-rim);box-shadow:var(--ip-cast)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ipod.ipod::before{content:"";position:absolute;inset:.65cqw;border-radius:inherit;background:var(--ip-face);background-blend-mode:normal,normal,soft-light,normal;z-index:-1;box-shadow:inset 0 .4cqw .3cqw rgba(255,255,255,.55),inset 0 -.4cqw .6cqw rgba(0,0,0,.12)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] .ipod.ipod::before{background-blend-mode:normal;box-shadow:inset 0 .3cqw .2cqw rgba(255,255,255,.12),inset 0 -.4cqw .6cqw rgba(0,0,0,.5)}
-/* the screen: an LCD under black glass, a sheen across the glass */
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-scr{border-color:var(--ip-bezel);box-shadow:0 0 0 .25cqw rgba(0,0,0,.35),inset 0 0 0 .2cqw rgba(0,0,0,.25)}
-.ipod .ip-scr::after{content:"";position:absolute;inset:-1.6cqw;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.07) 34%,rgba(255,255,255,0) 34.5%);z-index:3}
-/* the wheel: matte, sitting a hair below the face; the centre button a separate part with a fine gap round it */
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-wheel{background:var(--ip-wheel);box-shadow:inset 0 .35cqw .5cqw rgba(0,0,0,.16),inset 0 -.25cqw .3cqw rgba(255,255,255,.85),0 0 0 .2cqw rgba(0,0,0,.1),0 .25cqw .1cqw rgba(255,255,255,.55)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-ok{background:var(--ip-center);box-shadow:0 0 0 .22cqw rgba(0,0,0,.09),0 .3cqw .5cqw rgba(0,0,0,.08),inset 0 .25cqw .2cqw #fff,inset 0 -.3cqw .4cqw rgba(0,0,0,.05)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-k{text-shadow:none;font-weight:600;letter-spacing:.04em}
-:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] .ip-wheel{box-shadow:inset 0 .35cqw .5cqw rgba(0,0,0,.35),inset 0 -.25cqw .3cqw rgba(255,255,255,.12),0 0 0 .2cqw rgba(0,0,0,.5)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] .ip-ok{box-shadow:0 0 0 .22cqw rgba(0,0,0,.6),inset 0 .25cqw .2cqw rgba(255,255,255,.14),0 .3cqw .5cqw rgba(0,0,0,.3)}
-/* U2: glossy black polycarbonate, warm and deep like polished jade: no steel showing at the front, the face rolls over
-   into a thick soft edge that catches broad bands of light at the top and the right, a fine bright line runs inside
-   the rim; a rich red matte wheel and a domed black centre button */
-.ip-gloss{display:none}
-:root[data-theme="ipu2"][data-mode="dark"] .ipod.ipod{background:#050506;box-shadow:0 .5px 1px rgba(0,0,0,.7),0 3px 6px -1px rgba(0,0,0,.5),0 18px 26px -8px rgba(0,0,0,.55),0 46px 60px -24px rgba(0,0,0,.55)}
-:root[data-theme="ipu2"][data-mode="dark"] .ipod.ipod::before{inset:0;background:radial-gradient(120% 70% at 22% 8%,#1D1C1E 0%,#0B0B0C 45%,#030304 100%);
-  box-shadow:inset 0 0 0 .3cqw #000,inset 0 0 .4cqw .5cqw rgba(0,0,0,.9),inset 0 2.4cqw 1.8cqw -1.3cqw rgba(255,255,255,.42),inset -3.4cqw 0 2.6cqw -1.6cqw rgba(255,255,255,.55),inset 2cqw 0 2cqw -1.4cqw rgba(255,255,255,.14),inset 0 -2.4cqw 2.4cqw -1.5cqw rgba(255,255,255,.26)}
-:root[data-theme="ipu2"][data-mode="dark"] .ipod::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
-  background:linear-gradient(165deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,.02) 35%,rgba(255,255,255,0) 50%),radial-gradient(60% 30% at 80% 100%,rgba(120,110,100,.08),rgba(0,0,0,0) 70%)}
-:root[data-theme="ipu2"][data-mode="dark"] .ip-gloss{display:block;position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;filter:blur(.15cqw);
-  background:
-  linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.75) 18%,rgba(255,255,255,.9) 60%,rgba(255,255,255,.5) 88%,rgba(255,255,255,0) 100%) 50% 1.7cqw/82% .38cqw no-repeat,
-  linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.8) 9%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.75) 90%,rgba(255,255,255,0) 100%) right 1.6cqw top 50%/.55cqw 88% no-repeat,
-  radial-gradient(4.5cqw 46% at calc(100% - 1.8cqw) 50%,rgba(255,255,255,.17),rgba(255,255,255,0)) 0 0/100% 100% no-repeat,
-  linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.35) 30%,rgba(255,255,255,.55) 80%,rgba(255,255,255,0) 100%) 50% calc(100% - 1.7cqw)/80% .32cqw no-repeat,
-  linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.18) 20%,rgba(255,255,255,.12) 80%,rgba(255,255,255,0) 100%) left 1.6cqw top 50%/.4cqw 84% no-repeat}
-:root[data-theme="ipu2"][data-mode="dark"]{--ip-wl:#FFFFFF;--ip-bezel:#0A0A0B;
-  --ip-wheel:radial-gradient(140% 140% at 85% 90%,#EC2A2F 0%,#DA1F25 40%,#C4181E 75%,#AF141A 100%);
-  --ip-center:radial-gradient(60% 60% at 68% 38%,#6A6A6D 0%,#2A2A2C 30%,#0C0C0D 62%,#000 100%)}
-:root[data-theme="ipu2"][data-mode="dark"] .ip-wheel{box-shadow:inset 0 .3cqw .6cqw rgba(0,0,0,.3),inset 0 -.3cqw .5cqw rgba(255,140,140,.15),0 0 0 .25cqw rgba(0,0,0,.65),0 .3cqw .3cqw rgba(255,255,255,.06)}
-:root[data-theme="ipu2"][data-mode="dark"] .ip-k{font-weight:700;letter-spacing:.05em}
-:root[data-theme="ipu2"][data-mode="dark"] .ip-ok{box-shadow:0 0 0 .3cqw rgba(0,0,0,.7),0 .4cqw .8cqw rgba(0,0,0,.45),inset -.6cqw -.4cqw 1cqw rgba(255,255,255,.08),inset 0 .2cqw .2cqw rgba(255,255,255,.12)}
-:root[data-theme="ipu2"][data-mode="dark"] .ip-scr{border-color:#070708;box-shadow:0 0 0 .2cqw rgba(255,255,255,.05),inset 0 .3cqw .6cqw rgba(0,0,0,.3)}
-
-/* the black iPod classic: anodised graphite aluminium, a black wheel with white labels, a graphite centre button, on the
-   aluminium stand; the silver one's centre button is the same aluminium as its face */
-:root[data-theme="ipc"]{--ip-wl:#9A9DA3;--ip-wheel:radial-gradient(120% 90% at 50% 18%,#FFFFFF 0%,#FAFBFC 50%,#EEF0F2 100%);
-  --ip-center:radial-gradient(100% 100% at 50% 20%,#D8DADD 0%,#CCCFD3 60%,#C0C3C8 100%)}
-:root[data-theme="ipc"] .ip-ok{box-shadow:0 0 0 .22cqw rgba(0,0,0,.1),inset 0 .3cqw .3cqw rgba(0,0,0,.1),inset 0 -.2cqw .2cqw rgba(255,255,255,.6)}
-:root[data-theme="ipc"][data-mode="dark"]{--bg:#4E5155;--card:#1C1C1E;--ac:#3D8CF2;--on-ac:#fff;--ac-soft:rgba(61,140,242,.16);--ac-text:#6AA8FF;--st1:rgba(61,140,242,.24);--st2:rgba(61,140,242,.6);--push:#3D8CF2;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;
-  --dark:linear-gradient(160deg,#3A3A3D 0%,#232325 100%);--dark-solid:#2C2C2E;--ip-wl:#E8E8EA;--ip-bezel:#050506;
-  --ip-wheel:radial-gradient(120% 90% at 50% 18%,#2C2C2E 0%,#1E1E20 55%,#151516 100%);
-  --ip-center:radial-gradient(100% 100% at 50% 20%,#4C4C50 0%,#3E3E42 60%,#333337 100%);
-  --ip-face:linear-gradient(172deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 22%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 70%,rgba(0,0,0,.18) 100%),radial-gradient(140% 60% at 30% 0%,rgba(255,255,255,.1),rgba(255,255,255,0) 60%),url(../img/tex-6.webp) 0 0/90px 90px,linear-gradient(180deg,#4B4B4F 0%,#3D3D41 55%,#323236 100%);
-  --ip-rim:linear-gradient(135deg,#B9BCC1 0%,#4A4C50 22%,#9EA1A6 45%,#3A3B3E 70%,#7E8186 88%,#45474A 100%)}
-:root[data-theme="ipc"][data-mode="dark"] .ipod.ipod::before{background-blend-mode:normal,normal,soft-light,normal;box-shadow:inset 0 .4cqw .3cqw rgba(255,255,255,.12),inset 0 -.4cqw .6cqw rgba(0,0,0,.35)}
-:root[data-theme="ipc"][data-mode="dark"] .ip-wheel{box-shadow:inset 0 .35cqw .5cqw rgba(0,0,0,.45),inset 0 -.25cqw .3cqw rgba(255,255,255,.08),0 0 0 .2cqw rgba(0,0,0,.4),0 .25cqw .1cqw rgba(255,255,255,.08)}
-:root[data-theme="ipc"][data-mode="dark"] .ip-ok{box-shadow:0 0 0 .22cqw rgba(0,0,0,.5),inset 0 .3cqw .3cqw rgba(0,0,0,.25),inset 0 -.2cqw .2cqw rgba(255,255,255,.1)}
-/* centre buttons: the U2's is a flat disc of the same glossy black, its only depth the room reflected in it, a soft
-   crescent of light on its right; the aluminium classics' sits slightly sunk, shaded at the top and lit at the bottom lip */
-:root[data-theme="ipu2"][data-mode="dark"]{--ip-center:radial-gradient(112% 112% at 22% 44%,#000 0%,#030304 44%,#2A2A2C 58%,#6A6A6E 70%,#909094 78%,#5E5E61 88%,#2A2A2C 100%)}
-:root[data-theme="ipu2"][data-mode="dark"] .ip-ok{box-shadow:0 0 0 .25cqw rgba(0,0,0,.85),0 0 0 .4cqw rgba(255,255,255,.04)}
-:root[data-theme="ipc"]{--ip-center:linear-gradient(180deg,#BEC1C6 0%,#CACDD1 35%,#D4D6D9 100%)}
-:root[data-theme="ipc"] .ip-ok{box-shadow:0 0 0 .22cqw rgba(0,0,0,.08),inset 0 .55cqw .7cqw rgba(0,0,0,.2),inset 0 -.3cqw .3cqw rgba(255,255,255,.75),0 .2cqw 0 rgba(255,255,255,.7)}
-:root[data-theme="ipc"][data-mode="dark"]{--ip-center:linear-gradient(180deg,#2E2E31 0%,#38383B 40%,#414145 100%)}
-:root[data-theme="ipc"][data-mode="dark"] .ip-ok{box-shadow:0 0 0 .22cqw rgba(0,0,0,.45),inset 0 .55cqw .7cqw rgba(0,0,0,.45),inset 0 -.3cqw .3cqw rgba(255,255,255,.1),0 .2cqw 0 rgba(255,255,255,.06)}
-
-/* ---------- the three concept skins, after the pictures: what is drawn on them (rhinestones, glitter and stickers, the
-   circuit board) is one SVG picture per skin, --ip-deco, set by ipRender ---------- */
-
-/* ice crystal: satin pastel blue, a silver frame round the screen, the spun silver wheel, a pale blue centre */
-
-/* lavender: pearly lilac with glitter and stickers, a frosted wheel, a crystal bubble in the middle */
-
-/* clear cobalt: a see-through blue shell with the board under it, a clear thick rim, a cobalt frame, a cobalt wheel */
-/* the ceramic iPods (cobalt, smoke, lemon, sage): glossy glazed ceramic in the skin's --mt (lighter at the top, --mt2
-   at the bottom), a soft window of light up at the left, the glaze rolling over at the edges; each skin also gives its
-   wheel (--cl-wheel), centre (--cl-center) and shadow colour (--cl-sh, r,g,b) */
-
-:root:is([data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ipod.ipod{background:radial-gradient(90% 40% at 28% 6%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(162deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.1) 12%,rgba(255,255,255,0) 24%),linear-gradient(180deg,color-mix(in srgb,var(--mt) 82%,#fff) 0%,var(--mt) 45%,var(--mt2) 100%);
-  box-shadow:inset 0 .45cqw .35cqw rgba(255,255,255,.75),inset 0 1.4cqw 1.6cqw -.8cqw rgba(255,255,255,.35),inset 2.6cqw 0 3cqw -1.8cqw rgba(0,0,0,.14),inset -2.6cqw 0 3cqw -1.8cqw rgba(0,0,0,.18),inset 0 -2.4cqw 3cqw -1.4cqw rgba(0,0,0,.28),0 .5px 1px rgba(var(--cl-sh),.35),0 4px 8px -2px rgba(var(--cl-sh),.3),0 22px 36px -12px rgba(var(--cl-sh),.42)}
-:root:is([data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ip-scr{border:2.2cqw solid color-mix(in srgb,var(--mt2) 70%,#000);border-radius:3cqw;box-shadow:0 .2cqw .4cqw rgba(var(--cl-sh),.35),inset 0 0 0 .3cqw rgba(0,0,0,.3),0 0 0 .2cqw rgba(255,255,255,.3)}
-:root:is([data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ip-wheel{background:var(--cl-wheel);box-shadow:inset 0 .3cqw .5cqw rgba(255,255,255,.14),inset 0 -.4cqw .6cqw rgba(0,0,0,.14),0 0 0 .2cqw rgba(var(--cl-sh),.35),0 .6cqw 1.4cqw rgba(var(--cl-sh),.4)}
-:root:is([data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ip-ok{background:var(--cl-center);box-shadow:0 0 0 .22cqw rgba(var(--cl-sh),.35),inset 0 .5cqw .7cqw rgba(0,0,0,.2),inset 0 -.3cqw .3cqw rgba(255,255,255,.18)}
-
-/* smoke: a grey see-through shell, a sage wheel and a yellow centre button */
-:root[data-theme="ipsmk"]{--mt:#62656B;--mt2:#3F4146;--bg:#EEF0F2;--glow:none;--card:#FFFFFF;--line:rgba(0,0,0,.07);--sub:#F2F3F4;--seg:#E5E7E9;--dark:linear-gradient(160deg,#55585D 0%,#36383C 100%);--dark-solid:#45474B;--dark-line:rgba(255,255,255,.14);--track:rgba(255,255,255,.22);--ink:#1D1F22;--muted:#5E6268;--ac:#5F8F58;--on-ac:#fff;--ac-soft:rgba(95,143,88,.15);--ac-text:#457640;--st1:rgba(95,143,88,.24);--st2:rgba(95,143,88,.6);--push:#5F8F58;--pull:#E0B12E;--third:#8A8E94;--good:#3E8F5A;--bad:#D24A3C;--sleep:#7C6CD8;
-  --cl-sh:20,22,26;
-  --cl-wheel:radial-gradient(120% 90% at 50% 15%,#8DAE86 0%,#7A9E73 55%,#6C9266 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,#F6D85C 0%,#EFCB3F 60%,#E2BC2E 100%);--ip-wl:#FFFFFF;
-  --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
-/* lemon: a clear yellow shell, a yellow wheel */
-:root[data-theme="ipylw"]{--mt:#F0CF5A;--mt2:#D6A82A;--bg:#F1F0EA;--glow:none;--card:#FFFFFF;--line:rgba(60,50,0,.07);--sub:#F6F4EA;--seg:#EEEAD8;--dark:linear-gradient(160deg,#E7C042 0%,#C99D1C 100%);--dark-solid:#D8AE2E;--dark-line:rgba(255,255,255,.2);--track:rgba(255,255,255,.3);--ink:#2A2614;--muted:#6B6448;--ac:#E2B323;--on-ac:#2A2208;--ac-soft:rgba(226,179,35,.18);--ac-text:#8A6A00;--st1:rgba(226,179,35,.26);--st2:rgba(226,179,35,.62);--push:#E2B323;--pull:#5B8FD9;--third:#9C9478;--good:#3E8F5A;--bad:#D24A3C;--sleep:#7C6CD8;
-  --cl-sh:110,85,10;
-  --cl-wheel:radial-gradient(120% 90% at 50% 15%,#F6CC3A 0%,#EDBB28 55%,#E2AC1C 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,#E3AE1E 0%,#ECBC2A 60%,#F2C634 100%);--ip-wl:#FFFFFF;
-  --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
-/* sage: a clear green shell, a green wheel */
-:root[data-theme="ipgrn"]{--mt:#82AE78;--mt2:#5A8952;--bg:#EDF1EC;--glow:none;--card:#FFFFFF;--line:rgba(20,50,20,.07);--sub:#F1F5F0;--seg:#E2EAE1;--dark:linear-gradient(160deg,#7FA977 0%,#55834F 100%);--dark-solid:#679661;--dark-line:rgba(255,255,255,.18);--track:rgba(255,255,255,.26);--ink:#1B2A1B;--muted:#56685A;--ac:#4F8A47;--on-ac:#fff;--ac-soft:rgba(79,138,71,.15);--ac-text:#3B7234;--st1:rgba(79,138,71,.24);--st2:rgba(79,138,71,.6);--push:#4F8A47;--pull:#E39A3B;--third:#8A9A88;--good:#2E8F5E;--bad:#D24A3C;--sleep:#7C6CD8;
-  --cl-sh:25,60,25;
-  --cl-wheel:radial-gradient(120% 90% at 50% 15%,#76A565 0%,#679A57 55%,#5B8D4C 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,#5B8D4C 0%,#659752 60%,#6EA05C 100%);--ip-wl:#FFFFFF;
-  --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
-:root.glass[data-theme="ipsmk"]{--gl-dock:#F3F4F5;--gl-mp:#F3F4F5}
-:root.glass[data-theme="ipylw"]{--gl-dock:#F7F5EC;--gl-mp:#F7F5EC}
-:root.glass[data-theme="ipgrn"]{--gl-dock:#F2F6F1;--gl-mp:#F2F6F1}
-:root[data-theme="ipylw"] .ip-k{text-shadow:0 .15cqw .3cqw rgba(150,110,0,.35)}
-/* lemon: the highlight bar is light, so its words are dark */
-html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.pill.ac,.dock .pc,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on),html:root[data-theme="ipylw"] .dock button[aria-selected="true"]{color:#3A2E00;text-shadow:0 1px 0 rgba(255,255,255,.45)}
-html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.dock .pc) svg{filter:none}
-/* the iPod battery: red when the phone is low, a small bolt while it charges */
-.ip-bat.low i{background:linear-gradient(180deg,#FF8A7A,#E03A2A)}
-.ip-bat.chg::before{content:"";position:absolute;left:50%;top:50%;width:62%;height:120%;transform:translate(-50%,-50%);z-index:1;background:#2A2D31;clip-path:polygon(58% 0,20% 56%,46% 56%,38% 100%,80% 40%,54% 40%);filter:drop-shadow(0 0 .5px #fff)}
 /* the gap card's head switches the period; the intake panel's chart */
 .gaphead{cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:12px;transition:transform .2s var(--spring)}
 .gaphead:active{transform:scale(.97)}
 .ichart{position:relative}.ichart .isvg{display:block;width:100%;height:auto;overflow:visible;touch-action:none}
-/* the records' rounded edge: a soft bright lip along the top and left, a falling shade along the bottom and right, a
-   fine dark outline where the edge turns away; static, so the GPU keeps it with the record */
-.cflow .cf-card .cf-bev{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 4px 5px -2px rgba(255,255,255,.35),inset 1.5px 0 0 rgba(255,255,255,.3),inset 4px 0 5px -2px rgba(255,255,255,.18),
-    inset 0 -1.5px 0 rgba(0,0,0,.28),inset 0 -5px 6px -2px rgba(0,0,0,.22),inset -1.5px 0 0 rgba(0,0,0,.18),inset -5px 0 6px -2px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.25)}
-:root[data-theme="eink"] .cflow .cf-card .cf-bev{display:none}
 .ihead{margin-bottom:12px}
 /* the Diet page's cards: tap Today for its log; the ring steps through what it shows; a hold arranges the cards */
 .dtoday{cursor:pointer;border-radius:12px;-webkit-user-select:none;user-select:none}
@@ -2044,33 +1691,11 @@ html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.dock .pc) svg{filter:no
 /* a panel's form scrolls up and down only (the 44 px tap areas round small buttons made it scroll sideways), with a few px of room so
    a field's outer ring isn't cut off */
 .mask .form-body{overflow-x:hidden;padding:4px 5px 8px;margin:-4px -5px -8px}
-
-/* the aluminium iPod classic's face rolls over at its edges: a broad soft fall-off a few mm wide at the sides and the
-   bottom, a bright lip along the top, a fine highlight right on the rim; no steel ring showing at the front */
-:root[data-theme="ipc"] .ipod.ipod{background:linear-gradient(180deg,#9EA2A8,#7F8389)}
-:root[data-theme="ipc"] .ipod.ipod::before{inset:.25cqw;
-  box-shadow:inset 0 .35cqw .25cqw rgba(255,255,255,.85),inset 0 1.8cqw 2cqw -1cqw rgba(255,255,255,.55),
-    inset 3.2cqw 0 3.4cqw -1.8cqw rgba(60,64,72,.16),inset -3.2cqw 0 3.4cqw -1.8cqw rgba(60,64,72,.2),inset 0 -3.2cqw 3.6cqw -1.8cqw rgba(60,64,72,.24),
-    inset .25cqw 0 .2cqw rgba(255,255,255,.55),inset -.25cqw 0 .2cqw rgba(255,255,255,.35)}
-:root[data-theme="ipc"][data-mode="dark"] .ipod.ipod{background:linear-gradient(180deg,#2C2D30,#18191B)}
-:root[data-theme="ipc"][data-mode="dark"] .ipod.ipod::before{
-  box-shadow:inset 0 .35cqw .25cqw rgba(255,255,255,.22),inset 0 1.8cqw 2cqw -1cqw rgba(255,255,255,.1),
-    inset 3.2cqw 0 3.4cqw -1.8cqw rgba(0,0,0,.35),inset -3.2cqw 0 3.4cqw -1.8cqw rgba(0,0,0,.4),inset 0 -3.2cqw 3.6cqw -1.8cqw rgba(0,0,0,.45),
-    inset .25cqw 0 .2cqw rgba(255,255,255,.12),inset -.25cqw 0 .2cqw rgba(255,255,255,.08)}
 /* drop-downs open the app's own picker (js/p1settings.js); the select itself only shows the value */
 select{pointer-events:none}
 label:has(>select),.field:has(select){cursor:pointer}
 .mask.pick .sheet{max-height:80dvh}
 .mask.pick .opt svg{width:18px;height:18px;color:var(--ac);flex:none}
-
-/* every iPod's face rolls over into its sides: from about 3 mm in, the face starts to turn away and darken, the top
-   catches light a long way in, the bottom falls deepest into shade, and the very rim, where it turns, gives a thin
-   line of light. One static layer (.ip-roll) over the body and under the screen and wheel; dark bodies use --rl-* */
-.ipod>.ip-roll{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:inset 0 0 0 .22cqw rgba(255,255,255,var(--rl-rim,.45)),inset 0 0 .5cqw .3cqw rgba(0,0,0,var(--rl-edge,.07)),
-    inset 5.5cqw 0 6.5cqw -3.2cqw rgba(0,0,0,var(--rl-side,.13)),inset -5.5cqw 0 6.5cqw -3.2cqw rgba(0,0,0,var(--rl-side2,.17)),
-    inset 0 6cqw 7cqw -3.4cqw rgba(255,255,255,var(--rl-top,.3)),inset 0 -7cqw 8cqw -3.4cqw rgba(0,0,0,var(--rl-bot,.22))}
-:root:is([data-theme="ipu2"],[data-theme="ipc"][data-mode="dark"],[data-theme="ipsmk"]){--rl-rim:.16;--rl-edge:.3;--rl-side:.32;--rl-side2:.38;--rl-top:.1;--rl-bot:.45}
 /* a metric's panel: the head switches the period; the chart has its scale and, under a finger, a line and a dot */
 .mhead{cursor:pointer;-webkit-user-select:none;user-select:none;margin-bottom:10px;min-height:84px;border-radius:12px}
 .mhead:active{opacity:.75}
@@ -2122,20 +1747,6 @@ html:root .preset.on .cdays .chip{background:color-mix(in srgb,currentColor 12%,
 html:root .preset.on .cdays .chip[aria-pressed="true"]{background:currentColor!important;border-color:currentColor!important}
 html:root .preset.on .cdays .chip[aria-pressed="true"] *,html:root .preset.on .cdays .chip[aria-pressed="true"]{-webkit-text-fill-color:oklch(from currentColor clamp(0,(.62 - l)*100,1) 0 0)}
 html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
-
-/* the ceramic iPods in the dark: a deep glaze of the same colour on a near-black page tinted with it; the glaze's
-   window of light dims, the rolled edge takes the dark-body shading */
-:root:is([data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"])[data-mode="dark"]{--bg:#0F1013;--glow:none;--card:#1A1C20;--line:rgba(255,255,255,.07);--sub:#23262B;--seg:#23262B;--dark:linear-gradient(160deg,#2A2D33 0%,#191B1F 100%);--dark-solid:#202227;--ink:#EEF0F3;--muted:#9A9FA8;--track:rgba(255,255,255,.12);color-scheme:dark}
-:root:is([data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"])[data-mode="dark"] .ip-scr{border-color:#08090B}
-
-:root[data-theme="ipsmk"][data-mode="dark"]{--mt:#2C2E32;--mt2:#141518;--ac:#8DB886;--on-ac:#10180F;--ac-soft:rgba(141,184,134,.16);--ac-text:#A8CFA1;--push:#8DB886;--pull:#E8C24A;--cl-wheel:radial-gradient(120% 90% at 50% 15%,#5E7D58 0%,#52704C 55%,#476442 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,#D9B43A 0%,#CCA52C 60%,#BD9622 100%);--cl-sh:0,0,0}
-:root[data-theme="ipylw"][data-mode="dark"]{--mt:#8C6A14;--mt2:#4A380A;--bg:#13110B;--card:#1E1B12;--sub:#28241A;--seg:#28241A;--ac:#F0C53A;--on-ac:#2A2208;--ac-soft:rgba(240,197,58,.16);--ac-text:#F4D66E;--push:#F0C53A;--pull:#7FA8E8;--cl-wheel:radial-gradient(120% 90% at 50% 15%,#C99A1E 0%,#B58A18 55%,#A07A12 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,#9A7410 0%,#A97F14 60%,#B88A18 100%);--cl-sh:0,0,0}
-:root[data-theme="ipgrn"][data-mode="dark"]{--mt:#2E4A2B;--mt2:#162616;--bg:#0E120E;--card:#181E18;--sub:#212921;--seg:#212921;--ac:#7FC070;--on-ac:#0E180C;--ac-soft:rgba(127,192,112,.16);--ac-text:#9CD48F;--push:#7FC070;--pull:#E8A25A;--cl-wheel:radial-gradient(120% 90% at 50% 15%,#4C7A40 0%,#426D38 55%,#386030 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,#335A2C 0%,#3A6432 60%,#416E38 100%);--cl-sh:0,0,0}
-
-:root.glass[data-theme="ipsmk"][data-mode="dark"]{--gl-dock:#1A1C20;--gl-mp:#1D2024}
-:root.glass[data-theme="ipylw"][data-mode="dark"]{--gl-dock:#1E1B12;--gl-mp:#221F15}
-:root.glass[data-theme="ipgrn"][data-mode="dark"]{--gl-dock:#181E18;--gl-mp:#1B221B}
-html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.ac,.dock .pc,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on),html:root[data-theme="ipylw"][data-mode="dark"] .dock button[aria-selected="true"]{color:#2A2208}
 /* the mark of where the sound comes from, on the mini player's cover's top left corner */
 .mp-artw{position:relative;flex:none;display:grid}
 .mp-src{position:absolute;left:-5px;top:-5px;width:20px;height:20px;display:grid;place-items:center;pointer-events:none;z-index:1}
@@ -2143,12 +1754,6 @@ html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.
 .mp-src.bare{color:var(--ink);width:28px;height:28px;left:-8px;top:-8px}
 .mp-src.bare svg{filter:drop-shadow(0 0 2px var(--card)) drop-shadow(0 0 1px var(--card))}
 body.mini-big:not(:has(.focus.on)) .mini-pl .mp-artw{grid-row:1/3}
-
-/* the ceramic iPods in the dark: the light glaze and its lighting, 10% darker */
-
-:root[data-theme="ipsmk"][data-mode="dark"]{--mt:color-mix(in srgb,#62656B,#000 10%);--mt2:color-mix(in srgb,#3F4146,#000 10%);--cl-wheel:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,#8DAE86,#000 10%) 0%,color-mix(in srgb,#7A9E73,#000 10%) 55%,color-mix(in srgb,#6C9266,#000 10%) 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,color-mix(in srgb,#F6D85C,#000 10%) 0%,color-mix(in srgb,#EFCB3F,#000 10%) 60%,color-mix(in srgb,#E2BC2E,#000 10%) 100%)}
-:root[data-theme="ipylw"][data-mode="dark"]{--mt:color-mix(in srgb,#F0CF5A,#000 10%);--mt2:color-mix(in srgb,#D6A82A,#000 10%);--cl-wheel:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,#F6CC3A,#000 10%) 0%,color-mix(in srgb,#EDBB28,#000 10%) 55%,color-mix(in srgb,#E2AC1C,#000 10%) 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,color-mix(in srgb,#E3AE1E,#000 10%) 0%,color-mix(in srgb,#ECBC2A,#000 10%) 60%,color-mix(in srgb,#F2C634,#000 10%) 100%)}
-:root[data-theme="ipgrn"][data-mode="dark"]{--mt:color-mix(in srgb,#82AE78,#000 10%);--mt2:color-mix(in srgb,#5A8952,#000 10%);--cl-wheel:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,#76A565,#000 10%) 0%,color-mix(in srgb,#679A57,#000 10%) 55%,color-mix(in srgb,#5B8D4C,#000 10%) 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,color-mix(in srgb,#5B8D4C,#000 10%) 0%,color-mix(in srgb,#659752,#000 10%) 60%,color-mix(in srgb,#6EA05C,#000 10%) 100%)}
 /* the source mark kept quiet: small and in the muted ink on the mini player; in the player's head it is a plain icon */
 .mp-src.bare{color:var(--muted);width:15px;height:15px;left:-3px;top:-3px;opacity:.85}
 .mp-src.bare svg{filter:drop-shadow(0 0 1.5px var(--card))}
@@ -2167,32 +1772,6 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-artw{grid-row:1/3}
 .focus.on ~ .mini-pl .mp-hold{border-radius:10px}
 body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .mp-artw .mp-src{z-index:2}
-/* ---------- the iPod in 3D: a holder with perspective, the face, and four side faces behind its outline ---------- */
-.ip-body{perspective:1500px}
-.ip3d{position:relative;transform-style:preserve-3d;transition:transform .55s var(--spring);will-change:transform;
-  width:min(100%,380px,calc((100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.597));aspect-ratio:61.8/103.5;--T:56px}
-.ip3d.tilting{transition:none}
-.ip3d>.ipod.ipod{width:100%;position:absolute;inset:0;transform:translateZ(0)}
-.ip3d>.ip-sd{position:absolute;display:block;pointer-events:none;backface-visibility:hidden;
-  background:var(--ip-side,linear-gradient(90deg,#DADCDF 0%,#C2C5CA 22%,#9DA1A7 40%,#E9EBEE 52%,#C9CCD1 64%,#8D9197 82%,#B8BBC0 100%))}
-.ip-sl{left:0;top:5.5%;bottom:5.5%;width:var(--T);transform-origin:0 50%;transform:rotateY(90deg)}
-.ip-sr{right:0;top:5.5%;bottom:5.5%;width:var(--T);transform-origin:100% 50%;transform:rotateY(-90deg);filter:brightness(.78)}
-.ip-st{top:0;left:9.2%;right:9.2%;height:var(--T);transform-origin:50% 0;transform:rotateX(-90deg);
-  background:var(--ip-side-h,linear-gradient(180deg,#DADCDF 0%,#C2C5CA 22%,#9DA1A7 40%,#E9EBEE 52%,#C9CCD1 64%,#8D9197 82%,#B8BBC0 100%));filter:brightness(1.06)}
-.ip-sb{bottom:0;left:9.2%;right:9.2%;height:var(--T);transform-origin:50% 100%;transform:rotateX(90deg);
-  background:var(--ip-side-h,linear-gradient(180deg,#B8BBC0 0%,#8D9197 18%,#C9CCD1 36%,#E9EBEE 48%,#9DA1A7 60%,#C2C5CA 78%,#DADCDF 100%));filter:brightness(.7)}
-/* the light on the face drifts as it tilts */
-.ip-sheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;z-index:0}
-.ip-sheen::before{content:"";position:absolute;inset:-20%;background:radial-gradient(45% 35% at 35% 22%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);transform:translate(var(--sx,0%),var(--sy,0%));transition:transform .55s var(--spring)}
-.ip3d.tilting .ip-sheen::before{transition:none}
-/* side colours by skin */
-:root[data-theme="ipc"][data-mode="dark"],:root[data-theme="ipu2"]{--ip-side:linear-gradient(90deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%);--ip-side-h:linear-gradient(180deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%)}
-:root:is([data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]){--ip-side:linear-gradient(90deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%);--ip-side-h:linear-gradient(180deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%)}
-
-/* the silver classic's face, after the studio renders of the real one: one soft key light high on the left, the face
-   a cool even satin aluminium falling a little darker toward the bottom right, the wheel white with a grey centre */
-:root[data-theme="ipc"]:not([data-mode="dark"]){--ip-face:radial-gradient(120% 70% at 22% 6%,rgba(255,255,255,.42),rgba(255,255,255,0) 62%),linear-gradient(170deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 45%,rgba(40,44,52,.08) 100%),url(../img/tex-6.webp) 0 0/90px 90px,linear-gradient(180deg,#DADCDF 0%,#D0D2D6 50%,#C3C6CA 100%);
-  --ip-wheel:radial-gradient(110% 100% at 38% 22%,#FFFFFF 0%,#F7F7F8 45%,#E8E9EB 100%);--ip-center:radial-gradient(100% 100% at 40% 30%,#D3D5D8 0%,#C8CACE 60%,#BEC1C5 100%)}
 
 /* Diet: today's food listed on the Today card, fading toward the bottom when it runs long */
 .tfood{margin-top:14px;max-height:min(44dvh,340px);overflow:hidden;display:grid;align-content:start;cursor:pointer}
@@ -2244,19 +1823,6 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .dl .dlpad{display:block;visibility:hidden;padding:13px 2px;border-top:1px solid transparent;font-size:14px;font-weight:700;line-height:inherit}
 /* the mini player keeps a hairline rim in every theme, so its edge shows on a page of the same colour (the focus page, dark themes) */
 .mini-pl.mini-pl{outline:1px solid color-mix(in srgb,var(--ink) 13%,transparent);outline-offset:-1px}
-/* iPod: holding the centre button fills a check under the set being done (js ipHoldBind, 1.2 s) */
-.ip-hold{position:absolute;z-index:3;width:7.5cqw;height:7.5cqw;margin-left:-3.75cqw;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .18s,transform .35s var(--spring)}
-.ip-hold.on{opacity:1;transform:none}.ip-hold.bye{opacity:0;transform:scale(.8)}
-.ip-hold svg{width:100%;height:100%;overflow:visible;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.ip-hold .bg{stroke:rgba(0,0,0,.14)}
-.ip-hold .fg{stroke:var(--ac);stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 2px var(--ac)) drop-shadow(0 0 5px var(--ac))}
-.ip-hold.on .fg{stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
-.ip-hold.bye .fg{transition:none}
-/* the numbers at both ends of the progress bar are bold; the left one glows in the accent */
-.ipod .ip-prog .n{font-weight:800}
-.ipod .ip-prog #ipL{color:color-mix(in srgb,var(--ac) 80%,#000);text-shadow:0 0 6px color-mix(in srgb,var(--ac) 55%,transparent),0 0 1px color-mix(in srgb,var(--ac) 40%,transparent)}
-.ipod .ip-prog #ipL small{color:inherit;font-weight:700}
-@media (prefers-reduced-motion: reduce){.ip-hold,.ip-hold.on .fg{transition:none}}
 /* the training card's fold: a small chevron centred under the moves (the top of the card flips) */
 .hcard .hbot{display:grid;width:44px;height:22px;margin:2px auto -8px;color:var(--muted);background:none;border:0;padding:0}
 .hcard .hbot svg{width:16px;height:16px}
@@ -2297,25 +1863,7 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 /* no text gets selected by a long press anywhere in the app; text boxes (and read-only ones meant to be copied) still can */
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-/* focus page: the covers' reflection is cut shorter, so the sets, the number and the tick sit higher, nearer the thumb */
-.cflow{margin-bottom:calc(var(--cf)*-.34)}
-html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .f-bottom{min-height:120px}
-/* the tick is held: the check inside fills with the button's own ink and glows; full is done */
-.tickb.hold{touch-action:none;-webkit-touch-callout:none}
-.tickb .tk{width:44px;height:44px;overflow:visible;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
-.tickb .tk .bg{stroke:var(--on-ac);opacity:.25}
-.tickb .tk .fg{stroke:var(--on-ac);stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px var(--on-ac))}
-.tickb.filling .tk .fg{stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
-.tickb.filling{transform:scale(.94);box-shadow:0 0 0 12px var(--ac-soft),0 0 34px 2px var(--ac)}
-.tickb.filled .tk .fg{stroke-dashoffset:0}
-/* back to the suggestion: a quiet round key under the cover, held half a second (its ring fills) */
-.f-rsrow{height:0;position:relative;width:100%;display:flex;justify-content:center;z-index:2}
-.f-rs{position:absolute;top:-40px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:color-mix(in srgb,var(--card) 70%,transparent);
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 30%,transparent);opacity:.8;touch-action:none;transition:transform .3s var(--spring),box-shadow .1s}
-.f-rs svg{width:14px;height:14px}
-.f-rs::after{content:"";position:absolute;inset:-7px}
-.f-rs.filling{transform:scale(1.12);box-shadow:inset 0 0 0 2px var(--ac);transition:transform .5s var(--ease),box-shadow .5s linear;color:var(--ac)}
 /* sets still to do stack behind the current one only when the row would push the + off the screen (setsFit): three
    layers at most; done sets never stack */
 .fs-track.stk i.cur~i[data-i]:not(.dn){margin-left:-36px;box-shadow:0 0 0 2px var(--bg),0 2px 6px -2px rgba(0,0,0,.25);position:relative}
