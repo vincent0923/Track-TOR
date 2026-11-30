@@ -200,8 +200,9 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   const lean=(c,deg)=>{if(RM()||c._flip)return;c.style.transition="transform .22s var(--ease)";c.style.transform="perspective(1100px) rotateY("+deg+"deg)";c._lean=1};
   const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .45s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},470)};
   addEventListener("touchstart",e=>{if(st)back(st.card);st=null;if(e.touches.length!==1||arrEdit)return;const t=e.target;
-    if(t.closest("button,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])"))return;
-    const card=t.closest("section");const fl=card&&card.querySelector(".gflip");if(!fl)return;const act=fl.closest("[data-act]");if(!act||!card.contains(act))return;
+    if(t.closest("button,input,textarea,select,a,.bricks,.feelbar,.goals4,.fstack[data-fs]:not([data-fs=hero])"))return;
+    /* only the flip cards themselves: a swipe on any other card (the stats tiles under the goals) turns nothing */
+    const card=t.closest(".hcard,.goalcard,.mcard,#gapCard");const fl=card&&card.querySelector(".gflip");if(!fl)return;const act=fl.closest("[data-act]");if(!act||!card.contains(act))return;
     const x=e.touches[0].clientX,r=card.getBoundingClientRect();
     st={x,y:e.touches[0].clientY,t:Date.now(),act,card,lock:null,side:0};
     /* the press: the side under the finger dips */
