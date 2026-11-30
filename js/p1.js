@@ -553,7 +553,8 @@ function setsCenter(){const v=$(".f-sets"),t=v&&v.firstElementChild;if(!t)return
   const xOf=()=>{const c=t.querySelector(".cur")||[...t.querySelectorAll(".dn")].pop()||t.firstElementChild,mid=at(c)+c.offsetWidth/2,w=t.scrollWidth;
     /* on the iPod screen the row is narrow: it starts at the left, and once it doesn't fit the set being done sits a third of the way in */
     return ip&&w<=v.clientWidth?0:ip?Math.min(0,Math.max(v.clientWidth-w,v.clientWidth/3-mid)):v.clientWidth/2-mid};
-  setsFit(v,t,xOf(),at);const x=xOf();
+  /* the iPod screen keeps its own row (from the left, the current set a third of the way in): no stacking there */
+  if(ip)setsFit(v,t,-1e6,at);else setsFit(v,t,xOf(),at);const x=xOf();
   if(run.setsX!=null&&run.setsK===run.ex){t.style.transition="none";t.style.transform="translateX("+run.setsX+"px)";void t.offsetWidth;t.style.transition=""}
   t.style.transform="translateX("+x+"px)";run.setsX=x;run.setsK=run.ex}
 /* a move's name may take two lines on its record; one that still doesn't fit shrinks */
