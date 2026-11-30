@@ -13,6 +13,19 @@ import java.net.URL;
    carrying the code; in the app that would leave for the browser, so the page reads the code from here instead. */
 @CapacitorPlugin(name = "BgNative")
 public class BgNativePlugin extends Plugin {
+    /* full screen (Settings › Look): the status and navigation bars hidden, a swipe from the edge shows them for a
+       moment; the web view's insets follow (MainActivity), so the page takes the whole screen but the camera cut-out */
+    @PluginMethod
+    public void fullscreen(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        getActivity().runOnUiThread(() -> {
+            android.view.Window w = getActivity().getWindow();
+            androidx.core.view.WindowInsetsControllerCompat ic = androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
+            ic.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            if (on) ic.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars()); else ic.show(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            call.resolve();
+        });
+    }
     /* the system bars wear the page's own colour (theme-color, which follows the theme), with dark or light icons */
     @PluginMethod
     public void bars(PluginCall call) {

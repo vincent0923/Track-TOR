@@ -16,6 +16,9 @@ async function hcFill(force){if(!hcOn()||busy||(!force&&Date.now()-lastRead<10*6
     lsSave();renderAll();
     return T("Health Connect 补了 ","Health Connect filled ")+Object.entries(got).map(([k,n])=>T(NAMES[k][0]+" "+n+" 天",NAMES[k][1]+" "+n+" days")).join(T("、",", "))}
   catch(e){return ""}finally{busy=false}}
+/* full screen as it was left (Settings › Look) */
+addEventListener("load",()=>{if(typeof fullApply==="function")fullApply()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof fullApply==="function"&&fullOn())fullApply()});
 /* a text box tapped in a panel: once the keyboard is up (the page has shrunk above it, MainActivity), bring the
    box into the middle of what's left */
 document.addEventListener("focusin",e=>{const t=e.target;if(!t.matches||!t.matches("input,textarea,select")||t.type==="checkbox")return;

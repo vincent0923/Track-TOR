@@ -6,6 +6,14 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.93a] — 2026-11-30
+
+### 新增 / Added
+- ⛶ **全屏（App 里）**：设定 › 外观 › 全屏。藏起手机的状态栏和导航栏，页面铺满整个屏幕；从边缘一划，系统栏临时出来。
+- ⛶ **Full screen (in the app)**: Settings › Look › Full screen hides the phone's status and navigation bars so the page fills the screen; a swipe from the edge shows them for a moment.
+
+---
+
 ## [v1.92a] — 2026-11-30
 
 ### 新增 / Added

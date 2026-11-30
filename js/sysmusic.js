@@ -2,13 +2,13 @@
    phone (Apple Music, Spotify, QQ 音乐, 网易云…) shows in the mini player and answers its keys, through the native
    plugin BgMedia (android/…/MediaPlugin.kt, media sessions; needs notification access, asked for once).
    Which player: the one playing; else the one picked (tracktor-sysplayer, by tapping the player's mark at the top
-   left of the player); else the best on the phone by SYS_RANK: music apps first, then audiobooks and podcasts, the
-   phone maker's own player last. A play key with nothing playing starts that player itself. */
+   left of the player); else the best on the phone by sysRank: music apps first, then audiobooks and podcasts, then
+   anything else, then sleep and meditation sounds, the phone maker's own player last. A play key with nothing playing starts that player itself. */
 const SYS={pkg:null,granted:false,hooked:false,players:null};
 const SYS_MUSIC=["com.apple.android.music","com.spotify.music","com.tencent.qqmusic","com.netease.cloudmusic","com.kugou.android","com.kugou.android.lite","cn.kuwo.player","com.luna.music","cmccwm.mobilemusic","com.google.android.apps.youtube.music","com.amazon.mp3","com.aspiro.tidal","deezer.android.app","com.soundcloud.android"];
 const SYS_BOOK=["com.ximalaya.ting.android","fm.qingting.qtradio","bubei.tingshu","com.tencent.weread","com.dragon.read","com.audible.application","au.com.shiftyjelly.pocketcasts","app.podcast.cosmos","com.lizhi.fm"];
 const SYS_OWN=["com.android.bbkmusic","com.miui.player","com.sec.android.app.music","com.heytap.music","com.oppo.music","com.huawei.music","com.android.music","com.google.android.music"];
-function sysRank(p){const i=SYS_MUSIC.indexOf(p.pkg);if(i>=0)return i;if(SYS_BOOK.includes(p.pkg)||/书|听|book|podcast|audible|播客|电台|fm\b/i.test(p.app||""))return 100;if(SYS_OWN.includes(p.pkg))return 300;return 200}
+function sysRank(p){const i=SYS_MUSIC.indexOf(p.pkg);if(i>=0)return i;if(SYS_BOOK.includes(p.pkg)||/书|听|book|podcast|audible|播客|电台|fm\b/i.test(p.app||""))return 100;if(/潮汐|冥想|白噪|助眠|睡眠|sleep|meditat|calm/i.test(p.app||""))return 250;if(SYS_OWN.includes(p.pkg))return 300;return 200}
 const sysPrefK="tracktor-sysplayer";
 function sysPref(){let v="";try{v=localStorage.getItem(sysPrefK)||""}catch(e){}const L=SYS.players||[];
   if(v&&L.some(p=>p.pkg===v))return v;const best=L.slice().sort((a,b)=>sysRank(a)-sysRank(b))[0];return best?best.pkg:(v||null)}
