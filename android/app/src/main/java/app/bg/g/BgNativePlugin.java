@@ -29,6 +29,22 @@ public class BgNativePlugin extends Plugin {
             call.resolve();
         });
     }
+    /* the home-screen icon (js/p1.js iconApply → js/app.js): the alias of the chosen g on, the others off. Called on
+       every theme change too, so it only touches what differs; the launcher may take a moment to show the new one */
+    @PluginMethod
+    public void icon(PluginCall call) {
+        String id = call.getString("id", "g1");
+        if (!id.matches("g[1-7]")) { call.reject("unknown icon"); return; }
+        android.content.pm.PackageManager pm = getContext().getPackageManager(); boolean changed = false;
+        for (int n = 1; n <= 7; n++) {
+            android.content.ComponentName c = new android.content.ComponentName(getContext(), "app.bg.g.IconG" + n);
+            int want = ("g" + n).equals(id) ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+            int now = pm.getComponentEnabledSetting(c);
+            boolean on = now == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (now == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && n == 1);
+            if (on != (want == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED)) { pm.setComponentEnabledSetting(c, want, android.content.pm.PackageManager.DONT_KILL_APP); changed = true; }
+        }
+        JSObject r = new JSObject(); r.put("changed", changed); call.resolve(r);
+    }
     @PluginMethod
     public void location(PluginCall call) {
         String u = call.getString("url");

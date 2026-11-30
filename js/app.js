@@ -20,6 +20,8 @@ async function hcFill(force){if(!hcOn()||busy||(!force&&Date.now()-lastRead<10*6
 const sync0=window.p1Sync;window.p1Sync=async q=>{await sync0(q);const m=await hcFill(true);if(m&&!q)toast(m)};
 addEventListener("load",()=>setTimeout(()=>hcFill(),1500));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)hcFill()});
+/* the home-screen icon follows the one picked in Settings › Look › App icon (js/p1.js iconApply) */
+window.appIcon=id=>{try{window.Capacitor.Plugins.BgNative.icon({id})}catch(e){}};
 /* its part of the charts panel */
 window.appCharts=async S=>{const box=document.createElement("div");S.q(".form-body").appendChild(box);
   const draw=async()=>{let s={available:false,granted:0};try{s=await HC.status()}catch(e){}

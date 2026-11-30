@@ -64,19 +64,25 @@ const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,s
   {id:"ipsmk",ipod:1,zh:"陶瓷烟灰",en:"Ceramic Smoke",price:120,sw:["#55585D","#7A9E73","#EFCB3F","#EEF0F2"],dz:"亮：烟灰亮面陶瓷机身、鼠尾草绿转盘、柠黄中键；暗：同色深釉",de:"Light: Glossy smoke-grey ceramic, a sage wheel, a lemon centre button; dark: the same in a deep glaze"},
   {id:"ipylw",ipod:1,zh:"陶瓷柠黄",en:"Ceramic Lemon",price:120,sw:["#EECE5C","#EDBB28","#5E5A3C","#F1F0EA"],dz:"亮：柠黄亮面陶瓷机身、黄转盘；暗：同色深釉",de:"Light: Glossy lemon ceramic, a yellow wheel; dark: the same in a deep glaze"},
   {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"亮：青绿亮面陶瓷机身、绿转盘；暗：同色深釉",de:"Light: Glossy sage ceramic, a green wheel; dark: the same in a deep glaze"}];
-/* ---------- the app icon: a paper envelope with a scratch card, dyed in the look's own colour (tools/icons.py),
-   with a symbol the user picks. icons/<theme>-<light|dark>-<symbol>.webp is the tile, -m.webp maskable, -a.png for
-   iPhone, .json its manifest. ICON_V: bump when the pictures are remade ---------- */
-const ICON_V=1,ICON_SYMS=["heart","star","cross","bird","cat","dog","rabbit"];
-function iconSym(){let v="heart";try{v=localStorage.getItem(PK+"icon")||"heart"}catch(e){}return ICON_SYMS.includes(v)?v:"heart"}
+/* ---------- the app icon: the thin g in seven finishes, the same as the Android app (tools/gicons.py). It doesn't
+   follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
+   app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. The
+   blind box's envelope stays in the look's own colour (icons/<look>-heart.webp, tools/icons.py). ICON_V: bump when
+   the pictures are remade ---------- */
+const ICON_V=2,ICON_G=100,ICONS=[["g1","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"]];
+const iconPrice=id=>id==="g1"?0:ICON_G;
+const iconOwned=id=>!iconPrice(id)||(state.settings.buys||[]).some(b=>b.id==="icon:"+id);
+function iconCur(){let v="g1";try{v=localStorage.getItem(PK+"icon")||"g1"}catch(e){}return ICONS.some(x=>x[0]===v)&&iconOwned(v)?v:"g1"}
 const iconLook=()=>{const de=document.documentElement;return (de.dataset.theme||"aurora")+"-"+(de.dataset.mode||"light")};
-const iconSrc=sym=>"icons/"+iconLook()+"-"+(sym||iconSym())+".webp?v="+ICON_V;
-/* point the page at the icon for this look and symbol: favicon, iPhone icon and the manifest (the small script in
-   index.html does the same from "tracktor-icon" before anything else loads, so an install picks it up) */
-function iconApply(){const n=iconLook()+"-"+iconSym();try{localStorage.setItem("tracktor-icon",n)}catch(e){}
+const iconSrc=id=>"icons/"+(id||iconCur())+".webp?v="+ICON_V;
+const envSrc=()=>"icons/"+iconLook()+"-heart.webp?v="+ICON_V;
+/* point the page at the chosen icon: favicon, iPhone icon and the manifest (js/early.js does the same from
+   "tracktor-icon" before anything else loads, so an install picks it up); in the app the launcher icon too */
+function iconApply(){const n=iconCur();try{localStorage.setItem("tracktor-icon",n)}catch(e){}
   const set=(sel,href)=>{const l=document.querySelector(sel);if(l&&l.getAttribute("href")!==href)l.setAttribute("href",href)};
   set('link[rel="manifest"]',"icons/"+n+".json?v="+ICON_V);set('link[rel="icon"]',"icons/"+n+".webp?v="+ICON_V);set('link[rel="apple-touch-icon"]',"icons/"+n+"-a.png?v="+ICON_V);
-  document.querySelectorAll(".ev i:not(.ev-hole)").forEach(e=>{e.style.backgroundImage="url("+iconSrc()+")"})}
+  document.querySelectorAll(".ev i:not(.ev-hole)").forEach(e=>{e.style.backgroundImage="url("+envSrc()+")"});
+  if(typeof appIcon==="function")appIcon(n)}
 function themeOwned(id){const t=THEMES.find(x=>x.id===id);return !!t&&(!t.price||(state.settings.buys||[]).some(b=>b.id===id))}
 function applyMode(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
   const th=themeOwned(state.settings.theme)?state.settings.theme:"aurora",fix=(THEMES.find(x=>x.id===th)||{}).fix,
@@ -1080,14 +1086,15 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 const BOX_G=100;
 function boxLeft(){return THEMES.filter(t=>!themeOwned(t.id))}
 /* the blind box is a closed envelope, always in colour; it shakes when it can't be opened (short of G, or nothing left) */
-function iconSheet(){const cur=iconSym();
-  openSheet('<div class="sh-h"><h3>'+T('App 图标','App icon')+'</h3><button class="mini info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">i</button><button class="mini" data-act="close">'+ICON.x+'</button></div>'
-    +'<div class="theory" hidden><p>'+T('颜色跟着主题走，图案自己选。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把博G从主屏幕删掉、再重新添加一次。','The colour follows the theme; the symbol is yours. An icon already on the home screen doesn\'t change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again.')+'</p></div>'
-    +'<div class="icgrid">'+ICON_SYMS.map(k=>'<button class="icopt" data-act="iconpick" data-k="'+k+'" aria-pressed="'+(k===cur)+'"><img src="'+iconSrc(k)+'" alt="'+k+'"></button>').join("")+'</div>')}
+function iconSheet(){const cur=iconCur(),bal=coinTotal();
+  openSheet('<div class="sh-h"><h3>'+T('App 图标','App icon')+'</h3><span class="coinchip">'+COIN+'<b class="n">'+fmt(bal)+'</b></span><button class="mini info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">i</button><button class="mini" data-act="close">'+ICON.x+'</button></div>'
+    +'<div class="theory" hidden><p>'+T('图案自己选，不跟主题走；第一张免费，其他的用 G 换，点两下买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把博G从主屏幕删掉、再重新添加一次。在博G App 里换，桌面图标马上就变。','Pick the picture; it doesn\'t follow the theme. The first is free, the others cost G (two taps to buy). An icon already on the home screen doesn\'t change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once.')+'</p></div>'
+    +'<div class="icgrid">'+ICONS.map(([k,zh,en])=>{const own=iconOwned(k);return '<button class="icopt'+(own?'':' locked')+'" data-act="iconpick" data-k="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+T(zh,en)+'"><img src="'+iconSrc(k)+'" alt="">'
+      +(own?'':'<span class="pill pprice'+(bal>=iconPrice(k)?' ac':'')+'">'+COIN+' '+iconPrice(k)+'</span>')+'</button>'}).join("")+'</div>')}
 /* the blind box is the app icon with its card tucked down inside the envelope; opening lifts the card out until the
    picture is exactly the icon. Three cut-outs of the one picture: the back, the card (moves), the two front flaps */
 const ENVELOPE=(B=>'<span class="ev" aria-hidden="true"><i class="ev-back"'+B+'></i><i class="ev-hole"></i><i class="ev-card"'+B+'></i><i class="ev-front"'+B+'></i></span>')(' style="background-image:url(ICONSRC)"');
-function boxBtnHtml(){const n=boxLeft().length;return '<button class="boxbtn'+(n&&coinTotal()>=BOX_G?' can':'')+'" type="button" data-act="box" aria-label="'+T('主题盲盒','Theme blind box')+'">'+ENVELOPE.replace(/ICONSRC/g,iconSrc())+(n?'<i class="boxn n">'+n+'</i>':'')+'</button>'}
+function boxBtnHtml(){const n=boxLeft().length;return '<button class="boxbtn'+(n&&coinTotal()>=BOX_G?' can':'')+'" type="button" data-act="box" aria-label="'+T('主题盲盒','Theme blind box')+'">'+ENVELOPE.replace(/ICONSRC/g,envSrc())+(n?'<i class="boxn n">'+n+'</i>':'')+'</button>'}
 function openBox(btn){btn=btn||$(".boxbtn");const left=boxLeft();
   if(!left.length||coinTotal()<BOX_G){if(btn){btn.classList.remove("no");void btn.offsetWidth;btn.classList.add("no")}buzz([25,40,25]);return}
   if(btn&&btn.classList.contains("open"))return;
@@ -1296,7 +1303,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="lang")setLang(b.dataset.l);
   else if(a==="fxmenu"){const up=CUR_SHEET;fxSheet();SHEET_UP=up}
   else if(a==="iconmenu"){const up=CUR_SHEET;iconSheet();SHEET_UP=up}
-  else if(a==="iconpick"){try{localStorage.setItem(PK+"icon",b.dataset.k)}catch(err){}iconApply();SFX.tap();buzz(10);const up=SHEET_UP;iconSheet();SHEET_UP=up}
+  else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();buzz(10);const up=SHEET_UP;iconSheet();SHEET_UP=up};
+    if(iconOwned(k)){use();return}
+    const bal=coinTotal(),p=iconPrice(k);if(bal<p){toast(T('「'+name+'」要 '+p+' G，还差 '+(p-bal)+' G',name+' costs '+p+' G; you need '+(p-bal)+' more'));buzz([25,40,25]);return}
+    armTap(b,()=>{state.settings.buys=(state.settings.buys||[]).concat([{id:"icon:"+k,g:p,d:today()}]);lsSave();use();toast(T('换到了「'+name+'」','Now '+name));if(typeof celebrate==="function")celebrate(6,1)},T('再点一下，用 '+p+' G 换「'+name+'」','Tap again to get '+name+' for '+p+' G'))}
   else if(a==="groove"){const on=!grooveOn();try{localStorage.setItem(PK+"groove",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8);if(typeof spGroove==="function")spGroove()}
   else if(a==="cfart"){const on=!cfMusicOn();try{localStorage.setItem(PK+"cfart",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8)}
   else if(a==="glass"){const on=!glassOn();try{localStorage.setItem(PK+"glass",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);glassApply();buzz(8)}
