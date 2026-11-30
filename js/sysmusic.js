@@ -32,7 +32,12 @@ async function sysCmd(kind){const bm=sysBM();if(!SYS.granted){bm.grant();return}
   try{await bm.control({pkg:SYS.pkg||sysPref()||undefined,action:kind})}catch(e){toast(T("先在音乐 App 里放一首","Play something in a music app first"))}}
 /* the source mark: the playing app's own icon */
 function sysMark(){const p=(SYS.players||[]).find(x=>x.pkg===(SYS.pkg||sysPref()));return p&&p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note}
-async function sysPlayers(){if(SYS.players)return SYS.players;try{SYS.players=(await sysBM().players()).players||[]}catch(e){SYS.players=[]}return SYS.players}
+/* the phone lists every app that takes media keys (banks, cloud drives, chat apps too): only the music and
+   audiobook players are kept, known by package or by name, and whatever is playing or was picked */
+const SYS_NAME=/音乐|music|听|书|播客|podcast|电台|radio|\bfm\b|audible|喜马拉雅|蜻蜓|酷狗|酷我|汽水|网易云|潮汐|冥想|白噪|abook|audiobook/i;
+function sysKeep(p){const k=[].concat(SYS_MUSIC,SYS_BOOK,SYS_OWN);let pick="";try{pick=localStorage.getItem(sysPrefK)||""}catch(e){}
+  return k.includes(p.pkg)||p.pkg===SYS.pkg||p.pkg===pick||(SYS_NAME.test(p.app||"")&&!/notebook|onenote|记事|笔记/i.test(p.app||""))}
+async function sysPlayers(){if(SYS.players)return SYS.players;try{SYS.players=((await sysBM().players()).players||[]).filter(sysKeep)}catch(e){SYS.players=[]}return SYS.players}
 /* back in the app after granting access in the system settings */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SP.sys&&!SYS.granted){clearInterval(SP.poll);sysStart()}});
 

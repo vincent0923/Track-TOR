@@ -275,7 +275,7 @@ function spPaint(){spGroove();let el=document.getElementById("mini");const on=SP
   if(el._h!==h){el._h=h;el.innerHTML=h}
   el.classList.toggle("playing",!!(s&&s.playing));spTick();if(spSheetOpen()&&SP.view!=="pl")spPaintSheet();else if(SP.view==="pl")spMarkPl()}
 function spTick(){const s=SP.st,el=document.getElementById("mini");if(!el||!s)return;const p=s.dur?spNow()/s.dur:0;el.style.setProperty("--p",p);
-  const f=document.querySelector(".sp-full");if(f){f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):T("直播","Live")}}}
+  const f=document.querySelector(".sp-full");if(f){f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):SP.sys?"":T("直播","Live")}}}
 const spFmt=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 
 /* ---------- the full player (bottom sheet) ---------- */

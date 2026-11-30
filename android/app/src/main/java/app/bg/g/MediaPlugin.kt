@@ -60,10 +60,15 @@ class MediaPlugin : Plugin() {
             val artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
             o.put("title", title); o.put("artist", artist); o.put("album", m.getString(MediaMetadata.METADATA_KEY_ALBUM) ?: "")
             o.put("dur", m.getLong(MediaMetadata.METADATA_KEY_DURATION))
-            /* the cover, re-encoded only when the song changes */
+            /* the cover, re-encoded when the song changes, and again until one comes: players often send the title
+               first and the picture a moment later. A bitmap, or else the picture's address (https as it is, a
+               content:// one read here) */
             val key = c.packageName + "|" + title + "|" + artist
-            if (key != lastArtKey) { lastArtKey = key
-                lastArt = jpg(m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: m.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)) }
+            if (key != lastArtKey || lastArt == null) { lastArtKey = key
+                val bm = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: m.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+                val uri = listOf(MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI).firstNotNullOfOrNull { m.getString(it)?.takeIf { s -> s.isNotBlank() } }
+                lastArt = jpg(bm) ?: uri?.let { u -> if (u.startsWith("https://")) u else runCatching {
+                    context.contentResolver.openInputStream(android.net.Uri.parse(u))?.use { s -> jpg(android.graphics.BitmapFactory.decodeStream(s)) } }.getOrNull() } }
             o.put("art", lastArt)
         }
         return o
@@ -110,7 +115,7 @@ class MediaPlugin : Plugin() {
         val c = (if (pkg != null) controllers().firstOrNull { it.packageName == pkg } else current())
         if (c == null) {
             /* the player has no session yet: its own play key, sent to it alone; failing that, the app opens */
-            if (pkg != null && (action == "play" || action == "toggle")) { if (!mediaKey(pkg)) runCatching { activity.startActivity(context.packageManager.getLaunchIntentForPackage(pkg)) }; call.resolve(); return }
+            if (pkg != null && (action == "play" || action == "toggle")) { start(pkg); call.resolve(); return }
             call.reject("nothing playing"); return }
         val t = c.transportControls
         when (call.getString("action")) {
@@ -120,12 +125,20 @@ class MediaPlugin : Plugin() {
         }
         call.resolve()
     }
-    private fun mediaKey(pkg: String): Boolean {
+    private fun mediaKey(pkg: String): Boolean = runCatching {
         val r = context.packageManager.queryBroadcastReceivers(Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(pkg), 0).firstOrNull() ?: return false
         val cn = ComponentName(r.activityInfo.packageName, r.activityInfo.name)
         listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP).forEach { a ->
             context.sendBroadcast(Intent(Intent.ACTION_MEDIA_BUTTON).setComponent(cn).putExtra(Intent.EXTRA_KEY_EVENT, android.view.KeyEvent(a, android.view.KeyEvent.KEYCODE_MEDIA_PLAY))) }
-        return true
+        true }.getOrDefault(false)
+    /* a player with nothing going: its play key; if it hasn't started playing a moment later (many audiobook apps
+       only play from their own screen), the app itself opens */
+    private fun start(pkg: String) {
+        val opened = !mediaKey(pkg)
+        val open = { runCatching { context.packageManager.getLaunchIntentForPackage(pkg)?.let { activity.startActivity(it) } } }
+        if (opened) { open(); return }
+        main.postDelayed({ val c = controllers().firstOrNull { it.packageName == pkg }
+            if (c?.playbackState?.state != PlaybackState.STATE_PLAYING && c?.playbackState?.state != PlaybackState.STATE_BUFFERING) open() }, 1500)
     }
     @PluginMethod fun open(call: PluginCall) { val pkg = call.getString("pkg") ?: return call.reject("pkg")
         val i = context.packageManager.getLaunchIntentForPackage(pkg) ?: return call.reject("no app"); activity.startActivity(i); call.resolve() }
