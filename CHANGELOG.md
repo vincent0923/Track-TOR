@@ -6,6 +6,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.91a] — 2026-11-30
+
+### 新增 / Added
+- 🟧 **Strava**：设定 › 数据来源 › Strava 里填上自己 Strava 应用的 Client ID 和 Secret（只存在手机上），授权后每次同步读最近 60 天的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算；码表、Zwift、手机记的运动加在手表那一天之上。第一次连上 +1000 G。
+- 🟧 **Strava**: in Settings › Data sources › Strava, paste your own Strava app's Client ID and Secret (kept on the phone only); once authorized, each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice; bike computers, Zwift and the phone add on top of the watch's day. +1000 G the first time.
+
+### 改动 / Changed
+- 🔗 **数据来源放在一起**：设定里新的「数据来源」一页列出高驰、Strava 和（App 里的）Health Connect，各自显示连没连上；「备份进度」只管进度文件。登出高驰改成点两下。
+- 🔗 **Data sources in one place**: a new Settings › Data sources page lists COROS, Strava and (in the app) Health Connect, each saying whether it's connected; Backup is only about progress files. Signing out of COROS now takes two taps.
+
+---
+
 ## [v1.90a] — 2026-11-30
 
 ### 改动 / Changed

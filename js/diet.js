@@ -19,13 +19,20 @@ function everydayCap(date){
 }
 /* Settings › Charts & sync can count the watch in full instead (settings.watchFull): every kcal it reports, no
    discounts and no step cap. Only the estimates change; the synced numbers stay as they are. */
+/* workouts from Strava that the watch didn't record (js/strava.js): metrics[date].sv = {k, p, l}, on top of the
+   watch's own day, with the same discounts (power-meter rides p in full, low-intensity l at 50%, the rest at 70%) */
+function svOf(date){ const m = state.metrics[date], s = m && m.sv; return s && +s.k > 0 ? s : null; }
 function watchBurn(date, act){
   if(act === null) return null;
   if(state.settings && state.settings.watchFull) return act;
-  const m = state.metrics[date];
-  if(!m || m.ex == null) return act * EX_FACTOR;
-  const ex = Math.min(+m.ex || 0, act), exP = Math.min(+m.exP || 0, ex), exL = Math.min(+m.exL || 0, ex - exP);
-  return Math.min(act - ex, everydayCap(date)) + (ex - exP - exL) * EX_FACTOR + exL * LOW_FACTOR + exP * POWER_FACTOR;
+  const m = state.metrics[date], s = svOf(date), sk = s ? +s.k : 0, own = act - sk;
+  let w;
+  if(!m || m.active == null) w = 0;
+  else if(m.ex == null) w = own * EX_FACTOR;
+  else { const ex = Math.min(+m.ex || 0, own), exP = Math.min(+m.exP || 0, ex), exL = Math.min(+m.exL || 0, ex - exP);
+    w = Math.min(own - ex, everydayCap(date)) + (ex - exP - exL) * EX_FACTOR + exL * LOW_FACTOR + exP * POWER_FACTOR; }
+  if(s){ const p = Math.min(+s.p || 0, sk), l = Math.min(+s.l || 0, sk - p); w += (sk - p - l) * EX_FACTOR + l * LOW_FACTOR + p * POWER_FACTOR; }
+  return w;
 }
 
 function numVal(v){ return (v===null||v===undefined||v===""||isNaN(+v)) ? null : +v; }
@@ -96,7 +103,8 @@ function weightAtDate(date){
   if(before.length) return before[before.length-1].y;
   return pts.length ? pts[0].y : W_DEFAULT;
 }
-function activeOf(date){ const m = state.metrics[date]; return m ? numVal(m.active) : null; }
+/* the day's active calories: the watch's, plus Strava's workouts it didn't record */
+function activeOf(date){ const m = state.metrics[date], a = m ? numVal(m.active) : null, s = svOf(date); return a === null && !s ? null : (a || 0) + (s ? +s.k : 0); }
 
 /* Mifflin-St Jeor: +5 for men, -161 for women, the midpoint when sex is not set */
 function bmrOfDate(date){

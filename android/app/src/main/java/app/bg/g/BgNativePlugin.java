@@ -45,6 +45,14 @@ public class BgNativePlugin extends Plugin {
         }
         JSObject r = new JSObject(); r.put("changed", changed); call.resolve(r);
     }
+    /* an address opened outside the app: Strava's sign-in (the Strava app takes it when installed) */
+    @PluginMethod
+    public void open(PluginCall call) {
+        String u = call.getString("url");
+        if (u == null || !u.startsWith("https://")) { call.reject("https only"); return; }
+        try { getActivity().startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); call.resolve(); }
+        catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
     @PluginMethod
     public void location(PluginCall call) {
         String u = call.getString("url");

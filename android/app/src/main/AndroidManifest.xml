@@ -15,6 +15,13 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:exported="true">
+            <!-- Strava's sign-in comes back to bgc://localhost/strava -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="bgc" android:host="localhost" />
+            </intent-filter>
         </activity>
         <!-- the home-screen icon: the thin g in seven finishes (the same as the web version's js/p1.js ICONS), one
              launcher alias each, switched on one at a time by BgNative.icon -->

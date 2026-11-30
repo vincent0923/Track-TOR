@@ -84,8 +84,7 @@ function openCharts(){const full=!!st().watchFull;
     +'<p class="calc-msg">'+T("只改估算的消耗、缺口和减脂，同步来的数字不变。打折：日常活动最多按步数估算的 1.5 倍加 120 kcal，运动记录 × 0.7，低强度运动 × 0.5，有功率计的骑行全算。全算：手表报多少算多少。","Changes only the estimated burn, gap and fat loss; synced numbers stay. Discounted: everyday movement up to 1.5 × what the steps allow plus 120 kcal, workouts × 0.7, low-intensity ones × 0.5, power-meter rides in full. In full: every kcal the watch reports.")+'</p>','<span></span>');
   S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(c){const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-pressed",String(on));lsSave();renderAll();return}
     const w=e.target.closest("[data-wf]");if(w){const on=w.dataset.wf==="1";if(on)st().watchFull=true;else delete st().watchFull;S.m.querySelectorAll("[data-wf]").forEach(b=>b.classList.toggle("active",b===w));lsSave();renderAll();toast(on?T("手表热量全算","Watch calories in full"):T("手表热量打折","Watch calories discounted"))}});
-  /* in the app, Health Connect has its part here (js/app.js) */
-  if(typeof appCharts==="function")appCharts(S)}
+}
 /* backup: the progress file (js/backupcore.js); iPhone home-screen apps save through the share sheet */
 async function saveBackup(){const name=backupFileName(),file=new File([await encodeBackup()],name,{type:"text/plain"});
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent);
@@ -102,12 +101,7 @@ function openBackup(){const t=lastBackupTs();
     +'<button class="btn" type="button" data-bksave style="height:48px;font-size:15px;width:100%">'+T("保存进度文件","Save a progress file")+'</button>'
     +'<button class="btn ghost" type="button" data-bkload style="height:48px;font-size:15px;width:100%">'+T("从进度文件恢复","Restore from a progress file")+'</button><input type="file" accept=".txt,text/plain" data-bkfile hidden>'
     +'<p class="calc-msg" id="bkm"></p><div class="row" id="bkc" hidden style="gap:8px"><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="btn recsave" type="button" data-bkyes style="width:auto;padding:0 18px">'+T("导入","Import")+'</button></div>'
-    +(readCorosToken()?'<p class="eyebrow" style="margin-top:6px;display:flex;align-items:center;gap:8px">'+BRAND.co+T("高驰已连接","COROS connected")+'</p><div class="row" style="gap:8px"><button class="btn ghost" type="button" data-co="keep" style="flex:1">'+T("登出，保留数据","Sign out, keep data")+'</button><button class="btn ghost" type="button" data-co="wipe" style="flex:1;color:var(--bad)">'+T("登出并清除同步的数据","Sign out and delete synced data")+'</button></div>'
-      :'<button class="btn ghost" type="button" data-co="connect" style="height:44px;font-size:14px;width:100%">'+T("连接高驰","Connect COROS")+'</button>'),'<span></span>');
-  S.m.addEventListener("click",e=>{const c=e.target.closest("[data-co]");if(!c)return;
-    if(c.dataset.co==="connect"){S.close();promptCorosToken();return}
-    const wipe=c.dataset.co==="wipe";if(!confirm(wipe?T("登出高驰并清除同步来的数据？手动记录的不动。","Sign out of COROS and delete what it synced? Manual records stay."):T("登出高驰？数据都保留。","Sign out of COROS? All data stays.")))return;
-    corosLogout(wipe);S.close();renderAll()});
+    ,'<span></span>');
   let pending=null;
   S.q("[data-bksave]").addEventListener("click",saveBackup);
   S.q("[data-bkload]").addEventListener("click",()=>S.q("[data-bkfile]").click());
@@ -202,7 +196,26 @@ const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里�
 function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<p class="calc-msg">'+T("把下面这段发给帮你记饮食的 AI，它记出来的表格这里就能直接读。","Give this to the AI that logs your food; the sheet it keeps will read straight in here.")+'</p><textarea id="aif" readonly rows="12" style="font-size:13px;line-height:1.5">'+esc(AI_FMT())+'</textarea>',
     '<button class="btn wide" type="button" data-cp>'+T("复制","Copy")+'</button>');
   S.q("[data-cp]").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(AI_FMT());toast(T("已复制","Copied"));buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
-const OPEN={plan:()=>openPlan(false),profile:openProfile,goals:openGoals,table:openTable,charts:openCharts,backup:openBackup,aifmt:openAiFmt};
+/* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.
+   Each row says whether it's connected and opens its own panel; closing that panel comes back here. */
+function openSources(prev){const back=prev||P1_BACK;P1_BACK=back;
+  const hc=IN_APP&&OPEN.hc,hcOn=(()=>{try{return localStorage.getItem("tracktor-hc")==="1"}catch(e){return false}})();
+  const row=(k,ic,name,on)=>'<button class="opt" type="button" data-src="'+k+'">'+ic+'<span class="sp">'+name+'</span><span class="muted" style="font-size:12px;font-weight:600">'+(on?T("已连接","Connected"):T("未连接","Not connected"))+'</span>'+ICON.right+'</button>';
+  const S=sheet(T("数据来源","Data sources"),'<div class="setlist">'+row("coros",BRAND.co,T("高驰","COROS"),!!readCorosToken())+row("strava",BRAND.strava,"Strava",typeof stravaOn==="function"&&stravaOn())
+    +(hc?row("hc",BRAND.hc,"Health Connect",hcOn):'')+'</div>','<span></span>');
+  S.m.addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(!b)return;
+    /* the list goes away without going back up, and comes back when the source's panel closes */
+    S.m.remove();P1_BACK=()=>openSources(back);OPEN[b.dataset.src]()})}
+/* COROS: connect, or sync now and sign out (two taps; with or without what it synced) */
+function openCoros(){if(!readCorosToken()){const back=P1_BACK;P1_BACK=null;promptCorosToken();P1_BACK=back;return}
+  const S=sheet(T("高驰","COROS"),'<p class="calc-msg">'+T("已连接。打开 App 时和点同步键时同步睡眠、HRV、静息心率、活动热量、步数和体重。","Connected. Sleep, HRV, resting heart rate, active calories, steps and weight sync when the app opens and when you tap sync.")+'</p>'
+    +'<button class="btn wide" type="button" data-cosync>'+T("现在同步","Sync now")+'</button>'
+    +'<div class="row" style="gap:8px"><button class="btn ghost" type="button" data-co="keep" style="flex:1">'+T("登出，保留数据","Sign out, keep data")+'</button><button class="btn ghost" type="button" data-co="wipe" style="flex:1;color:var(--bad)">'+T("登出并清除同步的数据","Sign out and delete synced data")+'</button></div>','<span></span>');
+  S.q("[data-cosync]").addEventListener("click",()=>{S.close();p1Sync()});
+  S.m.querySelectorAll("[data-co]").forEach(c=>c.addEventListener("click",()=>{const wipe=c.dataset.co==="wipe";
+    armTap(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},
+      wipe?T("再点一次登出并清除同步来的数据，手动记录的不动","Tap again to sign out and delete what COROS synced; manual records stay"):T("再点一次登出高驰，数据都保留","Tap again to sign out of COROS; all data stays"))}))}
+const OPEN={sources:()=>openSources(),coros:openCoros,plan:()=>openPlan(false),profile:openProfile,goals:openGoals,table:openTable,charts:openCharts,backup:openBackup,aifmt:openAiFmt};
 window.p1Sheet=sheet;window.p1Custom=openCustom;window.p1Reg=(k,f)=>{OPEN[k]=f};
 window.p1Open=k=>{if(typeof closeSheet==="function")closeSheet(true);OPEN[k]()};
 /* first visit and the 5-day backup reminder */
