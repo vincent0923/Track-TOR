@@ -6,6 +6,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.90a] — 2026-11-30
+
+### 改动 / Changed
+- 🅶 **App 图标换成细长的 g，七种质感**：钛彩、剪纸、青石、熔铜、红岩、新春、圣诞，和安卓 App 是同一套图，不再跟着主题变色。钛彩免费，其他每张 100 G，点两下买下，和安卓 App 记在同一本账上。主题盲盒的信封照旧跟着主题染色。
+- 🅶 **The app icon is now the thin g in seven finishes**: Titanium, Paper cut, Bluestone, Molten copper, Red rock, Spring Festival and Christmas, the same pictures as the Android app, no longer dyed by the theme. Titanium is free; the others cost 100 G each (two taps), on the same ledger as the Android app. The blind box's envelope still wears the theme's colour.
+
+### 删除 / Removed
+- 🧹 旧的「信封 + 图案」图标（每个主题七种图案）删掉了，App 小了约 8 MB。之前选的图案自动换成钛彩。
+- 🧹 The old envelope-and-symbol icons (seven symbols for every theme) are gone, about 8 MB lighter. A symbol picked before becomes Titanium.
+
+---
+
 ## [v1.89a] — 2026-11-29
 
 ### 删除 / Removed
