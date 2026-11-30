@@ -89,6 +89,28 @@ public class BgNativePlugin extends Plugin {
             call.resolve();
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }
+    /* a page's text fetched natively, free of the web view's cross-origin rules: the food table, wherever it lives
+       (Tencent Docs and other hosts don't let other sites read their data) */
+    @PluginMethod
+    public void fetchText(PluginCall call) {
+        String u = call.getString("url");
+        if (u == null || !u.startsWith("https://")) { call.reject("https only"); return; }
+        new Thread(() -> {
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                c.setInstanceFollowRedirects(true); c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36");
+                c.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
+                int code = c.getResponseCode();
+                java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;
+                if (in != null) { while ((n = in.read(b)) > 0 && o.size() < 12_000_000) o.write(b, 0, n); in.close(); }
+                JSObject r = new JSObject(); r.put("status", code); r.put("text", o.toString("UTF-8")); call.resolve(r);
+            } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+            finally { if (c != null) c.disconnect(); }
+        }).start();
+    }
     /* what's on the clipboard, for the paste keys beside a key or link box (the web view may not read it itself) */
     @PluginMethod
     public void paste(PluginCall call) {

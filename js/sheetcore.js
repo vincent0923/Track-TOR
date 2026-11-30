@@ -261,7 +261,14 @@ async function readSheetRows(u){
   for(const c of sheetCandidates(u)){
     let text;
     try{
-      if(c.jsonp) text = await loadJsonp(c.url);
+      /* in the app the table is fetched natively, free of cross-origin rules (the JSONP variant isn't needed there) */
+      if(typeof IN_APP!=="undefined"&&IN_APP){
+        if(c.jsonp) continue;
+        const r = await window.Capacitor.Plugins.BgNative.fetchText({ url: c.url });
+        if(r.status >= 400){ notes.push(c.how + " " + r.status); continue; }
+        text = r.text || "";
+      }
+      else if(c.jsonp) text = await loadJsonp(c.url);
       else{
         const r = await fetch(c.url, { cache: "no-store" });
         if(!r.ok){ notes.push(c.how + " " + r.status); continue; }
