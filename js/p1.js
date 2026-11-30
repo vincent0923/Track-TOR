@@ -174,19 +174,30 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
    does (the training deck: finger left for the next day, right for the one before). Not from a button, a field or a
    brick chart (fingers read the bricks there), nor while a page's cards are being arranged */
 (function(){let st=null;
+  /* the card leans as the finger pushes it (more push, more lean, up to 28°), so a swipe reads as turning it over;
+     let go past the threshold and it carries on over, short of it and it springs back */
+  const lean=(c,deg)=>{c.style.transition="none";c.style.transform="perspective(1100px) rotateY("+deg.toFixed(1)+"deg)"};
+  const back=c=>{c.style.transition="transform .45s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip){c.style.transition="";c.style.transform=""}},460)};
   addEventListener("touchstart",e=>{st=null;if(e.touches.length!==1||arrEdit)return;const t=e.target;
     if(t.closest("button,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])"))return;
     const card=t.closest("section");const fl=card&&card.querySelector(".gflip");if(!fl)return;const act=fl.closest("[data-act]");if(!act||!card.contains(act))return;
-    st={x:e.touches[0].clientX,y:e.touches[0].clientY,act,lock:null}},{passive:true,capture:true});
-  addEventListener("touchmove",e=>{if(!st||st.lock)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
-    if(Math.abs(dx)>10||Math.abs(dy)>10)st.lock=Math.abs(dx)>Math.abs(dy)*1.3?"x":"y"},{passive:true,capture:true});
-  addEventListener("touchend",e=>{const s=st;st=null;if(!s||s.lock!=="x"||!s.act.isConnected)return;const dx=e.changedTouches[0].clientX-s.x;if(Math.abs(dx)<50)return;
-    if(s.act.dataset.act==="hflip")heroFlip(dx<0?undefined:heroI-1);else s.act.click();fsEatClick()},{passive:true,capture:true})})();
+    st={x:e.touches[0].clientX,y:e.touches[0].clientY,act,card,lock:null,dx:0}},{passive:true,capture:true});
+  addEventListener("touchmove",e=>{if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
+    if(!st.lock&&(Math.abs(dx)>10||Math.abs(dy)>10))st.lock=Math.abs(dx)>Math.abs(dy)*1.3?"x":"y";
+    if(st.lock!=="x"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;st.dx=dx;
+    const k=Math.sign(dx)*Math.min(28,Math.abs(dx)*.32);lean(st.card,k)},{passive:true,capture:true});
+  addEventListener("touchcancel",()=>{if(st&&st.lock==="x")back(st.card);st=null},{passive:true,capture:true});
+  addEventListener("touchend",e=>{const s=st;st=null;if(!s||s.lock!=="x"||!s.act.isConnected)return;const dx=e.changedTouches[0].clientX-s.x;
+    if(Math.abs(dx)<50){back(s.card);return}
+    /* the turn goes on the way the finger went */
+    FLIP_DIR=dx<0?-1:1;
+    if(s.act.dataset.act==="hflip")heroFlip(dx<0?undefined:heroI-1);else s.act.click();FLIP_DIR=1;fsEatClick()},{passive:true,capture:true})})();
 /* turn a card over: it swings away to its edge, the new face (built when it's needed, so quick taps show the latest
    state) swings in on the spring curve. Used wherever a head carries the flip mark. */
-function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)return;el._flip=1;
-  el.style.transition="transform .18s cubic-bezier(.4,0,1,1)";el.style.transform="perspective(1100px) rotateY(90deg)";
-  setTimeout(()=>{const k=document.createElement("div");k.innerHTML=html();const n=k.firstElementChild;n.style.transition="none";n.style.transform="perspective(1100px) rotateY(-90deg)";
+let FLIP_DIR=1;
+function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)return;el._flip=1;const D=FLIP_DIR;
+  el.style.transition="transform .18s cubic-bezier(.4,0,1,1)";el.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
+  setTimeout(()=>{const k=document.createElement("div");k.innerHTML=html();const n=k.firstElementChild;n.style.transition="none";n.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";
     el.replaceWith(n);if(bind)bind(n);void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.transform=""},520)},180)}
 const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="10" height="15" rx=".5"/><path d="M12.5 4.5h3v15h-3" opacity=".6"/><path d="M15.5 4.5h3v15h-3" opacity=".38"/><path d="M18.5 4.5h3v15h-3" opacity=".2"/></svg>';
 function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i class="gflip" title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
@@ -224,9 +235,9 @@ function heroPaint(){const host=fsHost("hero");if(!host)return null;const k=docu
   const top=nh.firstElementChild;if(top)top.classList.add("fs-top");return top}
 /* to: the index to turn to (default the next one) */
 function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2||heroFlip.busy)return;
-  heroFlip.busy=true;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY(90deg)";
+  const D=FLIP_DIR;heroFlip.busy=true;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
   setTimeout(()=>{heroI=to!=null?to:heroI+1;const nn=heroPaint();if(!nn){heroFlip.busy=false;return}animateRings(nn);
-    nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY(-90deg)";void nn.offsetWidth;
+    nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";void nn.offsetWidth;
     nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";heroFlip.busy=false},520)},180);
   heroBackLater()}
 /* 15 s without a touch while another card is on top: back to the session being done */
@@ -1010,10 +1021,10 @@ function deltaOf(m,pts,days){days=days==null?30:days;if(pts.length<2)return "";c
    waist (same rings, same progress), so the page can be shown or shared; remembered in PK+"priv" */
 let goalPriv=false;try{goalPriv=localStorage.getItem(PK+"priv")==="1"}catch(e){}
 const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-3.2 4.2M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 4.6-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-function goalFlip(){const sc=$(".goalcard");if(!sc){goalPriv=!goalPriv;return}SFX.tap();buzz(8);
-  const out="transform .2s cubic-bezier(.4,0,1,1)";sc.style.transition=out;sc.style.transform="perspective(1000px) rotateY(90deg)";
+function goalFlip(){const sc=$(".goalcard");if(!sc){goalPriv=!goalPriv;return}SFX.tap();buzz(8);const D=FLIP_DIR;
+  const out="transform .2s cubic-bezier(.4,0,1,1)";sc.style.transition=out;sc.style.transform="perspective(1000px) rotateY("+90*D+"deg)";
   setTimeout(()=>{goalPriv=!goalPriv;try{localStorage.setItem(PK+"priv",goalPriv?"1":"0")}catch(e){}
-    const k=document.createElement("div");k.innerHTML=goalsHtml();const n=k.firstElementChild;n.style.transition="none";n.style.transform="perspective(1000px) rotateY(-90deg)";sc.replaceWith(n);goalHolds(n);n.querySelectorAll("circle.rv").forEach(c=>c.style.strokeDashoffset=c.dataset.off);
+    const k=document.createElement("div");k.innerHTML=goalsHtml();const n=k.firstElementChild;n.style.transition="none";n.style.transform="perspective(1000px) rotateY("+(-90*D)+"deg)";sc.replaceWith(n);goalHolds(n);n.querySelectorAll("circle.rv").forEach(c=>c.style.strokeDashoffset=c.dataset.off);
     void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.transform=""},520)},200)}
 function goalsHtml(){const st=state.settings,gap=gapAllTime();
   const pu=pullSeries(),wt=avg7(wtMerged()),wz=series("waist");
