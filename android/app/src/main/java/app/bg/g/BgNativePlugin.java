@@ -89,6 +89,43 @@ public class BgNativePlugin extends Plugin {
             call.resolve();
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }
+    /* a file made in the page (base64 data): pictures go to Pictures/薄g, anything else (the progress file) to Download/薄g;
+       before Android 10 there's no folder to write to without a permission, so the page falls back to share */
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        String data = call.getString("data"), name = call.getString("name", "bG.png"), mime = call.getString("mime", "image/png");
+        if (data == null) { call.reject("no data"); return; }
+        if (android.os.Build.VERSION.SDK_INT < 29) { call.reject("old android"); return; }
+        try {
+            byte[] bytes = android.util.Base64.decode(data, android.util.Base64.DEFAULT);
+            boolean img = mime.startsWith("image/");
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+            v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, (img ? "Pictures" : "Download") + "/薄g");
+            android.net.Uri uri = getContext().getContentResolver().insert(img ? android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI : android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) { call.reject("no uri"); return; }
+            try (java.io.OutputStream out = getContext().getContentResolver().openOutputStream(uri)) { out.write(bytes); }
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+    /* the system share sheet with a file made in the page (the web view's navigator.share can't take files) */
+    @PluginMethod
+    public void share(PluginCall call) {
+        String data = call.getString("data"), name = call.getString("name", "bG.png"), mime = call.getString("mime", "image/png");
+        if (data == null || name.contains("/") || name.contains("..")) { call.reject("bad file"); return; }
+        try {
+            java.io.File dir = new java.io.File(getContext().getCacheDir(), "share"); dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name);
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) { out.write(android.util.Base64.decode(data, android.util.Base64.DEFAULT)); }
+            android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND).setType(mime)
+                .putExtra(android.content.Intent.EXTRA_STREAM, uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(android.content.ClipData.newRawUri("", uri));
+            android.content.Intent ch = android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getActivity().startActivity(ch);
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
     /* a page's text fetched natively, free of the web view's cross-origin rules: the food table, wherever it lives
        (Tencent Docs and other hosts don't let other sites read their data) */
     @PluginMethod

@@ -112,6 +112,10 @@ function openCharts(){const full=!!st().watchFull;
 }
 /* backup: the progress file (js/backupcore.js); iPhone home-screen apps save through the share sheet */
 async function saveBackup(){const name=backupFileName(),file=new File([await encodeBackup()],name,{type:"text/plain"});
+  if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(file);
+    try{await B.saveFile({data,name,mime:"text/plain"});markBackedUp();toast(T("已存到 下载/薄g："+name,"Saved to Download/薄g: "+name))}
+    catch(e){try{await B.share({data,name,mime:"text/plain"});markBackedUp()}catch(e2){toast(T("保存失败，请再试一次","Couldn't save; try again"))}}
+    return}
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent);
   if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});markBackedUp();toast(T("进度文件已保存","Progress file saved"))}catch(e){if(!e||e.name!=="AbortError")toast(T("保存失败，请再试一次","Couldn't save; try again"))}return}
   const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);

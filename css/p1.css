@@ -2241,3 +2241,18 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 
 /* blank rows that keep a short archive card as tall as a full one: same box as a day row, nothing shown */
 .dl .dlpad{display:block;visibility:hidden;padding:13px 2px;border-top:1px solid transparent;font-size:14px;font-weight:700;line-height:inherit}
+/* the mini player keeps a hairline rim in every theme, so its edge shows on a page of the same colour (the focus page, dark themes) */
+.mini-pl.mini-pl{outline:1px solid color-mix(in srgb,var(--ink) 13%,transparent);outline-offset:-1px}
+/* iPod: holding the centre button fills a check under the set being done (js ipHoldBind, 1.5 s) */
+.ip-hold{position:absolute;z-index:3;width:7.5cqw;height:7.5cqw;margin-left:-3.75cqw;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .18s,transform .35s var(--spring)}
+.ip-hold.on{opacity:1;transform:none}.ip-hold.bye{opacity:0;transform:scale(.8)}
+.ip-hold svg{width:100%;height:100%;overflow:visible;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ip-hold .bg{stroke:rgba(0,0,0,.14)}
+.ip-hold .fg{stroke:var(--ac);stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 2px var(--ac)) drop-shadow(0 0 5px var(--ac))}
+.ip-hold.on .fg{stroke-dashoffset:0;transition:stroke-dashoffset 1.5s linear}
+.ip-hold.bye .fg{transition:none}
+/* the numbers at both ends of the progress bar are bold; the left one glows in the accent */
+.ipod .ip-prog .n{font-weight:800}
+.ipod .ip-prog #ipL{color:color-mix(in srgb,var(--ac) 80%,#000);text-shadow:0 0 6px color-mix(in srgb,var(--ac) 55%,transparent),0 0 1px color-mix(in srgb,var(--ac) 40%,transparent)}
+.ipod .ip-prog #ipL small{color:inherit;font-weight:700}
+@media (prefers-reduced-motion: reduce){.ip-hold,.ip-hold.on .fg{transition:none}}

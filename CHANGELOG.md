@@ -6,6 +6,24 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.95a] — 2026-11-30
+
+### 新增 / Added
+- 📄 **腾讯文档饮食表格（App 里）**：分享出来的腾讯文档链接现在读得到了，和 Google 表格一样每次同步拉一次。
+  Tencent Docs food tables now load in the app, just like Google Sheets.
+- 🖼️ **分享图和备份（App 里）**：分享图片可以直接分享、存进相册的「薄g」文件夹；进度文件存进「下载/薄g」。
+  In the app, share pictures go straight to the share sheet or the 薄g photo album; the progress file is saved to Download/薄g.
+- 🎛️ **iPod 新操作**：转盘换动作（循环）；原来 ⏮ ⏭ 的位置换成 − +，调这一组的数；按住中间键 1.5 秒，组下面的勾用发光的强调色描满才打勾；进度条两端数字加粗，左边的发光。
+  iPod: the wheel goes round the moves; − + (where ⏮ ⏭ were) change the number; hold the centre button 1.5 s while a glowing check fills to finish a set; the progress numbers are bold, the left one glows.
+- 🃏 **训练卡堆**：不再左右划，点一下依次翻过所有训练日（可练和待解锁）；练了一半的那天，翻走后 15 秒没碰屏幕自动翻回来；过了那天还没练完就算练完，没练的组记 0。
+  Training cards: no more swiping; a tap flips through every training day. A half-done session is where the stack returns after 15 s idle; left unfinished past its day, it's closed with the untouched sets at 0.
+
+### 改动 / Changed
+- 迷你播放器左右划切歌的方向对调（往右是下一首）；边缘加一圈细线，在同色的页面上也看得清。
+  Swiping the mini player now goes to the next song to the right; it has a hairline rim so its edge shows on any page.
+
+---
+
 ## [v1.94a] — 2026-11-30
 
 ### 新增 / Added

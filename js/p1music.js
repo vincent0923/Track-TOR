@@ -256,12 +256,12 @@ function spPaint(){spGroove();let el=document.getElementById("mini");const on=SP
       f.style.transition="none";f.style.transform="translateX(-101%)";void f.offsetWidth;f.style.transition="transform .7s linear";f.style.transform="translateX(0)";
       hT=setTimeout(()=>{hT=0;SP.chHeld=Date.now();buzz(15);spCmd("chnext");f.style.transition="opacity .3s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},320)},700)});
     ["pointerup","pointercancel","pointerleave"].forEach(k=>el.addEventListener(k,()=>{if(hT)hEnd()}));
-    /* a sideways swipe on the bar changes the song: left for the next, right for the previous */
+    /* a sideways swipe on the bar changes the song: right for the next, left for the previous (like turning a page forward) */
     let x0=null,y0=0,dx=0;
     el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;el.style.transition="none"},{passive:true});
     el.addEventListener("touchmove",e=>{if(x0==null)return;dx=e.touches[0].clientX-x0;if(Math.abs(dx)>Math.abs(e.touches[0].clientY-y0)&&Math.abs(dx)>8)el.style.setProperty("--sx",Math.max(-60,Math.min(60,dx*.5))+"px")},{passive:true});
     el.addEventListener("touchend",()=>{if(x0==null)return;x0=null;el.style.transition="";el.style.setProperty("--sx","0px");
-      if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");spCmd(dx<0?"next":"prev")}})}
+      if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");spCmd(dx>0?"next":"prev")}})}
   const s=SP.st;
   const last=(!s||!s.title)&&spLast();
   /* the bar is rebuilt only when what it shows changes: a stream fires status events often, and every rebuild

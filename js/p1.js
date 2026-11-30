@@ -185,7 +185,7 @@ function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=
       :(dn?'<button class="mini hreset" data-act="hreset" data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
       +'<button class="hgo" data-act="start" data-sid="'+p.sid+'">'+ICON.play+'<span>'+(dn?dn+'/'+tot:T('开练','Grind'))+'</span></button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
-    +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,heroTwo())+'</p>'
+    +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,0)+'</p>'
     +'<h2><i class="kd" style="background:var(--'+p.kind+')"></i>'+LAB(p)+'</h2></div>'
     +'<p class="meta" data-act="hopen" role="button" tabindex="0" aria-expanded="'+heroOpen+'">'+T(p.ex.length+' 个动作 · '+tot+' 组 · 约 '+Math.round(tot*1.6)+' 分钟',p.ex.length+' moves · '+tot+' sets · ~'+Math.round(tot*1.6)+' min')+'<span class="hchev">'+ICON.chev+'</span></p>'
     +'<div class="exwrap" data-act="hopen"><div><ul class="exl">'+p.ex.map((e,i)=>'<li class="'+(sets[i].length&&sets[i].every(x=>x.d)?"dn":"")+'"><span>'+NS(e)+(engTempo(e)?' <i class="slow">'+T('慢速','Slow')+'</i>':'')+'</span><b>'+e.sets+' × '+e.target+(e.unit==="个"?"":" "+U(e.unit))+'</b></li>').join("")+'</ul>'
@@ -194,26 +194,42 @@ function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=
 function freeHintHtml(){const f=typeof freePattern==="function"&&freePattern();if(!f)return "";const n=f.groups.length,gn=g=>FREE_GROUP_NAME[g]?T(FREE_GROUP_NAME[g][0],FREE_GROUP_NAME[g][1]):g;
   return '<div class="freehint"><span class="sp">'+T('看起来你在练 '+["","一","二","三"][n]+' 分：','Looks like a '+n+'-day split: ')+'<b>'+f.groups.map(gs=>gs.map(gn).join(T("+","+"))).join(' · ')+'</b></span>'
     +'<button class="pill ac" data-act="freekeep">'+T('存成计划','Keep it')+'</button><button class="fsreset" data-act="freeoff" aria-label="'+T('不用','No thanks')+'">'+ICON.x+'</button></div>'}
-/* the hero is two cards in a stack: Ready (sessions that can be started now) and Locked (the one after each,
-   readable but not startable yet); swiping swaps which is on top. With a three- or four-day split each card holds
-   several days: a tap on its head flips the card over to the next day (heroRi / heroLi), dots show how many. */
-let heroSide=0,heroRi=0,heroLi=0;
-function heroTwo(){const L=heroLists();return !!(L.r.length&&L.l.length)}
-function heroLists(){const deck=heroDeck();return {r:deck.filter(d=>!d.lock),l:deck.filter(d=>d.lock)}}
-function heroSideCard(side){const L=heroLists(),list=side?L.l:L.r;if(!list.length)return null;const n=list.length,i=side?heroLi:heroRi,x=list[((i%n)+n)%n];
-  return heroCard(x.p,x.lock,n,((i%n)+n)%n)}
-function heroHtml(){const L=heroLists();
-  if(!L.r.length&&!L.l.length)return '<section class="dark hero"><p class="eyebrow">'+T('计划','Plan')+'</p><h2>'+T('全部完成','All done')+' 🎉</h2></section>';
-  if(heroSid){let k=L.r.findIndex(d=>d.p.sid===heroSid);if(k>=0){heroSide=0;heroRi=k}else{k=L.l.findIndex(d=>d.p.sid===heroSid);if(k>=0){heroSide=1;heroLi=k}}heroSid=null}
-  if(heroSide&&!L.l.length)heroSide=0;if(!heroSide&&!L.r.length)heroSide=1;
-  return fsWrap("hero",heroSideCard(heroSide),L.r.length&&L.l.length?1:0)}
-const HERO_FS={get:()=>heroSideCard(heroSide^1),commit:()=>{heroSide^=1},render:heroHtml,peekDir:-1};
-function heroFlip(){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),L=heroLists(),n=(heroSide?L.l:L.r).length;if(!sc||n<2||heroFlip.busy)return;
+/* the hero is one stack of every training day: the ready ones (least recently trained first), then the session after
+   each, readable but locked until the one before is done. No swiping: a tap on the head (or on the cards peeking
+   below) flips the top card over to the next, round and round; dots show where you are. A session started but not
+   finished is where the stack rests: flipped away from it, the stack turns back to it after 15 s without a touch. */
+let heroI=null;
+function heroCurOf(deck){return deck.findIndex(d=>!d.lock&&setsOf(d.p.sid).some(a=>a.some(x=>x.d)))}
+function heroHtml(){const deck=heroDeck(),n=deck.length;
+  if(!n)return '<section class="dark hero"><p class="eyebrow">'+T('计划','Plan')+'</p><h2>'+T('全部完成','All done')+' 🎉</h2></section>';
+  if(heroSid){const k=deck.findIndex(d=>d.p.sid===heroSid);if(k>=0)heroI=k;heroSid=null}
+  else if(heroI==null){const c=heroCurOf(deck);heroI=c>=0?c:0}
+  heroI=((heroI%n)+n)%n;const x=deck[heroI];
+  return fsWrap("hero",heroCard(x.p,x.lock,n,heroI),Math.min(3,n-1))}
+function heroPaint(){const host=fsHost("hero");if(!host)return null;const k=document.createElement("div");k.innerHTML=heroHtml();const nh=k.firstElementChild;host.replaceWith(nh);
+  const top=nh.firstElementChild;if(top)top.classList.add("fs-top");return top}
+/* to: the index to turn to (default the next one) */
+function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2||heroFlip.busy)return;
   heroFlip.busy=true;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY(90deg)";
-  /* the stack is redrawn the usual way (so the new top card keeps its swipe), then the new card turns in */
-  setTimeout(()=>{if(heroSide)heroLi++;else heroRi++;fsRender("hero");const nn=fsHost("hero").querySelector(".fs-top");animateRings(nn);
+  setTimeout(()=>{heroI=to!=null?to:heroI+1;const nn=heroPaint();if(!nn){heroFlip.busy=false;return}animateRings(nn);
     nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY(-90deg)";void nn.offsetWidth;
-    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";heroFlip.busy=false},520)},180)}
+    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";heroFlip.busy=false},520)},180);
+  heroBackLater()}
+/* 15 s without a touch while another card is on top: back to the session being done */
+let heroBackT=0;
+function heroBackLater(){clearTimeout(heroBackT);heroBackT=setTimeout(()=>{const deck=heroDeck(),c=heroCurOf(deck);
+  if(c<0||c===heroI%deck.length||!fsHost("hero")||(typeof run!=="undefined"&&run)||document.hidden||!$("#v-train")||$("#v-train").hidden||document.querySelector("#sheet.on")){if(c>=0&&c!==heroI%deck.length)heroBackLater();return}
+  heroFlip(c)},15000)}
+addEventListener("pointerdown",()=>{if(heroBackT)heroBackLater()},{capture:true,passive:true});
+/* a session started on an earlier day and never finished is closed: done on the day it was started, the sets not
+   done dropped (a move with none left counts as 0, which the engine reads as skipped) */
+function heroCloseStale(){const t=today();let n=0;
+  for(const [sid,doc] of Object.entries(state.sessions)){if(!doc||doc.done||!doc.sets||(typeof run!=="undefined"&&run&&run.doc===doc))continue;
+    const arr=Object.values(doc.sets);if(!arr.some(a=>Array.isArray(a)&&a.some(x=>x&&x.d)))continue;
+    if(!doc.sd){doc.sd=t;n++;continue}if(doc.sd>=t)continue;
+    for(const k of Object.keys(doc.sets))doc.sets[k]=(doc.sets[k]||[]).filter(x=>x&&x.d);
+    doc.done=true;doc.date=doc.sd;delete doc.sd;n++}
+  if(n){lsSave();if(typeof engPlanAll==="function")engPlanAll()}}
 /* ---------- calendar: weeks (folded) or months, a frosted swipe stack; finger right goes back, "Today" returns ---------- */
 let weekOff=0;
 function calCard(off){const marks=dayMarks(),now=new Date(),t=today(),head='<div class="days">'+(LANG==="en"?["M","T","W","T","F","S","S"]:["一","二","三","四","五","六","日"]).map(w=>'<span class="dw">'+w+'</span>').join("");
@@ -230,7 +246,7 @@ function calCard(off){const marks=dayMarks(),now=new Date(),t=today(),head='<div
 const calOff=()=>monthOpen?monthOff:weekOff;
 function calHtml(){return fsWrap("cal",calCard(calOff()),2)}
 const CAL_FS={get:dir=>{const o=calOff()-dir;return o>0?null:calCard(o)},commit:dir=>{if(monthOpen)monthOff-=dir;else weekOff-=dir},render:calHtml,peekDir:1};
-function renderTrainView(){const v=$("#v-train");v.innerHTML=freeHintHtml()+arrHtml("train",{hero:heroHtml,cal:calHtml});animateRings(v);if($('.fstack[data-fs="hero"]'))fsBind("hero",HERO_FS);if($('.fstack[data-fs="cal"]'))fsBind("cal",CAL_FS);arrBind("train")}
+function renderTrainView(){heroCloseStale();const v=$("#v-train");v.innerHTML=freeHintHtml()+arrHtml("train",{hero:heroHtml,cal:calHtml});animateRings(v);{const h=$('.fstack[data-fs="hero"]');if(h&&h.firstElementChild)h.firstElementChild.classList.add("fs-top")}if($('.fstack[data-fs="cal"]'))fsBind("cal",CAL_FS);arrBind("train")}
 /* what the engine planned: the next two sessions of a kind (or both kinds), each exercise with its reason */
 /* ✨ on the card: one line on where the suggestion comes from, and the reasoning behind "i" (the sessions themselves are the deck) */
 function planSheet(){
@@ -315,13 +331,15 @@ function renderFocus(anim){
   setsCenter();if(!keep){cfBind($(".cf-scroll"),list);cfFit();if(document.fonts)document.fonts.ready.then(cfFit)}else document.querySelectorAll(".cf-card").forEach((c,j)=>c.setAttribute("aria-selected",list[j]===run.ex));feelBind($(".feelbar"));setsHold();if(fly!=null)cfFly()}
 /* ---------- the iPod skins: the focus page is the player. A Now Playing screen (the move's cover at the left, its
    name and sets at the right, a progress bar for the reps or seconds of the set being done) over a click wheel:
-   turn it to change the number (on the feel step, to pick the feel; on a finished move, to go through the moves),
-   the centre button does the set, ⏮ ⏭ go to the move before or after, MENU swaps to-do and done, ▶II times the set
+   turn it to go round the moves (on the feel step, to pick the feel); − + (where ⏮ ⏭ sit) change the number; holding
+   the centre button fills a check under the set (1.5 s) and does it; MENU swaps to-do and done; ▶II times the set
    (a move in seconds or minutes) or the rest after it (a move in reps, 90 s) ---------- */
 const ipodOn=()=>"ipod" in document.documentElement.dataset;
 const IP_I={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l9 7-9 7z" fill="currentColor"/><path d="M15 5h2.2v14H15zM19 5h2.2v14H19z" fill="currentColor"/></svg>',
   prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2.2v14H3zM13 5v14L5.5 12zM21.5 5v14L14 12z" fill="currentColor"/></svg>',
   next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5v14L10 12zM11 5v14l7.5-7zM18.8 5H21v14h-2.2z" fill="currentColor"/></svg>',
+  minus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.8h16v2.4H4z" fill="currentColor"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4h2.4v6.8H20v2.4h-6.8V20h-2.4v-6.8H4v-2.4h6.8z" fill="currentColor"/></svg>',
   st:on=>'<svg viewBox="0 0 16 16" aria-hidden="true">'+(on?'<path d="M4 3h3v10H4zM9 3h3v10H9z"/>':'<path d="M4.5 3l8 5-8 5z"/>')+'</svg>'};
 const ipStep=e=>e.unit==="秒"?5:1;
 function ipNums(){const e=run.p.ex[run.ex],a=run.sets[run.ex],ci=curSet(),T0=run.ipT;
@@ -339,12 +357,12 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
     +'<p>'+esc(sub||LAB(p))+'</p><p class="ip-pos n">'+(pos+1)+' / '+list.length+'</p>'+sets+'</div></div>'
     +(feel?'<div class="feelbar ip-feel" role="slider" tabindex="0" aria-label="'+T('这个动作感觉？','How did that feel?')+'" aria-valuemin="1" aria-valuemax="4"><span class="fl-lab">'+T('转一转','Turn')+'</span><div class="fl-bks">'+FEEL4.map((x,i)=>'<i style="--i:'+i+'"></i>').join("")+'</div></div>'
       :'<div class="ip-prog'+(nb.over?" over":"")+'"><span class="n" id="ipL">'+nb.l+'</span><i class="ip-trk"><i id="ipF" style="width:'+nb.w+'%"></i></i><span class="n" id="ipR">'+nb.r+'</span></div>')+'</div>';
-  const wheel='<div class="ip-wheel" role="group" aria-label="'+T('转盘：转动调数字','Click wheel: turn to change the number')+'"><i class="ip-ring" aria-hidden="true"></i>'
+  const wheel='<div class="ip-wheel" role="group" aria-label="'+T('转盘：转动换动作','Click wheel: turn to go through the moves')+'"><i class="ip-ring" aria-hidden="true"></i>'
     +'<button type="button" class="ip-k ip-menu" data-ip="menu" aria-label="'+T('切换没练 / 练好','Swap to-do and done')+'">MENU</button>'
-    +'<button type="button" class="ip-k ip-prev" data-ip="prev" aria-label="'+T('上一个动作','Previous move')+'">'+IP_I.prev+'</button>'
-    +'<button type="button" class="ip-k ip-next" data-ip="next" aria-label="'+T('下一个动作','Next move')+'">'+IP_I.next+'</button>'
+    +'<button type="button" class="ip-k ip-prev" data-ip="prev" aria-label="'+(e.unit==="秒"?T('少 5 秒','5 s less'):T('少一个','One less'))+'">'+IP_I.minus+'</button>'
+    +'<button type="button" class="ip-k ip-next" data-ip="next" aria-label="'+(e.unit==="秒"?T('多 5 秒','5 s more'):T('多一个','One more'))+'">'+IP_I.plus+'</button>'
     +'<button type="button" class="ip-k ip-play" data-ip="play" aria-label="'+(e.unit==="个"?T('休息计时','Rest timer'):T('计时','Time the set'))+'">'+IP_I.play+'</button>'
-    +'<button type="button" class="ip-ok" data-ip="ok" aria-label="'+(feel?T('确定','OK'):ci<0?T('已练好','Done'):T('完成这一组','Set done'))+'"></button></div>';
+    +'<button type="button" class="ip-ok" data-ip="ok" aria-label="'+(feel?T('确定','OK'):ci<0?T('已练好','Done'):T('按住完成这一组','Hold to finish the set'))+'"></button></div>';
   const old=f.querySelector(".ip-wheel"),swap=run.ipStk&&run.ipStk!==run.stk?ipSnap():null;run.ipStk=run.stk;
   f.innerHTML='<div class="f-top ip-top"><button class="mini" data-act="fclose" aria-label="'+T('退出','Leave')+'">'+ICON.x+'</button><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
     +'<div class="f-body ip-body" id="fBody"><div class="ip3d"><div class="ipod">'+(ipodDeco[document.documentElement.dataset.theme]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
@@ -401,14 +419,16 @@ function ipTiltBind(){const w=$(".ip3d");if(!w||w.dataset.tilt)return;w.dataset.
 function ipPaint(){const L=$("#ipL");if(!L)return;const nb=ipNums();L.innerHTML=nb.l;$("#ipR").textContent=nb.r;$("#ipF").style.width=nb.w+"%";L.parentNode.classList.toggle("over",!!nb.over)}
 function ipTurn(d){if(!run||run.finished)return;const fb=$(".feelbar");
   if(run.askFeel!=null){if(fb&&fb._show)fb._show(Math.max(1,Math.min(4,(+fb.dataset.lv||0)+d)));return}
-  const ci=curSet();
-  if(ci<0){ipMove(d);return}
+  ipMove(d,true)}
+/* − +: the number of the set being done, one rep (5 seconds) a press */
+function ipNum(d){if(!run||run.finished||run.askFeel!=null)return;const ci=curSet();if(ci<0){SFX.tap();return}
   /* resting: the number shows for a moment while it changes, then the rest comes back */
   if(run.ipT&&run.ipT.rest)run.ipPeek=Date.now();else if(run.ipT)ipTime(false);
   const s=run.sets[run.ex][ci],st=ipStep(run.p.ex[run.ex]),v=Math.max(0,(+s.v||0)+d*st);if(v===+s.v)return;
   s.v=v;run.doc.edited=true;lsSave();SFX.detent();buzz(3);ipPaint()}
-function ipMove(d){const {todo,done}=cfLists(),list=run.stk==="done"?done:todo,i=list.indexOf(run.ex),j=i+d;
-  if(j<0||j>=list.length){SFX.tap();return}if(run.ipT)ipTime(false);run.ex=list[j];run.ipDir=d;cfTick(d,200);buzz(6);renderFocus(true)}
+function ipMove(d,wrap){const {todo,done}=cfLists(),list=run.stk==="done"?done:todo,i=list.indexOf(run.ex);let j=i+d;
+  if(wrap&&list.length>1)j=(j+list.length)%list.length;
+  if(j<0||j>=list.length||j===i){SFX.tap();return}if(run.ipT)ipTime(false);run.ex=list[j];run.ipDir=d;cfTick(d,200);buzz(6);renderFocus(true)}
 /* ▶II: a move in seconds or minutes counts the set up live; a move in reps times the rest (90 s, then a ding) */
 function ipTime(on){clearInterval(run.ipTm);const T0=run.ipT;run.ipT=null;
   if(!on){if(T0&&!T0.rest){const e=run.p.ex[T0.ex],x=run.sets[T0.ex][T0.ci];if(x&&!x.d){const s=Math.floor((Date.now()-T0.t0)/1000);x.v=e.unit==="分钟"?Math.max(1,Math.round(s/60)):s;run.doc.edited=true;lsSave()}}renderFocus();return}
@@ -425,9 +445,23 @@ function ipPress(k){if(!run||run.finished)return;
     /* a rep set done: the rest starts by itself */
     if(run&&!run.finished&&run.askFeel==null&&run.p.ex[run.ex].unit==="个"&&curSet()>=0)ipTime(true);return}
   if(k==="menu"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){if(!L.todo.length){SFX.tap();return}run.stk="todo";run.ex=L.todo[0]}else{if(!L.done.length){SFX.tap();return}run.stk="done";run.ex=cfLast(L.done)}if(run.ipT)ipTime(false);SFX.tap();buzz(8);renderFocus(true);return}
-  if(k==="prev"||k==="next"){if(run.askFeel!=null)return;ipMove(k==="next"?1:-1);return}
+  if(k==="prev"||k==="next"){ipNum(k==="next"?1:-1);return}
   if(k==="play"){if(run.askFeel!=null)return;ipTime(!run.ipT)}}
-/* the wheel: a finger going round it turns the number one step every 36°; a touch that hardly turns is a press of the
+/* holding the centre button: a check shows under the set being done and fills with the accent, glowing, in 1.5 s;
+   full, the set is done and the check goes. Let go sooner and it fades. On the feel step it's a plain press */
+const IP_HOLD=1500;
+function ipHoldBind(b){let h=null;
+  const stop=()=>{if(!h)return;clearTimeout(h.tm);const c=h.el;h=null;if(c){c.classList.remove("on");c.classList.add("bye");setTimeout(()=>c.remove(),250)}};
+  b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;e.preventDefault();
+    if(run.askFeel!=null||curSet()<0){ipPress("ok");return}
+    stop();const scr=$(".ip-scr"),cur=$(".ip-scr .fs-track i.cur");let el=null;
+    if(scr&&cur){const R=scr.getBoundingClientRect(),C=cur.getBoundingClientRect();el=document.createElement("i");el.className="ip-hold";el.setAttribute("aria-hidden","true");
+      el.innerHTML='<svg viewBox="0 0 24 24"><path class="bg" d="M4.5 12.5l5 5 10-11" pathLength="1"/><path class="fg" d="M4.5 12.5l5 5 10-11" pathLength="1"/></svg>';
+      el.style.left=(C.left+C.width/2-R.left)+"px";el.style.top=(C.bottom-R.top+4)+"px";scr.appendChild(el);void el.offsetWidth;el.classList.add("on")}
+    buzz(4);SFX.detent();try{b.setPointerCapture(e.pointerId)}catch(err){}
+    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();buzz([10,30,10]);ipPress("ok")},IP_HOLD)}});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,stop))}
+/* the wheel: a finger going round it goes one move every 36°; a touch that hardly turns is a press of the
    button under it; the centre button is a button of its own */
 function ipWheel(w){if(!w)return;let st=null;const STEP=Math.PI/5;
   w.addEventListener("pointerdown",e=>{if(e.target.closest(".ip-ok"))return;const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -437,9 +471,9 @@ function ipWheel(w){if(!w)return;let st=null;const STEP=Math.PI/5;
     while(st.acc>=STEP){st.acc-=STEP;ipTurn(1)}while(st.acc<=-STEP){st.acc+=STEP;ipTurn(-1)}});
   const up=e=>{if(!st)return;const s=st;st=null;w.classList.remove("down");if(e.type==="pointerup"&&s.moved<.3&&s.k&&s.k.ip)ipPress(s.k.ip)};
   w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up);
-  w.querySelector(".ip-ok").addEventListener("click",()=>ipPress("ok"));
-  /* keyboard: the buttons work with Enter or Space; arrows up and down turn the wheel */
-  w.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const b=e.target.closest("[data-ip]");if(b&&b.dataset.ip!=="ok"){e.preventDefault();ipPress(b.dataset.ip)}}
+  ipHoldBind(w.querySelector(".ip-ok"));
+  /* keyboard: the buttons work with Enter or Space (the centre one at once); arrows up and down turn the wheel */
+  w.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){const b=e.target.closest("[data-ip]");if(b){e.preventDefault();ipPress(b.dataset.ip)}}
     else if(e.key==="ArrowUp"||e.key==="ArrowDown"){e.preventDefault();ipTurn(e.key==="ArrowUp"?1:-1)}});
   w.addEventListener("click",e=>e.stopPropagation());
   ["touchstart","touchmove","touchend"].forEach(k=>w.addEventListener(k,e=>e.stopPropagation(),{passive:true}))}
@@ -544,7 +578,7 @@ function feelBind(el){if(!el)return;const bks=[...el.querySelectorAll(".fl-bks i
   const up=()=>{if(!drag)return;drag=0;clearTimeout(tm);tm=setTimeout(commit,650)};
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
   el.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();show(Math.max(1,Math.min(4,(lv||0)+(e.key==="ArrowRight"?1:-1))))}else if(e.key==="Enter")commit()})}
-function tickSet(v){const a=run.sets[run.ex],ci=curSet();if(ci<0)return;if(!(+(v!=null?v:a[ci].v)>0)){dropRunSet(ci);return}a[ci].o=maxOrdOf(run.doc)+1;a[ci].d=true;if(v!=null)a[ci].v=v;lsSave();if(typeof wxMark==="function")wxMark();
+function tickSet(v){const a=run.sets[run.ex],ci=curSet();if(ci<0)return;if(!(+(v!=null?v:a[ci].v)>0)){dropRunSet(ci);return}a[ci].o=maxOrdOf(run.doc)+1;a[ci].d=true;if(v!=null)a[ci].v=v;if(!run.doc.sd||a[ci].o===1)run.doc.sd=today();lsSave();if(typeof wxMark==="function")wxMark();
   SFX.tick();buzz(18);
   const e=run.p.ex[run.ex];
   if(!a.every(x=>x.d))celebrate(1,0);
@@ -571,7 +605,7 @@ function untick(i){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.e
   if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(arr=>arr.forEach(y=>{if(y.o>o)y.o--}))}
   lsSave();SFX.tap();renderFocus(true)}
 function finishRun(){run.finished=1;clearInterval(clockT);clearInterval(run.ipTm);run.ipT=null;const p=run.p,secs=Math.floor((Date.now()-run.t0)/1000);
-  run.doc.done=true;run.doc.date=today();lsSave();heroSid=null;planWatch(engPlanAll);
+  run.doc.done=true;run.doc.date=today();delete run.doc.sd;lsSave();heroSid=null;heroI=null;planWatch(engPlanAll);
   let reps=0,sets=0,pu=0;run.sets.forEach((a,i)=>a.forEach(x=>{if(!x.d)return;sets++;if(p.ex[i].unit==="个")reps+=x.v;if(isMain(p.ex[i]))pu=Math.max(pu,x.v)}));
   SFX.done();buzz([30,60,30,60,80]);
   cannons();celebrate(10,1);
@@ -915,7 +949,14 @@ async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!==
   $("#sheet [data-shb]").addEventListener("click",e=>{burn=!burn;e.currentTarget.setAttribute("aria-checked",burn);try{localStorage.setItem(SHB_K,burn?"1":"0")}catch(err){}buzz(8);paint()});
   /* saving: a download, which phones put where the gallery finds it; where the browser can't download (iOS), the share sheet's "Save image" */
   shareImgBind(blobOf,name)}
+function blobB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(blob)})}
 function shareImgBind(blobOf,name){
+  /* in the app the web view can neither download nor share files: the native plugin does both */
+  if(IN_APP){const B=window.Capacitor.Plugins.BgNative;
+    $("#sheet [data-shsave]").addEventListener("click",async()=>{buzz(10);const data=await blobB64(await blobOf());
+      try{await B.saveFile({data,name,mime:"image/png"});toast(T("图片已存到相册（薄g 文件夹）","Saved to photos (the 薄g album)"))}catch(e){try{await B.share({data,name,mime:"image/png"})}catch(e2){toast(T("存不了，请再试一次","Couldn't save; try again"))}}});
+    $("#sheet [data-shgo]").addEventListener("click",async()=>{buzz(10);try{await B.share({data:await blobB64(await blobOf()),name,mime:"image/png"})}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}});
+    return}
   $("#sheet [data-shsave]").addEventListener("click",async()=>{const blob=await blobOf(),file=new File([blob],name,{type:"image/png"});buzz(10);
     if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
     const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);toast(T("图片已存到相册","Saved to photos"))});
@@ -1266,7 +1307,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="calsel"){calSel=calSel===b.dataset.d?null:b.dataset.d;SFX.tap();fsRender("cal")}
   else if(a==="start")startRun(b.dataset.sid);
   else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];armTap(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
-  else if(a==="fsnext"){const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
+  else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".meta");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
   else if(a==="theory"){const t=document.querySelector("#sheet .theory");if(t){t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden)}}
