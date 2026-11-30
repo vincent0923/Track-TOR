@@ -14,6 +14,17 @@ function srcHead(mark,name,state,about){return '<div class="srchead">'+mark+'<sp
 function srcKeys(keys){return '<div class="srckeys">'+keys.map(([a,ic,l,ac])=>'<button class="srckey'+(ac?' ac':'')+'" type="button" '+a+' aria-label="'+esc(l)+'" title="'+esc(l)+'">'+ic+'</button>').join("")+'</div>'}
 function srcBind(S){const b=S.q("[data-srci]"),p=S.q("[data-srcabout]");if(b&&p)b.addEventListener("click",()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));buzz(6)})}
 window.srcHead=srcHead;window.srcKeys=srcKeys;window.srcBind=srcBind;
+/* a list that reorders moves its rows, never jumps (FLIP): each row's place is noted, the list is redrawn, and each
+   row slides from where it was to where it is on the house spring; new rows fade in. Rows are matched by an
+   attribute (key); root may hold several lists, so a row can travel from one to another. No motion on e-ink. */
+function flipMove(root,sel,key,render){const before=new Map();root.querySelectorAll(sel).forEach(e=>before.set(e.getAttribute(key),e.getBoundingClientRect()));render();
+  if(document.documentElement.dataset.theme==="eink"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const spring=getComputedStyle(document.documentElement).getPropertyValue("--spring").trim()||"cubic-bezier(.34,1.3,.64,1)";
+  root.querySelectorAll(sel).forEach(e=>{const r0=before.get(e.getAttribute(key)),r=e.getBoundingClientRect();
+    if(!r0){e.animate([{opacity:0,transform:"scale(.97)"},{opacity:1,transform:"none"}],{duration:260,easing:"ease-out"});return}
+    const dx=r0.left-r.left,dy=r0.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
+    e.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:460,easing:spring})})}
+window.flipMove=flipMove;
 window.PASTE_ICON=PASTE_ICON;window.clipRead=clipRead;window.clipCopy=clipCopy;
 /* a box for a key or a link (data-sel) selects all it holds when tapped, so whatever is pasted replaces it */
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches("input[data-sel],textarea[data-sel]"))setTimeout(()=>{try{t.select()}catch(err){}},0)});

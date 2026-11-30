@@ -65,7 +65,7 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
   const row=(p,F)=>{const n=F.indexOf(p.pkg)+1;return '<button class="opt" type="button" data-fv="'+esc(p.pkg)+'" role="checkbox" aria-checked="'+(n>0)+'">'+(p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note)+'<span class="sp">'+esc(p.app)+'</span>'+(n?'<b class="favn">'+n+'</b>':'<i class="favo"></i>')+'</button>'};
   const tick=k=>{let F=sysFav();if(F.includes(k))F=F.filter(x=>x!==k);else{if(F.length>=3){toast(T("最多三个，先去掉一个","Three at most; untick one first"));buzz([20,30,20]);return}F.push(k)
       const p=(SYS.all||[]).concat(every||[]).find(x=>x.pkg===k);if(p){const M=sysFavMeta();M[k]={app:p.app,icon:p.icon};try{localStorage.setItem(sysFavMK,JSON.stringify(M))}catch(e){}}}
-    try{localStorage.setItem(sysFavK,JSON.stringify(F))}catch(e){}buzz(8);draw();if(SP.sys){if(!SP.st||!SP.st.playing)sysIdle();spPaint()}};
+    try{localStorage.setItem(sysFavK,JSON.stringify(F))}catch(e){}buzz(8);flipMove(S.m,"[data-fv]","data-fv",draw);if(SP.sys){if(!SP.st||!SP.st.playing)sysIdle();spPaint()}};
   const draw=()=>{const F=sysFav(),box=S.q("[data-favlist]");if(!box)return;
     /* the ticked ones (wherever they came from), then the phone's audio apps */
     const top=F.map(sysApp).filter(Boolean),rest=(SYS.all||[]).filter(p=>!F.includes(p.pkg)).sort((a,b)=>sysRank(a)-sysRank(b)||String(a.app).localeCompare(String(b.app)));
@@ -76,6 +76,6 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
   S.q("[data-all]").addEventListener("click",async()=>{buzz(6);const box=S.q("[data-allbox]");box.innerHTML='<p class="muted">'+T("读取中…","Loading…")+'</p>';
     try{every=(await bm.apps()).apps||[]}catch(e){every=[]}
     box.innerHTML='<p class="eyebrow" style="margin:6px 0 8px">'+T("全部 App","All apps")+'</p><input data-sel data-allq placeholder="'+T("搜索 App，比如 潮汐","Search apps, e.g. Tide")+'" autocomplete="off"><div class="setlist" data-alllist style="margin-top:10px"></div>';
-    S.q("[data-allq]").addEventListener("input",e=>{q=e.target.value;draw()});draw()});
+    S.q("[data-allq]").addEventListener("input",e=>{q=e.target.value;flipMove(S.m,"[data-fv]","data-fv",draw)});draw()});
   SYS.players=null;sysPlayers().then(draw)}
 if(window.p1Reg&&IN_APP)p1Reg("players",sysFavPanel);
