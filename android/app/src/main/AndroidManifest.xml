@@ -98,5 +98,7 @@
         <!-- the music apps on the phone (MediaPlugin.players) -->
         <intent><action android:name="android.media.browse.MediaBrowserService" /></intent>
         <intent><action android:name="android.intent.action.MEDIA_BUTTON" /></intent>
+        <!-- the home screen's apps, to pick a player that declares nothing (MediaPlugin.apps) -->
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
     </queries>
 </manifest>

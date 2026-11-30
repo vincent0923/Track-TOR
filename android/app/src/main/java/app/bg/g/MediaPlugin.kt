@@ -143,6 +143,16 @@ class MediaPlugin : Plugin() {
     @PluginMethod fun open(call: PluginCall) { val pkg = call.getString("pkg") ?: return call.reject("pkg")
         val i = context.packageManager.getLaunchIntentForPackage(pkg) ?: return call.reject("no app"); activity.startActivity(i); call.resolve() }
 
+    /* every app on the home screen, small icons, for picking a player the phone doesn't list as one (Tide, a
+       white-noise or audiobook app that declares nothing) */
+    @PluginMethod fun apps(call: PluginCall) {
+        val pm = context.packageManager; val out = JSArray(); val seen = mutableSetOf<String>()
+        pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.packageName }.filter { it != context.packageName && seen.add(it) }
+            .map { it to label(it) }.sortedBy { it.second.lowercase() }
+            .forEach { (pkg, app) -> out.put(JSObject().put("pkg", pkg).put("app", app).put("icon", runCatching { png(pm.getApplicationIcon(pkg), 48) }.getOrNull())) }
+        call.resolve(JSObject().put("apps", out))
+    }
     /* the music apps on the phone (those offering a media browser or taking media keys, and any with a session), with
        their icons; the page ranks them */
     @PluginMethod fun players(call: PluginCall) {
