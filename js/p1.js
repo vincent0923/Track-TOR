@@ -365,8 +365,8 @@ function renderFocus(anim){
   const H='<div class="f-top"><span class="f-lab">'+LAB(p)+'</span><span class="sp"></span><span class="f-time n" id="fTime">0:00</span></div>'
     +'<div class="f-body" id="fBody"><div class="cflow'+(run.cfIn?" in":"")+'"><div class="cf-scroll'+(run.askFeel!=null?" lock":"")+'" tabindex="0" role="listbox" aria-label="'+T('动作','Moves')+'"><div class="cf-rail">'+list.map(i=>'<div class="cf-slot">'+cfCard(i)+'</div>').join("")+'</div></div>'+(fly!=null?cfCard(fly," cf-fly"):"")+'</div>'
     +'<div class="f-rsrow">'+(exChanged(run.ex)?'<button class="f-rs" data-rs aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'')+'</div>'
-    +'<div class="f-setrow"><div class="f-sets"><div class="fs-track'+(a.length>=3?" stk":"")+'"'+(a.length>=3?' style="--n:'+Math.min(6,a.length)+'"':'')+'>'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
-    +'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i></div></div>'+mini+'</div>'
+    +'<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
+    +(a.length<SET_MAX?'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i>':'')+'</div></div>'+mini+'</div>'
     +'<div class="f-num">'+(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="dec" aria-label="'+T('减一','Less')+'">−</button>')+'<b class="n"><span id="fVal"'+(anim?' class="pop"':'')+'>'+val+'</span>'+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</b>'
     +(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="inc" aria-label="'+T('加一','More')+'">+</button>')+'</div></div>'
     +'<div class="f-bottom" id="fBottom"><button class="mini f-x" data-act="fclose" aria-label="'+T('退出','Leave')+'">'+ICON.x+'</button><div class="f-bc">'+bottom+'</div><span class="f-x"></span></div>';
@@ -404,8 +404,8 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
     tot=run.sets.reduce((s,x)=>s+x.length,0),dn=run.sets.reduce((s,x)=>s+x.filter(y=>y.d).length,0),art=cfArt(run.ex),
     m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),nb=ipNums(),feel=run.askFeel!=null;
   const title=feel?T("感觉如何","How was it"):run.stk==="done"?T("练好的","Done"):T("正在练","Now Training");
-  const sets='<div class="f-setrow"><div class="f-sets"><div class="fs-track'+(a.length>=3?" stk":"")+'">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
-    +'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i></div></div>'+'</div>';
+  const sets='<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
+    +(a.length<SET_MAX?'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i>':'')+'</div></div>'+'</div>';
   const scr='<div class="ip-scr" role="group" aria-label="'+esc(NS(e))+'"><div class="ip-bar"><b>'+title+'</b><span class="sp"></span><i class="ip-st'+(run.ipT?" on":"")+'">'+IP_I.st(!!run.ipT)+'</i><span class="n" id="fTime">0:00</span>'+ipBatHtml(dn,tot)+'</div>'
     +'<div class="ip-np'+(anim&&run.ipDir?" sl"+(run.ipDir>0?"r":"l"):"")+'"><div class="ip-artw"><div class="ip-artm"><div class="ip-art'+(art?"":" plain")+'"'+(art?' style="background-image:url('+art+')"':'')+'></div></div>'+mini+'</div><div class="ip-info"><h2>'+esc(NS(e))+'</h2>'
     +'<p>'+esc(sub||LAB(p))+'</p><p class="ip-pos n">'+(pos+1)+' / '+list.length+'</p>'+sets+'</div></div>'
@@ -503,7 +503,7 @@ function ipPress(k){if(!run||run.finished)return;
   if(k==="play"){if(run.askFeel!=null)return;ipTime(!run.ipT)}}
 /* holding the centre button: a check shows under the set being done and fills with the accent, glowing, in 0.9 s;
    full, the set is done and the check goes. Let go sooner and it fades. On the feel step it's a plain press */
-const IP_HOLD=900;
+const IP_HOLD=500;
 function ipHoldBind(b){let h=null;
   const stop=()=>{if(!h)return;clearTimeout(h.tm);const c=h.el;h=null;if(c){c.classList.remove("on");c.classList.add("bye");setTimeout(()=>c.remove(),250)}};
   b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;e.preventDefault();
@@ -514,7 +514,7 @@ function ipHoldBind(b){let h=null;
       el.style.left=(C.left+C.width/2-R.left)+"px";el.style.top=(C.bottom-R.top+4)+"px";scr.appendChild(el);void el.offsetWidth;el.classList.add("on")}
     buzz(4);SFX.detent();try{b.setPointerCapture(e.pointerId)}catch(err){}
     /* the buzz of the tick (tickSet) is the set being done, at the very moment the check is full */
-    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();ipPress("ok")},IP_HOLD)}});
+    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();buzz(18);tickBuzzed=Date.now();ipPress("ok")},IP_HOLD)}});
   ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,stop))}
 /* the wheel: a finger going round it goes one move every 36°; a touch that hardly turns is a press of the
    button under it; the centre button is a button of its own */
@@ -547,10 +547,13 @@ const IP_STAR=(R,k)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.P
 const IP_ART={};
 
 /* the set being done sits in the middle of its row; done sets slide off to the left and fade (CSS mask) */
-function setsCenter(){const v=$(".f-sets"),t=v&&v.firstElementChild;if(!t)return;
-  const c=t.querySelector(".cur")||[...t.querySelectorAll(".dn")].pop()||t.firstElementChild,ip=ipodOn(),
+function setsCenter(){const v=$(".f-sets"),t=v&&v.firstElementChild;if(!t)return;const ip=ipodOn();
+  /* positions inside the row, measured on screen (both boxes move with the row, so the difference holds) */
+  const at=el=>el.getBoundingClientRect().left-t.getBoundingClientRect().left;
+  const xOf=()=>{const c=t.querySelector(".cur")||[...t.querySelectorAll(".dn")].pop()||t.firstElementChild,mid=at(c)+c.offsetWidth/2,w=t.scrollWidth;
     /* on the iPod screen the row is narrow: it starts at the left, and once it doesn't fit the set being done sits a third of the way in */
-    x=ip&&t.scrollWidth<=v.clientWidth?0:ip?Math.min(0,Math.max(v.clientWidth-t.scrollWidth,v.clientWidth/3-(c.offsetLeft+c.offsetWidth/2))):v.clientWidth/2-(c.offsetLeft+c.offsetWidth/2);
+    return ip&&w<=v.clientWidth?0:ip?Math.min(0,Math.max(v.clientWidth-w,v.clientWidth/3-mid)):v.clientWidth/2-mid};
+  setsFit(v,t,xOf(),at);const x=xOf();
   if(run.setsX!=null&&run.setsK===run.ex){t.style.transition="none";t.style.transform="translateX("+run.setsX+"px)";void t.offsetWidth;t.style.transition=""}
   t.style.transform="translateX("+x+"px)";run.setsX=x;run.setsK=run.ex}
 /* a move's name may take two lines on its record; one that still doesn't fit shrinks */
@@ -634,7 +637,7 @@ function feelBind(el){if(!el)return;const bks=[...el.querySelectorAll(".fl-bks i
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
   el.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();show(Math.max(1,Math.min(4,(lv||0)+(e.key==="ArrowRight"?1:-1))))}else if(e.key==="Enter")commit()})}
 function tickSet(v){const a=run.sets[run.ex],ci=curSet();if(ci<0)return;if(!(+(v!=null?v:a[ci].v)>0)){dropRunSet(ci);return}a[ci].o=maxOrdOf(run.doc)+1;a[ci].d=true;if(v!=null)a[ci].v=v;if(!run.doc.sd||a[ci].o===1)run.doc.sd=today();lsSave();if(typeof wxMark==="function")wxMark();
-  SFX.tick();buzz(18);
+  SFX.tick();if(Date.now()-tickBuzzed>300)buzz(18);
   const e=run.p.ex[run.ex];
   if(!a.every(x=>x.d))celebrate(1,0);
   if(a.every(x=>x.d)){SFX.ex();buzz([20,40,30]);popper();celebrate(3,a.some((x,i)=>+x.v>+(run.p.ex[run.ex].target||0))?1:0);
@@ -652,9 +655,15 @@ function dropRunSet(i){const arr=run.sets[run.ex],x=arr[i];if(!x)return;
     if(run.doc.feel)delete run.doc.feel[e.id];if(run.askFeel===run.ex)run.askFeel=null;run.stk="todo";lsSave()}
   renderFocus(true)}
 /* a set chip; from three sets on they stack like cards around the set being done, six at most to see (more look the same) */
-function chipHtml(x,i,ci,n){const c=ci<0?n-1:ci,st=n>=3?' style="z-index:'+(20-Math.abs(i-c))+'"':'',far=n>=3&&Math.abs(i-c)>(i<c?3:2)?' far':'';
-  return x.d?'<i class="dn'+far+'" role="button" tabindex="0" data-act="untick" data-i="'+i+'"'+st+' aria-label="'+T('撤销第 '+(i+1)+' 组','Undo set '+(i+1))+'">'+ICON.check+x.v+'</i>'
-    :'<i class="'+(i===ci?"cur":"")+far+'" data-i="'+i+'"'+st+'>'+(i===ci?T("第 "+(i+1)+" 组","Set "+(i+1)):i+1)+'</i>'}
+function chipHtml(x,i,ci){
+  return x.d?'<i class="dn" role="button" tabindex="0" data-act="untick" data-i="'+i+'" aria-label="'+T('撤销第 '+(i+1)+' 组','Undo set '+(i+1))+'">'+ICON.check+x.v+'</i>'
+    :'<i class="'+(i===ci?"cur":"")+'" data-i="'+i+'">'+(i===ci?T("第 "+(i+1)+" 组","Set "+(i+1)):i+1)+'</i>'}
+/* the sets still to do after the current one stack behind each other only when the row would push the + past the
+   screen's edge; three layers at most, the rest out of sight. Done sets never stack */
+function setsFit(v,t,x,at){t.classList.remove("stk");t.querySelectorAll("i.far").forEach(i=>i.classList.remove("far"));t.querySelectorAll("i[data-i]").forEach(i=>i.style.zIndex="");
+  const add=t.querySelector(".add")||t.lastElementChild;if(!add||at(add)+add.offsetWidth+x<=v.clientWidth-4)return;
+  const cur=t.querySelector(".cur");if(!cur)return;const rest=[];let n=cur.nextElementSibling;while(n&&n.dataset.i!=null){rest.push(n);n=n.nextElementSibling}
+  if(!rest.length)return;t.classList.add("stk");cur.style.zIndex=30;rest.forEach((c,k)=>{c.style.zIndex=29-k;if(k>=2)c.classList.add("far")})}
 /* a move changed from what was suggested (sets added or dropped, reps or seconds changed on a set not yet done) */
 function exChanged(i){const e=run.p.ex[i],a=run.sets[i];if(!e||!a)return false;const dn=a.filter(x=>x.d).length;
   return a.length!==Math.max(+e.sets||1,dn)||a.some(x=>!x.d&&+x.v!==+e.target)}
@@ -685,13 +694,18 @@ function setMenu(ch,i){const r=ch.getBoundingClientRect(),m=document.createEleme
     x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();buzz(8);renderFocus(true)})}
 /* the tick: held, the check inside the button fills and glows (TICK_MS); the buzz at the end is the set being done,
    at that very moment. Let go sooner and it empties. The iPod's centre button holds the same way (ipHoldBind) */
-const TICK_MS=900,TICK_SVG='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path class="bg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path class="fg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>';
+const SET_MAX=15,TICK_MS=500,TICK_SVG='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path class="bg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path class="fg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>';
 function tickHold(b){if(!b)return;let tm=0;
   const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("filling")};
   b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;stop();try{b.setPointerCapture(e.pointerId)}catch(err){}void b.offsetWidth;b.classList.add("filling");buzz(4);
-    tm=setTimeout(()=>{tm=0;b.classList.remove("filling");b.classList.add("filled");tickSet()},TICK_MS)});
+    tm=setTimeout(()=>{tm=0;b.classList.remove("filling");b.classList.add("filled");tickNow()},TICK_MS)});
   ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(tm)stop()}));
   b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tickSet()}})}
+/* the moment the hold is full: the buzz and the look of the set done go out in the same frame, the bookkeeping
+   (and the redraw, the celebration) right after, so the hand feels and sees the tick at once */
+let tickBuzzed=0;
+function tickNow(){buzz(18);tickBuzzed=Date.now();const c=document.querySelector(".fs-track i.cur");if(c){c.classList.add("dn");c.classList.remove("cur");c.innerHTML=ICON.check+(run.sets[run.ex][curSet()]||{}).v}
+  requestAnimationFrame(()=>tickSet())}
 /* a set chip held: a little menu lifts out of it (reset the set, or drop it), as Superlist does for a list held */
 function setsHold(){document.querySelectorAll(".fs-track i[data-i]").forEach(ch=>{let tm=0,x0=0,y0=0;
   const end=()=>{clearTimeout(tm);tm=0;ch.classList.remove("hold")};
@@ -1467,7 +1481,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     else if(a==="feel"){const id=run.p.ex[run.askFeel].id;if(b.dataset.f){run.doc.feel=run.doc.feel||{};run.doc.feel[id]=b.dataset.f;lsSave()}
       run.askFeel=null;SFX.tap();const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true)}
     else if(a==="tick")tickSet();
-    else if(a==="addset"){const arr=run.sets[run.ex],l=arr[arr.length-1];arr.push({v:l?l.v:run.p.ex[run.ex].target,d:false});run.doc.edited=true;lsSave();run.askFeel=null;SFX.tap();buzz(8);renderFocus(true)}
+    else if(a==="addset"){const arr=run.sets[run.ex],l=arr[arr.length-1];if(arr.length>=SET_MAX)return;arr.push({v:l?l.v:run.p.ex[run.ex].target,d:false});run.doc.edited=true;lsSave();run.askFeel=null;SFX.tap();buzz(8);renderFocus(true)}
     else if(a==="inc"||a==="dec"){const ci=curSet();if(ci<0)return;run.doc.edited=true;const s=run.sets[run.ex][ci],st=run.p.ex[run.ex].unit==="秒"?5:1;s.v=Math.max(0,(+s.v||0)+(a==="inc"?st:-st));
       /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();if(!$(".tickb.skip")!==s.v>0){renderFocus();return}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
     else if(a==="fshare"){SFX.tap();finShare()}

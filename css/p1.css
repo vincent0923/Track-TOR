@@ -2250,7 +2250,7 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .ip-hold svg{width:100%;height:100%;overflow:visible;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .ip-hold .bg{stroke:rgba(0,0,0,.14)}
 .ip-hold .fg{stroke:var(--ac);stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 2px var(--ac)) drop-shadow(0 0 5px var(--ac))}
-.ip-hold.on .fg{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.3,.3,.4,1)}
+.ip-hold.on .fg{stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
 .ip-hold.bye .fg{transition:none}
 /* the numbers at both ends of the progress bar are bold; the left one glows in the accent */
 .ipod .ip-prog .n{font-weight:800}
@@ -2306,7 +2306,7 @@ html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bott
 .tickb .tk{width:44px;height:44px;overflow:visible;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .tickb .tk .bg{stroke:var(--on-ac);opacity:.25}
 .tickb .tk .fg{stroke:var(--on-ac);stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px var(--on-ac))}
-.tickb.filling .tk .fg{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.3,.3,.4,1)}
+.tickb.filling .tk .fg{stroke-dashoffset:0;transition:stroke-dashoffset .5s linear}
 .tickb.filling{transform:scale(.94);box-shadow:0 0 0 12px var(--ac-soft),0 0 34px 2px var(--ac)}
 .tickb.filled .tk .fg{stroke-dashoffset:0}
 /* back to the suggestion: a quiet round key under the cover, held half a second (its ring fills) */
@@ -2316,14 +2316,11 @@ html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bott
 .f-rs svg{width:14px;height:14px}
 .f-rs::after{content:"";position:absolute;inset:-7px}
 .f-rs.filling{transform:scale(1.12);box-shadow:inset 0 0 0 2px var(--ac);transition:transform .5s var(--ease),box-shadow .5s linear;color:var(--ac)}
-/* three sets or more stack like cards around the set being done; past six they all look the same */
-.fs-track.stk{gap:0}
-.fs-track.stk i[data-i]{position:relative;box-shadow:0 0 0 2px var(--bg),0 2px 6px -2px rgba(0,0,0,.25)}
-.fs-track.stk i[data-i]+i[data-i]{margin-left:-24px}
-.fs-track.stk i[data-i].cur{margin-left:0;margin-right:0}
-.fs-track.stk i.cur+i[data-i]{margin-left:-14px}
-.fs-track.stk i[data-i].far{display:none}
-.fs-track.stk i.add{margin-left:10px}
+/* sets still to do stack behind the current one only when the row would push the + off the screen (setsFit): three
+   layers at most; done sets never stack */
+.fs-track.stk i.cur~i[data-i]:not(.dn){margin-left:-36px;box-shadow:0 0 0 2px var(--bg),0 2px 6px -2px rgba(0,0,0,.25);position:relative}
+.fs-track.stk i.cur{position:relative;box-shadow:0 0 0 2px var(--bg)}
+.fs-track.stk i.far{display:none}
 /* the set menu (a chip held): the chip lifts over a dimmed screen, the menu springs out of it */
 .smenu-mask{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,0);transition:background .2s}
 .smenu-mask.on{background:rgba(0,0,0,.28)}
