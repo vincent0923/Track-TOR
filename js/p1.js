@@ -447,9 +447,9 @@ function ipPress(k){if(!run||run.finished)return;
   if(k==="menu"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){if(!L.todo.length){SFX.tap();return}run.stk="todo";run.ex=L.todo[0]}else{if(!L.done.length){SFX.tap();return}run.stk="done";run.ex=cfLast(L.done)}if(run.ipT)ipTime(false);SFX.tap();buzz(8);renderFocus(true);return}
   if(k==="prev"||k==="next"){ipNum(k==="next"?1:-1);return}
   if(k==="play"){if(run.askFeel!=null)return;ipTime(!run.ipT)}}
-/* holding the centre button: a check shows under the set being done and fills with the accent, glowing, in 1.5 s;
+/* holding the centre button: a check shows under the set being done and fills with the accent, glowing, in 1.2 s (fast first, easing out);
    full, the set is done and the check goes. Let go sooner and it fades. On the feel step it's a plain press */
-const IP_HOLD=1500;
+const IP_HOLD=1200;
 function ipHoldBind(b){let h=null;
   const stop=()=>{if(!h)return;clearTimeout(h.tm);const c=h.el;h=null;if(c){c.classList.remove("on");c.classList.add("bye");setTimeout(()=>c.remove(),250)}};
   b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;e.preventDefault();
