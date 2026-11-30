@@ -205,7 +205,7 @@ function heroHtml(){const deck=heroDeck(),n=deck.length;
   if(heroSid){const k=deck.findIndex(d=>d.p.sid===heroSid);if(k>=0)heroI=k;heroSid=null}
   else if(heroI==null){const c=heroCurOf(deck);heroI=c>=0?c:0}
   heroI=((heroI%n)+n)%n;const x=deck[heroI];
-  return fsWrap("hero",heroCard(x.p,x.lock,n,heroI),Math.min(3,n-1))}
+  return fsWrap("hero",heroCard(x.p,x.lock,n,heroI),0)}
 function heroPaint(){const host=fsHost("hero");if(!host)return null;const k=document.createElement("div");k.innerHTML=heroHtml();const nh=k.firstElementChild;host.replaceWith(nh);
   const top=nh.firstElementChild;if(top)top.classList.add("fs-top");return top}
 /* to: the index to turn to (default the next one) */
