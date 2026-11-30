@@ -352,7 +352,7 @@ function renderFocus(anim){
   let bottom;
   if(run.askFeel!=null)bottom='<div class="feelbar" role="slider" tabindex="0" aria-label="'+T('这个动作感觉？','How did that feel?')+'" aria-valuemin="1" aria-valuemax="4"><span class="fl-lab">'+T('感觉？','Feel?')+'</span><div class="fl-bks">'+FEEL4.map((x,i)=>'<i style="--i:'+i+'"></i>').join("")+'</div></div><button class="f-hint" data-act="feel" data-f="">'+T('跳过','Skip')+'</button>';
   else if(ci<0)bottom='<button class="tickb done" disabled>'+ICON.check+'</button>';
-  else bottom=+val>0?'<button class="tickb" data-act="tick" aria-label="'+T('完成这一组','Set done')+'">'+ICON.check+'</button>'
+  else bottom=+val>0?'<button class="tickb hold" data-hold="tick" aria-label="'+T('按住完成这一组','Hold to finish the set')+'">'+TICK_SVG+'</button>'
     :'<button class="tickb skip" data-act="tick" aria-label="'+T('去掉这一组','Drop this set')+'">'+ICON.x+'</button>';
   /* the other stack, small: two of its records' covers, one tucked behind the other, and a badge (a tick on the finished
      ones, a dumbbell on the ones still to do) */
@@ -364,7 +364,8 @@ function renderFocus(anim){
   const keep=fly==null&&!run.cfIn&&run.cfKey===run.stk+list.join()?$(".cflow"):null;run.cfKey=run.stk+list.join();
   const H='<div class="f-top"><span class="f-lab">'+LAB(p)+'</span><span class="sp"></span><span class="f-time n" id="fTime">0:00</span></div>'
     +'<div class="f-body" id="fBody"><div class="cflow'+(run.cfIn?" in":"")+'"><div class="cf-scroll'+(run.askFeel!=null?" lock":"")+'" tabindex="0" role="listbox" aria-label="'+T('动作','Moves')+'"><div class="cf-rail">'+list.map(i=>'<div class="cf-slot">'+cfCard(i)+'</div>').join("")+'</div></div>'+(fly!=null?cfCard(fly," cf-fly"):"")+'</div>'
-    +'<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>x.d?'<i class="dn" role="button" tabindex="0" data-act="untick" data-i="'+i+'" aria-label="'+T('撤销第 '+(i+1)+' 组','Undo set '+(i+1))+'">'+ICON.check+x.v+'</i>':'<i class="'+(i===ci?"cur":"")+'" data-i="'+i+'">'+(i===ci?T("第 "+(i+1)+" 组","Set "+(i+1)):i+1)+'</i>').join("")
+    +'<div class="f-rsrow">'+(exChanged(run.ex)?'<button class="f-rs" data-rs aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'')+'</div>'
+    +'<div class="f-setrow"><div class="f-sets"><div class="fs-track'+(a.length>=3?" stk":"")+'"'+(a.length>=3?' style="--n:'+Math.min(6,a.length)+'"':'')+'>'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
     +'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i></div></div>'+mini+'</div>'
     +'<div class="f-num">'+(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="dec" aria-label="'+T('减一','Less')+'">−</button>')+'<b class="n"><span id="fVal"'+(anim?' class="pop"':'')+'>'+val+'</span>'+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</b>'
     +(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="inc" aria-label="'+T('加一','More')+'">+</button>')+'</div></div>'
@@ -380,6 +381,7 @@ function renderFocus(anim){
   else f.innerHTML=H;
   run.cfIn=0;
   const s=Math.floor((Date.now()-run.t0)/1000);$("#fTime").textContent=Math.floor(s/60)+":"+pad(s%60);
+  tickHold($('.tickb[data-hold="tick"]'));rsBind();
   setsCenter();if(!keep){cfBind($(".cf-scroll"),list);cfFit();if(document.fonts)document.fonts.ready.then(cfFit)}else document.querySelectorAll(".cf-card").forEach((c,j)=>c.setAttribute("aria-selected",list[j]===run.ex));feelBind($(".feelbar"));setsHold();if(fly!=null)cfFly()}
 /* ---------- the iPod skins: the focus page is the player. A Now Playing screen (the move's cover at the left, its
    name and sets at the right, a progress bar for the reps or seconds of the set being done) over a click wheel:
@@ -402,7 +404,7 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
     tot=run.sets.reduce((s,x)=>s+x.length,0),dn=run.sets.reduce((s,x)=>s+x.filter(y=>y.d).length,0),art=cfArt(run.ex),
     m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),nb=ipNums(),feel=run.askFeel!=null;
   const title=feel?T("感觉如何","How was it"):run.stk==="done"?T("练好的","Done"):T("正在练","Now Training");
-  const sets='<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>x.d?'<i class="dn" role="button" tabindex="0" data-act="untick" data-i="'+i+'" aria-label="'+T('撤销第 '+(i+1)+' 组','Undo set '+(i+1))+'">'+ICON.check+x.v+'</i>':'<i class="'+(i===ci?"cur":"")+'" data-i="'+i+'">'+(i===ci?T("第 "+(i+1)+" 组","Set "+(i+1)):i+1)+'</i>').join("")
+  const sets='<div class="f-setrow"><div class="f-sets"><div class="fs-track'+(a.length>=3?" stk":"")+'">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
     +'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i></div></div>'+'</div>';
   const scr='<div class="ip-scr" role="group" aria-label="'+esc(NS(e))+'"><div class="ip-bar"><b>'+title+'</b><span class="sp"></span><i class="ip-st'+(run.ipT?" on":"")+'">'+IP_I.st(!!run.ipT)+'</i><span class="n" id="fTime">0:00</span>'+ipBatHtml(dn,tot)+'</div>'
     +'<div class="ip-np'+(anim&&run.ipDir?" sl"+(run.ipDir>0?"r":"l"):"")+'"><div class="ip-artw"><div class="ip-artm"><div class="ip-art'+(art?"":" plain")+'"'+(art?' style="background-image:url('+art+')"':'')+'></div></div>'+mini+'</div><div class="ip-info"><h2>'+esc(NS(e))+'</h2>'
@@ -499,9 +501,9 @@ function ipPress(k){if(!run||run.finished)return;
   if(k==="menu"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){if(!L.todo.length){SFX.tap();return}run.stk="todo";run.ex=L.todo[0]}else{if(!L.done.length){SFX.tap();return}run.stk="done";run.ex=cfLast(L.done)}if(run.ipT)ipTime(false);SFX.tap();buzz(8);renderFocus(true);return}
   if(k==="prev"||k==="next"){ipNum(k==="next"?1:-1);return}
   if(k==="play"){if(run.askFeel!=null)return;ipTime(!run.ipT)}}
-/* holding the centre button: a check shows under the set being done and fills with the accent, glowing, in 1.2 s (fast first, easing out);
+/* holding the centre button: a check shows under the set being done and fills with the accent, glowing, in 0.9 s;
    full, the set is done and the check goes. Let go sooner and it fades. On the feel step it's a plain press */
-const IP_HOLD=1200;
+const IP_HOLD=900;
 function ipHoldBind(b){let h=null;
   const stop=()=>{if(!h)return;clearTimeout(h.tm);const c=h.el;h=null;if(c){c.classList.remove("on");c.classList.add("bye");setTimeout(()=>c.remove(),250)}};
   b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;e.preventDefault();
@@ -511,7 +513,8 @@ function ipHoldBind(b){let h=null;
       el.innerHTML='<svg viewBox="0 0 24 24"><path class="bg" d="M4.5 12.5l5 5 10-11" pathLength="1"/><path class="fg" d="M4.5 12.5l5 5 10-11" pathLength="1"/></svg>';
       el.style.left=(C.left+C.width/2-R.left)+"px";el.style.top=(C.bottom-R.top+4)+"px";scr.appendChild(el);void el.offsetWidth;el.classList.add("on")}
     buzz(4);SFX.detent();try{b.setPointerCapture(e.pointerId)}catch(err){}
-    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();buzz([10,30,10]);ipPress("ok")},IP_HOLD)}});
+    /* the buzz of the tick (tickSet) is the set being done, at the very moment the check is full */
+    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();ipPress("ok")},IP_HOLD)}});
   ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,stop))}
 /* the wheel: a finger going round it goes one move every 36°; a touch that hardly turns is a press of the
    button under it; the centre button is a button of its own */
@@ -648,9 +651,51 @@ function dropRunSet(i){const arr=run.sets[run.ex],x=arr[i];if(!x)return;
   if(!arr.some(y=>y.d)&&(x.d||!arr.length)){const e=run.p.ex[run.ex];if(!arr.length)for(let k=0;k<(e.sets||1);k++)arr.push({v:e.target,d:false});
     if(run.doc.feel)delete run.doc.feel[e.id];if(run.askFeel===run.ex)run.askFeel=null;run.stk="todo";lsSave()}
   renderFocus(true)}
+/* a set chip; from three sets on they stack like cards around the set being done, six at most to see (more look the same) */
+function chipHtml(x,i,ci,n){const c=ci<0?n-1:ci,st=n>=3?' style="z-index:'+(20-Math.abs(i-c))+'"':'',far=n>=3&&Math.abs(i-c)>(i<c?3:2)?' far':'';
+  return x.d?'<i class="dn'+far+'" role="button" tabindex="0" data-act="untick" data-i="'+i+'"'+st+' aria-label="'+T('撤销第 '+(i+1)+' 组','Undo set '+(i+1))+'">'+ICON.check+x.v+'</i>'
+    :'<i class="'+(i===ci?"cur":"")+far+'" data-i="'+i+'"'+st+'>'+(i===ci?T("第 "+(i+1)+" 组","Set "+(i+1)):i+1)+'</i>'}
+/* a move changed from what was suggested (sets added or dropped, reps or seconds changed on a set not yet done) */
+function exChanged(i){const e=run.p.ex[i],a=run.sets[i];if(!e||!a)return false;const dn=a.filter(x=>x.d).length;
+  return a.length!==Math.max(+e.sets||1,dn)||a.some(x=>!x.d&&+x.v!==+e.target)}
+/* the reset key comes and goes in place as the numbers change */
+function rsSync(){const r=$(".f-rsrow");if(!r||!run)return;const on=exChanged(run.ex);if(on===!!r.firstElementChild)return;
+  r.innerHTML=on?'<button class="f-rs" data-rs aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'';if(on)rsBind()}
+/* held half a second (a swipe through the covers can't set it off): back to the suggested sets and reps; done sets stay */
+function rsBind(){const b=$(".f-rs");if(!b)return;let tm=0;const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("filling")};
+  b.addEventListener("pointerdown",e=>{stop();try{b.setPointerCapture(e.pointerId)}catch(err){}b.classList.add("filling");
+    tm=setTimeout(()=>{tm=0;const i=run.ex,e0=run.p.ex[i],a=run.sets[i],dn=a.filter(x=>x.d);
+      run.sets[i].length=0;dn.forEach(x=>a.push(x));for(let k=dn.length;k<(+e0.sets||1);k++)a.push({v:e0.target,d:false});
+      run.doc.edited=true;run.setsX=null;lsSave();buzz([10,30,10]);SFX.tap();renderFocus(true)},500)});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(tm)stop()}))}
+/* the set menu: the chip lifts above a dimmed screen, the menu springs open under it */
+function setMenu(ch,i){const r=ch.getBoundingClientRect(),m=document.createElement("div");m.className="smenu-mask";
+  const lift=ch.cloneNode(true);lift.className=ch.className+" smenu-chip";lift.removeAttribute("data-act");const cs=getComputedStyle(ch);
+  lift.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;border-radius:"+cs.borderRadius+";background:"+cs.backgroundColor+";color:"+cs.color+";font:"+cs.font+";display:flex;align-items:center;justify-content:center;gap:3px;padding:0;white-space:nowrap;box-sizing:border-box";
+  const up=r.top>innerHeight*.62,x=Math.max(12,Math.min(innerWidth-212,r.left+r.width/2-100));
+  m.innerHTML='<div class="smenu'+(up?" up":"")+'" role="menu" style="left:'+x+'px;'+(up?'bottom:'+(innerHeight-r.top+8):'top:'+(r.bottom+8))+'px;transform-origin:'+(r.left+r.width/2-x)+'px '+(up?'100%':'0')+'">'
+    +'<button role="menuitem" data-sm="reset">'+ICON.reset+'<span>'+T('重设这一组','Reset this set')+'</span></button>'
+    +'<button role="menuitem" data-sm="drop" class="bad">'+ICON.trash+'<span>'+T('删掉这一组','Drop this set')+'</span></button></div>';
+  m.appendChild(lift);document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
+  const close=()=>{m.classList.remove("on");m.classList.add("off");setTimeout(()=>m.remove(),220)};
+  m.addEventListener("click",e=>{const b=e.target.closest("[data-sm]");close();if(!b||!run)return;
+    if(b.dataset.sm==="drop"){dropRunSet(i);return}
+    const x=run.sets[run.ex][i],e0=run.p.ex[run.ex];if(!x)return;
+    if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(a=>a.forEach(y=>{if(y.o>o)y.o--}))}
+    x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();buzz(8);renderFocus(true)})}
+/* the tick: held, the check inside the button fills and glows (TICK_MS); the buzz at the end is the set being done,
+   at that very moment. Let go sooner and it empties. The iPod's centre button holds the same way (ipHoldBind) */
+const TICK_MS=900,TICK_SVG='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path class="bg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path class="fg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>';
+function tickHold(b){if(!b)return;let tm=0;
+  const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("filling")};
+  b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;stop();try{b.setPointerCapture(e.pointerId)}catch(err){}void b.offsetWidth;b.classList.add("filling");buzz(4);
+    tm=setTimeout(()=>{tm=0;b.classList.remove("filling");b.classList.add("filled");tickSet()},TICK_MS)});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(tm)stop()}));
+  b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tickSet()}})}
+/* a set chip held: a little menu lifts out of it (reset the set, or drop it), as Superlist does for a list held */
 function setsHold(){document.querySelectorAll(".fs-track i[data-i]").forEach(ch=>{let tm=0,x0=0,y0=0;
   const end=()=>{clearTimeout(tm);tm=0;ch.classList.remove("hold")};
-  ch.addEventListener("pointerdown",e=>{clearTimeout(tm);x0=e.clientX;y0=e.clientY;ch.classList.add("hold");tm=setTimeout(()=>{tm=0;run.held=Date.now();ch.classList.add("gone");buzz(20);setTimeout(()=>{if(run)dropRunSet(+ch.dataset.i)},200)},550)});
+  ch.addEventListener("pointerdown",e=>{clearTimeout(tm);x0=e.clientX;y0=e.clientY;ch.classList.add("hold");tm=setTimeout(()=>{tm=0;run.held=Date.now();ch.classList.remove("hold");buzz(15);setMenu(ch,+ch.dataset.i)},500)});
   ch.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)end()});
   ["pointerup","pointercancel"].forEach(k=>ch.addEventListener(k,end))})}
 function untick(i){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.ex][i];if(!x||!x.d)return;x.d=false;
@@ -1424,7 +1469,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     else if(a==="tick")tickSet();
     else if(a==="addset"){const arr=run.sets[run.ex],l=arr[arr.length-1];arr.push({v:l?l.v:run.p.ex[run.ex].target,d:false});run.doc.edited=true;lsSave();run.askFeel=null;SFX.tap();buzz(8);renderFocus(true)}
     else if(a==="inc"||a==="dec"){const ci=curSet();if(ci<0)return;run.doc.edited=true;const s=run.sets[run.ex][ci],st=run.p.ex[run.ex].unit==="秒"?5:1;s.v=Math.max(0,(+s.v||0)+(a==="inc"?st:-st));
-      /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();if(!$(".tickb.skip")!==s.v>0){renderFocus();return}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");}
+      /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();if(!$(".tickb.skip")!==s.v>0){renderFocus();return}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
     else if(a==="fshare"){SFX.tap();finShare()}
     else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();buzz(8);renderFocus(true)}
   }});

@@ -6,6 +6,24 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.98a] — 2026-12-01
+
+### 新增 / Added
+- ✅ **按住打勾**：专注页的打勾键要按住约 0.9 秒，键里的勾描满、发光，满了就打勾并震一下；iPod 的中间键也是 0.9 秒，震动那一刻就是打勾。
+  Hold to tick: the focus page's tick is held about 0.9 s while the check inside fills and glows; full is done, with a buzz. The iPod's centre button is 0.9 s too, the buzz being the tick.
+- ↺ **恢复建议**：动作改过时唱片下方出现复位键，按住半秒恢复建议的组数和个数。
+  Back to the suggestion: a changed move shows a reset key under its cover; held half a second it restores the suggested sets and reps.
+- 📋 **组胶囊菜单**：长按一组弹出「重设这一组 / 删掉这一组」，不再直接删掉。
+  Set menu: holding a set chip opens Reset this set / Drop this set instead of dropping it at once.
+
+### 改动 / Changed
+- 三组以上的组胶囊叠在一起，「+」不会被挤出屏幕；组、数字和打勾键整块上移，更靠近拇指。
+  Three or more set chips stack so the + stays on screen; the sets, number and tick sit higher, nearer the thumb.
+- App 里不能再长按选中文字（输入框除外）。
+  Text can't be selected by a long press anywhere in the app (text boxes aside).
+
+---
+
 ## [v1.97a] — 2026-12-01
 
 ### 改动 / Changed

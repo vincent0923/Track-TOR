@@ -2250,7 +2250,7 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 .ip-hold svg{width:100%;height:100%;overflow:visible;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .ip-hold .bg{stroke:rgba(0,0,0,.14)}
 .ip-hold .fg{stroke:var(--ac);stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 2px var(--ac)) drop-shadow(0 0 5px var(--ac))}
-.ip-hold.on .fg{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.7,.3,1)}
+.ip-hold.on .fg{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.3,.3,.4,1)}
 .ip-hold.bye .fg{transition:none}
 /* the numbers at both ends of the progress bar are bold; the left one glows in the accent */
 .ipod .ip-prog .n{font-weight:800}
@@ -2294,3 +2294,49 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 :root.glass[data-theme="forest"][data-mode="dark"]{--gl-dock:#315B48;--gl-mp:#2A5642}
 /* goal rings: only the ring answers a tap or a hold; the name and number under it don't look pressable */
 .goals4 button{cursor:default}.goals4 button .ring{cursor:pointer}
+/* no text gets selected by a long press anywhere in the app; text boxes (and read-only ones meant to be copied) still can */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* focus page: the covers' reflection is cut shorter, so the sets, the number and the tick sit higher, nearer the thumb */
+.cflow{margin-bottom:calc(var(--cf)*-.34)}
+html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.f-bottom{min-height:120px}
+/* the tick is held: the check inside fills with the button's own ink and glows; full is done */
+.tickb.hold{touch-action:none;-webkit-touch-callout:none}
+.tickb .tk{width:44px;height:44px;overflow:visible;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.tickb .tk .bg{stroke:var(--on-ac);opacity:.25}
+.tickb .tk .fg{stroke:var(--on-ac);stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px var(--on-ac))}
+.tickb.filling .tk .fg{stroke-dashoffset:0;transition:stroke-dashoffset .9s cubic-bezier(.3,.3,.4,1)}
+.tickb.filling{transform:scale(.94);box-shadow:0 0 0 12px var(--ac-soft),0 0 34px 2px var(--ac)}
+.tickb.filled .tk .fg{stroke-dashoffset:0}
+/* back to the suggestion: a quiet round key under the cover, held half a second (its ring fills) */
+.f-rsrow{height:0;position:relative;width:100%;display:flex;justify-content:center;z-index:2}
+.f-rs{position:absolute;top:-40px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted);background:color-mix(in srgb,var(--card) 70%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 30%,transparent);opacity:.8;touch-action:none;transition:transform .3s var(--spring),box-shadow .1s}
+.f-rs svg{width:14px;height:14px}
+.f-rs::after{content:"";position:absolute;inset:-7px}
+.f-rs.filling{transform:scale(1.12);box-shadow:inset 0 0 0 2px var(--ac);transition:transform .5s var(--ease),box-shadow .5s linear;color:var(--ac)}
+/* three sets or more stack like cards around the set being done; past six they all look the same */
+.fs-track.stk{gap:0}
+.fs-track.stk i[data-i]{position:relative;box-shadow:0 0 0 2px var(--bg),0 2px 6px -2px rgba(0,0,0,.25)}
+.fs-track.stk i[data-i]+i[data-i]{margin-left:-24px}
+.fs-track.stk i[data-i].cur{margin-left:0;margin-right:0}
+.fs-track.stk i.cur+i[data-i]{margin-left:-14px}
+.fs-track.stk i[data-i].far{display:none}
+.fs-track.stk i.add{margin-left:10px}
+/* the set menu (a chip held): the chip lifts over a dimmed screen, the menu springs out of it */
+.smenu-mask{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,0);transition:background .2s}
+.smenu-mask.on{background:rgba(0,0,0,.28)}
+.smenu-chip{position:fixed!important;margin:0!important;z-index:2;font-style:normal;transform:scale(1);transition:transform .35s var(--spring),box-shadow .3s;pointer-events:none}
+.smenu-mask.on .smenu-chip{transform:scale(1.1);box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.smenu-chip svg{width:13px;height:13px;flex:none}
+.smenu{position:fixed;width:200px;padding:6px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 18px 40px -12px rgba(0,0,0,.45),0 0 0 .5px var(--line);
+  transform:scale(.6);opacity:0;transition:transform .38s var(--spring),opacity .16s}
+.smenu-mask.on .smenu{transform:none;opacity:1}
+.smenu-mask.off .smenu{transform:scale(.85);opacity:0;transition:transform .2s var(--ease),opacity .18s}
+.smenu-mask.off{background:rgba(0,0,0,0)}
+.smenu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:12px;font-size:15px;font-weight:600;text-align:left}
+.smenu button:active{background:var(--sub)}
+.smenu button svg{width:18px;height:18px;flex:none}
+.smenu button.bad{color:var(--bad)}
+@media (prefers-reduced-motion: reduce){.smenu,.smenu-chip{transition:none}}
