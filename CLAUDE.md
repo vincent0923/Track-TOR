@@ -39,7 +39,7 @@
 
 ## App（Capacitor，只在分支 `capacitor`）
 - App 就是网页版本身装进 Capacitor 壳（安卓 `android/`，以后 iOS 加 `ios/`），界面一律改网页，不另做原生界面。`npm run sync`：`tools/www.mjs` 把网页文件复制进 `www/`（不提交）再同步进安卓工程；编译 `cd android && gradle assembleDebug`（用 `/opt/gradle`，不用 wrapper），`android/local.properties` 写 `sdk.dir`。包名 `app.bg.g`。
-- 网页里判断在不在 App 里用 `js/core.js` 的 `IN_APP`；App 里不注册 `sw.js`。网页做不到的交给原生插件 `android/app/src/main/java/app/bg/g/BgNativePlugin.java`（`window.Capacitor.Plugins.BgNative`）：`location`（请求一个地址不跟随跳转，高驰授权最后一步用它拿授权码，然后照网页的回调流程回到本页）、`bars`（状态栏和导航栏涂成主题底色，`appBars`）。
+- 网页里判断在不在 App 里用 `js/core.js` 的 `IN_APP`；App 里不注册 `sw.js`。网页做不到的交给原生插件 `android/app/src/main/java/app/bg/g/BgNativePlugin.java`（`window.Capacitor.Plugins.BgNative`）：`location`（请求一个地址不跟随跳转，高驰授权最后一步用它拿授权码，然后照网页的回调流程回到本页）、`bars`（状态栏和导航栏涂成主题底色，`appBars`）。Health Connect 是 Kotlin 插件 `HealthPlugin.kt`（`status`/`connect`/`read`，只读，按天交回 weightC、steps、active、sleepH、rhr、hrv）加隐私说明页 `PrivacyActivity.kt`；只补空着的天这条规则写在网页的 `js/app.js`（App 才有的网页代码都放这里，`IN_APP` 为假时整个不跑；开关 `tracktor-hc`；每次同步后、打开时、回到前台时读，「图表、同步和手表热量」面板里由 `appCharts` 加上它那一段）。minSdk 26。
 - 原生功能可以从原生仓库 Tone-G 拷 Kotlin 过来改成插件（高驰后台同步、Health Connect、桌面小组件、提醒）。分支要经常合并 `main`。
 
 ## 代码结构

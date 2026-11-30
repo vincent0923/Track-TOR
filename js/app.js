@@ -1,0 +1,38 @@
+/* 博G in the app (Capacitor, branch "capacitor"): what only the app can do, through the native plugins in
+   android/app/src/main/java/app/bg/g. Nothing here runs on the web. Health Connect: the phone's own health store fills
+   the days COROS and your own hand left empty (weightC, steps, active, sleepH, rhr, hrv), on every sync, at start and
+   when the app comes back; switched on in Settings › Charts, sync & watch calories (tracktor-hc). */
+(function(){if(!IN_APP)return;
+const HC=window.Capacitor.Plugins.Health,HC_K="tracktor-hc";
+const hcOn=()=>{try{return localStorage.getItem(HC_K)==="1"}catch(e){return false}};
+const NAMES={weightC:["体重","weight"],steps:["步数","steps"],active:["活动热量","active calories"],sleepH:["睡眠","sleep"],rhr:["静息心率","resting HR"],hrv:["HRV","HRV"]};
+let busy=false,lastRead=0;
+async function hcFill(force){if(!hcOn()||busy||(!force&&Date.now()-lastRead<10*60e3))return "";busy=true;
+  try{const r=await HC.read({days:30});lastRead=Date.now();const got={};
+    Object.entries(r.days||{}).forEach(([d,v])=>{const m=state.metrics[d]||{},patch={};
+      Object.entries(v).forEach(([k,x])=>{if(x==null||m[k]!=null||(k==="weightC"&&m.weight!=null))return;patch[k]=x;got[k]=(got[k]||0)+1});
+      if(Object.keys(patch).length)setMetric(d,patch)});
+    if(!Object.keys(got).length)return "";
+    lsSave();renderAll();
+    return T("Health Connect 补了 ","Health Connect filled ")+Object.entries(got).map(([k,n])=>T(NAMES[k][0]+" "+n+" 天",NAMES[k][1]+" "+n+" days")).join(T("、",", "))}
+  catch(e){return ""}finally{busy=false}}
+/* every sync (COROS or not) ends with Health Connect */
+const sync0=window.p1Sync;window.p1Sync=async q=>{await sync0(q);const m=await hcFill(true);if(m&&!q)toast(m)};
+addEventListener("load",()=>setTimeout(()=>hcFill(),1500));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)hcFill()});
+/* its part of the charts panel */
+window.appCharts=async S=>{const box=document.createElement("div");S.q(".form-body").appendChild(box);
+  const draw=async()=>{let s={available:false,granted:0};try{s=await HC.status()}catch(e){}
+    box.innerHTML='<p class="eyebrow" style="margin-top:6px">Health Connect</p><p class="calc-msg">'
+      +(!s.available?T("这台手机还没有 Health Connect（安卓 14 起是系统自带的，更早的要从应用商店装）。","This phone doesn't have Health Connect yet (built in from Android 14; install it from the store on older phones).")
+       :hcOn()&&s.granted?T("已连接。同步时读最近 30 天的体重、步数、活动热量、睡眠时长、静息心率和 HRV，只补高驰和手动没记的天。","Connected. Each sync reads the last 30 days of weight, steps, active calories, sleep, resting HR and HRV, filling only days COROS and you left empty.")
+       :T("读手机里的健康数据（体重秤、手环、手机计步写进去的），补高驰没有的天。","Reads the phone's health data (from scales, bands, the phone's step counter) to fill days COROS doesn't have."))+'</p>'
+      +(s.available?'<button class="btn'+(hcOn()&&s.granted?' ghost':'')+' wide" type="button" data-hc>'+(hcOn()&&s.granted?T("断开","Disconnect"):T("连接 Health Connect","Connect Health Connect"))+'</button>':'');
+    const b=box.querySelector("[data-hc]");if(b)b.addEventListener("click",async()=>{
+      if(hcOn()&&s.granted){try{localStorage.removeItem(HC_K)}catch(e){}toast(T("已断开 Health Connect，读进来的数据都保留","Health Connect disconnected; what it brought in stays"));draw();return}
+      let g=0;try{g=(await HC.connect()).granted}catch(e){}
+      if(!g){toast(T("没有允许读取，Health Connect 没连上","Reading wasn't allowed; Health Connect isn't connected"));return}
+      try{localStorage.setItem(HC_K,"1")}catch(e){}draw();const m=await hcFill(true);
+      toast(m||T("连上了。没有要补的数据（已有的天不覆盖）","Connected. Nothing to fill in (days you have aren't overwritten)"))})};
+  draw()};
+})();
