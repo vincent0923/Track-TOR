@@ -1,0 +1,10 @@
+{
+  "appId": "app.bg.g",
+  "appName": "博G",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "adjustMarginsForEdgeToEdge": "force"
+  },
+  "backgroundColor": "#F1F1EC"
+}

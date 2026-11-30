@@ -1,0 +1,14 @@
+{
+  "name": "bg-app",
+  "private": true,
+  "description": "博G as an app: the web version itself in a Capacitor shell, with native plugins for what a web page can't do",
+  "scripts": {
+    "www": "node tools/www.mjs",
+    "sync": "node tools/www.mjs && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
+  }
+}

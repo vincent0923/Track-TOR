@@ -126,6 +126,12 @@ function mergeLegacyDiet(metrics, diet, legacy){
 })();
 
 /* ---------- helpers ---------- */
+/* running inside the app (the Capacitor shell, which injects window.Capacitor before the page's scripts) */
+const IN_APP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+/* in the app, the phone's status and navigation bars take the page's colour (any CSS colour, read back as hex) */
+function appBars(col,dark){if(!IN_APP)return;try{const c=document.createElement("canvas").getContext("2d");c.fillStyle=col;c.fillRect(0,0,1,1);
+  const d=c.getImageData(0,0,1,1).data,hex="#"+[0,1,2].map(i=>d[i].toString(16).padStart(2,"0")).join("");
+  window.Capacitor.Plugins.BgNative.bars({color:hex,light:!dark})}catch(e){}}
 function pad(n){return String(n).padStart(2,"0")}
 let LANG="zh";try{LANG=localStorage.getItem(LS+"-lang")==="en"?"en":"zh"}catch(e){}   /* "zht" is Chinese shown in Traditional characters (js/hant.js) */
 const T=(zh,en)=>LANG==="en"?en:zh;

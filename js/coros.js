@@ -445,6 +445,11 @@ function promptCorosToken(){
         login_ticket: ticket
       }).toString();
       sessionStorage.setItem("tracktor-coros-pending", JSON.stringify({ issuer, clientId, verifier, state, ts: Date.now() }));
+      /* in the app the redirect would leave for the browser: read where it points natively and come back to this
+         page with its code, the same way the web version arrives back */
+      if(IN_APP){const r=await window.Capacitor.Plugins.BgNative.location({url:authUrl});
+        if(!r.location)throw new Error("no redirect ("+r.status+")");
+        window.location.replace(window.location.pathname+new URL(r.location,issuer).search);return}
       window.location.href = authUrl;
 
     }catch(e){

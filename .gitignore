@@ -11,3 +11,6 @@ train-data.json
 /*.png
 !/icon-*.png
 !/apple-touch-icon.png
+# the app (Capacitor): dependencies and the copied web files are rebuilt, not kept
+node_modules/
+www/
