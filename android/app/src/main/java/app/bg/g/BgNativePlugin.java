@@ -72,7 +72,7 @@ public class BgNativePlugin extends Plugin {
             try { getActivity().startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); call.resolve(); }
             catch (Exception e2) { call.reject(String.valueOf(e2.getMessage())); } }
     }
-    /* a picture from the app's own files (www/…) into the phone's photos, Pictures/博G: something to upload where a
+    /* a picture from the app's own files (www/…) into the phone's photos, Pictures/薄g: something to upload where a
        site insists on an image (Strava's API app icon) */
     @PluginMethod
     public void saveImage(PluginCall call) {
@@ -82,7 +82,7 @@ public class BgNativePlugin extends Plugin {
             if (android.os.Build.VERSION.SDK_INT < 29) { call.reject("old android"); return; }
             android.content.ContentValues v = new android.content.ContentValues();
             v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name); v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
-            v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/博G");
+            v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/薄g");
             android.net.Uri uri = getContext().getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
             if (uri == null) { call.reject("no uri"); return; }
             try (java.io.OutputStream out = getContext().getContentResolver().openOutputStream(uri)) { byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n); }

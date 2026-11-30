@@ -1,4 +1,4 @@
-/* 博G · mini player: a remote for Spotify through the Web API (Spotify Connect). The app on the phone plays; this
+/* 薄g · mini player: a remote for Spotify through the Web API (Spotify Connect). The app on the phone plays; this
    page shows what's on and sends play / pause / next / previous / volume. Sign-in is PKCE with no server; the tokens
    live in tracktor-sp, which backups don't carry. Control needs Premium.
    The client id is the user's own (Settings › Advanced › Spotify, tracktor-sp-cid). A preview with a sample track
@@ -41,7 +41,7 @@ async function spApi(path,method,body){const a=await spAuth();if(!a)throw new Er
   if(!r.ok){const e=new Error((j&&j.error&&j.error.reason)||String(r.status));e.status=r.status;throw e}return j}
 
 /* ---------- state ---------- */
-const SP_DEMO={shuf:false,rep:"off",title:T("示例歌曲","Sample track"),artist:T("博G · 预览","bG · preview"),art:"",dur:214000,pos:61000,playing:true,vol:62,device:T("这台手机","This phone")};
+const SP_DEMO={shuf:false,rep:"off",title:T("示例歌曲","Sample track"),artist:T("薄g · 预览","bG · preview"),art:"",dur:214000,pos:61000,playing:true,vol:62,device:T("这台手机","This phone")};
 function spNow(){const s=SP.st;if(!s)return null;if(SP.free&&FR.a)return FR.a.currentTime*1000;return s.playing?Math.min(s.dur,s.pos+(Date.now()-SP.at)):s.pos}
 async function spPull(){if(SP.demo||SP.busy||SP.free||SP.sys)return;try{const j=await spApi("/me/player");
     if(!j||!j.item)SP.st=j&&j.device?{title:"",artist:"",art:"",dur:0,pos:0,playing:false,vol:j.device.volume_percent,device:j.device.name,idle:true}:null;
@@ -158,7 +158,7 @@ function frSetTrack(t){const s=SP.st,a=frAudio();frBeatReset("aud:"+t.id);if(t.a
 async function frMeta(){const c=FR.ch;if(!c||!c.rp)return;try{const j=await (await fetch("https://api.radioparadise.com/api/now_playing?chan="+c.rp)).json();
   if(j&&SP.st&&FR.ch===c){SP.st.title=j.title||c.name;SP.st.artist=j.artist||"";if(j.cover_med){SP.st.art=j.cover_med;frCovers(j.cover_med);frArt(c,j.cover_med)}spPaint();frSession()}}catch(e){}}
 async function frPlay(c){frBeatOn();FR.ch=c;FR.retry=0;clearInterval(FR.meta);try{localStorage.setItem(SP_K+"-free",c.uri)}catch(e){}frSessionBind();const a=frAudio();
-  SP.st=Object.assign(SP.st||{},{title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,ctx:c.uri,device:T("博G","bG"),shuf:false,rep:"off"});spPaint();
+  SP.st=Object.assign(SP.st||{},{title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,ctx:c.uri,device:T("薄g","bG"),shuf:false,rep:"off"});spPaint();
   frBeatReset(c.uri);FR.want=true;if(c.k==="radio"){a.src=c.id;a.play().catch(()=>{});frWatch(c);if(c.rp){frMeta();FR.meta=setInterval(()=>{if(!document.hidden)frMeta()},20000)}return}
   FR.q=await frQueue(c);FR.qi=0;if(FR.ch!==c)return;if(!FR.q.length){toast(T("Audius 现在连不上","Audius isn't answering"));return}frSetTrack(FR.q[0])}
 function frStep(d){const c=FR.ch||frLast();FR.want=true;
@@ -358,7 +358,7 @@ async function spPlView(){const f=document.querySelector(".sheet.on .sp-full");i
   draw();spRank(list).then(ch=>{if(ch)draw()}).catch(()=>{})}
 function spLast(){try{return JSON.parse(localStorage.getItem(SP_K+"-last")||"null")}catch(e){return null}}
 async function spPlayList(p,back){buzz(10);if(typeof SFX!=="undefined")SFX.tap();
-  if(SP.demo){const s=SP.st;s.shuf=spShuf();Object.assign(s,{title:p.name+T(" · 第 1 首"," · track 1"),artist:T("博G · 预览","bG · preview"),pos:0,playing:true,ctx:p.uri});SP.at=Date.now();spPaint();return}
+  if(SP.demo){const s=SP.st;s.shuf=spShuf();Object.assign(s,{title:p.name+T(" · 第 1 首"," · track 1"),artist:T("薄g · 预览","bG · preview"),pos:0,playing:true,ctx:p.uri});SP.at=Date.now();spPaint();return}
   try{localStorage.setItem(SP_K+"-last",JSON.stringify({name:p.name,uri:p.uri}));const pl=JSON.parse(localStorage.getItem(SP_K+"-played")||"{}");pl[p.uri]=Date.now();localStorage.setItem(SP_K+"-played",JSON.stringify(pl))}catch(e){}
   const body={context_uri:p.uri};
   const go=async dev=>{await spApi("/me/player/play"+(dev?"?device_id="+encodeURIComponent(dev):""),"PUT",body)};
@@ -373,11 +373,11 @@ async function spPlayList(p,back){buzz(10);if(typeof SFX!=="undefined")SFX.tap()
 const SP_PASTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8"/></svg>';
 function openMusic(){const mode=spMode(),con=!!(SP.tok&&mode==="on"),cid=spCid();let tab=mode==="demo"?"on":mode;
   const src='<div class="mode-tabs" role="group" style="margin-bottom:14px">'+[["",T("关","Off")]].concat(IN_APP?[["sys",T("手机播放器","Phone player")],["free",T("免费电台","Free radio")]]:[["free",T("免费电台","Free radio")],["on","Spotify"]]).map(([v,l])=>'<button type="button" data-msrc="'+v+'">'+l+'</button>').join("")+'</div>';
-  const freeP='<div data-pane="free"><p class="calc-msg">'+T("网络电台和 Audius 的歌，免费、不用登录，在博G 里直接播放；在播放器的「歌单」里选台，‹ › 换台或切歌。","Internet radio and Audius tracks, free with no sign-in, playing right here; pick a channel under Playlists in the player, ‹ › changes station or track.")+'</p><button class="btn wide" type="button" data-frpick>'+T("选台","Pick a channel")+'</button></div>';
+  const freeP='<div data-pane="free"><p class="calc-msg">'+T("网络电台和 Audius 的歌，免费、不用登录，在薄g 里直接播放；在播放器的「歌单」里选台，‹ › 换台或切歌。","Internet radio and Audius tracks, free with no sign-in, playing right here; pick a channel under Playlists in the player, ‹ › changes station or track.")+'</p><button class="btn wide" type="button" data-frpick>'+T("选台","Pick a channel")+'</button></div>';
   const spP='<div data-pane="on"><label class="flabel">Client ID<span class="pastef"><input id="spcid" data-sel autocomplete="off" spellcheck="false" placeholder="'+T("粘贴 Spotify 开发者后台里的 Client ID","Paste the Client ID from the Spotify developer dashboard")+'" value="'+esc(cid)+'"><button type="button" class="pastebtn" data-sppaste aria-label="'+T("粘贴","Paste")+'">'+SP_PASTE+'</button></span></label>'
     +'<p class="calc-msg">'+T("控制播放需要 Spotify Premium。","Controlling playback needs Spotify Premium.")+'</p>'+(con?'<p class="wxnow">'+SPI.note+T('已连接 Spotify','Spotify connected')+'</p>':'')
     +'<div class="row" style="justify-content:flex-end;margin-top:12px">'+(con?'<button class="btn ghost wide" type="button" data-spx>'+T('断开','Disconnect')+'</button>':'<button class="btn wide" type="button" data-spc>'+T('连接 Spotify','Connect Spotify')+'</button>')+'</div></div>';
-  const sysP=IN_APP?'<div data-pane="sys"><p class="calc-msg">'+T("手机上正在放的歌，不管是 Apple Music、Spotify、QQ 音乐还是网易云，都显示在博G 的播放器里，在这里暂停、切歌；播放器的「歌单」里选每个音乐 App 的歌单。第一次要在系统设置里允许博G 读取通知（只用来看到正在放的歌，不读通知内容）。","Whatever the phone is playing, in Apple Music, Spotify, QQ Music or NetEase, shows in bG's player to pause and skip from here; pick each music app's playlists under Playlists in the player. The first time, allow bG notification access in the system settings (only to see what's playing; no notification is read).")+'</p><button class="btn wide" type="button" data-sysgrant>'+T("允许读取正在播放","Allow seeing what's playing")+'</button></div>':'';
+  const sysP=IN_APP?'<div data-pane="sys"><p class="calc-msg">'+T("手机上正在放的歌，不管是 Apple Music、Spotify、QQ 音乐还是网易云，都显示在薄g 的播放器里，在这里暂停、切歌；播放器的「歌单」里选每个音乐 App 的歌单。第一次要在系统设置里允许薄g 读取通知（只用来看到正在放的歌，不读通知内容）。","Whatever the phone is playing, in Apple Music, Spotify, QQ Music or NetEase, shows in bG's player to pause and skip from here; pick each music app's playlists under Playlists in the player. The first time, allow bG notification access in the system settings (only to see what's playing; no notification is read).")+'</p><button class="btn wide" type="button" data-sysgrant>'+T("允许读取正在播放","Allow seeing what's playing")+'</button></div>':'';
   /* in the app the phone's own player replaces the Spotify remote */
   const S=p1Sheet(T("音乐","Music"),src+sysP+freeP+(IN_APP?'':spP),' ');
   const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.classList.toggle("active",x.dataset.msrc===tab));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
@@ -403,7 +403,7 @@ async function spMdCovers(){if(spMdCovers.done||typeof MD_COVERS==="undefined")r
   try{const r=await spApi("/me/player/recently-played?limit=30"),seen=new Set();
     ((r&&r.items)||[]).forEach(it=>{const u=spCover(it.track&&it.track.album&&it.track.album.images);if(u&&!seen.has(u)&&seen.size<14){seen.add(u);frCovers(u)}})}
   catch(e){spMdCovers.done=false}}
-function spStart(){if(IN_APP&&(spMode()==="on"||spMode()==="demo"))spSetMode("sys");spStop();SP.demo=spMode()==="demo";SP.sys=typeof sysOn==="function"&&sysOn();if(SP.sys){sysStart();return}SP.free=frOn();if(SP.free){const c=frLast();SP.st={title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,vol:70,device:T("博G","bG"),ctx:c.uri,shuf:false,rep:"off"};SP.at=Date.now();spPaint();SP.poll=setInterval(()=>{if(!document.hidden)spTick()},1000);return}if(SP.demo){SP.st=Object.assign({},SP_DEMO);SP.at=Date.now()}
+function spStart(){if(IN_APP&&(spMode()==="on"||spMode()==="demo"))spSetMode("sys");spStop();SP.demo=spMode()==="demo";SP.sys=typeof sysOn==="function"&&sysOn();if(SP.sys){sysStart();return}SP.free=frOn();if(SP.free){const c=frLast();SP.st={title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,vol:70,device:T("薄g","bG"),ctx:c.uri,shuf:false,rep:"off"};SP.at=Date.now();spPaint();SP.poll=setInterval(()=>{if(!document.hidden)spTick()},1000);return}if(SP.demo){SP.st=Object.assign({},SP_DEMO);SP.at=Date.now()}
   else if(!(spMode()==="on"&&SP.tok)){spPaint();return}
   spPaint();if(!SP.demo){spPull();spMdCovers()}
   SP.poll=setInterval(()=>{if(document.hidden)return;const s=SP.st;if(SP.demo&&s&&s.playing&&spNow()>=s.dur){s.pos=0;SP.at=Date.now()}

@@ -1,6 +1,11 @@
 apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
+/* the app's version is the one the page shows (index.html #ver, e.g. v1.94a); the version code, which the phone uses
+   to tell an update, is the repository's commit count, so every build of a new commit installs over the last */
+def bgVer = (file("../../index.html").text =~ /id="ver"[^>]*>v([^<]+)</)[0][1]
+def bgCode = "git rev-list --count HEAD".execute(null, file("../..")).text.trim().toInteger()
+
 android {
     namespace "app.bg.g"
     compileSdk rootProject.ext.compileSdkVersion
@@ -8,8 +13,8 @@ android {
         applicationId "app.bg.g"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 12
-        versionName "0.6"
+        versionCode bgCode
+        versionName bgVer
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

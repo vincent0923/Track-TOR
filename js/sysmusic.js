@@ -1,4 +1,4 @@
-/* 博G · the phone's own music player, in the app (music mode "sys", tracktor-p1-music): whatever is playing on the
+/* 薄g · the phone's own music player, in the app (music mode "sys", tracktor-p1-music): whatever is playing on the
    phone (Apple Music, Spotify, QQ 音乐, 网易云…) shows in the mini player and answers its keys, through the native
    plugin BgMedia (android/…/MediaPlugin.kt, media sessions; needs notification access, asked for once).
    The user's own three players (Settings › Advanced › Favourite players, tracktor-sysfav): the player's mark at the
@@ -20,7 +20,7 @@ function sysPref(){let v="";try{v=localStorage.getItem(sysPrefK)||""}catch(e){}c
 const sysBM=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.BgMedia;
 const sysOn=()=>IN_APP&&spMode()==="sys"&&!!sysBM();
 function sysIdle(msg){const pr=(SYS.all||[]).find(p=>p.pkg===sysPref());
-  SP.st={title:msg||(pr?pr.app:T("没有在放的歌","Nothing playing")),artist:SYS.granted?T("点 ▶ 开始播放","Tap ▶ to play"):T("点这里，允许博G 看到正在放的歌","Tap to let bG see what's playing"),art:"",dur:0,pos:0,playing:false,vol:70,device:pr?pr.app:"",ctx:"",shuf:false,rep:"off",id:""};SYS.pkg=pr?pr.pkg:null;SP.at=Date.now()}
+  SP.st={title:msg||(pr?pr.app:T("没有在放的歌","Nothing playing")),artist:SYS.granted?T("点 ▶ 开始播放","Tap ▶ to play"):T("点这里，允许薄g 看到正在放的歌","Tap to let bG see what's playing"),art:"",dur:0,pos:0,playing:false,vol:70,device:pr?pr.app:"",ctx:"",shuf:false,rep:"off",id:""};SYS.pkg=pr?pr.pkg:null;SP.at=Date.now()}
 function sysApply(np){
   if(!np){sysIdle()}
   else{SYS.pkg=np.pkg;const pos=np.playing?np.pos+Math.max(0,(np.now-np.at))*(np.speed||1):np.pos;

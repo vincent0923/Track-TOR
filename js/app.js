@@ -1,4 +1,4 @@
-/* 博G in the app (Capacitor, branch "capacitor"): what only the app can do, through the native plugins in
+/* 薄g in the app (Capacitor, branch "capacitor"): what only the app can do, through the native plugins in
    android/app/src/main/java/app/bg/g. Nothing here runs on the web. Health Connect: the phone's own health store fills
    the days COROS and your own hand left empty (weightC, steps, active, sleepH, rhr, hrv), on every sync, at start and
    when the app comes back; switched on in Settings › Data sources (tracktor-hc). */

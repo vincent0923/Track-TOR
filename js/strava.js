@@ -1,6 +1,6 @@
-/* 博G · Strava: workouts from Strava count toward the day's burn. The person's own Strava API app (Client ID and
+/* 薄g · Strava: workouts from Strava count toward the day's burn. The person's own Strava API app (Client ID and
    Secret pasted in Settings › Advanced › Strava, kept only on this phone, never in a progress file); Strava has no
-   flow without the secret, and 博G has no server to keep it. Signing in goes to Strava (the Strava app when it's
+   flow without the secret, and 薄g has no server to keep it. Signing in goes to Strava (the Strava app when it's
    installed) and comes back to bgc://localhost/strava in the app (js/app.js), or to this page on the web.
    Each workout of the last 60 days is read once (its calories, its sport, whether a power meter recorded it, the
    device), kept in tracktor-strava-acts, and summed per day into metrics[date].sv = {k, p, l}: all kcal, of which
@@ -98,8 +98,8 @@ function panel(){const t=tok(),last=+get(LAST)||0;
       +'<li><b>'+T("打开 Strava 的开发者页面，登录你的 Strava 账号","Open Strava's developer page and sign in to your Strava account")+'</b>'
         +'<button class="btn wide" type="button" data-svweb>'+T("打开 Strava 开发者页面","Open Strava's developer page")+'</button></li>'
       +'<li><b>'+T("照着填这几格，点右边的键复制，再到 Strava 页面里粘贴","Fill in these boxes: copy with the key on the right, paste on the Strava page")+'</b>'
-        +cp("Application Name","博G")+cp("Website","http://localhost")+cp("Authorization Callback Domain","localhost")
-        +'<span class="muted">'+T("Category 随便选一个；勾选同意条款，点 Create。Strava 一定要传一张图标：点下面的键把博G 的图标存进相册，上传时选它。","Pick any Category; tick the agreement and tap Create. Strava insists on an icon: tap below to put bG's icon in your photos and pick it when uploading.")+'</span>'
+        +cp("Application Name","薄g")+cp("Website","http://localhost")+cp("Authorization Callback Domain","localhost")
+        +'<span class="muted">'+T("Category 随便选一个；勾选同意条款，点 Create。Strava 一定要传一张图标：点下面的键把薄g 的图标存进相册，上传时选它。","Pick any Category; tick the agreement and tap Create. Strava insists on an icon: tap below to put bG's icon in your photos and pick it when uploading.")+'</span>'
         +'<button class="btn ghost wide" type="button" data-svicon>'+T("把图标存进相册","Save the icon to photos")+'</button></li>'
       +'<li><b>'+T("把页面上的 Client ID 和 Client Secret 复制过来（Secret 要先点 show 才看得到），点粘贴键","Copy the page's Client ID and Client Secret (tap show to see the Secret), then tap the paste keys")+'</b>'
         +'<label class="flabel">Client ID'+pf("svid",'inputmode="numeric"',get(CID))+'</label>'
@@ -116,7 +116,7 @@ function panel(){const t=tok(),last=+get(LAST)||0;
     v=clean[b.dataset.paste](String(v||""));if(!v){toast(T("剪贴板里没找到，先到 Strava 页面复制","Nothing usable on the clipboard; copy it on the Strava page first"));i.focus();return}
     i.value=v;keep();buzz(10);toast(T("已粘贴","Pasted"))}));
   on("[data-svgo]",()=>{keep();connect()});paintWait();
-  on("[data-svicon]",async()=>{buzz(8);if(IN_APP){try{await window.Capacitor.Plugins.BgNative.saveImage({path:"icon-512.png",name:"bG-icon.png"});toast(T("图标存进相册了（博G 文件夹）","The icon is in your photos (the 博G album)"))}catch(e){toast(T("存不了，上传时选相册里任意一张图就行","Couldn't save it; any photo will do when uploading"))}return}
+  on("[data-svicon]",async()=>{buzz(8);if(IN_APP){try{await window.Capacitor.Plugins.BgNative.saveImage({path:"icon-512.png",name:"bG-icon.png"});toast(T("图标存进相册了（薄g 文件夹）","The icon is in your photos (the 薄g album)"))}catch(e){toast(T("存不了，上传时选相册里任意一张图就行","Couldn't save it; any photo will do when uploading"))}return}
     const a=document.createElement("a");a.href="icon-512.png";a.download="bG-icon.png";document.body.appendChild(a);a.click();a.remove()});
   on("[data-svsync]",async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("spin");const m=await stravaSync();toast(m);refresh()});
   on("[data-svoff]",e=>armTap(e.currentTarget,()=>{put(K,null);put(ACTS,null);put(LAST,null);

@@ -1,4 +1,4 @@
-/* 博G interface: the screens (training, diet, progress), the dock, the settings list and the bottom sheets. */
+/* 薄g interface: the screens (training, diet, progress), the dock, the settings list and the bottom sheets. */
 
 /* ---------- small helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -903,7 +903,7 @@ function drawShare(d,burn){const day=state.diet[d]||{},items=day.items||[],tt=di
   y+=96;tx(T("食物","Food"),P,y,"600 26px "+F,K.muted);cols.forEach((h,i)=>tx(h,W-P-(cols.length-1-i)*cw,y,"600 26px "+F,K.muted,"right"));
   y+=18;rows.forEach(r=>{c.save();c.globalAlpha=.14;c.fillStyle=K.ink;c.fillRect(P,y,W-2*P,2);c.restore();y+=lh;const f=r.tot?'800 32px '+F:rowFont;
     r.name.forEach((ln,k)=>tx(ln,P,y+k*lh-4,f,K.ink));r.v.forEach((v,i)=>tx(v,W-P-(cols.length-1-i)*cw,y-4,(r.tot?"800 ":"600 ")+"32px "+F,K.ink,"right"));y+=(r.name.length-1)*lh+28});
-  tx(T("博G","bG"),W-P,H-44,"700 26px "+F,K.muted,"right",.8);return cv}
+  tx(T("薄g","bG"),W-P,H-44,"700 26px "+F,K.muted,"right",.8);return cv}
 async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!=="0"}catch(e){}
   const name=T("饮食","food")+"-"+d+".png",blobOf=()=>new Promise(res=>drawShare(d,burn).toBlob(res,"image/png"));
   openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
@@ -1095,7 +1095,7 @@ function boxLeft(){return THEMES.filter(t=>!themeOwned(t.id))}
 /* the blind box is a closed envelope, always in colour; it shakes when it can't be opened (short of G, or nothing left) */
 function iconSheet(){const cur=iconCur(),bal=coinTotal();
   openSheet('<div class="sh-h"><h3>'+T('App 图标','App icon')+'</h3><span class="coinchip">'+COIN+'<b class="n">'+fmt(bal)+'</b></span><button class="mini info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">i</button><button class="mini" data-act="close">'+ICON.x+'</button></div>'
-    +'<div class="theory" hidden><p>'+T('图案自己选，不跟主题走；第一张免费，其他的用 G 换，点两下买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把博G从主屏幕删掉、再重新添加一次。在博G App 里换，桌面图标马上就变。','Pick the picture; it doesn\'t follow the theme. The first is free, the others cost G (two taps to buy). An icon already on the home screen doesn\'t change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once.')+'</p></div>'
+    +'<div class="theory" hidden><p>'+T('图案自己选，不跟主题走；第一张免费，其他的用 G 换，点两下买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把薄g从主屏幕删掉、再重新添加一次。在薄g App 里换，桌面图标马上就变。','Pick the picture; it doesn\'t follow the theme. The first is free, the others cost G (two taps to buy). An icon already on the home screen doesn\'t change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once.')+'</p></div>'
     +'<div class="icgrid">'+ICONS.map(([k,zh,en])=>{const own=iconOwned(k);return '<button class="icopt'+(own?'':' locked')+'" data-act="iconpick" data-k="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+T(zh,en)+'"><img src="'+iconSrc(k)+'" alt="">'
       +(own?'':'<span class="pill pprice'+(bal>=iconPrice(k)?' ac':'')+'">'+COIN+' '+iconPrice(k)+'</span>')+'</button>'}).join("")+'</div>')}
 /* the blind box is the app icon with its card tucked down inside the envelope; opening lifts the card out until the
@@ -1201,7 +1201,7 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     +'<p class="eyebrow" style="margin:18px 0 8px">'+T('语言','Language')+'</p><div class="seg langseg" translate="no">'+[["zh","简中"],["zht","繁中"],["en","Eng"]].map(([k,l])=>'<button data-act="lang" data-l="'+k+'" aria-pressed="'+((HANT?"zht":LANG)===k)+'">'+l+'</button>').join("")+'</div>'
     +'<p class="eyebrow" style="margin:18px 0 8px">'+T('更多','More')+'</p><div class="setlist">'
     +row("p1:plan",ICON.spark,T("训练计划","Training plan"))+row("p1:profile",ICON.user,T("个人资料","Profile"))+row("p1:goals",ICON.target,T("目标","Goals"))+row("p1:sources",ICON.pulse,T("数据来源","Data sources"))+row("p1:backup",ICON.cloud,T("备份进度","Backup"))+row("p1:charts",BRAND.co,T("图表、同步和手表热量","Charts, sync & watch calories"))+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"))+'<button class="opt" data-act="advmenu">'+ICON.sliders+'<span class="sp">'+T("进阶","Advanced")+'</span>'+ICON.right+'</button>'+'</div>'
-    +'<p class="muted" style="font-size:11px;text-align:center;margin-top:18px">'+T('博G ','bG ')+($("#ver")?$("#ver").textContent:"")+'</p>');CUR_SHEET=meSheet}
+    +'<p class="muted" style="font-size:11px;text-align:center;margin-top:18px">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'</p>');CUR_SHEET=meSheet}
 
 /* ---------- header, dock, routing ---------- */
 /* the page title shrinks to fit beside the header buttons (wide theme fonts, long English words) */

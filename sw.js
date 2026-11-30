@@ -1,4 +1,4 @@
-// Service Worker for 博G (bG) PWA
+// Service Worker for 薄g (bG) PWA
 const CACHE_NAME = "tracktor-pwa-v23";
 const ASSETS = [
   "./",
