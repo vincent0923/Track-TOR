@@ -39,8 +39,6 @@ dependencies {
     implementation project(':capacitor-android')
     /* Health Connect (the stable release needs compileSdk 36 / AGP 8.9) */
     implementation 'androidx.health.connect:connect-client:1.1.0-alpha11'
-    /* the phone's music players: their media browsers (MediaPlugin) */
-    implementation 'androidx.media:media:1.7.0'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

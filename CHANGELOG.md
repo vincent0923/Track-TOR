@@ -9,8 +9,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ## [v1.92a] — 2026-11-30
 
 ### 新增 / Added
-- 🎧 **手机播放器（App 里）**：设定 › 音乐 › 手机播放器。手机上正在放的歌，不管是 Apple Music、Spotify、QQ 音乐还是网易云，都显示在博G 的播放器里（歌名、歌手、封面、进度），在这里暂停、切歌。「歌单」页列出手机上的音乐 App：肯开放曲库的直接浏览歌单、点了就放；不肯的，把歌单名字记下来，点一下让它按名字去放。第一次要在系统设置里允许博G 读取通知，只用来看到正在放的歌。
-- 🎧 **The phone's player (in the app)**: Settings › Music › Phone player. Whatever the phone is playing, in Apple Music, Spotify, QQ Music or NetEase, shows in bG's player (title, artist, cover, progress) to pause and skip from here. Playlists lists the phone's music apps: those that open their library are browsed and played from here; for the others, keep playlist names and a tap asks the app to play one by name. The first time, allow bG notification access in the system settings, only to see what's playing.
+- 🎧 **手机播放器（App 里）**：设定 › 音乐 › 手机播放器。手机上正在放的歌，不管是 Apple Music、Spotify、QQ 音乐还是网易云，都显示在博G 的播放器里（歌名、歌手、封面、进度），在这里暂停、切歌。点播放器左上角的图标换用手机上的别的音乐 App；没选过时先挑主流音乐 App，再是听书播客，最后才是手机自带的播放器，按播放就让它接着放。第一次要在系统设置里允许博G 读取通知，只用来看到正在放的歌。
+- 🎧 **The phone's player (in the app)**: Settings › Music › Phone player. Whatever the phone is playing, in Apple Music, Spotify, QQ Music or NetEase, shows in bG's player (title, artist, cover, progress) to pause and skip from here. Tap the player's mark at the top left to switch to another music app on the phone; until you do, music apps come first, then audiobooks and podcasts, the phone's own player last, and play picks up where it left off. The first time, allow bG notification access in the system settings, only to see what's playing.
 
 ---
 
