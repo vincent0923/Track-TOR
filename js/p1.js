@@ -170,6 +170,18 @@ function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)}
   return ks.map(x=>({p:x.n,lock:null})).concat(later)}
 /* gesture marks beside a head that can be tapped to flip (turn to the next view) or swiped to slide (a stack) */
 const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8.3 7.2A8.6 5.3 0 0 0 10.6 17.2"/><path d="M15.7 16.8A8.6 5.3 0 0 0 13.4 6.8"/><path d="M10.3 14.6l3.2 2.7-3.2 2.7z" fill="currentColor" stroke="none"/><path d="M13.7 4.1l-3.2 2.7 3.2 2.7z" fill="currentColor" stroke="none"/></svg>';
+/* a card with the flip mark also flips when swiped across: a sideways swipe anywhere on it does what tapping its head
+   does (the training deck: finger left for the next day, right for the one before). Not from a button, a field or a
+   brick chart (fingers read the bricks there), nor while a page's cards are being arranged */
+(function(){let st=null;
+  addEventListener("touchstart",e=>{st=null;if(e.touches.length!==1||arrEdit)return;const t=e.target;
+    if(t.closest("button,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])"))return;
+    const card=t.closest("section");const fl=card&&card.querySelector(".gflip");if(!fl)return;const act=fl.closest("[data-act]");if(!act||!card.contains(act))return;
+    st={x:e.touches[0].clientX,y:e.touches[0].clientY,act,lock:null}},{passive:true,capture:true});
+  addEventListener("touchmove",e=>{if(!st||st.lock)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
+    if(Math.abs(dx)>10||Math.abs(dy)>10)st.lock=Math.abs(dx)>Math.abs(dy)*1.3?"x":"y"},{passive:true,capture:true});
+  addEventListener("touchend",e=>{const s=st;st=null;if(!s||s.lock!=="x"||!s.act.isConnected)return;const dx=e.changedTouches[0].clientX-s.x;if(Math.abs(dx)<50)return;
+    if(s.act.dataset.act==="hflip")heroFlip(dx<0?undefined:heroI-1);else s.act.click();fsEatClick()},{passive:true,capture:true})})();
 /* turn a card over: it swings away to its edge, the new face (built when it's needed, so quick taps show the latest
    state) swings in on the spring curve. Used wherever a head carries the flip mark. */
 function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)return;el._flip=1;
@@ -177,7 +189,7 @@ function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)retur
   setTimeout(()=>{const k=document.createElement("div");k.innerHTML=html();const n=k.firstElementChild;n.style.transition="none";n.style.transform="perspective(1100px) rotateY(-90deg)";
     el.replaceWith(n);if(bind)bind(n);void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.transform=""},520)},180)}
 const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="10" height="15" rx=".5"/><path d="M12.5 4.5h3v15h-3" opacity=".6"/><path d="M15.5 4.5h3v15h-3" opacity=".38"/><path d="M18.5 4.5h3v15h-3" opacity=".2"/></svg>';
-function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
+function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i class="gflip" title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
 function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
   return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'" style="--kc:var(--'+p.kind+')"><i class="glowring"></i>'
     /* top right: start this one (ready cards), or in the same spot the ✨ explanation (previews only) */
