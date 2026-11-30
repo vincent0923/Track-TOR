@@ -2330,7 +2330,7 @@ html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bott
 .smenu-chip{position:fixed!important;margin:0!important;z-index:2;font-style:normal;transform:scale(1);transition:transform .35s var(--spring),box-shadow .3s;pointer-events:none}
 .smenu-mask.on .smenu-chip{transform:scale(1.1);box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
 .smenu-chip svg{width:13px;height:13px;flex:none}
-.smenu{position:fixed;width:200px;padding:6px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 18px 40px -12px rgba(0,0,0,.45),0 0 0 .5px var(--line);
+.smenu{position:fixed;width:140px;padding:6px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 18px 40px -12px rgba(0,0,0,.45),0 0 0 .5px var(--line);
   transform:scale(.6);opacity:0;transition:transform .38s var(--spring),opacity .16s}
 .smenu-mask.on .smenu{transform:none;opacity:1}
 .smenu-mask.off .smenu{transform:scale(.85);opacity:0;transition:transform .2s var(--ease),opacity .18s}

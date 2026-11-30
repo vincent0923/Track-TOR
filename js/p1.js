@@ -672,10 +672,10 @@ function rsBind(){const b=$(".f-rs");if(!b)return;let tm=0;const stop=()=>{clear
 function setMenu(ch,i){const r=ch.getBoundingClientRect(),m=document.createElement("div");m.className="smenu-mask";
   const lift=ch.cloneNode(true);lift.className=ch.className+" smenu-chip";lift.removeAttribute("data-act");const cs=getComputedStyle(ch);
   lift.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;border-radius:"+cs.borderRadius+";background:"+cs.backgroundColor+";color:"+cs.color+";font:"+cs.font+";display:flex;align-items:center;justify-content:center;gap:3px;padding:0;white-space:nowrap;box-sizing:border-box";
-  const up=r.top>innerHeight*.62,x=Math.max(12,Math.min(innerWidth-212,r.left+r.width/2-100));
+  const up=r.top>innerHeight*.62,x=Math.max(12,Math.min(innerWidth-152,r.left+r.width/2-70));
   m.innerHTML='<div class="smenu'+(up?" up":"")+'" role="menu" style="left:'+x+'px;'+(up?'bottom:'+(innerHeight-r.top+8):'top:'+(r.bottom+8))+'px;transform-origin:'+(r.left+r.width/2-x)+'px '+(up?'100%':'0')+'">'
-    +'<button role="menuitem" data-sm="reset">'+ICON.reset+'<span>'+T('重设这一组','Reset this set')+'</span></button>'
-    +'<button role="menuitem" data-sm="drop" class="bad">'+ICON.trash+'<span>'+T('删掉这一组','Drop this set')+'</span></button></div>';
+    +'<button role="menuitem" data-sm="reset" aria-label="'+T('重设这组','Reset set')+'">'+ICON.reset+'<span>'+T('这组','Set')+'</span></button>'
+    +'<button role="menuitem" data-sm="drop" class="bad" aria-label="'+T('删掉这组','Drop set')+'">'+ICON.trash+'<span>'+T('这组','Set')+'</span></button></div>';
   m.appendChild(lift);document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
   const close=()=>{m.classList.remove("on");m.classList.add("off");setTimeout(()=>m.remove(),220)};
   m.addEventListener("click",e=>{const b=e.target.closest("[data-sm]");close();if(!b||!run)return;
