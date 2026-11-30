@@ -3,6 +3,14 @@
    5-day backup reminder. Editors use the shared .mask > .sheet look (css/p1.css). */
 (function(){
 const PASTE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8"/></svg>';
+/* the clipboard for the paste and copy keys beside link and key boxes: in the app through the native plugin (a web
+   view may not read it), on the web through the browser */
+async function clipRead(){if(IN_APP){try{return (await window.Capacitor.Plugins.BgNative.paste()).text||""}catch(e){}}return await navigator.clipboard.readText()}
+async function clipCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();const ok=document.execCommand("copy");a.remove();return ok}catch(e){return false}}
+window.PASTE_ICON=PASTE_ICON;window.clipRead=clipRead;window.clipCopy=clipCopy;
+/* a box for a key or a link (data-sel) selects all it holds when tapped, so whatever is pasted replaces it */
+document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches("input[data-sel],textarea[data-sel]"))setTimeout(()=>{try{t.select()}catch(err){}},0)});
 const SAVE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function sheet(title,body,actions){const m=document.createElement("div");m.className="mask";
   m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span><button class="iconbtn" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
@@ -60,7 +68,7 @@ function openWelcome(){const S=sheet(T("欢迎来到博G","Welcome to bG"),'<p c
 function sheetStatusTxt(){let s=null;try{s=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"null")}catch(e){}
   if(!s)return T("还没有同步","Not synced yet");return s.ok?T("上次同步 ","Last synced ")+s.at+T(" · "+s.rows+" 条 / "+s.days+" 天"," · "+s.rows+" rows / "+s.days+" days"):s.msg}
 function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}catch(e){}
-  const S=sheet(T("饮食表格","Food table"),'<label class="flabel">'+T("表格的分享链接","The table's share link")+'<span class="pastef"><input id="tu" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="'+T("粘贴表格的分享链接","Paste your sheet's share link")+'" value="'+esc(url)+'"><button type="button" class="pastebtn" data-paste aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span></label>'
+  const S=sheet(T("饮食表格","Food table"),'<label class="flabel">'+T("表格的分享链接","The table's share link")+'<span class="pastef"><input id="tu" data-sel type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="'+T("粘贴表格的分享链接","Paste your sheet's share link")+'" value="'+esc(url)+'"><button type="button" class="pastebtn" data-paste aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span></label>'
     +'<p class="calc-msg">'+T("不要告诉别人这个链接哦，不然别人会知道你每天吃什么。","Keep this link to yourself, or others can see what you eat every day.")+'</p>'
     +'<p class="calc-msg" id="ts">'+esc(sheetStatusTxt())+'</p><p class="calc-msg">'+T("表格设成知道链接的人都能查看，要有「日期」和「食物」两列，一行一种食物。打开饮食页会自动拉，往下拉饮食页立刻拉。","Share the table so anyone with the link can view; it needs Date and Food columns, one food per row. Opening Diet pulls it; pull the Diet page down to pull now.")+'</p>',
     '<button class="btn ghost" type="button" data-pull>'+T("保存并拉取","Save and pull")+'</button>');
@@ -71,7 +79,7 @@ function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}ca
   tu.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();S.q("[data-pull]").click()}});
   /* paste: whatever's on the clipboard replaces the box (just the link, if there's more text) */
   S.q("[data-paste]").addEventListener("click",async()=>{let t="";
-    try{t=await navigator.clipboard.readText()}catch(e){tu.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"));return}
+    try{t=await clipRead()}catch(e){tu.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"));return}
     if(!String(t).trim()){toast(T("剪贴板是空的","The clipboard is empty"));return}
     tu.value=extractUrl(t);save();buzz(10)});
   S.q("[data-pull]").addEventListener("click",async()=>{const v=extractUrl(S.q("#tu").value);try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}
@@ -195,7 +203,7 @@ const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里�
 8. Share the sheet so anyone with the link can view it.`);
 function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<p class="calc-msg">'+T("把下面这段发给帮你记饮食的 AI，它记出来的表格这里就能直接读。","Give this to the AI that logs your food; the sheet it keeps will read straight in here.")+'</p><textarea id="aif" readonly rows="12" style="font-size:13px;line-height:1.5">'+esc(AI_FMT())+'</textarea>',
     '<button class="btn wide" type="button" data-cp>'+T("复制","Copy")+'</button>');
-  S.q("[data-cp]").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(AI_FMT());toast(T("已复制","Copied"));buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
+  S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;toast(T("已复制","Copied"));buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
 /* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.
    Each row says whether it's connected and opens its own panel; closing that panel comes back here. */
 function openSources(prev){const back=prev||P1_BACK;P1_BACK=back;

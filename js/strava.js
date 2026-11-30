@@ -71,17 +71,38 @@ window.stravaSync=async()=>{if(!stravaOn()||busy)return "";busy=true;
 addEventListener("load",()=>setTimeout(()=>{if(stravaOn()&&Date.now()-(+get(LAST)||0)>3600e3)stravaSync()},4000));
 
 /* Settings › Advanced › Strava */
+const cp=(k,v)=>'<span class="cprow"><span class="sp"><i>'+k+'</i>'+esc(v)+'</span><button class="mini" type="button" data-cp="'+esc(v)+'" aria-label="'+T("复制","Copy")+'">'+CP_ICON+'</button></span>';
+const pf=(id,attrs,v)=>'<span class="pastef"><input id="'+id+'" data-sel autocomplete="off" '+attrs+' value="'+esc(v||"")+'"><button type="button" class="pastebtn" data-paste="'+id+'" aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span>';
+const CP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+/* a Client ID is digits; a Secret is 40 hex characters: whatever else came along with the copy is dropped */
+const clean={svid:v=>(v.match(/\d{3,}/)||[""])[0],svsec:v=>(v.match(/[0-9a-f]{40}/i)||[v.trim()])[0]};
 function panel(){const t=tok(),last=+get(LAST)||0;
   const S=p1Sheet("Strava",t
     ?'<p class="calc-msg">'+T("已连接","Connected")+(t.who?' · '+esc(t.who):'')+(last?T(" · 上次同步 "," · last synced ")+new Date(last).toLocaleString(LANG==="en"?"en":"zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):'')+'</p>'
       +'<p class="calc-msg">'+T("每次同步读最近 60 天的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算。","Each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice.")+'</p>'
       +'<div class="row" style="gap:10px"><button class="btn ghost" type="button" data-svoff style="flex:1">'+T("断开","Disconnect")+'</button><button class="btn" type="button" data-svsync style="flex:1">'+T("现在同步","Sync now")+'</button></div>'
-    :'<p class="calc-msg">'+T("在 strava.com/settings/api 建一个自己的应用，Authorization Callback Domain 填 localhost，再把它的 Client ID 和 Client Secret 粘贴到这里。只存在这台手机上，不进进度文件。","Create your own app at strava.com/settings/api with localhost as its Authorization Callback Domain, then paste its Client ID and Client Secret here. They stay on this phone and never go into a progress file.")+'</p>'
-      +'<label class="flabel">Client ID<input id="svid" inputmode="numeric" autocomplete="off" value="'+esc(get(CID)||"")+'"></label>'
-      +'<label class="flabel">Client Secret<input id="svsec" type="password" autocomplete="off" spellcheck="false" value="'+esc(get(SEC)||"")+'"></label>'
-      +'<button class="btn wide" type="button" data-svgo>'+T("连接 Strava","Connect Strava")+'</button>','<span></span>');
+    /* not connected: step by step, for someone who has never seen a developer page */
+    :'<ol class="steps">'
+      +'<li><b>'+T("打开 Strava 的开发者页面，登录你的 Strava 账号","Open Strava's developer page and sign in to your Strava account")+'</b>'
+        +'<button class="btn wide" type="button" data-svweb>'+T("打开 Strava 开发者页面","Open Strava's developer page")+'</button></li>'
+      +'<li><b>'+T("照着填这几格，点右边的键复制，再到 Strava 页面里粘贴","Fill in these boxes: copy with the key on the right, paste on the Strava page")+'</b>'
+        +cp("Application Name","博G")+cp("Website","http://localhost")+cp("Authorization Callback Domain","localhost")
+        +'<span class="muted">'+T("Category 随便选一个；勾选同意条款，点 Create。要传图标的话，选相册里任意一张图。","Pick any Category; tick the agreement and tap Create. If it asks for an icon, any photo will do.")+'</span></li>'
+      +'<li><b>'+T("把页面上的 Client ID 和 Client Secret 复制过来（Secret 要先点 show 才看得到），点粘贴键","Copy the page's Client ID and Client Secret (tap show to see the Secret), then tap the paste keys")+'</b>'
+        +'<label class="flabel">Client ID'+pf("svid",'inputmode="numeric"',get(CID))+'</label>'
+        +'<label class="flabel">Client Secret'+pf("svsec",'spellcheck="false"',get(SEC))+'</label></li>'
+      +'<li><b>'+T("点连接，在 Strava 里点「授权」","Tap Connect, then Authorize in Strava")+'</b>'
+        +'<button class="btn wide" type="button" data-svgo>'+T("连接 Strava","Connect Strava")+'</button></li></ol>'
+      +'<p class="calc-msg">'+T("Client ID 和 Secret 只存在这台手机上，不进进度文件。","The Client ID and Secret stay on this phone and never go into a progress file.")+'</p>','<span></span>');
   const on=(sel,f)=>{const b=S.q(sel);if(b)b.addEventListener("click",f)};
-  on("[data-svgo]",()=>{put(CID,(S.q("#svid").value||"").trim()||null);put(SEC,(S.q("#svsec").value||"").trim()||null);connect()});
+  const keep=()=>{["svid","svsec"].forEach(id=>{const i=S.q("#"+id);if(i){i.value=clean[id](i.value||"");put(id==="svid"?CID:SEC,i.value||null)}})};
+  ["svid","svsec"].forEach(id=>{const i=S.q("#"+id);if(i)i.addEventListener("change",keep)});
+  on("[data-svweb]",()=>{buzz(8);const u="https://www.strava.com/settings/api";if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});
+  S.m.querySelectorAll("[data-cp]").forEach(b=>b.addEventListener("click",async()=>{buzz(8);toast(await clipCopy(b.dataset.cp)?T("已复制：","Copied: ")+b.dataset.cp:T("复制不了，请长按文字复制","Can't copy; long-press the text"))}));
+  S.m.querySelectorAll("[data-paste]").forEach(b=>b.addEventListener("click",async()=>{const i=S.q("#"+b.dataset.paste);let v="";try{v=await clipRead()}catch(e){}
+    v=clean[b.dataset.paste](String(v||""));if(!v){toast(T("剪贴板里没找到，先到 Strava 页面复制","Nothing usable on the clipboard; copy it on the Strava page first"));i.focus();return}
+    i.value=v;keep();buzz(10);toast(T("已粘贴","Pasted"))}));
+  on("[data-svgo]",()=>{keep();connect()});
   on("[data-svsync]",async e=>{const b=e.currentTarget;b.disabled=true;const m=await stravaSync();b.disabled=false;toast(m);S.close();panel()});
   on("[data-svoff]",e=>armTap(e.currentTarget,()=>{put(K,null);put(ACTS,null);put(LAST,null);
     Object.values(state.metrics).forEach(m=>{delete m.sv});lsSave();renderAll();toast(T("已断开 Strava","Strava disconnected"));S.close();panel()},T("再点一次断开，Strava 算进来的运动会去掉","Tap again to disconnect; Strava's workouts come out of the burn")))}

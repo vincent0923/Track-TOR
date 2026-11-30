@@ -45,13 +45,30 @@ public class BgNativePlugin extends Plugin {
         }
         JSObject r = new JSObject(); r.put("changed", changed); call.resolve(r);
     }
-    /* an address opened outside the app: Strava's sign-in (the Strava app takes it when installed) */
+    /* an address opened outside the app: Strava's sign-in (the Strava app takes it when installed); with browser:true
+       always in the browser, for web pages an app would otherwise catch (Strava's developer settings) */
     @PluginMethod
     public void open(PluginCall call) {
         String u = call.getString("url");
         if (u == null || !u.startsWith("https://")) { call.reject("https only"); return; }
-        try { getActivity().startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); call.resolve(); }
-        catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u)).addCategory(android.content.Intent.CATEGORY_BROWSABLE);
+        if (Boolean.TRUE.equals(call.getBoolean("browser", false)))
+            i.setSelector(android.content.Intent.makeMainSelectorActivity(android.content.Intent.ACTION_MAIN, android.content.Intent.CATEGORY_APP_BROWSER));
+        try { getActivity().startActivity(i); call.resolve(); }
+        catch (Exception e) {
+            try { getActivity().startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); call.resolve(); }
+            catch (Exception e2) { call.reject(String.valueOf(e2.getMessage())); } }
+    }
+    /* what's on the clipboard, for the paste keys beside a key or link box (the web view may not read it itself) */
+    @PluginMethod
+    public void paste(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            String t = "";
+            try { android.content.ClipboardManager cm = (android.content.ClipboardManager) getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip().getItemCount() > 0) { CharSequence c = cm.getPrimaryClip().getItemAt(0).coerceToText(getContext()); if (c != null) t = c.toString(); } }
+            catch (Exception ignored) {}
+            JSObject r = new JSObject(); r.put("text", t); call.resolve(r);
+        });
     }
     @PluginMethod
     public void location(PluginCall call) {
