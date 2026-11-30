@@ -16,6 +16,10 @@ async function hcFill(force){if(!hcOn()||busy||(!force&&Date.now()-lastRead<10*6
     lsSave();renderAll();
     return T("Health Connect 补了 ","Health Connect filled ")+Object.entries(got).map(([k,n])=>T(NAMES[k][0]+" "+n+" 天",NAMES[k][1]+" "+n+" days")).join(T("、",", "))}
   catch(e){return ""}finally{busy=false}}
+/* a text box tapped in a panel: once the keyboard is up (the page has shrunk above it, MainActivity), bring the
+   box into the middle of what's left */
+document.addEventListener("focusin",e=>{const t=e.target;if(!t.matches||!t.matches("input,textarea,select")||t.type==="checkbox")return;
+  setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(err){}},350)});
 /* addresses opened into the app (bgc://localhost/…): Strava's sign-in coming back */
 try{window.Capacitor.Plugins.App.addListener("appUrlOpen",e=>{if(e&&e.url&&typeof stravaCallback==="function")stravaCallback(e.url)})}catch(e){}
 /* every sync (COROS or not) ends with Health Connect */
