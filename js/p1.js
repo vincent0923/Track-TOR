@@ -200,7 +200,7 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   const lean=(c,deg)=>{if(RM()||c._flip)return;c.style.transition="transform .22s var(--ease)";c.style.transform="perspective(1100px) rotateY("+deg+"deg)";c._lean=1};
   const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .45s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},470)};
   addEventListener("touchstart",e=>{if(st)back(st.card);st=null;if(e.touches.length!==1||arrEdit)return;const t=e.target;
-    if(t.closest("button,input,textarea,select,a,.bricks,.feelbar,.goals4,.fstack[data-fs]:not([data-fs=hero])"))return;
+    if(t.closest(".goals4 .ring,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])")||(t.closest("button")&&!t.closest(".goals4")))return;
     /* only the flip cards themselves: a swipe on any other card (the stats tiles under the goals) turns nothing */
     const card=t.closest(".hcard,.goalcard,.mcard,#gapCard");const fl=card&&card.querySelector(".gflip");if(!fl)return;const act=fl.closest("[data-act]");if(!act||!card.contains(act))return;
     const x=e.touches[0].clientX,r=card.getBoundingClientRect();
@@ -1090,7 +1090,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
 /* a goal ring held opens its manual log (pull-ups or the main move, waist, weight); fat loss is worked out, so it has none */
 let goalHeld=0;
 /* a goal ring: a tap logs a number by hand, a hold sets the goals (fat loss has nothing to log, so its tap sets goals too) */
-function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>holdOpen(b,()=>{goalHeld=Date.now();bridge("goals")}))}
+function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>holdOpen(b.querySelector(".ring")||b,()=>{goalHeld=Date.now();bridge("goals")}))}
 /* a hold puts a page's cards into arranging only from a card's empty space: not from a button, a chart, a ring, a row
    or anything else that answers a touch of its own (a whole-card button, like a tile with no chart yet, counts as the card) */
 function blankHold(e,card){const hit=e.target.closest('[data-act],button,a,input,select,textarea,label,[role=button],.bricks,.fs-peek');
@@ -1397,7 +1397,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();ARR[id].render()}
   else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)ARR[id].render()}
   else if(a==="gpriv"){goalFlip()}
-  else if(a==="goal"){if(Date.now()-goalHeld<800)return;if(b.dataset.rec)openRecord(b.dataset.rec);else bridge("goals")}
+  /* only the ring itself (circle and inside) opens anything; the words under it are part of the card's swipe area */
+  else if(a==="goal"){if(Date.now()-goalHeld<800)return;if(b.querySelector(".ring")&&!e.target.closest(".ring"))return;if(b.dataset.rec)openRecord(b.dataset.rec);else bridge("goals")}
   else if(a==="coins")coinSheet(false);
   else if(a==="shop"){const up=b.closest("#sheet")?CUR_SHEET:null;coinSheet(true);SHEET_UP=up}
   else if(a==="go"){if(b.closest("#sheet")&&CUR_SHEET){const cur=CUR_SHEET,up=SHEET_UP;P1_BACK=()=>{cur();SHEET_UP=up}}bridge(b.dataset.to)}
