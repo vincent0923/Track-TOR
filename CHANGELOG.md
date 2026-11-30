@@ -6,6 +6,14 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.94a] — 2026-11-30
+
+### 新增 / Added
+- 🎧 **常用播放器（App 里）**：设定 › 进阶 › 常用播放器，从手机上能放音频的 App 里勾三个（比如 Apple Music、Spotify、潮汐）。播放器左上角的图标只在这三个里换，没在放歌时按播放就用最近换到的那个。
+- 🎧 **Favourite players (in the app)**: Settings › Advanced › Favourite players: tick three of the phone's audio apps (say Apple Music, Spotify and Tide). The player's mark switches among those three, and play with nothing playing uses the one switched to last.
+
+---
+
 ## [v1.93a] — 2026-11-30
 
 ### 新增 / Added
