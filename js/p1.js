@@ -67,7 +67,16 @@ const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,s
   {id:"ipu2",ipod:1,zh:"U2 特别版",en:"U2 Special Edition",price:120,fix:"dark",sw:["#4E5155","#0A0A0B","#C42A22","#FFFFFF"],dz:"亮面黑色机身、红转盘，放在铝合金展示台上",de:"A glossy black body with a red wheel on an aluminium display stand"},
   {id:"ipsmk",ipod:1,zh:"陶瓷烟灰",en:"Ceramic Smoke",price:120,sw:["#55585D","#7A9E73","#EFCB3F","#EEF0F2"],dz:"亮：烟灰亮面陶瓷机身、鼠尾草绿转盘、柠黄中键；暗：同色深釉",de:"Light: Glossy smoke-grey ceramic, a sage wheel, a lemon centre button; dark: the same in a deep glaze"},
   {id:"ipylw",ipod:1,zh:"陶瓷柠黄",en:"Ceramic Lemon",price:120,sw:["#EECE5C","#EDBB28","#5E5A3C","#F1F0EA"],dz:"亮：柠黄亮面陶瓷机身、黄转盘；暗：同色深釉",de:"Light: Glossy lemon ceramic, a yellow wheel; dark: the same in a deep glaze"},
-  {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"亮：青绿亮面陶瓷机身、绿转盘；暗：同色深釉",de:"Light: Glossy sage ceramic, a green wheel; dark: the same in a deep glaze"}];
+  {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"亮：青绿亮面陶瓷机身、绿转盘；暗：同色深釉",de:"Light: Glossy sage ceramic, a green wheel; dark: the same in a deep glaze"},
+  /* palette themes: the default theme's build in other colours (base:"aurora" → html[data-base]) */
+  {id:"sysbo",base:"aurora",zh:"系统 · 全黑",en:"System · Blackout",price:120,sw:["#E4E4EC","#F4513A","#000000","#F4513A"],dz:"亮：灰白底、墨色字、橘红强调；暗：纯黑底",de:"Light: pale grey, ink, orange-red; dark: pure black"},
+  {id:"lidk",base:"aurora",zh:"亮 · 暗",en:"Light · Dark",price:120,sw:["#F7F7FB","#F4513A","#22222E","#F4513A"],dz:"亮：白底、墨色字、橘红强调；暗：深靛蓝底",de:"Light: white, ink, orange-red; dark: deep indigo"},
+  {id:"sunoc",base:"aurora",zh:"日落 · 海洋",en:"Sunset · Ocean",price:120,sw:["#FDDDD8","#C8402C","#12385E","#4FA8F2"],dz:"亮：日落桃粉、砖红强调；暗：深海蓝、天蓝强调",de:"Light: sunset peach with brick red; dark: deep ocean blue with sky blue"},
+  {id:"blobe",base:"aurora",zh:"花开 · 莓果",en:"Blossom · Berry",price:120,sw:["#FFE0F5","#C556B6","#3A3466","#8F87F0"],dz:"亮：花瓣粉、紫红强调；暗：莓果紫、薰衣草强调",de:"Light: petal pink with magenta; dark: berry purple with lavender"},
+  {id:"bwby",base:"aurora",zh:"蓝白 · 黑黄",en:"Blue & White · Black & Yellow",price:120,sw:["#DCEBFA","#0A5BA8","#1A1704","#FFE000"],dz:"亮：浅蓝白、深蓝强调；暗：黑底黄字",de:"Light: pale blue and white with deep blue; dark: yellow on black"},
+  {id:"rwbr",base:"aurora",zh:"红白 · 蓝红",en:"Red & White · Blue & Red",price:120,sw:["#FAE2E4","#DC143C","#04203F","#E8146E"],dz:"亮：浅粉白、正红强调；暗：藏青底、玫红强调",de:"Light: pale pink-white with crimson; dark: navy with rose red"},
+  {id:"hicon",base:"aurora",zh:"高对比",en:"High contrast",price:120,sw:["#FFFFFF","#D40000","#000000","#FF4433"],dz:"纯白或纯黑底，字和强调色对比最强",de:"Pure white or pure black, the strongest contrast"},
+  {id:"forest",base:"aurora",zh:"森林",en:"Forest",price:120,fix:"dark",sw:["#1A4934","#2E9068","#1A4934","#2E9068"],dz:"深林绿底、薄荷字、翠绿强调",de:"Deep forest green, mint text, emerald accent"}];
 /* ---------- the app icon: the thin g in seven finishes, the same as the Android app (tools/gicons.py). It doesn't
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
    app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. The
@@ -91,7 +100,7 @@ function themeOwned(id){const t=THEMES.find(x=>x.id===id);return !!t&&(!t.price|
 function applyMode(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
   const th=themeOwned(state.settings.theme)?state.settings.theme:"aurora",fix=(THEMES.find(x=>x.id===th)||{}).fix,
     dark=fix?fix==="dark":m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches),de=document.documentElement;
-  de.dataset.mode=dark?"dark":"light";de.dataset.theme=th;if((THEMES.find(x=>x.id===th)||{}).gloss)de.dataset.gloss="";else delete de.dataset.gloss;if(fix)de.dataset.fixed="";else delete de.dataset.fixed;if(fix||(THEMES.find(x=>x.id===th)||{}).lit)de.dataset.lit="";else delete de.dataset.lit;if((THEMES.find(x=>x.id===th)||{}).ipod)de.dataset.ipod="";else delete de.dataset.ipod;
+  de.dataset.mode=dark?"dark":"light";de.dataset.theme=th;{const b=(THEMES.find(x=>x.id===th)||{}).base;if(b)de.dataset.base=b;else delete de.dataset.base}if((THEMES.find(x=>x.id===th)||{}).gloss)de.dataset.gloss="";else delete de.dataset.gloss;if(fix)de.dataset.fixed="";else delete de.dataset.fixed;if(fix||(THEMES.find(x=>x.id===th)||{}).lit)de.dataset.lit="";else delete de.dataset.lit;if((THEMES.find(x=>x.id===th)||{}).ipod)de.dataset.ipod="";else delete de.dataset.ipod;
   iconApply();const tc=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||(dark?"#070A10":"#F1F1EC");document.querySelector('meta[name="theme-color"]').content=tc;appBars(tc,dark)}
 applyMode();matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyMode);
 /* the light on the materials stays where it is (the tilt-following light was dropped); its old setting goes */
@@ -1138,7 +1147,7 @@ const SUNMOON='<svg class="sunmoon" viewBox="0 0 34 18" aria-label="'+T('亮暗�
 const thModes=th=>th.fix?[th.fix]:["light","dark"];
 function thPages(th,mode){return [].concat(...(mode?[mode]:thModes(th)).map(m=>[0,1,2].map(i=>({m,i}))))}
 /* TH_V: bump when tools/thumbs.js remakes the pictures (the service worker keeps images until their address changes) */
-const TH_V=12;
+const TH_V=13;
 const thPage=(th,p)=>'background-image:url(img/th/'+th.id+'-'+p.m+'.webp?v='+TH_V+');background-position:'+["0%","50%","100%"][p.i]+' 0';
 /* the stack: the first page on top, the rest stepped right and down behind it */
 function thStack(th,big,mode){const ps=thPages(th,mode);

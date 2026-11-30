@@ -215,7 +215,7 @@ const THEME_FX={
   skeuo:{make:bearingP,ring:true,snd:big=>{tone(180,0,big?.6:.4,"sine",.14,big?1100:800);for(let k=0;k<(big?6:3);k++)clink(rnd(1800,3400),.05+k*.07,.06)}},
   tm4:{led:true,snd:big=>{(big?[523,659,784,1047,1319,1568,2093]:[784,1047,1568]).forEach((f,i)=>{chip(f,i*.045,.08,.05);tone(f/2,i*.045,.1,"sawtooth",.025)});if(big)tone(220,0,1,"sawtooth",.03,1760)}},
   braun:{make:discP,snd:big=>{ding(big?1047:1319,0);if(big)ding(784,.22);tone(3000,0,.01,"square",.03)}}};
-const themeFx=()=>THEME_FX[document.documentElement.dataset.theme];
+const themeFx=()=>{const de=document.documentElement;return THEME_FX[de.dataset.theme]||THEME_FX[de.dataset.base]};
 /* one burst: pieces fly from (x,y) in a cone around ang */
 function pxBurst(t,x,y,n,ang,spread,s0,s1,big){if(t.led){PX.wave(x,y,big);return}
   if(t.shutter){PX.flash(big?.55:.3);PX.add([shutterP(x,Math.min(y,PX.size()[1]*.55),big)])}

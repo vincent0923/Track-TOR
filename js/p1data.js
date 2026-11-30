@@ -102,7 +102,7 @@ const SFX_TOY={tick:()=>{tone(950,0,.11,"sine",.26,240);tone(1900,0,.02,"square"
   tap:()=>{tone(1800,0,.018,"square",.05);tone(320,0,.03,"triangle",.1,180)},
   detent:()=>{click(1400,1.1,.08,260)},land:()=>{click(1000,1,.1,200);tone(420,0,.08,"sine",.14,220)}};
 /* each skin can bring its own sounds (SFX_TH in js/p1fx.js); anything it leaves out falls back to the base set */
-const SFX=new Proxy({},{get:(o,k)=>{const th=document.documentElement.dataset.theme;if(th==="toy")return SFX_TOY[k];const t=typeof SFX_TH!=="undefined"&&SFX_TH[th];return (t&&t[k])||SFX_BASE[k]}});
+const SFX=new Proxy({},{get:(o,k)=>{const th=document.documentElement.dataset.theme;if(th==="toy")return SFX_TOY[k];const t=typeof SFX_TH!=="undefined"&&(SFX_TH[th]||SFX_TH[document.documentElement.dataset.base]);return (t&&t[k])||SFX_BASE[k]}});
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 

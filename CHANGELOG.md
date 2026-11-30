@@ -6,6 +6,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.96a] — 2026-11-30
+
+### 新增 / Added
+- 🎨 **8 套配色主题**（各 120 G）：系统 · 全黑、亮 · 暗、日落 · 海洋、花开 · 莓果、蓝白 · 黑黄、红白 · 蓝红、高对比、森林。样子和默认主题一样，只换颜色；每套的亮暗两版是一对配色，森林只有暗。
+  8 palette themes (120 G each): System · Blackout, Light · Dark, Sunset · Ocean, Blossom · Berry, Blue & White · Black & Yellow, Red & White · Blue & Red, High contrast, Forest. The default theme's build in other colours; each light and dark pair is one theme, Forest is dark only.
+- 🃏 **翻面卡跟着手指倾斜**：手指一推，能翻面的卡就跟着斜，推得越多越斜，推够了松手就朝手指的方向翻过去，不够就弹回。
+  Flip cards lean as the finger pushes (more push, more lean), turning over the way the finger went or springing back.
+
+---
+
 ## [v1.95a] — 2026-11-30
 
 ### 新增 / Added
