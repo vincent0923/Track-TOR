@@ -19,6 +19,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   Training cards: a tap or a sideways swipe flips through every training day; every card with the flip mark (goals, main lift, gap) flips on a swipe too. A half-done session is where the stack returns after 15 s idle; left unfinished past its day, it's closed with the untouched sets at 0.
 
 ### 改动 / Changed
+- 💪 **最大引体是个人纪录**：只会被训练里更好的一组或手动记的更大的数刷新，哪天做得少不算退步；只有手动记一个更小的数才会降下来。
+  Max pull-ups is a personal best: a better set or a higher number logged by hand raises it, a weaker day doesn't lower it; only a lower number logged by hand does.
 - 迷你播放器左右划切歌的方向对调（往右是下一首）；边缘加一圈细线，在同色的页面上也看得清。
   Swiping the mini player now goes to the next song to the right; it has a hairline rim so its edge shows on any page.
 

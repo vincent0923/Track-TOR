@@ -47,15 +47,16 @@ function setsOfMove(id,kind){const out=[];
 function moveSetCounts(){const n={},add=(id,sets)=>(sets||[]).forEach(z=>{if(z&&z.d)n[id]=(n[id]||0)+1});
   Object.values(state.sessions).forEach(s=>{if(!s)return;Object.entries(s.sets||{}).forEach(([id,a])=>add(id,a));(s.xs||[]).forEach(it=>add(it.id,it.sets))});
   Object.values(state.dayx||{}).forEach(x=>((x&&x.xs)||[]).forEach(it=>add(it.id,it.sets)));return n}
-/* the main exercise over time: the larger of the latest hand-logged number and the best set over the last 3
-   sessions it was trained in (a lower hand-logged number after a higher one replaces it, so a drop can be recorded) */
+/* the main exercise over time is a personal best: it only goes up, when a set trained beats it or a higher number is
+   logged by hand. A weaker day (6 after 8) leaves it where it is; only a lower number logged by hand brings it down
+   (that's the user saying so), and training goes on from there */
 function mainSeries(){const m=mainEx(),manual={},tr={};
   Object.values(state.metrics).forEach(r=>{const v=r.date&&mainManualOf(r);if(v!=null)manual[r.date]=+v});
   if(!m.custom){const by={};setsOfMove(m.id,m.id==="pullup"?"pull":null).forEach(([d,v,sid])=>{const k=sid;by[k]=by[k]||{d,v:0};by[k].v=Math.max(by[k].v,v);if(d<by[k].d)by[k].d=d});
     Object.values(by).forEach(({d,v})=>{tr[d]=Math.max(tr[d]||0,v)})}
-  const days=[...new Set(Object.keys(manual).concat(Object.keys(tr)))].sort(),out=[],last3=[];let man=null;
-  days.forEach(d=>{if(manual[d]!=null)man=manual[d];if(tr[d]!=null){last3.push(tr[d]);if(last3.length>3)last3.shift()}
-    const y=Math.max(man==null?0:man,...last3);if(y>0||man!=null)out.push({date:d,x:dnum(d),y})});
+  const days=[...new Set(Object.keys(manual).concat(Object.keys(tr)))].sort(),out=[];let pr=null;
+  days.forEach(d=>{if(manual[d]!=null)pr=manual[d];if(tr[d]!=null)pr=Math.max(pr==null?0:pr,tr[d]);
+    if(pr>0||manual[d]!=null)out.push({date:d,x:dnum(d),y:pr})});
   return out}
 const pullSeries=mainSeries;
 lsLoad();
