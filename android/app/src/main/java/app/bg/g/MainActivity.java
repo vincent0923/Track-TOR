@@ -34,4 +34,10 @@ public class MainActivity extends BridgeActivity {
         });
         ViewCompat.requestApplyInsets(wv);
     }
+    /* the app icon picked inside the app takes over the home screen once the app is out of sight (BgNativePlugin.icon) */
+    @Override
+    public void onStop() {
+        super.onStop();
+        BgNativePlugin.settleIcon(getApplicationContext());
+    }
 }

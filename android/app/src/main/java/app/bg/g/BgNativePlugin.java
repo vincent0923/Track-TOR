@@ -48,15 +48,31 @@ public class BgNativePlugin extends Plugin {
     public void icon(PluginCall call) {
         String id = call.getString("id", "g1");
         if (!id.matches("g[1-7]")) { call.reject("unknown icon"); return; }
-        android.content.pm.PackageManager pm = getContext().getPackageManager(); boolean changed = false;
-        for (int n = 1; n <= 7; n++) {
-            android.content.ComponentName c = new android.content.ComponentName(getContext(), "app.bg.g.IconG" + n);
-            int want = ("g" + n).equals(id) ? android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED : android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
-            int now = pm.getComponentEnabledSetting(c);
-            boolean on = now == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (now == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && n == 1);
-            if (on != (want == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED)) { pm.setComponentEnabledSetting(c, want, android.content.pm.PackageManager.DONT_KILL_APP); changed = true; }
-        }
+        /* only the new icon is switched on now; the others go off when the app leaves the screen (MainActivity.onStop),
+           since switching off the icon the app was opened from, or leaving none on for a moment, makes Android close it */
+        getContext().getSharedPreferences("bg", android.content.Context.MODE_PRIVATE).edit().putString("icon", id).apply();
+        boolean changed = setIcon(getContext(), id, true, false);
         JSObject r = new JSObject(); r.put("changed", changed); call.resolve(r);
+    }
+    static boolean isOn(android.content.pm.PackageManager pm, android.content.ComponentName c, int n) {
+        int now = pm.getComponentEnabledSetting(c);
+        return now == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (now == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && n == 1);
+    }
+    /* on: switch the chosen icon on; off: switch every other one off */
+    static boolean setIcon(android.content.Context ctx, String id, boolean on, boolean off) {
+        android.content.pm.PackageManager pm = ctx.getPackageManager(); boolean changed = false;
+        for (int n = 1; n <= 7; n++) {
+            android.content.ComponentName c = new android.content.ComponentName(ctx, "app.bg.g.IconG" + n);
+            boolean mine = ("g" + n).equals(id), now = isOn(pm, c, n);
+            if (mine && on && !now) { pm.setComponentEnabledSetting(c, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED, android.content.pm.PackageManager.DONT_KILL_APP); changed = true; }
+            if (!mine && off && now) { pm.setComponentEnabledSetting(c, android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED, android.content.pm.PackageManager.DONT_KILL_APP); changed = true; }
+        }
+        return changed;
+    }
+    static void settleIcon(android.content.Context ctx) {
+        String id = ctx.getSharedPreferences("bg", android.content.Context.MODE_PRIVATE).getString("icon", null);
+        if (id == null || !id.matches("g[1-7]")) return;
+        try { setIcon(ctx, id, true, true); } catch (Exception ignored) {}
     }
     /* an address opened outside the app: Strava's sign-in (the Strava app takes it when installed); with browser:true
        always in the browser, for web pages an app would otherwise catch (Strava's developer settings) */
