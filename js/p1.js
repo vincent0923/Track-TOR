@@ -1004,7 +1004,11 @@ function show(v,anim,keep){if(anim)einkFlash();cur=v;dustApply();miniSize();docu
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
-document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}});
+document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);pageFade(()=>show(b.dataset.v,true))}});
+/* a page change cross-fades the page itself (a view transition named only on main, so the dock and the player go on
+   moving live); not where it isn't supported, on e-ink, or with reduced motion */
+function pageFade(fn){const de=document.documentElement;if(!document.startViewTransition||de.dataset.theme==="eink"||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}
+  try{de.classList.add("vt-page");const t=document.startViewTransition(fn);t.finished.finally(()=>de.classList.remove("vt-page"))}catch(e){de.classList.remove("vt-page");fn()}}
 /* sliding a finger along the dock drags the highlight with it; let go and it settles on the nearest tab */
 const dockDrag={x0:0,on:false,done:false,base:0};
 (()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"),bs=()=>[...d.querySelectorAll("[data-v]")];let id=null,last=null;

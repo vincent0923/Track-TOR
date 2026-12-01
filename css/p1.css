@@ -2024,3 +2024,11 @@ html{overscroll-behavior-y:none;touch-action:manipulation}
 :where(.card[role=button],.mbody[role=button]){transition:scale .12s ease-out}
 :where(.card[role=button],.mbody[role=button]):active{scale:.985}
 html[data-theme="eink"] :where(.opt,.chip,.preset,.thc,button.pill,.card[role=button],.mbody[role=button]):active{scale:none}
+/* the page change's view transition: only main is captured, a short cross-fade with a slight rise */
+html.vt-page{view-transition-name:none}
+html.vt-page main{view-transition-name:page}
+::view-transition-group(page){animation-duration:.22s}
+::view-transition-old(page){animation:.12s ease-out both vtOut}
+::view-transition-new(page){animation:.22s cubic-bezier(.22,1,.36,1) both vtIn}
+@keyframes vtOut{to{opacity:0}}
+@keyframes vtIn{from{opacity:0;transform:translateY(8px)}}

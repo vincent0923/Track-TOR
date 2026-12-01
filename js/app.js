@@ -16,6 +16,26 @@ async function hcFill(force){if(!hcOn()||busy||(!force&&Date.now()-lastRead<10*6
     lsSave();renderAll();
     return T("Health Connect 补了 ","Health Connect filled ")+Object.entries(got).map(([k,n])=>T(NAMES[k][0]+" "+n+" 天",NAMES[k][1]+" "+n+" days")).join(T("、",", "))}
   catch(e){return ""}finally{busy=false}}
+/* the phone's own haptics (@capacitor/haptics) in place of the web's plain vibration: buzz(ms) in js/p1data.js comes
+   here first. A short buzz is a light tick, a firm one a medium knock, a long one heavy; a pattern (a move or the
+   session done) is the success feel; a pattern opening with a little tap (a set dropped) a medium knock */
+const HP=window.Capacitor.Plugins.Haptics;
+window.hap=k=>{if(!HP)return false;try{
+  if(Array.isArray(k)){if(k[0]<=10)HP.impact({style:"MEDIUM"});else HP.notification({type:"SUCCESS"});return true}
+  if(k==="success"){HP.notification({type:"SUCCESS"});return true}
+  const ms=typeof k==="number"?k:{tick:6,light:12,medium:18,heavy:30}[k]||12;
+  HP.impact({style:ms<=8?"LIGHT":ms<20?"MEDIUM":"HEAVY"});return true}catch(e){return false}};
+/* Android's back key and back gesture: close what's on top first (the set menu, then the topmost panel, then the main
+   panel), then leave the focus page (everything ticked is saved), then go back to the training page; on the
+   training page the app goes into the background rather than closing */
+try{const A=window.Capacitor.Plugins.App;A.addListener("backButton",()=>{
+  const sm=document.querySelector(".smenu-mask");if(sm){sm.click();return}
+  const masks=[...document.querySelectorAll("body>.mask")],m=masks[masks.length-1];
+  if(m){const x=m.querySelector("[data-x],[data-close]");if(x)x.click();else m.remove();return}
+  if(document.querySelector("#sheet.on")){closeSheet();return}
+  if(document.querySelector(".focus.on")){if(typeof run!=="undefined"&&run&&!run.finished&&typeof focusLeave==="function")focusLeave();else if(typeof closeRun==="function")closeRun();return}
+  if(typeof cur!=="undefined"&&cur!=="train"){show("train",true);return}
+  A.minimizeApp()})}catch(e){}
 /* full screen as it was left (Settings › Look) */
 addEventListener("load",()=>{if(typeof fullApply==="function")fullApply()});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof fullApply==="function"&&fullOn())fullApply()});

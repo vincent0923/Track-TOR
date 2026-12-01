@@ -95,6 +95,6 @@ function cfSetsX(v,t,at){const xOf=()=>{const c=curChip(t);return v.clientWidth/
 /* its own keys: − + change the number of the set being done */
 function cfAct(a){if(a==="rsback"){rsBack();return true}if(a!=="inc"&&a!=="dec")return false;
   {const ci=curSet();if(ci<0)return true;run.doc.edited=true;const s=run.sets[run.ex][ci],st=run.p.ex[run.ex].unit==="秒"?5:1;s.v=Math.max(0,(+s.v||0)+(a==="inc"?st:-st));
-      /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
+      /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();buzz(6);if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
   return true}
 FOCUS.cflow={render:cfRender,setsX:cfSetsX,act:cfAct};
