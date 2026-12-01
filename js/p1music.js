@@ -403,7 +403,17 @@ function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini");clearIn
     g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up)}
   LS_SUB.t=setInterval(lySubTick,250);lySubTick()}
 function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||""),cur=el.querySelector(".ls-cur"),nx=el.querySelector(".ls-nx");
-  const put=(a,b,k)=>{if(LS_SUB.at===k&&LS_SUB.key===key)return;LS_SUB.at=k;LS_SUB.key=key;cur.textContent=a;nx.textContent=b;el.classList.toggle("quiet",!a)};
+  const put=(a,b,k)=>{if(LS_SUB.at===k&&LS_SUB.key===key)return;LS_SUB.at=k;LS_SUB.key=key;
+    /* the next line rolls up into the place of the one just sung, which drifts up and fades; nothing jumps */
+    const roll=a&&a===nx.textContent&&cur.textContent&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.dataset.theme!=="eink";
+    if(!roll){cur.textContent=a;nx.textContent=b;el.classList.toggle("quiet",!a);return}
+    const r0=nx.getBoundingClientRect(),gone=cur.cloneNode(true),c0=cur.getBoundingClientRect(),box=el.getBoundingClientRect();
+    gone.className="ls-gone";gone.style.cssText="position:absolute;left:"+(c0.left-box.left)+"px;top:"+(c0.top-box.top)+"px;width:"+c0.width+"px;margin:0";el.appendChild(gone);
+    cur.textContent=a;nx.textContent=b;el.classList.remove("quiet");
+    const r1=cur.getBoundingClientRect(),E="cubic-bezier(.2,.8,.2,1)",sc=r0.height/(r1.height||1);
+    gone.animate([{transform:"none",opacity:1},{transform:"translateY(-70%) scale(.92)",opacity:0}],{duration:420,easing:E}).onfinish=()=>gone.remove();
+    cur.animate([{transform:"translate("+((r0.left+r0.width/2)-(r1.left+r1.width/2))+"px,"+(r0.top-r1.top)+"px) scale("+sc+")",opacity:.7},{transform:"none",opacity:1}],{duration:420,easing:E});
+    nx.animate([{transform:"translateY(60%)",opacity:0},{transform:"none",opacity:1}],{duration:420,delay:80,easing:E,fill:"backwards"})};
   if(!s.title||SP.demo){put("","",-3);return}
   lyrLoad(s,key);const r=LY.cache.get(key);
   if(r===undefined){put("…","",-4);return}

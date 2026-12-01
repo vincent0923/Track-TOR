@@ -2100,3 +2100,4 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 .sp-prog.seek.drag i::after,.sp-prog.seek:active i::after{transform:scale(1)}
 .sp-prog.drag{height:9px}
 .sp-lyr.sync .ly-in p:not(.ly-src):not(.gap){cursor:pointer}
+#lysub .ls-gone{pointer-events:none;justify-self:center;margin:0}
