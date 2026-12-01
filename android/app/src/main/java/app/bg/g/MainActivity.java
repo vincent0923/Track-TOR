@@ -2,7 +2,9 @@ package app.bg.g;
 
 import android.os.Bundle;
 import android.view.ViewGroup.MarginLayoutParams;
+import android.view.View;
 import android.webkit.WebView;
+import android.webkit.WebSettings;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -33,6 +35,11 @@ public class MainActivity extends BridgeActivity {
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(wv);
+        /* an app doesn't zoom: no pinch, no double-tap zoom, no zoom buttons (the page's viewport says the same) */
+        WebSettings ws = wv.getSettings();
+        ws.setSupportZoom(false); ws.setBuiltInZoomControls(false); ws.setDisplayZoomControls(false);
+        /* no overscroll glow or stretch at the ends of the page */
+        wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
     }
     /* the app icon picked inside the app takes over the home screen once the app is out of sight (BgNativePlugin.icon) */
     @Override

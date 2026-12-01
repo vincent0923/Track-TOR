@@ -410,8 +410,8 @@ function promptCorosToken(){
       }catch(e){}
 
       /* 2. 打开登录链接 */
-      btn.textContent = T("请在新窗口登录高驰…","Log in to COROS in the new window…");
-      msgEl.textContent = T("新窗口已打开，请登录并授权。完成后会自动连接。","A new window opened — log in and authorize. It will auto-connect.");
+      btn.textContent = IN_APP?T("请在浏览器里登录高驰…","Log in to COROS in the browser…"):T("请在新窗口登录高驰…","Log in to COROS in the new window…");
+      msgEl.textContent = IN_APP?T("登录并授权后回到薄g，会自动连接。","Log in and authorize, then come back to bG; it connects by itself."):T("新窗口已打开，请登录并授权。完成后会自动连接。","A new window opened — log in and authorize. It will auto-connect.");
       const loginWin = window.open(loginUrl, "_blank");
 
       /* 3. 轮询 claim，直到 authorized */

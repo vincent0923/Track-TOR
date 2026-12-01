@@ -2024,7 +2024,10 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
    (pinch stays, for whoever needs it); a panel scrolled to its end doesn't carry the page behind it along, and shows
    no scrollbar; every figure has even-width digits; rows and chips that had no press of their own dip a little
    (the scale property, so an element's own transform and the themes' own presses are left alone) */
-html{overscroll-behavior-y:none;touch-action:manipulation}
+html{overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior:none}
+/* pictures and icons can't be dragged out or long-pressed into a "save image" menu */
+img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .sheet .panel,.mask .sheet,.mask .form-body{overscroll-behavior:contain;scrollbar-width:none}
 .sheet .panel::-webkit-scrollbar,.mask .sheet::-webkit-scrollbar,.mask .form-body::-webkit-scrollbar{display:none}
 .stats b,.mask .burn-preview b,.ovs-retro{font-variant-numeric:tabular-nums}

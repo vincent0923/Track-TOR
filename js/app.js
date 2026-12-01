@@ -3,6 +3,8 @@
    the days COROS and your own hand left empty (weightC, steps, active, sleepH, rhr, hrv), on every sync, at start and
    when the app comes back; switched on in Settings › Data sources (tracktor-hc). */
 (function(){if(!IN_APP)return;
+/* no browser long-press menus (open link, save image, copy) anywhere but in text boxes and text meant to be copied */
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea,[contenteditable],.selectable"))e.preventDefault()},true);
 const HC=window.Capacitor.Plugins.Health,HC_K="tracktor-hc";
 const hcOn=()=>{try{return localStorage.getItem(HC_K)==="1"}catch(e){return false}};
 const NAMES={weightC:["体重","weight"],steps:["步数","steps"],active:["活动热量","active calories"],sleepH:["睡眠","sleep"],rhr:["静息心率","resting HR"],hrv:["HRV","HRV"]};
