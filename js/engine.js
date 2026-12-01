@@ -271,11 +271,16 @@ function engPlanAll(){let changed=false;
    the engine's reason (tap or wait to close). Used where training results re-plan: finishing, editing or resetting a day */
 function planSnap(){const out={};planKinds().forEach(k=>{const p=PROGRAM.filter(x=>x.kind===k&&!(state.sessions[x.sid]||{}).done).sort((a,b)=>a.day-b.day)[0];
   if(p)out[k]={sid:p.sid,lab:LAB(p),ex:p.ex.map(e=>({id:e.id,n:NS(e),t:e.target,s:e.sets,tp:e.tempo||"",u:e.unit,why:T(e.why||"",e.whyEn||e.why||"")}))}});return out}
+/* which way a change goes: +1 harder (a harder variation, more sets × reps, a slower tempo), -1 eased, 0 even */
+function planDir(o,e){const ld=x=>(+x.s||1)*(+x.t||0),why=String(e.why||"");
+  if(/没达标|减量|missed|short of|rough|lighter|ease/i.test(why))return -1;
+  if(o.id!==e.id||(!o.tp&&e.tp))return 1;
+  const a=ld(o),b=ld(e);if(b<a&&/全场最多|sets a session at most/i.test(why))return 0;return b>a?1:b<a?-1:0}
 function planWatch(fn){const a=planSnap();const r=fn();const b=planSnap(),lines=[];
   const fm=e=>e.s+" × "+e.t+(e.u==="秒"?T(" 秒"," s"):"")+(e.tp?" · "+T("慢速","slow"):"");
   Object.keys(b).forEach(k=>{const A=a[k],B=b[k];if(!A||A.sid!==B.sid&&!A.ex.length)return;const ch=[];
     B.ex.forEach((e,i)=>{const o=A.ex.find(x=>x.id===e.id)||(A.ex[i]&&!B.ex.some(y=>y.id===A.ex[i].id)?A.ex[i]:null);
-      if(!o)ch.push({n:e.n,from:"",to:fm(e),why:e.why});else if(o.id!==e.id||o.t!==e.t||o.s!==e.s||o.tp!==e.tp)ch.push({n:o.id!==e.id?o.n+" → "+e.n:e.n,from:fm(o),to:fm(e),why:e.why})});
-    A.ex.forEach(o=>{if(!B.ex.some(e=>e.id===o.id)&&!B.ex.some((e,i)=>A.ex[i]===o))ch.push({n:o.n,from:fm(o),to:T("去掉","dropped"),why:""})});
+      if(!o)ch.push({n:e.n,from:"",to:fm(e),why:e.why,d:1});else if(o.id!==e.id||o.t!==e.t||o.s!==e.s||o.tp!==e.tp)ch.push({n:o.id!==e.id?o.n+" → "+e.n:e.n,from:fm(o),to:fm(e),why:e.why,d:planDir(o,e)})});
+    A.ex.forEach(o=>{if(!B.ex.some(e=>e.id===o.id)&&!B.ex.some((e,i)=>A.ex[i]===o))ch.push({n:o.n,from:fm(o),to:T("去掉","dropped"),why:"",d:-1})});
     if(ch.length)lines.push({lab:B.lab,ch})});
   if(lines.length&&typeof planNote==="function")planNote(lines);return r}

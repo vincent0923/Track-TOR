@@ -353,11 +353,20 @@ function planSheet(){
   openSheet('<div class="sh-h"><h3>'+T('建议练（可手动调整）','Suggested (adjust as you like)')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="planlead"><p class="muted">'+T('根据你前 3 次训练的表现建议，每练完一次重新算。','Suggested from how your last 3 sessions went; it updates after every session.')+'</p><button class="mini info" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">i</button></div>'
     +'<div class="theory" hidden>'+th.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join("")+'</div>')}
-/* the note that what lies ahead changed: a card sliding down from the top, each change with its reason; tap to close,
-   it goes by itself after a while */
-function planNote(lines){const old=$(".plannote");if(old)old.remove();const n=document.createElement("div");n.className="plannote card";n.setAttribute("role","status");
-  n.innerHTML='<p class="eyebrow">'+T('接下来的训练调整了','Coming up has changed')+'</p>'+lines.map(L=>'<p class="pn-h">'+L.lab+'</p>'+L.ch.map(c=>'<div class="pn-r"><b>'+esc(c.n)+'</b><span class="n">'+(c.from?esc(c.from)+' → ':'')+esc(c.to)+'</span>'+(c.why?'<small>'+esc(c.why)+'</small>':'')+'</div>').join("")).join("");
-  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};n.addEventListener("click",bye);setTimeout(bye,9000)}
+/* the note that what lies ahead changed, read in a glance: one big sign and one short line. Done well, the next
+   session steps up; struggled, it eases off and holds steady. The reasons stay behind ✨ on the card; tap to close,
+   it goes by itself after a few seconds */
+const PN_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14l7-7 7 7M5 20l7-7 7 7"/></svg>',
+  PN_HOLD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8-7.5 9.5-4.3-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>',
+  PN_EVEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3"/></svg>';
+function planNote(lines){const old=$(".plannote");if(old)old.remove();const all=lines.flatMap(L=>L.ch),sc=all.reduce((t,c)=>t+(c.d||0),0),
+    up=all.filter(c=>c.d>0).length,dn=all.filter(c=>c.d<0).length,k=sc>0?"up":sc<0?"hold":"even";
+  const n=document.createElement("div");n.className="plannote card pn-"+k;n.setAttribute("role","status");
+  n.innerHTML='<i class="pn-i">'+(k==="up"?PN_UP:k==="hold"?PN_HOLD:PN_EVEN)+'</i><div class="pn-t"><b>'
+    +(k==="up"?T('下次加点强度','Next time: a step up'):k==="hold"?T('下次缓一缓，稳住','Next time: easing off'):T('下次换了练法','Next time: mixed up'))+'</b>'
+    +'<small>'+lines.map(L=>L.lab).join(' · ')+'</small></div>'
+    +'<span class="pn-c n">'+(up?'<em class="u">↑'+up+'</em>':'')+(dn?'<em class="d">↓'+dn+'</em>':'')+'</span>';
+  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};n.addEventListener("click",bye);setTimeout(bye,4500)}
 /* the day's training as a picture (what people post): drawn on a canvas in the skin's colours, previewed, then saved or shared */
 function drawTrain(t){const {out,xs}=finToday(t),K=shColors(),d=dateObj(t),W=1080,P=72,cv=document.createElement("canvas"),c=cv.getContext("2d");
   const pr=document.createElement("i");pr.style.display="none";document.body.appendChild(pr);const kc=k=>{pr.style.color="var(--"+k+")";return getComputedStyle(pr).color};
