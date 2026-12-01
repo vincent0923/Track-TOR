@@ -281,9 +281,9 @@ h1,h2,h3,p{margin:0}
 .mask .iconbtn svg{width:15px;height:15px}
 .mask .form-body{overflow-y:auto;display:grid;gap:14px;align-content:start}
 .mask .flabel{display:grid;gap:6px;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.02em}
-.mask input,.mask select,.mask textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sub);border:1.5px solid transparent;border-radius:14px;padding:10px 12px;width:100%;min-width:0;letter-spacing:0}
+.mask input,.mask select,.mask textarea,.xnew input{font:inherit;font-size:16px;color:var(--ink);background:var(--sub);border:1.5px solid transparent;border-radius:14px;padding:10px 12px;width:100%;min-width:0;letter-spacing:0}
 .mask input[type=number]{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
-.mask input:focus{outline:none;border-color:var(--ac);background:var(--card)}
+.mask input:focus,.xnew input:focus{outline:none;border-color:var(--ac);background:var(--card)}
 .mask input.bad{border-color:var(--bad)}
 .mask .recerr{margin:0;font-size:12px;color:var(--bad);font-weight:600}
 .mask .mode-tabs{display:flex;padding:3px;border-radius:999px;background:var(--seg)}
@@ -393,6 +393,10 @@ button.dd:active b{transform:scale(.9)}
 .xlog{height:36px;padding:0 16px;font-size:13px}
 .xadds{display:flex;flex-wrap:wrap;gap:8px}
 .xadds .pill{height:32px;padding:0 12px;font-size:12px}
+.xnew{display:flex;align-items:center;gap:8px;margin-top:10px}
+.xnew input{flex:1;min-width:0;width:auto;height:40px}
+.xnew .mini{flex:none;width:40px;height:40px}
+.xnew .mini svg{width:20px;height:20px}
 .f-bottom .btn.ghost{margin-bottom:-2px}
 
 /* training plan presets */

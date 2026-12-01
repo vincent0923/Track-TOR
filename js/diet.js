@@ -345,7 +345,15 @@ function openDietEntryModal(initDate){
   function sameTotal(a,b){ return ["kcal","p","f","c","veg"].every(k=>(numVal(a[k])||0)===(numVal(b[k])||0)); }
 
   /* 总热量视图写回当天：没改就保留原有明细，改了才换成一条合计。返回 false 表示需要留在面板里 */
-  function applyTotal(){
+  /* 总数会替换掉多项明细时，保存键要长按（data-hold）；其余时候点一下就保存 */
+  function holdSync(){
+    const b = m.querySelector("[data-dsave]"); if(!b) return;
+    if(mode === "total"){ syncFormFromDOM(); }
+    const replaces = mode === "total" && formState.items.length > 1 && !sameTotal(total, dayTotal(formState.items));
+    b.toggleAttribute("data-hold", replaces);
+  }
+
+  function applyTotal(held){
     const saved = dayTotal(formState.items);
     if(sameTotal(total, saved)) return true;
     if(numVal(total.kcal) === null){
@@ -353,12 +361,17 @@ function openDietEntryModal(initDate){
       m.querySelector("#tdKcal").focus();
       return false;
     }
-    if(formState.items.length > 1 && !confirm(T("保存后会用这个总数替换当天的 "+formState.items.length+" 项明细，继续吗？","Saving replaces this day's "+formState.items.length+" items with this total. Continue?"))) return false;
+    if(formState.items.length > 1 && !held){
+      toast(T("长按保存，用这个总数替换 "+formState.items.length+" 项明细","Hold save to replace the "+formState.items.length+" items with this total"));
+      return false;
+    }
     formState.items = [{ name: TOTAL_NAME(), kcal: numVal(total.kcal), p: numVal(total.p)||0, f: numVal(total.f)||0, c: numVal(total.c)||0, veg: numVal(total.veg)||0 }];
     return true;
   }
 
   function bindModalEvents(){
+    if(!m._hs){ m._hs = 1; m.addEventListener("input", holdSync); }
+    holdSync();
     m.querySelector("[data-close]").addEventListener("click", closeIt);
     m.querySelector("#fdDate").addEventListener("change", e=>{
       syncFormFromDOM();
@@ -436,7 +449,7 @@ function openDietEntryModal(initDate){
     }
     m.querySelector("[data-dsave]").addEventListener("click", ()=>{
       syncFormFromDOM();
-      if(mode === "total" && !applyTotal()) return;
+      if(mode === "total" && !applyTotal(true)) return;
       commitDay();
       toast(T("饮食记录已保存","Diet log saved"));
       closeIt();

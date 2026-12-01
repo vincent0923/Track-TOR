@@ -6,7 +6,10 @@ const QUICK=[["pullup","引体向上","Pull-ups","个"],["pushup","俯卧撑","P
 const qOf=id=>QUICK.find(q=>q[0]===id);
 const xName=it=>{const q=qOf(it.id);return q?T(q[1],q[2]):it.name};
 window.p1XName=xName;
-let editSid=null,curDay=null;
+let editSid=null,curDay=null,naming=false;   /* naming: the name field of a move of your own is open */
+/* a move of your own counts reps (tally) or seconds (stopwatch) */
+const XU_REPS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 5v14M10 5v14M14 5v14M18 5v14M3.5 16.5l17-9"/></svg>',
+  XU_SECS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg>';
 function sessionsOn(d){return PROGRAM.filter(p=>{const s=state.sessions[p.sid];return s&&s.done&&s.date===d})}
 function xDocFor(d,make){const ss=sessionsOn(d);if(ss.length)return state.sessions[ss[0].sid];
   if(state.dayx[d])return state.dayx[d];if(!make)return null;return state.dayx[d]={date:d,xs:null}}
@@ -42,8 +45,11 @@ function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=n
       +'<div class="xsets">'+it.sets.filter(x=>x.d).map((x,i)=>'<button class="pill ac" data-act="xun" data-k="'+k+'" data-i="'+i+'" aria-label="'+T('撤销这一组','Undo this set')+'">'+x.v+unit+'</button>').join('')+'</div>'
       +'<div class="row xstep"><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="-1" aria-label="'+T('减','Less')+'">−</button><b class="n">'+v+'</b><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="1" aria-label="'+T('加','More')+'">+</button>'
       +'<span class="sp"></span><button class="pill ac xlog" data-act="xlog" data-k="'+k+'"'+(v>0?'':' disabled')+'>'+T('记一组','Log a set')+'</button></div></div>'}).join('');
-  const adds=QUICK.filter(q=>!have.has(q[0])).map(q=>'<button class="pill" data-act="xadd" data-id="'+q[0]+'">+ '+T(q[1],q[2])+'</button>').join('')+'<button class="pill" data-act="xadd" data-id="">+ '+T('其他','Other')+'</button>';
-  return '<p class="xhead">'+T('加练','Extra practice')+'</p>'+rows+'<div class="xadds">'+adds+'</div>'}
+  const adds=QUICK.filter(q=>!have.has(q[0])).map(q=>'<button class="pill" data-act="xadd" data-id="'+q[0]+'">+ '+T(q[1],q[2])+'</button>').join('')+(naming?'':'<button class="pill" data-act="xadd" data-id="">+ '+T('其他','Other')+'</button>');
+  const nm=naming?'<div class="xnew"><input data-xname maxlength="20" placeholder="'+T('动作名字','Name of the move')+'" aria-label="'+T('动作名字','Name of the move')+'">'
+    +'<button class="mini" data-act="xnew" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button>'
+    +'<button class="mini" data-act="xnew" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>':'';
+  return '<p class="xhead">'+T('加练','Extra practice')+'</p>'+rows+'<div class="xadds">'+adds+'</div>'+nm}
 function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
   const head=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dt.getDay()]+", "+MON_EN[dt.getMonth()]+" "+dt.getDate():(dt.getMonth()+1)+"月"+dt.getDate()+"日 周"+WD[dt.getDay()];
   const any=ss.length||(xDocFor(d,false)&&(xDocFor(d,false).xs||[]).some(it=>it.sets.some(x=>x.d)));
@@ -53,7 +59,7 @@ function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
     +extrasHtml(d)+(editSid?'':'<div class="sh-foot"><button class="mini" data-act="close" aria-label="'+T('关闭','Close')+'">'+ICON.x+'</button></div>');
   const body=$("#sheetBody"),sc=$("#sheet .panel").scrollTop;
   if($("#sheet").classList.contains("on")&&body.dataset.day===d){body.innerHTML=html;$("#sheet .panel").scrollTop=sc}else{openSheet(html);body.dataset.day=d}}
-function openDay(d){if(d==="today")d=today();if(d>today())return;curDay=d;editSid=null;Object.keys(pending).forEach(k=>delete pending[k]);
+function openDay(d){if(d==="today")d=today();if(d>today())return;curDay=d;editSid=null;naming=false;Object.keys(pending).forEach(k=>delete pending[k]);
   if(typeof run!=="undefined"&&run&&!run.finished)closeRun();$("#sheetBody").dataset.day="";render()}
 window.p1OpenDay=openDay;window.p1ResetSession=resetSession;
 function changed(){if(typeof engFree==="function"&&engFree())engPlanAll();lsSave();if(typeof renderAll==="function")renderAll();render();if(typeof finRefresh==="function")finRefresh()}
@@ -75,9 +81,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(typeof buzz==="function")buzz(16);if(curDay===today())celebrate(1,0);changed();return}
   if(a==="xun"){const doc=xDocFor(curDay,false),it=doc.xs[+b.dataset.k],done=it.sets.filter(x=>x.d),x=done[+b.dataset.i];it.sets.splice(it.sets.indexOf(x),1);
     if(!it.sets.length)doc.xs.splice(+b.dataset.k,1);if(doc.xs&&!doc.xs.length&&state.dayx[curDay]===doc&&!doc.note)delete state.dayx[curDay];changed();return}
-  if(a==="xadd"){let id=b.dataset.id,name,unit="个";
-    if(id){const q=qOf(id);name=q[1];unit=q[3]}else{name=(prompt(T("动作名字","Name of the move"))||"").trim();if(!name)return;id="c"+Date.now().toString(36);
-      if(confirm(T("按秒计时吗？（取消 = 按个数）","Is it timed in seconds? (Cancel = reps)")))unit="秒"}
+  if(a==="xadd"&&!b.dataset.id){naming=true;render();const i=$("#sheetBody [data-xname]");if(i)i.focus();return}
+  if(a==="xadd"||a==="xnew"){let id=b.dataset.id,name,unit="个";
+    if(a==="xnew"){const i=$("#sheetBody [data-xname]");name=(i&&i.value||"").trim();
+      if(!name){if(i){i.focus();i.classList.remove("hnudge");void i.offsetWidth;i.classList.add("hnudge")}return}
+      id="c"+Date.now().toString(36);unit=b.dataset.u;naming=false;if(typeof SFX!=="undefined")SFX.tap()}
+    else{const q=qOf(id);name=q[1];unit=q[3]}
     const doc=xDocFor(curDay,true);doc.xs=doc.xs||[];doc.xs.push({id,name,unit,sets:[]});pending[id]=lastVal(id)??(id==="pullup"?1:unit==="秒"?30:10);lsSave();render();return}
 });
 })();
