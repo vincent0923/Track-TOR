@@ -15,6 +15,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ### 改进 / Changed
 - ✅ 找歌词时去掉歌名里的「(Live)」「(feat. …)」「- Remastered」这类后缀，几位歌手只用第一位。
   Lyric lookups drop "(Live)", "(feat. …)", "- Remastered" and the like from the title, and use the first of several artists.
+- ✅ 歌词写明来源：完整播放器的歌词最上面一行「来自网易云音乐」；字幕在歌词开始前、和刚找到歌词的头 3 秒显示来源，之后换成歌词。
+  Lyrics say where they came from: the first line of the full player's lyrics reads "From NetEase Cloud Music"; the subtitles show it before the words begin and for 3 s after the lyrics arrive, then the words take over.
 
 ---
 

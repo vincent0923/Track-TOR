@@ -2091,3 +2091,4 @@ html.vt-page main{view-transition-name:page}
 #lysub.drag .ls-grip{background:var(--ac)}
 html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box-shadow:0 0 0 1px #000}
 .pill.dsave svg{width:16px;height:16px}
+.ly-in p.ly-src{font-size:12px;font-weight:600;color:var(--muted);padding-bottom:10px}
