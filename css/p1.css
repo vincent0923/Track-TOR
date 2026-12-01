@@ -2092,3 +2092,11 @@ html.vt-page main{view-transition-name:page}
 html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box-shadow:0 0 0 1px #000}
 .pill.dsave svg{width:16px;height:16px}
 .ly-in p.ly-src{font-size:12px;font-weight:600;color:var(--muted);padding-bottom:10px}
+/* the progress bar can be dragged to a point in the song (when the player allows it); a timed lyric line can be tapped */
+.sp-prog.seek{position:relative;height:6px;cursor:pointer;touch-action:none;overflow:visible}
+.sp-prog.seek::after{content:"";position:absolute;inset:-14px 0}
+.sp-prog.seek i{position:relative}
+.sp-prog.seek i::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--ac);transform:scale(0);transition:transform .2s var(--spring)}
+.sp-prog.seek.drag i::after,.sp-prog.seek:active i::after{transform:scale(1)}
+.sp-prog.drag{height:9px}
+.sp-lyr.sync .ly-in p:not(.ly-src):not(.gap){cursor:pointer}

@@ -281,7 +281,15 @@ function spPaint(){spGroove();if(typeof lampSync==="function")lampSync();let el=
   if(el._h!==h){el._h=h;el.innerHTML=h;const ly=el.querySelector(".mp-ly");if(ly&&typeof holdBind==="function")holdBind(ly,()=>{LS_SUB.held=Date.now();lyrSrcOpen()})}
   el.classList.toggle("playing",!!(s&&s.playing));if(window.LS_SUB&&LS_SUB.on&&!LS_SUB.el)lySub();spTick();if(spSheetOpen()&&SP.view!=="pl")spPaintSheet();else if(SP.view==="pl")spMarkPl()}
 function spTick(){const s=SP.st,el=document.getElementById("mini");if(!el||!s)return;const p=s.dur?spNow()/s.dur:0;el.style.setProperty("--p",p);
-  const f=document.querySelector(".sp-full");if(f){f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):SP.sys?"":T("直播","Live")}}}
+  const f=document.querySelector(".sp-full");if(f&&!f.querySelector(".sp-prog.drag")){f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):SP.sys?"":T("直播","Live")}}}
+/* jump to a point in the song: the phone's player (when it allows seeking), a free song from Audius (not live radio), or
+   Spotify. Returns false when this one can't be moved */
+function spCanSeek(){const s=SP.st;if(!s||!s.dur||SP.demo)return false;if(SP.sys)return s.canSeek!==false;if(SP.free)return !!(FR.a&&isFinite(FR.a.duration));return true}
+function spSeek(ms){const s=SP.st;if(!spCanSeek())return false;ms=Math.max(0,Math.min(s.dur-500,ms));s.pos=ms;SP.at=Date.now();
+  if(SP.sys){const bm=typeof sysBM==="function"&&sysBM();if(bm)bm.control({pkg:SYS.pkg||undefined,action:"seek",ms}).catch(()=>{})}
+  else if(SP.free){try{FR.a.currentTime=ms/1000}catch(e){}}
+  else spApi("/me/player/seek?position_ms="+Math.round(ms),"PUT").catch(()=>{});
+  LY.at=-2;if(window.LS_SUB)LS_SUB.at=-99;spTick();if(typeof lyrSync==="function")lyrSync();return true}
 const spFmt=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
 
 /* ---------- the full player (bottom sheet) ---------- */
@@ -408,6 +416,9 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
   put(r.lines[i].w,nxt?nxt.w:"",i)}
 function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)return;w.classList.toggle("lyr",LY.on);clearInterval(LY.t);if(!LY.on)return;
   const box=w.querySelector(".sp-lyr"),s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");
+  /* a tap on a timed line jumps the song there */
+  if(!box._seek){box._seek=1;box.addEventListener("click",e=>{const p=e.target.closest(".ly-in p:not(.ly-src)");if(!p)return;const r=LY.cache.get(LY.key);if(!r||!r.sync)return;
+    const i=[...box.querySelectorAll(".ly-in p:not(.ly-src)")].indexOf(p),l=r.lines[i];if(l&&spSeek(l.t)){SFX.tap();buzz(6)}})}
   const show=r=>{if(LY.key===key&&box.dataset.k===key)return;LY.key=key;LY.at=-1;box.dataset.k=key;box.classList.toggle("sync",!!(r&&r.sync));
     box.innerHTML=r===undefined?'<p class="ly-msg muted">…</p>':!r||!r.lines.length?'<p class="ly-msg muted">'+(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics found for this song'))+'</p>'
       :'<div class="ly-in">'+(lyrFrom(r)?'<p class="ly-src">'+esc(lyrFrom(r))+'</p>':'')+r.lines.map(l=>l.w?'<p>'+esc(l.w)+'</p>':'<p class="gap"></p>').join("")+'</div>';box.scrollTop=0};
@@ -427,6 +438,11 @@ function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(
     ;
   f.querySelectorAll("[data-sp]").forEach(b=>b.addEventListener("click",()=>spCmd(b.dataset.sp)));
   {const lb0=f.querySelector("[data-lyr]");if(typeof holdBind==="function")holdBind(lb0,()=>{LY.held=Date.now();lyrSrcOpen()})}
+  {const pr=f.querySelector(".sp-prog");if(pr&&spCanSeek()){pr.classList.add("seek");let drag=0;
+    const at=x=>{const r=pr.getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/r.width))},show=v=>{f.style.setProperty("--p",v);const t=f.querySelectorAll(".sp-time span");if(t.length===2){const ms=v*SP.st.dur;t[0].textContent=spFmt(ms);t[1].textContent="-"+spFmt(SP.st.dur-ms)}};
+    pr.addEventListener("pointerdown",e=>{drag=1;pr.setPointerCapture(e.pointerId);pr.classList.add("drag");show(at(e.clientX));buzz(6)});
+    pr.addEventListener("pointermove",e=>{if(drag)show(at(e.clientX))});
+    const up=e=>{if(!drag)return;drag=0;pr.classList.remove("drag");spSeek(at(e.clientX)*SP.st.dur);SFX.tap()};pr.addEventListener("pointerup",up);pr.addEventListener("pointercancel",()=>{drag=0;pr.classList.remove("drag");spTick()})}}
   f.querySelector("[data-lyr]").addEventListener("click",e=>{if(Date.now()-(LY.held||0)<700)return;const lb=e.currentTarget;LY.on=!LY.on;try{localStorage.setItem(PK+"lyr",LY.on?"1":"")}catch(err){}lb.classList.toggle("on",LY.on);lb.setAttribute("aria-pressed",LY.on);SFX.tap();buzz(6);lyrPaint()});
   f.querySelector(".sp-vol input").addEventListener("input",e=>spVol(+e.target.value));f.querySelector("[data-sppl]").addEventListener("click",spPlView);spTick()}
 /* ---------- playlists: the user's own and followed ones; tap one to play it from the start (or shuffled) ---------- */
