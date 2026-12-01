@@ -1556,10 +1556,10 @@ html.touching.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-stat
    theme palette, gel button, secondary capsule, switch, slider, tabs, progress, dock and brushed-metal window */
 :root[data-theme="aqua"]{--bg:#EEF0F3;--glow:none;--card:#F7F8FA;--line:rgba(51,56,63,.1);--lit:inset 0 1px 0 #fff;--sub:#E4E7EC;--seg:#E4E7EC;--dark:#F4F5F8;--dark-solid:#E4E7EC;--dark-line:#AEB3BC;--track:#D7DBE2;--ink:#33383F;--muted:#686E77;--ac:#2F7DE0;--on-ac:#fff;--ac-soft:rgba(47,125,224,.14);--ac-text:#1C5FB8;--st1:rgba(47,125,224,.22);--st2:rgba(47,125,224,.58);--push:#2F7DE0;--pull:#43A12F;--third:#E0A31F;--kpush:var(--push);--kpull:var(--pull);--kthird:var(--third);--good:#43A12F;--bad:#E03A2F;--sleep:#7C6CD8;
   --aqua-accent:#2F7DE0;--gel-hi:color-mix(in oklab,var(--aqua-accent) 38%,white);--gel-light:color-mix(in oklab,var(--aqua-accent) 62%,white);--gel-mid:color-mix(in oklab,var(--aqua-accent) 90%,white);--gel-deep:color-mix(in oklab,var(--aqua-accent) 85%,black);--gel-edge:color-mix(in oklab,var(--aqua-accent) 72%,black);
-  --gel:linear-gradient(180deg,var(--gel-light) 0%,var(--gel-mid) 50%,var(--aqua-accent) 100%);
-  --gel-sh:inset 0 1px 0 rgba(255,255,255,.45),0 1px 1px rgba(0,0,0,.2),0 0 0 1px var(--gel-edge);
-  --shine:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));
-  --capsule:linear-gradient(180deg,#FFFFFF 0%,#F3F4F6 50%,#E5E7EB 100%);--capsule-sh:inset 0 1px 0 #fff,0 1px 1px rgba(0,0,0,.12),0 0 0 1px #A9AEB6;
+  --gel:linear-gradient(180deg,color-mix(in oklab,var(--aqua-accent) 45%,white) 0%,color-mix(in oklab,var(--aqua-accent) 68%,white) 48%,color-mix(in oklab,var(--aqua-accent) 88%,white) 52%,color-mix(in oklab,var(--aqua-accent) 64%,white) 100%);
+  --gel-sh:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 4px rgba(255,255,255,.35),0 1px 2px rgba(20,60,130,.3),0 0 0 1px var(--gel-edge);
+  --shine:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.05));
+  --capsule:linear-gradient(180deg,#FFFFFF 0%,#F2F3F5 48%,#E4E6EA 52%,#F2F3F5 100%);--capsule-sh:inset 0 1px 1px #fff,0 1px 2px rgba(20,40,80,.16),0 0 0 1px #A9AEB6;
   --pin:repeating-linear-gradient(180deg,#F4F6FA 0 2px,#EAEEF4 2px 4px);
   --metal:repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 1px,rgba(0,0,0,.03) 1px 2px),linear-gradient(180deg,#D9DBDE 0%,#C3C6CA 100%);
   --win-sh:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 1px rgba(40,45,55,.28),0 14px 30px -10px rgba(30,40,60,.3),0 3px 8px rgba(30,40,60,.14);
@@ -1587,7 +1587,7 @@ html.touching.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-stat
 /* switch: grey groove, gel when on, polished metal thumb */
 :root[data-theme="aqua"] .opt .sw{width:44px;height:24px;background:linear-gradient(180deg,#C9CCD1 0%,#DFE2E6 60%,#ECEEF2 100%);box-shadow:inset 0 2px 3px rgba(20,30,50,.25),0 0 0 1px #8B909A}
 :root[data-theme="aqua"] .opt[aria-checked="true"] .sw{background:linear-gradient(180deg,var(--gel-deep) 0%,var(--gel-mid) 55%,var(--gel-hi) 100%);box-shadow:inset 0 2px 3px rgba(10,40,90,.35),0 0 0 1px var(--gel-edge)}
-:root[data-theme="aqua"] .opt .sw::after{top:2px;left:2px;width:20px;height:20px;background:linear-gradient(180deg,#FFFFFF 0%,#ECEEF1 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(20,30,50,.35),0 0 0 1px #8B909A}
+:root[data-theme="aqua"] .opt .sw::after{top:2px;left:2px;width:20px;height:20px;background:radial-gradient(circle at 50% 30%,#fff,#E4E7EB 70%,#D4D8DE 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(20,30,50,.35),0 0 0 1px #8B909A}
 :root[data-theme="aqua"] .opt[aria-checked="true"] .sw::after{transform:translateX(20px)}
 /* dock: the translucent shelf; the chosen tab is a gel lozenge */
 :root[data-theme="aqua"] .dock{background:linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(235,238,243,.94) 100%);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px rgba(20,40,80,.08),0 16px 38px rgba(30,40,60,.18)}
@@ -1601,7 +1601,7 @@ html.touching.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-stat
 :root[data-theme="aqua"] .fstack[data-fs="hero"] .fs-peek i{background:#C9CCD0}
 :root[data-theme="aqua"] .fstack>.fs-top,:root[data-theme="aqua"] .fstack[data-fs="hero"]>.fs-top{box-shadow:var(--win-sh)}
 :root[data-theme="aqua"] .toast{background:rgba(30,32,36,.85);color:#fff;border:0;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.3)}
-:root[data-theme="aqua"] .knobw .knob{background:linear-gradient(180deg,#FFFFFF 0%,#ECEEF1 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px #8B909A,0 6px 12px -6px rgba(20,30,50,.4)}
+:root[data-theme="aqua"] .knobw .knob{background:radial-gradient(circle at 50% 30%,#fff,#E4E7EB 70%,#D4D8DE 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px #8B909A,0 6px 12px -6px rgba(20,30,50,.4)}
 :root[data-theme="aqua"] .knobw .knob i{background:var(--aqua-accent)}
 /* bars: the slider groove; filled bricks are gel */
 :root[data-theme="aqua"] .bricks{background:#fff;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
@@ -1616,7 +1616,7 @@ html.touching.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-stat
    Linux "Midnight OS X" / brushed themes); same gel recipe, the accent gel stays blue, capsules turn graphite */
 :root[data-theme="aqua"][data-mode="dark"]{--bg:#3B4048;--card:#4B515A;--line:rgba(255,255,255,.1);--lit:inset 0 1px 0 rgba(255,255,255,.12);--sub:#424750;--seg:#424750;--dark:#4B515A;--dark-solid:#424750;--dark-line:#2A2E34;--track:#353A41;--ink:#EEF0F3;--muted:#B7BDC6;--ac:#3A8AF0;--ac-soft:rgba(90,162,245,.18);--ac-text:#8CC0FA;--st1:rgba(90,162,245,.25);--st2:rgba(90,162,245,.6);--push:#5AA2F5;--pull:#6BCB55;--third:#F5B731;--good:#6BCB55;--bad:#F2604D;--sleep:#A99BF0;
   --aqua-accent:#3A8AF0;
-  --capsule:linear-gradient(180deg,#6E747D 0%,#5A6069 50%,#4B5159 100%);--capsule-sh:inset 0 1px 0 rgba(255,255,255,.2),0 1px 1px rgba(0,0,0,.4),0 0 0 1px #23272C;
+  --capsule:linear-gradient(180deg,#7E848D 0%,#656B74 48%,#555B64 52%,#676D76 100%);--capsule-sh:inset 0 1px 1px rgba(255,255,255,.28),0 1px 2px rgba(0,0,0,.4),0 0 0 1px #23272C;
   --pin:repeating-linear-gradient(180deg,#3E434B 0 2px,#383D45 2px 4px);
   --metal:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.05) 1px 2px),linear-gradient(180deg,#6A6F76 0%,#4E5259 100%);
   --win-sh:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.45),0 14px 30px -10px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.3);color-scheme:dark}
