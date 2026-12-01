@@ -6,6 +6,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.04a] — 2026-12-02
+
+### 新增 / Added
+- ✅ **歌词来源**：长按任何一个歌词键（或 设定 › 进阶 › 歌词来源）选去哪些歌词服务器找：LRCLIB、网易云音乐、QQ 音乐、酷狗、lyrics.ovh。默认只开一个英文歌的（LRCLIB）和一个中文歌的（网易云），开得越多越慢；中文歌先问中文的服务器。面板下面写着上一首在哪找到、或者试过哪些都没有，还能「重新找这首的歌词」。
+  **Lyric sources**: hold either lyrics key (or Settings › Advanced › Lyric sources) to pick which lyric servers to ask: LRCLIB, NetEase Cloud Music, QQ Music, Kugou, lyrics.ovh. By default one for English songs (LRCLIB) and one for Chinese songs (NetEase), since each extra one adds waiting; Chinese songs ask the Chinese servers first. Below: where the last song was found, or which servers came up empty, and "Look this song up again".
+
+### 改进 / Changed
+- ✅ 找歌词时去掉歌名里的「(Live)」「(feat. …)」「- Remastered」这类后缀，几位歌手只用第一位。
+  Lyric lookups drop "(Live)", "(feat. …)", "- Remastered" and the like from the title, and use the first of several artists.
+
+---
+
 ## [v2.03a] — 2026-12-02
 
 ### 新增 / Added

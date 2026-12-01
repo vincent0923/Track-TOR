@@ -253,7 +253,7 @@ function spGroove(){const de=document.documentElement,s=SP.st,on=!!(s&&s.playing
 function spPaint(){spGroove();if(typeof lampSync==="function")lampSync();let el=document.getElementById("mini");const on=SP.demo||SP.free||SP.sys||(spMode()==="on"&&SP.tok);
   document.body.classList.toggle("has-mini",!!on);if(!on){if(el)el.remove();if(window.LS_SUB&&LS_SUB.el)lySub();return}
   if(!el){el=document.createElement("div");el.id="mini";el.className="mini-pl";document.body.appendChild(el);
-    el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(b.dataset.sp==="lysub"){lySubToggle();return}if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}spOpen()});
+    el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(b.dataset.sp==="lysub"){if(Date.now()-(LS_SUB.held||0)<700)return;lySubToggle();return}if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}spOpen()});
     /* free radio: hold the next button to change channel; a see-through fill sweeps across the cover from the left,
        and when it covers it the channel changes; let go before that and it's an ordinary skip */
     let hT=0;const hEnd=()=>{clearTimeout(hT);hT=0;const f=el.querySelector(".mp-hold>i");if(f){f.style.transition="transform .2s ease-out";f.style.transform="translateX(-101%)"}};
@@ -278,7 +278,7 @@ function spPaint(){spGroove();if(typeof lampSync==="function")lampSync();let el=
     +'<button class="mp-b mp-ly'+(window.LS_SUB&&LS_SUB.on?' on':'')+'" data-sp="lysub" aria-pressed="'+!!(window.LS_SUB&&LS_SUB.on)+'" aria-label="'+T("歌词字幕","Lyrics subtitles")+'">'+LY_ICON+'</button>'
     +'<button class="mp-b" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s&&s.playing?SPI.pause:SPI.play)+'</button>'
     +'<button class="mp-b mp-n" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button><i class="mp-bar"></i>';
-  if(el._h!==h){el._h=h;el.innerHTML=h}
+  if(el._h!==h){el._h=h;el.innerHTML=h;const ly=el.querySelector(".mp-ly");if(ly&&typeof holdBind==="function")holdBind(ly,()=>{LS_SUB.held=Date.now();lyrSrcOpen()})}
   el.classList.toggle("playing",!!(s&&s.playing));if(window.LS_SUB&&LS_SUB.on&&!LS_SUB.el)lySub();spTick();if(spSheetOpen()&&SP.view!=="pl")spPaintSheet();else if(SP.view==="pl")spMarkPl()}
 function spTick(){const s=SP.st,el=document.getElementById("mini");if(!el||!s)return;const p=s.dur?spNow()/s.dur:0;el.style.setProperty("--p",p);
   const f=document.querySelector(".sp-full");if(f){f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):SP.sys?"":T("直播","Live")}}}
@@ -295,7 +295,7 @@ function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span class="sp-
    Remembered per song for this run; the view itself (on or off) is remembered (tracktor-p1-lyr) ---------- */
 const LY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M9 9.5v2.5M9 9.5h1.6M13.5 9.5V12M13.5 9.5h1.6" stroke-width="2.2"/></svg>';
 const LY={on:(()=>{try{return localStorage.getItem(PK+"lyr")==="1"}catch(e){return false}})(),cache:new Map(),key:"",at:-1,t:0};
-async function lyrText(url){if(IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative){const r=await window.Capacitor.Plugins.BgNative.fetchText({url});return r&&r.status<400?r.text:""}
+async function lyrText(url,headers){if(IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative){const r=await window.Capacitor.Plugins.BgNative.fetchText(headers?{url,headers}:{url});return r&&r.status<400?r.text:""}
   const r=await fetch(url);return r.ok?r.text():""}
 /* credits (作词 : …, Producer: …) aren't lyrics: dropped */
 const LY_CRED=/^(作词|作曲|编曲|制作人|监制|混音|母带|混音\/母带|企划|宣发|封面|艺人|统筹|录音|和声|吉他|贝斯|鼓|弦乐|钢琴|出品|发行|OP|SP|ISRC|Lyrics|Lyricist|Composer|Arranger|Producer|Mixing|Mastering)[^:：]{0,12}[:：]/i;
@@ -305,20 +305,52 @@ function lyrLrc(t){const out=[];String(t||"").split(/\r?\n/).forEach(l=>{const t
 function lyrParse(j){if(!j)return null;if(j.syncedLyrics){const r=lyrLrc(j.syncedLyrics);if(r)return r}
   if(j.plainLyrics)return {sync:0,lines:j.plainLyrics.split(/\r?\n/).map(w=>({t:0,w:w.trim()})).filter(l=>!LY_CRED.test(l.w))};if(j.instrumental)return {sync:0,lines:[],inst:1};return null}
 /* NetEase Cloud Music: by far the most Chinese songs. No CORS, so only through the app's own fetch */
+/* the closest of a server's search results: same name, same artist, same length */
+function lyrPickSong(songs,title,artist,dur){const norm=x=>String(x||"").toLowerCase().replace(/[\s()（）\[\]【】\-–—'"·.]/g,""),tn=norm(title),an=norm(artist);
+  const sc=s=>(norm(s.name)===tn?4:norm(s.name).includes(tn)||tn.includes(norm(s.name))?2:0)+((s.artists||[]).some(a=>an&&(an.includes(norm(a.name))||norm(a.name).includes(an)))?3:0)+(dur&&s.duration&&Math.abs(s.duration-dur)<4000?2:0);
+  const best=songs.map(s=>[sc(s),s]).sort((a,b)=>b[0]-a[0])[0];return best&&best[0]>=4?best[1]:null}
+/* NetEase Cloud Music: the most Chinese songs (app only: no CORS) */
 async function lyrNetease(title,artist,dur){if(!IN_APP)return null;const q=encodeURIComponent((title+" "+(artist||"")).trim());
-  try{const r=JSON.parse(await lyrText("https://music.163.com/api/search/get?s="+q+"&type=1&limit=10")||"{}"),songs=(r.result&&r.result.songs)||[];if(!songs.length)return null;
-    const norm=x=>String(x||"").toLowerCase().replace(/[\s()（）\[\]【】\-–—'"·.]/g,""),tn=norm(title),an=norm(artist);
-    const sc=s=>(norm(s.name)===tn?4:norm(s.name).includes(tn)||tn.includes(norm(s.name))?2:0)+((s.artists||[]).some(a=>an&&(an.includes(norm(a.name))||norm(a.name).includes(an)))?3:0)+(dur&&s.duration&&Math.abs(s.duration-dur)<4000?2:0);
-    const best=songs.map(s=>[sc(s),s]).sort((a,b)=>b[0]-a[0])[0];if(!best||best[0]<4)return null;
-    const l=JSON.parse(await lyrText("https://music.163.com/api/song/lyric?id="+best[1].id+"&lv=1&tv=-1")||"{}");if(l.nolyric||l.pureMusic)return {sync:0,lines:[],inst:1};
+  try{const r=JSON.parse(await lyrText("https://music.163.com/api/search/get?s="+q+"&type=1&limit=10")||"{}"),best=lyrPickSong((r.result&&r.result.songs)||[],title,artist,dur);if(!best)return null;
+    const l=JSON.parse(await lyrText("https://music.163.com/api/song/lyric?id="+best.id+"&lv=1&tv=-1")||"{}");if(l.nolyric||l.pureMusic)return {sync:0,lines:[],inst:1};
     return lyrLrc(l.lrc&&l.lrc.lyric)}catch(e){return null}}
-async function lyrFetch(title,artist,dur){const q=k=>encodeURIComponent(k||""),base="https://lrclib.net/api/",cjk=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(title+artist);
-  if(cjk){const n=await lyrNetease(title,artist,dur);if(n)return n}
+/* LRCLIB: free and open, mostly songs in English, many timed */
+async function lyrLrclib(title,artist,dur){const q=k=>encodeURIComponent(k||""),base="https://lrclib.net/api/";
   try{const t=await lyrText(base+"get?track_name="+q(title)+"&artist_name="+q(artist)+(dur>0?"&duration="+Math.round(dur/1000):""));if(t){const r=lyrParse(JSON.parse(t));if(r)return r}}catch(e){}
   for(const u of [base+"search?track_name="+q(title)+"&artist_name="+q(artist),base+"search?q="+q(title+" "+(artist||""))])
     try{const a=JSON.parse(await lyrText(u)||"[]");if(Array.isArray(a)&&a.length){const best=a.find(x=>x.syncedLyrics&&(!dur||Math.abs(x.duration*1000-dur)<4000))||a.find(x=>x.syncedLyrics)||a.find(x=>x.plainLyrics);const r=lyrParse(best);if(r)return r}}catch(e){}
-  if(!cjk){const n=await lyrNetease(title,artist,dur);if(n)return n}
   return null}
+/* QQ Music (app only: no CORS; asks for its own page as Referer) */
+async function lyrQQ(title,artist,dur){if(!IN_APP)return null;const H={Referer:"https://y.qq.com/"};
+  try{const req={req:{module:"music.search.SearchCgiService",method:"DoSearchForQQMusicDesktop",param:{query:(title+" "+(artist||"")).trim(),num_per_page:8,page_num:1,search_type:0}}};
+    const d=JSON.parse(await lyrText("https://u.y.qq.com/cgi-bin/musicu.fcg?data="+encodeURIComponent(JSON.stringify(req)),H)||"{}"),L=(((d.req||{}).data||{}).body||{}).song;
+    const list=(L&&L.list||[]).map(x=>({id:x.mid,name:x.name,artists:(x.singer||[]).map(a=>({name:a.name})),duration:(x.interval||0)*1000}));const best=lyrPickSong(list,title,artist,dur);if(!best)return null;
+    const l=JSON.parse(await lyrText("https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid="+best.id+"&format=json&nobase64=1&g_tk=5381",H)||"{}");
+    return lyrLrc(String(l.lyric||"").replace(/&#(\d+);/g,(m,n)=>String.fromCharCode(+n)))}catch(e){return null}}
+/* Kugou (app only): its lyric search goes by name and length, the file comes back in base64 */
+async function lyrKugou(title,artist,dur){if(!IN_APP)return null;
+  try{const d=JSON.parse(await lyrText("https://lyrics.kugou.com/search?ver=1&man=yes&client=pc&keyword="+encodeURIComponent((artist?artist+" - ":"")+title)+(dur>0?"&duration="+Math.round(dur):""))||"{}"),c=(d.candidates||[])[0];if(!c)return null;
+    const l=JSON.parse(await lyrText("https://lyrics.kugou.com/download?ver=1&client=pc&id="+c.id+"&accesskey="+c.accesskey+"&fmt=lrc&charset=utf8")||"{}");if(!l.content)return null;
+    const bin=atob(l.content),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return lyrLrc(new TextDecoder().decode(u8))}catch(e){return null}}
+/* lyrics.ovh: words only (no timing), songs in English */
+async function lyrOvh(title,artist){if(!artist)return null;try{const j=JSON.parse(await lyrText("https://api.lyrics.ovh/v1/"+encodeURIComponent(artist)+"/"+encodeURIComponent(title))||"{}");
+  return j.lyrics?{sync:0,lines:j.lyrics.split(/\r?\n/).map(w=>({t:0,w:w.trim()}))}:null}catch(e){return null}}
+/* the lyric servers (Settings › Advanced › Lyrics, or hold a lyrics key): by default one for songs in English and one for
+   songs in Chinese, since every server more is one more wait when a song isn't found. cov: what it covers best; app:
+   reachable only from the app */
+const LY_SRC=[{id:"lrclib",n:["LRCLIB","LRCLIB"],cov:"en",def:1,f:lyrLrclib},{id:"netease",n:["网易云音乐","NetEase Cloud Music"],cov:"zh",def:1,app:1,f:lyrNetease},
+  {id:"qq",n:["QQ 音乐","QQ Music"],cov:"zh",app:1,f:lyrQQ},{id:"kugou",n:["酷狗","Kugou"],cov:"zh",app:1,f:lyrKugou},{id:"ovh",n:["lyrics.ovh","lyrics.ovh"],cov:"en",f:lyrOvh}];
+const LY_SRC_K=PK+"lysrc";
+function lySrcOn(){try{const a=JSON.parse(localStorage.getItem(LY_SRC_K));if(Array.isArray(a))return a}catch(e){}return LY_SRC.filter(x=>x.def).map(x=>x.id)}
+/* the name as a lyric server knows it: no "(Live)", "(feat. …)", "- Remastered 2011"; the first of several artists */
+const lyrClean=t=>String(t||"").replace(/\s*[(（\[【][^)）\]】]*[)）\]】]\s*/g," ").replace(/\s+-\s+.*(remaster|live|version|edit|mix|版).*$/i,"").trim()||String(t||"");
+const lyrArtist=a=>String(a||"").split(/\s*(?:,|，|、|&|\/|;| feat\.? | ft\.? | x )\s*/i)[0].trim();
+async function lyrFetch(title0,artist0,dur){const title=lyrClean(title0),artist=lyrArtist(artist0),cjk=/[぀-ヿ㐀-鿿가-힯]/.test(title+artist),on=lySrcOn();
+  const list=LY_SRC.filter(x=>on.includes(x.id)&&(!x.app||IN_APP)).sort((a,b)=>((a.cov==="zh")===cjk?0:1)-((b.cov==="zh")===cjk?0:1));
+  let plain=null;const tried=[];
+  for(const x of list){tried.push(x.id);let r=null;try{r=await x.f(title,artist,dur)}catch(e){}
+    if(r&&r.sync){LY.last={t:title0,from:x.id,tried};return r}if(r&&!plain&&(r.lines.length||r.inst))plain=[r,x.id]}
+  LY.last={t:title0,from:plain?plain[1]:"",tried};return plain?plain[0]:null}
 /* the lyrics of the song playing, once per song: the player's own, else looked up; both views read LY.cache */
 function lyrLoad(s,key){if(s.lyr&&!LY.cache.get(key)){const r=lyrLrc(s.lyr);if(r){LY.cache.set(key,r);return}}if(LY.cache.has(key))return;LY.cache.set(key,undefined);
   lyrFetch(s.title,s.artist,s.dur).then(r=>{LY.cache.set(key,r);LY.key="";if(SP.st&&(SP.st.title+"|"+SP.st.artist)===key)lyrPaint()})}
@@ -367,7 +399,8 @@ function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(
     +'<button class="btn ghost sp-plbtn" type="button" data-sppl>'+SPI.list+'<span>'+T('歌单','Playlists')+'</span>'+SPI.down+'</button>'
     ;
   f.querySelectorAll("[data-sp]").forEach(b=>b.addEventListener("click",()=>spCmd(b.dataset.sp)));
-  f.querySelector("[data-lyr]").addEventListener("click",e=>{const lb=e.currentTarget;LY.on=!LY.on;try{localStorage.setItem(PK+"lyr",LY.on?"1":"")}catch(err){}lb.classList.toggle("on",LY.on);lb.setAttribute("aria-pressed",LY.on);SFX.tap();buzz(6);lyrPaint()});
+  {const lb0=f.querySelector("[data-lyr]");if(typeof holdBind==="function")holdBind(lb0,()=>{LY.held=Date.now();lyrSrcOpen()})}
+  f.querySelector("[data-lyr]").addEventListener("click",e=>{if(Date.now()-(LY.held||0)<700)return;const lb=e.currentTarget;LY.on=!LY.on;try{localStorage.setItem(PK+"lyr",LY.on?"1":"")}catch(err){}lb.classList.toggle("on",LY.on);lb.setAttribute("aria-pressed",LY.on);SFX.tap();buzz(6);lyrPaint()});
   f.querySelector(".sp-vol input").addEventListener("input",e=>spVol(+e.target.value));f.querySelector("[data-sppl]").addEventListener("click",spPlView);spTick()}
 /* ---------- playlists: the user's own and followed ones; tap one to play it from the start (or shuffled) ---------- */
 const SP_DEMO_PL=[["晨练","Morning push"],["引体专用","Pull-up power"],["慢跑","Easy run"],["拉伸放松","Stretch & cool down"],["老歌","Oldies"],["专注","Focus"]].map(([z,e],i)=>({name:T(z,e),uri:"demo:"+i,n:[24,41,58,17,93,30][i],art:"",hue:[12,220,150,280,40,190][i]}));
@@ -489,3 +522,20 @@ function spStop(){clearInterval(SP.poll);SP.poll=0;SP.demo=false;SP.sys=false;if
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(SP.pending)setTimeout(spResume,300);const had=!!SP.tok;spLoad();if(!had&&SP.tok&&spMode()==="on"){spStart();return}if(SP.poll&&!SP.demo)spPull()});
 addEventListener("storage",e=>{if(e.key===SP_K){spLoad();if(SP.tok&&spMode()==="on"&&!SP.poll)spStart()}});
 spLoad();spCallback().finally(spStart);
+
+/* Settings › Advanced › Lyrics (also: hold either lyrics key): which lyric servers to ask, in the order songs need them;
+   below, what happened to the last song looked up, and a key to look it up again */
+function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","English songs"),zh:T("中文歌","Chinese songs")};
+  const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'>'+LY_ICON+'<span class="sp">'+T(x.n[0],x.n[1])+'<small class="muted" style="display:block;font-size:12px;font-weight:500">'+cov[x.cov]+'</small></span><span class="sw" aria-hidden="true"></span></button>';
+  const L=LY.last,nm=id=>{const x=LY_SRC.find(y=>y.id===id);return x?T(x.n[0],x.n[1]):id};
+  const last=L?'<p class="calc-msg" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(nm).join("、")+"，都没有",": not on "+L.tried.map(nm).join(", ")))+'</p>':'';
+  const S=p1Sheet(T("歌词来源","Lyric sources"),'<p class="calc-msg" style="margin:0">'+T("开得越多越容易找到，没找到时也等得越久。","More servers find more songs, and take longer when a song isn't anywhere.")+'</p><div class="setlist">'+LY_SRC.map(row).join("")+'</div>'+last
+    +(SP.st&&SP.st.title?'<button class="btn ghost wide" type="button" data-lyagain>'+T("重新找这首的歌词","Look this song up again")+'</button>':''),'<span></span>');
+  S.m.addEventListener("click",e=>{const b=e.target.closest("[data-lys]");
+    if(b){const id=b.dataset.lys;if(on.has(id))on.delete(id);else on.add(id);if(!on.size){on.add(id);toast(T("至少留一个","Keep at least one"));buzz([20,30,20]);return}
+      try{localStorage.setItem(LY_SRC_K,JSON.stringify([...on]))}catch(err){}b.setAttribute("aria-checked",on.has(id));buzz(8);[...LY.cache.keys()].forEach(k=>{if(LY.cache.get(k)===null)LY.cache.delete(k)});return}
+    if(e.target.closest("[data-lyagain]")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();buzz(8);toast(T("在找…","Looking…"));
+      lyrLoad(s,key);const wait=setInterval(()=>{const r=LY.cache.get(key);if(r===undefined)return;clearInterval(wait);toast(r?T("找到了","Found"):T("还是没有","Still nothing"));
+        if(S.m.isConnected){S.close();lyrSrcPanel()}},300)}})}
+function lyrSrcOpen(){const open=!!document.querySelector("#sheet.on");if(open&&typeof closeSheet==="function")closeSheet(true);setTimeout(()=>{if(typeof bridge==="function")bridge("p1:lyrics");else lyrSrcPanel()},open?250:0)}
+if(window.p1Reg)p1Reg("lyrics",lyrSrcPanel);
