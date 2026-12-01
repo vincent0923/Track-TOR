@@ -2090,3 +2090,4 @@ html.vt-page main{view-transition-name:page}
 .ls-grip::after{content:"";position:absolute;inset:-18px -22px}
 #lysub.drag .ls-grip{background:var(--ac)}
 html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box-shadow:0 0 0 1px #000}
+.pill.dsave svg{width:16px;height:16px}
