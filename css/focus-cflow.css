@@ -71,12 +71,12 @@
 .cflow .cf-card.art .cf-pips i.dn{background:#fff}
 .cflow .cf-fly.cf-fly{z-index:200!important;transform:none;animation:none;transition:transform .5s cubic-bezier(.5,0,.75,0),opacity .5s ease-in}
 .cflow .cf-fly.cf-fly.go{transform:translate(var(--fx),var(--fy)) scale(.16);opacity:.2}
-.f-setrow:has(.cf-mini) .f-sets{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 4%,#000 36%,#000 68%,transparent 82%);mask-image:linear-gradient(90deg,transparent 0,transparent 4%,#000 36%,#000 68%,transparent 82%)}
-.cf-mini{position:absolute;right:14px;top:50%;width:52px;height:46px;margin-top:-26px;transition:transform .3s var(--spring)}
+/* the other stack sits flat in the empty space left of the cover, clear of the set row and its + */
+.cf-mini{position:absolute;left:max(12px,calc(50% - var(--cf,150px)/2 - 74px));top:-92px;width:52px;height:46px;transition:transform .3s var(--spring)}
 .cf-mini:active{transform:scale(.9)}
 .cf-mini .mc{position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:7px;background:var(--card) center/cover no-repeat;box-shadow:0 4px 10px -3px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
 .cf-mini .mc.plain{box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(0,0,0,.35)}
-.cf-mini.two .mc:first-child{right:12px;bottom:6px;transform:perspective(120px) rotateY(28deg) scale(.86);filter:brightness(.8)}
+.cf-mini.two .mc:first-child{right:10px;bottom:7px;transform:scale(.86);filter:brightness(.8)}
 .cf-mini .mb{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.35),0 0 0 1px var(--line)}
 .cf-mini.dn .mb{background:var(--ac);color:var(--on-ac)}
 .cf-mini .mb svg{width:11px;height:11px}
