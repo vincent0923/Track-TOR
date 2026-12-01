@@ -294,9 +294,12 @@ function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span class="sp-
    no key). Timed lyrics follow the song, the line being sung in the middle and bright; untimed ones just scroll.
    Remembered per song for this run; the view itself (on or off) is remembered (tracktor-p1-lyr) ---------- */
 const LY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M9 9.5v2.5M9 9.5h1.6M13.5 9.5V12M13.5 9.5h1.6" stroke-width="2.2"/></svg>';
-const LY={on:(()=>{try{return localStorage.getItem(PK+"lyr")==="1"}catch(e){return false}})(),cache:new Map(),key:"",at:-1,t:0};
-async function lyrText(url,headers){if(IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative){const r=await window.Capacitor.Plugins.BgNative.fetchText(headers?{url,headers}:{url});return r&&r.status<400?r.text:""}
-  const r=await fetch(url);return r.ok?r.text():""}
+const LY={on:(()=>{try{return localStorage.getItem(PK+"lyr")==="1"}catch(e){return false}})(),cache:new Map(),missAt:{},key:"",at:-1,t:0};
+/* a lyric server's reply as text; LY.net keeps what went wrong last (an HTTP status, or "net" when it didn't answer),
+   so the Lyric sources panel can say whether a server had nothing or couldn't be reached */
+async function lyrText(url,headers){try{if(IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative){const r=await window.Capacitor.Plugins.BgNative.fetchText(headers?{url,headers}:{url});
+    if(!r||r.status>=400){if(!r||r.status!==404)LY.net=r?r.status:"net";return ""}return r.text||""}
+  const r=await fetch(url);if(!r.ok){if(r.status!==404)LY.net=r.status;return ""}return r.text()}catch(e){LY.net="net";return ""}}
 /* credits (作词 : …, Producer: …) aren't lyrics: dropped */
 const LY_CRED=/^(作词|作曲|编曲|制作人|监制|混音|母带|混音\/母带|企划|宣发|封面|艺人|统筹|录音|和声|吉他|贝斯|鼓|弦乐|钢琴|出品|发行|OP|SP|ISRC|Lyrics|Lyricist|Composer|Arranger|Producer|Mixing|Mastering)[^:：]{0,12}[:：]/i;
 function lyrLrc(t){const out=[];String(t||"").split(/\r?\n/).forEach(l=>{const ts=[...l.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)],w=l.replace(/\[[^\]]*\]/g,"").trim();
@@ -304,20 +307,28 @@ function lyrLrc(t){const out=[];String(t||"").split(/\r?\n/).forEach(l=>{const t
   out.sort((a,b)=>a.t-b.t);while(out.length&&!out[0].w)out.shift();return out.length>2?{sync:1,lines:out}:null}
 function lyrParse(j){if(!j)return null;if(j.syncedLyrics){const r=lyrLrc(j.syncedLyrics);if(r)return r}
   if(j.plainLyrics)return {sync:0,lines:j.plainLyrics.split(/\r?\n/).map(w=>({t:0,w:w.trim()})).filter(l=>!LY_CRED.test(l.w))};if(j.instrumental)return {sync:0,lines:[],inst:1};return null}
-/* NetEase Cloud Music: by far the most Chinese songs. No CORS, so only through the app's own fetch */
 /* the closest of a server's search results: same name, same artist, same length */
 /* Traditional ⇄ Simplified: a player may say 周杰倫 where a server says 周杰伦 (or the other way round); names are
    compared in Simplified, and a lookup that finds nothing is tried again in the other script */
 let LY_T2S=null;
 function lyrT2S(x){x=String(x||"");if(typeof HANT_MAP==="undefined")return x;if(!LY_T2S){LY_T2S={};for(const k in HANT_MAP)if(!LY_T2S[HANT_MAP[k]])LY_T2S[HANT_MAP[k]]=k}return [...x].map(c=>LY_T2S[c]||c).join("")}
 function lyrS2T(x){x=String(x||"");return typeof s2t==="function"?s2t(x):x}
-function lyrPickSong(songs,title,artist,dur){const norm=x=>lyrT2S(x).toLowerCase().replace(/[\s()（）\[\]【】\-–—'"·.]/g,""),tn=norm(title),an=norm(artist);
-  const sc=s=>(norm(s.name)===tn?4:norm(s.name).includes(tn)||tn.includes(norm(s.name))?2:0)+((s.artists||[]).some(a=>an&&(an.includes(norm(a.name))||norm(a.name).includes(an)))?3:0)+(dur&&s.duration&&Math.abs(s.duration-dur)<4000?2:0);
-  const best=songs.map(s=>[sc(s),s]).sort((a,b)=>b[0]-a[0])[0];return best&&best[0]>=4?best[1]:null}
+function lyrPickSong(songs,title,artist,dur){const norm=x=>lyrT2S(x).toLowerCase().replace(/[\s()（）\[\]【】\-–—'"·.]/g,""),tn=norm(title);
+  /* an artist can go by different names on different services (白浩贤BlueC here, 白浩贤 or 布鲁昔 there): any part of the
+     name counts, split where Chinese meets Latin letters; and the song's length vouches for it when no name matches */
+  const parts=a=>String(a||"").split(/[\s,，、&\/;]+|(?<=[\u3400-\u9fff])(?=[A-Za-z])|(?<=[A-Za-z])(?=[\u3400-\u9fff])/).map(norm).filter(x=>x.length>=2),want=parts(artist||LY.wantA);
+  const sc=s=>{const n=norm(s.name),t=n===tn?4:n&&(n.includes(tn)||tn.includes(n))?2:0;if(!t)return 0;
+    const a=(s.artists||[]).some(x=>{const xs=parts(x.name).concat(norm(x.name));return want.some(w=>xs.some(y=>y.includes(w)||w.includes(y)))})?3:0,
+      d=dur&&s.duration?Math.abs(s.duration-dur):1e9,dd=d<2000?3:d<4000?2:0;return a||dd?t+a+dd:0};
+  const best=songs.map(s=>[sc(s),s]).sort((a,b)=>b[0]-a[0])[0];return best&&best[0]>=6?best[1]:null}
 /* NetEase Cloud Music: the most Chinese songs (app only: no CORS) */
-async function lyrNetease(title,artist,dur){if(!IN_APP)return null;const q=encodeURIComponent((title+" "+(artist||"")).trim());
-  try{const r=JSON.parse(await lyrText("https://music.163.com/api/search/get?s="+q+"&type=1&limit=10")||"{}"),best=lyrPickSong((r.result&&r.result.songs)||[],title,artist,dur);if(!best)return null;
-    const l=JSON.parse(await lyrText("https://music.163.com/api/song/lyric?id="+best.id+"&lv=1&tv=-1")||"{}");if(l.nolyric||l.pureMusic)return {sync:0,lines:[],inst:1};
+async function lyrNetease(title,artist,dur){if(!IN_APP)return null;const q=encodeURIComponent((title+" "+(artist||"")).trim()),H={Referer:"https://music.163.com/"};
+  /* two of its public search addresses: when one answers with nothing (it sometimes turns away repeated searches), the other */
+  const look=async(u,map)=>{try{const r=JSON.parse(await lyrText(u,H)||"{}");if(r.code&&r.code!==200)LY.net="163:"+r.code;return lyrPickSong(((r.result&&r.result.songs)||[]).map(map),title,artist,dur)}catch(e){return null}};
+  const best=await look("https://music.163.com/api/search/get?s="+q+"&type=1&limit=10",x=>x)
+    ||await look("https://music.163.com/api/cloudsearch/pc?s="+q+"&type=1&limit=10",x=>({id:x.id,name:x.name,artists:x.ar||[],duration:x.dt}));
+  if(!best)return null;
+  try{const l=JSON.parse(await lyrText("https://music.163.com/api/song/lyric?id="+best.id+"&lv=-1&kv=-1&tv=-1",H)||"{}");if(l.nolyric||l.pureMusic)return {sync:0,lines:[],inst:1};
     return lyrLrc(l.lrc&&l.lrc.lyric)}catch(e){return null}}
 /* LRCLIB: free and open, mostly songs in English, many timed */
 async function lyrLrclib(title,artist,dur){const q=k=>encodeURIComponent(k||""),base="https://lrclib.net/api/";
@@ -357,15 +368,16 @@ async function lyrFetch(title0,artist0,dur){const title=lyrClean(title0),artist=
   const list=LY_SRC.filter(x=>on.includes(x.id)&&ok(x)).sort(ord).concat(LY_SRC.filter(x=>!on.includes(x.id)&&ok(x)).sort(ord));
   const vars=[[title,artist]];if(cjk){const sT=lyrT2S(title),sA=lyrT2S(artist),tT=lyrS2T(title),tA=lyrS2T(artist);
     [[sT,sA],[tT,tA]].forEach(v=>{if(!vars.some(w=>w[0]===v[0]&&w[1]===v[1]))vars.push(v)})}
-  let plain=null;const tried=[];
-  for(const x of list){if(plain&&!on.includes(x.id))break;tried.push(x.id);let r=null;for(const v of vars){try{r=await x.f(v[0],v[1],dur)}catch(e){r=null}if(r&&(r.sync||r.lines.length||r.inst))break}
-    if(r)r.src=x.id;if(r&&r.sync){LY.last={t:title0,from:x.id,tried};return r}if(r&&!plain&&(r.lines.length||r.inst))plain=[r,x.id]}
-  LY.last={t:title0,from:plain?plain[1]:"",tried};return plain?plain[0]:null}
+  if(artist&&!vars.some(v=>!v[1]))vars.push([title,""]);LY.wantA=artist0;
+  let plain=null;const tried=[];LY.fail={};
+  for(const x of list){if(plain&&!on.includes(x.id))break;tried.push(x.id);LY.net=0;let r=null;for(const v of vars){try{r=await x.f(v[0],v[1],dur)}catch(e){r=null}if(r&&(r.sync||r.lines.length||r.inst))break}
+    if(!r&&LY.net)(LY.fail=LY.fail||{})[x.id]=LY.net;else if(LY.fail)delete LY.fail[x.id];if(r)r.src=x.id;if(r&&r.sync){LY.last={t:title0,from:x.id,tried,fail:LY.fail};return r}if(r&&!plain&&(r.lines.length||r.inst))plain=[r,x.id]}
+  LY.last={t:title0,from:plain?plain[1]:"",tried,fail:LY.fail};return plain?plain[0]:null}
 /* the lyrics of the song playing, once per song: the player's own, else looked up; both views read LY.cache */
 /* "from NetEase": where a song's lyrics came from, shown where the lyrics start */
 function lyrFrom(r){if(!r||!r.src)return "";if(r.src==="player")return T("来自播放器","From the player");const x=LY_SRC.find(y=>y.id===r.src);return x?T("来自"+(/^[A-Za-z]/.test(x.n[0])?" ":"")+x.n[0],"From "+x.n[1]):""}
-function lyrLoad(s,key){if(s.lyr&&!LY.cache.get(key)){const r=lyrLrc(s.lyr);if(r){r.src="player";LY.cache.set(key,r);return}}if(LY.cache.has(key))return;LY.cache.set(key,undefined);
-  lyrFetch(s.title,s.artist,s.dur).then(r=>{LY.cache.set(key,r);LY.key="";if(SP.st&&(SP.st.title+"|"+SP.st.artist)===key)lyrPaint()})}
+function lyrLoad(s,key){if(s.lyr&&!LY.cache.get(key)){const r=lyrLrc(s.lyr);if(r){r.src="player";LY.cache.set(key,r);return}}if(LY.cache.has(key)&&!(LY.cache.get(key)===null&&Date.now()-(LY.missAt[key]||0)>180000))return;LY.cache.set(key,undefined);
+  lyrFetch(s.title,s.artist,s.dur).then(r=>{LY.cache.set(key,r);if(!r)LY.missAt[key]=Date.now();LY.key="";if(SP.st&&(SP.st.title+"|"+SP.st.artist)===key)lyrPaint()})}
 /* ---------- lyrics as subtitles: the key on the mini player puts the line being sung (and the next, faint) over the
    bottom of any page, see-through; the bar on top of it drags it up or down (kept in tracktor-p1-lysuby, a share of the
    screen height). Only the bar takes touches, so the page under it works as usual (tracktor-p1-lysub) ---------- */
@@ -543,7 +555,7 @@ spLoad();spCallback().finally(spStart);
 function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","English songs"),zh:T("中文歌","Chinese songs")};
   const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'>'+LY_ICON+'<span class="sp">'+T(x.n[0],x.n[1])+'<small class="muted" style="display:block;font-size:12px;font-weight:500">'+cov[x.cov]+'</small></span><span class="sw" aria-hidden="true"></span></button>';
   const L=LY.last,nm=id=>{const x=LY_SRC.find(y=>y.id===id);return x?T(x.n[0],x.n[1]):id};
-  const last=L?'<p class="calc-msg" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(nm).join("、")+"，都没有",": not on "+L.tried.map(nm).join(", ")))+'</p>':'';
+  const last=L?'<p class="calc-msg" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?"（连不上 "+L.fail[id]+"）":"")).join("、")+"，都没有",": not on "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?" (unreachable, "+L.fail[id]+")":"")).join(", ")))+'</p>':'';
   const S=p1Sheet(T("歌词来源","Lyric sources"),'<p class="calc-msg" style="margin:0">'+T("开着的先找，一般够用；都没有时再问其他的，全部找过才算没有。繁体、简体的歌名都会试。","The ones that are on are asked first; when none has the song, the others are asked too, and only then is it not found. Traditional and Simplified titles are both tried.")+'</p><div class="setlist">'+LY_SRC.map(row).join("")+'</div>'+last
     +(SP.st&&SP.st.title?'<button class="btn ghost wide" type="button" data-lyagain>'+T("重新找这首的歌词","Look this song up again")+'</button>':''),'<span></span>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-lys]");

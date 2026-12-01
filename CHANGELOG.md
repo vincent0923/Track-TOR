@@ -17,6 +17,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   Lyric lookups drop "(Live)", "(feat. …)", "- Remastered" and the like from the title, and use the first of several artists.
 - ✅ 歌词写明来源：完整播放器的歌词最上面一行「来自网易云音乐」；字幕在歌词开始前、和刚找到歌词的头 3 秒显示来源，之后换成歌词。
   Lyrics say where they came from: the first line of the full player's lyrics reads "From NetEase Cloud Music"; the subtitles show it before the words begin and for 3 s after the lyrics arrive, then the words take over.
+- ✅ 艺人在各平台名字不同也能配上（白浩贤BlueC / 白浩贤 / 布鲁昔）：艺人名拆开比对，带着艺人搜不到时只按歌名搜、靠歌曲时长认；网易云多一个搜索地址；没找到的歌 3 分钟后自动再找；歌词来源面板分清「没有这首」和「连不上」。
+  Artists who go by different names on different services still match: names are compared in parts, a title-only search with the song's length to vouch for it follows when the artist search finds nothing; NetEase gets a second search address; a song not found is looked up again after 3 minutes; the Lyric sources panel tells "doesn't have it" from "couldn't reach".
 - ✅ 找歌词更执着：开着的服务器都没有时，再问没开的，全部找过才算没有；歌名歌手的繁体、简体都会试，比对时也不分繁简。
   Lyric lookups try harder: when the servers that are on don't have a song, the others are asked too, and only then is it not found; titles and artists are tried in both Traditional and Simplified, and compared without regard to script.
 
