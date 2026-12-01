@@ -182,10 +182,14 @@ const AI_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
   AI_PIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-4.5-4.5-8.5 8.5"/></svg>';
 /* a row's numbers and name, to tell whether it was changed in the log */
 const rowSig = it => [String(it.name||"").trim(), Math.round(+it.kcal||0), +it.p||0, +it.f||0, +it.c||0, +it.veg||0].join("|");
+/* the AI mark: grey until an AI that reads pictures is set up, then lit in the accent colour */
+const AI_BADGE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
 function openDietEntryModal(initDate){
   const m = document.createElement("div");
   m.className = "mask";
-  const closeIt = ()=>{ m.remove(); };
+  const aiSync = ()=>{ const b = m.querySelector("[data-aiset]"); if(b){ const on = typeof aiReady==="function" && aiReady(); if(on && !b.classList.contains("on")){ b.classList.add("on","lit"); setTimeout(()=>b.classList.remove("lit"), 900); } else if(!on) b.classList.remove("on"); } };
+  document.addEventListener("aichange", aiSync);
+  const closeIt = ()=>{ document.removeEventListener("aichange", aiSync); m.remove(); };
 
   const TOTAL_NAME = () => T("当日合计（手动录入）","Daily total (manual)");
   const emptyTotal = () => ({ kcal:"", p:"", f:"", c:"", veg:"" });
@@ -240,6 +244,7 @@ function openDietEntryModal(initDate){
       <h3>
         <span>${T("记录饮食","Log food")}</span>
         <span class="ai-keys">
+          <button class="iconbtn aibadge${typeof aiReady==="function"&&aiReady()?" on":""}" type="button" data-aiset aria-label="${T("AI 看图设置","AI photo settings")}">${AI_BADGE}</button>
           <button class="iconbtn" type="button" data-aishot="1" aria-label="${T("拍照让 AI 记","Photograph it for the AI")}">${AI_CAM}</button>
           <button class="iconbtn" type="button" data-aishot="0" aria-label="${T("从相册选照片让 AI 记","Pick a photo for the AI")}">${AI_PIC}</button>
         </span>
@@ -289,7 +294,7 @@ function openDietEntryModal(initDate){
           </div>
         `}
 
-        <details class="fd-more" id="fdMore"${moreOpen ? " open" : ""}>
+        <details class="fd-more" id="fdMore"${moreOpen ? " open" : ""} hidden>
           <summary>${T("体重、消耗和备注（选填）","Weight, burn and note (optional)")}</summary>
           <div class="fgrid">
             <label class="flabel">${T("当日体重 kg","Weight kg")}
@@ -408,6 +413,7 @@ function openDietEntryModal(initDate){
     holdSync();
     m.querySelector("[data-close]").addEventListener("click", closeIt);
     /* AI photo logging: the photo's foods join the day's rows (switching to details), to check before saving */
+    m.querySelector("[data-aiset]").addEventListener("click", ()=>{ if(typeof aiPanel==="function"){ buzz(6); aiPanel(); } });
     m.querySelectorAll("[data-aishot]").forEach(b=>b.addEventListener("click", ()=>{
       if(typeof aiReady!=="function"||!aiReady()){ toast(T("先设好 AI","Set up the AI first")); if(typeof aiPanel==="function") aiPanel(); return; }
       const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; if(b.dataset.aishot==="1") inp.capture = "environment";

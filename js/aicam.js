@@ -92,24 +92,28 @@ function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
     +'<button class="btn ghost wide" type="button" data-aikey>'+T("去拿密钥","Get a key")+'</button>'
     +'<label class="flabel" id="aiBaseL">'+T("接口地址","API address")+'<input id="aiBase" type="url" data-sel autocomplete="off" spellcheck="false" placeholder="https://…/v1"></label>'
     +'<label class="flabel">'+T("密钥","API key")+'<span class="pastef"><input id="aiKey" data-sel type="text" autocomplete="off" spellcheck="false" placeholder="'+T("粘贴密钥","Paste the key")+'"><button type="button" class="pastebtn" data-aipaste aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span></label>'
-    +'<p class="calc-msg" id="aiMsg" aria-live="polite"></p><div class="setlist" id="aiModels" role="radiogroup" aria-label="'+T("模型","Model")+'"></div>');
-  const q=S.q,msg=q("#aiMsg"),say=(t,ok)=>{msg.textContent=t;msg.classList.toggle("ok",!!ok)};
+    +'<p class="calc-msg" id="aiMsg" aria-live="polite"></p><div class="setlist" id="aiModels" role="radiogroup" aria-label="'+T("模型","Model")+'"></div>',
+    '<button class="srckey" type="button" data-aioff data-hold style="margin-right:auto" aria-label="'+T("断开这家 AI（长按）","Disconnect this AI (hold)")+'">'+ICON.unlink+'</button><button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button>');
+  const q=S.q,msg=q("#aiMsg"),box=q(".pastef"),say=t=>{msg.textContent=t||""},
+    state=k=>{box.classList.toggle("ai-busy",k==="busy");box.classList.toggle("ai-ok",k==="ok");q("#aiModels").classList.toggle("ai-wait",k==="busy");
+      if(k==="busy")q("#aiModels").innerHTML='<i class="ai-skel"></i><i class="ai-skel"></i><i class="ai-skel"></i>';q("[data-aioff]").hidden=!c.keys[cur]};
   /* the models that answered, as choices: the recommended one in bold, the one in use ticked */
   const list=q("#aiModels"),models=(ids)=>{const sel=c.models[cur];list.innerHTML=(ids||[]).map((id,i)=>'<button class="opt" type="button" role="radio" data-aim="'+esc(id)+'" aria-checked="'+(id===sel)+'"><span class="sp">'+(i?esc(id):'<b>'+esc(id)+'</b> <small class="muted">'+T("推荐","recommended")+'</small>')+'</span>'+(id===sel?ICON.check:'')+'</button>').join("")};
   list.addEventListener("click",e=>{const b=e.target.closest("[data-aim]");if(!b)return;c.models[cur]=b.dataset.aim;c.prov=cur;aiSave(c);buzz(8);models(c.ok&&c.ok[cur])});
   const paint=()=>{const p=AI_PROV.find(x=>x.id===cur);q("#aiProv").value=cur;q("#aiKey").value=c.keys[cur]||"";q("#aiBaseL").hidden=cur!=="custom";q("#aiBase").value=c.base||"";q("[data-aikey]").hidden=!p.key;
-    say(c.keys[cur]&&c.models[cur]?T("能用了 ✓","Ready ✓"):"",true);models(c.keys[cur]&&c.ok&&c.ok[cur])};
+    say("");models(c.keys[cur]&&c.ok&&c.ok[cur]);state(c.keys[cur]&&c.models[cur]?"ok":"")};
   /* as soon as there's a key: check it and find the model, then keep both */
   const check=async()=>{const key=q("#aiKey").value.trim().replace(/^bearer\s+/i,"").replace(/\s+/g,""),base=q("#aiBase").value.trim();q("#aiKey").value=key;
-    if(key.length<8||(cur==="custom"&&!/^https:\/\//.test(base)))return;const me=++run;say(T("在试这把密钥…","Trying the key…"));
-    list.innerHTML="";
+    if(key.length<8||(cur==="custom"&&!/^https:\/\//.test(base)))return;const me=++run;say("");state("busy");
     try{const ok=await aiProbeModels(cur,key,cur==="custom"?base:null);if(me!==run)return;c.prov=cur;c.keys[cur]=key;if(!ok.includes(c.models[cur]))c.models[cur]=ok[0];if(cur==="custom")c.base=base;
-      c.ok=c.ok||{};c.ok[cur]=ok;aiSave(c);say(T("能用了 ✓ 选一个模型（推荐的已选好）","Ready ✓ Pick a model (the recommended one is picked)"),true);models(ok);buzz(12);if(typeof SFX!=="undefined")SFX.tick()}
-    catch(e){if(me!==run)return;say(e.message);buzz([20,30,20])}};
+      c.ok=c.ok||{};c.ok[cur]=ok;aiSave(c);document.dispatchEvent(new Event("aichange"));state("ok");models(ok);buzz(12);if(typeof SFX!=="undefined")SFX.tick()}
+    catch(e){if(me!==run)return;state("");q("#aiModels").innerHTML="";say(e.message);buzz([20,30,20])}};
   paint();q("#aiProv").addEventListener("change",e=>{cur=e.target.value;paint();if(c.keys[cur]&&!c.models[cur])check()});
   q("[data-aikey]").addEventListener("click",()=>{const u=(AI_PROV.find(x=>x.id===cur)||{}).key;if(!u)return;buzz(8);if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});
   q("[data-aipaste]").addEventListener("click",async()=>{const t=await clipRead();if(t){q("#aiKey").value=t;buzz(8);check()}});
   let tm=0;q("#aiKey").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(check,900)});q("#aiBase").addEventListener("change",check);
+  /* disconnect: this service's key and models are forgotten */
+  q("[data-aioff]").addEventListener("click",()=>{delete c.keys[cur];delete c.models[cur];if(c.ok)delete c.ok[cur];if(c.prov===cur)c.prov="";aiSave(c);run++;paint();q("#aiModels").innerHTML="";buzz([10,30,10]);document.dispatchEvent(new Event("aichange"))});
   q("[data-ok]").addEventListener("click",()=>{if(c.keys[cur]&&c.models[cur]){c.prov=cur;aiSave(c)}S.close()})}
 if(window.p1Reg)p1Reg("ai",aiPanel);
 window.aiReady=aiReady;window.aiPhotoFoods=aiPhotoFoods;window.aiPanel=aiPanel;
