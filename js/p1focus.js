@@ -48,7 +48,7 @@ function renderFocus(anim){
     mc=i=>{const u=cfArt(i);return '<i class="mc'+(u?"":" plain")+'"'+(u?' style="background-image:url('+u+')"':'')+'></i>'},
     mini=pick.length?'<button class="cf-mini'+(run.stk==="done"?"":" dn")+(pick.length>1?" two":"")+'" data-act="cfswap" aria-label="'+(run.stk==="done"?T('回到没练的动作','Back to the moves to do'):T('看练好的动作','See the finished moves'))+'">'
     +pick.slice().reverse().map(mc).join("")+'<b class="mb">'+(run.stk==="done"?ICON.dumbbell:ICON.check)+'</b></button>':'';
-  focusKind().render(anim,list,mini,fly)}
+  focusKind().render(anim,list,mini,fly);leaveHold($('#focus [data-hold="leave"]'))}
 /* the set being done sits where its kind of page wants it (cfSetsX centres it and stacks what won't fit; ipSetsX
    starts from the left on the narrow iPod screen); the row slides there */
 function setsCenter(){const v=$(".f-sets"),t=v&&v.firstElementChild;if(!t)return;
@@ -199,7 +199,7 @@ function finRefresh(){const b=$("#finBrief");if(run&&run.finished&&b){b.innerHTM
 function finFit(){const b=$("#finBrief");if(b)b.classList.toggle("long",b.scrollHeight>b.clientHeight+4||b.classList.contains("open"))}
 /* the focus page's keys (from the page-wide click handler in js/p1.js): the page kind answers its own first */
 function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
-    if(a==="fclose"){if(!run.finished&&run.sets.some(x=>x.some(y=>y.d)))toast(T("打过的勾都已保存，下次接着练","Your ticks are saved; carry on next time"));closeRun()}
+    if(a==="fclose")closeRun();
     else if(a==="untick")untick(+b.dataset.i);
     else if(a==="feel"){const id=run.p.ex[run.askFeel].id;if(b.dataset.f){run.doc.feel=run.doc.feel||{};run.doc.feel[id]=b.dataset.f;lsSave()}
       run.askFeel=null;SFX.tap();const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true)}
@@ -208,3 +208,12 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     else if(a==="fshare"){SFX.tap();finShare()}
     else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();buzz(8);renderFocus(true)}
 }
+/* save and leave (the door key on every kind of focus page): held 0.3 s, then a buzz and out; a tap does nothing, so a
+   stray touch can't end the session. Everything ticked is already saved */
+const LEAVE_MS=300;
+function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y=>y.d)))toast(T("打过的勾都已保存，下次接着练","Your ticks are saved; carry on next time"));closeRun()}
+function leaveHold(b){if(!b||b._lh)return;b._lh=1;let tm=0;const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("holding")};
+  b.addEventListener("pointerdown",e=>{stop();try{b.setPointerCapture(e.pointerId)}catch(err){}b.classList.add("holding");
+    tm=setTimeout(()=>{tm=0;b.classList.remove("holding");buzz(18);focusLeave()},LEAVE_MS)});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(tm)stop()}));
+  b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();buzz(18);focusLeave()}})}

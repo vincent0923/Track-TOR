@@ -35,7 +35,7 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
     +'<button type="button" class="ip-k ip-play" data-ip="play" aria-label="'+(e.unit==="个"?T('休息计时','Rest timer'):T('计时','Time the set'))+'">'+IP_I.play+'</button>'
     +'<button type="button" class="ip-ok" data-ip="ok" aria-label="'+(feel?T('确定','OK'):ci<0?T('已练好','Done'):T('按住完成这一组','Hold to finish the set'))+'"></button></div>';
   const old=f.querySelector(".ip-wheel"),swap=run.ipStk&&run.ipStk!==run.stk?ipSnap():null;run.ipStk=run.stk;
-  f.innerHTML='<div class="f-top ip-top"><button class="mini" data-act="fclose" aria-label="'+T('存好，退出','Save and leave')+'">'+ICON.leave+'</button><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
+  f.innerHTML='<div class="f-top ip-top"><button class="mini" data-hold="leave" aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+ICON.leave+'</button><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
     +'<div class="f-body ip-body" id="fBody"><div class="ip3d"><div class="ipod">'+(ipodDeco[document.documentElement.dataset.theme]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
   /* the wheel stays the same element, so a finger still on it keeps turning across a redraw */
   if(old){f.querySelector(".ip-wheel").replaceWith(old)}else ipWheel(f.querySelector(".ip-wheel"));
