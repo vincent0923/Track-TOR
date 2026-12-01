@@ -9,8 +9,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ## [v2.00a] — 2026-12-01
 
 ### 新增 / Added
-- ✅ **灯光**：灯光类主题（暖光玻璃、钴蓝磨砂，各自记自己的色温）的光晕都用灯光颜色画，像钴蓝磨砂那样发亮：数字、线条图标、积木和曲线都带一圈光。设定 › 特效 › 灯光里拖色温（琥珀 → 日光 → 天蓝），或者打开「跟随音乐封面」，灯光变成正在放的歌的封面颜色，换歌时 5 秒内渐变过去；没在放歌时回到选的色温。不是灯光主题时这一项是灰的。
-  **Light**: lamp themes (Warm Glass and Frosted Cobalt, each keeping its own temperature) glow in the lamp colour, like Frosted Cobalt: numbers, line icons, bricks and curves carry a halo. Settings › Effects › Light sets its colour temperature (amber → daylight → sky), or "Follow the music cover" takes the playing song's cover colour, fading over 5 s when the song changes; with nothing playing it's the chosen temperature again. Greyed out on other themes.
+- ✅ **灯光**：灯光类主题（暖光玻璃、钴蓝磨砂，各自记自己的色温）的光晕都用灯光颜色画，像钴蓝磨砂那样发亮：数字、线条图标、积木和曲线都带一圈光。设定 › 特效 › 灯光里选五种色温之一（琥珀到天蓝），或者打开「跟随音乐封面」，灯光变成正在放的歌的封面颜色，换歌时 1 秒内渐变过去；没在放歌时回到选的色温。不是灯光主题时这一项是灰的；主题列表里灯光主题带一个灯泡。
+  **Light**: lamp themes (Warm Glass and Frosted Cobalt, each keeping its own temperature) glow in the lamp colour, like Frosted Cobalt: numbers, line icons, bricks and curves carry a halo. Settings › Effects › Light offers five colour temperatures (amber to sky), or "Follow the music cover" takes the playing song's cover colour, fading over 1 s when the song changes; with nothing playing it's the chosen temperature again. Greyed out on other themes; lamp themes carry a bulb in the theme list.
 
 ---
 

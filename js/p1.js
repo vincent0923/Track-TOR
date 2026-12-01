@@ -814,6 +814,8 @@ const BADGE_IC={dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 
   tape:'<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};
 /* a theme shown by its own pages: img/th/<id>-<light|dark>.webp holds training, food and progress side by side
    (made by tools/thumbs.js). A small stack of them stands for the theme; two-look themes carry a sun-and-moon mark */
+/* the lamp themes' mark in the theme list: a lit bulb */
+const BULB='<svg class="bulb" viewBox="0 0 24 24" aria-label="'+T('灯光','Light')+'"><circle cx="12" cy="9.5" r="7" fill="#FFD36B" opacity=".35"/><path d="M8.6 14.2A5.6 5.6 0 1 1 15.4 14.2c-.8.7-1.2 1.6-1.2 2.6h-4.4c0-1-.4-1.9-1.2-2.6z" fill="#FFE08A" stroke="#E2A21A" stroke-width="1.4" stroke-linejoin="round"/><path d="M9.8 19h4.4M10.4 21.4h3.2" stroke="#8A8F98" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const SUNMOON='<svg class="sunmoon" viewBox="0 0 34 18" aria-label="'+T('亮暗两版','Light and dark')+'"><g stroke="#F6B312" stroke-width="1.6" stroke-linecap="round"><path d="M8 1.2v2M8 14.8v2M.8 9h2M13.2 9h2M2.9 3.9l1.4 1.4M11.7 12.7l1.4 1.4M2.9 14.1l1.4-1.4M11.7 5.3l1.4-1.4"/></g><circle cx="8" cy="9" r="3.6" fill="#F6B312"/><path d="M17 2.5v13" stroke="#9A9AA2" stroke-width="1.2" stroke-linecap="round"/><path d="M30.5 13.6A6.4 6.4 0 0 1 24.6 3a6.6 6.6 0 1 0 5.9 10.6z" fill="#4A3F8F"/></svg>';
 const thModes=th=>th.fix?[th.fix]:["light","dark"];
 function thPages(th,mode){return [].concat(...(mode?[mode]:thModes(th)).map(m=>[0,1,2].map(i=>({m,i}))))}
@@ -901,7 +903,7 @@ function coinSheet(shopFirst){const bs=coinBadges(),tot=coinTotal();
     +boxBtnHtml()+'</div>'
     +'<p class="eyebrow" id="shop" style="margin-bottom:8px">'+T('主题','Themes')+'</p><div class="setlist">'+THEMES.filter(th=>themeOwned(th.id)).map(th=>{const own=themeOwned(th.id),on=(themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME)===th.id;
       const look=th.fix||document.documentElement.dataset.mode||"light";
-      return '<button class="thc'+(on?' on':'')+'" data-act="theme"'+(themeOwned(th.id)?'':' data-hold')+' data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.fix?'':SUNMOON)
+      return '<button class="thc'+(on?' on':'')+'" data-act="theme"'+(themeOwned(th.id)?'':' data-hold')+' data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.lamp?BULB:'')+(th.fix?'':SUNMOON)
         +(on?'<span class="thok on" aria-label="'+T('使用中','In use')+'">'+ICON.check+'</span>':own?'<span class="thok" aria-hidden="true"></span>':'<span class="pill'+(tot>=th.price?' ac':'')+'">'+COIN+' '+th.price+'</span>')+'</button>'}).join("")+'</div><div style="height:18px"></div>'
     +'<p class="eyebrow" style="margin-bottom:8px">'+T('训练计划','Training plans')+'</p><div class="setlist" style="margin-bottom:18px">'+plans+'</div>'
     +'<p class="eyebrow" style="margin-bottom:8px">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>');
@@ -938,9 +940,10 @@ function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+
     +sw("fx",fxOn(),ICON.spark,T('庆祝效果','Celebrations'))+sw("cfart",cfMusicOn(),ICON.music,T('使用音乐封面','Use music covers'))+sw("groove",grooveOn(),ICON.music,T('音乐律动','Move with the music'))+'</div>'
     /* the light of the lamp themes: its colour temperature, or the colour of the song's cover; greyed out on other themes */
     +'<p class="eyebrow" style="margin:14px 0 8px">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
-    +'<input type="range" class="lampk" min="0" max="100" step="1" value="'+lampK()+'" aria-label="'+T('色温','Colour temperature')+'"'+(lampTheme()?'':' disabled')+'></div>'
-    +sw("lampcov",lampCov(),ICON.music,T('跟随音乐封面','Follow the music cover'))+'</div>');CUR_SHEET=fxSheet;
-  const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("input",()=>{try{localStorage.setItem(PK+"lampk:"+lampTh(),r.value)}catch(e){}lampSync(true)})}
+    +'<span class="lampk" role="radiogroup">'+LAMP_STOPS.map(([k,c])=>'<button type="button" class="lk" data-k="'+k+'" role="radio" aria-checked="'+(lampK()===k)+'" style="--c:rgb('+c+')" aria-label="'+k+'"'+(lampTheme()?'':' disabled')+'></button>').join("")+'</span></div>'
++sw("lampcov",lampCov(),ICON.music,T('跟随音乐封面','Follow the music cover'))+'</div>');CUR_SHEET=fxSheet;
+  const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("click",e=>{const b=e.target.closest(".lk");if(!b||!lampTheme())return;try{localStorage.setItem(PK+"lampk:"+lampTh(),b.dataset.k)}catch(err){}
+    r.querySelectorAll(".lk").forEach(x=>x.setAttribute("aria-checked",x===b));buzz(8);SFX.tap();lampSync(true)})}
 /* ---------- the lamp (THEMES lamp:1): --lamp on the root is the colour every glow is drawn in. A slider sets its
    colour temperature (amber → daylight → sky, the stops of the slider's track); "follow the cover" takes the colour
    of the playing song's cover instead, and when nothing plays it's the slider's colour again. --lamp is a registered
@@ -949,7 +952,7 @@ const LAMP={last:null,url:"",col:null,busy:"",cur:null,fade:0,raf:0};
 const lampTheme=()=>"lamp" in document.documentElement.dataset;
 /* each lamp theme keeps its own temperature (its THEMES lampK by default: warm glass amber, cobalt sky blue) */
 const lampTh=()=>document.documentElement.dataset.theme,lampDef=()=>(THEMES.find(x=>x.id===lampTh())||{}).lampK??30;
-const lampK=()=>{let v=null;try{v=localStorage.getItem(PK+"lampk:"+lampTh());if(v==null&&lampTh()==="halo")v=localStorage.getItem(PK+"lampk")}catch(e){}v=v==null?lampDef():+v;return isFinite(v)?v:lampDef()};
+const lampK=()=>{let v=null;try{v=localStorage.getItem(PK+"lampk:"+lampTh());if(v==null&&lampTh()==="halo")v=localStorage.getItem(PK+"lampk")}catch(e){}v=v==null?lampDef():+v;if(!isFinite(v))v=lampDef();return LAMP_STOPS.reduce((b,[k])=>Math.abs(k-v)<Math.abs(b-v)?k:b,0)};
 const lampCov=()=>{try{return localStorage.getItem(PK+"lampcov")==="1"}catch(e){return false}};
 const LAMP_STOPS=[[0,[255,201,77]],[35,[255,243,209]],[58,[255,255,255]],[75,[216,238,255]],[100,[125,205,242]]];
 function lampTemp(k){let i=1;while(i<LAMP_STOPS.length-1&&k>LAMP_STOPS[i][0])i++;const [a,ca]=LAMP_STOPS[i-1],[b,cb]=LAMP_STOPS[i],t=Math.min(1,Math.max(0,(k-a)/(b-a)));
@@ -961,14 +964,14 @@ function lampFromImage(url){return new Promise(res=>{const im=new Image();im.cro
 function lampSync(now){if(!lampTheme())return;const s=typeof SP!=="undefined"&&SP.st,url=lampCov()&&s&&s.playing&&s.art?s.art:"";
   if(url&&url!==LAMP.url){if(LAMP.busy===url)return;LAMP.busy=url;lampFromImage(url).then(c=>{LAMP.busy="";LAMP.url=url;LAMP.col=c;lampSync()});return}
   const col=url&&LAMP.col?LAMP.col:lampTemp(lampK());lampTo(col,now||LAMP.last==null)}
-/* to a new light: at once (the slider, the first light of a visit), or a fade over 5 s in 20 steps. A colour close to
+/* to a new light: at once (the slider, the first light of a visit), or a fade over 1 s in 3 steps. A colour close to
    the one already aimed at is left alone, so a cover that comes back as a fresh picture doesn't restart the fade */
 const lampRGB=c=>(String(c).match(/\d+/g)||[255,180,92]).slice(0,3).map(Number);
 function lampTo(col,now){const de=document.documentElement,to=lampRGB(col);
   if(LAMP.last&&!now&&lampRGB(LAMP.last).reduce((a,v,k)=>a+Math.abs(v-to[k]),0)<24)return;LAMP.last=col;clearInterval(LAMP.fade);
   const set=c=>de.style.setProperty("--lamp","rgb("+c.map(Math.round).join(",")+")");
   if(now||!LAMP.cur){LAMP.cur=to;if(!LAMP.raf)LAMP.raf=requestAnimationFrame(()=>{LAMP.raf=0;set(LAMP.cur)});return}
-  const from=LAMP.cur.slice();let n=0;LAMP.fade=setInterval(()=>{n++;const t=n/20;LAMP.cur=from.map((v,k)=>v+(to[k]-v)*t);set(LAMP.cur);if(n>=20)clearInterval(LAMP.fade)},250)}
+  const from=LAMP.cur.slice();let n=0;LAMP.fade=setInterval(()=>{n++;const t=n/3;LAMP.cur=from.map((v,k)=>v+(to[k]-v)*t);set(LAMP.cur);if(n>=3)clearInterval(LAMP.fade)},333)}
 function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
   const row=(to,ic,t)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>';
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><p class="eyebrow" style="margin-bottom:8px">'+T('外观','Appearance')+'</p>'

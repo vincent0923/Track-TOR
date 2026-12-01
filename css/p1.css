@@ -1994,7 +1994,7 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 @keyframes tripIn{from{scale:0;opacity:0}to{scale:1;opacity:1}}
 /* lamp themes (THEMES lamp:1, html[data-lamp]): every glow is drawn in --lamp, the colour of the light. It's set by
    the colour-temperature slider in Effects, or follows the playing song's cover (js/p1.js lampSync); a change fades
-   over 5 s in 20 steps set from js (a css transition repainted every glow on every frame) */
+   over 1 s in 3 steps set from js (a css transition repainted every glow on every frame) */
 :root{--lamp:#FFB45C}
 /* the glow, as the cobalt theme's LEDs do it: lit numbers, glowing line icons, bricks and chart lines with a halo */
 :root[data-theme="halo"] :is(.big,.tile .tv,.f-num b,.stats b){text-shadow:0 0 12px color-mix(in srgb,var(--lamp) 55%,transparent)}
@@ -2002,9 +2002,12 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 :root[data-theme="halo"] :is(.spark,.chart) path[fill="none"]{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lamp) 75%,transparent))}
 :root[data-theme="halo"] :is(#syncBtn,.msyncb) .syncdot{background:color-mix(in srgb,var(--lamp) 50%,white);box-shadow:0 0 6px 2px color-mix(in srgb,var(--lamp) 70%,white),0 0 16px 4px var(--lamp)}
 /* Effects › the light: the slider's track is the range of the lamp, amber to daylight to sky */
-.lampk{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:4px 0 0}
-.lampk::-webkit-slider-runnable-track{height:14px;border-radius:4px;background:linear-gradient(90deg,#FFC94D 0%,#FFF3D1 35%,#FFFFFF 58%,#D8EEFF 75%,#7DCDF2 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.lampk::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-6px;border-radius:50%;background:var(--lamp,#fff);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35),0 0 12px var(--lamp,#fff)}
-.lamprow{display:block}
+.lampk{display:flex;gap:10px;justify-content:flex-end}
+.lampk .lk{position:relative;width:30px;height:30px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),0 0 10px var(--c)}
+.lampk .lk::after{content:"";position:absolute;inset:-7px}
+.lampk .lk[aria-checked="true"]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink),0 0 14px var(--c)}
+.lamprow{display:flex;align-items:center}
 .lamprow[aria-disabled="true"],.lamprow[aria-disabled="true"]+.opt{color:var(--muted);pointer-events:none}
-.lamprow[aria-disabled="true"] .lampk{filter:grayscale(1) opacity(.5)}
+.lamprow[aria-disabled="true"] .lampk{filter:grayscale(1);opacity:.45}
+
+.thc .bulb{width:20px;height:20px;flex:none;margin-right:6px}
