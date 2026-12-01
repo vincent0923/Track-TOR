@@ -2011,3 +2011,16 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 .lamprow[aria-disabled="true"] .lampk{filter:grayscale(1);opacity:.45}
 
 .thc .bulb{width:20px;height:20px;flex:none;margin-right:6px}
+/* ---------- native feel (2026-12): the page never bounces or glows at its ends and doesn't zoom on a double tap
+   (pinch stays, for whoever needs it); a panel scrolled to its end doesn't carry the page behind it along, and shows
+   no scrollbar; every figure has even-width digits; rows and chips that had no press of their own dip a little
+   (the scale property, so an element's own transform and the themes' own presses are left alone) */
+html{overscroll-behavior-y:none;touch-action:manipulation}
+.sheet .panel,.mask .sheet,.mask .form-body{overscroll-behavior:contain;scrollbar-width:none}
+.sheet .panel::-webkit-scrollbar,.mask .sheet::-webkit-scrollbar,.mask .form-body::-webkit-scrollbar{display:none}
+.stats b,.mask .burn-preview b,.ovs-retro{font-variant-numeric:tabular-nums}
+:where(.opt,.chip,.preset,.thc,button.pill){transition:scale .1s ease-out}
+:where(.opt,.chip,.preset,.thc,button.pill):active{scale:.96}
+:where(.card[role=button],.mbody[role=button]){transition:scale .12s ease-out}
+:where(.card[role=button],.mbody[role=button]):active{scale:.985}
+html[data-theme="eink"] :where(.opt,.chip,.preset,.thc,button.pill,.card[role=button],.mbody[role=button]):active{scale:none}
