@@ -92,7 +92,7 @@ function panel(){const t=tok(),last=+get(LAST)||0;
   const S=cur=p1Sheet("Strava",t
     ?srcHead(BRAND.strava,"Strava",T("已连接","Connected")+(t.who?' · '+esc(t.who):'')+(last?' · '+new Date(last).toLocaleString(LANG==="en"?"en":"zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):''),
         T("每次同步读最近 60 天的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算。断开（链条）要点两下，Strava 算进来的运动会去掉。","Each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting (the chain) takes two taps and takes Strava's workouts out of the burn."))
-      +srcKeys([["data-svsync",ICON.sync,T("现在同步","Sync now"),1],["data-svoff",ICON.unlink,T("断开","Disconnect")]])
+      +srcKeys([["data-svsync",ICON.sync,T("现在同步","Sync now"),1],["data-svoff data-hold",ICON.unlink,T("断开","Disconnect")]])
     /* not connected: step by step, for someone who has never seen a developer page */
     :'<ol class="steps">'
       +'<li><b>'+T("打开 Strava 的开发者页面，登录你的 Strava 账号","Open Strava's developer page and sign in to your Strava account")+'</b>'
@@ -119,7 +119,7 @@ function panel(){const t=tok(),last=+get(LAST)||0;
   on("[data-svicon]",async()=>{buzz(8);if(IN_APP){try{await window.Capacitor.Plugins.BgNative.saveImage({path:"icon-512.png",name:"bG-icon.png"});toast(T("图标存进相册了（薄g 文件夹）","The icon is in your photos (the 薄g album)"))}catch(e){toast(T("存不了，上传时选相册里任意一张图就行","Couldn't save it; any photo will do when uploading"))}return}
     const a=document.createElement("a");a.href="icon-512.png";a.download="bG-icon.png";document.body.appendChild(a);a.click();a.remove()});
   on("[data-svsync]",async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("spin");const m=await stravaSync();toast(m);refresh()});
-  on("[data-svoff]",e=>armTap(e.currentTarget,()=>{put(K,null);put(ACTS,null);put(LAST,null);
+  on("[data-svoff]",e=>holdDone(e.currentTarget,()=>{put(K,null);put(ACTS,null);put(LAST,null);
     Object.values(state.metrics).forEach(m=>{delete m.sv});lsSave();renderAll();toast(T("已断开 Strava","Strava disconnected"));S.close();panel()},T("再点一次断开，Strava 算进来的运动会去掉","Tap again to disconnect; Strava's workouts come out of the burn")))}
 if(window.p1Reg)p1Reg("strava",panel);
 })();

@@ -6,17 +6,17 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
   let bottom;
   if(run.askFeel!=null)bottom='<div class="feelbar" role="slider" tabindex="0" aria-label="'+T('这个动作感觉？','How did that feel?')+'" aria-valuemin="1" aria-valuemax="4"><span class="fl-lab">'+T('感觉？','Feel?')+'</span><div class="fl-bks">'+FEEL4.map((x,i)=>'<i style="--i:'+i+'"></i>').join("")+'</div></div><button class="f-hint" data-act="feel" data-f="">'+T('跳过','Skip')+'</button>';
   else if(ci<0)bottom='<button class="tickb done" disabled>'+ICON.check+'</button>';
-  else bottom=+val>0?'<button class="tickb hold" data-hold="tick" aria-label="'+T('按住完成这一组','Hold to finish the set')+'">'+TICK_SVG+'</button>'
+  else bottom=+val>0?'<button class="tickb hold" data-tick aria-label="'+T('按住完成这一组','Hold to finish the set')+'">'+TICK_SVG+'</button>'
     :'<button class="tickb skip" data-act="tick" aria-label="'+T('去掉这一组','Drop this set')+'">'+ICON.x+'</button>';
   const keep=fly==null&&!run.cfIn&&run.cfKey===run.stk+list.join()?$(".cflow"):null;run.cfKey=run.stk+list.join();
   const H='<div class="f-top"><span class="f-lab">'+LAB(p)+'</span><span class="sp"></span><span class="f-time n" id="fTime">0:00</span></div>'
     +'<div class="f-body" id="fBody"><div class="cflow'+(run.cfIn?" in":"")+'"><div class="cf-scroll'+(run.askFeel!=null?" lock":"")+'" tabindex="0" role="listbox" aria-label="'+T('动作','Moves')+'"><div class="cf-rail">'+list.map(i=>'<div class="cf-slot">'+cfCard(i)+'</div>').join("")+'</div></div>'+(fly!=null?cfCard(fly," cf-fly"):"")+'</div>'
-    +'<div class="f-rsrow">'+(exChanged(run.ex)?'<button class="f-rs" data-rs aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'')+'</div>'
+    +'<div class="f-rsrow">'+(exChanged(run.ex)?'<button class="f-rs" data-act="rsback" data-hold aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'')+'</div>'
     +'<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
     +(a.length<SET_MAX?'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i>':'')+'</div></div>'+mini+'</div>'
     +'<div class="f-num">'+(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="dec" aria-label="'+T('减一','Less')+'">−</button>')+'<b class="n"><span id="fVal"'+(anim?' class="pop"':'')+'>'+val+'</span>'+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</b>'
     +(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="inc" aria-label="'+T('加一','More')+'">+</button>')+'</div></div>'
-    +'<div class="f-bottom" id="fBottom"><button class="mini f-x" data-hold="leave" aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+ICON.leave+'</button><div class="f-bc">'+bottom+'</div><span class="f-x"></span></div>';
+    +'<div class="f-bottom" id="fBottom"><button class="mini f-x" data-act="fleave" data-hold aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+ICON.leave+'</button><div class="f-bc">'+bottom+'</div><span class="f-x"></span></div>';
   /* same stack, same moves (the flow came to rest on another record, or a set was ticked): the row of records stays exactly where it is (taking it out and
      putting it back made the phone redraw it from scratch, a visible blink); only the rest of the page is replaced */
   if(keep){const t=document.createElement("div"),body=f.querySelector("#fBody");t.innerHTML=H;
@@ -28,7 +28,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
   else f.innerHTML=H;
   run.cfIn=0;
   const s=Math.floor((Date.now()-run.t0)/1000);$("#fTime").textContent=Math.floor(s/60)+":"+pad(s%60);
-  tickHold($('.tickb[data-hold="tick"]'));rsBind();
+  tickHold($('.tickb[data-tick]'));
   setsCenter();if(!keep){cfBind($(".cf-scroll"),list);cfFit();if(document.fonts)document.fonts.ready.then(cfFit)}else document.querySelectorAll(".cf-card").forEach((c,j)=>c.setAttribute("aria-selected",list[j]===run.ex));feelBind($(".feelbar"));setsHold();if(fly!=null)cfFly()}
 function cfCard(i,cls){const e=run.p.ex[i],a=run.sets[i],m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),
     vs=a.map(x=>x.v),sum=!a.length?"—":vs.every(v=>v===vs[0])?a.length+" × "+vs[0]:vs.join(" · ");
@@ -74,17 +74,14 @@ function exChanged(i){const e=run.p.ex[i],a=run.sets[i];if(!e||!a)return false;c
   return a.length!==Math.max(+e.sets||1,dn)||a.some(x=>!x.d&&+x.v!==+e.target)}
 /* the reset key comes and goes in place as the numbers change */
 function rsSync(){const r=$(".f-rsrow");if(!r||!run)return;const on=exChanged(run.ex);if(on===!!r.firstElementChild)return;
-  r.innerHTML=on?'<button class="f-rs" data-rs aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'';if(on)rsBind()}
+  r.innerHTML=on?'<button class="f-rs" data-act="rsback" data-hold aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':''}
 /* held half a second (a swipe through the covers can't set it off): back to the suggested sets and reps; done sets stay */
-function rsBind(){const b=$(".f-rs");if(!b)return;let tm=0;const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("filling")};
-  b.addEventListener("pointerdown",e=>{stop();try{b.setPointerCapture(e.pointerId)}catch(err){}b.classList.add("filling");
-    tm=setTimeout(()=>{tm=0;const i=run.ex,e0=run.p.ex[i],a=run.sets[i],dn=a.filter(x=>x.d);
-      run.sets[i].length=0;dn.forEach(x=>a.push(x));for(let k=dn.length;k<(+e0.sets||1);k++)a.push({v:e0.target,d:false});
-      run.doc.edited=true;run.setsX=null;lsSave();buzz([10,30,10]);SFX.tap();renderFocus(true)},500)});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(tm)stop()}))}
+function rsBack(){const i=run.ex,e0=run.p.ex[i],a=run.sets[i],dn=a.filter(x=>x.d);
+  a.length=0;dn.forEach(x=>a.push(x));for(let k=dn.length;k<(+e0.sets||1);k++)a.push({v:e0.target,d:false});
+  run.doc.edited=true;run.setsX=null;lsSave();renderFocus(true)}
 /* the tick: held, the check inside the button fills and glows (TICK_MS); the buzz at the end is the set being done,
    at that very moment. Let go sooner and it empties. The iPod's centre button holds the same way (ipHoldBind) */
-const TICK_MS=500,TICK_SVG='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path class="bg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path class="fg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>';
+const TICK_MS=HOLD_MS,TICK_SVG='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path class="bg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path class="fg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>';
 function tickHold(b){if(!b)return;let tm=0;
   const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("filling")};
   b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;stop();try{b.setPointerCapture(e.pointerId)}catch(err){}void b.offsetWidth;b.classList.add("filling");buzz(4);
@@ -96,7 +93,7 @@ function tickNow(){buzz(18);tickBuzzed=Date.now();const c=document.querySelector
 /* the Cover Flow row: the set being done in the middle; what still won't fit stacks behind it (setsFit) */
 function cfSetsX(v,t,at){const xOf=()=>{const c=curChip(t);return v.clientWidth/2-(at(c)+c.offsetWidth/2)};setsFit(v,t,xOf(),at);return xOf()}
 /* its own keys: − + change the number of the set being done */
-function cfAct(a){if(a!=="inc"&&a!=="dec")return false;
+function cfAct(a){if(a==="rsback"){rsBack();return true}if(a!=="inc"&&a!=="dec")return false;
   {const ci=curSet();if(ci<0)return true;run.doc.edited=true;const s=run.sets[run.ex][ci],st=run.p.ex[run.ex].unit==="秒"?5:1;s.v=Math.max(0,(+s.v||0)+(a==="inc"?st:-st));
       /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
   return true}

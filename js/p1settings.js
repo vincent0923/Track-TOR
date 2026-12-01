@@ -160,8 +160,8 @@ function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(sta
   const names=(cur?cur.days:PRESETS[0].days).map(d=>'<label class="flabel">'+T("第 "+"ABC"[["push","pull","third"].indexOf(d.kind)]+" 天叫什么","Name of day "+"ABC"[["push","pull","third"].indexOf(d.kind)])+'<input data-dn="'+d.kind+'" value="'+esc(T(d.zh,d.en||d.zh))+'"></label>').join("");
   const S=sheet(T("训练计划","Training plan"),(first?'<p class="calc-msg" style="margin:0">'+T("选一个开始，以后在设定 › 训练计划里换或改名。引擎会按你每次的表现调整次数和组数。","Pick one to start; change or rename it later in Settings › Training plan. The engine tunes reps and sets to how you do.")+'</p>':'')
     /* free training: no plan, the suggestion follows what you log */
-    +'<button type="button" class="preset'+(curId==="free"?' on':'')+'" data-pre="free"><b>'+T("自由练：练什么都行","Free: train however you like")+'</b><span class="muted">'+T("不用选计划。按你最近 3 周练过的动作排，轮换部位，每个动作从上次接着加；每次至少 2 个动作、5 组。散步、骑车这类只记录，不排进去。","No plan needed. Built from the moves you've done in the last 3 weeks, rotating body parts, each move carrying on from last time; at least 2 moves and 5 sets. Walks, rides and the like are recorded, not planned.")+'</span></button>'
-    +PRESETS.map(p=>'<button type="button" class="preset'+(p.id===curId?' on':'')+(planOwned(p.id)?'':' locked')+'" data-pre="'+p.id+'"><b>'+T(p.zh,p.en)+(planOwned(p.id)?'':'<span class="pill pprice'+(coinTotal()>=PLAN_G?' ac':'')+'">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="muted">'+T(p.dz,p.de)+'</span><span class="pdays">'+p.days.map(d=>'<i style="background:var(--k'+d.kind+')"></i>'+T(d.zh,d.en)).join("")+'</span></button>').join("")
+    +'<button type="button" class="preset'+(curId==="free"?' on':'')+'"'+(first||curId==="free"?'':' data-hold')+' data-pre="free"><b>'+T("自由练：练什么都行","Free: train however you like")+'</b><span class="muted">'+T("不用选计划。按你最近 3 周练过的动作排，轮换部位，每个动作从上次接着加；每次至少 2 个动作、5 组。散步、骑车这类只记录，不排进去。","No plan needed. Built from the moves you've done in the last 3 weeks, rotating body parts, each move carrying on from last time; at least 2 moves and 5 sets. Walks, rides and the like are recorded, not planned.")+'</span></button>'
+    +PRESETS.map(p=>'<button type="button" class="preset'+(p.id===curId?' on':'')+(planOwned(p.id)?'':' locked')+'"'+(p.id===curId||(first&&planOwned(p.id))?'':' data-hold')+' data-pre="'+p.id+'"><b>'+T(p.zh,p.en)+(planOwned(p.id)?'':'<span class="pill pprice'+(coinTotal()>=PLAN_G?' ac':'')+'">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="muted">'+T(p.dz,p.de)+'</span><span class="pdays">'+p.days.map(d=>'<i style="background:var(--k'+d.kind+')"></i>'+T(d.zh,d.en)).join("")+'</span></button>').join("")
     /* your own plan: pick how many training days, then put your moves on them */
     +'<div class="preset custom'+(curId==="custom"?' on':'')+'"><b>'+T("自定义：用你练过的动作","Your own: the moves you already do")+'</b><span class="muted">'+T("按你以前的组数、次数和时间接着练，一点点加难度，不加新动作。","Carries on from your own sets, reps and times and makes them a little harder each time; no new moves.")+'</span>'
       +'<span class="cdays">'+[1,2,3].map(n=>'<button type="button" class="chip" data-cust="'+n+'" aria-pressed="'+(curId==="custom"&&cur.days.length===n)+'">'+T(n+" 天",n+(n>1?" days":" day"))+'</button>').join("")+'</span></div>'
@@ -169,13 +169,11 @@ function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(sta
   S.m.addEventListener("click",e=>{const c=e.target.closest("[data-cust]");if(c){S.close();setTimeout(()=>openCustom(+c.dataset.cust,first),250);return}
     const b=e.target.closest("[data-pre]");if(!b)return;const id=b.dataset.pre;
     if(id===(st().plan&&st().plan.id)){return}
-    if(id==="free"){if(!first&&!confirm(T("换成自由练？接下来的训练按你最近练的排，练过的记录不动。","Switch to free training? Upcoming sessions follow what you've been doing; past records stay.")))return;
+    if(id==="free"){
       setFreePlan();S.close();renderAll();toast(T("训练计划：自由练","Plan: free training"));if(!first)openPlan(false);return}
     const p=PRESETS.find(x=>x.id===id);
     if(!planOwned(id)){const bal=coinTotal();if(bal<PLAN_G){toast(T('还差 '+(PLAN_G-bal)+' G','You need '+(PLAN_G-bal)+' more G'));return}
-      if(!confirm(T('用 '+PLAN_G+' G 解锁「'+p.zh+'」并换成它？练过的记录不动。','Unlock '+p.en+' for '+PLAN_G+' G and switch to it? Past records stay.')))return;
       st().buys=(st().buys||[]).concat([{id:"plan:"+id,g:PLAN_G,d:today()}]);if(typeof celebrate==="function")celebrate(6,1)}
-    else if(!first&&!confirm(T("换成「"+p.zh+"」？接下来的训练按新计划排，练过的记录不动。","Switch to "+p.en+"? Upcoming sessions follow the new plan; past records stay.")))return;
     setPlan(id);S.close();renderAll();toast(T("训练计划：","Plan: ")+T(p.zh,p.en));if(first)return;openPlan(false)});
   if(S.q("[data-ok]"))S.q("[data-ok]").addEventListener("click",()=>{const pl=st().plan;if(pl)S.m.querySelectorAll("[data-dn]").forEach(i=>{const d=pl.days.find(x=>x.kind===i.dataset.dn),v=i.value.trim();if(d&&v){if(LANG==="en")d.en=v;else d.zh=v}});
     if(!pl&&!first)setPlan("cyclist");lsSave();S.close();renderAll();toast(T("已保存","Saved"))})}
@@ -200,9 +198,9 @@ function openCustom(n,first,preset){const cur=st().plan,isC=cur&&cur.id==="custo
     +'<div class="clist">'+moves.map(row).join("")+'</div>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;pick[b.dataset.mv]=+b.dataset.day;
     S.m.querySelectorAll('[data-mv="'+b.dataset.mv+'"]').forEach(x=>x.setAttribute("aria-pressed",x===b));if(typeof buzz==="function")buzz(6)});
+  if(!first&&!isC&&!preset)S.q("[data-ok]").setAttribute("data-hold","");
   S.q("[data-ok]").addEventListener("click",()=>{const days=kinds.map((k,i)=>{const v=(S.q('[data-cn="'+i+'"]').value||"").trim()||defN(i);return {zh:v,en:v,ids:moves.filter(m=>pick[m.id]===i).map(m=>m.id)}});
     const empty=days.findIndex(d=>!d.ids.length);if(empty>=0){toast(T(days[empty].zh+" 还没有动作",days[empty].zh+" has no moves yet"));return}
-    if(!first&&!isC&&!preset&&!confirm(T("换成自定义计划？接下来的训练按它排，练过的记录不动。","Switch to your own plan? Upcoming sessions follow it; past records stay.")))return;
     setCustomPlan(days);S.close();renderAll();toast(T("训练计划：自定义","Plan: your own"))})}
 /* the rules to hand an AI that keeps the food table, so the table reads cleanly here (see js/sheetcore.js) */
 const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里，格式这样：
@@ -238,10 +236,10 @@ function openSources(prev){const back=prev||P1_BACK;P1_BACK=back;
 /* COROS: connect, or sync now and sign out (two taps; with or without what it synced) */
 function openCoros(){if(!readCorosToken()){const back=P1_BACK;P1_BACK=null;promptCorosToken();P1_BACK=back;return}
   const S=sheet(T("高驰","COROS"),srcHead(BRAND.co,T("高驰","COROS"),T("已连接","Connected"),T("打开 App 时和点同步键时同步睡眠、HRV、静息心率、活动热量、步数和体重。断开（链条）留下同步来的数据；删除（垃圾桶）断开并清掉高驰同步来的数据，手动记的不动。两样都要点两下。","Sleep, HRV, resting heart rate, active calories, steps and weight sync when the app opens and when you tap sync. Disconnect (the chain) keeps what was synced; delete (the bin) disconnects and removes what COROS synced, keeping what you logged yourself. Both take two taps."))
-    +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\"",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\"",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]]),'<span></span>');srcBind(S);
+    +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\" data-hold",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\" data-hold",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]]),'<span></span>');srcBind(S);
   S.q("[data-cosync]").addEventListener("click",()=>{S.close();p1Sync()});
   S.m.querySelectorAll("[data-co]").forEach(c=>c.addEventListener("click",()=>{const wipe=c.dataset.co==="wipe";
-    armTap(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},
+    holdDone(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},
       wipe?T("再点一次登出并清除同步来的数据，手动记录的不动","Tap again to sign out and delete what COROS synced; manual records stay"):T("再点一次登出高驰，数据都保留","Tap again to sign out of COROS; all data stays"))}))}
 const OPEN={sources:()=>openSources(),coros:openCoros,plan:()=>openPlan(false),profile:openProfile,goals:openGoals,table:openTable,charts:openCharts,backup:openBackup,aifmt:openAiFmt};
 window.p1Sheet=sheet;window.p1Custom=openCustom;window.p1Reg=(k,f)=>{OPEN[k]=f};

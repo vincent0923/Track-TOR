@@ -48,7 +48,7 @@ function renderFocus(anim){
     mc=i=>{const u=cfArt(i);return '<i class="mc'+(u?"":" plain")+'"'+(u?' style="background-image:url('+u+')"':'')+'></i>'},
     mini=pick.length?'<button class="cf-mini'+(run.stk==="done"?"":" dn")+(pick.length>1?" two":"")+'" data-act="cfswap" aria-label="'+(run.stk==="done"?T('回到没练的动作','Back to the moves to do'):T('看练好的动作','See the finished moves'))+'">'
     +pick.slice().reverse().map(mc).join("")+'<b class="mb">'+(run.stk==="done"?ICON.dumbbell:ICON.check)+'</b></button>':'';
-  focusKind().render(anim,list,mini,fly);leaveHold($('#focus [data-hold="leave"]'))}
+  focusKind().render(anim,list,mini,fly)}
 /* the set being done sits where its kind of page wants it (cfSetsX centres it and stacks what won't fit; ipSetsX
    starts from the left on the narrow iPod screen); the row slides there */
 function setsCenter(){const v=$(".f-sets"),t=v&&v.firstElementChild;if(!t)return;
@@ -155,11 +155,7 @@ const SET_MAX=15;
    (and the redraw, the celebration) right after, so the hand feels and sees the tick at once */
 let tickBuzzed=0;
 /* a set chip held: a little menu lifts out of it (reset the set, or drop it), as Superlist does for a list held */
-function setsHold(){document.querySelectorAll(".fs-track i[data-i]").forEach(ch=>{let tm=0,x0=0,y0=0;
-  const end=()=>{clearTimeout(tm);tm=0;ch.classList.remove("hold")};
-  ch.addEventListener("pointerdown",e=>{clearTimeout(tm);x0=e.clientX;y0=e.clientY;ch.classList.add("hold");tm=setTimeout(()=>{tm=0;run.held=Date.now();ch.classList.remove("hold");buzz(15);setMenu(ch,+ch.dataset.i)},500)});
-  ch.addEventListener("pointermove",e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)end()});
-  ["pointerup","pointercancel"].forEach(k=>ch.addEventListener(k,end))})}
+function setsHold(){document.querySelectorAll(".fs-track i[data-i]").forEach(ch=>holdBind(ch,()=>{run.held=Date.now();setMenu(ch,+ch.dataset.i)}))}
 function untick(i){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.ex][i];if(!x||!x.d)return;x.d=false;
   if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(arr=>arr.forEach(y=>{if(y.o>o)y.o--}))}
   lsSave();SFX.tap();renderFocus(true)}
@@ -200,6 +196,7 @@ function finFit(){const b=$("#finBrief");if(b)b.classList.toggle("long",b.scroll
 /* the focus page's keys (from the page-wide click handler in js/p1.js): the page kind answers its own first */
 function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     if(a==="fclose")closeRun();
+    else if(a==="fleave")focusLeave();
     else if(a==="untick")untick(+b.dataset.i);
     else if(a==="feel"){const id=run.p.ex[run.askFeel].id;if(b.dataset.f){run.doc.feel=run.doc.feel||{};run.doc.feel[id]=b.dataset.f;lsSave()}
       run.askFeel=null;SFX.tap();const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true)}
@@ -208,12 +205,6 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     else if(a==="fshare"){SFX.tap();finShare()}
     else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();buzz(8);renderFocus(true)}
 }
-/* save and leave (the door key on every kind of focus page): held 0.3 s, then a buzz and out; a tap does nothing, so a
-   stray touch can't end the session. Everything ticked is already saved */
-const LEAVE_MS=300;
+/* save and leave (the door key on every kind of focus page, a held key like any other: data-hold); everything ticked
+   is already saved */
 function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y=>y.d)))toast(T("打过的勾都已保存，下次接着练","Your ticks are saved; carry on next time"));closeRun()}
-function leaveHold(b){if(!b||b._lh)return;b._lh=1;let tm=0;const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("holding")};
-  b.addEventListener("pointerdown",e=>{stop();try{b.setPointerCapture(e.pointerId)}catch(err){}b.classList.add("holding");
-    tm=setTimeout(()=>{tm=0;b.classList.remove("holding");buzz(18);focusLeave()},LEAVE_MS)});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(tm)stop()}));
-  b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();buzz(18);focusLeave()}})}

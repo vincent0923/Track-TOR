@@ -144,11 +144,9 @@ function dustApply(){const de=document.documentElement,d=dustOn()?dustDays():0,l
 /* skins with one look have no light/dark switch: a theme key takes its place */
 (function(){const b=$("#themeBtn");if(!b)return;b.innerHTML=ICON.palette;b.addEventListener("click",()=>{buzz(8);SFX.tap();coinSheet(true)})})();
 /* the header switch: tap flips light and dark; hold it for the themes */
-(function(){const b=$("#modeBtn");if(!b)return;let tm=0,held=false;
-  b.addEventListener("pointerdown",()=>{held=false;clearTimeout(tm);tm=setTimeout(()=>{held=true;buzz(15);coinSheet(true)},500)});
-  ["pointerup","pointerleave","pointercancel"].forEach(k=>b.addEventListener(k,()=>clearTimeout(tm)));
-  b.addEventListener("contextmenu",e=>e.preventDefault());
-  b.addEventListener("click",()=>{if(held){held=false;return}const dark=document.documentElement.dataset.mode==="dark";
+(function(){const b=$("#modeBtn");if(!b)return;let held=0;
+  holdBind(b,()=>{held=Date.now();coinSheet(true)});
+  b.addEventListener("click",()=>{if(Date.now()-held<800)return;const dark=document.documentElement.dataset.mode==="dark";
     try{localStorage.setItem(PK+"mode",dark?"light":"dark")}catch(e){}applyMode();SFX.tap();buzz(8)})})();
 
 /* ---------- train view ---------- */
@@ -179,10 +177,32 @@ function calPill(days){const d=calSel;if(!d||!days.includes(d))return "";const t
     +'<button class="fsreset" data-act="cal" data-d="'+d+'" aria-label="'+T('打开这天','Open this day')+'">'+ICON.pen+'</button></div>'}
 /* the hero is a deck: one card per training day that's ready, the least recently trained on top. Swipe the top card
    away (or tap the edges peeking below) and the next comes up; tap a card to show its moves; ✨ opens the plan. */
-/* two taps for anything that throws records away: the first arms the key (it turns red and says so), a second tap
-   within three seconds does it */
-function armTap(b,fn,msg){if(b.classList.contains("arm")){b.classList.remove("arm");clearTimeout(b._arm);fn();return}
-  b.classList.add("arm");buzz(12);if(msg)toast(msg);b._arm=setTimeout(()=>b.classList.remove("arm"),3000)}
+/* a data-hold key's click arrives only after the hold, so its action just runs (the old two-tap arming is gone) */
+const holdDone=(b,fn)=>fn();
+/* ---------- holds: the app's one long press ----------
+   Only two touches in the app: a tap, and a hold of HOLD_MS (0.5 s). A hold always ends with a sound and a buzz. On a
+   key (a button, role=button, a set chip) a glowing accent fills it while it's held (.hfill); on anything else (a
+   goal ring, a card) nothing fills. Two uses:
+   - hold to confirm: a key marked data-hold doesn't answer a tap (it nudges); held, it fires its own click. For
+     anything that throws records away, spends G, switches the plan, leaves a session, or undoes a change
+   - hold to open: holdBind(el, fn) on things that also answer a tap (a goal ring, a set chip, the light switch)
+   The tick key and the iPod's centre button hold the same 0.5 s with their own fill (the check). */
+const HOLD_MS=500;
+const holdIsKey=el=>el.matches("button,[role=button]");
+function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;let f=null;
+  if(key){const cs=getComputedStyle(el);f=document.createElement("i");f.className="hfill";f.setAttribute("aria-hidden","true");f.innerHTML="<i></i>";f.style.borderRadius=cs.borderRadius;if(cs.position==="static")el.style.position="relative";
+    el.appendChild(f);void f.offsetWidth;f.classList.add("on")}
+  const x=e.clientX,y=e.clientY,drop=()=>{if(f){const g=f;g.classList.remove("on");setTimeout(()=>g.remove(),220)}};
+  const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel,true));
+  const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off();drop()}};
+  ["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel,true));
+  const tm=setTimeout(()=>{off();if(f){f.classList.add("full");setTimeout(()=>f.remove(),260)}if(typeof SFX!=="undefined")SFX.tap();buzz(18);fn()},HOLD_MS)}
+function holdBind(el,fn){if(!el||el._hb)return;el._hb=1;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("pointerdown",e=>holdArm(el,e,fn))}
+const holdOpen=holdBind;
+/* data-hold keys: the hold fires a click of its own (detail 0, like a keyboard's); a finger's tap only nudges the key */
+addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest("[data-hold]");if(!k||k.disabled)return;holdArm(k,e,()=>k.click())},true);
+addEventListener("click",e=>{const k=e.target.closest&&e.target.closest("[data-hold]");if(!k||e.detail===0)return;e.stopImmediatePropagation();e.preventDefault();
+  k.classList.remove("hnudge");void k.offsetWidth;k.classList.add("hnudge");buzz(6)},true);
 let heroRot=0,heroOpen=false;
 function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)})).filter(x=>x.n);
   ks.sort((a,b)=>a.l.date<b.l.date?-1:a.l.date>b.l.date?1:a.l.day-b.l.day);
@@ -234,7 +254,7 @@ function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=
   return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'" style="--kc:var(--'+p.kind+')"><i class="glowring"></i>'
     /* top right: start this one (ready cards), or in the same spot the ✨ explanation (previews only) */
     +'<div class="htop">'+(lock?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.spark+'</button>'
-      :(dn?'<button class="mini hreset" data-act="hreset" data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
+      :(dn?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
       +'<button class="hgo" data-act="start" data-sid="'+p.sid+'">'+ICON.play+'<span>'+(dn?dn+'/'+tot:T('开练','Grind'))+'</span></button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
     +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,0)+'</p>'
@@ -364,11 +384,6 @@ function archSheet(){openSheet('<div class="sh-h"><h3>'+T('归档','Archive')+ge
   if($('#sheet .fstack[data-fs="diet"]'))fsBind("diet",DIET_FS)}
 function dietListHtml(){const n=Math.ceil(dietDays().length/7);if(dietGrp>=n)dietGrp=Math.max(0,n-1);return fsWrap("diet",dietCard(dietGrp),n-1)}
 const DIET_FS={get:dir=>{const n=Math.ceil(dietDays().length/7),g=dietGrp+dir;return g<0||g>=n?null:dietCard(g)},commit:dir=>{dietGrp+=dir},render:dietListHtml,peekDir:1};
-/* long-press (half a second, finger kept still) opens a panel */
-function holdOpen(el,fn){if(!el)return;let tm=0;el.addEventListener("contextmenu",e=>e.preventDefault());
-  el.addEventListener("pointerdown",e=>{clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;off();buzz(15);fn()},500);
-    const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
-    const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel));["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel))})}
 /* the protein target: blank follows the daily recommendation (shown grey), a number is the user's own */
 function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+state.settings.pg>0?+state.settings.pg:"";
   const kg=v=>(v/w).toFixed(1);
@@ -413,7 +428,7 @@ function arrHtml(id,html){const ed=arrEdit===id,{shown,hidden}=arrList(id);
 function arrSave(id,c){state.settings[ARR[id].key]=c;lsSave()}
 function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;let tm=0,drag=null;
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(!t||e.target.closest(".tx")||e.target.closest("#protRing"))return;
-    if(arrEdit!==id){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;arrEdit=id;buzz(15);fsEatClick();ARR[id].render()},500);
+    if(arrEdit!==id){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;arrEdit=id;buzz(18);SFX.tap();fsEatClick();ARR[id].render()},500);
       const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
       const off=()=>{["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel))};["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel));return}
     e.preventDefault();drag={t,y:e.clientY,moved:false};t.setPointerCapture(e.pointerId);t.classList.add("drag")});
@@ -728,7 +743,7 @@ function tileSave(cfg){state.settings.tiles=cfg;lsSave()}
 function tileBind(){const box=$("#v-prog .bento");if(!box)return;let tm=0,drag=null;
   /* long-press to edit */
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".tile");if(!t||e.target.closest(".tx"))return;
-    if(!tileEdit){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;tileEdit=true;buzz(15);fsEatClick();renderProgView()},500);
+    if(!tileEdit){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;tileEdit=true;buzz(18);SFX.tap();fsEatClick();renderProgView()},500);
       const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
       const off=()=>{["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel))};["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel));return}
     /* editing: drag a tile to a new place */
@@ -778,7 +793,7 @@ function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=Math.min(...xs),x1=Mat
   const back=()=>{clearTimeout(tm);clearTimeout(hold);tm=setTimeout(()=>{shown=null;el.classList.remove("on");L.textContent=o.lab;B.innerHTML=(o.last?o.last.y.toFixed(m.dec):"–")+'<small>'+m.unit+'</small>';D.innerHTML=o.last?deltaOf(m,m.pts(),chartRange):'';D.style.visibility=""},1500)};
   el.addEventListener("pointerdown",e=>{try{el.setPointerCapture(e.pointerId)}catch(err){}sx=e.clientX;sy=e.clientY;show(e);
     /* a hold on a day opens that day's record to change it (manual metrics only) */
-    clearTimeout(hold);if(rec)hold=setTimeout(()=>{const d=shown&&shown.date;if(!d)return;buzz(15);openRecord(rec,d,()=>{if(metricSheet.redraw&&$("#chart"))metricSheet.redraw()})},550)});
+    clearTimeout(hold);if(rec)hold=setTimeout(()=>{const d=shown&&shown.date;if(!d)return;buzz(18);SFX.tap();openRecord(rec,d,()=>{if(metricSheet.redraw&&$("#chart"))metricSheet.redraw()})},HOLD_MS)});
   el.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)clearTimeout(hold);if(e.buttons||e.pointerType==="touch")show(e)});
   el.addEventListener("pointerup",back);el.addEventListener("pointercancel",back)}
 
@@ -818,7 +833,7 @@ function boxLeft(){return THEMES.filter(t=>!themeOwned(t.id))}
 function iconSheet(){const cur=iconCur(),bal=coinTotal();
   openSheet('<div class="sh-h"><h3>'+T('App 图标','App icon')+'</h3><span class="coinchip">'+COIN+'<b class="n">'+fmt(bal)+'</b></span><button class="mini info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">i</button><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="theory" hidden><p>'+T('图案自己选，不跟主题走；第一张免费，其他的用 G 换，点两下买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把薄g从主屏幕删掉、再重新添加一次。在薄g App 里换，桌面图标马上就变。','Pick the picture; it doesn\'t follow the theme. The first is free, the others cost G (two taps to buy). An icon already on the home screen doesn\'t change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once.')+'</p></div>'
-    +'<div class="icgrid">'+ICONS.map(([k,zh,en])=>{const own=iconOwned(k);return '<button class="icopt'+(own?'':' locked')+'" data-act="iconpick" data-k="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+T(zh,en)+'"><img src="'+iconSrc(k)+'" alt="">'
+    +'<div class="icgrid">'+ICONS.map(([k,zh,en])=>{const own=iconOwned(k);return '<button class="icopt'+(own?'':' locked')+'" data-act="iconpick"'+(own?'':' data-hold')+' data-k="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+T(zh,en)+'"><img src="'+iconSrc(k)+'" alt="">'
       +(own?'':'<span class="pill pprice'+(bal>=iconPrice(k)?' ac':'')+'">'+COIN+' '+iconPrice(k)+'</span>')+'</button>'}).join("")+'</div>')}
 /* the blind box is the app icon with its card tucked down inside the envelope; opening lifts the card out until the
    picture is exactly the icon. Three cut-outs of the one picture: the back, the card (moves), the two front flaps */
@@ -877,7 +892,7 @@ function coinSheet(shopFirst){const bs=coinBadges(),tot=coinTotal();
     +boxBtnHtml()+'</div>'
     +'<p class="eyebrow" id="shop" style="margin-bottom:8px">'+T('主题','Themes')+'</p><div class="setlist">'+THEMES.filter(th=>themeOwned(th.id)).map(th=>{const own=themeOwned(th.id),on=(themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME)===th.id;
       const look=th.fix||document.documentElement.dataset.mode||"light";
-      return '<button class="thc'+(on?' on':'')+'" data-act="theme" data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.fix?'':SUNMOON)
+      return '<button class="thc'+(on?' on':'')+'" data-act="theme"'+(themeOwned(th.id)?'':' data-hold')+' data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.fix?'':SUNMOON)
         +(on?'<span class="thok on" aria-label="'+T('使用中','In use')+'">'+ICON.check+'</span>':own?'<span class="thok" aria-hidden="true"></span>':'<span class="pill'+(tot>=th.price?' ac':'')+'">'+COIN+' '+th.price+'</span>')+'</button>'}).join("")+'</div><div style="height:18px"></div>'
     +'<p class="eyebrow" style="margin-bottom:8px">'+T('训练计划','Training plans')+'</p><div class="setlist" style="margin-bottom:18px">'+plans+'</div>'
     +'<p class="eyebrow" style="margin-bottom:8px">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>');
@@ -987,7 +1002,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="dietnow"){dietGrp=0;fsReset("diet")}
   else if(a==="calsel"){calSel=calSel===b.dataset.d?null:b.dataset.d;SFX.tap();fsRender("cal")}
   else if(a==="start")startRun(b.dataset.sid);
-  else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];armTap(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
+  else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
@@ -999,7 +1014,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="box")openBox(b);
   else if(a==="theme"){const th=THEMES.find(x=>x.id===b.dataset.id);if(!th)return;
     if(!themeOwned(th.id)){const bal=coinTotal();if(bal<th.price){toast(T('还差 '+(th.price-bal)+' G','You need '+(th.price-bal)+' more G'));return}
-      if(!confirm(T('用 '+th.price+' G 换购「'+th.zh+'」？','Spend '+th.price+' G on '+th.en+'?')))return;
       state.settings.buys=(state.settings.buys||[]).concat([{id:th.id,g:th.price,d:today()}]);celebrate(6,1)}
     /* redraw the list where it was: the panel keeps its scroll, so the row under your finger stays put */
     const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;SFX.tap();themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0),300)}
@@ -1037,7 +1051,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();buzz(10);const up=SHEET_UP;iconSheet();SHEET_UP=up};
     if(iconOwned(k)){use();return}
     const bal=coinTotal(),p=iconPrice(k);if(bal<p){toast(T('「'+name+'」要 '+p+' G，还差 '+(p-bal)+' G',name+' costs '+p+' G; you need '+(p-bal)+' more'));buzz([25,40,25]);return}
-    armTap(b,()=>{state.settings.buys=(state.settings.buys||[]).concat([{id:"icon:"+k,g:p,d:today()}]);lsSave();use();toast(T('换到了「'+name+'」','Now '+name));if(typeof celebrate==="function")celebrate(6,1)},T('再点一下，用 '+p+' G 换「'+name+'」','Tap again to get '+name+' for '+p+' G'))}
+    holdDone(b,()=>{state.settings.buys=(state.settings.buys||[]).concat([{id:"icon:"+k,g:p,d:today()}]);lsSave();use();toast(T('换到了「'+name+'」','Now '+name));if(typeof celebrate==="function")celebrate(6,1)},T('再点一下，用 '+p+' G 换「'+name+'」','Tap again to get '+name+' for '+p+' G'))}
   else if(a==="groove"){const on=!grooveOn();try{localStorage.setItem(PK+"groove",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8);if(typeof spGroove==="function")spGroove()}
   else if(a==="cfart"){const on=!cfMusicOn();try{localStorage.setItem(PK+"cfart",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8)}
   else if(a==="full"){const on=!fullOn();try{localStorage.setItem(PK+"full",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);fullApply();buzz(8)}

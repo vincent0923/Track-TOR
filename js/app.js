@@ -37,7 +37,7 @@ window.appIcon=id=>{try{window.Capacitor.Plugins.BgNative.icon({id})}catch(e){}}
 if(window.p1Reg)p1Reg("hc",()=>{const S=p1Sheet("Health Connect","",'<span></span>'),box=document.createElement("div");S.q(".form-body").appendChild(box);
   const draw=async()=>{let s={available:false,granted:0};try{s=await HC.status()}catch(e){}
     const on=hcOn()&&s.granted,about=T("同步时读最近 30 天的体重、步数、活动热量、睡眠时长、静息心率和 HRV，只补高驰和手动没记的天。断开后读进来的数据都保留。","Each sync reads the last 30 days of weight, steps, active calories, sleep, resting HR and HRV, filling only days COROS and you left empty. Disconnecting keeps what it brought in.");
-    if(on){box.innerHTML=srcHead(BRAND.hc,"Health Connect",T("已连接","Connected"),about)+srcKeys([["data-hcsync",ICON.sync,T("现在读一次","Read now"),1],["data-hc",ICON.unlink,T("断开","Disconnect")]]);srcBind({q:x=>box.querySelector(x)});
+    if(on){box.innerHTML=srcHead(BRAND.hc,"Health Connect",T("已连接","Connected"),about)+srcKeys([["data-hcsync",ICON.sync,T("现在读一次","Read now"),1],["data-hc data-hold",ICON.unlink,T("断开","Disconnect")]]);srcBind({q:x=>box.querySelector(x)});
       box.querySelector("[data-hcsync]").addEventListener("click",async()=>{buzz(8);toast(await hcFill(true)||T("没有要补的数据","Nothing to fill in"))})}
     else box.innerHTML='<p class="calc-msg">'
       +(!s.available?T("这台手机还没有 Health Connect（安卓 14 起是系统自带的，更早的要从应用商店装）。","This phone doesn't have Health Connect yet (built in from Android 14; install it from the store on older phones).")
@@ -45,7 +45,7 @@ if(window.p1Reg)p1Reg("hc",()=>{const S=p1Sheet("Health Connect","",'<span></spa
        :T("读手机里的健康数据（体重秤、手环、手机计步写进去的），补高驰没有的天。","Reads the phone's health data (from scales, bands, the phone's step counter) to fill days COROS doesn't have."))+'</p>'
       +(s.available?'<button class="btn'+(hcOn()&&s.granted?' ghost':'')+' wide" type="button" data-hc>'+(hcOn()&&s.granted?T("断开","Disconnect"):T("连接 Health Connect","Connect Health Connect"))+'</button>':'');
     const b=box.querySelector("[data-hc]");if(b)b.addEventListener("click",async()=>{
-      if(on){armTap(b,()=>{try{localStorage.removeItem(HC_K)}catch(e){}toast(T("已断开 Health Connect，读进来的数据都保留","Health Connect disconnected; what it brought in stays"));draw()},T("再点一次断开 Health Connect","Tap again to disconnect Health Connect"));return}
+      if(on){holdDone(b,()=>{try{localStorage.removeItem(HC_K)}catch(e){}toast(T("已断开 Health Connect，读进来的数据都保留","Health Connect disconnected; what it brought in stays"));draw()},T("再点一次断开 Health Connect","Tap again to disconnect Health Connect"));return}
       let g=0;try{g=(await HC.connect()).granted}catch(e){}
       if(!g){toast(T("没有允许读取，Health Connect 没连上","Reading wasn't allowed; Health Connect isn't connected"));return}
       try{localStorage.setItem(HC_K,"1")}catch(e){}draw();const m=await hcFill(true);

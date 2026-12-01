@@ -281,7 +281,7 @@ function openDietEntryModal(initDate){
         </details>
       </div>
       <div class="row" style="justify-content:space-between">
-        ${hasDay ? `<button class="btn ghost" type="button" id="ddelDayBtn" style="color:var(--push);border-color:var(--push);padding:8px 12px">${T("删除当日","Delete day")}</button>` : "<span></span>"}
+        ${hasDay ? `<button class="btn ghost" type="button" id="ddelDayBtn" data-hold style="color:var(--push);border-color:var(--push);padding:8px 12px">${T("删除当日","Delete day")}</button>` : "<span></span>"}
         <button class="btn recsave" type="button" data-dsave aria-label="${T("保存并关闭","Save and close")}" title="${T("保存并关闭","Save and close")}">${SAVE_ICON}</button>
       </div>
     </div>`;
@@ -428,7 +428,6 @@ function openDietEntryModal(initDate){
     const delBtn = m.querySelector("#ddelDayBtn");
     if(delBtn){
       delBtn.addEventListener("click", ()=>{
-        if(!confirm(T("删除 "+curDate+" 的全部饮食记录？","Delete all food logs for "+curDate+"?"))) return;
         delete state.diet[curDate];
         lsSave();
         renderAll();

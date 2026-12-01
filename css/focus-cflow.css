@@ -121,4 +121,3 @@
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 30%,transparent);opacity:.8;touch-action:none;transition:transform .3s var(--spring),box-shadow .1s}
 .f-rs svg{width:14px;height:14px}
 .f-rs::after{content:"";position:absolute;inset:-7px}
-.f-rs.filling{transform:scale(1.12);box-shadow:inset 0 0 0 2px var(--ac);transition:transform .5s var(--ease),box-shadow .5s linear;color:var(--ac)}

@@ -253,8 +253,8 @@ function spPaint(){spGroove();let el=document.getElementById("mini");const on=SP
        and when it covers it the channel changes; let go before that and it's an ordinary skip */
     let hT=0;const hEnd=()=>{clearTimeout(hT);hT=0;const f=el.querySelector(".mp-hold>i");if(f){f.style.transition="transform .2s ease-out";f.style.transform="translateX(-101%)"}};
     el.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-sp="next"]');if(!b||!SP.free)return;const f=el.querySelector(".mp-hold>i");if(!f)return;
-      f.style.transition="none";f.style.transform="translateX(-101%)";void f.offsetWidth;f.style.transition="transform .7s linear";f.style.transform="translateX(0)";
-      hT=setTimeout(()=>{hT=0;SP.chHeld=Date.now();buzz(15);spCmd("chnext");f.style.transition="opacity .3s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},320)},700)});
+      f.style.transition="none";f.style.transform="translateX(-101%)";void f.offsetWidth;f.style.transition="transform .5s linear";f.style.transform="translateX(0)";
+      hT=setTimeout(()=>{hT=0;SP.chHeld=Date.now();buzz(18);SFX.tap();spCmd("chnext");f.style.transition="opacity .3s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},320)},HOLD_MS)});
     ["pointerup","pointercancel","pointerleave"].forEach(k=>el.addEventListener(k,()=>{if(hT)hEnd()}));
     /* a sideways swipe on the bar changes the song: right for the next, left for the previous (like turning a page forward) */
     let x0=null,y0=0,dx=0;
