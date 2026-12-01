@@ -2104,3 +2104,7 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 .sp-prog.drag{height:9px}
 .sp-lyr.sync .ly-in p:not(.ly-src):not(.gap){cursor:pointer}
 #lysub .ls-gone{pointer-events:none;justify-self:center;margin:0}
+/* AI photo logging keys in the food log's title row */
+.mask .sheet>h3 .ai-keys{display:flex;gap:6px;margin-left:auto}
+.ai-keys .iconbtn.busy{animation:aiBusy 1s ease-in-out infinite alternate}
+@keyframes aiBusy{from{opacity:1}to{opacity:.35}}

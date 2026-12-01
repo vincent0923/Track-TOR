@@ -178,6 +178,8 @@ function fatWord(estKg, from, to){
 
 const CALC_WARN_DIFF = 100;
 /* the food log form for one day (a pop-up) */
+const AI_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  AI_PIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-4.5-4.5-8.5 8.5"/></svg>';
 function openDietEntryModal(initDate){
   const m = document.createElement("div");
   m.className = "mask";
@@ -234,6 +236,10 @@ function openDietEntryModal(initDate){
     m.innerHTML = `<div class="sheet" role="dialog" aria-label="${T("记录饮食","Log food")}">
       <h3>
         <span>${T("记录饮食","Log food")}</span>
+        <span class="ai-keys">
+          <button class="iconbtn" type="button" data-aishot="1" aria-label="${T("拍照让 AI 记","Photograph it for the AI")}">${AI_CAM}</button>
+          <button class="iconbtn" type="button" data-aishot="0" aria-label="${T("从相册选照片让 AI 记","Pick a photo for the AI")}">${AI_PIC}</button>
+        </span>
         <button class="iconbtn" type="button" data-close aria-label="${T("关闭","Close")}" title="${T("关闭","Close")}">${CLOSE_ICON}</button>
       </h3>
       <div class="form-body">
@@ -392,6 +398,28 @@ function openDietEntryModal(initDate){
     if(!m._hs){ m._hs = 1; m.addEventListener("input", holdSync); }
     holdSync();
     m.querySelector("[data-close]").addEventListener("click", closeIt);
+    /* AI photo logging: the photo's foods join the day's rows (switching to details), to check before saving */
+    m.querySelectorAll("[data-aishot]").forEach(b=>b.addEventListener("click", ()=>{
+      if(typeof aiReady!=="function"||!aiReady()){ toast(T("先设好 AI","Set up the AI first")); if(typeof aiPanel==="function") aiPanel(); return; }
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; if(b.dataset.aishot==="1") inp.capture = "environment";
+      inp.addEventListener("change", async ()=>{
+        const f = inp.files && inp.files[0]; if(!f) return;
+        const keys = m.querySelectorAll("[data-aishot]"); keys.forEach(k=>{ k.disabled = true; k.classList.add("busy"); });
+        toast(T("AI 在看…","The AI is looking…"));
+        try{
+          const foods = await aiPhotoFoods(f);
+          if(!foods.length){ toast(T("照片里没认出食物","No food found in the photo")); return; }
+          syncFormFromDOM();
+          if(mode === "total"){ const t0 = normalizeItem(Object.assign({ name: TOTAL_NAME() }, total)); formState.items = t0 && numVal(total.kcal) ? [t0] : []; }
+          formState.items = formState.items.filter(it=>it && (it.name || it.kcal)).concat(foods);
+          mode = "items"; renderModal();
+          if(typeof SFX!=="undefined") SFX.tick(); buzz(16);
+          toast(T("加了 "+foods.length+" 样，看一眼再存","Added "+foods.length+"; check, then save"));
+        }catch(err){ toast(err.message || String(err)); buzz([20,30,20]); }
+        finally{ m.querySelectorAll("[data-aishot]").forEach(k=>{ k.disabled = false; k.classList.remove("busy"); }); }
+      });
+      inp.click();
+    }));
     m.querySelector("#fdDate").addEventListener("change", e=>{
       syncFormFromDOM();
       curDate = e.target.value || today();

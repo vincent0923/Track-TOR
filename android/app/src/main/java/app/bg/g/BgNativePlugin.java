@@ -152,11 +152,16 @@ public class BgNativePlugin extends Plugin {
             java.net.HttpURLConnection c = null;
             try {
                 c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
-                c.setInstanceFollowRedirects(true); c.setConnectTimeout(15000); c.setReadTimeout(30000);
+                c.setInstanceFollowRedirects(true); c.setConnectTimeout(15000); c.setReadTimeout(call.getInt("timeout", 30000));
                 c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Mobile Safari/537.36");
                 c.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
                 JSObject hs = call.getObject("headers");
                 if (hs != null) { java.util.Iterator<String> it = hs.keys(); while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, hs.getString(k)); } }
+                /* a body makes it a POST (an AI asked about a photo); method can say otherwise */
+                String body = call.getString("body"), method = call.getString("method", body != null ? "POST" : "GET");
+                c.setRequestMethod(method);
+                if (body != null) { c.setDoOutput(true); byte[] bb = body.getBytes("UTF-8"); c.setFixedLengthStreamingMode(bb.length);
+                    try (java.io.OutputStream os = c.getOutputStream()) { os.write(bb); } }
                 int code = c.getResponseCode();
                 java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
                 java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[16384]; int n;

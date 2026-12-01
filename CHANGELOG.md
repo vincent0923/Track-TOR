@@ -6,6 +6,14 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.05a] — 2026-12-02
+
+### 新增 / Added
+- ✅ **AI 拍照记账**：记饮食的面板标题旁多了相机和相册两个键，拍一张饭菜（或从相册选），你自己的 AI 认出每样食物、估出分量、蛋白质、脂肪、碳水、蔬菜和热量，填进那天的明细，看一眼、改一改再存。在 设定 › 进阶 › AI 拍照记账 里选用哪家（通义千问、智谱 GLM、豆包、Kimi、OpenAI、Claude、Gemini，或其他兼容 OpenAI 的），点「去拿密钥」打开那家的密钥页面，粘贴后「试一下」。密钥只存在这台手机上，不进进度文件。
+  **AI photo logging**: the food log has a camera key and a photo key by its title; photograph a meal (or pick a photo) and your own AI names each food, estimates the portion, protein, fat, carbs, vegetables and calories, and fills the day's rows for you to check and save. In Settings › Advanced › AI photo logging pick the service (Qwen, Zhipu GLM, Doubao, Kimi, OpenAI, Claude, Gemini, or another OpenAI-compatible one), "Get a key" opens its key page, paste and "Test it". The key stays on this phone, never in a progress file.
+
+---
+
 ## [v2.04a] — 2026-12-02
 
 ### 新增 / Added
