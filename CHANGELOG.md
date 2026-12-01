@@ -6,6 +6,14 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.00a] — 2026-12-01
+
+### 新增 / Added
+- ✅ **灯光**：灯光类主题（现在是暖光玻璃）的光晕像钴蓝磨砂那样发亮：数字、线条图标、积木和曲线都带一圈光。设定 › 特效 › 灯光里拖色温（琥珀 → 日光 → 天蓝），或者打开「跟随音乐封面」，灯光变成正在放的歌的封面颜色，换歌时 5 秒内渐变过去；没在放歌时回到选的色温。不是灯光主题时这一项是灰的。
+  **Light**: lamp themes (Warm Glass for now) glow like Frosted Cobalt: numbers, line icons, bricks and curves carry a halo. Settings › Effects › Light sets its colour temperature (amber → daylight → sky), or "Follow the music cover" takes the playing song's cover colour, fading over 5 s when the song changes; with nothing playing it's the chosen temperature again. Greyed out on other themes.
+
+---
+
 ## [v1.99a] — 2026-12-01
 
 ### 新增 / Added

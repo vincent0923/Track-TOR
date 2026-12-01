@@ -123,4 +123,4 @@
 .f-rs::after{content:"";position:absolute;inset:-7px}
 /* 暖光玻璃: the tick key is clear glass, so its check is drawn in the warm accent and lights up as it fills */
 :root[data-theme="halo"] .tickb .tk :is(.bg,.fg){stroke:var(--ac)}
-:root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px #FFB25E)}
+:root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px var(--lamp))}

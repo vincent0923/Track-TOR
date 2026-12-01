@@ -63,7 +63,7 @@ const THEMES=[{id:"sysbo",base:"aurora",zh:"默认",en:"Default",price:0,sw:["#E
   {id:"toy",gloss:1,zh:"糖果塑料",en:"Candy Plastic",price:90,sw:["#F4F1EA","#EB3B24","#130C21","#9DF03A"],dz:"塑料按键、积木柱子、点阵底板",de:"Plastic keys, brick bars, a dotted board"},
   {id:"eink",zh:"墨水屏",en:"E-Ink",price:120,sw:["#ECEBE6","#111111","#161616","#E6E5E0"],dz:"电子书屏：纸白底、墨黑字、细黑框、翻页时闪一下",de:"An e-reader screen: paper white, ink black, thin black rules, a flash as the page turns"},
   {id:"aqua",zh:"水晶胶",en:"Aqua",price:120,sw:["#EEF0F3","#2F7DE0","#3B4048","#3A8AF0"],dz:"亮：蓝色水晶胶按钮、细条纹底、拉丝金属窗、半透明程序坞；暗：石墨灰的同一套",de:"Light: blue gel buttons, pinstripes, brushed-metal windows, a translucent dock; dark: the same in slate graphite"},
-  {id:"halo",base:"aurora",zh:"暖光玻璃",en:"Warm Glass",price:120,sw:["#B9AEA2","#F5D9B0","#221C16","#E9A35C"],dz:"磨砂玻璃按键、底下透出暖光；亮是麦色墙面，暗是关了灯的麦色桌面",de:"Frosted glass keys with warm light glowing through; light is a wheat wall, dark a wheat desk with the lights off"},
+  {id:"halo",base:"aurora",lamp:1,zh:"暖光玻璃",en:"Warm Glass",price:120,sw:["#B9AEA2","#F5D9B0","#221C16","#E9A35C"],dz:"磨砂玻璃按键、底下透出暖光；亮是麦色墙面，暗是关了灯的麦色桌面",de:"Frosted glass keys with warm light glowing through; light is a wheat wall, dark a wheat desk with the lights off"},
   {id:"ipod",zh:"白瓷",en:"Porcelain",price:120,lit:1,sw:["#FBFBFA","#2F7BEA","#151516","#2F7BEA"],dz:"高光白瓷面板、镀铬边、点按转盘",de:"Glossy porcelain face, chrome rim, a click wheel"},
   /* single-look themes: fix is the one mode they come in; the header switch hides */
   {id:"tm4",gloss:1,zh:"钴蓝磨砂",en:"Frosted Cobalt",price:120,fix:"dark",sw:["#123A6B","#2D76C6","#FFFFFF","#FF6E30"],dz:"圆柱按键、点阵屏、发光指示灯",de:"Cylinder keys, a dot-matrix screen, glowing LEDs"},
@@ -115,7 +115,7 @@ function themeOwned(id){const t=THEMES.find(x=>x.id===id);return !!t&&(!t.price|
 function applyMode(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
   themeKeep();const th=themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME,fix=(THEMES.find(x=>x.id===th)||{}).fix,
     dark=fix?fix==="dark":m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches),de=document.documentElement;
-  de.dataset.mode=dark?"dark":"light";de.dataset.theme=th;{const b=(THEMES.find(x=>x.id===th)||{}).base;if(b)de.dataset.base=b;else delete de.dataset.base}if((THEMES.find(x=>x.id===th)||{}).gloss)de.dataset.gloss="";else delete de.dataset.gloss;if(fix)de.dataset.fixed="";else delete de.dataset.fixed;if(fix||(THEMES.find(x=>x.id===th)||{}).lit)de.dataset.lit="";else delete de.dataset.lit;if((THEMES.find(x=>x.id===th)||{}).ipod)de.dataset.ipod="";else delete de.dataset.ipod;
+  de.dataset.mode=dark?"dark":"light";de.dataset.theme=th;{const b=(THEMES.find(x=>x.id===th)||{}).base;if(b)de.dataset.base=b;else delete de.dataset.base}if((THEMES.find(x=>x.id===th)||{}).gloss)de.dataset.gloss="";else delete de.dataset.gloss;if((THEMES.find(x=>x.id===th)||{}).lamp){de.dataset.lamp="";setTimeout(()=>{if(typeof lampSync==="function")lampSync()},0)}else delete de.dataset.lamp;if(fix)de.dataset.fixed="";else delete de.dataset.fixed;if(fix||(THEMES.find(x=>x.id===th)||{}).lit)de.dataset.lit="";else delete de.dataset.lit;if((THEMES.find(x=>x.id===th)||{}).ipod)de.dataset.ipod="";else delete de.dataset.ipod;
   iconApply();const tc=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||(dark?"#070A10":"#F1F1EC");document.querySelector('meta[name="theme-color"]').content=tc;appBars(tc,dark)}
 applyMode();matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyMode);
 /* the light on the materials stays where it is (the tilt-following light was dropped); its old setting goes */
@@ -935,7 +935,32 @@ function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+
     +'<div class="setlist">'
     +'<button class="opt" data-act="go" data-to="p1:weather">'+(typeof wxIcon==="function"?wxIcon("sunc"):ICON.rain)+'<span class="sp">'+T('天气','Weather')+'</span>'+ICON.right+'</button>'
     +sw("glass",glassOn(),ICON.spark,T('半透明玻璃','Translucent glass'))+sw("dust",dustOn(),ICON.dust,T('两天没练就落灰','Dust after two days off'))
-    +sw("fx",fxOn(),ICON.spark,T('庆祝效果','Celebrations'))+sw("cfart",cfMusicOn(),ICON.music,T('使用音乐封面','Use music covers'))+sw("groove",grooveOn(),ICON.music,T('音乐律动','Move with the music'))+'</div>');CUR_SHEET=fxSheet}
+    +sw("fx",fxOn(),ICON.spark,T('庆祝效果','Celebrations'))+sw("cfart",cfMusicOn(),ICON.music,T('使用音乐封面','Use music covers'))+sw("groove",grooveOn(),ICON.music,T('音乐律动','Move with the music'))+'</div>'
+    /* the light of the lamp themes: its colour temperature, or the colour of the song's cover; greyed out on other themes */
+    +'<p class="eyebrow" style="margin:14px 0 8px">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
+    +'<input type="range" class="lampk" min="0" max="100" step="1" value="'+lampK()+'" aria-label="'+T('色温','Colour temperature')+'"'+(lampTheme()?'':' disabled')+'></div>'
+    +sw("lampcov",lampCov(),ICON.music,T('跟随音乐封面','Follow the music cover'))+'</div>');CUR_SHEET=fxSheet;
+  const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("input",()=>{try{localStorage.setItem(PK+"lampk",r.value)}catch(e){}LAMP.last=null;lampSync(true)})}
+/* ---------- the lamp (THEMES lamp:1): --lamp on the root is the colour every glow is drawn in. A slider sets its
+   colour temperature (amber → daylight → sky, the stops of the slider's track); "follow the cover" takes the colour
+   of the playing song's cover instead, and when nothing plays it's the slider's colour again. --lamp is a registered
+   colour with a 5 s transition (css), so it fades between them ---------- */
+const LAMP={last:null,url:"",col:null,busy:""};
+const lampTheme=()=>"lamp" in document.documentElement.dataset;
+const lampK=()=>{let v=30;try{const s=localStorage.getItem(PK+"lampk");if(s!=null)v=+s}catch(e){}return isFinite(v)?v:30};
+const lampCov=()=>{try{return localStorage.getItem(PK+"lampcov")==="1"}catch(e){return false}};
+const LAMP_STOPS=[[0,[255,201,77]],[35,[255,243,209]],[58,[255,255,255]],[75,[216,238,255]],[100,[125,205,242]]];
+function lampTemp(k){let i=1;while(i<LAMP_STOPS.length-1&&k>LAMP_STOPS[i][0])i++;const [a,ca]=LAMP_STOPS[i-1],[b,cb]=LAMP_STOPS[i],t=Math.min(1,Math.max(0,(k-a)/(b-a)));
+  return "rgb("+ca.map((v,j)=>Math.round(v+(cb[j]-v)*t)).join(",")+")"}
+/* a cover's light: the average of its colourful pixels, pushed to a bright lamp of the same hue */
+function lampFromImage(url){return new Promise(res=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d");x.drawImage(im,0,0,16,16);
+  const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,w=0;for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),s=mx?(mx-mn)/mx:0,k=.05+s*s;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k;w+=k}
+  r/=w;g/=w;b/=w;const mx=Math.max(r,g,b)||1,f=255/mx;res("rgb("+[r,g,b].map(v=>Math.round(Math.min(255,v*f*.85+255*.15))).join(",")+")")}catch(e){res(null)}};im.onerror=()=>res(null);im.src=url})}
+function lampSync(){if(!lampTheme())return;const s=typeof SP!=="undefined"&&SP.st,url=lampCov()&&s&&s.playing&&s.art?s.art:"";
+  if(url&&url!==LAMP.url){if(LAMP.busy===url)return;LAMP.busy=url;lampFromImage(url).then(c=>{LAMP.busy="";LAMP.url=url;LAMP.col=c;lampSync()});return}
+  const col=url&&LAMP.col?LAMP.col:lampTemp(lampK());if(col===LAMP.last)return;const de=document.documentElement,first=LAMP.last==null;LAMP.last=col;
+  /* the first light of a visit is just on; only changes fade */
+  if(first){de.style.transition="none";de.style.setProperty("--lamp",col);void de.offsetWidth;de.style.transition=""}else de.style.setProperty("--lamp",col)}
 function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
   const row=(to,ic,t)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>';
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><p class="eyebrow" style="margin-bottom:8px">'+T('外观','Appearance')+'</p>'
@@ -1068,6 +1093,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     if(iconOwned(k)){use();return}
     const bal=coinTotal(),p=iconPrice(k);if(bal<p){toast(T('「'+name+'」要 '+p+' G，还差 '+(p-bal)+' G',name+' costs '+p+' G; you need '+(p-bal)+' more'));buzz([25,40,25]);return}
     holdDone(b,()=>{state.settings.buys=(state.settings.buys||[]).concat([{id:"icon:"+k,g:p,d:today()}]);lsSave();use();toast(T('换到了「'+name+'」','Now '+name));if(typeof celebrate==="function")celebrate(6,1)},T('再点一下，用 '+p+' G 换「'+name+'」','Tap again to get '+name+' for '+p+' G'))}
+  else if(a==="lampcov"){if(!lampTheme())return;const on=!lampCov();try{localStorage.setItem(PK+"lampcov",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8);lampSync()}
   else if(a==="groove"){const on=!grooveOn();try{localStorage.setItem(PK+"groove",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8);if(typeof spGroove==="function")spGroove()}
   else if(a==="cfart"){const on=!cfMusicOn();try{localStorage.setItem(PK+"cfart",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8)}
   else if(a==="full"){const on=!fullOn();try{localStorage.setItem(PK+"full",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);fullApply();buzz(8)}

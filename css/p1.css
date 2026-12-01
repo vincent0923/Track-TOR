@@ -1929,24 +1929,24 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
   /* the glass */
   --hx-fill:linear-gradient(180deg,rgba(255,253,250,.42) 0%,rgba(255,253,250,.22) 55%,rgba(255,246,232,.26) 100%);
   --hx-rim:rgba(255,255,255,.78);--hx-edge:rgba(70,52,34,.2);
-  --hx-in:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,228,190,.9),inset 0 -12px 16px -12px rgba(255,196,128,.55);
+  --hx-in:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -1px 0 color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 90%,transparent),inset 0 -12px 16px -12px color-mix(in srgb,var(--lamp) 55%,transparent);
   --hx-drop:0 1px 2px rgba(70,50,30,.14),0 12px 20px -10px rgba(60,42,24,.38);
-  --hx-glow:0 12px 20px -10px rgba(255,170,80,.7);--hx-glow2:0 5px 9px -5px rgba(255,196,120,.95),0 14px 22px -10px rgba(255,160,64,.95);
-  --hx-cin:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,232,200,.7);
+  --hx-glow:0 12px 20px -10px color-mix(in srgb,var(--lamp) 70%,transparent);--hx-glow2:0 5px 9px -5px color-mix(in srgb,var(--lamp) 95%,transparent),0 14px 22px -10px color-mix(in srgb,var(--lamp) 95%,transparent);
+  --hx-cin:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -1px 0 color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 70%,transparent);
   --gl-dock:#C3B9AE;--gl-mp:#C8BFB5}
 :root[data-theme="halo"][data-mode="dark"]{--bg:#221C16;
-  --glow:radial-gradient(70% 45% at 50% 108%,rgba(233,163,92,.16),transparent 70%),radial-gradient(120% 60% at 50% -15%,rgba(255,226,190,.06),transparent 60%);
-  --card:#2C251E;--line:rgba(255,232,200,.1);--sub:rgba(255,238,214,.06);--seg:rgba(255,238,214,.05);
-  --dark:linear-gradient(180deg,rgba(255,238,214,.09),rgba(255,238,214,.035));--dark-solid:#2B241D;--dark-line:rgba(255,232,200,.12);--track:rgba(255,232,200,.14);
+  --glow:radial-gradient(70% 45% at 50% 108%,rgba(233,163,92,.16),transparent 70%),radial-gradient(120% 60% at 50% -15%,color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 6%,transparent),transparent 60%);
+  --card:#2C251E;--line:color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent);--sub:rgba(255,238,214,.06);--seg:rgba(255,238,214,.05);
+  --dark:linear-gradient(180deg,rgba(255,238,214,.09),rgba(255,238,214,.035));--dark-solid:#2B241D;--dark-line:color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 12%,transparent);--track:color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 14%,transparent);
   --ink:#F3E8D8;--muted:#BCAE99;--ac:#E9A35C;--on-ac:#1C140C;--ac-soft:rgba(233,163,92,.16);--ac-text:#F0B676;--st1:rgba(233,163,92,.22);--st2:rgba(233,163,92,.6);
   --push:#E9A35C;--pull:#9FB4C9;--third:#C9B08E;--good:#6FCB91;--bad:#F08A7A;--sleep:#AFA8E0;color-scheme:dark;
-  --shadow:0 0 0 .5px rgba(255,232,200,.06),0 18px 40px -18px rgba(0,0,0,.85);--lit:inset 0 1px 0 rgba(255,240,220,.06);
-  --hx-fill:linear-gradient(180deg,rgba(255,240,220,.13) 0%,rgba(255,240,220,.05) 55%,rgba(255,214,160,.08) 100%);
+  --shadow:0 0 0 .5px color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 6%,transparent),0 18px 40px -18px rgba(0,0,0,.85);--lit:inset 0 1px 0 rgba(255,240,220,.06);
+  --hx-fill:linear-gradient(180deg,rgba(255,240,220,.13) 0%,rgba(255,240,220,.05) 55%,color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 8%,transparent) 100%);
   --hx-rim:rgba(255,236,210,.3);--hx-edge:rgba(0,0,0,.55);
-  --hx-in:inset 0 1px 0 rgba(255,244,228,.32),inset 0 0 0 1px rgba(255,236,210,.08),inset 0 -1px 0 rgba(255,196,128,.75),inset 0 -14px 18px -12px rgba(255,170,90,.42);
+  --hx-in:inset 0 1px 0 rgba(255,244,228,.32),inset 0 0 0 1px rgba(255,236,210,.08),inset 0 -1px 0 color-mix(in srgb,var(--lamp) 75%,transparent),inset 0 -14px 18px -12px color-mix(in srgb,var(--lamp) 42%,transparent);
   --hx-drop:0 1px 2px rgba(0,0,0,.5),0 14px 22px -10px rgba(0,0,0,.7);
-  --hx-glow:0 12px 22px -10px rgba(255,160,64,.55);--hx-glow2:0 5px 10px -5px rgba(255,180,96,.9),0 16px 26px -10px rgba(255,150,50,.8);
-  --hx-cin:inset 0 1px 0 rgba(255,244,228,.28),inset 0 0 0 1px rgba(255,236,210,.06),inset 0 -1px 0 rgba(255,196,128,.45),inset 0 -18px 24px -18px rgba(255,170,90,.28);
+  --hx-glow:0 12px 22px -10px color-mix(in srgb,var(--lamp) 55%,transparent);--hx-glow2:0 5px 10px -5px color-mix(in srgb,var(--lamp) 90%,transparent),0 16px 26px -10px color-mix(in srgb,var(--lamp) 80%,transparent);
+  --hx-cin:inset 0 1px 0 rgba(255,244,228,.28),inset 0 0 0 1px rgba(255,236,210,.06),inset 0 -1px 0 color-mix(in srgb,var(--lamp) 45%,transparent),inset 0 -18px 24px -18px color-mix(in srgb,var(--lamp) 28%,transparent);
   --gl-dock:#2B241D;--gl-mp:#2C251E}
 :root[data-theme="halo"] body{background:var(--glow),var(--bg)}
 /* glass slabs: cards, tiles, the hero, sheets, the player */
@@ -1958,31 +1958,31 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 :root[data-theme="halo"][data-theme] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.tickb){background:var(--hx-fill);border:1px solid var(--hx-rim);color:var(--ink);font-weight:700;box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop),var(--hx-glow2)}
 :root[data-theme="halo"][data-theme] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur) svg{color:var(--ink)}
 :root[data-theme="halo"][data-theme] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:linear-gradient(180deg,rgba(255,253,250,.6),rgba(255,248,236,.34));box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop),var(--hx-glow)}
-:root[data-theme="halo"][data-theme][data-mode="dark"] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:linear-gradient(180deg,rgba(255,240,220,.2),rgba(255,214,160,.1))}
+:root[data-theme="halo"][data-theme][data-mode="dark"] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:linear-gradient(180deg,rgba(255,240,220,.2),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent))}
 /* corners: glass keys are soft rectangles, as in the photo */
 :root[data-theme="halo"][data-theme] :is(.btn,.hgo,.calnow){border-radius:14px}
 :root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){border-radius:22px}
 /* the dock: a glass bar, the highlight a brighter pane with the glow under it; concentric (14 + 7) */
 :root[data-theme="halo"][data-theme] .dock.dock.dock{background:var(--hx-fill),color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--hx-rim);border-radius:21px;box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop)}
 :root[data-theme="halo"][data-theme] .dock.dock .pc.pc{border-radius:14px;background:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));border:1px solid var(--hx-rim);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
-:root[data-theme="halo"][data-mode="dark"][data-theme] .dock.dock .pc.pc{background:linear-gradient(180deg,rgba(255,240,220,.24),rgba(255,214,160,.1))}
+:root[data-theme="halo"][data-mode="dark"][data-theme] .dock.dock .pc.pc{background:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent))}
 :root[data-theme="halo"][data-theme] .dock button{color:var(--muted)}
 :root[data-theme="halo"][data-theme] .dock button[aria-selected="true"]{color:var(--ink)}
 /* the light / dark switch and the settings switches: a glass groove, the knob a glass bead lit from below */
 :root[data-theme="halo"][data-theme] :is(.modesw,.opt .sw){background:linear-gradient(180deg,rgba(60,44,28,.1),rgba(255,253,250,.18));border:1px solid var(--hx-rim);box-shadow:inset 0 2px 4px rgba(60,42,24,.22),0 0 0 1px var(--hx-edge),0 1px 0 rgba(255,255,255,.5)}
 :root[data-theme="halo"][data-mode="dark"][data-theme] :is(.modesw,.opt .sw){background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,238,214,.05));box-shadow:inset 0 2px 4px rgba(0,0,0,.5),0 0 0 1px var(--hx-edge)}
-:root[data-theme="halo"][data-theme] .modesw .kn{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.95),rgba(255,248,238,.55) 60%,rgba(255,226,186,.7) 100%);border:1px solid var(--hx-rim);box-shadow:inset 0 -2px 3px rgba(255,190,120,.55),0 2px 4px rgba(60,42,24,.3),0 6px 12px -4px rgba(255,166,74,.85)}
-:root[data-theme="halo"][data-theme] .opt .sw::after{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.95),rgba(255,248,238,.6) 60%,rgba(255,226,186,.75) 100%);box-shadow:inset 0 -2px 3px rgba(255,190,120,.5),0 2px 4px rgba(60,42,24,.3)}
-:root[data-theme="halo"][data-theme] .opt[aria-checked="true"] .sw{background:linear-gradient(180deg,rgba(255,190,110,.35),rgba(255,214,160,.25));box-shadow:inset 0 2px 4px rgba(60,42,24,.2),0 0 0 1px var(--hx-edge),0 8px 18px -8px rgba(255,160,64,.9)}
+:root[data-theme="halo"][data-theme] .modesw .kn{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.95),rgba(255,248,238,.55) 60%,color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 70%,transparent) 100%);border:1px solid var(--hx-rim);box-shadow:inset 0 -2px 3px color-mix(in srgb,var(--lamp) 55%,transparent),0 2px 4px rgba(60,42,24,.3),0 6px 12px -4px color-mix(in srgb,var(--lamp) 85%,transparent)}
+:root[data-theme="halo"][data-theme] .opt .sw::after{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.95),rgba(255,248,238,.6) 60%,color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 75%,transparent) 100%);box-shadow:inset 0 -2px 3px color-mix(in srgb,var(--lamp) 50%,transparent),0 2px 4px rgba(60,42,24,.3)}
+:root[data-theme="halo"][data-theme] .opt[aria-checked="true"] .sw{background:linear-gradient(180deg,color-mix(in srgb,var(--lamp) 35%,transparent),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 25%,transparent));box-shadow:inset 0 2px 4px rgba(60,42,24,.2),0 0 0 1px var(--hx-edge),0 8px 18px -8px color-mix(in srgb,var(--lamp) 90%,transparent)}
 /* segmented controls: a glass tray, the chosen segment a brighter pane */
-:root[data-theme="halo"]{--sg-bg:rgba(255,253,250,.2);--sg-line:rgba(255,255,255,.55);--sg-ink:var(--ink);--sg-on:linear-gradient(180deg,rgba(255,253,250,.75),rgba(255,248,236,.45));--sg-on-ink:var(--ink);--sg-sh:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px var(--hx-edge);--sg-on-sh:inset 0 -1px 0 rgba(255,214,160,.9),0 2px 6px rgba(60,42,24,.18)}
-:root[data-theme="halo"][data-mode="dark"]{--sg-bg:rgba(255,238,214,.05);--sg-line:rgba(255,236,210,.16);--sg-on:linear-gradient(180deg,rgba(255,240,220,.24),rgba(255,214,160,.1));--sg-sh:inset 0 1px 0 rgba(255,236,210,.12),0 0 0 1px var(--hx-edge);--sg-on-sh:inset 0 -1px 0 rgba(255,190,110,.7),0 2px 8px rgba(0,0,0,.4)}
+:root[data-theme="halo"]{--sg-bg:rgba(255,253,250,.2);--sg-line:rgba(255,255,255,.55);--sg-ink:var(--ink);--sg-on:linear-gradient(180deg,rgba(255,253,250,.75),rgba(255,248,236,.45));--sg-on-ink:var(--ink);--sg-sh:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px var(--hx-edge);--sg-on-sh:inset 0 -1px 0 color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 90%,transparent),0 2px 6px rgba(60,42,24,.18)}
+:root[data-theme="halo"][data-mode="dark"]{--sg-bg:rgba(255,238,214,.05);--sg-line:rgba(255,236,210,.16);--sg-on:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent));--sg-sh:inset 0 1px 0 rgba(255,236,210,.12),0 0 0 1px var(--hx-edge);--sg-on-sh:inset 0 -1px 0 color-mix(in srgb,var(--lamp) 70%,transparent),0 2px 8px rgba(0,0,0,.4)}
 /* fields: a recessed glass slot */
 :root[data-theme="halo"] :is(.mask input,.mask select,.mask textarea,.xnew input){background:linear-gradient(180deg,rgba(60,44,28,.08),rgba(255,253,250,.2));border:1px solid var(--hx-rim);box-shadow:inset 0 2px 3px rgba(60,42,24,.14),0 0 0 1px var(--hx-edge)}
 :root[data-theme="halo"][data-mode="dark"] :is(.mask input,.mask select,.mask textarea,.xnew input){background:rgba(0,0,0,.25);box-shadow:inset 0 2px 3px rgba(0,0,0,.4),0 0 0 1px var(--hx-edge)}
 /* calendar: today a lit glass bead, trained days glass tinted with their colour */
-:root[data-theme="halo"][data-theme] .cal .dd.today b{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.9),rgba(255,244,228,.5) 70%);color:var(--ink);border:1px solid var(--hx-rim);box-shadow:inset 0 -2px 3px rgba(255,190,120,.6),0 0 0 1px var(--hx-edge),0 8px 16px -6px rgba(255,160,64,.95)}
-:root[data-theme="halo"][data-mode="dark"][data-theme] .cal .dd.today b{background:radial-gradient(80% 60% at 50% 30%,rgba(255,240,220,.4),rgba(255,214,160,.14) 70%)}
+:root[data-theme="halo"][data-theme] .cal .dd.today b{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.9),rgba(255,244,228,.5) 70%);color:var(--ink);border:1px solid var(--hx-rim);box-shadow:inset 0 -2px 3px color-mix(in srgb,var(--lamp) 60%,transparent),0 0 0 1px var(--hx-edge),0 8px 16px -6px color-mix(in srgb,var(--lamp) 95%,transparent)}
+:root[data-theme="halo"][data-mode="dark"][data-theme] .cal .dd.today b{background:radial-gradient(80% 60% at 50% 30%,rgba(255,240,220,.4),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 14%,transparent) 70%)}
 :root[data-theme="halo"] .hcard .hgo::after{content:none}
 /* light glass: the dark slabs (goals, the hero) are clear glass too, so their words are ink, not white */
 :root[data-theme="halo"]:not([data-mode="dark"]) .dark{color:var(--ink);--muted:#4A4037;--track:rgba(60,44,28,.16)}
@@ -1992,3 +1992,21 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 #title .tripb{position:absolute;right:-13px;bottom:-5px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink);pointer-events:none;animation:tripIn .5s var(--spring)}
 #title .tripb svg{width:14px;height:14px}
 @keyframes tripIn{from{scale:0;opacity:0}to{scale:1;opacity:1}}
+/* lamp themes (THEMES lamp:1, html[data-lamp]): every glow is drawn in --lamp, the colour of the light. It's set by
+   the colour-temperature slider in Effects, or follows the playing song's cover (js/p1.js lampSync); registered as a
+   colour so a change fades over 5 s instead of jumping */
+@property --lamp{syntax:"<color>";inherits:true;initial-value:#FFB45C}
+:root[data-lamp]{transition:--lamp 5s linear}
+/* the glow, as the cobalt theme's LEDs do it: lit numbers, glowing line icons, bricks and chart lines with a halo */
+:root[data-theme="halo"] :is(.big,.tile .tv,.f-num b,.stats b){text-shadow:0 0 10px color-mix(in srgb,var(--lamp) 55%,transparent),0 0 24px color-mix(in srgb,var(--lamp) 30%,transparent)}
+:root[data-theme="halo"] :is(.dock,#title,.circ,.mini,.hgo,.btn) svg{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--lamp) 70%,transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--lamp) 35%,transparent));overflow:visible}
+:root[data-theme="halo"] :is(.spark,.chart) path[fill="none"]{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lamp) 75%,transparent))}
+:root[data-theme="halo"] .bks i{box-shadow:0 0 5px color-mix(in srgb,var(--c) 70%,transparent),0 0 12px color-mix(in srgb,var(--lamp) 35%,transparent)}
+:root[data-theme="halo"] :is(#syncBtn,.msyncb) .syncdot{background:color-mix(in srgb,var(--lamp) 50%,white);box-shadow:0 0 6px 2px color-mix(in srgb,var(--lamp) 70%,white),0 0 16px 4px var(--lamp)}
+/* Effects › the light: the slider's track is the range of the lamp, amber to daylight to sky */
+.lampk{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:4px 0 0}
+.lampk::-webkit-slider-runnable-track{height:14px;border-radius:4px;background:linear-gradient(90deg,#FFC94D 0%,#FFF3D1 35%,#FFFFFF 58%,#D8EEFF 75%,#7DCDF2 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.lampk::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-6px;border-radius:50%;background:var(--lamp,#fff);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35),0 0 12px var(--lamp,#fff)}
+.lamprow{display:block}
+.lamprow[aria-disabled="true"],.lamprow[aria-disabled="true"]+.opt{color:var(--muted);pointer-events:none}
+.lamprow[aria-disabled="true"] .lampk{filter:grayscale(1) opacity(.5)}

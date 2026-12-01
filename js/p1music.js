@@ -245,7 +245,7 @@ function spGroove(){const de=document.documentElement,s=SP.st,on=!!(s&&s.playing
   const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=12;const x=c.getContext("2d");x.drawImage(im,0,0,12,12);
     const d=x.getImageData(0,0,12,12).data;let best=null,bs=-1;for(let k=0;k<d.length;k+=4){const r=d[k],g=d[k+1],b=d[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,sc=sat*(mx/255);if(sc>bs){bs=sc;best=[r,g,b]}}
     if(best)de.style.setProperty("--alb","rgb("+best.join(",")+")")}catch(e){}};im.src=s.art}
-function spPaint(){spGroove();let el=document.getElementById("mini");const on=SP.demo||SP.free||SP.sys||(spMode()==="on"&&SP.tok);
+function spPaint(){spGroove();if(typeof lampSync==="function")lampSync();let el=document.getElementById("mini");const on=SP.demo||SP.free||SP.sys||(spMode()==="on"&&SP.tok);
   document.body.classList.toggle("has-mini",!!on);if(!on){if(el)el.remove();return}
   if(!el){el=document.createElement("div");el.id="mini";el.className="mini-pl";document.body.appendChild(el);
     el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}spOpen()});
