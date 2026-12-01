@@ -319,7 +319,7 @@ function calCard(off){const marks=dayMarks(),now=new Date(),t=today(),head='<div
     for(let i=0;i<42;i++){const d=new Date(ms);d.setDate(ms.getDate()+i);if(i===35&&d.getMonth()!==first.getMonth())break;vis.push(ymd(d));body+=dayCell(ymd(d),marks,d.getMonth()!==first.getMonth())}label=first}
   body+="</div>";
   return '<section class="card cal"><div class="wk-h"><b>'+(LANG==="en"?MON_EN[label.getMonth()]:(label.getMonth()+1)+'月')+(label.getFullYear()!==now.getFullYear()?" "+label.getFullYear():"")+'</b>'+gestHtml(0,1)
-    +'<span class="sp"></span>'+(off?'<button class="fsreset" data-act="caltoday" aria-label="'+T('回到今天','Back to today')+'">'+ICON.reset+'</button>':'')
+    +'<span class="sp"></span>'+'<button class="btn calnow" data-act="caltoday">'+T('今日','Today')+'</button>'
     +'</div>'+body+calPill(vis)
     /* fold or unfold the month: the same little arrow as the training card's, at the foot of the card */
     +'<button class="hchev hbot" type="button" data-act="month" aria-expanded="'+monthOpen+'" aria-label="'+(monthOpen?T("收起整月","Collapse the month"):T("展开整月","Show the month"))+'">'+ICON.chev+'</button></section>'}
@@ -1004,7 +1004,10 @@ if(document.getElementById("syncBtn"))new MutationObserver(syncMirror).observe(d
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(arrEdit&&b.closest(".dtiles")&&a!=="arrhide")return;
   if(a==="month"){monthOpen=!monthOpen;monthOff=0;weekOff=0;fsRender("cal");miniSize()}
   /* Today: back to this week or month; already there, it opens today */
-  else if(a==="caltoday"){monthOff=0;weekOff=0;fsReset("cal")}
+  else if(a==="caltoday"){const away=monthOff||weekOff;monthOff=0;weekOff=0;if(away)fsReset("cal");else SFX.tap();buzz(8);
+    /* back on this month, today swells and settles so the eye finds it */
+    setTimeout(()=>{const t=document.querySelector('.fstack[data-fs="cal"] .fs-top .dd.today b')||document.querySelector('.cal .dd.today b');
+      if(t){t.classList.remove("tpop");void t.offsetWidth;t.classList.add("tpop")}},away?280:0)}
   else if(a==="dietnow"){dietGrp=0;fsReset("diet")}
   else if(a==="calsel"){calSel=calSel===b.dataset.d?null:b.dataset.d;SFX.tap();fsRender("cal")}
   else if(a==="start")startRun(b.dataset.sid);

@@ -538,7 +538,10 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 :root:not([data-mode="dark"]) .fstack[data-fs="hero"] .fs-peek i{background:color-mix(in srgb,var(--card) 90%,var(--ink));border-color:var(--line)}
 :root:not([data-mode="dark"]) .fstack[data-fs="hero"]>.fs-top{box-shadow:0 3px 0 var(--line),var(--shadow)}
 /* calendar, sized like the SplitFlow event calendar: small round days; a trained day is tinted in its day's colour */
-.cal .wk-h{margin-bottom:8px;min-height:34px}.cal .wk-h b{font-size:15px}
+.cal .wk-h{margin-bottom:8px;min-height:34px}
+.cal .calnow{flex:none;width:auto;height:30px;padding:0 14px;font-size:13px}
+.cal .dd b.tpop{animation:tPop .7s var(--spring)}
+@keyframes tPop{0%{scale:1}35%{scale:1.45}100%{scale:1}}.cal .wk-h b{font-size:15px}
 .cal .days{row-gap:6px}
 .cal .dw{font-size:10px;padding-bottom:2px}
 .cal .dd{padding:0;gap:0}
