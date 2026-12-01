@@ -320,8 +320,9 @@ function calCard(off){const marks=dayMarks(),now=new Date(),t=today(),head='<div
   body+="</div>";
   return '<section class="card cal"><div class="wk-h"><b>'+(LANG==="en"?MON_EN[label.getMonth()]:(label.getMonth()+1)+'月')+(label.getFullYear()!==now.getFullYear()?" "+label.getFullYear():"")+'</b>'+gestHtml(0,1)
     +'<span class="sp"></span>'+(off?'<button class="fsreset" data-act="caltoday" aria-label="'+T('回到今天','Back to today')+'">'+ICON.reset+'</button>':'')
-    +'<button class="mini chev" data-act="month" aria-expanded="'+monthOpen+'" aria-label="'+(monthOpen?T("收起整月","Collapse the month"):T("展开整月","Show the month"))+'">'+ICON.chev+'</button></div>'
-    +body+calPill(vis)+'</section>'}
+    +'</div>'+body+calPill(vis)
+    /* fold or unfold the month: the same little arrow as the training card's, at the foot of the card */
+    +'<button class="hchev hbot" type="button" data-act="month" aria-expanded="'+monthOpen+'" aria-label="'+(monthOpen?T("收起整月","Collapse the month"):T("展开整月","Show the month"))+'">'+ICON.chev+'</button></section>'}
 const calOff=()=>monthOpen?monthOff:weekOff;
 function calHtml(){return fsWrap("cal",calCard(calOff()),2)}
 const CAL_FS={get:dir=>{const o=calOff()-dir;return o>0?null:calCard(o)},commit:dir=>{if(monthOpen)monthOff-=dir;else weekOff-=dir},render:calHtml,peekDir:1};

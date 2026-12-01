@@ -538,7 +538,7 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 :root:not([data-mode="dark"]) .fstack[data-fs="hero"] .fs-peek i{background:color-mix(in srgb,var(--card) 90%,var(--ink));border-color:var(--line)}
 :root:not([data-mode="dark"]) .fstack[data-fs="hero"]>.fs-top{box-shadow:0 3px 0 var(--line),var(--shadow)}
 /* calendar, sized like the SplitFlow event calendar: small round days; a trained day is tinted in its day's colour */
-.cal .wk-h{margin-bottom:8px}.cal .wk-h b{font-size:15px}
+.cal .wk-h{margin-bottom:8px;min-height:34px}.cal .wk-h b{font-size:15px}
 .cal .days{row-gap:6px}
 .cal .dw{font-size:10px;padding-bottom:2px}
 .cal .dd{padding:0;gap:0}
@@ -1837,8 +1837,9 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-hold{border-radius:20px}
 /* the mini player keeps a hairline rim in every theme, so its edge shows on a page of the same colour (the focus page, dark themes) */
 .mini-pl.mini-pl{outline:1px solid color-mix(in srgb,var(--ink) 13%,transparent);outline-offset:-1px}
 /* the training card's fold: a small chevron centred under the moves (the top of the card flips) */
-.hcard .hbot{display:grid;width:44px;height:22px;margin:2px auto -8px;color:var(--muted);background:none;border:0;padding:0}
-.hcard .hbot svg{width:16px;height:16px}
+.hcard .hbot,.cal .hbot{display:grid;width:44px;height:22px;margin:2px auto -8px;color:var(--muted);background:none;border:0;padding:0}
+.hcard .hbot svg,.cal .hbot svg{width:16px;height:16px}
+.cal .hbot[aria-expanded="true"]{transform:rotate(180deg)}
 /* ---------- palette themes on the default theme's build (THEMES base:"aurora", html[data-base]): the default theme's
    shapes and type, their own colours; generated from each look's page, ink and two accents (light and dark pairs) ---------- */
 :root[data-theme="sysbo"]:not([data-mode="dark"]){--bg:#E4E4EC;--glow:radial-gradient(circle at 20% 0%,rgba(244,81,58,0.08),transparent 50%),radial-gradient(circle at 85% 90%,rgba(35,135,224,0.08),transparent 45%);--card:#F7F7FA;--line:rgba(34,34,46,0.07);--sub:#DBDBE3;--seg:#D4D4DD;--dark:linear-gradient(145deg,#482A30 0%,#1A1A22 100%);--dark-solid:#482A30;--dark-line:rgba(244,81,58,0.12);--track:#5E4449;--ink:#22222E;--muted:#6F6F79;--ac:#F4513A;--on-ac:#141414;--ac-soft:rgba(244,81,58,0.16);--ac-text:#C3412E;--st1:rgba(244,81,58,0.22);--st2:rgba(244,81,58,0.6);--push:#F4513A;--pull:#2387E0;--third:#8D6C7E;--good:#2E8A52;--bad:#C2453A;--sleep:#547FD2;color-scheme:light}
