@@ -30,15 +30,20 @@ function xMatch(q,name){const n=x=>(typeof HANT!=="undefined"&&HANT&&typeof s2t=
    list: practised first, then common. Typing narrows it to the closest names (English names on the English screen);
    anything typed that isn't on the list can be added as it is, counted in reps or seconds. pick(move) gets
    {id, name, en, unit, last} */
-function movePick(exclude,pick){const seenN=new Set(),all=xChoices().filter(c=>!exclude.has(c[0])&&!seenN.has(T(c[1],c[2]))&&seenN.add(T(c[1],c[2]))),m=document.createElement("div");m.className="mask mpick-mask";
+/* the last three moves added through the picker, newest first (tracktor-p1-mvrecent): they head the list */
+const MV_RECENT=PK+"mvrecent";
+function mvRecent(){try{const a=JSON.parse(localStorage.getItem(MV_RECENT)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
+function mvRemember(c){try{localStorage.setItem(MV_RECENT,JSON.stringify([c.slice(0,4)].concat(mvRecent().filter(x=>x[0]!==c[0])).slice(0,3)))}catch(e){}}
+function movePick(exclude,pick){const seenN=new Set(),all0=xChoices(),rec=mvRecent().map(r=>{const c=all0.find(x=>x[0]===r[0]);return c?c.slice():[r[0],r[1],r[2],r[3],null,1]});
+  rec.forEach(c=>c[5]=2);const all=rec.concat(all0.filter(c=>!rec.some(r=>r[0]===c[0]))).filter(c=>!exclude.has(c[0])&&!seenN.has(T(c[1],c[2]))&&seenN.add(T(c[1],c[2]))),m=document.createElement("div");m.className="mask mpick-mask";
   m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T('加一个动作','Add a move')+'"><h3><span>'+T('加一个动作','Add a move')+'</span><button class="iconbtn" type="button" data-x aria-label="'+T('关闭','Close')+'">'+CLOSE_ICON+'</button></h3>'
     +'<div class="mp-q"><input type="search" data-mq maxlength="20" enterkeyhint="done" placeholder="'+T('搜索，或写一个新动作','Search, or name a new move')+'" aria-label="'+T('动作名字','Name of the move')+'"></div>'
     +'<div class="form-body mp-list" role="listbox"></div></div>';
   document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove();
   const nm=c=>T(c[1],c[2]),row=c=>'<button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>';
   const paint=()=>{const q=inp.value.trim();let h="";
-    if(!q){const H=all.filter(c=>c[5]),C=all.filter(c=>!c[5]);
-      h=(H.length?'<p class="mp-h">'+T('练过的','Done before')+'</p>'+H.map(row).join(""):"")+(C.length?'<p class="mp-h">'+T('常用','Common')+'</p>'+C.map(row).join(""):"")}
+    if(!q){const R=all.filter(c=>c[5]===2),H=all.filter(c=>c[5]===1),C=all.filter(c=>!c[5]);
+      h=(R.length?'<p class="mp-h">'+T('最近加的','Added lately')+'</p>'+R.map(row).join(""):"")+(H.length?'<p class="mp-h">'+T('练过的','Done before')+'</p>'+H.map(row).join(""):"")+(C.length?'<p class="mp-h">'+T('常用','Common')+'</p>'+C.map(row).join(""):"")}
     else{const hits=all.map(c=>[Math.max(xMatch(q,nm(c)),LANG==="en"?0:xMatch(q,c[2])*.5)+(c[5]?20:0),c]).filter(x=>x[0]>25).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
       const exact=hits.some(c=>nm(c).toLowerCase()===q.toLowerCase());
       h=hits.map(row).join("")+(exact?"":'<div class="mp-new"><span class="sp">+ 「'+esc(q)+'」</span><button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>')}
@@ -50,7 +55,7 @@ function movePick(exclude,pick){const seenN=new Set(),all=xChoices().filter(c=>!
     const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;
     if(b.dataset.mv){const c=all.find(x=>x[0]===b.dataset.mv);if(!c)return;mv={id:c[0],name:c[1],en:c[2],unit:c[3],last:c[4]}}
     else{const nmv=inp.value.trim();if(!nmv)return;mv={id:"c"+Date.now().toString(36),name:nmv,en:nmv,unit:b.dataset.u,last:null}}
-    if(typeof SFX!=="undefined")SFX.tap();close();pick(mv)})}
+    mvRemember([mv.id,mv.name,mv.en,mv.unit]);if(typeof SFX!=="undefined")SFX.tap();close();pick(mv)})}
 window.movePick=movePick;
 
 window.p1XName=xName;
