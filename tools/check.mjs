@@ -1,0 +1,54 @@
+/* Run before every commit, by every AI working here: node tools/check.mjs
+   1. stamps the script and style addresses in index.html (tools/stamp.py), so phones never pair a new page with old files
+   2. parses every js file for syntax errors
+   3. opens the app in a headless browser (Playwright) with made-up data (tools/demo.cjs), goes through the three pages,
+      today's day sheet, a training session in the focus page and the full music player, and fails on any page error.
+   Serves the repo itself on a free port; needs no other server. Without Playwright, step 3 is skipped with a warning
+   (say so in the PR). Exit code 0 = all passed. */
+import {execFileSync} from "node:child_process";
+import {createRequire} from "node:module";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import vm from "node:vm";
+import {fileURLToPath} from "node:url";
+
+const ROOT=path.join(path.dirname(fileURLToPath(import.meta.url)),"..");
+const require=createRequire(import.meta.url);
+let bad=0;const fail=m=>{bad++;console.error("✗ "+m)},ok=m=>console.log("✓ "+m);
+
+/* 1. stamp */
+try{execFileSync("python3",[path.join(ROOT,"tools/stamp.py")],{cwd:ROOT,stdio:"pipe"});ok("stamped index.html")}
+catch(e){fail("tools/stamp.py failed: "+(e.stderr||e.message))}
+
+/* 2. syntax */
+const js=fs.readdirSync(path.join(ROOT,"js")).filter(f=>f.endsWith(".js"));
+for(const f of js){try{new vm.Script(fs.readFileSync(path.join(ROOT,"js",f),"utf8"),{filename:f})}catch(e){fail("js/"+f+": "+e.message)}}
+if(!bad)ok(js.length+" js files parse");
+
+/* 3. browser */
+let pw=null;try{pw=require("playwright")}catch(e){}
+if(!pw){console.warn("! Playwright not found: browser test skipped (mention it in the PR)");process.exit(bad?1:0)}
+const TYPES={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".webp":"image/webp",".png":"image/png",".svg":"image/svg+xml",".woff2":"font/woff2",".webmanifest":"application/manifest+json"};
+const server=http.createServer((q,r)=>{const p=path.join(ROOT,decodeURIComponent(q.url.split("?")[0]).replace(/^\/+/,"")||"index.html");
+  if(!p.startsWith(ROOT)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);r.end();return}
+  r.writeHead(200,{"Content-Type":TYPES[path.extname(p)]||"application/octet-stream"});fs.createReadStream(p).pipe(r)});
+await new Promise(res=>server.listen(0,"127.0.0.1",res));
+const BASE="http://127.0.0.1:"+server.address().port+"/index.html";
+const {demo}=require("./demo.cjs");
+const b=await pw.chromium.launch(),pg=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+const errs=[];pg.on("pageerror",e=>errs.push(e.stack||e.message));
+pg.on("console",m=>{if(m.type()==="error"&&!/Failed to load resource|net::ERR_/.test(m.text()))errs.push("console: "+m.text())});
+const step=async(name,fn)=>{const n=errs.length;try{await fn()}catch(e){errs.push(name+": "+e.message)}if(errs.length>n)fail(name+"\n  "+errs.slice(n).join("\n  "));else ok(name)};
+await step("open the app",async()=>{await pg.goto(BASE);await pg.waitForTimeout(500);
+  const D=demo();await pg.evaluate(D2=>{localStorage.clear();localStorage.setItem("tracktor-data",JSON.stringify({sessions:{},metrics:D2.metrics,diet:D2.diet,settings:{plan:"cyclist",sex:"m",height:178,birth:"1990-05-01",buys:[]}}));
+    localStorage.setItem("tracktor-p1-welcomed","1");localStorage.setItem("tracktor-p1-fx","0")},{metrics:D.metrics,diet:D.diet});
+  await pg.reload();await pg.waitForTimeout(1200);await pg.evaluate(()=>document.querySelectorAll("body>.mask").forEach(m=>m.replaceWith()))});
+for(const v of ["diet","prog","train"])await step("page "+v,async()=>{await pg.click('.dock button[data-v="'+v+'"]');await pg.waitForTimeout(450)});
+await step("today's day sheet",async()=>{await pg.evaluate(()=>p1OpenDay("today"));await pg.waitForTimeout(400);await pg.evaluate(()=>closeSheet(true));await pg.waitForTimeout(300)});
+await step("focus page: tick, add a set, leave",async()=>{await pg.evaluate(()=>{const d=heroDeck()[0];startRun(d.sid||d.p.sid)});await pg.waitForTimeout(700);
+  await pg.evaluate(()=>{tickSet();focusAct("addset",document.body)});await pg.waitForTimeout(400);await pg.evaluate(()=>closeRun());await pg.waitForTimeout(300)});
+await step("full music player",async()=>{await pg.evaluate(()=>{SP.demo=false;SP.free=true;SP.st={title:"Song",artist:"Artist",dur:200000,pos:1000,playing:true,vol:50};SP.at=Date.now();spPaint();spOpen()});
+  await pg.waitForTimeout(400);await pg.evaluate(()=>closeSheet(true))});
+await b.close();server.close();
+console.log(bad?"\n"+bad+" problem(s): fix before committing.":"\nAll checks passed.");process.exit(bad?1:0);
