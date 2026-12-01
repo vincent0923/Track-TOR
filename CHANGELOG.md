@@ -6,6 +6,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.03a] — 2026-12-02
+
+### 新增 / Added
+- ✅ **歌词字幕**：迷你播放器上多了歌词键，打开后正在唱的那句（下面淡淡一行是下一句）以半透明字幕浮在屏幕下方，跟着歌走，哪一页都看得到，专注页也是；拖字幕上面的小横条可以上下挪位置，记住。
+  **Lyrics subtitles**: a lyrics key on the mini player puts the line being sung (and the next, faint) over the bottom of the screen as see-through subtitles, in time with the song, on every page including the focus page; drag the little bar on top to move them up or down, remembered.
+
+### 改进 / Changed
+- ✅ 完整播放器的歌词键挪到歌名右边；去掉「在某某上播放」那行字。
+  The full player's lyrics key sits right of the song's name; the "Playing on …" line is gone.
+
+---
+
 ## [v2.02a] — 2026-12-02
 
 ### 改进 / Changed

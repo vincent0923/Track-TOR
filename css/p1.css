@@ -2074,3 +2074,19 @@ html.vt-page main{view-transition-name:page}
 .mp-new .mini{flex:none;width:40px;height:40px}.mp-new .mini svg{width:20px;height:20px}
 .xpick{gap:4px}.xpick svg{width:14px;height:14px}
 .ly-in p.gap{padding:0;height:14px}
+/* lyrics key next to the song's name in the full player, and on the mini player */
+.sp-meta{position:relative;width:100%;padding:0 52px;box-sizing:border-box}
+.sp-meta .sp-lyb{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.mp-ly svg{width:20px;height:20px}
+.mini-pl .mp-ly{opacity:.55}.mini-pl .mp-ly.on{opacity:1;color:var(--ac)}
+/* lyrics as subtitles over the page: see-through, only the bar on top takes a finger */
+#lysub{position:fixed;left:16px;right:16px;z-index:35;transform:translateY(-50%);pointer-events:none;display:grid;justify-items:center;gap:2px;text-align:center}
+#lysub p{margin:0;max-width:100%;padding:0 14px;border-radius:12px;background:rgba(0,0,0,.38);color:#fff;font-size:17px;font-weight:700;line-height:1.5;text-shadow:0 1px 2px rgba(0,0,0,.5);
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;overflow-wrap:anywhere}
+#lysub .ls-nx{font-size:13px;font-weight:600;background:rgba(0,0,0,.22);color:rgba(255,255,255,.72)}
+#lysub p:empty{display:none}
+#lysub.quiet .ls-grip{opacity:.9}
+.ls-grip{pointer-events:auto;position:relative;display:block;width:40px;height:5px;margin-bottom:4px;border-radius:3px;background:rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(0,0,0,.25);touch-action:none;cursor:grab}
+.ls-grip::after{content:"";position:absolute;inset:-18px -22px}
+#lysub.drag .ls-grip{background:var(--ac)}
+html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box-shadow:0 0 0 1px #000}
