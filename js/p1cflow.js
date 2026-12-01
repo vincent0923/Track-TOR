@@ -16,7 +16,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
     +(a.length<SET_MAX?'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i>':'')+'</div></div>'+mini+'</div>'
     +'<div class="f-num">'+(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="dec" aria-label="'+T('减一','Less')+'">−</button>')+'<b class="n"><span id="fVal"'+(anim?' class="pop"':'')+'>'+val+'</span>'+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</b>'
     +(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="inc" aria-label="'+T('加一','More')+'">+</button>')+'</div></div>'
-    +'<div class="f-bottom" id="fBottom"><button class="mini f-x" data-act="fleave" data-hold aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+ICON.leave+'</button><div class="f-bc">'+bottom+'</div><span class="f-x"></span></div>';
+    +'<div class="f-bottom" id="fBottom"><button class="mini f-x" data-act="fleave" data-hold aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+ICON.leave+'</button><div class="f-bc">'+bottom+'</div><button class="mini f-x" data-act="fmove" aria-label="'+T('加一个动作','Add a move')+'">'+ICON.plus+'</button></div>';
   /* same stack, same moves (the flow came to rest on another record, or a set was ticked): the row of records stays exactly where it is (taking it out and
      putting it back made the phone redraw it from scratch, a visible blink); only the rest of the page is replaced */
   if(keep){const t=document.createElement("div"),body=f.querySelector("#fBody");t.innerHTML=H;
@@ -49,7 +49,7 @@ function cfBind(sc,list){if(!sc)return;const slots=[...sc.querySelectorAll(".cf-
   const sw=slots[0].offsetWidth||100;
   const idx=()=>Math.max(0,Math.min(n-1,Math.round(sc.scrollLeft/sw)));
   sc.scrollLeft=Math.max(0,list.indexOf(run.ex))*sw;let shown=idx(),lx=sc.scrollLeft,lt=performance.now(),tm=0;
-  const done=()=>{clearTimeout(tm);const ex=list[idx()];if(run&&run.askFeel==null&&ex!=null&&ex!==run.ex){run.ex=ex;buzz(8);renderFocus(true)}};
+  const done=()=>{clearTimeout(tm);const ex=list[idx()];if(run&&!run.finished&&run.askFeel==null&&ex!=null&&ex!==run.ex){run.ex=ex;buzz(8);renderFocus(true)}};
   /* while the row moves the rain fades out (a see-through layer is skipped by the GPU) and comes back once it rests */
   const de=document.documentElement;let mvT=0;const still=()=>{de.classList.remove("cfmove")};
   sc.addEventListener("scroll",()=>{const t=performance.now(),i=idx();if(typeof WX!=="undefined")WX.hold=t+250;if(!de.classList.contains("cfmove"))de.classList.add("cfmove");clearTimeout(mvT);mvT=setTimeout(still,220);if(i!==shown){cfTick(i-shown,Math.abs(sc.scrollLeft-lx)/Math.max(1,t-lt)*1000);buzz(4);shown=i}lx=sc.scrollLeft;lt=t;

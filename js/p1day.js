@@ -4,7 +4,13 @@
 (function(){
 const QUICK=[["pullup","引体向上","Pull-ups","个"],["pushup","俯卧撑","Push-ups","个"],["squat","深蹲","Squats","个"],["plank","平板支撑","Plank","秒"],["hang","悬吊","Dead hang","秒"]];
 const qOf=id=>QUICK.find(q=>q[0]===id);
-const xName=it=>{const q=qOf(it.id);return q?T(q[1],q[2]):it.name};
+const xName=it=>{const q=qOf(it.id);return q?T(q[1],q[2]):T(it.name,it.en||it.name)};
+/* moves to add, in the order a person reaches for them: what they have practised (most recent first, eight at most),
+   then the common ones not among those, then a move of their own. Each is [id, zh, en, unit, last value] */
+function xChoices(){const hist=(typeof knownMoves==="function"?knownMoves():[]).filter(m=>m.unit==="个"||m.unit==="秒"||!m.unit)
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,8).map(m=>{const q=qOf(m.id);return q?[q[0],q[1],q[2],q[3],m.got&&m.got.length?m.got[m.got.length-1]:null]:[m.id,m.name,m.en||m.name,m.unit==="秒"?"秒":"个",m.got&&m.got.length?m.got[m.got.length-1]:null]});
+  const have=new Set(hist.map(h=>h[0]));return hist.concat(QUICK.filter(q=>!have.has(q[0])).map(q=>q.concat([null])))}
+window.p1XChoices=xChoices;window.p1XU=()=>[XU_REPS,XU_SECS];
 window.p1XName=xName;
 let editSid=null,curDay=null,naming=false;   /* naming: the name field of a move of your own is open */
 /* a move of your own counts reps (tally) or seconds (stopwatch) */
@@ -42,14 +48,19 @@ function dropSet(doc,id,i){const arr=doc.sets[id],x=arr[i];if(!x)return;arr.spli
 function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=new Set(items.map(i=>i.id));
   const rows=items.map((it,k)=>{const unit=it.unit==="秒"?T(" 秒"," s"):"",v=pending[it.id]!=null?pending[it.id]:(lastVal(it.id)??(it.id==="pullup"?1:10));pending[it.id]=v;
     return '<div class="xitem"><div class="row"><b class="sp">'+esc(xName(it))+'</b></div>'
-      +'<div class="xsets">'+it.sets.filter(x=>x.d).map((x,i)=>'<button class="pill ac" data-act="xun" data-k="'+k+'" data-i="'+i+'" aria-label="'+T('撤销这一组','Undo this set')+'">'+x.v+unit+'</button>').join('')+'</div>'
+      +'<div class="xsets">'+it.sets.filter(x=>x.d).map((x,i)=>'<span class="pill ac xchip" tabindex="0" data-k="'+k+'" data-i="'+i+'" aria-label="'+T('长按：删掉这一组','Hold: delete this set')+'">'+x.v+unit+'</span>').join('')+'</div>'
       +'<div class="row xstep"><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="-1" aria-label="'+T('减','Less')+'">−</button><b class="n">'+v+'</b><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="1" aria-label="'+T('加','More')+'">+</button>'
       +'<span class="sp"></span><button class="pill ac xlog" data-act="xlog" data-k="'+k+'"'+(v>0?'':' disabled')+'>'+T('记一组','Log a set')+'</button></div></div>'}).join('');
-  const adds=QUICK.filter(q=>!have.has(q[0])).map(q=>'<button class="pill" data-act="xadd" data-id="'+q[0]+'">+ '+T(q[1],q[2])+'</button>').join('')+(naming?'':'<button class="pill" data-act="xadd" data-id="">+ '+T('其他','Other')+'</button>');
+  const adds=xChoices().filter(q=>!have.has(q[0])).map(q=>'<button class="pill" data-act="xadd" data-id="'+q[0]+'">+ '+T(q[1],q[2])+'</button>').join('')+(naming?'':'<button class="pill" data-act="xadd" data-id="">+ '+T('其他','Other')+'</button>');
   const nm=naming?'<div class="xnew"><input data-xname maxlength="20" placeholder="'+T('动作名字','Name of the move')+'" aria-label="'+T('动作名字','Name of the move')+'">'
     +'<button class="mini" data-act="xnew" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button>'
     +'<button class="mini" data-act="xnew" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>':'';
   return '<p class="xhead">'+T('加练','Extra practice')+'</p>'+rows+'<div class="xadds">'+adds+'</div>'+nm}
+/* an extra set's chip: a tap only nudges it (and says to hold); held, the set menu lifts out of it with 🗑 */
+function xDrop(k,i){const doc=xDocFor(curDay,false),it=doc&&doc.xs[k];if(!it)return;const done=it.sets.filter(x=>x.d),x=done[i];if(!x)return;it.sets.splice(it.sets.indexOf(x),1);
+  if(!it.sets.length)doc.xs.splice(k,1);if(doc.xs&&!doc.xs.length&&state.dayx[curDay]===doc&&!doc.note)delete state.dayx[curDay];if(typeof SFX!=="undefined")SFX.tap();buzz([10,30,10]);changed()}
+function xChips(){document.querySelectorAll("#sheetBody .xchip").forEach(ch=>{holdBind(ch,()=>{ch._held=Date.now();chipMenu(ch,[["drop",ICON.trash,T('删掉这组','Drop set'),1]],()=>xDrop(+ch.dataset.k,+ch.dataset.i))});
+  ch.addEventListener("click",()=>{if(Date.now()-(ch._held||0)<600)return;ch.classList.remove("hnudge");void ch.offsetWidth;ch.classList.add("hnudge");buzz(6);holdHint(ch)})})}
 function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
   const head=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dt.getDay()]+", "+MON_EN[dt.getMonth()]+" "+dt.getDate():(dt.getMonth()+1)+"月"+dt.getDate()+"日 周"+WD[dt.getDay()];
   const any=ss.length||(xDocFor(d,false)&&(xDocFor(d,false).xs||[]).some(it=>it.sets.some(x=>x.d)));
@@ -58,7 +69,7 @@ function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
     +(ss.length?ss.map(sessHtml).join(''):'<p class="muted" style="font-size:13px">'+T('这天没有完成的训练','No finished session this day')+'</p>')
     +extrasHtml(d)+(editSid?'':'<div class="sh-foot"><button class="mini" data-act="close" aria-label="'+T('关闭','Close')+'">'+ICON.x+'</button></div>');
   const body=$("#sheetBody"),sc=$("#sheet .panel").scrollTop;
-  if($("#sheet").classList.contains("on")&&body.dataset.day===d){body.innerHTML=html;$("#sheet .panel").scrollTop=sc}else{openSheet(html);body.dataset.day=d}}
+  if($("#sheet").classList.contains("on")&&body.dataset.day===d){body.innerHTML=html;$("#sheet .panel").scrollTop=sc}else{openSheet(html);body.dataset.day=d}xChips()}
 function openDay(d){if(d==="today")d=today();if(d>today())return;curDay=d;editSid=null;naming=false;Object.keys(pending).forEach(k=>delete pending[k]);
   if(typeof run!=="undefined"&&run&&!run.finished)closeRun();$("#sheetBody").dataset.day="";render()}
 window.p1OpenDay=openDay;window.p1ResetSession=resetSession;
@@ -79,14 +90,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     lsSave();render();return}
   if(a==="xv"){const id=b.dataset.id,it=(xDocFor(curDay,false).xs||[]).find(i=>i.id===id),st=it&&it.unit==="秒"?5:1;pending[id]=Math.max(0,(pending[id]||0)+(+b.dataset.dv)*st);render();return}
   if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(typeof buzz==="function")buzz(16);if(curDay===today())celebrate(1,0);changed();return}
-  if(a==="xun"){const doc=xDocFor(curDay,false),it=doc.xs[+b.dataset.k],done=it.sets.filter(x=>x.d),x=done[+b.dataset.i];it.sets.splice(it.sets.indexOf(x),1);
-    if(!it.sets.length)doc.xs.splice(+b.dataset.k,1);if(doc.xs&&!doc.xs.length&&state.dayx[curDay]===doc&&!doc.note)delete state.dayx[curDay];changed();return}
   if(a==="xadd"&&!b.dataset.id){naming=true;render();const i=$("#sheetBody [data-xname]");if(i)i.focus();return}
   if(a==="xadd"||a==="xnew"){let id=b.dataset.id,name,unit="个";
     if(a==="xnew"){const i=$("#sheetBody [data-xname]");name=(i&&i.value||"").trim();
       if(!name){if(i){i.focus();i.classList.remove("hnudge");void i.offsetWidth;i.classList.add("hnudge")}return}
       id="c"+Date.now().toString(36);unit=b.dataset.u;naming=false;if(typeof SFX!=="undefined")SFX.tap()}
-    else{const q=qOf(id);name=q[1];unit=q[3]}
-    const doc=xDocFor(curDay,true);doc.xs=doc.xs||[];doc.xs.push({id,name,unit,sets:[]});pending[id]=lastVal(id)??(id==="pullup"?1:unit==="秒"?30:10);lsSave();render();return}
+    let en,last=null;if(a==="xadd"){const q=xChoices().find(c=>c[0]===id)||qOf(id).concat([null]);name=q[1];en=q[2];unit=q[3];last=q[4]}
+    const doc=xDocFor(curDay,true);doc.xs=doc.xs||[];const it={id,name,unit,sets:[]};if(en&&en!==name&&!qOf(id))it.en=en;doc.xs.push(it);pending[id]=lastVal(id)??(last>0?last:(id==="pullup"?1:unit==="秒"?30:10));lsSave();render();return}
 });
 })();

@@ -2032,3 +2032,24 @@ html.vt-page main{view-transition-name:page}
 ::view-transition-new(page){animation:.22s cubic-bezier(.22,1,.36,1) both vtIn}
 @keyframes vtOut{to{opacity:0}}
 @keyframes vtIn{from{opacity:0;transform:translateY(8px)}}
+/* the G earned on the finish screen: rises from the foot of the screen into the middle, holds a moment, rises on and fades */
+.fin-rise{position:absolute;left:50%;top:0;z-index:5;pointer-events:none;animation:finRise 3.2s cubic-bezier(.22,1,.36,1) .5s both}
+@keyframes finRise{0%{transform:translate(-50%,92vh) scale(.9);opacity:0}18%{opacity:1}45%{transform:translate(-50%,30vh) scale(1.08);opacity:1}70%{transform:translate(-50%,24vh) scale(1);opacity:1}100%{transform:translate(-50%,6vh) scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fin-rise{animation:finRiseRm 2s both}@keyframes finRiseRm{0%,70%{opacity:1;transform:translate(-50%,30vh)}100%{opacity:0;transform:translate(-50%,30vh)}}}
+/* lyrics in the full player: in place of the cover, the line being sung bright in the middle */
+.sp-lyb.on{background:var(--ac);color:var(--on-ac)}
+.sp-wrap{display:grid}
+.sp-lyr{display:none}
+.sp-wrap.lyr .sp-lyr{display:block;height:min(42dvh,320px);overflow-y:auto;scrollbar-width:none;padding:0 6px;text-align:center;
+  -webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+.sp-wrap.lyr .sp-lyr::-webkit-scrollbar{display:none}
+.sp-wrap.lyr .sp-full>.sp-art{display:none}
+.ly-in{padding:calc(min(42dvh,320px)/2) 0}
+.ly-in p{margin:0;padding:6px 0;font-size:17px;font-weight:600;line-height:1.35;color:var(--ink)}
+.sp-lyr.sync .ly-in p{color:var(--muted);transform:scale(.94);transition:color .3s,transform .4s var(--spring)}
+.sp-lyr.sync .ly-in p.on{color:var(--ink);transform:none}
+.ly-msg{display:grid;place-items:center;height:100%;margin:0;font-size:14px}
+@media (prefers-reduced-motion:reduce){.sp-lyr.sync .ly-in p{transition:none;transform:none}}
+.fmove-mask .sheet,.fmove-mask .form-body{grid-template-columns:minmax(0,1fr)}
+.fmove-mask .xnew{margin-top:0}
+.ly-in p.gap{padding:0;height:14px}

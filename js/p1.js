@@ -303,15 +303,25 @@ function heroBackLater(){clearTimeout(heroBackT);heroBackT=setTimeout(()=>{const
   if(c<0||c===heroI%deck.length||!fsHost("hero")||(typeof run!=="undefined"&&run)||document.hidden||!$("#v-train")||$("#v-train").hidden||document.querySelector("#sheet.on")){if(c>=0&&c!==heroI%deck.length)heroBackLater();return}
   heroFlip(c)},15000)}
 addEventListener("pointerdown",()=>{if(heroBackT)heroBackLater()},{capture:true,passive:true});
-/* a session started on an earlier day and never finished is closed: done on the day it was started, the sets not
-   done dropped (a move with none left counts as 0, which the engine reads as skipped) */
-function heroCloseStale(){const t=today();let n=0;
+/* a session left unfinished for 24 hours since its first tick (not midnight: some train at night) was never started:
+   the sets done go to the extra practice of the day they were done (that day's finished session, or dayx), and the
+   session goes back to how it was planned, untouched, so the engine plans it again. doc.st (ms, this phone only) is
+   when the first set was ticked; an older doc.sd (a date) counts from the end of that day */
+const STALE_MS=864e5;
+function heroCloseStale(){const now=Date.now();let n=0;
   for(const [sid,doc] of Object.entries(state.sessions)){if(!doc||doc.done||!doc.sets||(typeof run!=="undefined"&&run&&run.doc===doc))continue;
-    const arr=Object.values(doc.sets);if(!arr.some(a=>Array.isArray(a)&&a.some(x=>x&&x.d)))continue;
-    if(!doc.sd){doc.sd=t;n++;continue}if(doc.sd>=t)continue;
-    for(const k of Object.keys(doc.sets))doc.sets[k]=(doc.sets[k]||[]).filter(x=>x&&x.d);
-    doc.done=true;doc.date=doc.sd;delete doc.sd;n++}
-  if(n){lsSave();if(typeof engPlanAll==="function")engPlanAll()}}
+    const p=BYID[sid],arr=Object.values(doc.sets);if(!p||!arr.some(a=>Array.isArray(a)&&a.some(x=>x&&x.d)))continue;
+    if(!doc.st){doc.st=doc.sd?new Date(doc.sd+"T23:59").getTime():now;delete doc.sd;n++;continue}
+    if(now-doc.st<STALE_MS)continue;
+    const t0=new Date(doc.st),d=t0.getFullYear()+"-"+pad(t0.getMonth()+1)+"-"+pad(t0.getDate()),xs=[];
+    p.ex.forEach(e=>{const done=(doc.sets[e.id]||[]).filter(x=>x&&x.d);if(done.length)xs.push({id:e.id,name:e.name,en:e.en||e.name,unit:e.unit,sets:done.map(x=>({v:+x.v||0,d:true}))})});
+    (doc.xs||[]).forEach(it=>xs.push(it));
+    const host=PROGRAM.map(q=>state.sessions[q.sid]).find(s2=>s2&&s2.done&&s2.date===d)||(state.dayx[d]=state.dayx[d]||{date:d,xs:null});
+    host.xs=host.xs||[];xs.forEach(it=>{const h=host.xs.find(y=>y.id===it.id);if(h)h.sets=h.sets.concat(it.sets);else host.xs.push(it)});
+    delete doc.xs;delete doc.feel;delete doc.edited;delete doc.st;delete doc.sd;doc.date=null;doc.sets={};
+    p.ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});n++}
+  if(n){lsSave();if(typeof engPlanAll==="function")engPlanAll()}return n}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!(typeof run!=="undefined"&&run)&&heroCloseStale()&&typeof renderAll==="function")renderAll()});
 /* ---------- calendar: weeks (folded) or months, a frosted swipe stack; finger right goes back, "Today" returns ---------- */
 let weekOff=0;
 function calCard(off){const marks=dayMarks(),now=new Date(),t=today(),head='<div class="days">'+(LANG==="en"?["M","T","W","T","F","S","S"]:["一","二","三","四","五","六","日"]).map(w=>'<span class="dw">'+w+'</span>').join("");

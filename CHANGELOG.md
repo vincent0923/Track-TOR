@@ -6,6 +6,32 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.01a] — 2026-12-01
+
+### 新增 / Added
+- ✅ **专注页加动作**：专注页右下角的 +（iPod 在退出键旁边）给这次训练加一个动作：先列练过的（最近的在前），再是常见动作，最后可以自己起名（按个数或按秒）。加进去的动作就留在这次训练里，自由练和自定义计划会从它长出来，所以可以先练、再形成计划。
+  **Add a move in the focus page**: the + at the bottom right (on the iPod, next to the door) adds a move to this session: moves you've done first (most recent first), then common ones, then one of your own (reps or seconds). It stays in the session, and free training and your own plan grow from it, so you can train first and let the plan form.
+- ✅ **歌词**：完整播放器顶上的歌词键把封面换成歌词（LRCLIB，免费）；带时间的歌词跟着歌走，正在唱的那句在中间、最亮。
+  **Lyrics**: the lyrics key at the top of the full player swaps the cover for the song's words (from LRCLIB, free); timed lyrics follow the song, the line being sung bright in the middle.
+
+### 改进 / Changed
+- ✅ **没练完的训练按 24 小时算**：第一组打勾后 24 小时还没练完（不再以午夜为界，半夜练的人也不会被切断），练过的组记进那天的加练，这次训练回到没开始的样子，重新排。
+  **Unfinished sessions go by 24 hours**: 24 hours after the first tick (not midnight, so late-night training isn't cut), the sets done move to that day's extra practice and the session goes back to not started, planned afresh.
+- ✅ **加练的组胶囊**：点一下不再直接删掉；长按弹出菜单，点垃圾桶才删。
+  **Extra practice set chips**: a tap no longer deletes; hold one for a menu and tap the bin.
+- ✅ **加练选动作**：先列历史上练过的，再列常见的，最后是「其他」。
+  **Picking an extra move**: moves you've done come first, then common ones, then "Other".
+- ✅ **练完的 G**：赚到的 G 从下往上升起、慢慢消失，不再挤在结算页上。
+  **G earned**: rises from the bottom and fades away instead of crowding the finish screen.
+- ✅ **更像原生 App**：按键和翻页有触感（App 里走系统震动）；返回键先关面板、再退出专注页、再回训练页；换页有淡入淡出；列表不再回弹、不显示滚动条，按下的东西会微微缩小。
+  **More native feel**: haptics on keys and page changes (system vibration in the app); the back key closes a panel, then leaves the focus page, then goes back to Train; pages cross-fade; lists don't bounce or show scrollbars; pressed things shrink a little.
+
+### 修复 / Fixed
+- ✅ 专注页唱片用歌曲封面时，手机播放器的封面没用上，有的封面读不出来时唱片是空白的。
+  Focus records with song covers ignored the phone player's covers, and a cover that couldn't be read left the record blank.
+
+---
+
 ## [v2.00a] — 2026-12-01
 
 ### 新增 / Added

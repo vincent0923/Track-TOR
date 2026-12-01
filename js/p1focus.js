@@ -83,6 +83,8 @@ function cfArt(i){if(document.documentElement.dataset.theme==="eink")return "";c
     else cfDesign(g,S,cfHash(e.id),cfPal(),cfDes(i));
     cfFinish(g,S);
     url=cv.toDataURL("image/jpeg",.86)}catch(err){url=""}
+  /* a song's cover that can't be read back (a server without CORS taints the canvas): the move's own drawn cover */
+  if(!url&&cov)try{const c2=document.createElement("canvas");c2.width=c2.height=S;const g2=c2.getContext("2d");cfDesign(g2,S,cfHash(e.id),cfPal(),cfDes(i));cfFinish(g2,S);url=c2.toDataURL("image/jpeg",.86)}catch(err){url=""}
   CF_ART.set(key,url);return url}
 /* which of the eight designs: the move's own, unless an earlier move of this session has it, then the next free one */
 function cfDes(i){const used=new Set();let d=0;for(let j=0;j<=i;j++){d=cfHash(run.p.ex[j].id)%8;for(let k=0;k<8&&used.has(d);k++)d=(d+1)%8;used.add(d)}return d}
@@ -112,7 +114,7 @@ function feelBind(el){if(!el)return;const bks=[...el.querySelectorAll(".fl-bks i
   const up=()=>{if(!drag)return;drag=0;clearTimeout(tm);tm=setTimeout(commit,650)};
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
   el.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();show(Math.max(1,Math.min(4,(lv||0)+(e.key==="ArrowRight"?1:-1))))}else if(e.key==="Enter")commit()})}
-function tickSet(v){const a=run.sets[run.ex],ci=curSet();if(ci<0)return;if(!(+(v!=null?v:a[ci].v)>0)){dropRunSet(ci);return}a[ci].o=maxOrdOf(run.doc)+1;a[ci].d=true;if(v!=null)a[ci].v=v;if(!run.doc.sd||a[ci].o===1)run.doc.sd=today();lsSave();if(typeof wxMark==="function")wxMark();
+function tickSet(v){const a=run.sets[run.ex],ci=curSet();if(ci<0)return;if(!(+(v!=null?v:a[ci].v)>0)){dropRunSet(ci);return}a[ci].o=maxOrdOf(run.doc)+1;a[ci].d=true;if(v!=null)a[ci].v=v;if(!run.doc.st||a[ci].o===1)run.doc.st=Date.now();lsSave();if(typeof wxMark==="function")wxMark();
   SFX.tick();if(Date.now()-tickBuzzed>300)buzz(18);
   const e=run.p.ex[run.ex];
   if(!a.every(x=>x.d))celebrate(1,0);
@@ -134,18 +136,19 @@ function dropRunSet(i){const arr=run.sets[run.ex],x=arr[i];if(!x)return;
 function chipHtml(x,i,ci){
   return x.d?'<i class="dn" role="button" tabindex="0" data-act="untick" data-i="'+i+'" aria-label="'+T('撤销第 '+(i+1)+' 组','Undo set '+(i+1))+'">'+ICON.check+x.v+'</i>'
     :'<i class="'+(i===ci?"cur":"")+'" data-i="'+i+'">'+(i===ci?T("第 "+(i+1)+" 组","Set "+(i+1)):i+1)+'</i>'}
-/* the set menu: the chip lifts above a dimmed screen, the menu springs open under it */
-function setMenu(ch,i){const r=ch.getBoundingClientRect(),m=document.createElement("div");m.className="smenu-mask";
+/* the set menu: the chip lifts above a dimmed screen, the menu springs open under it. chipMenu is shared (the day
+   sheet's extra practice uses it too): keys is [[id, icon, label, bad?]], pick(id) runs after the menu closes */
+function chipMenu(ch,keys,pick){const r=ch.getBoundingClientRect(),m=document.createElement("div");m.className="smenu-mask";
   const lift=ch.cloneNode(true);lift.className=ch.className+" smenu-chip";lift.removeAttribute("data-act");const cs=getComputedStyle(ch);
   lift.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;border-radius:"+cs.borderRadius+";background:"+cs.backgroundColor+";color:"+cs.color+";font:"+cs.font+";display:flex;align-items:center;justify-content:center;gap:3px;padding:0;white-space:nowrap;box-sizing:border-box";
-  const up=r.top>innerHeight*.62,x=Math.max(12,Math.min(innerWidth-120,r.left+r.width/2-54));
+  const w=keys.length*52+6,up=r.top>innerHeight*.62,x=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2));
   m.innerHTML='<div class="smenu'+(up?" up":"")+'" role="menu" style="left:'+x+'px;'+(up?'bottom:'+(innerHeight-r.top+8):'top:'+(r.bottom+8))+'px;transform-origin:'+(r.left+r.width/2-x)+'px '+(up?'100%':'0')+'">'
-    +'<button role="menuitem" data-sm="reset" aria-label="'+T('重设这组','Reset set')+'">'+ICON.reset+'</button>'
-    +'<button role="menuitem" data-sm="drop" class="bad" aria-label="'+T('删掉这组','Drop set')+'">'+ICON.trash+'</button></div>';
+    +keys.map(k=>'<button role="menuitem" data-sm="'+k[0]+'"'+(k[3]?' class="bad"':'')+' aria-label="'+k[2]+'">'+k[1]+'</button>').join('')+'</div>';
   m.appendChild(lift);document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
   const close=()=>{m.classList.remove("on");m.classList.add("off");setTimeout(()=>m.remove(),220)};
-  m.addEventListener("click",e=>{const b=e.target.closest("[data-sm]");close();if(!b||!run)return;
-    if(b.dataset.sm==="drop"){dropRunSet(i);return}
+  m.addEventListener("click",e=>{const b=e.target.closest("[data-sm]");close();if(b)pick(b.dataset.sm)})}
+function setMenu(ch,i){chipMenu(ch,[["reset",ICON.reset,T('重设这组','Reset set')],["drop",ICON.trash,T('删掉这组','Drop set'),1]],sm=>{if(!run)return;
+    if(sm==="drop"){dropRunSet(i);return}
     const x=run.sets[run.ex][i],e0=run.p.ex[run.ex];if(!x)return;
     if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(a=>a.forEach(y=>{if(y.o>o)y.o--}))}
     x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();buzz(8);renderFocus(true)})}
@@ -160,28 +163,25 @@ function untick(i){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.e
   if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(arr=>arr.forEach(y=>{if(y.o>o)y.o--}))}
   lsSave();SFX.tap();renderFocus(true)}
 function finishRun(){run.finished=1;clearInterval(clockT);focusStop();const p=run.p,secs=Math.floor((Date.now()-run.t0)/1000);
-  run.doc.done=true;run.doc.date=today();delete run.doc.sd;lsSave();heroSid=null;heroI=null;planWatch(engPlanAll);
+  run.doc.done=true;run.doc.date=today();delete run.doc.sd;delete run.doc.st;lsSave();heroSid=null;heroI=null;planWatch(engPlanAll);
   let reps=0,sets=0,pu=0;run.sets.forEach((a,i)=>a.forEach(x=>{if(!x.d)return;sets++;if(p.ex[i].unit==="个")reps+=x.v;if(isMain(p.ex[i]))pu=Math.max(pu,x.v)}));
   SFX.done();buzz([30,60,30,60,80]);
   cannons();celebrate(10,1);
   run.pu=pu;const bal=coinTotal(),earn=bal-run.coins0;
   $("#focus").innerHTML='<div class="f-top"><span class="sp"></span><button class="mini" data-act="fclose" aria-label="'+T('关闭','Close')+'">'+ICON.x+'</button></div>'
-    +'<div class="f-body"><div class="fin"><div class="fin-g"><span class="coinchip big fin-bal">'+COIN+'<b class="n" id="finBal">'+gShow(run.coins0)+'</b></span><div class="medal">'+ICON.trophy+'</div>'
-    +(earn>0?'<span class="coinchip big fin-earn" id="finEarn">+'+fmt(earn)+' G</span>':'<span></span>')+'</div>'
+    +'<div class="f-body"><div class="fin"><div class="fin-g"><span></span><div class="medal">'+ICON.trophy+'</div><span></span></div>'
     +'<p class="eyebrow">'+LAB(p)+'</p><h2>'+T('练完了','Done')+'</h2>'
     +'<div class="fbrief" id="finBrief">'+finBriefHtml()+'</div></div></div>'
     +'<div class="f-bottom"><button class="mini f-x" data-act="cal" data-d="today" aria-label="'+T('加练','Extra practice')+'">'+ICON.plus+'</button><div class="f-bc"><button class="btn" data-act="fclose">'+T('练完','Finish')+'</button>'
     +'<p class="f-hint">'+(firstOpen()?T('下一次：','Next: ')+LAB(firstOpen()):T('计划全部完成','Plan complete'))+'</p></div><span class="f-x"></span></div>';
   const fb=$("#finBrief");finFit();fb.addEventListener("click",e=>{if(e.target.closest("[data-act]")||!fb.classList.contains("long"))return;fb.classList.toggle("open");finFit();buzz(6)});
-  finCoins(run.coins0,bal)}
-/* the G earned flies over to the balance and counts it up, then the "+N G" fades away */
-function finCoins(from,to){const bEl=$("#finBal"),eEl=$("#finEarn");if(!bEl||!eEl||to<=from)return;
-  const n=Math.min(6,Math.max(2,Math.round((to-from)/10)));
-  setTimeout(()=>{if(!bEl.isConnected)return;const a=eEl.getBoundingClientRect(),b=bEl.parentNode.getBoundingClientRect();
-    for(let k=0;k<n;k++){const c=document.createElement("span");c.className="fin-fly";c.innerHTML=COIN;c.style.left=(a.left+16)+"px";c.style.top=(a.top+a.height/2-11)+"px";document.body.appendChild(c);
-      setTimeout(()=>{c.style.transform="translate("+(b.left+14-a.left-16)+"px,"+(-30-Math.random()*30)+"px) scale(1.1)";setTimeout(()=>{c.style.transform="translate("+(b.left+14-a.left-16)+"px,0) scale(.6)";c.style.opacity="0"},260);setTimeout(()=>{c.remove();tone(1300+k*90,0,.06,"sine",.06)},560)},k*110)}
-    const t0=performance.now()+400,dur=n*110+500;const go=t=>{if(!bEl.isConnected)return;const k=Math.max(0,Math.min(1,(t-t0)/dur));bEl.textContent=gShow(Math.round(from+(to-from)*k));
-      if(k<1)requestAnimationFrame(go);else{bEl.parentNode.classList.add("bump");eEl.classList.add("gone")}};requestAnimationFrame(go)},700)}
+  finRise(earn)}
+/* the G earned rises from the foot of the screen, past the trophy, and fades away (the balance itself isn't shown here:
+   a big one would crowd the screen); a coin's chime as it goes */
+function finRise(earn){if(!(earn>0))return;const f=$("#focus");if(!f)return;const el=document.createElement("span");
+  el.className="coinchip big fin-rise";el.innerHTML=COIN+'<b class="n">+'+fmt(earn)+'</b>';f.appendChild(el);
+  [0,180,360].forEach((d,k)=>setTimeout(()=>tone(1300+k*120,0,.07,"sine",.06),700+d));
+  el.addEventListener("animationend",()=>el.remove())}
 /* today's brief on the finish screen: every session done today and every extra, in one card (it grows if you keep going) */
 function finToday(t){t=t||today();const out=[];
   PROGRAM.filter(p=>{const d=state.sessions[p.sid];return d&&d.done&&d.date===t}).forEach(p=>{const doc=state.sessions[p.sid];
@@ -203,8 +203,34 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     else if(a==="tick")tickSet();
     else if(a==="addset"){const arr=run.sets[run.ex],l=arr[arr.length-1];if(arr.length>=SET_MAX)return;arr.push({v:l?l.v:run.p.ex[run.ex].target,d:false});run.doc.edited=true;lsSave();run.askFeel=null;SFX.tap();buzz(8);renderFocus(true)}
     else if(a==="fshare"){SFX.tap();finShare()}
+    else if(a==="fmove"){SFX.tap();focusAddMove()}
     else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();buzz(8);renderFocus(true)}
 }
 /* save and leave (the door key on every kind of focus page, a held key like any other: data-hold); everything ticked
    is already saved */
 function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y=>y.d)))toast(T("打过的勾都已保存，下次接着练","Your ticks are saved; carry on next time"));closeRun()}
+/* a move added in the middle of a session (+ at the bottom right; on the iPod next to the door): the moves practised
+   before first, then the common ones, then one of the user's own. It joins this session for good (doc.ex, edited), so a
+   plan can grow out of what is actually done (free training and a plan of one's own read it back) */
+function focusAddMove(){if(!run||run.finished)return;const have=new Set(run.p.ex.map(e=>e.id)),ch=(typeof p1XChoices==="function"?p1XChoices():[]).filter(c=>!have.has(c[0])),xu=typeof p1XU==="function"?p1XU():["",""];
+  const m=document.createElement("div");m.className="mask fmove-mask";
+  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T('加一个动作','Add a move')+'"><h3><span>'+T('加一个动作','Add a move')+'</span><button class="iconbtn" type="button" data-x aria-label="'+T('关闭','Close')+'">'+CLOSE_ICON+'</button></h3>'
+    +'<div class="form-body"><div class="xadds">'+ch.map(c=>'<button class="pill" data-mv="'+esc(c[0])+'">'+esc(T(c[1],c[2]))+'</button>').join('')+'</div>'
+    +'<div class="xnew"><input data-xname maxlength="20" placeholder="'+T('其他动作的名字','Name of another move')+'" aria-label="'+T('动作名字','Name of the move')+'">'
+    +'<button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+xu[0]+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+xu[1]+'</button></div></div></div>';
+  document.body.appendChild(m);const close=()=>m.remove();
+  m.querySelector("[data-x]").addEventListener("click",close);
+  let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});
+  m.addEventListener("click",e=>{if(e.target===m&&armed){close();return}
+    const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;
+    if(b.dataset.mv){const c=ch.find(x=>x[0]===b.dataset.mv);if(!c)return;mv={id:c[0],name:c[1],en:c[2],unit:c[3],last:c[4]}}
+    else{const i=m.querySelector("[data-xname]"),nm=(i.value||"").trim();if(!nm){i.focus();i.classList.remove("hnudge");void i.offsetWidth;i.classList.add("hnudge");return}
+      mv={id:"c"+Date.now().toString(36),name:nm,en:nm,unit:b.dataset.u,last:null}}
+    close();focusPutMove(mv)})}
+function focusPutMove(mv){const known=(typeof knownMoves==="function"?knownMoves():[]).find(k=>k.id===mv.id),
+    target=+mv.last>0?+mv.last:known&&known.target?known.target:mv.id==="pullup"?5:mv.unit==="秒"?30:10,
+    e={id:mv.id,name:mv.name,en:mv.en||mv.name,unit:mv.unit,target,sets:Math.max(1,Math.min(SET_MAX,known?known.sets:3)),note:null,noteEn:null,tempo:null};
+  const doc=run.doc;doc.ex=run.p.ex.map(x=>Object.assign({},x)).concat([e]);doc.edited=true;
+  run.p.ex.forEach(x=>{doc.sets[x.id]=doc.sets[x.id]||[]});doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}));
+  registerPlanned({[run.sid]:doc});run.p=BYID[run.sid];run.sets=run.p.ex.map(x=>doc.sets[x.id]);run.ex=run.sets.length-1;run.stk="todo";run.askFeel=null;run.setsX=null;
+  lsSave();SFX.land();buzz(12);renderFocus(true)}
