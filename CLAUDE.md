@@ -12,6 +12,7 @@
 ## 审别的 AI 的 PR
 - 先看 Gemini 自动审的评论，再自己看 diff：守不守 `AGENTS.md`，有没有碰整合者专属的文件，`tools/check.mjs` 过没过，有没有改到任务以外的东西。
 - 没问题就合并（squash），再在 `main` 上补版本号、`CHANGELOG.md`、`docs/PRODUCT.md`、`docs/DEV.md`，跑一遍检查，出安装包。有问题就在 PR 里写清楚哪里要改，不替它大段重写。
+- 用户说「Gemini 做好了」或「审一下」时，自己去 GitHub 找最新的 PR 来审，不要让用户报编号。
 - 给别的 AI 派任务时：一件事一个，写清楚要改哪些文件、不许碰哪些、怎么算做完。Gemini 自动审 PR 的补充规则在 `.gemini/review-rules.md`。
 
 ## 发版
