@@ -2108,3 +2108,4 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 .mask .sheet>h3 .ai-keys{display:flex;gap:6px;margin-left:auto}
 .ai-keys .iconbtn.busy{animation:aiBusy 1s ease-in-out infinite alternate}
 @keyframes aiBusy{from{opacity:1}to{opacity:.35}}
+#aiMsg.ok{color:var(--good)}
