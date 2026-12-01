@@ -202,7 +202,11 @@ const holdOpen=holdBind;
 /* data-hold keys: the hold fires a click of its own (detail 0, like a keyboard's); a finger's tap only nudges the key */
 addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest("[data-hold]");if(!k||k.disabled)return;holdArm(k,e,()=>k.click())},true);
 addEventListener("click",e=>{const k=e.target.closest&&e.target.closest("[data-hold]");if(!k||e.detail===0)return;e.stopImmediatePropagation();e.preventDefault();
-  k.classList.remove("hnudge");void k.offsetWidth;k.classList.add("hnudge");buzz(6)},true);
+  k.classList.remove("hnudge");void k.offsetWidth;k.classList.add("hnudge");buzz(6);holdHint(k)},true);
+/* a held key tapped twice in a row: a little note says to hold it */
+let hintId=null,hintAt=0;
+function holdHint(el){const id=el.dataset.act||el.className,now=Date.now();
+  if(id===hintId&&now-hintAt<1500){hintId=null;toast(T("长按","Hold"));return}hintId=id;hintAt=now}
 let heroRot=0,heroOpen=false;
 function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)})).filter(x=>x.n);
   ks.sort((a,b)=>a.l.date<b.l.date?-1:a.l.date>b.l.date?1:a.l.day-b.l.day);

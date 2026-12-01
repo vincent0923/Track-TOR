@@ -127,7 +127,7 @@ function ipHoldBind(b){let h=null;
     buzz(4);SFX.detent();try{b.setPointerCapture(e.pointerId)}catch(err){}
     /* the buzz of the tick (tickSet) is the set being done, at the very moment the check is full */
     h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();buzz(18);tickBuzzed=Date.now();ipPress("ok")},IP_HOLD)}});
-  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,stop))}
+  ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(h&&k==="pointerup")holdHint(b);stop()}))}
 /* the wheel: a finger going round it goes one move every 36°; a touch that hardly turns is a press of the
    button under it; the centre button is a button of its own */
 function ipWheel(w){if(!w)return;let st=null;const STEP=Math.PI/5;
