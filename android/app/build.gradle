@@ -6,8 +6,26 @@ apply plugin: 'org.jetbrains.kotlin.android'
 def bgVer = (file("../../index.html").text =~ /id="ver"[^>]*>v([^<]+)</)[0][1]
 def bgCode = "git rev-list --count HEAD".execute(null, file("../..")).text.trim().toInteger()
 
+/* the app's own signing key (~/.bgc/keystore.properties: storeFile, storePassword, keyAlias, keyPassword; kept out
+   of the repository). Debug and release both use it, so any build installs over any other; without it the build
+   falls back to this machine's debug key, which can't update the app already on the phone */
+def bgKeyFile = new File(System.getProperty("user.home"), ".bgc/keystore.properties")
+def bgKey = new Properties()
+if (bgKeyFile.exists()) bgKeyFile.withInputStream { bgKey.load(it) }
+
 android {
     namespace "app.bg.g"
+    signingConfigs {
+        if (bgKeyFile.exists()) {
+            bg {
+                storeFile file(bgKey.storeFile)
+                storePassword bgKey.storePassword
+                keyAlias bgKey.keyAlias
+                keyPassword bgKey.keyPassword
+                storeType "PKCS12"
+            }
+        }
+    }
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "app.bg.g"
@@ -23,7 +41,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (bgKeyFile.exists()) signingConfig signingConfigs.bg
+        }
         release {
+            if (bgKeyFile.exists()) signingConfig signingConfigs.bg
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
