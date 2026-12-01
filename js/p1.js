@@ -16,6 +16,8 @@ const WD_ZH=["日","一","二","三","四","五","六"],WD_EN=["Su","Mo","Tu","W
 const MON_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 /* thousands separators only in English (1,000); Chinese writes 1000 */
 const fmt=v=>v==null?"–":LANG==="en"?Math.round(v).toLocaleString("en-US"):String(Math.round(v));
+/* travel mode's mark on the diet title: a small plane taking off, in the line weight of the player's radio sign */
+const TRIP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 3.4c-.9-.9-2.4-.6-3.4.4L13.8 7.2 5.6 4.6 3.8 6.4l6.8 4.2-3.4 3.4-2.9-.6-1.4 1.4 3.6 1.9 1.9 3.6 1.4-1.4-.6-2.9 3.4-3.4 4.2 6.8 1.8-1.8-2.6-8.2 3.4-3.4c1-1 1.3-2.5.4-3.4z"/></svg>';
 const ICON={palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="8" r="1.2" fill="currentColor"/></svg>',music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',dust:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3l-8 8"/><path d="M8.5 10.5l5 5"/><path d="M8.5 10.5C6.5 10.5 4 12 3 20c3-.3 6.5-1.3 10.5-4.5"/><path d="M6.5 17.5l2-3M9.8 17.6l1.3-2.3"/></svg>',
   chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
   left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
@@ -952,6 +954,10 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
 function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]+", "+MON_EN[d.getMonth()]+" "+d.getDate():(d.getMonth()+1)+"月"+d.getDate()+"日 周"+WD[d.getDay()];
   /* the page's title is its icon from the dock, drawn large; the name stays for screen readers */
   const t=$("#title"),ic=document.querySelector('.dock [data-v="'+v+'"] svg');t.innerHTML=ic?ic.outerHTML:"";t.setAttribute("aria-label",{train:T("训练","Train"),diet:T("饮食","Diet"),prog:T("统计","Stats")}[v]);
+  const trip=(state.settings||{}).trip;if(v==="diet"&&trip&&trip.on)t.insertAdjacentHTML("beforeend",'<i class="tripb" aria-label="'+T("旅行模式","Travel mode")+'">'+TRIP_SVG+'</i>');
+  /* held on the diet page: travel mode goes on and its panel opens */
+  holdBind(t,()=>{if(cur!=="diet")return;const g=state.settings=state.settings||{};if(!(g.trip&&g.trip.on)){g.trip={on:1,kcal:(g.trip&&+g.trip.kcal)||tripDefault(),from:today()};lsSave();paintHeader("diet")}
+    if(typeof p1Open==="function")p1Open("trip")});
   let ls="";try{ls=localStorage.getItem("tracktor-lastsync")||""}catch(e){}$("#syncDot").classList.toggle("ok",ls.startsWith(today()))}
 function placePc(anim){const b=document.querySelector('.dock [aria-selected="true"]'),pc=document.querySelector(".dock .pc");if(!b)return;
   if(!anim)pc.style.transition="none";pc.style.width=b.offsetWidth+"px";pc.style.transform="translateX("+(b.offsetLeft-6)+"px)";pc.style.left="6px";if(!anim){void pc.offsetWidth;pc.style.transition=""}}
@@ -1092,6 +1098,9 @@ function setLang(l){try{localStorage.setItem("tracktor-lang",l)}catch(e){}
 let start="train";try{start=localStorage.getItem(PK+"tab")||"train"}catch(e){}
 if(!["train","diet","prog"].includes(start))start="train";
 show(start,false);
+/* travel mode: fill the empty days when the app opens, comes back, and each minute while it's open (for 22:30) */
+const tripTick=()=>{if(typeof tripFill==="function"&&tripFill())renderAll()};
+tripTick();setInterval(tripTick,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)tripTick()});
 
 /* every save may have been a tick: re-check the dust */
 {const save0=lsSave;lsSave=function(){const r=save0.apply(this,arguments);try{dustApply()}catch(e){}return r}}

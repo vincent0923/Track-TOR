@@ -1987,3 +1987,8 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 /* light glass: the dark slabs (goals, the hero) are clear glass too, so their words are ink, not white */
 :root[data-theme="halo"]:not([data-mode="dark"]) .dark{color:var(--ink);--muted:#4A4037;--track:rgba(60,44,28,.16)}
 :root[data-theme="halo"]:not([data-mode="dark"]) .dark :is(.coinchip,.fsreset){color:var(--ink)}
+/* travel mode's plane, tucked at the lower right of the diet title */
+#title{position:relative;display:inline-block}
+#title .tripb{position:absolute;right:-13px;bottom:-5px;width:20px;height:20px;display:grid;place-items:center;border-radius:50%;background:var(--bg);color:var(--ink);pointer-events:none;animation:tripIn .5s var(--spring)}
+#title .tripb svg{width:14px;height:14px}
+@keyframes tripIn{from{scale:0;opacity:0}to{scale:1;opacity:1}}

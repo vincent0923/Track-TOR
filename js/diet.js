@@ -83,6 +83,25 @@ function intakeOf(date){
 }
 
 function profile(){ return state.settings || {}; }
+/* travel: while it's on (settings.trip {on, kcal, from}), a day with no food logged gets one entry of the set calories
+   once it's 22:30 (days already past are filled when the app opens). The default is a day's upkeep from the profile:
+   Mifflin-St Jeor times 1.5 (on the move all day), to the nearest 50 */
+const TRIP_AT = "22:30";
+function tripDefault(){ return Math.round(bmrOfDate(today()) * 1.5 / 50) * 50; }
+function tripFill(){
+  const t = (state.settings||{}).trip; if(!t || !t.on || !(+t.kcal > 0)) return false;
+  const now = new Date(), hm = String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  const last = hm >= TRIP_AT ? today() : ymdAdd(today(), -1);
+  let d = t.from || today(), did = false;
+  for(; d <= last; d = ymdAdd(d, 1)){
+    const doc = state.diet[d];
+    if(doc && doc.items && doc.items.length) continue;
+    state.diet[d] = Object.assign(doc || {}, { items: [{ name: T("旅行（估算）","Travel (estimate)"), kcal: +t.kcal, p: 0, f: 0, c: 0, veg: 0, trip: 1 }] });
+    did = true;
+  }
+  if(did) lsSave();
+  return did;
+}
 function ageAtDate(date){
   const b = profile().b;
   /* birth month only (YYYY-MM); older saves may carry a full date, whose day is ignored */

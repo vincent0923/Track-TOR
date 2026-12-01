@@ -242,6 +242,13 @@ function openCoros(){if(!readCorosToken()){const back=P1_BACK;P1_BACK=null;promp
     holdDone(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},
       wipe?T("再点一次登出并清除同步来的数据，手动记录的不动","Tap again to sign out and delete what COROS synced; manual records stay"):T("再点一次登出高驰，数据都保留","Tap again to sign out of COROS; all data stays"))}))}
 const OPEN={sources:()=>openSources(),coros:openCoros,plan:()=>openPlan(false),profile:openProfile,goals:openGoals,table:openTable,charts:openCharts,backup:openBackup,aifmt:openAiFmt};
+/* travel mode: on or off, and how many calories an empty day gets at 22:30 (js/diet.js tripFill) */
+OPEN.trip=()=>{const g=state.settings=state.settings||{},t=g.trip||{on:0,kcal:tripDefault()};let on=!!t.on;
+  const S=sheet(T("旅行模式","Travel mode"),'<div class="setlist"><button class="opt" type="button" data-trip role="switch" aria-checked="'+on+'">'+TRIP_SVG+'<span class="sp">'+T("旅行模式","Travel mode")+'</span><span class="sw" aria-hidden="true"></span></button></div>'
+    +num("tripK",T("没记饮食的日子，22:30 自动记（千卡）","Days with no food logged get, at 22:30 (kcal)"),t.kcal||tripDefault(),50));
+  S.q("[data-trip]").addEventListener("click",e=>{on=!on;e.currentTarget.setAttribute("aria-checked",on);buzz(8)});
+  S.q("[data-ok]").addEventListener("click",()=>{const k=Math.round(+S.q("#tripK").value)||tripDefault();g.trip={on:on?1:0,kcal:k,from:on?(t.on&&t.from?t.from:today()):(t.from||today())};
+    lsSave();S.close();if(tripFill)tripFill();renderAll();toast(on?T("旅行模式：每天 ","Travel mode: ")+k+T(" 千卡"," kcal a day"):T("旅行模式已关","Travel mode off"))})};
 window.p1Sheet=sheet;window.p1Custom=openCustom;window.p1Reg=(k,f)=>{OPEN[k]=f};
 window.p1Open=k=>{if(typeof closeSheet==="function")closeSheet(true);OPEN[k]()};
 /* first visit and the 5-day backup reminder */
