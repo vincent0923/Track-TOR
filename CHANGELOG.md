@@ -9,8 +9,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ## [v2.05a] — 2026-12-02
 
 ### 新增 / Added
-- ✅ **AI 拍照记账**：记饮食的面板标题旁多了相机和相册两个键，拍一张饭菜（或从相册选），你自己的 AI 认出每样食物、估出分量、蛋白质、脂肪、碳水、蔬菜和热量，填进那天的明细，看一眼、改一改再存。在 设定 › 进阶 › AI 拍照记账 里选用哪家（通义千问、智谱 GLM、豆包、Kimi、OpenAI、Claude、Gemini，或其他兼容 OpenAI 的），点「去拿密钥」打开那家的密钥页面，粘贴就好：App 自己检查密钥、自己找这个账号能用的看图模型，不用填模型名。密钥只存在这台手机上，不进进度文件。
-  **AI photo logging**: the food log has a camera key and a photo key by its title; photograph a meal (or pick a photo) and your own AI names each food, estimates the portion, protein, fat, carbs, vegetables and calories, and fills the day's rows for you to check and save. In Settings › Advanced › AI photo logging pick the service (Qwen, Zhipu GLM, Doubao, Kimi, OpenAI, Claude, Gemini, or another OpenAI-compatible one), "Get a key" opens its key page, then just paste: the app checks the key and finds a model that reads pictures by itself; no model name to type. The key stays on this phone, never in a progress file.
+- ✅ **AI 拍照记账**：记饮食的面板标题旁多了相机和相册两个键，拍一张饭菜（或从相册选），你自己的 AI 认出每样食物、估出分量、蛋白质、脂肪、碳水、蔬菜和热量，填进那天的明细，看一眼、改一改再存。在 设定 › 进阶 › AI 拍照记账 里选用哪家（通义千问、智谱 GLM、豆包、Kimi、OpenAI、Claude、Gemini，或其他兼容 OpenAI 的），点「去拿密钥」打开那家的密钥页面，粘贴就好：App 自己检查密钥、试出这个账号能用的看图模型，只列出能用的让你选（推荐的加粗，已经选好），不用打字。密钥只存在这台手机上，不进进度文件。
+  **AI photo logging**: the food log has a camera key and a photo key by its title; photograph a meal (or pick a photo) and your own AI names each food, estimates the portion, protein, fat, carbs, vegetables and calories, and fills the day's rows for you to check and save. In Settings › Advanced › AI photo logging pick the service (Qwen, Zhipu GLM, Doubao, Kimi, OpenAI, Claude, Gemini, or another OpenAI-compatible one), "Get a key" opens its key page, then just paste: the app checks the key and tries which picture-reading models it can use, listing only those to pick from (the recommended one in bold, already picked); nothing to type. The key stays on this phone, never in a progress file.
+
+### 改进 / Changed
+- ✅ **三种记饮食的方式不再互相冲掉**：拉饮食表格只更新表格自己的行，App 里手填和拍照记的留着；同一样东西不会算两遍；在 App 里改过或删掉的表格行，下次拉表格也不会被改回来。记饮食面板里每行前面的小图标标出它来自表格还是拍照。
+  **The three ways of logging food no longer overwrite each other**: pulling the food table updates only the table's own rows; what was typed or photographed in the app stays; the same food isn't counted twice; a table row changed or deleted in the app stays that way on the next pull. A small icon on each row in the food log shows whether it came from the table or a photo.
 
 ---
 

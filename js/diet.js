@@ -180,6 +180,8 @@ const CALC_WARN_DIFF = 100;
 /* the food log form for one day (a pop-up) */
 const AI_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   AI_PIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 15.5l-4.5-4.5-8.5 8.5"/></svg>';
+/* a row's numbers and name, to tell whether it was changed in the log */
+const rowSig = it => [String(it.name||"").trim(), Math.round(+it.kcal||0), +it.p||0, +it.f||0, +it.c||0, +it.veg||0].join("|");
 function openDietEntryModal(initDate){
   const m = document.createElement("div");
   m.className = "mask";
@@ -195,7 +197,8 @@ function openDietEntryModal(initDate){
     const d = state.diet[dt] || { items:[] };
     const mt = state.metrics[dt] || {};
     return {
-      items: JSON.parse(JSON.stringify(d.items && d.items.length ? d.items : [])),
+      items: JSON.parse(JSON.stringify(d.items && d.items.length ? d.items : [])).map(it=>d.src === "sheet" && !it.src ? Object.assign(it, { src: "sheet", sk: sheetSig(it) }) : it),
+      skip: (d.skip || []).slice(),
       note: d.note || "",
       expendOverride: numVal(d.expendOverride),
       active: numVal(mt.active),
@@ -274,8 +277,8 @@ function openDietEntryModal(initDate){
             </h4>
             <div class="item-list" id="ditemListBox">
               ${(formState.items.length ? formState.items : [{name:"",kcal:"",p:"",f:"",c:"",veg:""}]).map((it,idx)=>`
-                <div class="item-row" data-idx="${idx}">
-                  <div class="iname-wrap">
+                <div class="item-row" data-idx="${idx}"${it.src ? ` data-src="${it.src}" data-o="${escHtml(rowSig(it))}"` : ""}${it.sk ? ` data-sk="${escHtml(it.sk)}"` : ""}>
+                  <div class="iname-wrap">${it.src === "sheet" ? `<i class="isrc" title="${T("来自饮食表格","From your food table")}">${ICON.table}</i>` : it.src === "ai" ? `<i class="isrc" title="${T("AI 拍照估的","Estimated by AI from a photo")}">${AI_CAM}</i>` : ""}
                     <input class="iname" type="text" placeholder="${T("食物","Food")}" aria-label="${T("食物","Food")}" value="${escHtml(it.name||"")}" data-f="name">
                     <button type="button" class="del-btn" data-ddel="${idx}" aria-label="${T("删除这一行","Delete row")}" title="${T("删除这一行","Delete row")}">✕</button>
                   </div>
@@ -341,9 +344,13 @@ function openDietEntryModal(initDate){
       total = { kcal:val("#tdKcal"), p:val("#tdP"), f:val("#tdF"), c:val("#tdC"), veg:val("#tdVeg") };
     } else {
       const field = (r,k) => r.querySelector(`[data-f="${k}"]`)?.value ?? "";
-      formState.items = Array.from(m.querySelectorAll(".item-row")).map(r=>normalizeItem({
-        name:field(r,"name"), kcal:field(r,"kcal"), p:field(r,"p"), f:field(r,"f"), c:field(r,"c"), veg:field(r,"veg")
-      })).filter(Boolean);
+      formState.items = Array.from(m.querySelectorAll(".item-row")).map(r=>{
+        const it = normalizeItem({ name:field(r,"name"), kcal:field(r,"kcal"), p:field(r,"p"), f:field(r,"f"), c:field(r,"c"), veg:field(r,"veg") });
+        /* a row from the table or the AI keeps its source until it's changed; a changed table row becomes the user's,
+           remembering which table row it was so the table doesn't bring it in again */
+        if(it){ if(r.dataset.src && rowSig(it) === r.dataset.o) it.src = r.dataset.src; if(r.dataset.sk) it.sk = r.dataset.sk; }
+        return it;
+      }).filter(Boolean);
     }
   }
 
@@ -352,6 +359,8 @@ function openDietEntryModal(initDate){
       const dayDoc = { items: formState.items };
       if(formState.note) dayDoc.note = formState.note;
       if(formState.expendOverride !== null) dayDoc.expendOverride = formState.expendOverride;
+      if(formState.skip && formState.skip.length) dayDoc.skip = formState.skip;
+      const was = state.diet[curDate]; if(was && was.noteSrc && dayDoc.note === was.note) dayDoc.noteSrc = was.noteSrc;
       state.diet[curDate] = dayDoc;
     } else {
       delete state.diet[curDate];
@@ -474,6 +483,8 @@ function openDietEntryModal(initDate){
     }
     m.querySelectorAll("[data-ddel]").forEach(b=>{
       b.addEventListener("click", ()=>{
+        const row = b.closest(".item-row");
+        if(row && row.dataset.src === "sheet" && row.dataset.sk && !formState.skip.includes(row.dataset.sk)) formState.skip.push(row.dataset.sk);
         syncFormFromDOM();
         formState.items.splice(+b.dataset.ddel, 1);
         renderModal();

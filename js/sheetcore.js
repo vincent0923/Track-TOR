@@ -120,12 +120,27 @@ function sheetDays(rows){
   return { days, notes, rows: n };
 }
 
-/* replace only the food of the pulled dates; a manual burn override on that day stays, and so does a note written
-   in the app (the table's own note for the day is used when there is none) */
+/* three ways food gets in, one day's list: the table (src "sheet"), an AI photo (src "ai") and typing (no src). A pull
+   replaces only the table's own rows of the pulled dates; what was typed or photographed in the app stays. Priority:
+   the user's own edits > what was added in the app > the table:
+   - a table row the user changed in the app becomes theirs (src dropped, its table signature kept in sk), and that
+     row is not brought in again; a table row deleted in the app goes into the day's skip list, and stays out
+   - a table row that is already in the day (same food, about the same calories, typed or photographed) isn't added
+     twice
+   A manual burn override and a note written in the app stay too (the table's own note is used when there is none).
+   Days saved before this (the whole day marked src "sheet") count all their rows as the table's. */
+const foodKey=n=>String(n||"").toLowerCase().replace(/\s*\d+(\.\d+)?\s*(g|克|ml|毫升)\s*$/i,"").replace(/[\s()（）·,，.。]/g,"");
+const sheetSig=it=>foodKey(it.name)+"|"+Math.round(+it.kcal||0);
+function sameFood(a,b){if(foodKey(a.name)!==foodKey(b.name))return false;const x=+a.kcal||0,y=+b.kcal||0;return Math.abs(x-y)<=Math.max(10,.05*Math.max(x,y))}
 function applySheetDays(days, notes){
   for(const [date, items] of Object.entries(days)){
-    const local = state.diet[date] || {};
-    const doc = { items, src: "sheet" };
+    const local = state.diet[date] || {}, legacy = local.src === "sheet";
+    const mine = legacy ? [] : (local.items || []).filter(it=>it && it.src !== "sheet");
+    const skip = new Set((local.skip || []).concat(mine.filter(it=>it.sk).map(it=>it.sk)));
+    const fromSheet = items.map(it=>Object.assign({}, it, { src: "sheet", sk: sheetSig(it) }))
+      .filter(it=>!skip.has(it.sk) && !mine.some(m=>sameFood(m, it)));
+    const doc = { items: fromSheet.concat(mine) };
+    if(local.skip && local.skip.length) doc.skip = local.skip;
     const tn = notes && notes[date];
     if(local.note && local.noteSrc !== "sheet") doc.note = local.note;
     else if(tn){ doc.note = tn; doc.noteSrc = "sheet"; }

@@ -20,11 +20,11 @@ const AI_PROV=[
   {id:"claude",n:["Claude（Anthropic）","Claude (Anthropic)"],kind:"claude",base:"https://api.anthropic.com/v1",key:"https://platform.claude.com/settings/keys",
     cands:["claude-opus-5-5"],vis:/^claude-/i},
   {id:"gemini",n:["Gemini（谷歌）","Gemini (Google)"],kind:"oai",base:"https://generativelanguage.googleapis.com/v1beta/openai",key:"https://aistudio.google.com/apikey",
-    cands:["gemini-2.5-flash","gemini-2.0-flash"],vis:/^gemini-[\d.]+-flash$/i},
+    cands:["gemini-3-flash","gemini-2.5-flash","gemini-2.0-flash"],vis:/^gemini-[\d.]+-flash$/i},
   {id:"custom",n:["其他（兼容 OpenAI 的）","Other (OpenAI-compatible)"],kind:"oai",base:"",cands:[],vis:/vl|vision|4o|gemini|claude|glm-4v/i}];
-function aiCfg(){try{const c=JSON.parse(localStorage.getItem(AI_K)||"{}");return {prov:c.prov||"",keys:c.keys||{},models:c.models||{},base:c.base||""}}catch(e){return {prov:"",keys:{},models:{},base:""}}}
+function aiCfg(){try{const c=JSON.parse(localStorage.getItem(AI_K)||"{}");return {prov:c.prov||"",keys:c.keys||{},models:c.models||{},base:c.base||"",ok:c.ok||{}}}catch(e){return {prov:"",keys:{},models:{},base:"",ok:{}}}}
 function aiSave(c){try{localStorage.setItem(AI_K,JSON.stringify(c))}catch(e){}}
-/* what a call needs, or null when the AI isn't set up (the model is found by aiPickModel, never typed) */
+/* what a call needs, or null when the AI isn't set up (the model is picked from the ones aiProbeModels found, never typed) */
 function aiNow(){const c=aiCfg(),p=AI_PROV.find(x=>x.id===c.prov);if(!p)return null;const key=(c.keys[p.id]||"").trim(),model=(c.models[p.id]||"").trim(),base=(p.id==="custom"?c.base:p.base).replace(/\/+$/,"");
   return key&&model&&base?{p,key,model,base}:null}
 const aiReady=()=>!!aiNow();
@@ -45,18 +45,23 @@ async function aiAsk(text,jpeg,maxTok,a){a=a||aiNow();if(!a)throw new Error(T("�
   if(status>=400||!j)throw aiErr(status,j,raw);
   if(a.p.kind==="claude"){if(j.stop_reason==="refusal")throw new Error(T("AI 拒绝了这次请求","The AI declined this request"));return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n")}
   const msg=j.choices&&j.choices[0]&&j.choices[0].message;const c=msg&&msg.content;return Array.isArray(c)?c.map(x=>x.text||"").join(""):String(c||"")}
-/* the model is never typed: list what this key can use (where the service lists them), put its picture-reading models
-   first (newest first), and ask each in turn with a word until one answers. The one that answers is kept */
+/* the models this key can really use: list what the service offers (where it lists them), keep its picture-reading
+   models (newest first, plus the known good ones), and ask each with one word, all at once. Only the ones that answer
+   come back, best first; the first is the one recommended */
 const aiVer=id=>(String(id).match(/\d+(\.\d+)?/g)||[]).map(Number);
 const aiNewer=(x,y)=>{const a=aiVer(y),b=aiVer(x);for(let i=0;i<Math.max(a.length,b.length);i++){const d=(a[i]||0)-(b[i]||0);if(d)return d}return 0};
-async function aiPickModel(prov,key,base){const p=AI_PROV.find(x=>x.id===prov);base=(base||p.base).replace(/\/+$/,"");const a0={p,key,base};
-  let listed=[];try{const r=await aiHttp(base+"/models",aiHeaders(a0));if(r.status<400&&r.json)listed=(r.json.data||r.json.models||[]).map(m=>String(m.id||m.name||"").replace(/^models\//,"")).filter(Boolean)}catch(e){}
+async function aiProbeModels(prov,key,base){const p=AI_PROV.find(x=>x.id===prov);base=(base||p.base).replace(/\/+$/,"");const a0={p,key,base};
+  let listed=[];try{const r=await aiHttp(base+"/models",aiHeaders(a0));if(r.status===401||r.status===403)throw aiErr(r.status,r.json,r.raw);
+    if(r.status<400&&r.json)listed=(r.json.data||r.json.models||[]).map(m=>String(m.id||m.name||"").replace(/^models\//,"")).filter(Boolean)}catch(e){if(e.status)throw e}
   const fromList=listed.filter(id=>p.vis.test(id)&&!/embed|audio|tts|image-gen|preview-image/i.test(id)).sort(aiNewer);
-  const known=p.cands.filter(c=>!listed.length||listed.includes(c)),order=[...new Set(p.id==="claude"?known.concat(fromList,p.cands):fromList.concat(known,p.cands))].slice(0,6);
-  let last=null;
-  for(const model of order){try{await aiAsk(T("只回答两个字：好的","Reply with one word: OK"),null,400,Object.assign({model},a0));return model}
-    catch(e){last=e;if(e.status===401||e.status===403||e.status===429)throw e}}
-  throw last||new Error(T("这个账号里没找到能看图的模型","No model that reads pictures was found for this key"))}
+  /* the known good ones first (the first that answers is recommended), then whatever else the list offers, newest first;
+     a service that lists its models is asked only about those */
+  const known=p.cands.filter(c=>!listed.length||listed.includes(c)),order=[...new Set(known.concat(fromList))].slice(0,8);
+  const res=await Promise.allSettled(order.map(model=>aiAsk(T("只回答两个字：好的","Reply with one word: OK"),null,400,Object.assign({model},a0))));
+  const ok=order.filter((m,i)=>res[i].status==="fulfilled");
+  if(!ok.length){const bad=res.map(r=>r.reason).find(e=>e&&(e.status===401||e.status===403||e.status===429))||res.map(r=>r.reason).find(Boolean);
+    throw bad&&bad.status!==404?bad:new Error(T("这个账号里没找到能看图的模型（可能要先在那家的后台开通）","No model that reads pictures is open to this key (it may need turning on in the service's console)"))}
+  return ok}
 /* the photo, made small first (1024 px on the long side, jpeg): quicker, cheaper, and plenty to tell foods apart */
 function aiShrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
@@ -73,11 +78,11 @@ name: short food name in English; g: estimated weight in grams; p protein, f fat
 /* a photo → food rows {name, p, f, c, veg, kcal}; the weight goes into the name ("米饭 200g") */
 async function aiPhotoFoods(file){const jpeg=await aiShrink(file);let txt;
   try{txt=await aiAsk(AI_FOOD_PROMPT(),jpeg)}
-  catch(e){if(!e.model)throw e;const c=aiCfg(),m=await aiPickModel(c.prov,c.keys[c.prov],c.prov==="custom"?c.base:null);c.models[c.prov]=m;aiSave(c);txt=await aiAsk(AI_FOOD_PROMPT(),jpeg)}
+  catch(e){if(!e.model)throw e;const c=aiCfg(),m=(await aiProbeModels(c.prov,c.keys[c.prov],c.prov==="custom"?c.base:null))[0];c.models[c.prov]=m;aiSave(c);txt=await aiAsk(AI_FOOD_PROMPT(),jpeg)}
   const m=txt.match(/\[[\s\S]*\]/);let arr=null;try{arr=JSON.parse(m?m[0]:txt)}catch(e){}
   if(!Array.isArray(arr))throw new Error(T("AI 的回答看不懂","Couldn't read the AI's answer"));
   const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?Math.round(x*10)/10:0};
-  return arr.filter(x=>x&&x.name).map(x=>{const it={name:String(x.name).trim()+(n(x.g)?" "+Math.round(n(x.g))+"g":""),p:n(x.p),f:n(x.f),c:n(x.c),veg:n(x.veg),kcal:Math.round(n(x.kcal))};
+  return arr.filter(x=>x&&x.name).map(x=>{const it={src:"ai",name:String(x.name).trim()+(n(x.g)?" "+Math.round(n(x.g))+"g":""),p:n(x.p),f:n(x.f),c:n(x.c),veg:n(x.veg),kcal:Math.round(n(x.kcal))};
     if(!it.kcal&&(it.p||it.f||it.c))it.kcal=Math.round(it.p*4+it.f*9+it.c*4);return it})}
 /* Settings › Advanced › AI: pick a service, go get a key, paste it. That's all: the key is checked and the model found
    by themselves as soon as it's pasted */
@@ -87,14 +92,19 @@ function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
     +'<button class="btn ghost wide" type="button" data-aikey>'+T("去拿密钥","Get a key")+'</button>'
     +'<label class="flabel" id="aiBaseL">'+T("接口地址","API address")+'<input id="aiBase" type="url" data-sel autocomplete="off" spellcheck="false" placeholder="https://…/v1"></label>'
     +'<label class="flabel">'+T("密钥","API key")+'<span class="pastef"><input id="aiKey" data-sel type="text" autocomplete="off" spellcheck="false" placeholder="'+T("粘贴密钥","Paste the key")+'"><button type="button" class="pastebtn" data-aipaste aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span></label>'
-    +'<p class="calc-msg" id="aiMsg" aria-live="polite"></p>');
+    +'<p class="calc-msg" id="aiMsg" aria-live="polite"></p><div class="setlist" id="aiModels" role="radiogroup" aria-label="'+T("模型","Model")+'"></div>');
   const q=S.q,msg=q("#aiMsg"),say=(t,ok)=>{msg.textContent=t;msg.classList.toggle("ok",!!ok)};
+  /* the models that answered, as choices: the recommended one in bold, the one in use ticked */
+  const list=q("#aiModels"),models=(ids)=>{const sel=c.models[cur];list.innerHTML=(ids||[]).map((id,i)=>'<button class="opt" type="button" role="radio" data-aim="'+esc(id)+'" aria-checked="'+(id===sel)+'"><span class="sp">'+(i?esc(id):'<b>'+esc(id)+'</b> <small class="muted">'+T("推荐","recommended")+'</small>')+'</span>'+(id===sel?ICON.check:'')+'</button>').join("")};
+  list.addEventListener("click",e=>{const b=e.target.closest("[data-aim]");if(!b)return;c.models[cur]=b.dataset.aim;c.prov=cur;aiSave(c);buzz(8);models(c.ok&&c.ok[cur])});
   const paint=()=>{const p=AI_PROV.find(x=>x.id===cur);q("#aiProv").value=cur;q("#aiKey").value=c.keys[cur]||"";q("#aiBaseL").hidden=cur!=="custom";q("#aiBase").value=c.base||"";q("[data-aikey]").hidden=!p.key;
-    say(c.keys[cur]&&c.models[cur]?T("能用了 ✓","Ready ✓"):"",true)};
+    say(c.keys[cur]&&c.models[cur]?T("能用了 ✓","Ready ✓"):"",true);models(c.keys[cur]&&c.ok&&c.ok[cur])};
   /* as soon as there's a key: check it and find the model, then keep both */
   const check=async()=>{const key=q("#aiKey").value.trim().replace(/^bearer\s+/i,"").replace(/\s+/g,""),base=q("#aiBase").value.trim();q("#aiKey").value=key;
     if(key.length<8||(cur==="custom"&&!/^https:\/\//.test(base)))return;const me=++run;say(T("在试这把密钥…","Trying the key…"));
-    try{const m=await aiPickModel(cur,key,cur==="custom"?base:null);if(me!==run)return;c.prov=cur;c.keys[cur]=key;c.models[cur]=m;if(cur==="custom")c.base=base;aiSave(c);say(T("能用了 ✓","Ready ✓"),true);buzz(12);if(typeof SFX!=="undefined")SFX.tick()}
+    list.innerHTML="";
+    try{const ok=await aiProbeModels(cur,key,cur==="custom"?base:null);if(me!==run)return;c.prov=cur;c.keys[cur]=key;if(!ok.includes(c.models[cur]))c.models[cur]=ok[0];if(cur==="custom")c.base=base;
+      c.ok=c.ok||{};c.ok[cur]=ok;aiSave(c);say(T("能用了 ✓ 选一个模型（推荐的已选好）","Ready ✓ Pick a model (the recommended one is picked)"),true);models(ok);buzz(12);if(typeof SFX!=="undefined")SFX.tick()}
     catch(e){if(me!==run)return;say(e.message);buzz([20,30,20])}};
   paint();q("#aiProv").addEventListener("change",e=>{cur=e.target.value;paint();if(c.keys[cur]&&!c.models[cur])check()});
   q("[data-aikey]").addEventListener("click",()=>{const u=(AI_PROV.find(x=>x.id===cur)||{}).key;if(!u)return;buzz(8);if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});

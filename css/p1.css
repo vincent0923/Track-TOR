@@ -2109,3 +2109,6 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 .ai-keys .iconbtn.busy{animation:aiBusy 1s ease-in-out infinite alternate}
 @keyframes aiBusy{from{opacity:1}to{opacity:.35}}
 #aiMsg.ok{color:var(--good)}
+/* where a food row came from: the food table or an AI photo (typed rows have no mark) */
+.mask .item-row .isrc{flex:none;display:grid;place-items:center;width:20px;color:var(--muted)}
+.mask .item-row .isrc svg{width:16px;height:16px}
