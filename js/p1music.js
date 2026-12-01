@@ -394,7 +394,7 @@ function lySubToggle(){LS_SUB.on=!LS_SUB.on;try{localStorage.setItem(PK+"lysub",
 function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini");clearInterval(LS_SUB.t);
   if(!want){if(LS_SUB.el){LS_SUB.el.remove();LS_SUB.el=null}return}
   if(!LS_SUB.el){const el=LS_SUB.el=document.createElement("div");el.id="lysub";el.setAttribute("aria-live","off");
-    el.innerHTML='<i class="ls-grip" role="slider" aria-label="'+T('拖动字幕位置','Drag the subtitles')+'"><svg viewBox="0 0 14 34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="0.8" y="0.8" width="12.4" height="32.4" rx="6.2"/><path d="M4.5 13.5h5M4.5 17h5M4.5 20.5h5"/></svg></i><p class="ls-cur"></p><p class="ls-nx"></p>';document.body.appendChild(el);
+    el.innerHTML='<i class="ls-grip" role="slider" aria-label="'+T('拖动字幕位置','Drag the subtitles')+'"><svg viewBox="0 0 14 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><rect x="0.6" y="0.6" width="12.8" height="32.8" rx="3.6"/><path d="M4.5 13.5h5M4.5 17h5M4.5 20.5h5"/></svg></i><p class="ls-cur"></p><p class="ls-nx"></p>';document.body.appendChild(el);
     el.style.top=(LS_SUB.y*100)+"dvh";LS_SUB.at=-2;LS_SUB.key="";
     const g=el.querySelector(".ls-grip");let dy=0;
     g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);dy=e.clientY-el.getBoundingClientRect().top-el.offsetHeight/2;el.classList.add("drag");buzz(6)});
