@@ -2059,6 +2059,18 @@ html.vt-page main{view-transition-name:page}
 .sp-lyr.sync .ly-in p.on{color:var(--ink);transform:none}
 .ly-msg{display:grid;place-items:center;height:100%;margin:0;font-size:14px}
 @media (prefers-reduced-motion:reduce){.sp-lyr.sync .ly-in p{transition:none;transform:none}}
-.fmove-mask .sheet,.fmove-mask .form-body{grid-template-columns:minmax(0,1fr)}
-.fmove-mask .xnew{margin-top:0}
+/* the move picker: a search box, then the list (practised, then common); typed names narrow it */
+.mpick-mask .sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:min(78dvh,620px)}
+.mpick-mask .mp-q input{height:44px}
+.mpick-mask .mp-list{display:block;gap:0;align-content:start}
+.mp-h{margin:10px 2px 2px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.mp-h:first-child{margin-top:0}
+.mp-row{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 4px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:600;text-align:left;background:none}
+.mp-row:active{background:var(--sub)}
+.mp-row small{color:var(--muted);font-size:13px;font-weight:600}
+.mp-row small svg{width:16px;height:16px;vertical-align:-3px}
+.mp-new{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 4px;color:var(--ac);font-size:15px;font-weight:700}
+.mp-new .sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-new .mini{flex:none;width:40px;height:40px}.mp-new .mini svg{width:20px;height:20px}
+.xpick{gap:4px}.xpick svg{width:14px;height:14px}
 .ly-in p.gap{padding:0;height:14px}

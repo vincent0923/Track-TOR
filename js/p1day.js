@@ -5,14 +5,56 @@
 const QUICK=[["pullup","引体向上","Pull-ups","个"],["pushup","俯卧撑","Push-ups","个"],["squat","深蹲","Squats","个"],["plank","平板支撑","Plank","秒"],["hang","悬吊","Dead hang","秒"]];
 const qOf=id=>QUICK.find(q=>q[0]===id);
 const xName=it=>{const q=qOf(it.id);return q?T(q[1],q[2]):T(it.name,it.en||it.name)};
-/* moves to add, in the order a person reaches for them: what they have practised (most recent first, eight at most),
-   then the common ones not among those, then a move of their own. Each is [id, zh, en, unit, last value] */
+/* moves to add, in the order a person reaches for them: what they have practised (most recent first), then the common
+   ones (the quick five, every move the engine knows and every preset's), then a move of their own. Each is
+   [id, zh, en, unit, last value, practised?] */
+function xLibrary(){const out=[],seen=new Set(),add=(id,zh,en,u)=>{if(seen.has(id)||(u&&u!=="个"&&u!=="秒"))return;seen.add(id);out.push([id,zh,en||zh,u||"个",null,0])};
+  QUICK.forEach(q=>add(q[0],q[1],q[2],q[3]));
+  const units={};if(typeof PRESETS!=="undefined")PRESETS.forEach(pl=>pl.days.forEach(d=>d.ex.forEach(e=>{units[e.id]=e.unit})));
+  if(typeof ENG_LADDERS!=="undefined")ENG_LADDERS.forEach(l=>l.forEach(m=>add(m.id,m.name,m.en,units[m.id]||"个")));
+  if(typeof PRESETS!=="undefined")PRESETS.forEach(pl=>pl.days.forEach(d=>d.ex.forEach(e=>add(e.id,e.name.replace(/（.*）/,""),(e.en||"").replace(/\s*\(.*\)/,""),e.unit))));
+  return out}
 function xChoices(){const hist=(typeof knownMoves==="function"?knownMoves():[]).filter(m=>m.unit==="个"||m.unit==="秒"||!m.unit)
-    .sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,8).map(m=>{const q=qOf(m.id);return q?[q[0],q[1],q[2],q[3],m.got&&m.got.length?m.got[m.got.length-1]:null]:[m.id,m.name,m.en||m.name,m.unit==="秒"?"秒":"个",m.got&&m.got.length?m.got[m.got.length-1]:null]});
-  const have=new Set(hist.map(h=>h[0]));return hist.concat(QUICK.filter(q=>!have.has(q[0])).map(q=>q.concat([null])))}
-window.p1XChoices=xChoices;window.p1XU=()=>[XU_REPS,XU_SECS];
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(m=>{const q=qOf(m.id),last=m.got&&m.got.length?m.got[m.got.length-1]:null;
+      return q?[q[0],q[1],q[2],q[3],last,1]:[m.id,m.name.replace(/（.*）/,""),(m.en||m.name).replace(/\s*\(.*\)/,""),m.unit==="秒"?"秒":"个",last,1]});
+  const have=new Set(hist.map(h=>h[0]));return hist.concat(xLibrary().filter(q=>!have.has(q[0])))}
+/* how close a typed name is to a move's name, in the language on screen: 0 is no match. A name that contains what was
+   typed ranks first (the shorter the closer), then the typed letters in order with gaps, then most of them anywhere */
+function xMatch(q,name){const n=x=>(typeof HANT!=="undefined"&&HANT&&typeof s2t==="function"?s2t(String(x||"")):String(x||"")).toLowerCase().replace(/[\s\-–—_·.,()（）]/g,"");q=n(q);name=n(name);if(!q)return 1;if(!name)return 0;
+  if(name===q)return 1000;const i=name.indexOf(q);if(i>=0)return 600-i*4-(name.length-q.length);
+  let j=0,gap=0;for(const c of name){if(c===q[j]){j++;if(j===q.length)break}else if(j)gap++}
+  if(j===q.length&&gap<=q.length)return 300-gap*3-(name.length-q.length);
+  if(!/[\u3400-\u9fff]/.test(q))return 0;
+  const hit=[...q].filter(c=>name.includes(c)).length/q.length;return hit>=.6?100*hit-(name.length-q.length):0}
+/* the move picker (extra practice and the focus page's +): a search box that also names a move of one's own, then a
+   list: practised first, then common. Typing narrows it to the closest names (English names on the English screen);
+   anything typed that isn't on the list can be added as it is, counted in reps or seconds. pick(move) gets
+   {id, name, en, unit, last} */
+function movePick(exclude,pick){const seenN=new Set(),all=xChoices().filter(c=>!exclude.has(c[0])&&!seenN.has(T(c[1],c[2]))&&seenN.add(T(c[1],c[2]))),m=document.createElement("div");m.className="mask mpick-mask";
+  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T('加一个动作','Add a move')+'"><h3><span>'+T('加一个动作','Add a move')+'</span><button class="iconbtn" type="button" data-x aria-label="'+T('关闭','Close')+'">'+CLOSE_ICON+'</button></h3>'
+    +'<div class="mp-q"><input type="search" data-mq maxlength="20" enterkeyhint="done" placeholder="'+T('搜索，或写一个新动作','Search, or name a new move')+'" aria-label="'+T('动作名字','Name of the move')+'"></div>'
+    +'<div class="form-body mp-list" role="listbox"></div></div>';
+  document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove();
+  const nm=c=>T(c[1],c[2]),row=c=>'<button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>';
+  const paint=()=>{const q=inp.value.trim();let h="";
+    if(!q){const H=all.filter(c=>c[5]),C=all.filter(c=>!c[5]);
+      h=(H.length?'<p class="mp-h">'+T('练过的','Done before')+'</p>'+H.map(row).join(""):"")+(C.length?'<p class="mp-h">'+T('常用','Common')+'</p>'+C.map(row).join(""):"")}
+    else{const hits=all.map(c=>[Math.max(xMatch(q,nm(c)),LANG==="en"?0:xMatch(q,c[2])*.5)+(c[5]?20:0),c]).filter(x=>x[0]>25).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+      const exact=hits.some(c=>nm(c).toLowerCase()===q.toLowerCase());
+      h=hits.map(row).join("")+(exact?"":'<div class="mp-new"><span class="sp">+ 「'+esc(q)+'」</span><button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>')}
+    list.innerHTML=h};
+  paint();inp.addEventListener("input",paint);
+  m.querySelector("[data-x]").addEventListener("click",close);
+  let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});
+  m.addEventListener("click",e=>{if(e.target===m&&armed){close();return}
+    const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;
+    if(b.dataset.mv){const c=all.find(x=>x[0]===b.dataset.mv);if(!c)return;mv={id:c[0],name:c[1],en:c[2],unit:c[3],last:c[4]}}
+    else{const nmv=inp.value.trim();if(!nmv)return;mv={id:"c"+Date.now().toString(36),name:nmv,en:nmv,unit:b.dataset.u,last:null}}
+    if(typeof SFX!=="undefined")SFX.tap();close();pick(mv)})}
+window.movePick=movePick;
+
 window.p1XName=xName;
-let editSid=null,curDay=null,naming=false;   /* naming: the name field of a move of your own is open */
+let editSid=null,curDay=null;
 /* a move of your own counts reps (tally) or seconds (stopwatch) */
 const XU_REPS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 5v14M10 5v14M14 5v14M18 5v14M3.5 16.5l17-9"/></svg>',
   XU_SECS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg>';
@@ -51,11 +93,7 @@ function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=n
       +'<div class="xsets">'+it.sets.filter(x=>x.d).map((x,i)=>'<span class="pill ac xchip" tabindex="0" data-k="'+k+'" data-i="'+i+'" aria-label="'+T('长按：删掉这一组','Hold: delete this set')+'">'+x.v+unit+'</span>').join('')+'</div>'
       +'<div class="row xstep"><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="-1" aria-label="'+T('减','Less')+'">−</button><b class="n">'+v+'</b><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="1" aria-label="'+T('加','More')+'">+</button>'
       +'<span class="sp"></span><button class="pill ac xlog" data-act="xlog" data-k="'+k+'"'+(v>0?'':' disabled')+'>'+T('记一组','Log a set')+'</button></div></div>'}).join('');
-  const adds=xChoices().filter(q=>!have.has(q[0])).map(q=>'<button class="pill" data-act="xadd" data-id="'+q[0]+'">+ '+T(q[1],q[2])+'</button>').join('')+(naming?'':'<button class="pill" data-act="xadd" data-id="">+ '+T('其他','Other')+'</button>');
-  const nm=naming?'<div class="xnew"><input data-xname maxlength="20" placeholder="'+T('动作名字','Name of the move')+'" aria-label="'+T('动作名字','Name of the move')+'">'
-    +'<button class="mini" data-act="xnew" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button>'
-    +'<button class="mini" data-act="xnew" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>':'';
-  return '<p class="xhead">'+T('加练','Extra practice')+'</p>'+rows+'<div class="xadds">'+adds+'</div>'+nm}
+  return '<p class="xhead">'+T('加练','Extra practice')+'</p>'+rows+'<div class="xadds"><button class="pill xpick" data-act="xpick">'+ICON.plus+T('加一个动作','Add a move')+'</button></div>'}
 /* an extra set's chip: a tap only nudges it (and says to hold); held, the set menu lifts out of it with 🗑 */
 function xDrop(k,i){const doc=xDocFor(curDay,false),it=doc&&doc.xs[k];if(!it)return;const done=it.sets.filter(x=>x.d),x=done[i];if(!x)return;it.sets.splice(it.sets.indexOf(x),1);
   if(!it.sets.length)doc.xs.splice(k,1);if(doc.xs&&!doc.xs.length&&state.dayx[curDay]===doc&&!doc.note)delete state.dayx[curDay];if(typeof SFX!=="undefined")SFX.tap();buzz([10,30,10]);changed()}
@@ -70,7 +108,7 @@ function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
     +extrasHtml(d)+(editSid?'':'<div class="sh-foot"><button class="mini" data-act="close" aria-label="'+T('关闭','Close')+'">'+ICON.x+'</button></div>');
   const body=$("#sheetBody"),sc=$("#sheet .panel").scrollTop;
   if($("#sheet").classList.contains("on")&&body.dataset.day===d){body.innerHTML=html;$("#sheet .panel").scrollTop=sc}else{openSheet(html);body.dataset.day=d}xChips()}
-function openDay(d){if(d==="today")d=today();if(d>today())return;curDay=d;editSid=null;naming=false;Object.keys(pending).forEach(k=>delete pending[k]);
+function openDay(d){if(d==="today")d=today();if(d>today())return;curDay=d;editSid=null;Object.keys(pending).forEach(k=>delete pending[k]);
   if(typeof run!=="undefined"&&run&&!run.finished)closeRun();$("#sheetBody").dataset.day="";render()}
 window.p1OpenDay=openDay;window.p1ResetSession=resetSession;
 function changed(){if(typeof engFree==="function"&&engFree())engPlanAll();lsSave();if(typeof renderAll==="function")renderAll();render();if(typeof finRefresh==="function")finRefresh()}
@@ -90,12 +128,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     lsSave();render();return}
   if(a==="xv"){const id=b.dataset.id,it=(xDocFor(curDay,false).xs||[]).find(i=>i.id===id),st=it&&it.unit==="秒"?5:1;pending[id]=Math.max(0,(pending[id]||0)+(+b.dataset.dv)*st);render();return}
   if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(typeof buzz==="function")buzz(16);if(curDay===today())celebrate(1,0);changed();return}
-  if(a==="xadd"&&!b.dataset.id){naming=true;render();const i=$("#sheetBody [data-xname]");if(i)i.focus();return}
-  if(a==="xadd"||a==="xnew"){let id=b.dataset.id,name,unit="个";
-    if(a==="xnew"){const i=$("#sheetBody [data-xname]");name=(i&&i.value||"").trim();
-      if(!name){if(i){i.focus();i.classList.remove("hnudge");void i.offsetWidth;i.classList.add("hnudge")}return}
-      id="c"+Date.now().toString(36);unit=b.dataset.u;naming=false;if(typeof SFX!=="undefined")SFX.tap()}
-    let en,last=null;if(a==="xadd"){const q=xChoices().find(c=>c[0]===id)||qOf(id).concat([null]);name=q[1];en=q[2];unit=q[3];last=q[4]}
-    const doc=xDocFor(curDay,true);doc.xs=doc.xs||[];const it={id,name,unit,sets:[]};if(en&&en!==name&&!qOf(id))it.en=en;doc.xs.push(it);pending[id]=lastVal(id)??(last>0?last:(id==="pullup"?1:unit==="秒"?30:10));lsSave();render();return}
+  if(a==="xpick"){const doc=xDocFor(curDay,false),have=new Set(((doc&&doc.xs)||[]).map(i=>i.id)),d=curDay;
+    movePick(have,mv=>{if(curDay!==d)return;const doc=xDocFor(d,true);doc.xs=doc.xs||[];const it={id:mv.id,name:mv.name,unit:mv.unit,sets:[]};if(mv.en&&mv.en!==mv.name&&!qOf(mv.id))it.en=mv.en;
+      doc.xs.push(it);pending[mv.id]=lastVal(mv.id)??(mv.last>0?mv.last:(mv.id==="pullup"?1:mv.unit==="秒"?30:10));lsSave();render()});return}
 });
 })();

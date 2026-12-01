@@ -6,6 +6,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.02a] — 2026-12-02
+
+### 改进 / Changed
+- ✅ **选动作改成列表**：加练和专注页的「+」都打开同一个列表：上面一个搜索框，下面先是练过的（带上次的数），再是常用动作（App 认识的所有动作，仰卧起坐、举腿、分腿蹲……都在）。打字就筛出最接近的（英文界面按英文名找）；列表里没有的，直接按个数或按秒加上。
+  **Picking a move is a list now**: extra practice and the focus page's + open the same list: a search box, then moves you've done (with your last number), then common ones (every move the app knows). Typing narrows to the closest names (English names on the English screen); anything not listed can be added as it is, in reps or seconds.
+- ✅ **歌词更全**：中文歌先查网易云音乐，再查 LRCLIB；播放器自己带歌词的直接用；作词、作曲这类署名行不显示。
+  **More lyrics**: Chinese songs are looked up on NetEase Cloud Music first, then LRCLIB; lyrics the player itself publishes are used as they are; credit lines (lyricist, composer…) are left out.
+
+---
+
 ## [v2.01a] — 2026-12-01
 
 ### 新增 / Added

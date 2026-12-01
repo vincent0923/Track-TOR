@@ -296,13 +296,27 @@ const LY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const LY={on:(()=>{try{return localStorage.getItem(PK+"lyr")==="1"}catch(e){return false}})(),cache:new Map(),key:"",at:-1,t:0};
 async function lyrText(url){if(IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative){const r=await window.Capacitor.Plugins.BgNative.fetchText({url});return r&&r.status<400?r.text:""}
   const r=await fetch(url);return r.ok?r.text():""}
-function lyrParse(j){if(!j)return null;if(j.syncedLyrics){const out=[];j.syncedLyrics.split(/\r?\n/).forEach(l=>{const ts=[...l.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)],w=l.replace(/\[[^\]]*\]/g,"").trim();
-    ts.forEach(m=>out.push({t:(+m[1]*60+ +m[2])*1000,w}))});out.sort((a,b)=>a.t-b.t);if(out.length)return {sync:1,lines:out}}
-  if(j.plainLyrics)return {sync:0,lines:j.plainLyrics.split(/\r?\n/).map(w=>({t:0,w:w.trim()}))};if(j.instrumental)return {sync:0,lines:[],inst:1};return null}
-async function lyrFetch(title,artist,dur){const q=k=>encodeURIComponent(k||""),base="https://lrclib.net/api/";
+/* credits (作词 : …, Producer: …) aren't lyrics: dropped */
+const LY_CRED=/^(作词|作曲|编曲|制作人|监制|混音|母带|混音\/母带|企划|宣发|封面|艺人|统筹|录音|和声|吉他|贝斯|鼓|弦乐|钢琴|出品|发行|OP|SP|ISRC|Lyrics|Lyricist|Composer|Arranger|Producer|Mixing|Mastering)[^:：]{0,12}[:：]/i;
+function lyrLrc(t){const out=[];String(t||"").split(/\r?\n/).forEach(l=>{const ts=[...l.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)],w=l.replace(/\[[^\]]*\]/g,"").trim();
+    if(LY_CRED.test(w)||/^[^:：]{1,16}\s[:：]/.test(w))return;ts.forEach(m=>out.push({t:(+m[1]*60+ +String(m[2]).replace(":","."))*1000,w}))});
+  out.sort((a,b)=>a.t-b.t);while(out.length&&!out[0].w)out.shift();return out.length>2?{sync:1,lines:out}:null}
+function lyrParse(j){if(!j)return null;if(j.syncedLyrics){const r=lyrLrc(j.syncedLyrics);if(r)return r}
+  if(j.plainLyrics)return {sync:0,lines:j.plainLyrics.split(/\r?\n/).map(w=>({t:0,w:w.trim()})).filter(l=>!LY_CRED.test(l.w))};if(j.instrumental)return {sync:0,lines:[],inst:1};return null}
+/* NetEase Cloud Music: by far the most Chinese songs. No CORS, so only through the app's own fetch */
+async function lyrNetease(title,artist,dur){if(!IN_APP)return null;const q=encodeURIComponent((title+" "+(artist||"")).trim());
+  try{const r=JSON.parse(await lyrText("https://music.163.com/api/search/get?s="+q+"&type=1&limit=10")||"{}"),songs=(r.result&&r.result.songs)||[];if(!songs.length)return null;
+    const norm=x=>String(x||"").toLowerCase().replace(/[\s()（）\[\]【】\-–—'"·.]/g,""),tn=norm(title),an=norm(artist);
+    const sc=s=>(norm(s.name)===tn?4:norm(s.name).includes(tn)||tn.includes(norm(s.name))?2:0)+((s.artists||[]).some(a=>an&&(an.includes(norm(a.name))||norm(a.name).includes(an)))?3:0)+(dur&&s.duration&&Math.abs(s.duration-dur)<4000?2:0);
+    const best=songs.map(s=>[sc(s),s]).sort((a,b)=>b[0]-a[0])[0];if(!best||best[0]<4)return null;
+    const l=JSON.parse(await lyrText("https://music.163.com/api/song/lyric?id="+best[1].id+"&lv=1&tv=-1")||"{}");if(l.nolyric||l.pureMusic)return {sync:0,lines:[],inst:1};
+    return lyrLrc(l.lrc&&l.lrc.lyric)}catch(e){return null}}
+async function lyrFetch(title,artist,dur){const q=k=>encodeURIComponent(k||""),base="https://lrclib.net/api/",cjk=/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(title+artist);
+  if(cjk){const n=await lyrNetease(title,artist,dur);if(n)return n}
   try{const t=await lyrText(base+"get?track_name="+q(title)+"&artist_name="+q(artist)+(dur>0?"&duration="+Math.round(dur/1000):""));if(t){const r=lyrParse(JSON.parse(t));if(r)return r}}catch(e){}
   for(const u of [base+"search?track_name="+q(title)+"&artist_name="+q(artist),base+"search?q="+q(title+" "+(artist||""))])
     try{const a=JSON.parse(await lyrText(u)||"[]");if(Array.isArray(a)&&a.length){const best=a.find(x=>x.syncedLyrics&&(!dur||Math.abs(x.duration*1000-dur)<4000))||a.find(x=>x.syncedLyrics)||a.find(x=>x.plainLyrics);const r=lyrParse(best);if(r)return r}}catch(e){}
+  if(!cjk){const n=await lyrNetease(title,artist,dur);if(n)return n}
   return null}
 function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)return;w.classList.toggle("lyr",LY.on);clearInterval(LY.t);if(!LY.on)return;
   const box=w.querySelector(".sp-lyr"),s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");
@@ -310,6 +324,7 @@ function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)r
     box.innerHTML=r===undefined?'<p class="ly-msg muted">…</p>':!r||!r.lines.length?'<p class="ly-msg muted">'+(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics found for this song'))+'</p>'
       :'<div class="ly-in">'+r.lines.map(l=>l.w?'<p>'+esc(l.w)+'</p>':'<p class="gap"></p>').join("")+'</div>';box.scrollTop=0};
   if(!s.title||SP.demo){LY.key="";box.dataset.k="";box.innerHTML='<p class="ly-msg muted">'+T('没有在放的歌','Nothing playing')+'</p>';return}
+  if(s.lyr&&!LY.cache.get(key)){const r=lyrLrc(s.lyr);if(r)LY.cache.set(key,r)}
   if(LY.cache.has(key)){show(LY.cache.get(key))}
   else{LY.key="";show(undefined);LY.cache.set(key,undefined);lyrFetch(s.title,s.artist,s.dur).then(r=>{LY.cache.set(key,r);LY.key="";if(SP.st&&(SP.st.title+"|"+SP.st.artist)===key)lyrPaint()})}
   LY.t=setInterval(lyrSync,250);lyrSync()}

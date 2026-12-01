@@ -212,21 +212,7 @@ function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y
 /* a move added in the middle of a session (+ at the bottom right; on the iPod next to the door): the moves practised
    before first, then the common ones, then one of the user's own. It joins this session for good (doc.ex, edited), so a
    plan can grow out of what is actually done (free training and a plan of one's own read it back) */
-function focusAddMove(){if(!run||run.finished)return;const have=new Set(run.p.ex.map(e=>e.id)),ch=(typeof p1XChoices==="function"?p1XChoices():[]).filter(c=>!have.has(c[0])),xu=typeof p1XU==="function"?p1XU():["",""];
-  const m=document.createElement("div");m.className="mask fmove-mask";
-  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+T('加一个动作','Add a move')+'"><h3><span>'+T('加一个动作','Add a move')+'</span><button class="iconbtn" type="button" data-x aria-label="'+T('关闭','Close')+'">'+CLOSE_ICON+'</button></h3>'
-    +'<div class="form-body"><div class="xadds">'+ch.map(c=>'<button class="pill" data-mv="'+esc(c[0])+'">'+esc(T(c[1],c[2]))+'</button>').join('')+'</div>'
-    +'<div class="xnew"><input data-xname maxlength="20" placeholder="'+T('其他动作的名字','Name of another move')+'" aria-label="'+T('动作名字','Name of the move')+'">'
-    +'<button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+xu[0]+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+xu[1]+'</button></div></div></div>';
-  document.body.appendChild(m);const close=()=>m.remove();
-  m.querySelector("[data-x]").addEventListener("click",close);
-  let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});
-  m.addEventListener("click",e=>{if(e.target===m&&armed){close();return}
-    const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;
-    if(b.dataset.mv){const c=ch.find(x=>x[0]===b.dataset.mv);if(!c)return;mv={id:c[0],name:c[1],en:c[2],unit:c[3],last:c[4]}}
-    else{const i=m.querySelector("[data-xname]"),nm=(i.value||"").trim();if(!nm){i.focus();i.classList.remove("hnudge");void i.offsetWidth;i.classList.add("hnudge");return}
-      mv={id:"c"+Date.now().toString(36),name:nm,en:nm,unit:b.dataset.u,last:null}}
-    close();focusPutMove(mv)})}
+function focusAddMove(){if(!run||run.finished||typeof movePick!=="function")return;const r=run;movePick(new Set(run.p.ex.map(e=>e.id)),mv=>{if(run===r&&!run.finished)focusPutMove(mv)})}
 function focusPutMove(mv){const known=(typeof knownMoves==="function"?knownMoves():[]).find(k=>k.id===mv.id),
     target=+mv.last>0?+mv.last:known&&known.target?known.target:mv.id==="pullup"?5:mv.unit==="秒"?30:10,
     e={id:mv.id,name:mv.name,en:mv.en||mv.name,unit:mv.unit,target,sets:Math.max(1,Math.min(SET_MAX,known?known.sets:3)),note:null,noteEn:null,tempo:null};

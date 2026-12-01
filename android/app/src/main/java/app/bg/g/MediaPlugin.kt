@@ -60,6 +60,8 @@ class MediaPlugin : Plugin() {
             val artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
             o.put("title", title); o.put("artist", artist); o.put("album", m.getString(MediaMetadata.METADATA_KEY_ALBUM) ?: "")
             o.put("dur", m.getLong(MediaMetadata.METADATA_KEY_DURATION))
+            /* some players put the song's timed lyrics (LRC) in their media metadata: pass them on when they do */
+            m.keySet().firstNotNullOfOrNull { k -> runCatching { m.getText(k)?.toString() }.getOrNull()?.takeIf { LRC.containsMatchIn(it) } }?.let { o.put("lyr", it) }
             /* the cover, re-encoded when the song changes, and again until one comes: players often send the title
                first and the picture a moment later. A bitmap, or else the picture's address (https as it is, a
                content:// one read here) */
@@ -167,3 +169,5 @@ class MediaPlugin : Plugin() {
     }
 
 }
+
+private val LRC = Regex("\\[\\d{1,2}:\\d{2}[.:]\\d")
