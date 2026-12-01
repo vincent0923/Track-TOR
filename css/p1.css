@@ -209,7 +209,9 @@ h1,h2,h3,p{margin:0}
 .f-sets i.add{min-width:30px;width:30px;padding:0;background:none;color:var(--muted);opacity:.55;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 40%,transparent);cursor:pointer}
 .f-sets i.add svg{width:12px;height:12px}
 .fs-track i[data-i]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.fs-track i.hold{transform:scale(.86);transition:transform .55s var(--ease)}
+/* a held part that isn't a key (set chips, goal rings): it dips under the finger, then swells until the half second is up */
+.hpress{animation:hPress .5s var(--ease) forwards}
+@keyframes hPress{0%{scale:1}18%{scale:.88}100%{scale:1.12}}
 .fs-track i.gone{transform:scale(0);opacity:0;transition:transform .2s var(--ease),opacity .2s}
 .xlog:disabled{opacity:.4}
 .f-sets i.add:active{transform:scale(.88)}

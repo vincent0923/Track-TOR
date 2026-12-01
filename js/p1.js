@@ -192,11 +192,12 @@ const holdIsKey=el=>el.matches("button,[role=button]");
 function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;let f=null;
   if(key){const cs=getComputedStyle(el);f=document.createElement("i");f.className="hfill";f.setAttribute("aria-hidden","true");f.innerHTML="<i></i>";f.style.borderRadius=cs.borderRadius;if(cs.position==="static")el.style.position="relative";
     el.appendChild(f);void f.offsetWidth;f.classList.add("on")}
-  const x=e.clientX,y=e.clientY,drop=()=>{if(f){const g=f;g.classList.remove("on");setTimeout(()=>g.remove(),220)}};
+  else if(!matchMedia("(prefers-reduced-motion: reduce)").matches){el.classList.remove("hpress");void el.offsetWidth;el.classList.add("hpress")}
+  const x=e.clientX,y=e.clientY,drop=()=>{el.classList.remove("hpress");if(f){const g=f;g.classList.remove("on");setTimeout(()=>g.remove(),220)}};
   const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel,true));
   const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off();drop()}};
   ["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel,true));
-  const tm=setTimeout(()=>{off();if(f){f.classList.add("full");setTimeout(()=>f.remove(),260)}if(typeof SFX!=="undefined")SFX.tap();buzz(18);fn()},HOLD_MS)}
+  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),260)}if(typeof SFX!=="undefined")SFX.tap();buzz(18);fn()},HOLD_MS)}
 function holdBind(el,fn){if(!el||el._hb)return;el._hb=1;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("pointerdown",e=>holdArm(el,e,fn))}
 const holdOpen=holdBind;
 /* data-hold keys: the hold fires a click of its own (detail 0, like a keyboard's); a finger's tap only nudges the key */
