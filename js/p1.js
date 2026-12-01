@@ -61,6 +61,7 @@ const THEMES=[{id:"sysbo",base:"aurora",zh:"默认",en:"Default",price:0,sw:["#E
   {id:"toy",gloss:1,zh:"糖果塑料",en:"Candy Plastic",price:90,sw:["#F4F1EA","#EB3B24","#130C21","#9DF03A"],dz:"塑料按键、积木柱子、点阵底板",de:"Plastic keys, brick bars, a dotted board"},
   {id:"eink",zh:"墨水屏",en:"E-Ink",price:120,sw:["#ECEBE6","#111111","#161616","#E6E5E0"],dz:"电子书屏：纸白底、墨黑字、细黑框、翻页时闪一下",de:"An e-reader screen: paper white, ink black, thin black rules, a flash as the page turns"},
   {id:"aqua",zh:"水晶胶",en:"Aqua",price:120,sw:["#EEF0F3","#2F7DE0","#3B4048","#3A8AF0"],dz:"亮：蓝色水晶胶按钮、细条纹底、拉丝金属窗、半透明程序坞；暗：石墨灰的同一套",de:"Light: blue gel buttons, pinstripes, brushed-metal windows, a translucent dock; dark: the same in slate graphite"},
+  {id:"halo",base:"aurora",zh:"暖光玻璃",en:"Warm Glass",price:120,sw:["#B9AEA2","#F5D9B0","#221C16","#E9A35C"],dz:"磨砂玻璃按键、底下透出暖光；亮是麦色墙面，暗是关了灯的麦色桌面",de:"Frosted glass keys with warm light glowing through; light is a wheat wall, dark a wheat desk with the lights off"},
   {id:"ipod",zh:"白瓷",en:"Porcelain",price:120,lit:1,sw:["#FBFBFA","#2F7BEA","#151516","#2F7BEA"],dz:"高光白瓷面板、镀铬边、点按转盘",de:"Glossy porcelain face, chrome rim, a click wheel"},
   /* single-look themes: fix is the one mode they come in; the header switch hides */
   {id:"tm4",gloss:1,zh:"钴蓝磨砂",en:"Frosted Cobalt",price:120,fix:"dark",sw:["#123A6B","#2D76C6","#FFFFFF","#FF6E30"],dz:"圆柱按键、点阵屏、发光指示灯",de:"Cylinder keys, a dot-matrix screen, glowing LEDs"},
@@ -815,7 +816,7 @@ const SUNMOON='<svg class="sunmoon" viewBox="0 0 34 18" aria-label="'+T('亮暗�
 const thModes=th=>th.fix?[th.fix]:["light","dark"];
 function thPages(th,mode){return [].concat(...(mode?[mode]:thModes(th)).map(m=>[0,1,2].map(i=>({m,i}))))}
 /* TH_V: bump when tools/thumbs.js remakes the pictures (the service worker keeps images until their address changes) */
-const TH_V=13;
+const TH_V=14;
 const thPage=(th,p)=>'background-image:url(img/th/'+th.id+'-'+p.m+'.webp?v='+TH_V+');background-position:'+["0%","50%","100%"][p.i]+' 0';
 /* the stack: the first page on top, the rest stepped right and down behind it */
 function thStack(th,big,mode){const ps=thPages(th,mode);

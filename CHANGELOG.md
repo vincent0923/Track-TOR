@@ -6,6 +6,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v1.99a] — 2026-12-01
+
+### 新增 / Added
+- ✅ **新主题「暖光玻璃」**：磨砂玻璃的卡片和按键，主按键底下透出一团暖光；亮色是麦色墙面，暗色是关了灯的麦色桌面。120 G。
+  **New theme "Warm Glass"**: frosted glass cards and keys, warm light glowing through under the main keys; light is a wheat wall, dark a wheat desk with the lights off. 120 G.
+- ✅ **按法统一**：只剩点一下和长按 0.5 秒；会丢记录、花 G、换计划的键都改成长按（按键描满、出声、震动），连点两下会提示「长按」；没有点两下和系统确认框了。
+  **One way to press**: a tap or a 0.5 s hold; keys that lose records, spend G or change the plan are held (the key fills, sounds and buzzes), two taps in a row show "Hold"; no more double taps or system confirm boxes.
+- ✅ **日历「今日」键**：右上角一直在，点了回到当月、今天那格放大一下；展开收起换成卡片底部的小箭头；上下月的日子当场能点。
+  **Calendar Today key**: always in the corner, back to this month with today swelling; fold arrow at the foot of the card; days of the next or last month can be tapped where they are.
+
+---
+
 ## [v1.98a] — 2026-12-01
 
 ### 新增 / Added

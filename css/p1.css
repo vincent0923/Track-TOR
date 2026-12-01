@@ -1916,3 +1916,74 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 :root[data-theme="aqua"][data-mode="dark"] .modesw.modesw{background:linear-gradient(180deg,#2C3036 0%,#383D44 60%,#434850 100%);box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 0 0 1px #23272C,0 1px 0 rgba(255,255,255,.12)}
 :root[data-theme="aqua"] .modesw.modesw .kn{background:var(--gel);box-shadow:var(--gel-sh);overflow:hidden;border:0}
 :root[data-theme="aqua"] .modesw.modesw .kn::before{content:"";position:absolute;left:14%;right:14%;top:1.5px;height:46%;border-radius:999px;background:var(--shine)}
+/* ---------- 暖光玻璃 Warm Glass (halo): frosted glass slabs on a wheat wall, warm light glowing through their lower
+   edge and pooling on the wall beneath; dark is the same glass on a wheat desk with the lights off, the glow brighter.
+   Built on the default theme (base aurora); everything here is material, no backdrop-filter: the wall is plain, so a
+   see-through white over it reads as frosted glass. ---------- */
+:root[data-theme="halo"]:not([data-mode="dark"]){--bg:#B9AEA2;
+  --glow:radial-gradient(120% 70% at 50% -10%,rgba(255,250,242,.38),transparent 60%),radial-gradient(90% 60% at 50% 115%,rgba(120,98,76,.28),transparent 65%);
+  --card:#C8BFB5;--line:rgba(60,44,28,.12);--sub:rgba(255,252,247,.2);--seg:rgba(255,252,247,.18);
+  --dark:linear-gradient(180deg,rgba(255,253,249,.3),rgba(255,253,249,.14));--dark-solid:#C3B9AE;--dark-line:rgba(60,44,28,.14);--track:rgba(60,44,28,.16);
+  --ink:#1D1813;--muted:#4A4037;--ac:#9A5418;--on-ac:#FFFFFF;--ac-soft:rgba(154,84,24,.14);--ac-text:#7E430F;--st1:rgba(154,84,24,.22);--st2:rgba(154,84,24,.6);
+  --push:#9A5418;--pull:#4E5D6E;--third:#7A6650;--good:#2F7A4C;--bad:#A8382E;--sleep:#5E5A82;color-scheme:light;
+  /* the glass */
+  --hx-fill:linear-gradient(180deg,rgba(255,253,250,.42) 0%,rgba(255,253,250,.22) 55%,rgba(255,246,232,.26) 100%);
+  --hx-rim:rgba(255,255,255,.78);--hx-edge:rgba(70,52,34,.2);
+  --hx-in:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,228,190,.9),inset 0 -12px 16px -12px rgba(255,196,128,.55);
+  --hx-drop:0 1px 2px rgba(70,50,30,.14),0 12px 20px -10px rgba(60,42,24,.38);
+  --hx-glow:0 12px 20px -10px rgba(255,170,80,.7);--hx-glow2:0 5px 9px -5px rgba(255,196,120,.95),0 14px 22px -10px rgba(255,160,64,.95);
+  --hx-cin:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,232,200,.7);
+  --gl-dock:#C3B9AE;--gl-mp:#C8BFB5}
+:root[data-theme="halo"][data-mode="dark"]{--bg:#221C16;
+  --glow:radial-gradient(70% 45% at 50% 108%,rgba(233,163,92,.16),transparent 70%),radial-gradient(120% 60% at 50% -15%,rgba(255,226,190,.06),transparent 60%);
+  --card:#2C251E;--line:rgba(255,232,200,.1);--sub:rgba(255,238,214,.06);--seg:rgba(255,238,214,.05);
+  --dark:linear-gradient(180deg,rgba(255,238,214,.09),rgba(255,238,214,.035));--dark-solid:#2B241D;--dark-line:rgba(255,232,200,.12);--track:rgba(255,232,200,.14);
+  --ink:#F3E8D8;--muted:#BCAE99;--ac:#E9A35C;--on-ac:#1C140C;--ac-soft:rgba(233,163,92,.16);--ac-text:#F0B676;--st1:rgba(233,163,92,.22);--st2:rgba(233,163,92,.6);
+  --push:#E9A35C;--pull:#9FB4C9;--third:#C9B08E;--good:#6FCB91;--bad:#F08A7A;--sleep:#AFA8E0;color-scheme:dark;
+  --shadow:0 0 0 .5px rgba(255,232,200,.06),0 18px 40px -18px rgba(0,0,0,.85);--lit:inset 0 1px 0 rgba(255,240,220,.06);
+  --hx-fill:linear-gradient(180deg,rgba(255,240,220,.13) 0%,rgba(255,240,220,.05) 55%,rgba(255,214,160,.08) 100%);
+  --hx-rim:rgba(255,236,210,.3);--hx-edge:rgba(0,0,0,.55);
+  --hx-in:inset 0 1px 0 rgba(255,244,228,.32),inset 0 0 0 1px rgba(255,236,210,.08),inset 0 -1px 0 rgba(255,196,128,.75),inset 0 -14px 18px -12px rgba(255,170,90,.42);
+  --hx-drop:0 1px 2px rgba(0,0,0,.5),0 14px 22px -10px rgba(0,0,0,.7);
+  --hx-glow:0 12px 22px -10px rgba(255,160,64,.55);--hx-glow2:0 5px 10px -5px rgba(255,180,96,.9),0 16px 26px -10px rgba(255,150,50,.8);
+  --hx-cin:inset 0 1px 0 rgba(255,244,228,.28),inset 0 0 0 1px rgba(255,236,210,.06),inset 0 -1px 0 rgba(255,196,128,.45),inset 0 -18px 24px -18px rgba(255,170,90,.28);
+  --gl-dock:#2B241D;--gl-mp:#2C251E}
+:root[data-theme="halo"] body{background:var(--glow),var(--bg)}
+/* glass slabs: cards, tiles, the hero, sheets, the player */
+:root[data-theme="halo"] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl).hx,
+:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){background:var(--hx-fill),color-mix(in srgb,var(--bg) 72%,transparent);border:1px solid var(--hx-rim);box-shadow:var(--hx-cin),0 0 0 1px var(--hx-edge),var(--hx-drop);color:var(--ink)}
+:root[data-theme="halo"][data-theme] :is(.sheet .panel,.mask .sheet){background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);box-shadow:inset 0 1px 0 var(--hx-rim),0 -10px 40px -10px rgba(0,0,0,.35)}
+/* keys: the same glass, smaller; the primary ones glow warm on the wall below */
+:root[data-theme="halo"][data-theme] :is(.circ,.mini,.fsreset,.btn.ghost,.pill,.opt,.thc,.preset,.xitem,.shopc,.badge,.coinchip,.f-sets i:not(.cur):not(.dn)){background:var(--hx-fill);border:1px solid var(--hx-rim);color:var(--ink);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop)}
+:root[data-theme="halo"][data-theme] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.tickb){background:var(--hx-fill);border:1px solid var(--hx-rim);color:var(--ink);font-weight:700;box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop),var(--hx-glow2)}
+:root[data-theme="halo"][data-theme] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur) svg{color:var(--ink)}
+:root[data-theme="halo"][data-theme] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:linear-gradient(180deg,rgba(255,253,250,.6),rgba(255,248,236,.34));box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop),var(--hx-glow)}
+:root[data-theme="halo"][data-theme][data-mode="dark"] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:linear-gradient(180deg,rgba(255,240,220,.2),rgba(255,214,160,.1))}
+/* corners: glass keys are soft rectangles, as in the photo */
+:root[data-theme="halo"][data-theme] :is(.btn,.hgo,.calnow){border-radius:14px}
+:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){border-radius:22px}
+/* the dock: a glass bar, the highlight a brighter pane with the glow under it; concentric (14 + 7) */
+:root[data-theme="halo"][data-theme] .dock.dock.dock{background:var(--hx-fill),color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--hx-rim);border-radius:21px;box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop)}
+:root[data-theme="halo"][data-theme] .dock.dock .pc.pc{border-radius:14px;background:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));border:1px solid var(--hx-rim);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
+:root[data-theme="halo"][data-mode="dark"][data-theme] .dock.dock .pc.pc{background:linear-gradient(180deg,rgba(255,240,220,.24),rgba(255,214,160,.1))}
+:root[data-theme="halo"][data-theme] .dock button{color:var(--muted)}
+:root[data-theme="halo"][data-theme] .dock button[aria-selected="true"]{color:var(--ink)}
+/* the light / dark switch and the settings switches: a glass groove, the knob a glass bead lit from below */
+:root[data-theme="halo"][data-theme] :is(.modesw,.opt .sw){background:linear-gradient(180deg,rgba(60,44,28,.1),rgba(255,253,250,.18));border:1px solid var(--hx-rim);box-shadow:inset 0 2px 4px rgba(60,42,24,.22),0 0 0 1px var(--hx-edge),0 1px 0 rgba(255,255,255,.5)}
+:root[data-theme="halo"][data-mode="dark"][data-theme] :is(.modesw,.opt .sw){background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,238,214,.05));box-shadow:inset 0 2px 4px rgba(0,0,0,.5),0 0 0 1px var(--hx-edge)}
+:root[data-theme="halo"][data-theme] .modesw .kn{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.95),rgba(255,248,238,.55) 60%,rgba(255,226,186,.7) 100%);border:1px solid var(--hx-rim);box-shadow:inset 0 -2px 3px rgba(255,190,120,.55),0 2px 4px rgba(60,42,24,.3),0 6px 12px -4px rgba(255,166,74,.85)}
+:root[data-theme="halo"][data-theme] .opt .sw::after{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.95),rgba(255,248,238,.6) 60%,rgba(255,226,186,.75) 100%);box-shadow:inset 0 -2px 3px rgba(255,190,120,.5),0 2px 4px rgba(60,42,24,.3)}
+:root[data-theme="halo"][data-theme] .opt[aria-checked="true"] .sw{background:linear-gradient(180deg,rgba(255,190,110,.35),rgba(255,214,160,.25));box-shadow:inset 0 2px 4px rgba(60,42,24,.2),0 0 0 1px var(--hx-edge),0 8px 18px -8px rgba(255,160,64,.9)}
+/* segmented controls: a glass tray, the chosen segment a brighter pane */
+:root[data-theme="halo"]{--sg-bg:rgba(255,253,250,.2);--sg-line:rgba(255,255,255,.55);--sg-ink:var(--ink);--sg-on:linear-gradient(180deg,rgba(255,253,250,.75),rgba(255,248,236,.45));--sg-on-ink:var(--ink);--sg-sh:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px var(--hx-edge);--sg-on-sh:inset 0 -1px 0 rgba(255,214,160,.9),0 2px 6px rgba(60,42,24,.18)}
+:root[data-theme="halo"][data-mode="dark"]{--sg-bg:rgba(255,238,214,.05);--sg-line:rgba(255,236,210,.16);--sg-on:linear-gradient(180deg,rgba(255,240,220,.24),rgba(255,214,160,.1));--sg-sh:inset 0 1px 0 rgba(255,236,210,.12),0 0 0 1px var(--hx-edge);--sg-on-sh:inset 0 -1px 0 rgba(255,190,110,.7),0 2px 8px rgba(0,0,0,.4)}
+/* fields: a recessed glass slot */
+:root[data-theme="halo"] :is(.mask input,.mask select,.mask textarea,.xnew input){background:linear-gradient(180deg,rgba(60,44,28,.08),rgba(255,253,250,.2));border:1px solid var(--hx-rim);box-shadow:inset 0 2px 3px rgba(60,42,24,.14),0 0 0 1px var(--hx-edge)}
+:root[data-theme="halo"][data-mode="dark"] :is(.mask input,.mask select,.mask textarea,.xnew input){background:rgba(0,0,0,.25);box-shadow:inset 0 2px 3px rgba(0,0,0,.4),0 0 0 1px var(--hx-edge)}
+/* calendar: today a lit glass bead, trained days glass tinted with their colour */
+:root[data-theme="halo"][data-theme] .cal .dd.today b{background:radial-gradient(80% 60% at 50% 30%,rgba(255,255,255,.9),rgba(255,244,228,.5) 70%);color:var(--ink);border:1px solid var(--hx-rim);box-shadow:inset 0 -2px 3px rgba(255,190,120,.6),0 0 0 1px var(--hx-edge),0 8px 16px -6px rgba(255,160,64,.95)}
+:root[data-theme="halo"][data-mode="dark"][data-theme] .cal .dd.today b{background:radial-gradient(80% 60% at 50% 30%,rgba(255,240,220,.4),rgba(255,214,160,.14) 70%)}
+:root[data-theme="halo"] .hcard .hgo::after{content:none}
+/* light glass: the dark slabs (goals, the hero) are clear glass too, so their words are ink, not white */
+:root[data-theme="halo"]:not([data-mode="dark"]) .dark{color:var(--ink);--muted:#4A4037;--track:rgba(60,44,28,.16)}
+:root[data-theme="halo"]:not([data-mode="dark"]) .dark :is(.coinchip,.fsreset){color:var(--ink)}

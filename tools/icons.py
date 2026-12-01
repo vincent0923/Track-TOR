@@ -19,6 +19,7 @@ LOOKS = {
     "sysbo-dark": "#F4513A",
     "lidk-light": "#F4513A",
     "lidk-dark": "#F4513A",
+    "halo-light": "#B98A5E", "halo-dark": "#E9A35C",
     "sunoc-light": "#C8402C",
     "sunoc-dark": "#4FA8F2",
     "blobe-light": "#C556B6",

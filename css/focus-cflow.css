@@ -121,3 +121,6 @@
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 30%,transparent);opacity:.8;touch-action:none;transition:transform .3s var(--spring),box-shadow .1s}
 .f-rs svg{width:14px;height:14px}
 .f-rs::after{content:"";position:absolute;inset:-7px}
+/* 暖光玻璃: the tick key is clear glass, so its check is drawn in the warm accent and lights up as it fills */
+:root[data-theme="halo"] .tickb .tk :is(.bg,.fg){stroke:var(--ac)}
+:root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px #FFB25E)}
