@@ -940,12 +940,12 @@ function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+
     +'<p class="eyebrow" style="margin:14px 0 8px">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
     +'<input type="range" class="lampk" min="0" max="100" step="1" value="'+lampK()+'" aria-label="'+T('色温','Colour temperature')+'"'+(lampTheme()?'':' disabled')+'></div>'
     +sw("lampcov",lampCov(),ICON.music,T('跟随音乐封面','Follow the music cover'))+'</div>');CUR_SHEET=fxSheet;
-  const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("input",()=>{try{localStorage.setItem(PK+"lampk",r.value)}catch(e){}LAMP.last=null;lampSync(true)})}
+  const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("input",()=>{try{localStorage.setItem(PK+"lampk",r.value)}catch(e){}lampSync(true)})}
 /* ---------- the lamp (THEMES lamp:1): --lamp on the root is the colour every glow is drawn in. A slider sets its
    colour temperature (amber → daylight → sky, the stops of the slider's track); "follow the cover" takes the colour
    of the playing song's cover instead, and when nothing plays it's the slider's colour again. --lamp is a registered
    colour with a 5 s transition (css), so it fades between them ---------- */
-const LAMP={last:null,url:"",col:null,busy:""};
+const LAMP={last:null,url:"",col:null,busy:"",cur:null,fade:0,raf:0};
 const lampTheme=()=>"lamp" in document.documentElement.dataset;
 const lampK=()=>{let v=30;try{const s=localStorage.getItem(PK+"lampk");if(s!=null)v=+s}catch(e){}return isFinite(v)?v:30};
 const lampCov=()=>{try{return localStorage.getItem(PK+"lampcov")==="1"}catch(e){return false}};
@@ -956,11 +956,17 @@ function lampTemp(k){let i=1;while(i<LAMP_STOPS.length-1&&k>LAMP_STOPS[i][0])i++
 function lampFromImage(url){return new Promise(res=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d");x.drawImage(im,0,0,16,16);
   const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0,w=0;for(let i=0;i<d.length;i+=4){const mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]),s=mx?(mx-mn)/mx:0,k=.05+s*s;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k;w+=k}
   r/=w;g/=w;b/=w;const mx=Math.max(r,g,b)||1,f=255/mx;res("rgb("+[r,g,b].map(v=>Math.round(Math.min(255,v*f*.85+255*.15))).join(",")+")")}catch(e){res(null)}};im.onerror=()=>res(null);im.src=url})}
-function lampSync(){if(!lampTheme())return;const s=typeof SP!=="undefined"&&SP.st,url=lampCov()&&s&&s.playing&&s.art?s.art:"";
+function lampSync(now){if(!lampTheme())return;const s=typeof SP!=="undefined"&&SP.st,url=lampCov()&&s&&s.playing&&s.art?s.art:"";
   if(url&&url!==LAMP.url){if(LAMP.busy===url)return;LAMP.busy=url;lampFromImage(url).then(c=>{LAMP.busy="";LAMP.url=url;LAMP.col=c;lampSync()});return}
-  const col=url&&LAMP.col?LAMP.col:lampTemp(lampK());if(col===LAMP.last)return;const de=document.documentElement,first=LAMP.last==null;LAMP.last=col;
-  /* the first light of a visit is just on; only changes fade */
-  if(first){de.style.transition="none";de.style.setProperty("--lamp",col);void de.offsetWidth;de.style.transition=""}else de.style.setProperty("--lamp",col)}
+  const col=url&&LAMP.col?LAMP.col:lampTemp(lampK());lampTo(col,now||LAMP.last==null)}
+/* to a new light: at once (the slider, the first light of a visit), or a fade over 5 s in 20 steps. A colour close to
+   the one already aimed at is left alone, so a cover that comes back as a fresh picture doesn't restart the fade */
+const lampRGB=c=>(String(c).match(/\d+/g)||[255,180,92]).slice(0,3).map(Number);
+function lampTo(col,now){const de=document.documentElement,to=lampRGB(col);
+  if(LAMP.last&&!now&&lampRGB(LAMP.last).reduce((a,v,k)=>a+Math.abs(v-to[k]),0)<24)return;LAMP.last=col;clearInterval(LAMP.fade);
+  const set=c=>de.style.setProperty("--lamp","rgb("+c.map(Math.round).join(",")+")");
+  if(now||!LAMP.cur){LAMP.cur=to;if(!LAMP.raf)LAMP.raf=requestAnimationFrame(()=>{LAMP.raf=0;set(LAMP.cur)});return}
+  const from=LAMP.cur.slice();let n=0;LAMP.fade=setInterval(()=>{n++;const t=n/20;LAMP.cur=from.map((v,k)=>v+(to[k]-v)*t);set(LAMP.cur);if(n>=20)clearInterval(LAMP.fade)},250)}
 function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
   const row=(to,ic,t)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>';
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><p class="eyebrow" style="margin-bottom:8px">'+T('外观','Appearance')+'</p>'

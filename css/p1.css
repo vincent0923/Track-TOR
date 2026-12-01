@@ -1929,9 +1929,9 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
   /* the glass */
   --hx-fill:linear-gradient(180deg,rgba(255,253,250,.42) 0%,rgba(255,253,250,.22) 55%,rgba(255,246,232,.26) 100%);
   --hx-rim:rgba(255,255,255,.78);--hx-edge:rgba(70,52,34,.2);
-  --hx-in:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -1px 0 color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 90%,transparent),inset 0 -12px 16px -12px color-mix(in srgb,var(--lamp) 55%,transparent);
-  --hx-drop:0 1px 2px rgba(70,50,30,.14),0 12px 20px -10px rgba(60,42,24,.38);
-  --hx-glow:0 12px 20px -10px color-mix(in srgb,var(--lamp) 70%,transparent);--hx-glow2:0 5px 9px -5px color-mix(in srgb,var(--lamp) 95%,transparent),0 14px 22px -10px color-mix(in srgb,var(--lamp) 95%,transparent);
+  --hx-in:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -1px 0 color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 90%,transparent),inset 0 -7px 8px -7px color-mix(in srgb,var(--lamp) 55%,transparent);
+  --hx-drop:0 8px 12px -7px rgba(60,42,24,.4);
+  --hx-glow:0 9px 12px -8px color-mix(in srgb,var(--lamp) 70%,transparent);--hx-glow2:0 9px 14px -7px color-mix(in srgb,var(--lamp) 95%,transparent);
   --hx-cin:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.35),inset 0 -1px 0 color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 70%,transparent);
   --gl-dock:#C3B9AE;--gl-mp:#C8BFB5}
 :root[data-theme="halo"][data-mode="dark"]{--bg:#221C16;
@@ -1943,15 +1943,15 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
   --shadow:0 0 0 .5px color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 6%,transparent),0 18px 40px -18px rgba(0,0,0,.85);--lit:inset 0 1px 0 rgba(255,240,220,.06);
   --hx-fill:linear-gradient(180deg,rgba(255,240,220,.13) 0%,rgba(255,240,220,.05) 55%,color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 8%,transparent) 100%);
   --hx-rim:rgba(255,236,210,.3);--hx-edge:rgba(0,0,0,.55);
-  --hx-in:inset 0 1px 0 rgba(255,244,228,.32),inset 0 0 0 1px rgba(255,236,210,.08),inset 0 -1px 0 color-mix(in srgb,var(--lamp) 75%,transparent),inset 0 -14px 18px -12px color-mix(in srgb,var(--lamp) 42%,transparent);
-  --hx-drop:0 1px 2px rgba(0,0,0,.5),0 14px 22px -10px rgba(0,0,0,.7);
-  --hx-glow:0 12px 22px -10px color-mix(in srgb,var(--lamp) 55%,transparent);--hx-glow2:0 5px 10px -5px color-mix(in srgb,var(--lamp) 90%,transparent),0 16px 26px -10px color-mix(in srgb,var(--lamp) 80%,transparent);
-  --hx-cin:inset 0 1px 0 rgba(255,244,228,.28),inset 0 0 0 1px rgba(255,236,210,.06),inset 0 -1px 0 color-mix(in srgb,var(--lamp) 45%,transparent),inset 0 -18px 24px -18px color-mix(in srgb,var(--lamp) 28%,transparent);
+  --hx-in:inset 0 1px 0 rgba(255,244,228,.32),inset 0 0 0 1px rgba(255,236,210,.08),inset 0 -1px 0 color-mix(in srgb,var(--lamp) 75%,transparent),inset 0 -7px 8px -7px color-mix(in srgb,var(--lamp) 45%,transparent);
+  --hx-drop:0 9px 14px -8px rgba(0,0,0,.7);
+  --hx-glow:0 9px 12px -8px color-mix(in srgb,var(--lamp) 55%,transparent);--hx-glow2:0 9px 16px -7px color-mix(in srgb,var(--lamp) 85%,transparent);
+  --hx-cin:inset 0 1px 0 rgba(255,244,228,.28),inset 0 0 0 1px rgba(255,236,210,.06),inset 0 -1px 0 color-mix(in srgb,var(--lamp) 45%,transparent),inset 0 -6px 0 -5px color-mix(in srgb,var(--lamp) 22%,transparent);
   --gl-dock:#2B241D;--gl-mp:#2C251E}
 :root[data-theme="halo"] body{background:var(--glow),var(--bg)}
 /* glass slabs: cards, tiles, the hero, sheets, the player */
 :root[data-theme="halo"] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl).hx,
-:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){background:var(--hx-fill),color-mix(in srgb,var(--bg) 72%,transparent);border:1px solid var(--hx-rim);box-shadow:var(--hx-cin),0 0 0 1px var(--hx-edge),var(--hx-drop);color:var(--ink)}
+:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);box-shadow:var(--hx-cin),var(--hx-drop);color:var(--ink)}
 :root[data-theme="halo"][data-theme] :is(.sheet .panel,.mask .sheet){background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);box-shadow:inset 0 1px 0 var(--hx-rim),0 -10px 40px -10px rgba(0,0,0,.35)}
 /* keys: the same glass, smaller; the primary ones glow warm on the wall below */
 :root[data-theme="halo"][data-theme] :is(.circ,.mini,.fsreset,.btn.ghost,.pill,.opt,.thc,.preset,.xitem,.shopc,.badge,.coinchip,.f-sets i:not(.cur):not(.dn)){background:var(--hx-fill);border:1px solid var(--hx-rim);color:var(--ink);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop)}
@@ -1963,7 +1963,7 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 :root[data-theme="halo"][data-theme] :is(.btn,.hgo,.calnow){border-radius:14px}
 :root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){border-radius:22px}
 /* the dock: a glass bar, the highlight a brighter pane with the glow under it; concentric (14 + 7) */
-:root[data-theme="halo"][data-theme] .dock.dock.dock{background:var(--hx-fill),color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--hx-rim);border-radius:21px;box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop)}
+:root[data-theme="halo"][data-theme] .dock.dock.dock{background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);border-radius:21px;box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop)}
 :root[data-theme="halo"][data-theme] .dock.dock .pc.pc{border-radius:14px;background:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));border:1px solid var(--hx-rim);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
 :root[data-theme="halo"][data-mode="dark"][data-theme] .dock.dock .pc.pc{background:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent))}
 :root[data-theme="halo"][data-theme] .dock button{color:var(--muted)}
@@ -1993,15 +1993,13 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 #title .tripb svg{width:14px;height:14px}
 @keyframes tripIn{from{scale:0;opacity:0}to{scale:1;opacity:1}}
 /* lamp themes (THEMES lamp:1, html[data-lamp]): every glow is drawn in --lamp, the colour of the light. It's set by
-   the colour-temperature slider in Effects, or follows the playing song's cover (js/p1.js lampSync); registered as a
-   colour so a change fades over 5 s instead of jumping */
-@property --lamp{syntax:"<color>";inherits:true;initial-value:#FFB45C}
-:root[data-lamp]{transition:--lamp 5s linear}
+   the colour-temperature slider in Effects, or follows the playing song's cover (js/p1.js lampSync); a change fades
+   over 5 s in 20 steps set from js (a css transition repainted every glow on every frame) */
+:root{--lamp:#FFB45C}
 /* the glow, as the cobalt theme's LEDs do it: lit numbers, glowing line icons, bricks and chart lines with a halo */
-:root[data-theme="halo"] :is(.big,.tile .tv,.f-num b,.stats b){text-shadow:0 0 10px color-mix(in srgb,var(--lamp) 55%,transparent),0 0 24px color-mix(in srgb,var(--lamp) 30%,transparent)}
-:root[data-theme="halo"] :is(.dock,#title,.circ,.mini,.hgo,.btn) svg{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--lamp) 70%,transparent)) drop-shadow(0 0 9px color-mix(in srgb,var(--lamp) 35%,transparent));overflow:visible}
+:root[data-theme="halo"] :is(.big,.tile .tv,.f-num b,.stats b){text-shadow:0 0 12px color-mix(in srgb,var(--lamp) 55%,transparent)}
+:root[data-theme="halo"] :is(#title,.hgo) svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--lamp) 65%,transparent));overflow:visible}
 :root[data-theme="halo"] :is(.spark,.chart) path[fill="none"]{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lamp) 75%,transparent))}
-:root[data-theme="halo"] .bks i{box-shadow:0 0 5px color-mix(in srgb,var(--c) 70%,transparent),0 0 12px color-mix(in srgb,var(--lamp) 35%,transparent)}
 :root[data-theme="halo"] :is(#syncBtn,.msyncb) .syncdot{background:color-mix(in srgb,var(--lamp) 50%,white);box-shadow:0 0 6px 2px color-mix(in srgb,var(--lamp) 70%,white),0 0 16px 4px var(--lamp)}
 /* Effects › the light: the slider's track is the range of the lamp, amber to daylight to sky */
 .lampk{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:4px 0 0}
