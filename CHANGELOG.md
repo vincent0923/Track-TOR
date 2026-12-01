@@ -13,8 +13,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   Hold to tick: the focus page's tick is held 0.5 s while the check inside fills and glows; full is done, the buzz and the tick together. The iPod's centre button is 0.5 s too.
 - ↺ **恢复建议**：动作改过时唱片下方出现复位键，按住半秒恢复建议的组数和个数。
   Back to the suggestion: a changed move shows a reset key under its cover; held half a second it restores the suggested sets and reps.
-- 📋 **组胶囊菜单**：长按一组弹出「↺ 这组 / 🗑 这组」（重设 / 删掉），不再直接删掉。
-  Set menu: holding a set chip opens ↺ Set / 🗑 Set (reset, drop) instead of dropping it at once.
+- 📋 **组胶囊菜单**：长按一组弹出半透明的小菜单：↺ 重设、🗑 删掉，不再直接删掉。
+  Set menu: holding a set chip opens a see-through menu of two icons, ↺ reset and 🗑 drop, instead of dropping it at once.
 
 ### 改动 / Changed
 - 每个动作最多 15 组；组胶囊放不下时，没练的组叠到当前那组身后（最多三层），「+」不会被挤出屏幕；组、数字和打勾键整块上移，更靠近拇指。

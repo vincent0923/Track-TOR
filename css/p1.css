@@ -1875,13 +1875,14 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 .smenu-chip{position:fixed!important;margin:0!important;z-index:2;font-style:normal;transform:scale(1);transition:transform .35s var(--spring),box-shadow .3s;pointer-events:none}
 .smenu-mask.on .smenu-chip{transform:scale(1.1);box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
 .smenu-chip svg{width:13px;height:13px;flex:none}
-.smenu{position:fixed;width:140px;padding:6px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 18px 40px -12px rgba(0,0,0,.45),0 0 0 .5px var(--line);
-  transform:scale(.6);opacity:0;transition:transform .38s var(--spring),opacity .16s}
+/* icons only, side by side, on a see-through card (no backdrop blur: the dimmed page shows through) */
+.smenu{position:fixed;display:flex;gap:4px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--card) 62%,transparent);color:var(--ink);
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.45),inset 0 0 0 .5px color-mix(in srgb,var(--ink) 18%,transparent);transform:scale(.6);opacity:0;transition:transform .38s var(--spring),opacity .16s}
 .smenu-mask.on .smenu{transform:none;opacity:1}
 .smenu-mask.off .smenu{transform:scale(.85);opacity:0;transition:transform .2s var(--ease),opacity .18s}
 .smenu-mask.off{background:rgba(0,0,0,0)}
-.smenu button{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:12px;font-size:15px;font-weight:600;text-align:left}
+.smenu button{display:grid;place-items:center;width:48px;height:48px;border-radius:50%}
 .smenu button:active{background:var(--sub)}
-.smenu button svg{width:18px;height:18px;flex:none}
+.smenu button svg{width:20px;height:20px}
 .smenu button.bad{color:var(--bad)}
 @media (prefers-reduced-motion: reduce){.smenu,.smenu-chip{transition:none}}
