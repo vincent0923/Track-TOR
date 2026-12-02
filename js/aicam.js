@@ -71,11 +71,15 @@ function aiShrink(file){return new Promise((res,rej)=>{const u=URL.createObjectU
   im.onload=()=>{const k=Math.min(1,1024/Math.max(im.naturalWidth,im.naturalHeight)),cv=document.createElement("canvas");cv.width=Math.round(im.naturalWidth*k);cv.height=Math.round(im.naturalHeight*k);
     cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);res(cv.toDataURL("image/jpeg",.82).split(",")[1])};
   im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error(T("读不了这张图","Can't read this picture")))};im.src=u})}
+/* the ask. Photos hide oil, butter, sauce and meat under rice, and people tend to under-log: when it can't tell, the
+   AI is asked to lean a little high rather than low */
 const AI_FOOD_PROMPT=()=>T(`这是一张食物照片。请认出里面的每一样食物，按看得到的分量估算。
+照片看不到的东西也要算进去：炒菜、拌饭、煎蛋里的油、黄油、酱汁、糖，埋在饭下面或盖住的肉。看不清分量时，按这道菜常见的做法和偏大一点的份量估，宁可稍微高估（大约多一成），不要低估。
 只回一个 JSON 数组，不要别的字，例如：
 [{"name":"米饭","g":200,"p":5,"f":1,"c":56,"veg":0,"kcal":260}]
 name 用中文写食物名（简短）；g 是估计的重量（克）；p 蛋白质、f 脂肪、c 碳水、veg 蔬菜都是克；kcal 是千卡。数字只写数字。看不出是食物就回 []。`,
 `This is a photo of food. Name each food in it and estimate from the portion you can see.
+Count what a photo can't show: the oil, butter, sauce and sugar in fried or mixed dishes, meat hidden under rice. When a portion is unclear, go by how the dish is usually made and a slightly generous portion: lean a little high (about 10%) rather than low.
 Reply with a JSON array only, nothing else, for example:
 [{"name":"Rice","g":200,"p":5,"f":1,"c":56,"veg":0,"kcal":260}]
 name: short food name in English; g: estimated weight in grams; p protein, f fat, c carbs, veg vegetables, all in grams; kcal in kcal. Numbers only. If it isn't food, reply [].`);
