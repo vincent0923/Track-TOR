@@ -1,6 +1,9 @@
 package app.bg.g;
 
+import android.os.Build;
 import android.os.Bundle;
+import android.view.Display;
+import android.view.WindowManager;
 import android.view.ViewGroup.MarginLayoutParams;
 import android.view.View;
 import android.webkit.WebView;
@@ -40,6 +43,28 @@ public class MainActivity extends BridgeActivity {
         ws.setSupportZoom(false); ws.setBuiltInZoomControls(false); ws.setDisplayZoomControls(false);
         /* no overscroll glow or stretch at the ends of the page */
         wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        fastest();
+    }
+    /* ask for the screen's highest refresh rate (90/120 Hz) at the current resolution: many phones keep an app at
+       60 Hz unless it asks, and a web view can only draw as often as its window is shown */
+    private void fastest() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        Display d = getWindowManager().getDefaultDisplay();
+        if (d == null) return;
+        Display.Mode cur = d.getMode(), best = cur;
+        for (Display.Mode m : d.getSupportedModes())
+            if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()
+                    && m.getRefreshRate() > best.getRefreshRate()) best = m;
+        WindowManager.LayoutParams lp = getWindow().getAttributes();
+        if (lp.preferredDisplayModeId == best.getModeId() && lp.preferredRefreshRate == best.getRefreshRate()) return;
+        lp.preferredDisplayModeId = best.getModeId();
+        lp.preferredRefreshRate = best.getRefreshRate();
+        getWindow().setAttributes(lp);
+    }
+    @Override
+    public void onResume() {
+        super.onResume();
+        fastest();
     }
     /* the app icon picked inside the app takes over the home screen once the app is out of sight (BgNativePlugin.icon) */
     @Override

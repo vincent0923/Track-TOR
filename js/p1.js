@@ -641,9 +641,9 @@ const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="c
     if(!act){if(Math.abs(t.clientX-x0)>Math.abs(dy)+4&&Math.abs(t.clientX-x0)>8){y0=null;return}
       const se=document.scrollingElement,st=win?se.scrollTop:el.scrollTop,h=win?innerHeight:el.clientHeight,sh=win?se.scrollHeight:el.scrollHeight,top=st<=0,bot=st+h>=sh-1;
       if(dy>5&&top&&!(win&&cur==="diet"))dir=1;else if(dy<-5&&bot)dir=-1;else{if(!top&&!bot)y0=t.clientY;return}
-      act=true;y0=t.clientY;el.style.transition="none"}
+      act=true;y0=t.clientY;el.style.transition="none";el.style.willChange="translate"}
     const d=(t.clientY-y0)*dir;el.style.translate=d>0?"0 "+(dir*rubber(d)).toFixed(1)+"px":""},{passive:true});
-  const end=()=>{y0=null;if(!act)return;act=false;const n=el;n.style.transition="translate .6s "+BOUNCE_BACK;n.style.translate="";setTimeout(()=>{n.style.transition=""},620)};
+  const end=()=>{y0=null;if(!act)return;act=false;const n=el;n.style.transition="translate .6s "+BOUNCE_BACK;n.style.translate="";setTimeout(()=>{n.style.transition="";n.style.willChange=""},620)};
   document.addEventListener("touchend",end);document.addEventListener("touchcancel",end)})();
 /* the same give when a fling (the system's own momentum, left untouched) runs into an end: the faster it was going,
    the bigger the little bump (same rubber curve), then back. Only numbers are kept while scrolling; a style is written only at the end */
