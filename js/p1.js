@@ -623,6 +623,22 @@ async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem
   syncSpin(true);const r=await pullSheetQuiet({silent:!manual});syncSpin(false);
   if(r.ok&&cur==="diet")renderDietView()}
 /* the page scrolls inside main (the header stays put) */
+/* a little give at both ends of the page, as a phone's own lists have: pulled past the top or the bottom, the page
+   follows the finger a short way (with resistance) and springs back on letting go. Only vertical pulls that start
+   at an end; on the food page the top is pull-to-refresh, so only the bottom gives there. Styles are written only
+   while it's actually stretching */
+(function(){const mn=()=>document.querySelector(".wrap>main");let y0=null,x0=0,dir=0,act=false;
+  const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
+  document.addEventListener("touchstart",e=>{const m=mn();y0=null;if(!m||!m.contains(e.target)||e.touches.length>1||still()||e.target.closest(".cf-scroll,input,textarea"))return;
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;dir=0;act=false},{passive:true});
+  document.addEventListener("touchmove",e=>{if(y0==null)return;const m=mn(),t=e.touches[0],dy=t.clientY-y0;
+    if(!act){if(Math.abs(t.clientX-x0)>Math.abs(t.clientY-y0)+4&&Math.abs(t.clientX-x0)>8){y0=null;return}
+      const top=m.scrollTop<=0,bot=m.scrollTop+m.clientHeight>=m.scrollHeight-1;
+      if(dy>6&&top&&cur!=="diet")dir=1;else if(dy<-6&&bot)dir=-1;else{if(!top&&!bot)y0=t.clientY;return}
+      act=true;y0=t.clientY;m.style.transition="none"}
+    const d=(t.clientY-y0)*dir;m.style.transform=d>0?"translateY("+(dir*Math.min(56,d*.32)).toFixed(1)+"px)":""},{passive:true});
+  const end=()=>{y0=null;if(!act)return;act=false;const m=mn();m.style.transition="transform .5s var(--spring)";m.style.transform="";setTimeout(()=>{m.style.transition=""},520)};
+  document.addEventListener("touchend",end);document.addEventListener("touchcancel",end)})();
 const pageTop=()=>{const mn=document.querySelector(".wrap>main");return mn?mn.scrollTop:scrollY};
 (function(){let y0=null,dy=0;const lim=70;
   document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||pageTop()>0||$("#sheet").classList.contains("on")||document.querySelector(".mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
