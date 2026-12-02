@@ -320,6 +320,8 @@ h1,h2,h3,p{margin:0}
 .mask .btn.recsave{width:56px;height:48px;padding:0;border-radius:999px;background:var(--ac);color:var(--on-ac);box-shadow:0 8px 20px -10px var(--ac)}
 .mask .btn.recsave:disabled{opacity:.35}
 .mask .btn.recsave svg{width:20px;height:20px}
+/* a second round key beside save (disconnect): same size and shape, the theme's quiet key instead of the accent */
+.mask .btn.recsave.ghost{background:var(--sub);color:var(--ink);box-shadow:none}
 
 /* G (points) */
 .coin.circ{--cs:18px;width:var(--cs);height:var(--cs);flex:none;position:relative;display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;padding:0}

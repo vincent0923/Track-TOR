@@ -93,7 +93,7 @@ function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
     +'<label class="flabel" id="aiBaseL">'+T("接口地址","API address")+'<input id="aiBase" type="url" data-sel autocomplete="off" spellcheck="false" placeholder="https://…/v1"></label>'
     +'<label class="flabel">'+T("密钥","API key")+'<span class="pastef"><input id="aiKey" data-sel type="text" autocomplete="off" spellcheck="false" placeholder="'+T("粘贴密钥","Paste the key")+'"><button type="button" class="pastebtn" data-aipaste aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span></label>'
     +'<p class="calc-msg" id="aiMsg" aria-live="polite"></p><div class="setlist" id="aiModels" role="radiogroup" aria-label="'+T("模型","Model")+'"></div>',
-    '<button class="srckey" type="button" data-aioff data-hold style="margin-right:auto" aria-label="'+T("断开这家 AI（长按）","Disconnect this AI (hold)")+'">'+ICON.unlink+'</button><button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button>');
+    '<button class="btn ghost recsave" type="button" data-aioff data-hold style="margin-right:auto" aria-label="'+T("断开这家 AI（长按）","Disconnect this AI (hold)")+'">'+ICON.unlink+'</button><button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button>');
   const q=S.q,msg=q("#aiMsg"),box=q(".pastef"),say=t=>{msg.textContent=t||""},
     state=k=>{box.classList.toggle("ai-busy",k==="busy");box.classList.toggle("ai-ok",k==="ok");q("#aiModels").classList.toggle("ai-wait",k==="busy");
       if(k==="busy")q("#aiModels").innerHTML='<i class="ai-skel"></i><i class="ai-skel"></i><i class="ai-skel"></i>';q("[data-aioff]").hidden=!c.keys[cur]};
