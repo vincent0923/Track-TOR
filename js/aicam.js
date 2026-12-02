@@ -40,11 +40,15 @@ const aiErr=(status,j,raw)=>{const m=j&&(j.error&&(j.error.message||j.error.code
 async function aiAsk(text,jpeg,maxTok,a){a=a||aiNow();if(!a)throw new Error(T("还没设置 AI","AI isn't set up"));
   let url,body;
   if(a.p.kind==="claude"){url=a.base+"/messages";body={model:a.model,max_tokens:maxTok||4000,fallbacks:"default",messages:[{role:"user",content:(jpeg?[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:jpeg}}]:[]).concat([{type:"text",text}])}]}}
-  else{url=a.base+"/chat/completions";body={model:a.model,max_tokens:maxTok||2000,messages:[{role:"user",content:jpeg?[{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+jpeg}},{type:"text",text}]:text}]}}
+  else{url=a.base+"/chat/completions";body={model:a.model,max_tokens:maxTok||8192,messages:[{role:"user",content:jpeg?[{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+jpeg}},{type:"text",text}]:text}]}}
+  /* Gemini's newer models think before answering, and the thinking counts against max_tokens: keep it short */
+  if(a.p.id==="gemini")body.reasoning_effort="low";
   const {status,json:j,raw}=await aiHttp(url,aiHeaders(a),body);
   if(status>=400||!j)throw aiErr(status,j,raw);
   if(a.p.kind==="claude"){if(j.stop_reason==="refusal")throw new Error(T("AI 拒绝了这次请求","The AI declined this request"));return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n")}
-  const msg=j.choices&&j.choices[0]&&j.choices[0].message;const c=msg&&msg.content;return Array.isArray(c)?c.map(x=>x.text||"").join(""):String(c||"")}
+  const ch=j.choices&&j.choices[0],msg=ch&&ch.message,c=msg&&msg.content,out=Array.isArray(c)?c.map(x=>x.text||"").join(""):String(c||"");
+  if(!out.trim())throw new Error(ch&&ch.finish_reason==="length"?T("AI 想得太久，没写完回答，再试一次","The AI ran out of room before answering; try again"):T("AI 没有回答（可能这张图被它拒绝了）","The AI gave no answer (it may have declined the picture)"));
+  return out}
 /* the models this key can really use: list what the service offers (where it lists them), keep its picture-reading
    models (newest first, plus the known good ones), and ask each with one word, all at once. Only the ones that answer
    come back, best first; the first is the one recommended */
@@ -57,7 +61,7 @@ async function aiProbeModels(prov,key,base){const p=AI_PROV.find(x=>x.id===prov)
   /* the known good ones first (the first that answers is recommended), then whatever else the list offers, newest first;
      a service that lists its models is asked only about those */
   const known=p.cands.filter(c=>!listed.length||listed.includes(c)),order=[...new Set(known.concat(fromList))].slice(0,8);
-  const res=await Promise.allSettled(order.map(model=>aiAsk(T("只回答两个字：好的","Reply with one word: OK"),null,400,Object.assign({model},a0))));
+  const res=await Promise.allSettled(order.map(model=>aiAsk(T("只回答两个字：好的","Reply with one word: OK"),null,1024,Object.assign({model},a0))));
   const ok=order.filter((m,i)=>res[i].status==="fulfilled");
   if(!ok.length){const bad=res.map(r=>r.reason).find(e=>e&&(e.status===401||e.status===403||e.status===429))||res.map(r=>r.reason).find(Boolean);
     throw bad&&bad.status!==404?bad:new Error(T("这个账号里没找到能看图的模型（可能要先在那家的后台开通）","No model that reads pictures is open to this key (it may need turning on in the service's console)"))}

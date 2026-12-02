@@ -416,10 +416,12 @@ function openDietEntryModal(initDate){
     m.querySelector("[data-aiset]").addEventListener("click", ()=>{ if(typeof aiPanel==="function"){ buzz(6); aiPanel(); } });
     m.querySelectorAll("[data-aishot]").forEach(b=>b.addEventListener("click", ()=>{
       if(typeof aiReady!=="function"||!aiReady()){ toast(T("先设好 AI","Set up the AI first")); if(typeof aiPanel==="function") aiPanel(); return; }
-      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; if(b.dataset.aishot==="1") inp.capture = "environment";
-      inp.addEventListener("change", async ()=>{
+      /* the picker's input lives in the page until it answers (a detached one can lose its answer in the app's web view) */
+      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true; if(b.dataset.aishot==="1") inp.capture = "environment";
+      document.body.appendChild(inp); setTimeout(()=>inp.remove(), 600000);
+      inp.addEventListener("change", async ()=>{ inp.remove();
         const f = inp.files && inp.files[0]; if(!f) return;
-        const keys = m.querySelectorAll("[data-aishot]"); keys.forEach(k=>{ k.disabled = true; k.classList.add("busy"); });
+        const keys = m.querySelectorAll("[data-aishot],[data-aiset]"); keys.forEach(k=>{ k.disabled = true; k.classList.add("busy"); });
         toast(T("AI 在看…","The AI is looking…"));
         try{
           const foods = await aiPhotoFoods(f);
@@ -431,7 +433,7 @@ function openDietEntryModal(initDate){
           if(typeof SFX!=="undefined") SFX.tick(); buzz(16);
           toast(T("加了 "+foods.length+" 样，看一眼再存","Added "+foods.length+"; check, then save"));
         }catch(err){ toast(err.message || String(err)); buzz([20,30,20]); }
-        finally{ m.querySelectorAll("[data-aishot]").forEach(k=>{ k.disabled = false; k.classList.remove("busy"); }); }
+        finally{ m.querySelectorAll("[data-aishot],[data-aiset]").forEach(k=>{ k.disabled = false; k.classList.remove("busy"); }); }
       });
       inp.click();
     }));

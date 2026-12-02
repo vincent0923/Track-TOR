@@ -2130,3 +2130,6 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 .ai-keys .aibadge.lit svg{animation:aiLit .9s var(--spring)}
 @keyframes aiLit{0%{transform:scale(.6) rotate(-30deg)}60%{transform:scale(1.35) rotate(10deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.pastef.ai-busy::after,#aiModels .ai-skel,.ai-keys .aibadge.lit svg,.pastef.ai-ok::before{animation:none}}
+
+/* the notice bar stays above every panel, so a message from inside a panel (an AI error) is seen */
+.toast{z-index:95}
