@@ -2149,3 +2149,6 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 .aicard .ac-t small{font-size:12px;color:var(--muted)}
 .aicard .ac-t small.n{color:var(--ac);font-weight:700;font-size:13px}
 @media (prefers-reduced-motion:reduce){#aiRun svg{animation:none}.aicard{transition:none}}
+.aicard.wait .ac-i{background:var(--ac);color:var(--on-ac)}
+.aicard .ac-sw{display:inline-grid;vertical-align:-3px;margin-left:4px;color:var(--muted)}
+.aicard .ac-sw svg{width:15px;height:15px}

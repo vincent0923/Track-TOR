@@ -29,15 +29,21 @@ function aiNow(){const c=aiCfg(),p=AI_PROV.find(x=>x.id===c.prov);if(!p)return n
   return key&&model&&base?{p,key,model,base}:null}
 const aiReady=()=>!!aiNow();
 /* an HTTPS call through the app (no CORS); returns {status, json, raw} */
-async function aiHttp(url,headers,body){let status,raw;
+async function aiHttp(url,headers,body){let status,raw;try{
   if(IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative){const r=await window.Capacitor.Plugins.BgNative.fetchText(body!=null?{url,headers,body:JSON.stringify(body),timeout:90000}:{url,headers});status=r.status;raw=r.text||""}
   else{const r=await fetch(url,body!=null?{method:"POST",headers,body:JSON.stringify(body)}:{headers});status=r.status;raw=await r.text()}
+  }catch(e){throw aiFail("net",String(e&&e.message||e))}
   let json=null;try{json=JSON.parse(raw)}catch(e){}return {status,json,raw}}
 const aiHeaders=a=>a.p.kind==="claude"?{"content-type":"application/json","x-api-key":a.key,"anthropic-version":"2023-06-01","anthropic-beta":"server-side-fallback-2026-07-01"}:{"content-type":"application/json","authorization":"Bearer "+a.key};
+/* every problem gets a kind, so what the user sees is one plain sentence and a picture (aiSay), not the service's
+   own message: key (the key was refused), quota (used too much / out of credit), busy (the AI is crowded), net (no
+   connection), model (that model is gone), refuse (it won't look at the picture), empty / parse (no usable answer) */
+const aiFail=(kind,detail,status)=>{const e=new Error(detail||kind);e.kind=kind;e.status=status;e.model=kind==="model";return e};
 const aiErr=(status,j,raw)=>{const m=j&&(j.error&&(j.error.message||j.error.code)||j.message)||String(raw||"").slice(0,160)||("HTTP "+status);
-  const e=new Error((status===401||status===403?T("密钥不对或没有权限：","Key rejected: "):status===429?T("用得太快或余额不足：","Too many requests or no credit: "):"")+m);e.status=status;e.model=status===404||/model/i.test(m)&&status===400;return e};
+  const kind=status===401||status===403?(/quota|billing|credit|insufficient|余额|欠费/i.test(m)?"quota":"key"):status===429?"quota":status>=500?"busy":status===404||(status===400&&/model/i.test(m))?"model":"other";
+  return aiFail(kind,m,status)};
 /* one request: text, and optionally a photo (base64 jpeg). a: who to ask (default: the saved one). Returns the reply's text */
-async function aiAsk(text,jpeg,maxTok,a){a=a||aiNow();if(!a)throw new Error(T("还没设置 AI","AI isn't set up"));
+async function aiAsk(text,jpeg,maxTok,a){a=a||aiNow();if(!a)throw aiFail("setup");
   let url,body;
   if(a.p.kind==="claude"){url=a.base+"/messages";body={model:a.model,max_tokens:maxTok||4000,fallbacks:"default",messages:[{role:"user",content:(jpeg?[{type:"image",source:{type:"base64",media_type:"image/jpeg",data:jpeg}}]:[]).concat([{type:"text",text}])}]}}
   else{url=a.base+"/chat/completions";body={model:a.model,max_tokens:maxTok||8192,messages:[{role:"user",content:jpeg?[{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+jpeg}},{type:"text",text}]:text}]}}
@@ -45,9 +51,9 @@ async function aiAsk(text,jpeg,maxTok,a){a=a||aiNow();if(!a)throw new Error(T("�
   if(a.p.id==="gemini")body.reasoning_effort="low";
   const {status,json:j,raw}=await aiHttp(url,aiHeaders(a),body);
   if(status>=400||!j)throw aiErr(status,j,raw);
-  if(a.p.kind==="claude"){if(j.stop_reason==="refusal")throw new Error(T("AI 拒绝了这次请求","The AI declined this request"));return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n")}
+  if(a.p.kind==="claude"){if(j.stop_reason==="refusal")throw aiFail("refuse");return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n")}
   const ch=j.choices&&j.choices[0],msg=ch&&ch.message,c=msg&&msg.content,out=Array.isArray(c)?c.map(x=>x.text||"").join(""):String(c||"");
-  if(!out.trim())throw new Error(ch&&ch.finish_reason==="length"?T("AI 想得太久，没写完回答，再试一次","The AI ran out of room before answering; try again"):T("AI 没有回答（可能这张图被它拒绝了）","The AI gave no answer (it may have declined the picture)"));
+  if(!out.trim())throw aiFail("empty",ch&&ch.finish_reason);
   return out}
 /* the models this key can really use: list what the service offers (where it lists them), keep its picture-reading
    models (newest first, plus the known good ones), and ask each with one word, all at once. Only the ones that answer
@@ -64,7 +70,7 @@ async function aiProbeModels(prov,key,base){const p=AI_PROV.find(x=>x.id===prov)
   const res=await Promise.allSettled(order.map(model=>aiAsk(T("只回答两个字：好的","Reply with one word: OK"),null,1024,Object.assign({model},a0))));
   const ok=order.filter((m,i)=>res[i].status==="fulfilled");
   if(!ok.length){const bad=res.map(r=>r.reason).find(e=>e&&(e.status===401||e.status===403||e.status===429))||res.map(r=>r.reason).find(Boolean);
-    throw bad&&bad.status!==404?bad:new Error(T("这个账号里没找到能看图的模型（可能要先在那家的后台开通）","No model that reads pictures is open to this key (it may need turning on in the service's console)"))}
+    throw bad&&bad.status!==404?bad:aiFail("novision")}
   return ok}
 /* the photo, made small first (1024 px on the long side, jpeg): quicker, cheaper, and plenty to tell foods apart */
 function aiShrink(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
@@ -87,20 +93,20 @@ name: short food name in English; g: estimated weight in grams; p protein, f fat
 /* a busy model (503), a hiccup (500) or a short burst limit (429) gets a second try; then the photo goes to the next model
    this key could use (the ones the set-up found), so a crowded model doesn't leave the photo unread. A model that's gone
    (404) makes the set-up look again once */
-const aiBusy=e=>e&&(e.status===503||e.status===500||e.status===502||e.status===504||e.status===429);
-async function aiPhotoAsk(jpeg){const c=aiCfg(),cur=c.models[c.prov],others=((c.ok&&c.ok[c.prov])||[]).filter(m=>m!==cur),base=aiNow();if(!base)throw new Error(T("还没设置 AI","AI isn't set up"));
+const aiBusy=e=>e&&(e.kind==="busy"||e.status===429);
+async function aiPhotoAsk(jpeg){const c=aiCfg(),cur=c.models[c.prov],others=((c.ok&&c.ok[c.prov])||[]).filter(m=>m!==cur),base=aiNow();if(!base)throw aiFail("setup");
   let last=null;
-  for(const model of [cur].concat(others)){for(let k=0;k<2;k++){try{return await aiAsk(AI_FOOD_PROMPT(),jpeg,null,Object.assign({},base,{model}))}
-      catch(e){last=e;if(e.model)break;if(!aiBusy(e))throw e;await new Promise(r=>setTimeout(r,1200))}}}
-  if(last&&last.model){const m=(await aiProbeModels(c.prov,c.keys[c.prov],c.prov==="custom"?c.base:null))[0];c.models[c.prov]=m;aiSave(c);return aiAsk(AI_FOOD_PROMPT(),jpeg,null,Object.assign({},base,{model:m}))}
+  for(const model of [cur].concat(others)){for(let k=0;k<2;k++){try{const txt=await aiAsk(AI_FOOD_PROMPT(),jpeg,null,Object.assign({},base,{model}));return {txt,swapped:model!==cur}}
+      catch(e){last=e;if(e.model)break;if(!aiBusy(e)&&e.kind!=="empty")throw e;await new Promise(r=>setTimeout(r,1200))}}}
+  if(last&&last.model){const m=(await aiProbeModels(c.prov,c.keys[c.prov],c.prov==="custom"?c.base:null))[0];c.models[c.prov]=m;aiSave(c);return {txt:await aiAsk(AI_FOOD_PROMPT(),jpeg,null,Object.assign({},base,{model:m})),swapped:true}}
   throw last}
 /* the AI's answer → food rows {src:"ai", name, p, f, c, veg, kcal}; the weight goes into the name ("米饭 200g") */
 function aiFoods(txt){const m=txt.match(/\[[\s\S]*\]/);let arr=null;try{arr=JSON.parse(m?m[0]:txt)}catch(e){}
-  if(!Array.isArray(arr))throw new Error(T("AI 的回答看不懂","Couldn't read the AI's answer"));
+  if(!Array.isArray(arr))throw aiFail("parse",String(txt).slice(0,120));
   const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?Math.round(x*10)/10:0};
   return arr.filter(x=>x&&x.name).map(x=>{const it={src:"ai",name:String(x.name).trim()+(n(x.g)?" "+Math.round(n(x.g))+"g":""),p:n(x.p),f:n(x.f),c:n(x.c),veg:n(x.veg),kcal:Math.round(n(x.kcal))};
     if(!it.kcal&&(it.p||it.f||it.c))it.kcal=Math.round(it.p*4+it.f*9+it.c*4);return it})}
-async function aiPhotoFoods(file){return aiFoods(await aiPhotoAsk(await aiShrink(file)))}
+async function aiPhotoFoods(file){return aiFoods((await aiPhotoAsk(await aiShrink(file))).txt)}
 /* ---------- photos are read in the background ----------
    A photo becomes a job (tracktor-aijobs: the day, the small jpeg, when): the log can be closed straight away. When the
    AI answers, its foods go into that day (src "ai") and a card drops from the top saying what was added (tap it to see
@@ -112,33 +118,55 @@ function aiJobs(){try{const a=JSON.parse(localStorage.getItem(AI_JOBS)||"[]");re
 function aiJobsSave(a){try{localStorage.setItem(AI_JOBS,JSON.stringify(a.slice(-6)))}catch(e){try{localStorage.setItem(AI_JOBS,JSON.stringify(a.slice(-2)))}catch(e2){}}}
 function aiJobPut(j){const a=aiJobs().filter(x=>x.id!==j.id);if(j.keep!==false)a.push(j);aiJobsSave(a)}
 async function aiQueuePhoto(file,date){const jpeg=await aiShrink(file),j={id:Date.now().toString(36),date:date||today(),jpeg,at:Date.now()};aiJobPut(j);aiRunJob(j)}
-async function aiRunJob(j){if(AI_RUN.has(j.id))return;AI_RUN.add(j.id);aiMark();delete j.err;aiJobPut(j);
-  try{const items=aiFoods(await aiPhotoAsk(j.jpeg));
+async function aiRunJob(j){if(AI_RUN.has(j.id))return;AI_RUN.add(j.id);aiMark();delete j.err;delete j.kind;aiJobPut(j);
+  try{const r=await aiPhotoAsk(j.jpeg),items=aiFoods(r.txt);
     if(items.length){const d=state.diet[j.date]=state.diet[j.date]||{items:[]};d.items=(d.items||[]).concat(items);lsSave();if(typeof renderAll==="function")renderAll()}
-    aiJobPut(Object.assign(j,{keep:false}));document.dispatchEvent(new CustomEvent("aidone",{detail:{date:j.date,items}}));aiCard(j,items,null);
+    aiJobPut(Object.assign(j,{keep:false}));document.dispatchEvent(new CustomEvent("aidone",{detail:{date:j.date,items}}));aiCard(j,items,null,r.swapped);
     if(typeof SFX!=="undefined")SFX.tick();buzz(16)}
-  catch(e){j.err=e.message||String(e);aiJobPut(j);aiCard(j,null,j.err);buzz([20,30,20])}
+  catch(e){j.err=e.message||String(e);j.kind=e.kind||"other";aiJobPut(j);
+    if((j.kind==="busy"||j.kind==="net")&&(j.auto||0)<2){j.auto=(j.auto||0)+1;aiJobPut(j);setTimeout(()=>aiRunJob(j),60000)}
+    aiCard(j,null,e);buzz([20,30,20])}
   finally{AI_RUN.delete(j.id);aiMark()}}
+/* what each kind of problem says: a picture, one plain sentence, and what the card offers (retry, or the AI set-up) */
+const AI_IC={
+  wait:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></svg>',
+  key:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M18 5l2 2"/></svg>',
+  coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg>',
+  net:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/><path d="M3 3l18 18"/></svg>',
+  plate:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M4 4l16 16"/></svg>',
+  ask:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
+  swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>'};
+const aiSay=e=>{const k=e&&e.kind;return k==="busy"?[AI_IC.wait,T("AI 现在太忙，等一下会自动再试","The AI is busy; it will try again by itself shortly"),"retry"]
+  :k==="quota"?[AI_IC.coin,T("这把密钥的用量到头了（次数或余额），过会儿再试或换一把","This key has hit its limit (requests or credit); try later or use another key"),"key"]
+  :k==="key"||k==="setup"?[AI_IC.key,T("密钥用不了了，去重新贴一个","The key stopped working; paste a new one"),"key"]
+  :k==="net"?[AI_IC.net,T("没连上网，有网时会自动再试","No connection; it will try again once you're online"),"retry"]
+  :k==="refuse"?[AI_IC.plate,T("AI 不肯看这张照片，换一张试试","The AI won't look at this photo; try another"),""]
+  :k==="empty"||k==="parse"?[AI_IC.ask,T("AI 这次没答好，再试一次","The AI didn't answer properly; try once more"),"retry"]
+  :k==="novision"?[AI_IC.plate,T("这把密钥没有能看图的模型，换一家试试，或去那家的后台开通","This key has no model that reads pictures; try another service, or turn one on in its console"),"key"]
+  :k==="model"?[AI_IC.swap,T("原来的模型不在了，去选一个新的","That model is gone; pick another"),"key"]
+  :[AI_IC.ask,T("出了点问题，再试一次","Something went wrong; try once more"),"retry"]};
+window.aiSay=aiSay;
 /* the pulsing mark while photos are being read */
 function aiMark(){let el=document.getElementById("aiRun");if(!AI_RUN.size){if(el)el.remove();return}
   if(!el){el=document.createElement("div");el.id="aiRun";el.setAttribute("role","status");el.setAttribute("aria-label",T("AI 在看照片","The AI is reading a photo"));
     el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><b class="n"></b>';document.body.appendChild(el)}
   el.querySelector("b").textContent=AI_RUN.size>1?AI_RUN.size:""}
 /* the card that drops from the top: what went in (tap: open that day), or why not (retry, or hold the bin to drop the photo) */
-function aiCard(j,items,err){const old=document.querySelector(".aicard");if(old)old.remove();
-  const c=document.createElement("div");c.className="aicard card"+(err?" bad":"");c.setAttribute("role","status");
+function aiCard(j,items,err,swapped){const old=document.querySelector(".aicard");if(old)old.remove();
+  const say=err?aiSay(err):null,c=document.createElement("div");c.className="aicard card"+(err?(say[2]==="retry"?" wait":" bad"):"");c.setAttribute("role","status");
   const kcal=items?items.reduce((t,i)=>t+(+i.kcal||0),0):0,dd=j.date===today()?"":'<small class="muted">'+esc(j.date.slice(5).replace("-","/"))+'</small>';
-  c.innerHTML='<i class="ac-i">'+(err?ICON.x:ICON.check)+'</i><div class="ac-t">'
-    +(err?'<b>'+esc(err)+'</b>':items.length?'<b>'+items.map(i=>esc(i.name.replace(/\s*\d+g$/,""))).join(" · ")+'</b><small class="n">+'+fmt(kcal)+' kcal</small>':'<b>'+T("照片里没认出食物","No food in the photo")+'</b>')+dd+'</div>'
-    +(err?'<button class="mini" data-acr aria-label="'+T("再试一次","Try again")+'">'+ICON.reset+'</button><button class="mini" data-acx data-hold aria-label="'+T("不要这张照片了（长按）","Drop this photo (hold)")+'">'+ICON.trash+'</button>':'');
+  c.innerHTML='<i class="ac-i">'+(err?say[0]:items.length?ICON.check:AI_IC.plate)+'</i><div class="ac-t">'
+    +(err?'<b>'+say[1]+'</b>':items.length?'<b>'+items.map(i=>esc(i.name.replace(/\s*\d+g$/,""))).join(" · ")+'</b><small class="n">+'+fmt(kcal)+' kcal'+(swapped?' <i class="ac-sw" title="'+T("原来的模型太忙，这次换了一个","The usual model was busy; another one read it")+'">'+AI_IC.swap+'</i>':'')+'</small>':'<b>'+T("这张照片里没看到吃的","No food in this photo")+'</b>')+dd+'</div>'
+    +(err?(say[2]==="key"?'<button class="mini" data-ack aria-label="'+T("打开 AI 设置","Open AI settings")+'">'+AI_IC.key+'</button>':'<button class="mini" data-acr aria-label="'+T("现在再试","Try now")+'">'+ICON.reset+'</button>')
+      +'<button class="mini" data-acx data-hold aria-label="'+T("不要这张照片了（长按）","Drop this photo (hold)")+'">'+ICON.trash+'</button>':'');
   document.body.appendChild(c);requestAnimationFrame(()=>c.classList.add("on"));
-  const bye=()=>{c.classList.remove("on");setTimeout(()=>c.remove(),400)};let tm=err?0:setTimeout(bye,7000);
-  c.addEventListener("click",e=>{const r=e.target.closest("[data-acr]"),x=e.target.closest("[data-acx]");clearTimeout(tm);
-    if(r){bye();aiRunJob(j);return}if(x){aiJobPut(Object.assign(j,{keep:false}));bye();return}
+  const bye=()=>{c.classList.remove("on");setTimeout(()=>c.remove(),400)};let tm=!err||say[2]==="retry"?setTimeout(bye,err?6000:7000):0;
+  c.addEventListener("click",e=>{const r=e.target.closest("[data-acr]"),x=e.target.closest("[data-acx]"),k=e.target.closest("[data-ack]");clearTimeout(tm);
+    if(r){bye();aiRunJob(j);return}if(x){aiJobPut(Object.assign(j,{keep:false}));bye();return}if(k){bye();aiPanel();return}
     bye();if(items&&items.length&&typeof openDietEntryModal==="function"&&!document.querySelector("body>.mask"))openDietEntryModal(j.date)})}
 /* jobs left over (the app was closed mid-way, or one failed earlier): run them again, show the failed ones */
 function aiResume(){const a=aiJobs();if(!a.length||!aiReady())return;const left=a.filter(j=>!AI_RUN.has(j.id));
-  left.filter(j=>!j.err).forEach(j=>aiRunJob(j));const bad=left.find(j=>j.err);if(bad)aiCard(bad,null,bad.err)}
+  left.filter(j=>!j.err).forEach(j=>aiRunJob(j));const bad=left.find(j=>j.err);if(bad)aiCard(bad,null,aiFail(bad.kind||"other",bad.err))}
 setTimeout(aiResume,2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(aiResume,800)});
 /* Settings › Advanced › AI: pick a service, go get a key, paste it. That's all: the key is checked and the model found
    by themselves as soon as it's pasted */
@@ -163,7 +191,7 @@ function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
     if(key.length<8||(cur==="custom"&&!/^https:\/\//.test(base)))return;const me=++run;say("");state("busy");
     try{const ok=await aiProbeModels(cur,key,cur==="custom"?base:null);if(me!==run)return;c.prov=cur;c.keys[cur]=key;if(!ok.includes(c.models[cur]))c.models[cur]=ok[0];if(cur==="custom")c.base=base;
       c.ok=c.ok||{};c.ok[cur]=ok;aiSave(c);document.dispatchEvent(new Event("aichange"));state("ok");models(ok);buzz(12);if(typeof SFX!=="undefined")SFX.tick()}
-    catch(e){if(me!==run)return;state("");q("#aiModels").innerHTML="";say(e.message);buzz([20,30,20])}};
+    catch(e){if(me!==run)return;state("");q("#aiModels").innerHTML="";say(aiSay(e)[1]);buzz([20,30,20])}};
   paint();q("#aiProv").addEventListener("change",e=>{cur=e.target.value;paint();if(c.keys[cur]&&!c.models[cur])check()});
   q("[data-aikey]").addEventListener("click",()=>{const u=(AI_PROV.find(x=>x.id===cur)||{}).key;if(!u)return;buzz(8);if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});
   q("[data-aipaste]").addEventListener("click",async()=>{const t=await clipRead();if(t){q("#aiKey").value=t;buzz(8);check()}});
