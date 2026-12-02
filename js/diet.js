@@ -189,7 +189,14 @@ function openDietEntryModal(initDate){
   m.className = "mask";
   const aiSync = ()=>{ const b = m.querySelector("[data-aiset]"); if(b){ const on = typeof aiReady==="function" && aiReady(); if(on && !b.classList.contains("on")){ b.classList.add("on","lit"); setTimeout(()=>b.classList.remove("lit"), 900); } else if(!on) b.classList.remove("on"); } };
   document.addEventListener("aichange", aiSync);
-  const closeIt = ()=>{ document.removeEventListener("aichange", aiSync); m.remove(); };
+  /* rows from a photo read in the background: they're already saved in the day; if this log shows that day, they join
+     what's on screen too, so saving the log keeps them */
+  const aiDone = e=>{ const d = e.detail; if(!d || d.date !== curDate || !d.items || !d.items.length || !m.isConnected) return;
+    syncFormFromDOM();
+    if(mode === "total"){ const t0 = normalizeItem(Object.assign({ name: TOTAL_NAME() }, total)); formState.items = t0 && numVal(total.kcal) ? [t0] : []; }
+    formState.items = formState.items.filter(it=>it && (it.name || it.kcal)).concat(d.items); mode = "items"; renderModal(); };
+  document.addEventListener("aidone", aiDone);
+  const closeIt = ()=>{ document.removeEventListener("aichange", aiSync); document.removeEventListener("aidone", aiDone); m.remove(); };
 
   const TOTAL_NAME = () => T("当日合计（手动录入）","Daily total (manual)");
   const emptyTotal = () => ({ kcal:"", p:"", f:"", c:"", veg:"" });
@@ -412,28 +419,18 @@ function openDietEntryModal(initDate){
     if(!m._hs){ m._hs = 1; m.addEventListener("input", holdSync); }
     holdSync();
     m.querySelector("[data-close]").addEventListener("click", closeIt);
-    /* AI photo logging: the photo's foods join the day's rows (switching to details), to check before saving */
+    /* AI photo logging: the photo goes off to be read in the background (js/aicam.js aiQueuePhoto) */
     m.querySelector("[data-aiset]").addEventListener("click", ()=>{ if(typeof aiPanel==="function"){ buzz(6); aiPanel(); } });
     m.querySelectorAll("[data-aishot]").forEach(b=>b.addEventListener("click", ()=>{
       if(typeof aiReady!=="function"||!aiReady()){ toast(T("先设好 AI","Set up the AI first")); if(typeof aiPanel==="function") aiPanel(); return; }
       /* the picker's input lives in the page until it answers (a detached one can lose its answer in the app's web view) */
       const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true; if(b.dataset.aishot==="1") inp.capture = "environment";
       document.body.appendChild(inp); setTimeout(()=>inp.remove(), 600000);
-      inp.addEventListener("change", async ()=>{ inp.remove();
+      inp.addEventListener("change", ()=>{ inp.remove();
         const f = inp.files && inp.files[0]; if(!f) return;
-        const keys = m.querySelectorAll("[data-aishot],[data-aiset]"); keys.forEach(k=>{ k.disabled = true; k.classList.add("busy"); });
-        toast(T("AI 在看…","The AI is looking…"));
-        try{
-          const foods = await aiPhotoFoods(f);
-          if(!foods.length){ toast(T("照片里没认出食物","No food found in the photo")); return; }
-          syncFormFromDOM();
-          if(mode === "total"){ const t0 = normalizeItem(Object.assign({ name: TOTAL_NAME() }, total)); formState.items = t0 && numVal(total.kcal) ? [t0] : []; }
-          formState.items = formState.items.filter(it=>it && (it.name || it.kcal)).concat(foods);
-          mode = "items"; renderModal();
-          if(typeof SFX!=="undefined") SFX.tick(); buzz(16);
-          toast(T("加了 "+foods.length+" 样，看一眼再存","Added "+foods.length+"; check, then save"));
-        }catch(err){ toast(err.message || String(err)); buzz([20,30,20]); }
-        finally{ m.querySelectorAll("[data-aishot],[data-aiset]").forEach(k=>{ k.disabled = false; k.classList.remove("busy"); }); }
+        /* the photo is read in the background: the log can be closed now; the rows arrive in this day either way */
+        aiQueuePhoto(f, curDate).catch(err=>{ toast(err.message || String(err)); buzz([20,30,20]); });
+        if(typeof SFX!=="undefined") SFX.tap(); buzz(10);
       });
       inp.click();
     }));

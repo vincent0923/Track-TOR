@@ -90,12 +90,52 @@ async function aiPhotoAsk(jpeg){const c=aiCfg(),cur=c.models[c.prov],others=((c.
       catch(e){last=e;if(e.model)break;if(!aiBusy(e))throw e;await new Promise(r=>setTimeout(r,1200))}}}
   if(last&&last.model){const m=(await aiProbeModels(c.prov,c.keys[c.prov],c.prov==="custom"?c.base:null))[0];c.models[c.prov]=m;aiSave(c);return aiAsk(AI_FOOD_PROMPT(),jpeg,null,Object.assign({},base,{model:m}))}
   throw last}
-async function aiPhotoFoods(file){const jpeg=await aiShrink(file),txt=await aiPhotoAsk(jpeg);
-  const m=txt.match(/\[[\s\S]*\]/);let arr=null;try{arr=JSON.parse(m?m[0]:txt)}catch(e){}
+/* the AI's answer → food rows {src:"ai", name, p, f, c, veg, kcal}; the weight goes into the name ("米饭 200g") */
+function aiFoods(txt){const m=txt.match(/\[[\s\S]*\]/);let arr=null;try{arr=JSON.parse(m?m[0]:txt)}catch(e){}
   if(!Array.isArray(arr))throw new Error(T("AI 的回答看不懂","Couldn't read the AI's answer"));
   const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?Math.round(x*10)/10:0};
   return arr.filter(x=>x&&x.name).map(x=>{const it={src:"ai",name:String(x.name).trim()+(n(x.g)?" "+Math.round(n(x.g))+"g":""),p:n(x.p),f:n(x.f),c:n(x.c),veg:n(x.veg),kcal:Math.round(n(x.kcal))};
     if(!it.kcal&&(it.p||it.f||it.c))it.kcal=Math.round(it.p*4+it.f*9+it.c*4);return it})}
+async function aiPhotoFoods(file){return aiFoods(await aiPhotoAsk(await aiShrink(file)))}
+/* ---------- photos are read in the background ----------
+   A photo becomes a job (tracktor-aijobs: the day, the small jpeg, when): the log can be closed straight away. When the
+   AI answers, its foods go into that day (src "ai") and a card drops from the top saying what was added (tap it to see
+   the day); a failure leaves the job with its reason and a card with retry. Jobs live on the phone, so one cut short by
+   the app being closed runs again the next time the app opens or comes back. While any is running, a small pulsing AI
+   mark sits at the top right. */
+const AI_JOBS="tracktor-aijobs",AI_RUN=new Set();
+function aiJobs(){try{const a=JSON.parse(localStorage.getItem(AI_JOBS)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
+function aiJobsSave(a){try{localStorage.setItem(AI_JOBS,JSON.stringify(a.slice(-6)))}catch(e){try{localStorage.setItem(AI_JOBS,JSON.stringify(a.slice(-2)))}catch(e2){}}}
+function aiJobPut(j){const a=aiJobs().filter(x=>x.id!==j.id);if(j.keep!==false)a.push(j);aiJobsSave(a)}
+async function aiQueuePhoto(file,date){const jpeg=await aiShrink(file),j={id:Date.now().toString(36),date:date||today(),jpeg,at:Date.now()};aiJobPut(j);aiRunJob(j)}
+async function aiRunJob(j){if(AI_RUN.has(j.id))return;AI_RUN.add(j.id);aiMark();delete j.err;aiJobPut(j);
+  try{const items=aiFoods(await aiPhotoAsk(j.jpeg));
+    if(items.length){const d=state.diet[j.date]=state.diet[j.date]||{items:[]};d.items=(d.items||[]).concat(items);lsSave();if(typeof renderAll==="function")renderAll()}
+    aiJobPut(Object.assign(j,{keep:false}));document.dispatchEvent(new CustomEvent("aidone",{detail:{date:j.date,items}}));aiCard(j,items,null);
+    if(typeof SFX!=="undefined")SFX.tick();buzz(16)}
+  catch(e){j.err=e.message||String(e);aiJobPut(j);aiCard(j,null,j.err);buzz([20,30,20])}
+  finally{AI_RUN.delete(j.id);aiMark()}}
+/* the pulsing mark while photos are being read */
+function aiMark(){let el=document.getElementById("aiRun");if(!AI_RUN.size){if(el)el.remove();return}
+  if(!el){el=document.createElement("div");el.id="aiRun";el.setAttribute("role","status");el.setAttribute("aria-label",T("AI 在看照片","The AI is reading a photo"));
+    el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg><b class="n"></b>';document.body.appendChild(el)}
+  el.querySelector("b").textContent=AI_RUN.size>1?AI_RUN.size:""}
+/* the card that drops from the top: what went in (tap: open that day), or why not (retry, or hold the bin to drop the photo) */
+function aiCard(j,items,err){const old=document.querySelector(".aicard");if(old)old.remove();
+  const c=document.createElement("div");c.className="aicard card"+(err?" bad":"");c.setAttribute("role","status");
+  const kcal=items?items.reduce((t,i)=>t+(+i.kcal||0),0):0,dd=j.date===today()?"":'<small class="muted">'+esc(j.date.slice(5).replace("-","/"))+'</small>';
+  c.innerHTML='<i class="ac-i">'+(err?ICON.x:ICON.check)+'</i><div class="ac-t">'
+    +(err?'<b>'+esc(err)+'</b>':items.length?'<b>'+items.map(i=>esc(i.name.replace(/\s*\d+g$/,""))).join(" · ")+'</b><small class="n">+'+fmt(kcal)+' kcal</small>':'<b>'+T("照片里没认出食物","No food in the photo")+'</b>')+dd+'</div>'
+    +(err?'<button class="mini" data-acr aria-label="'+T("再试一次","Try again")+'">'+ICON.reset+'</button><button class="mini" data-acx data-hold aria-label="'+T("不要这张照片了（长按）","Drop this photo (hold)")+'">'+ICON.trash+'</button>':'');
+  document.body.appendChild(c);requestAnimationFrame(()=>c.classList.add("on"));
+  const bye=()=>{c.classList.remove("on");setTimeout(()=>c.remove(),400)};let tm=err?0:setTimeout(bye,7000);
+  c.addEventListener("click",e=>{const r=e.target.closest("[data-acr]"),x=e.target.closest("[data-acx]");clearTimeout(tm);
+    if(r){bye();aiRunJob(j);return}if(x){aiJobPut(Object.assign(j,{keep:false}));bye();return}
+    bye();if(items&&items.length&&typeof openDietEntryModal==="function"&&!document.querySelector("body>.mask"))openDietEntryModal(j.date)})}
+/* jobs left over (the app was closed mid-way, or one failed earlier): run them again, show the failed ones */
+function aiResume(){const a=aiJobs();if(!a.length||!aiReady())return;const left=a.filter(j=>!AI_RUN.has(j.id));
+  left.filter(j=>!j.err).forEach(j=>aiRunJob(j));const bad=left.find(j=>j.err);if(bad)aiCard(bad,null,bad.err)}
+setTimeout(aiResume,2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(aiResume,800)});
 /* Settings › Advanced › AI: pick a service, go get a key, paste it. That's all: the key is checked and the model found
    by themselves as soon as it's pasted */
 function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
@@ -128,4 +168,4 @@ function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
   q("[data-aioff]").addEventListener("click",()=>{delete c.keys[cur];delete c.models[cur];if(c.ok)delete c.ok[cur];if(c.prov===cur)c.prov="";aiSave(c);run++;paint();q("#aiModels").innerHTML="";buzz([10,30,10]);document.dispatchEvent(new Event("aichange"))});
   q("[data-ok]").addEventListener("click",()=>{if(c.keys[cur]&&c.models[cur]){c.prov=cur;aiSave(c)}S.close()})}
 if(window.p1Reg)p1Reg("ai",aiPanel);
-window.aiReady=aiReady;window.aiPhotoFoods=aiPhotoFoods;window.aiPanel=aiPanel;
+window.aiReady=aiReady;window.aiPhotoFoods=aiPhotoFoods;window.aiQueuePhoto=aiQueuePhoto;window.aiPanel=aiPanel;
