@@ -639,16 +639,16 @@ async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem
       const se=document.scrollingElement,st=win?se.scrollTop:el.scrollTop,h=win?innerHeight:el.clientHeight,sh=win?se.scrollHeight:el.scrollHeight,top=st<=0,bot=st+h>=sh-1;
       if(dy>5&&top&&!(win&&cur==="diet"))dir=1;else if(dy<-5&&bot)dir=-1;else{if(!top&&!bot)y0=t.clientY;return}
       act=true;y0=t.clientY;el.style.transition="none"}
-    const d=(t.clientY-y0)*dir;el.style.translate=d>0?"0 "+(dir*Math.min(26,d*.2)).toFixed(1)+"px":""},{passive:true});
-  const end=()=>{y0=null;if(!act)return;act=false;const n=el;n.style.transition="translate .3s cubic-bezier(.3,1.5,.6,1)";n.style.translate="";setTimeout(()=>{n.style.transition=""},320)};
+    const d=(t.clientY-y0)*dir;el.style.translate=d>0?"0 "+(dir*Math.min(20,d*.2)).toFixed(1)+"px":""},{passive:true});
+  const end=()=>{y0=null;if(!act)return;act=false;const n=el;n.style.transition="translate .2s ease-out";n.style.translate="";setTimeout(()=>{n.style.transition=""},220)};
   document.addEventListener("touchend",end);document.addEventListener("touchcancel",end)})();
 /* the same give when a fling (the system's own momentum, left untouched) runs into an end: the faster it was going,
    the bigger the little bump, then back. Only numbers are kept while scrolling; a style is written only at the end */
 (function(){const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
   const last=new WeakMap();let down=false;
   addEventListener("touchstart",()=>{down=true},{passive:true,capture:true});addEventListener("touchend",()=>{down=false},{passive:true,capture:true});
-  const bump=(n,dir,v)=>{const px=Math.min(14,Math.max(4,v*9));n.style.transition="translate .12s ease-out";n.style.translate="0 "+(dir*px).toFixed(1)+"px";
-    setTimeout(()=>{n.style.transition="translate .3s cubic-bezier(.3,1.5,.6,1)";n.style.translate="";setTimeout(()=>{n.style.transition=""},320)},120)};
+  const bump=(n,dir,v)=>{const px=Math.min(20,Math.max(8,v*12));n.style.transition="translate .1s ease-out";n.style.translate="0 "+(dir*px).toFixed(1)+"px";
+    setTimeout(()=>{n.style.transition="translate .2s ease-out";n.style.translate="";setTimeout(()=>{n.style.transition=""},220)},100)};
   document.addEventListener("scroll",e=>{if(still())return;const win=e.target===document,sc=win?document.scrollingElement:e.target;if(!sc||sc.nodeType!==1)return;
     const now=performance.now(),st=sc.scrollTop,p=last.get(sc);last.set(sc,{st,t:now});if(down||!p||now-p.t>80)return;
     const v=Math.abs(st-p.st)/Math.max(1,now-p.t);if(v<.6)return;
