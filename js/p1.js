@@ -622,22 +622,39 @@ async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem
   if(!manual&&(!url||(st.ok&&st.ts&&Date.now()-st.ts<30e3)))return;
   syncSpin(true);const r=await pullSheetQuiet({silent:!manual});syncSpin(false);
   if(r.ok&&cur==="diet")renderDietView()}
-/* a little give at both ends of the page, as a phone's own lists have: pulled past the top or the bottom, the page
-   follows the finger a short way (with resistance) and springs back on letting go. Only vertical pulls that start
-   at an end; on the food page the top is pull-to-refresh, so only the bottom gives there. Styles are written only
-   while it's actually stretching */
-(function(){const mn=()=>document.querySelector(".wrap");let y0=null,x0=0,dir=0,act=false;
+/* a little give at both ends of anything that scrolls up and down, as a phone's own lists have: the page, a panel,
+   a list in a panel. Pulled past its top or bottom it follows the finger a short way (with resistance) and springs
+   back quickly on letting go. The nearest scrolling box under the finger is the one that gives; in a panel that
+   doesn't scroll, the panel gives; on the page, the whole page (header too). The food page's top is pull-to-refresh,
+   so only its bottom gives. Styles are written only while it's actually stretching */
+(function(){let el=null,y0=null,x0=0,dir=0,act=false,win=false;
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
-  document.addEventListener("touchstart",e=>{const m=mn();y0=null;if(!m||!m.contains(e.target)||e.touches.length>1||still()||e.target.closest(".cf-scroll,input,textarea"))return;
+  const scroller=t=>{for(let n=t;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==="auto"||o==="scroll")&&n.scrollHeight>n.clientHeight+1)return n}return null};
+  document.addEventListener("touchstart",e=>{y0=null;const t=e.target;if(e.touches.length>1||still()||(typeof run!=="undefined"&&run)||!t.closest||t.closest(".cf-scroll,input,textarea,select,.mini-pl,.dock,#lysub,.focus,.aicard,.lampk"))return;
+    const sc=scroller(t),pane=t.closest("#sheet.on .panel,body>.mask .sheet");
+    if(sc){el=sc;win=false}else if(pane){el=pane;win=false}else if(t.closest(".wrap")){el=document.querySelector(".wrap");win=true}else return;
     y0=e.touches[0].clientY;x0=e.touches[0].clientX;dir=0;act=false},{passive:true});
-  document.addEventListener("touchmove",e=>{if(y0==null)return;const m=mn(),t=e.touches[0],dy=t.clientY-y0;
-    if(!act){if(Math.abs(t.clientX-x0)>Math.abs(t.clientY-y0)+4&&Math.abs(t.clientX-x0)>8){y0=null;return}
-      const se=document.scrollingElement,top=se.scrollTop<=0,bot=se.scrollTop+innerHeight>=se.scrollHeight-1;
-      if(dy>6&&top&&cur!=="diet")dir=1;else if(dy<-6&&bot)dir=-1;else{if(!top&&!bot)y0=t.clientY;return}
-      act=true;y0=t.clientY;m.style.transition="none"}
-    const d=(t.clientY-y0)*dir;m.style.transform=d>0?"translateY("+(dir*Math.min(56,d*.32)).toFixed(1)+"px)":""},{passive:true});
-  const end=()=>{y0=null;if(!act)return;act=false;const m=mn();m.style.transition="transform .5s var(--spring)";m.style.transform="";setTimeout(()=>{m.style.transition=""},520)};
+  document.addEventListener("touchmove",e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0;
+    if(!act){if(Math.abs(t.clientX-x0)>Math.abs(dy)+4&&Math.abs(t.clientX-x0)>8){y0=null;return}
+      const se=document.scrollingElement,st=win?se.scrollTop:el.scrollTop,h=win?innerHeight:el.clientHeight,sh=win?se.scrollHeight:el.scrollHeight,top=st<=0,bot=st+h>=sh-1;
+      if(dy>5&&top&&!(win&&cur==="diet"))dir=1;else if(dy<-5&&bot)dir=-1;else{if(!top&&!bot)y0=t.clientY;return}
+      act=true;y0=t.clientY;el.style.transition="none"}
+    const d=(t.clientY-y0)*dir;el.style.translate=d>0?"0 "+(dir*Math.min(26,d*.2)).toFixed(1)+"px":""},{passive:true});
+  const end=()=>{y0=null;if(!act)return;act=false;const n=el;n.style.transition="translate .3s cubic-bezier(.3,1.5,.6,1)";n.style.translate="";setTimeout(()=>{n.style.transition=""},320)};
   document.addEventListener("touchend",end);document.addEventListener("touchcancel",end)})();
+/* the same give when a fling (the system's own momentum, left untouched) runs into an end: the faster it was going,
+   the bigger the little bump, then back. Only numbers are kept while scrolling; a style is written only at the end */
+(function(){const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
+  const last=new WeakMap();let down=false;
+  addEventListener("touchstart",()=>{down=true},{passive:true,capture:true});addEventListener("touchend",()=>{down=false},{passive:true,capture:true});
+  const bump=(n,dir,v)=>{const px=Math.min(14,Math.max(4,v*9));n.style.transition="translate .12s ease-out";n.style.translate="0 "+(dir*px).toFixed(1)+"px";
+    setTimeout(()=>{n.style.transition="translate .3s cubic-bezier(.3,1.5,.6,1)";n.style.translate="";setTimeout(()=>{n.style.transition=""},320)},120)};
+  document.addEventListener("scroll",e=>{if(still())return;const win=e.target===document,sc=win?document.scrollingElement:e.target;if(!sc||sc.nodeType!==1)return;
+    const now=performance.now(),st=sc.scrollTop,p=last.get(sc);last.set(sc,{st,t:now});if(down||!p||now-p.t>80)return;
+    const v=Math.abs(st-p.st)/Math.max(1,now-p.t);if(v<.6)return;
+    const h=win?innerHeight:sc.clientHeight,top=st<=0&&p.st>0,bot=st+h>=sc.scrollHeight-1&&p.st+h<sc.scrollHeight-1;
+    if(!top&&!bot)return;const n=win?document.querySelector(".wrap"):sc;
+    if(n&&!n.style.translate)bump(n,top?1:-1,v)},{passive:true,capture:true})})();
 const pageTop=()=>scrollY;
 (function(){let y0=null,dy=0;const lim=70;
   document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||pageTop()>0||$("#sheet").classList.contains("on")||document.querySelector(".mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
