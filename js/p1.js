@@ -627,6 +627,9 @@ async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem
    back quickly on letting go. The nearest scrolling box under the finger is the one that gives; in a panel that
    doesn't scroll, the panel gives; on the page, the whole page (header too). The food page's top is pull-to-refresh,
    so only its bottom gives. Styles are written only while it's actually stretching */
+/* rubber band (1 - 1/(x*0.55/D + 1)) * D, D a third of the screen: follows the finger at about half speed, then
+   smoothly harder. Back: ease-out cubic over .6s, which matches the measured return of vivo's own lists (no overshoot) */
+const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="cubic-bezier(.33,1,.68,1)";
 (function(){let el=null,y0=null,x0=0,dir=0,act=false,win=false;
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
   const scroller=t=>{for(let n=t;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==="auto"||o==="scroll")&&n.scrollHeight>n.clientHeight+1)return n}return null};
@@ -639,16 +642,19 @@ async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem
       const se=document.scrollingElement,st=win?se.scrollTop:el.scrollTop,h=win?innerHeight:el.clientHeight,sh=win?se.scrollHeight:el.scrollHeight,top=st<=0,bot=st+h>=sh-1;
       if(dy>5&&top&&!(win&&cur==="diet"))dir=1;else if(dy<-5&&bot)dir=-1;else{if(!top&&!bot)y0=t.clientY;return}
       act=true;y0=t.clientY;el.style.transition="none"}
-    const d=(t.clientY-y0)*dir;el.style.translate=d>0?"0 "+(dir*Math.min(15,d*.2)).toFixed(1)+"px":""},{passive:true});
-  const end=()=>{y0=null;if(!act)return;act=false;const n=el;n.style.transition="translate .1s ease-out";n.style.translate="";setTimeout(()=>{n.style.transition=""},120)};
+    const d=(t.clientY-y0)*dir;el.style.translate=d>0?"0 "+(dir*rubber(d)).toFixed(1)+"px":""},{passive:true});
+  const end=()=>{y0=null;if(!act)return;act=false;const n=el;n.style.transition="translate .6s "+BOUNCE_BACK;n.style.translate="";setTimeout(()=>{n.style.transition=""},620)};
   document.addEventListener("touchend",end);document.addEventListener("touchcancel",end)})();
 /* the same give when a fling (the system's own momentum, left untouched) runs into an end: the faster it was going,
-   the bigger the little bump, then back. Only numbers are kept while scrolling; a style is written only at the end */
+   the bigger the little bump (same rubber curve), then back. Only numbers are kept while scrolling; a style is written only at the end */
 (function(){const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
   const last=new WeakMap();let down=false;
   addEventListener("touchstart",()=>{down=true},{passive:true,capture:true});addEventListener("touchend",()=>{down=false},{passive:true,capture:true});
-  const bump=(n,dir,v)=>{const px=15;n.style.transition="translate .1s ease-out";n.style.translate="0 "+(dir*px).toFixed(1)+"px";
-    setTimeout(()=>{n.style.transition="translate .1s ease-out";n.style.translate="";setTimeout(()=>{n.style.transition=""},120)},100)};
+  const busy=new WeakSet();
+  /* one smooth arc: coasts out in .12s (decelerating), then the same .6s ease-out back as a released pull */
+  const bump=(n,dir,v)=>{if(busy.has(n)||!n.animate)return;busy.add(n);const px=dir*Math.min(innerHeight*.12,v*22);
+    const a=n.animate([{translate:"0 0",easing:BOUNCE_BACK},{translate:"0 "+px.toFixed(1)+"px",offset:.17,easing:BOUNCE_BACK},{translate:"0 0"}],{duration:720});
+    a.onfinish=a.oncancel=()=>busy.delete(n)};
   document.addEventListener("scroll",e=>{if(still())return;const win=e.target===document,sc=win?document.scrollingElement:e.target;if(!sc||sc.nodeType!==1)return;
     const now=performance.now(),st=sc.scrollTop,p=last.get(sc);last.set(sc,{st,t:now});if(down||!p||now-p.t>80)return;
     const v=Math.abs(st-p.st)/Math.max(1,now-p.t);if(v<.6)return;
