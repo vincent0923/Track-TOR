@@ -622,24 +622,23 @@ async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem
   if(!manual&&(!url||(st.ok&&st.ts&&Date.now()-st.ts<30e3)))return;
   syncSpin(true);const r=await pullSheetQuiet({silent:!manual});syncSpin(false);
   if(r.ok&&cur==="diet")renderDietView()}
-/* the page scrolls inside main (the header stays put) */
 /* a little give at both ends of the page, as a phone's own lists have: pulled past the top or the bottom, the page
    follows the finger a short way (with resistance) and springs back on letting go. Only vertical pulls that start
    at an end; on the food page the top is pull-to-refresh, so only the bottom gives there. Styles are written only
    while it's actually stretching */
-(function(){const mn=()=>document.querySelector(".wrap>main");let y0=null,x0=0,dir=0,act=false;
+(function(){const mn=()=>document.querySelector(".wrap");let y0=null,x0=0,dir=0,act=false;
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
   document.addEventListener("touchstart",e=>{const m=mn();y0=null;if(!m||!m.contains(e.target)||e.touches.length>1||still()||e.target.closest(".cf-scroll,input,textarea"))return;
     y0=e.touches[0].clientY;x0=e.touches[0].clientX;dir=0;act=false},{passive:true});
   document.addEventListener("touchmove",e=>{if(y0==null)return;const m=mn(),t=e.touches[0],dy=t.clientY-y0;
     if(!act){if(Math.abs(t.clientX-x0)>Math.abs(t.clientY-y0)+4&&Math.abs(t.clientX-x0)>8){y0=null;return}
-      const top=m.scrollTop<=0,bot=m.scrollTop+m.clientHeight>=m.scrollHeight-1;
+      const se=document.scrollingElement,top=se.scrollTop<=0,bot=se.scrollTop+innerHeight>=se.scrollHeight-1;
       if(dy>6&&top&&cur!=="diet")dir=1;else if(dy<-6&&bot)dir=-1;else{if(!top&&!bot)y0=t.clientY;return}
       act=true;y0=t.clientY;m.style.transition="none"}
     const d=(t.clientY-y0)*dir;m.style.transform=d>0?"translateY("+(dir*Math.min(56,d*.32)).toFixed(1)+"px)":""},{passive:true});
   const end=()=>{y0=null;if(!act)return;act=false;const m=mn();m.style.transition="transform .5s var(--spring)";m.style.transform="";setTimeout(()=>{m.style.transition=""},520)};
   document.addEventListener("touchend",end);document.addEventListener("touchcancel",end)})();
-const pageTop=()=>{const mn=document.querySelector(".wrap>main");return mn?mn.scrollTop:scrollY};
+const pageTop=()=>scrollY;
 (function(){let y0=null,dy=0;const lim=70;
   document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||pageTop()>0||$("#sheet").classList.contains("on")||document.querySelector(".mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
   /* only while actually pulling down at the top: a normal scroll must not touch styles on every move (that made
@@ -1054,7 +1053,7 @@ function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!mo
 function show(v,anim,keep){if(anim)einkFlash();cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
-  try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep){const mn=document.querySelector(".wrap>main");if(mn)mn.scrollTop=0}}
+  try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
 document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);pageFade(()=>show(b.dataset.v,true))}});
 /* a page change cross-fades the page itself (a view transition named only on main, so the dock and the player go on
    moving live); not where it isn't supported, on e-ink, or with reduced motion */
