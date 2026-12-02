@@ -622,12 +622,14 @@ async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem
   if(!manual&&(!url||(st.ok&&st.ts&&Date.now()-st.ts<30e3)))return;
   syncSpin(true);const r=await pullSheetQuiet({silent:!manual});syncSpin(false);
   if(r.ok&&cur==="diet")renderDietView()}
+/* the page scrolls inside main (the header stays put) */
+const pageTop=()=>{const mn=document.querySelector(".wrap>main");return mn?mn.scrollTop:scrollY};
 (function(){let y0=null,dy=0;const lim=70;
-  document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||scrollY>0||$("#sheet").classList.contains("on")||document.querySelector(".mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
+  document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||pageTop()>0||$("#sheet").classList.contains("on")||document.querySelector(".mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
   /* only while actually pulling down at the top: a normal scroll must not touch styles on every move (that made
      every frame restyle the whole page) */
   let lastH=-1;
-  document.addEventListener("touchmove",e=>{if(y0==null)return;if(scrollY>0){y0=null;return}dy=Math.max(0,e.touches[0].clientY-y0);const h=Math.round(Math.min(lim,dy*.5));if(h===lastH)return;lastH=h;
+  document.addEventListener("touchmove",e=>{if(y0==null)return;if(pageTop()>0){y0=null;return}dy=Math.max(0,e.touches[0].clientY-y0);const h=Math.round(Math.min(lim,dy*.5));if(h===lastH)return;lastH=h;
     const p=$("#ptr");if(p){p.style.height=h?h+"px":"";p.classList.toggle("ready",dy*.5>=lim-4)}},{passive:true});
   document.addEventListener("touchend",()=>{lastH=-1;if(y0==null)return;const p=$("#ptr"),go=dy*.5>=lim-4;y0=null;if(p){p.style.height="";p.classList.remove("ready")}if(go){buzz(12);dietPull(true)}})})();
 function daySheet(d){const day=state.diet[d]||{},items=day.items||[],tt=dietTotals(day),a=intakeOf(d),b=burnOfDate(d),g=dietGapOf(d);
@@ -947,17 +949,13 @@ $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()})
 let SHEET_UP=null,CUR_SHEET=null,P1_BACK=null;
 /* the services' own app icons, as images so no skin can recolour them */
 const BRAND={hc:'<img class="brand" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%233E86F5%22%2F%3E%3Cpath%20d%3D%22M12%2018.5s-6-3.8-6-8.6A3.4%203.4%200%200%201%2012%207.7a3.4%203.4%200%200%201%206%202.2c0%204.8-6%208.6-6%208.6z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">',strava:'<img class="brand" alt="Strava" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%23FC4C02%22%2F%3E%3Cpath%20d%3D%22M10.2%204%205.6%2013h2.8l1.8-3.5L12%2013h2.8z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M14.8%2013l-1.4%202.8L12%2013h-2.1l3.5%207%203.5-7z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.7%22%2F%3E%3C%2Fsvg%3E">',sp:'<img class="brand" alt="Spotify" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2212%22%20fill%3D%22%231ED760%22%2F%3E%3Cpath%20d%3D%22M6.2%209.2c4-1.2%208.3-.9%2011.6%201.1M6.9%2012.4c3.3-.9%206.9-.6%209.6%201M7.6%2015.4c2.6-.6%205.2-.4%207.4.8%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">',co:'<img class="brand" alt="COROS" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%225.5%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M12%204.6%2018.4%208.3v7.4L12%2019.4%205.6%2015.7V8.3z%22%20fill%3D%22none%22%20stroke%3D%22%23F0202E%22%20stroke-width%3D%222.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%208.6%2015%2010.3v3.4L12%2015.4%209%2013.7v-3.4z%22%20fill%3D%22none%22%20stroke%3D%22%23F0202E%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">'};
-/* Advanced: everything that talks to an outside service by a link or a key */
-function advSheet(){const row=(to,ic,t)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>';
-  openSheet('<div class="sh-h"><h3>'+T('进阶','Advanced')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><div class="setlist">'
-    +row("p1:table",ICON.table,T("饮食表格","Food table"))+row("p1:aifmt",ICON.spark,T("记账 AI 的格式","Format for your food-logging AI"))+(IN_APP?row("p1:players",ICON.music,T("常用播放器","Favourite players")):'')+row("p1:ai",ICON.spark,T("AI 拍照记账","AI photo logging"))+row("p1:lyrics",typeof LY_ICON!=="undefined"?LY_ICON:ICON.music,T("歌词来源","Lyric sources"))+'</div>');CUR_SHEET=advSheet}
 /* Effects: ray-traced light (a knob), weather, dust after days off, celebrations */
 function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
   openSheet('<div class="sh-h"><h3>'+T('特效','Effects')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="setlist">'
     +'<button class="opt" data-act="go" data-to="p1:weather">'+(typeof wxIcon==="function"?wxIcon("sunc"):ICON.rain)+'<span class="sp">'+T('天气','Weather')+'</span>'+ICON.right+'</button>'
     +sw("glass",glassOn(),ICON.spark,T('半透明玻璃','Translucent glass'))+sw("dust",dustOn(),ICON.dust,T('两天没练就落灰','Dust after two days off'))
-    +sw("fx",fxOn(),ICON.spark,T('庆祝效果','Celebrations'))+sw("cfart",cfMusicOn(),ICON.music,T('使用音乐封面','Use music covers'))+sw("groove",grooveOn(),ICON.music,T('音乐律动','Move with the music'))+'</div>'
+    +sw("fx",fxOn(),ICON.spark,T('庆祝效果','Celebrations'))+'</div>'
     /* the light of the lamp themes: its colour temperature, or the colour of the song's cover; greyed out on other themes */
     +'<p class="eyebrow" style="margin:14px 0 8px">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
     +'<span class="lampk" role="radiogroup">'+LAMP_STOPS.map(([k,c])=>'<button type="button" class="lk" data-k="'+k+'" role="radio" aria-checked="'+(lampK()===k)+'" style="--c:rgb('+c+')" aria-label="'+k+'"'+(lampTheme()?'':' disabled')+'></button>').join("")+'</span></div>'
@@ -992,19 +990,36 @@ function lampTo(col,now){const de=document.documentElement,to=lampRGB(col);
   const set=c=>de.style.setProperty("--lamp","rgb("+c.map(Math.round).join(",")+")");
   if(now||!LAMP.cur){LAMP.cur=to;if(!LAMP.raf)LAMP.raf=requestAnimationFrame(()=>{LAMP.raf=0;set(LAMP.cur)});return}
   const from=LAMP.cur.slice();let n=0;LAMP.fade=setInterval(()=>{n++;const t=n/3;LAMP.cur=from.map((v,k)=>v+(to[k]-v)*t);set(LAMP.cur);if(n>=3)clearInterval(LAMP.fade)},333)}
+/* Settings, grouped by what things are for: appearance, training, body & goals, food log, health data, music, backup */
 function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
-  const row=(to,ic,t)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>';
-  openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><p class="eyebrow" style="margin-bottom:8px">'+T('外观','Appearance')+'</p>'
-    +'<div class="setlist">'+("fixed" in document.documentElement.dataset?[]:[["auto",T("跟随手机","Match the phone")],["light",T("亮","Light")],["dark",T("暗","Dark")]]).map(([k,l])=>'<button class="opt" data-act="mode" data-m="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join("")
-    +(IN_APP?'<button class="opt" data-act="full" role="switch" aria-checked="'+fullOn()+'">'+ICON.expand+'<span class="sp">'+T('全屏','Full screen')+'</span><span class="sw" aria-hidden="true"></span></button>':'')
-    +'<button class="opt" data-act="fxmenu">'+ICON.spark+'<span class="sp">'+T('特效','Effects')+'</span>'+ICON.right+'</button>'
+  const row=(to,ic,t,x)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',
+    menu=(act,ic,t)=>'<button class="opt" data-act="'+act+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>',
+    head=(t,first)=>'<p class="eyebrow" style="margin:'+(first?"0":"18px")+' 0 8px">'+t+'</p>';
+  openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
+    +head(T('外观','Appearance'),1)
+    +("fixed" in document.documentElement.dataset?'':'<div class="seg" style="margin-bottom:8px">'+[["auto",T("跟随手机","Phone")],["light",T("亮","Light")],["dark",T("暗","Dark")]].map(([k,l])=>'<button data-act="mode" data-m="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join("")+'</div>')
+    +'<div class="seg langseg" translate="no" style="margin-bottom:8px">'+[["zh","简中"],["zht","繁中"],["en","Eng"]].map(([k,l])=>'<button data-act="lang" data-l="'+k+'" aria-pressed="'+((HANT?"zht":LANG)===k)+'">'+l+'</button>').join("")+'</div>'
+    +'<div class="setlist">'+(IN_APP?'<button class="opt" data-act="full" role="switch" aria-checked="'+fullOn()+'">'+ICON.expand+'<span class="sp">'+T('全屏','Full screen')+'</span><span class="sw" aria-hidden="true"></span></button>':'')
+    +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('主题 · G 分商店','Themes · barGain store')+'</span><b class="n" style="font-size:14px">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button>'
     +'<button class="opt" data-act="iconmenu"><img class="opt-ic" src="'+iconSrc()+'" alt=""><span class="sp">'+T('App 图标','App icon')+'</span>'+ICON.right+'</button>'
-    +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('G 分商店','barGain store')+'</span><b class="n" style="font-size:14px">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button></div>'
-    +'<p class="eyebrow" style="margin:18px 0 8px">'+T('语言','Language')+'</p><div class="seg langseg" translate="no">'+[["zh","简中"],["zht","繁中"],["en","Eng"]].map(([k,l])=>'<button data-act="lang" data-l="'+k+'" aria-pressed="'+((HANT?"zht":LANG)===k)+'">'+l+'</button>').join("")+'</div>'
-    +'<p class="eyebrow" style="margin:18px 0 8px">'+T('更多','More')+'</p><div class="setlist">'
-    +row("p1:plan",ICON.spark,T("训练计划","Training plan"))+row("p1:profile",ICON.user,T("个人资料","Profile"))+row("p1:goals",ICON.target,T("目标","Goals"))+row("p1:sources",ICON.pulse,T("数据来源","Data sources"))+row("p1:backup",ICON.cloud,T("备份进度","Backup"))+row("p1:charts",BRAND.co,T("图表、同步和手表热量","Charts, sync & watch calories"))+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"))+'<button class="opt" data-act="advmenu">'+ICON.sliders+'<span class="sp">'+T("进阶","Advanced")+'</span>'+ICON.right+'</button>'+'</div>'
+    +menu("fxmenu",ICON.spark,T('特效','Effects'))+'</div>'
+    +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.spark,T("训练计划","Training plan"))+'</div>'
+    +head(T('身体与目标','Body & goals'))+'<div class="setlist">'+row("p1:profile",ICON.user,T("个人资料","Profile"))+row("p1:goals",ICON.target,T("目标","Goals"))+'</div>'
+    +head(T('饮食','Food'))+'<div class="setlist">'+menu("dietmenu",ICON.table,T("饮食记账","Food log"))+'</div>'
+    +head(T('健康数据','Health data'))+'<div class="setlist">'+row("p1:sources",ICON.pulse,T("数据来源","Data sources"))+'</div>'
+    +head(T('音乐','Music'))+'<div class="setlist">'+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"))+'</div>'
+    +head(T('备份','Backup'))+'<div class="setlist">'+row("p1:backup",ICON.cloud,T("备份进度","Backup"))+'</div>'
     +'<p class="muted" style="font-size:11px;text-align:center;margin-top:18px">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'</p>');CUR_SHEET=meSheet}
-
+/* Settings › Food log: everything about the food diary in one place */
+function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',t=today();
+  const ai=typeof aiReady==="function"&&aiReady(),trip=!!(state.settings.trip&&state.settings.trip.on);
+  openSheet('<div class="sh-h"><h3>'+T('饮食记账','Food log')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
+    +'<div class="setlist">'+row("p1:ai",ICON.spark,T("AI 拍照记账","AI photo logging"),ai?'<i class="dot-on" aria-label="'+T("已开启","On")+'"></i>':'')
+    +row("p1:table",ICON.table,T("饮食表格","Food table"))+row("p1:aifmt",ICON.spark,T("给 AI 的记账格式","Format for your food-logging AI"))+'</div>'
+    +'<p class="eyebrow" style="margin:18px 0 8px">'+T('每日目标','Daily targets')+'</p><div class="setlist">'
+    +RING.map(r=>row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="n muted" style="font-size:13px">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
+    +'<p class="eyebrow" style="margin:18px 0 8px">'+T('消耗','Burn')+'</p><div class="setlist">'+row("p1:watch",ICON.pulse,T("手表热量","Watch calories"),'<b class="muted" style="font-size:13px">'+(state.settings.watchFull?T("全算","In full"):T("打折","Discounted"))+'</b>')
+    +row("p1:trip",ICON.cloud,T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>');CUR_SHEET=dietSheet}
 /* ---------- header, dock, routing ---------- */
 /* the page title shrinks to fit beside the header buttons (wide theme fonts, long English words) */
 function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]+", "+MON_EN[d.getMonth()]+" "+d.getDate():(d.getMonth()+1)+"月"+d.getDate()+"日 周"+WD[d.getDay()];
@@ -1023,7 +1038,7 @@ function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!mo
 function show(v,anim,keep){if(anim)einkFlash();cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
-  try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
+  try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep){const mn=document.querySelector(".wrap>main");if(mn)mn.scrollTop=0}}
 document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);pageFade(()=>show(b.dataset.v,true))}});
 /* a page change cross-fades the page itself (a view transition named only on main, so the dock and the player go on
    moving live); not where it isn't supported, on e-ink, or with reduced motion */
@@ -1098,7 +1113,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="tshow"){const c=tileCfg();c.hidden=c.hidden.filter(k=>k!==b.dataset.k);tileSave(c);closeSheet();renderProgView()}
   else if(a==="tdone"){tileEdit=false;SFX.tap();renderProgView()}
   else if(a==="close")closeSheet();
-  else if(a==="advmenu"){const up=CUR_SHEET;advSheet();SHEET_UP=up}
+  else if(a==="dietmenu"){const up=CUR_SHEET;dietSheet();SHEET_UP=up}
   else if(a==="day"){const inArch=!!b.closest("#sheet .archsh");daySheet(b.dataset.d);if(inArch)SHEET_UP=archSheet}
   else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
   else if(a==="metric"){if(tileEdit)return;chartRange=30;metricSheet(b.dataset.k)}

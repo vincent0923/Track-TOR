@@ -542,7 +542,13 @@ function openMusic(){const mode=spMode(),con=!!(SP.tok&&mode==="on"),cid=spCid()
     +'<div class="row" style="justify-content:flex-end;margin-top:12px">'+(con?'<button class="btn ghost wide" type="button" data-spx>'+T('断开','Disconnect')+'</button>':'<button class="btn wide" type="button" data-spc>'+T('连接 Spotify','Connect Spotify')+'</button>')+'</div></div>';
   const sysP=IN_APP?'<div data-pane="sys"><p class="calc-msg">'+T("手机上正在放的歌，不管是 Apple Music、Spotify、QQ 音乐还是网易云，都显示在薄g 的播放器里，在这里暂停、切歌；播放器的「歌单」里选每个音乐 App 的歌单。第一次要在系统设置里允许薄g 读取通知（只用来看到正在放的歌，不读通知内容）。","Whatever the phone is playing, in Apple Music, Spotify, QQ Music or NetEase, shows in bG's player to pause and skip from here; pick each music app's playlists under Playlists in the player. The first time, allow bG notification access in the system settings (only to see what's playing; no notification is read).")+'</p><button class="btn wide" type="button" data-sysgrant>'+T("允许读取正在播放","Allow seeing what's playing")+'</button></div>':'';
   /* in the app the phone's own player replaces the Spotify remote */
-  const S=p1Sheet(T("音乐","Music"),src+sysP+freeP+(IN_APP?'':spP),' ');
+  /* everything else about music, under the source: favourite players (app), lyrics, records with song covers, beat */
+  const go=(to,ic,t)=>'<button class="opt" type="button" data-mgo="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>',
+    sw=(act,on,ic,t)=>'<button class="opt" type="button" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
+  const more='<div class="setlist" style="margin-top:16px">'+(IN_APP?go("players",ICON.music,T("常用播放器","Favourite players")):'')+go("lyrics",LY_ICON,T("歌词来源","Lyric sources"))
+    +sw("cfart",typeof cfMusicOn==="function"&&cfMusicOn(),ICON.music,T("唱片用音乐封面","Records with song covers"))+sw("groove",typeof grooveOn==="function"&&grooveOn(),ICON.music,T("音乐律动","Move with the music"))+'</div>';
+  const S=p1Sheet(T("音乐","Music"),src+sysP+freeP+(IN_APP?'':spP)+more,' ');
+  S.m.addEventListener("click",e=>{const g=e.target.closest("[data-mgo]");if(!g)return;const k=g.dataset.mgo;S.m.remove();P1_BACK=()=>openMusic();p1Open(k)});
   const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.classList.toggle("active",x.dataset.msrc===tab));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
   const inp=S.q("#spcid")||document.createElement("input"),save=()=>{const v=inp.value.replace(/[^A-Za-z0-9]/g,"").slice(0,64);inp.value=v;try{v?localStorage.setItem(SPC_K,v):localStorage.removeItem(SPC_K)}catch(e){}};
   inp.addEventListener("change",save);inp.addEventListener("focus",()=>setTimeout(()=>inp.select(),0));
