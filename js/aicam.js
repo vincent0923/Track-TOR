@@ -20,7 +20,7 @@ const AI_PROV=[
   {id:"claude",n:["Claude（Anthropic）","Claude (Anthropic)"],kind:"claude",base:"https://api.anthropic.com/v1",key:"https://platform.claude.com/settings/keys",
     cands:["claude-opus-5-5"],vis:/^claude-/i},
   {id:"gemini",n:["Gemini（谷歌）","Gemini (Google)"],kind:"oai",base:"https://generativelanguage.googleapis.com/v1beta/openai",key:"https://aistudio.google.com/apikey",
-    cands:["gemini-3-flash","gemini-2.5-flash","gemini-2.0-flash"],vis:/^gemini-[\d.]+-flash$/i},
+    cands:["gemini-3.5-flash","gemini-3-flash-preview","gemini-flash-latest","gemini-2.5-flash"],vis:/^gemini-[\d.]+-flash$/i},
   {id:"custom",n:["其他（兼容 OpenAI 的）","Other (OpenAI-compatible)"],kind:"oai",base:"",cands:[],vis:/vl|vision|4o|gemini|claude|glm-4v/i}];
 function aiCfg(){try{const c=JSON.parse(localStorage.getItem(AI_K)||"{}");return {prov:c.prov||"",keys:c.keys||{},models:c.models||{},base:c.base||"",ok:c.ok||{}}}catch(e){return {prov:"",keys:{},models:{},base:"",ok:{}}}}
 function aiSave(c){try{localStorage.setItem(AI_K,JSON.stringify(c))}catch(e){}}
@@ -80,9 +80,17 @@ Reply with a JSON array only, nothing else, for example:
 [{"name":"Rice","g":200,"p":5,"f":1,"c":56,"veg":0,"kcal":260}]
 name: short food name in English; g: estimated weight in grams; p protein, f fat, c carbs, veg vegetables, all in grams; kcal in kcal. Numbers only. If it isn't food, reply [].`);
 /* a photo → food rows {name, p, f, c, veg, kcal}; the weight goes into the name ("米饭 200g") */
-async function aiPhotoFoods(file){const jpeg=await aiShrink(file);let txt;
-  try{txt=await aiAsk(AI_FOOD_PROMPT(),jpeg)}
-  catch(e){if(!e.model)throw e;const c=aiCfg(),m=(await aiProbeModels(c.prov,c.keys[c.prov],c.prov==="custom"?c.base:null))[0];c.models[c.prov]=m;aiSave(c);txt=await aiAsk(AI_FOOD_PROMPT(),jpeg)}
+/* a busy model (503), a hiccup (500) or a short burst limit (429) gets a second try; then the photo goes to the next model
+   this key could use (the ones the set-up found), so a crowded model doesn't leave the photo unread. A model that's gone
+   (404) makes the set-up look again once */
+const aiBusy=e=>e&&(e.status===503||e.status===500||e.status===502||e.status===504||e.status===429);
+async function aiPhotoAsk(jpeg){const c=aiCfg(),cur=c.models[c.prov],others=((c.ok&&c.ok[c.prov])||[]).filter(m=>m!==cur),base=aiNow();if(!base)throw new Error(T("还没设置 AI","AI isn't set up"));
+  let last=null;
+  for(const model of [cur].concat(others)){for(let k=0;k<2;k++){try{return await aiAsk(AI_FOOD_PROMPT(),jpeg,null,Object.assign({},base,{model}))}
+      catch(e){last=e;if(e.model)break;if(!aiBusy(e))throw e;await new Promise(r=>setTimeout(r,1200))}}}
+  if(last&&last.model){const m=(await aiProbeModels(c.prov,c.keys[c.prov],c.prov==="custom"?c.base:null))[0];c.models[c.prov]=m;aiSave(c);return aiAsk(AI_FOOD_PROMPT(),jpeg,null,Object.assign({},base,{model:m}))}
+  throw last}
+async function aiPhotoFoods(file){const jpeg=await aiShrink(file),txt=await aiPhotoAsk(jpeg);
   const m=txt.match(/\[[\s\S]*\]/);let arr=null;try{arr=JSON.parse(m?m[0]:txt)}catch(e){}
   if(!Array.isArray(arr))throw new Error(T("AI 的回答看不懂","Couldn't read the AI's answer"));
   const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?Math.round(x*10)/10:0};
