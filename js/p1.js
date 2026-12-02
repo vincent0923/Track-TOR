@@ -191,7 +191,8 @@ const holdDone=(b,fn)=>fn();
    - hold to open: holdBind(el, fn) on things that also answer a tap (a goal ring, a set chip, the light switch)
    The tick key and the iPod's centre button hold the same 0.5 s with their own fill (the check). */
 const HOLD_MS=500;
-const holdIsKey=el=>el.matches("button,[role=button]");
+/* a ring (a goal ring, the food ring) is held like a card, not filled like a key: a fill is a rectangle and cuts across it */
+const holdIsKey=el=>el.matches("button,[role=button]")&&!el.matches(".ring");
 function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;let f=null;
   if(key){const cs=getComputedStyle(el);f=document.createElement("i");f.className="hfill";f.setAttribute("aria-hidden","true");f.innerHTML="<i></i>";f.style.borderRadius=cs.borderRadius;if(cs.position==="static")el.style.position="relative";
     el.appendChild(f);void f.offsetWidth;f.classList.add("on")}
