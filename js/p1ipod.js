@@ -36,11 +36,11 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
     +'<button type="button" class="ip-ok" data-ip="ok" aria-label="'+(feel?T('确定','OK'):ci<0?T('已练好','Done'):T('按住完成这一组','Hold to finish the set'))+'"></button></div>';
   const old=f.querySelector(".ip-wheel"),swap=run.ipStk&&run.ipStk!==run.stk?ipSnap():null;run.ipStk=run.stk;
   f.innerHTML='<div class="f-top ip-top"><button class="mini" data-act="fleave" data-hold aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+SAVE_ICON+'</button><button class="mini" data-act="fmove" data-hold aria-label="'+T('按住加一个动作','Hold to add a move')+'">'+ICON.addMove+'</button><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
-    +'<div class="f-body ip-body" id="fBody"><div class="ip3d"><div class="ipod">'+(ipodDeco[document.documentElement.dataset.theme]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
+    +'<div class="f-body ip-body" id="fBody"><div class="ip3d"><div class="ipod"><i class="ip-jack" aria-hidden="true"></i><i class="ip-deco" aria-hidden="true"></i>'+(ipodDeco[document.documentElement.dataset.theme]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
   /* the wheel stays the same element, so a finger still on it keeps turning across a redraw */
   if(old){f.querySelector(".ip-wheel").replaceWith(old)}else ipWheel(f.querySelector(".ip-wheel"));
   ipTiltBind();
-  run.ipDir=0;run.cfIn=0;run.cfKey=null;{const th=document.documentElement.dataset.theme;if(IP_ART[th])f.querySelector(".ipod").style.setProperty("--ip-deco",ipDecoUrl(th))}if(swap)ipSwapFx(swap);
+  run.ipDir=0;run.cfIn=0;run.cfKey=null;{const th=document.documentElement.dataset.theme;f.querySelector(".ipod").style.setProperty("--ip-deco",IP_ART[th]?ipDecoUrl(th):"none")}if(swap)ipSwapFx(swap);
   const s=Math.floor((Date.now()-run.t0)/1000);$("#fTime").textContent=Math.floor(s/60)+":"+pad(s%60);
   setsCenter();feelBind($(".feelbar"));setsHold()}
 /* swapping stacks: the big cover flies down into the small stack at its lower left corner while the other stack's
@@ -156,7 +156,100 @@ function ipRnd(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=M
 function ipDecoUrl(th){if(IP_DECO.has(th))return IP_DECO.get(th);const f=IP_ART[th];const svg=f?'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 61.8 103.5" preserveAspectRatio="none">'+f()+'</svg>':"";
   const u=svg?'url("data:image/svg+xml,'+encodeURIComponent(svg).replace(/'/g,"%27")+'")':"none";IP_DECO.set(th,u);return u}
 const IP_STAR=(R,k)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*(k||.46):R;d+=(i?"L":"M")+(r*Math.cos(a)).toFixed(3)+","+(r*Math.sin(a)).toFixed(3)}return d+"Z"};
-const IP_ART={};
+function ipGem(x,y,r,sp){
+  let s='<g transform="translate('+x.toFixed(2)+','+y.toFixed(2)+')">'
+    +'<circle r="'+(r*1.12).toFixed(2)+'" fill="rgba(22,48,74,.28)"/>'
+    +'<circle r="'+r.toFixed(2)+'" fill="url(#gemG)" stroke="rgba(255,255,255,.78)" stroke-width=".12"/>'
+    +'<polygon points="0,'+(-r*.72).toFixed(2)+' '+(r*.52).toFixed(2)+',0 0,'+(r*.72).toFixed(2)+' '+(-r*.52).toFixed(2)+',0" fill="rgba(255,255,255,.45)"/>'
+    +'<circle cx="'+(-r*.26).toFixed(2)+'" cy="'+(-r*.26).toFixed(2)+'" r="'+(r*.28).toFixed(2)+'" fill="#fff" opacity=".92"/>';
+  if(sp)s+='<path d="'+IP_STAR(r*2.4,.18)+'" fill="#fff" opacity=".9"/>';
+  return s+'</g>';
+}
+function ipIceSvg(){
+  let out='<defs><radialGradient id="gemG" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#DCEEFF"/><stop offset="80%" stop-color="#8CB5D8"/><stop offset="100%" stop-color="#53799B"/></radialGradient></defs>';
+  /* silver bezel frame around screen */
+  out+='<rect x="4.1" y="7.0" width="53.6" height="41.0" rx="2.1" fill="none" stroke="rgba(255,255,255,.75)" stroke-width=".35"/>';
+  out+='<rect x="4.4" y="7.3" width="53.0" height="40.4" rx="1.9" fill="none" stroke="rgba(130,162,192,.6)" stroke-width="1.3"/>';
+  /* screen border rhinestones */
+  const sx0=4.4,sy0=7.3,sx1=57.4,sy1=47.7,nx=27,ny=21;
+  for(let i=0;i<=nx;i++){const x=sx0+(sx1-sx0)*i/nx;out+=ipGem(x,sy0,.56,i===0||i===nx);out+=ipGem(x,sy1,.56,i===nx)}
+  for(let j=1;j<ny;j++){const y=sy0+(sy1-sy0)*j/ny;out+=ipGem(sx0,y,.56,j===10);out+=ipGem(sx1,y,.56,false)}
+  /* wheel ring rhinestones */
+  const wc=30.9,wy=75,wr=19.95,wn=46;
+  for(let i=0;i<wn;i++){const a=i/wn*Math.PI*2;out+=ipGem(wc+wr*Math.cos(a),wy+wr*Math.sin(a),.58,i===7||i===31)}
+  /* scattered rhinestones on lower body */
+  const pts=[[3.4,61.5,.62,0],[5.2,65.2,.48,0],[2.6,69.8,.7,1],[6.1,75.4,.52,0],[3.2,80.6,.64,0],[8.4,84.2,.56,0],[4.1,87.5,.72,0],[9.8,90.4,.5,0],[3.5,93.6,.6,0],[7.2,96.8,.68,1],[13.5,95.2,.54,0],[17.8,98.6,.58,0],[23.5,99.4,.48,0],[38.2,99.2,.52,0],[44.5,97.4,.64,0],[49.8,95.6,.54,0],[54.2,97.2,.7,1],[57.8,92.8,.58,0],[53.2,89.6,.5,0],[58.1,86.2,.66,0],[55.4,80.4,.52,0],[58.5,74.8,.62,0],[55.8,68.8,.54,0],[58.2,63.2,.66,1],[54.8,59.4,.48,0]];
+  for(const [x,y,r,sp] of pts)out+=ipGem(x,y,r,sp);
+  return out;
+}
+function ipPcbSvg(c){
+  const rnd=ipRnd(c.seed);
+  let out='<defs>'
+    +'<linearGradient id="pcb_'+c.id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+c.pcb0+'"/><stop offset="100%" stop-color="'+c.pcb1+'"/></linearGradient>'
+    +'<linearGradient id="ic_'+c.id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2B2F36"/><stop offset="100%" stop-color="#111317"/></linearGradient>'
+    +'<linearGradient id="can_'+c.id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6B7078"/><stop offset="50%" stop-color="#3F434A"/><stop offset="100%" stop-color="#22252A"/></linearGradient>'
+    +'</defs>';
+  /* inner translucent shell wall & structural posts */
+  out+='<rect x="1.1" y="1.1" width="59.6" height="101.3" rx="4.9" fill="none" stroke="rgba(255,255,255,.32)" stroke-width=".4"/>';
+  out+='<rect x="2.1" y="2.1" width="57.6" height="99.3" rx="4.2" fill="none" stroke="'+c.rim+'" stroke-width="1.35"/>';
+  /* top headphone jack barrel & hold switch mechanism */
+  out+='<rect x="7.8" y="1.2" width="3.8" height="4.8" rx=".6" fill="rgba(20,24,30,.28)" stroke="rgba(255,255,255,.22)" stroke-width=".22"/>';
+  out+='<rect x="44" y="1.5" width="9.5" height="3.4" rx=".8" fill="rgba(20,24,30,.2)" stroke="rgba(255,255,255,.18)" stroke-width=".18"/>';
+  /* upper inner bezel housing */
+  out+='<rect x="3.5" y="6.2" width="54.8" height="42.5" rx="2.2" fill="'+c.housing+'" stroke="rgba(255,255,255,.18)" stroke-width=".3"/>';
+  /* two silver screw bosses under the screen */
+  for(const sx of [16.2,45.6]){
+    out+='<circle cx="'+sx+'" cy="50.0" r="1.45" fill="rgba(255,255,255,.28)" stroke="rgba(0,0,0,.35)" stroke-width=".2"/>';
+    out+='<circle cx="'+sx+'" cy="50.0" r=".82" fill="#C4CCD6" stroke="#4A5058" stroke-width=".2"/>';
+    out+='<path d="M'+(sx-.42)+',50h.84M'+sx+',49.58v.84" stroke="#4A5058" stroke-width=".22"/>';
+  }
+  /* main lower PCB substrate */
+  out+='<rect x="2.8" y="52.0" width="56.2" height="47.8" rx="3.4" fill="url(#pcb_'+c.id+')" stroke="rgba(255,255,255,.16)" stroke-width=".25"/>';
+  /* subtle PCB copper/silver traces */
+  out+='<g fill="none" stroke="'+c.trace+'" stroke-width=".22" opacity=".75">'
+    +'<path d="M4.5,54h52.8M4.5,55.2h12l2,2h24.8l2-2h12"/>'
+    +'<path d="M5,57v38l2,2h47.8l2-2V57"/>'
+    +'<path d="M9.5,64.5v4.5M11.2,64.5v4.5M12.9,64.5v4.5"/>'
+    +'<path d="M46,56v25M48,56v25M50,56v25M52,56v25M54,56v25"/>'
+    +'<path d="M16,94.5h29.8M18,96.5h25.8"/>'
+    +'</g>';
+  /* left IC chips */
+  out+='<rect x="6.0" y="56.4" width="6.8" height="8.4" rx=".6" fill="url(#ic_'+c.id+')" stroke="rgba(255,255,255,.2)" stroke-width=".2"/>';
+  for(let i=0;i<6;i++){const y=57.1+i*1.35;out+='<rect x="5.2" y="'+y.toFixed(1)+'" width=".8" height=".55" fill="#BDC5CE"/><rect x="12.8" y="'+y.toFixed(1)+'" width=".8" height=".55" fill="#BDC5CE"/>'}
+  out+='<rect x="5.2" y="67.5" width="5.8" height="5.8" rx=".5" fill="url(#ic_'+c.id+')" stroke="rgba(255,255,255,.18)" stroke-width=".2"/>';
+  /* dense SMD resistors and capacitors on left & right */
+  const smd=(x,y,w,h,col)=>{out+='<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" rx=".18" fill="'+col+'"/>'
+    +'<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+(w*.22).toFixed(2)+'" height="'+h.toFixed(2)+'" fill="#C6CFD8"/>'
+    +'<rect x="'+(x+w*.78).toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+(w*.22).toFixed(2)+'" height="'+h.toFixed(2)+'" fill="#C6CFD8"/>'};
+  for(let r=0;r<12;r++){const y=54.5+r*3.5;
+    if(rnd()>.25)smd(3.6,y,1.5,.75,r%3?"#8B7355":"#2D3138");
+    if(r>5&&rnd()>.2)smd(6.0,y+1.1,1.6,.8,r%2?"#9B8260":"#22262C");
+    if(r<8&&rnd()>.25)smd(43.8,y,1.5,.75,r%2?"#8B7355":"#2B2F36");
+    if(r<8&&rnd()>.2)smd(46.5,y+.8,1.6,.8,r%3?"#A68C68":"#252930");
+    if(r<8&&rnd()>.25)smd(54.8,y+.3,1.6,.75,r%2?"#2B2F36":"#9A805C");
+  }
+  for(let i=0;i<6;i++){const x=4.4+i*1.7;smd(x,95.2,1.2,.7,i%2?"#9A805C":"#262A30")}
+  /* bottom-right large square inductor / shield can */
+  out+='<rect x="45.2" y="83.4" width="9.2" height="9.2" rx="1.2" fill="url(#can_'+c.id+')" stroke="rgba(255,255,255,.28)" stroke-width=".25"/>';
+  out+='<rect x="46.4" y="84.6" width="6.8" height="6.8" rx=".7" fill="#1C1F24" stroke="rgba(255,255,255,.12)" stroke-width=".2"/>';
+  /* bottom 30-pin dock solder array */
+  out+='<rect x="19.5" y="95.4" width="22.8" height="3.2" rx=".5" fill="rgba(18,22,28,.85)" stroke="rgba(255,255,255,.2)" stroke-width=".2"/>';
+  for(let i=0;i<15;i++){out+='<rect x="'+(20.3+i*1.45).toFixed(2)+'" y="95.8" width=".75" height="2.4" fill="#B8C2CC" opacity=".8"/>'}
+  /* tiny solder vias */
+  for(let i=0;i<22;i++){
+    const vx=4+rnd()*53.8,vy=53.5+rnd()*44;
+    if(Math.hypot(vx-30.9,vy-75)<19.5)continue;
+    out+='<circle cx="'+vx.toFixed(1)+'" cy="'+vy.toFixed(1)+'" r=".28" fill="#C8D2DC" opacity=".65"/>';
+  }
+  return out;
+}
+const IP_ART={
+  ipice:ipIceSvg,
+  ipclr:()=>ipPcbSvg({id:"clr",seed:101,pcb0:"rgba(12,26,58,.86)",pcb1:"rgba(8,18,42,.92)",housing:"rgba(16,38,84,.72)",rim:"rgba(42,84,164,.55)",trace:"rgba(130,175,245,.55)"}),
+  ipsmk:()=>ipPcbSvg({id:"smk",seed:202,pcb0:"rgba(24,26,30,.88)",pcb1:"rgba(14,15,18,.94)",housing:"rgba(36,39,44,.72)",rim:"rgba(82,86,94,.52)",trace:"rgba(175,182,192,.48)"}),
+  ipylw:()=>ipPcbSvg({id:"ylw",seed:303,pcb0:"rgba(68,54,18,.82)",pcb1:"rgba(46,36,10,.9)",housing:"rgba(96,76,22,.66)",rim:"rgba(198,162,54,.55)",trace:"rgba(245,215,120,.52)"}),
+  ipgrn:()=>ipPcbSvg({id:"grn",seed:404,pcb0:"rgba(24,44,24,.85)",pcb1:"rgba(15,30,16,.92)",housing:"rgba(40,68,40,.68)",rim:"rgba(98,142,94,.52)",trace:"rgba(165,212,158,.52)"})
+};
 
 /* the iPod row: from the left; once it doesn't fit, the set being done sits a third of the way in. No stacking */
 function ipSetsX(v,t,at){const c=curChip(t),mid=at(c)+c.offsetWidth/2,w=t.scrollWidth;return w<=v.clientWidth?0:Math.min(0,Math.max(v.clientWidth-w,v.clientWidth/3-mid))}
