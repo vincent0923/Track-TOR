@@ -34,7 +34,7 @@ LOOKS = {
     "toy-light": "#EB3B24", "toy-dark": "#6B3FA0", "ipod-light": "#E9EBEE", "ipod-dark": "#2F7BEA",
     "tm4-dark": "#2D76C6", "skeuo-light": "#8E9197", "braun-light": "#EC6A2C", "dyson-light": "#D8A49B", "dyson-dark": "#33457F",
     "eink-light": "#CFCEC8", "eink-dark": "#3A3A3A", "aqua-light": "#5C9FEA", "aqua-dark": "#6A7079",
-    "ipc-light": "#E6E6E4", "ipc-dark": "#3D3D41", "ipu2-dark": "#C42A22", "ipsmk-light": "#55585D", "ipsmk-dark": "#2C2E32", "ipylw-dark": "#8C6A14", "ipgrn-dark": "#2E4A2B", "ipylw-light": "#EECE5C", "ipgrn-light": "#78A874",
+    "ipc-light": "#E6E6E4", "ipc-dark": "#3D3D41", "ipu2-dark": "#C42A22", "ipclr-light": "#2C58A8", "ipclr-dark": "#183468", "ipsmk-light": "#55585D", "ipsmk-dark": "#2C2E32", "ipylw-dark": "#8C6A14", "ipgrn-dark": "#2E4A2B", "ipylw-light": "#EECE5C", "ipgrn-light": "#78A874", "ipice-light": "#A8D0EB", "ipice-dark": "#1E354E",
 }
 REF = .6            # the paper's mid tone in the masters
 GREEN = "#8FA98F"   # the master's paper colour
