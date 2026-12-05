@@ -38,7 +38,7 @@ let fxNoise=null,fxBus=null;
 function fxBang(big){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC;
   if(!fxNoise){fxNoise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=fxNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   if(!fxBus){fxBus=c.createDynamicsCompressor();fxBus.threshold.value=-12;fxBus.ratio.value=6;fxBus.connect(c.destination)}
-  const hit=(at,len,f1,f2,vol,type)=>{const t=c.currentTime+at,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  const hit=(at,len,f1,f2,vol,type)=>{const t=c.currentTime+at,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();
     s.buffer=fxNoise;f.type=type||"lowpass";f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+len);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
     s.connect(f).connect(g).connect(fxBus);s.start(t,Math.random(),len+.02)};
@@ -206,6 +206,8 @@ const THEME_FX={
   eink:{make:inkP,snd:big=>{fxHit(0,.12,3200,.5,big?.06:.04,"highpass");fxHit(.05,.18,1400,.6,big?.05:.03,"bandpass");if(big)fxHit(.22,.14,3000,.5,.05,"highpass")}},
   aqua:{make:gelP,snd:big=>{(big?[784,1047,1319,1568]:[1047,1568]).forEach((f,i)=>bell(f,i*.08,.05));tone(2400,0,.01,"sine",.03)}},
   ipc:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);bell(big?1319:1568,.02,.06);if(big)bell(1976,.14,.04)}},
+  ipclr:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
+  ipice:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[1047,1319,1760,2093]:[1319,1760]).forEach((f,i)=>bell(f,.02+i*.08,.05))}},
   ipu2:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[659,988,1319,1976]:[988,1319]).forEach((f,i)=>bell(f,.02+i*.09,.05))}},
   ipsmk:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   ipylw:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[880,1319,1760]:[1319]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
@@ -237,7 +239,7 @@ function themedCannons(t){const [W,H]=PX.size();[0,250,500].forEach(d=>setTimeou
 /* themed sounds for ticks, a finished exercise, the end of a rest, the finished session and taps */
 /* the iPod skins: the wheel's own tiny click as it turns */
 const IP_SFX={detent:()=>click(3400,1.6,.05),tap:()=>tone(3000,0,.006,"square",.025)};
-const SFX_TH={ipc:IP_SFX,ipu2:IP_SFX,ipsmk:IP_SFX,ipylw:IP_SFX,ipgrn:IP_SFX,
+const SFX_TH={ipc:IP_SFX,ipu2:IP_SFX,ipclr:IP_SFX,ipsmk:IP_SFX,ipylw:IP_SFX,ipgrn:IP_SFX,ipice:IP_SFX,
   tm4:{tick:()=>{chip(1047,0,.05,.05);chip(2093,.05,.07,.045)},ex:()=>[523,659,784,1047,1568].forEach((f,i)=>chip(f,i*.05,.07,.05)),
     rest:()=>{chip(1568,0,.06);chip(1568,.12,.06)},done:()=>{[523,659,784,1047,1319,1568,2093].forEach((f,i)=>{chip(f,i*.06,.1,.05);tone(f/2,i*.06,.12,"sawtooth",.02)})},tap:()=>chip(2400,0,.012,.03),detent:()=>click(1700,1,.07,190),land:()=>{click(1200,.9,.09,140);chip(523,.02,.05,.03)}},
   skeuo:{tick:()=>clink(2200,0,.09),ex:()=>[1600,2000,2400,3000].forEach((f,i)=>clink(f,i*.07,.07)),rest:()=>{clink(1500,0);clink(1500,.2)},
