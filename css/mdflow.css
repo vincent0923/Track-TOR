@@ -216,6 +216,21 @@ html.mdflow .sp-art.md-shell{
 }
 html.mdflow .sp-art.md-shell{--md-cut:10px}
 html.mdflow .sp-art.md-shell .md-head{height:11px;padding:0 5px}
+/* Subtle vintage paper-sticker edge scuffing & corner wear (player sheet & large mini-player) */
+html.mdflow .sp-art.md-shell .md-sticker::after,
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-sticker::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:4;
+  pointer-events:none;
+  border-radius:inherit;
+  mix-blend-mode:screen;
+  opacity:.56;
+  box-shadow:inset 0 0 1.5px rgba(255,252,245,.24),inset 0 0 6px rgba(0,0,0,.08);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23FFFBF2' stroke-linecap='round'%3E%3Cpath d='M3 1.2h22M46 1h12M88 1.2h26M142 1h16M178 1.2h19' stroke-width='1.3' opacity='.42'/%3E%3Cpath d='M1.2 4v26M1 62v18M1.3 118v34M1 196v22M1.2 252v42' stroke-width='1.3' opacity='.46'/%3E%3Cpath d='M198.8 6v20M199 74v28M198.7 148v24M199 218v32' stroke-width='1.2' opacity='.4'/%3E%3Cpath d='M4 298.8h28M58 299h16M104 298.7h30M158 298.8h22' stroke-width='1.3' opacity='.44'/%3E%3Cpath d='M1.5 14L22 1.5M1.5 22L12 12' stroke-width='.75' opacity='.24'/%3E%3Cpath d='M2 276L19 298M12 290L24 298' stroke-width='.7' opacity='.2'/%3E%3Cpath d='M184 2L198 16' stroke-width='.65' opacity='.18'/%3E%3C/g%3E%3Cg fill='%23FFFBF2'%3E%3Ccircle cx='3.5' cy='44' r='1.1' opacity='.42'/%3E%3Ccircle cx='2.5' cy='168' r='.9' opacity='.38'/%3E%3Ccircle cx='197.2' cy='52' r='1.1' opacity='.38'/%3E%3Ccircle cx='196.8' cy='186' r='1' opacity='.34'/%3E%3Ccircle cx='36' cy='297.5' r='1' opacity='.4'/%3E%3Ccircle cx='144' cy='297.6' r='.9' opacity='.36'/%3E%3Ccircle cx='72' cy='2.2' r='.9' opacity='.35'/%3E%3Ccircle cx='164' cy='2.4' r='.85' opacity='.32'/%3E%3Crect x='1' y='92' width='2.6' height='1' rx='.5' opacity='.34'/%3E%3Crect x='196.5' y='118' width='2.5' height='1.1' rx='.5' opacity='.32'/%3E%3Crect x='84' y='297' width='4' height='1.1' rx='.5' opacity='.36'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+}
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-sticker::after{opacity:.42}
 html.mdflow .sp-art.md-shell .md-foot{
   flex:none;
   padding:4.5px 6px 4.5px 6px;

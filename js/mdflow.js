@@ -80,20 +80,52 @@
     return h >>> 0;
   }
 
-  /* Return only discs whose artwork is loaded so a blank/transparent shell can never appear */
+  /* Track any disc whose artwork fails base64/decode validation so a blank shell can never appear */
+  const MD_BAD = new Set();
+  const MD_VERIFIED = new Set();
+  function mdVerifyArt(){
+    const art = window.MD_ART;
+    if(!art) return;
+    for(const id of MD_DISCS){
+      if(MD_VERIFIED.has(id) || !art[id]) continue;
+      MD_VERIFIED.add(id);
+      const u = art[id];
+      const comma = typeof u === "string" ? u.indexOf(",") : -1;
+      const b64 = comma > 0 ? u.slice(comma + 1) : "";
+      if(!b64 || b64.length < 100 || (b64.length % 4) !== 0){
+        MD_BAD.add(id);
+        continue;
+      }
+      if(typeof Image === "function"){
+        const im = new Image();
+        im.onerror = () => {
+          if(!MD_BAD.has(id)){
+            MD_BAD.add(id);
+            MD_ART_META.clear();
+            mdSync(true);
+          }
+        };
+        im.src = u;
+      }
+    }
+  }
+
+  /* Return only discs whose artwork is loaded and valid so a blank/transparent shell can never appear */
   function mdAvailDiscs(){
     const art = window.MD_ART;
     if(!art) return MD_DISCS;
-    const ok = MD_DISCS.filter(id => !!art[id]);
+    const ok = MD_DISCS.filter(id => !!art[id] && !MD_BAD.has(id));
     return ok.length ? ok : MD_DISCS;
   }
 
-  /* Self-heal: if an older cached index.html omitted art shards 9-11, load them dynamically */
+  /* Self-heal: if an older cached index.html omitted art shards 8-11, load them dynamically */
   let mdShardsRequested = false;
   function mdEnsureArtShards(){
+    mdVerifyArt();
     if(mdShardsRequested || typeof document === "undefined" || !document.head) return;
     const art = window.MD_ART || {};
     const missing = [
+      ["sailor", "js/mdflow-art-8.js"],
       ["emerald", "js/mdflow-art-9.js"],
       ["obsidian", "js/mdflow-art-10.js"],
       ["teal", "js/mdflow-art-11.js"]
@@ -103,10 +135,11 @@
     let left = missing.length;
     for(const [, src] of missing){
       const sc = document.createElement("script");
-      sc.src = src + "?v=41";
+      sc.src = src + "?v=42";
       sc.async = true;
       sc.onload = sc.onerror = () => {
         if(--left <= 0){
+          mdVerifyArt();
           MD_ART_META.clear();
           mdSync(true);
         }
@@ -129,18 +162,18 @@
     return { h, s, l };
   }
 
-  /* Hue-first + neutral-regime color signatures for all 20 MiniDisc shells */
+  /* Hue-first + neutral-regime + B&W-contrast color signatures for all 20 MiniDisc shells */
   const MD_PAL = {
     obsidian:  { neu: 1, h: 240, l: 11, s: .06, light: 0 },
-    axia:      { neu: 1, h: 220, l: 21, s: .08, light: 0 },
-    smoke:     { neu: 1, h: 220, l: 34, s: .08, light: 0 },
-    clear:     { neu: 1, h: 210, l: 54, s: .08, light: 1 },
-    sony80:    { neu: 1, h: 215, l: 67, s: .07, light: 1 },
-    zebra:     { neu: 1, h: 40,  l: 76, s: .06, light: 1 },
+    axia:      { neu: 1, h: 220, l: 22, s: .08, light: 0 },
+    smoke:     { neu: 1, h: 220, l: 36, s: .08, light: 0 },
+    clear:     { neu: 1, h: 210, l: 55, s: .08, light: 1 },
+    sony80:    { neu: 1, h: 215, l: 70, s: .07, light: 1 },
+    zebra:     { neu: 1, bw: 1,  h: 40, l: 50, s: .04, light: 1 },
     sonyes:    { neu: 1, h: 45,  l: 86, s: .06, light: 2 },
-    crimson:   { neu: 0, h: 356, l: 42, s: .72, light: 0 },
-    amber:     { neu: 0, h: 26,  l: 52, s: .72, light: 0 },
-    bronze:    { neu: 0, h: 32,  l: 34, s: .44, light: 0 },
+    crimson:   { neu: 0, h: 356, l: 42, s: .70, light: 0 },
+    amber:     { neu: 0, h: 26,  l: 52, s: .70, light: 0 },
+    bronze:    { neu: 0, h: 32,  l: 34, s: .42, light: 0 },
     gold:      { neu: 0, h: 46,  l: 64, s: .56, light: 1 },
     emerald:   { neu: 0, h: 142, l: 44, s: .65, light: 0 },
     mint:      { neu: 0, h: 165, l: 64, s: .46, light: 1 },
@@ -150,7 +183,7 @@
     himd:      { neu: 0, h: 218, l: 40, s: .72, light: 0 },
     cobalt:    { neu: 0, h: 226, l: 34, s: .68, light: 0 },
     violet:    { neu: 0, h: 274, l: 46, s: .58, light: 0 },
-    sailor:    { neu: 0, h: 338, l: 66, s: .48, light: 1 }
+    sailor:    { neu: 0, h: 335, l: 70, s: .36, light: 1 }
   };
   const MD_ART_META = new Map();
   const MD_ART_PEND = new Map();
@@ -160,30 +193,35 @@
     return avail[(mdHash(seed) + (idxOffset || 0)) % avail.length];
   }
 
-  function mdPickByColor(r, g, b, avgL, avgS){
+  function mdPickByColor(r, g, b, avgL, avgS, bwContrast){
     const avail = mdAvailDiscs();
     const hsl = mdRgbToHsl(r, g, b);
     const covL = avgL / 2.55;
-    const chroma = Math.max(hsl.s * .72 + avgS * .28, avgS * .85);
+    const chroma = (covL < 16 && hsl.s < .22) ? Math.min(hsl.s, avgS) : Math.max(hsl.s, avgS * .85);
     const scored = [];
     let bestScore = 1e9;
     for(const id of avail){
       const p = MD_PAL[id];
       if(!p) continue;
       let sc;
-      if(p.neu){
-        const colorPen = chroma > .18 ? (chroma - .18) * 320 : 0;
+      if(p.bw){
+        /* Zebra shell only pairs with high-contrast black & white covers */
+        sc = (bwContrast && chroma < .22) ? (4 + chroma * 40) : 260;
+      }else if(p.neu){
+        const colorPen = chroma > .16 ? (chroma - .16) * 340 : 0;
         sc = Math.abs(covL - p.l) * 1.85 + Math.abs(avgS - p.s) * 95 + colorPen;
       }else{
         let dh = Math.abs(hsl.h - p.h);
         if(dh > 180) dh = 360 - dh;
-        const grayPen = chroma < .16 ? (.16 - chroma) * 360 : 0;
-        sc = dh * 1.45 + Math.abs(covL - p.l) * .85 + Math.abs(chroma - p.s) * 48 + grayPen;
+        const grayPen = chroma < .15 ? (.15 - chroma) * 380 : 0;
+        sc = dh * 1.45 + Math.abs(covL - p.l) * .85 + Math.abs(chroma - p.s) * 42 + grayPen;
       }
       /* Prevent stark light/dark clashing (e.g. white shell on black cover) */
-      if(covL < 38 && p.light === 2) sc += 180;
-      else if(covL < 28 && p.light === 1) sc += 95;
-      else if(covL > 76 && p.l < 26) sc += 130;
+      if(!p.bw){
+        if(covL < 38 && p.light === 2) sc += 180;
+        else if(covL < 28 && p.light === 1) sc += 95;
+        else if(covL > 76 && p.l < 26) sc += 130;
+      }
       scored.push({ id, sc });
       if(sc < bestScore) bestScore = sc;
     }
@@ -248,7 +286,7 @@
         const g = cv.getContext("2d", { willReadFrequently: true });
         g.drawImage(im, 0, 0, 16, 16);
         const data = g.getImageData(0, 0, 16, 16).data;
-        let sumL = 0, sumS = 0, cnt = 0;
+        let sumL = 0, sumL2 = 0, sumS = 0, cnt = 0, darkCnt = 0, lightCnt = 0;
         let wr = 0, wg = 0, wb = 0, wsum = 0;
         let mr = 0, mg = 0, mb = 0;
         for(let i = 0; i < data.length; i += 4){
@@ -257,8 +295,10 @@
           const R = data[i], G = data[i + 1], B = data[i + 2];
           const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
           const l = .299 * R + .587 * G + .114 * B;
-          const s = mx > 0 ? (mx - mn) / mx : 0;
-          sumL += l; sumS += s; cnt++;
+          const s = mx > 24 ? (mx - mn) / mx : 0;
+          sumL += l; sumL2 += l * l; sumS += s; cnt++;
+          if(l < 65) darkCnt++;
+          if(l > 190) lightCnt++;
           mr += R; mg += G; mb += B;
           /* Slight boost for top/bottom artwork bands & vibrant hues for authentic printed MD label feel */
           const edge = (row <= 2 || row >= 13) ? 1.35 : 1;
@@ -267,11 +307,14 @@
         }
         if(!cnt){ finish(null); return; }
         const avgL = sumL / cnt, avgS = sumS / cnt;
-        const blend = Math.max(0, Math.min(1, (avgS - .12) / .12));
+        const lStd = Math.sqrt(Math.max(0, sumL2 / cnt - avgL * avgL));
+        const darkF = darkCnt / cnt, lightF = lightCnt / cnt;
+        const bwContrast = (darkF >= .16 && lightF >= .16) || (lStd >= 66 && darkF >= .10 && lightF >= .10);
+        const blend = Math.max(0, Math.min(1, (avgS - .10) / .12));
         const r = (mr / cnt) * (1 - blend) + (wr / wsum) * blend;
         const gr = (mg / cnt) * (1 - blend) + (wg / wsum) * blend;
         const b = (mb / cnt) * (1 - blend) + (wb / wsum) * blend;
-        const disc = mdPickByColor(r, gr, b, avgL, avgS);
+        const disc = mdPickByColor(r, gr, b, avgL, avgS, bwContrast);
         const pal = mdStickerPalette(r, gr, b);
         finish({ disc, bg: pal.bg, ink: pal.ink, mut: pal.mut });
       }catch(e){ finish(null); }
@@ -288,7 +331,8 @@
 
   function mdShellBg(disc){
     const art = window.MD_ART;
-    const u = art && (art[disc] || art[mdAvailDiscs()[0]]);
+    const ok = disc && !MD_BAD.has(disc) && art && art[disc];
+    const u = ok || (art && art[mdAvailDiscs()[0]]);
     return u ? "url('" + u + "')" : "";
   }
 
