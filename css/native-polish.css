@@ -1,0 +1,50 @@
+/* GC native-app feel polish (Capacitor Android + PWA) — standalone zero-conflict layer */
+
+/* P0-1: eliminate layout/all transitions & tighten tactile tap feedback */
+.f-sets i{transition:transform .22s var(--ease),background-color .22s var(--ease),color .22s var(--ease),opacity .22s var(--ease)}
+.toast{transition:transform .3s var(--spring),opacity .22s var(--ease)}
+.circ,.mini,.btn,.mask .iconbtn{transition:transform .12s var(--ease),opacity .12s var(--ease)}
+.mask .iconbtn:active{transform:scale(.88);opacity:.82}
+
+/* P0-2: expand small icon hit targets to 46-48px without altering visual size */
+.circ,.mini,.mask .iconbtn,.f-sets i.add{position:relative}
+.mini::after,.mask .iconbtn::after,.f-sets i.add::after{content:"";position:absolute;inset:-8px}
+.circ::after{content:"";position:absolute;inset:-5px}
+
+/* P0-3: lighter modal blur for Android WebView GPU + strict scroll containment */
+body:has(#sheet.on) :is(.top,main,.dock,.mini-pl,.focus.on),
+body:has(>.mask) :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(3px) saturate(.94)}
+body:has(>.mask) #sheet.on .panel,
+.mask:has(~ .mask)>.sheet{filter:blur(2.5px) saturate(.94)}
+.sheet,.sheet .panel,.mask,.mask .sheet,.mask .form-body{overscroll-behavior:contain}
+.sheet .panel,.mask .sheet{contain:layout style}
+
+/* P0-4: off-screen list rendering isolation */
+.xlog,.tfood{content-visibility:auto;contain-intrinsic-size:auto 72px}
+
+/* P0-5: native app scroll, scrollbar & text-selection hygiene */
+html,body{overscroll-behavior-y:none;scrollbar-width:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"],.selectable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+*::-webkit-scrollbar{display:none}
+button,a,[role="button"],.dd,.tile,.pill,.f-sets i{touch-action:manipulation}
+
+/* P1-6: lift 11px micro-labels & prevent orphan Chinese headline wraps */
+.eyebrow,.pill,.tbl th,.stats span,.mask .flabel{font-size:12px}
+h1,h2,h3,.sh-h h3{text-wrap:balance}
+
+/* P1-7: remove idle infinite animations to save battery on workout screens */
+.bar i{animation:none}
+.boxbtn.can{animation:none}
+
+/* P1-8: upgrade html.glass with atmospheric-glass specular top rim & contrast floor */
+html:root.glass.glass.glass .dock{
+  background:var(--g-key,linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02))),color-mix(in srgb,var(--gl-dock,#202024) 24%,transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(1.85);backdrop-filter:blur(16px) saturate(1.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 28px -10px rgba(0,0,0,.22)}
+html:root.glass.glass.glass .mini-pl{
+  background:var(--g-slab,linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.02))),color-mix(in srgb,var(--gl-mp,#fff) 28%,transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(1.85);backdrop-filter:blur(16px) saturate(1.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 10px 26px -10px rgba(0,0,0,.18)}
+:root[data-mode="dark"].glass.glass.glass :is(.dock,.mini-pl){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 30px -10px rgba(0,0,0,.55)}
