@@ -80,56 +80,117 @@
     return h >>> 0;
   }
 
-  /* Perceptual color signature for all 20 MiniDisc shells (calibrated to real album cover distributions) */
+  /* Return only discs whose artwork is loaded so a blank/transparent shell can never appear */
+  function mdAvailDiscs(){
+    const art = window.MD_ART;
+    if(!art) return MD_DISCS;
+    const ok = MD_DISCS.filter(id => !!art[id]);
+    return ok.length ? ok : MD_DISCS;
+  }
+
+  /* Self-heal: if an older cached index.html omitted art shards 9-11, load them dynamically */
+  let mdShardsRequested = false;
+  function mdEnsureArtShards(){
+    if(mdShardsRequested || typeof document === "undefined" || !document.head) return;
+    const art = window.MD_ART || {};
+    const missing = [
+      ["emerald", "js/mdflow-art-9.js"],
+      ["obsidian", "js/mdflow-art-10.js"],
+      ["teal", "js/mdflow-art-11.js"]
+    ].filter(([k]) => !art[k]);
+    if(!missing.length) return;
+    mdShardsRequested = true;
+    let left = missing.length;
+    for(const [, src] of missing){
+      const sc = document.createElement("script");
+      sc.src = src + "?v=41";
+      sc.async = true;
+      sc.onload = sc.onerror = () => {
+        if(--left <= 0){
+          MD_ART_META.clear();
+          mdSync(true);
+        }
+      };
+      document.head.appendChild(sc);
+    }
+  }
+
+  function mdRgbToHsl(r, g, b){
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    let h = 0;
+    if(d > 1e-5){
+      if(mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+      else if(mx === g) h = ((b - r) / d + 2) * 60;
+      else h = ((r - g) / d + 4) * 60;
+    }
+    const l = (mx + mn) * 50;
+    const s = d > 1e-5 ? d / (1 - Math.abs(mx + mn - 1)) : 0;
+    return { h, s, l };
+  }
+
+  /* Hue-first + neutral-regime color signatures for all 20 MiniDisc shells */
   const MD_PAL = {
-    cobalt:    { r: 34,  g: 82,  b: 198, l: 82,  s: .66, light: 0 },
-    smoke:     { r: 74,  g: 78,  b: 86,  l: 77,  s: .14, light: 0 },
-    amber:     { r: 210, g: 128, b: 42,  l: 142, s: .66, light: 0 },
-    clear:     { r: 146, g: 156, b: 168, l: 154, s: .16, light: 1 },
-    mint:      { r: 96,  g: 192, b: 172, l: 162, s: .44, light: 1 },
-    sony80:    { r: 174, g: 180, b: 188, l: 179, s: .11, light: 1 },
-    sonyes:    { r: 204, g: 202, b: 196, l: 202, s: .10, light: 2 },
-    victor:    { r: 72,  g: 166, b: 218, l: 145, s: .60, light: 0 },
-    axia:      { r: 42,  g: 46,  b: 54,  l: 45,  s: .15, light: 0 },
-    zebra:     { r: 190, g: 188, b: 184, l: 188, s: .10, light: 1 },
-    himd:      { r: 30,  g: 96,  b: 216, l: 90,  s: .68, light: 0 },
-    crimson:   { r: 192, g: 38,  b: 50,  l: 86,  s: .68, light: 0 },
-    sailor:    { r: 220, g: 126, b: 172, l: 160, s: .52, light: 1 },
-    butterfly: { r: 24,  g: 138, b: 182, l: 110, s: .68, light: 0 },
-    emerald:   { r: 32,  g: 164, b: 86,  l: 116, s: .66, light: 0 },
-    bronze:    { r: 126, g: 86,  b: 48,  l: 92,  s: .50, light: 0 },
-    obsidian:  { r: 26,  g: 26,  b: 32,  l: 27,  s: .12, light: 0 },
-    gold:      { r: 212, g: 168, b: 74,  l: 168, s: .58, light: 1 },
-    violet:    { r: 126, g: 70,  b: 186, l: 100, s: .60, light: 0 },
-    teal:      { r: 24,  g: 118, b: 114, l: 90,  s: .64, light: 0 }
+    obsidian:  { neu: 1, h: 240, l: 11, s: .06, light: 0 },
+    axia:      { neu: 1, h: 220, l: 21, s: .08, light: 0 },
+    smoke:     { neu: 1, h: 220, l: 34, s: .08, light: 0 },
+    clear:     { neu: 1, h: 210, l: 54, s: .08, light: 1 },
+    sony80:    { neu: 1, h: 215, l: 67, s: .07, light: 1 },
+    zebra:     { neu: 1, h: 40,  l: 76, s: .06, light: 1 },
+    sonyes:    { neu: 1, h: 45,  l: 86, s: .06, light: 2 },
+    crimson:   { neu: 0, h: 356, l: 42, s: .72, light: 0 },
+    amber:     { neu: 0, h: 26,  l: 52, s: .72, light: 0 },
+    bronze:    { neu: 0, h: 32,  l: 34, s: .44, light: 0 },
+    gold:      { neu: 0, h: 46,  l: 64, s: .56, light: 1 },
+    emerald:   { neu: 0, h: 142, l: 44, s: .65, light: 0 },
+    mint:      { neu: 0, h: 165, l: 64, s: .46, light: 1 },
+    teal:      { neu: 0, h: 182, l: 36, s: .56, light: 0 },
+    butterfly: { neu: 0, h: 198, l: 44, s: .68, light: 0 },
+    victor:    { neu: 0, h: 206, l: 58, s: .64, light: 0 },
+    himd:      { neu: 0, h: 218, l: 40, s: .72, light: 0 },
+    cobalt:    { neu: 0, h: 226, l: 34, s: .68, light: 0 },
+    violet:    { neu: 0, h: 274, l: 46, s: .58, light: 0 },
+    sailor:    { neu: 0, h: 338, l: 66, s: .48, light: 1 }
   };
   const MD_ART_META = new Map();
   const MD_ART_PEND = new Map();
 
   function mdDiscFor(seed, idxOffset){
-    return MD_DISCS[(mdHash(seed) + (idxOffset || 0)) % MD_DISCS.length];
+    const avail = mdAvailDiscs();
+    return avail[(mdHash(seed) + (idxOffset || 0)) % avail.length];
   }
 
   function mdPickByColor(r, g, b, avgL, avgS){
+    const avail = mdAvailDiscs();
+    const hsl = mdRgbToHsl(r, g, b);
+    const covL = avgL / 2.55;
+    const chroma = Math.max(hsl.s * .72 + avgS * .28, avgS * .85);
     const scored = [];
     let bestScore = 1e9;
-    for(const id of MD_DISCS){
+    for(const id of avail){
       const p = MD_PAL[id];
       if(!p) continue;
-      let sc = Math.hypot((r - p.r) * .9, (g - p.g), (b - p.b) * .9)
-        + Math.abs(avgL - p.l) * .60
-        + Math.abs(avgS - p.s) * 115;
+      let sc;
+      if(p.neu){
+        const colorPen = chroma > .18 ? (chroma - .18) * 320 : 0;
+        sc = Math.abs(covL - p.l) * 1.85 + Math.abs(avgS - p.s) * 95 + colorPen;
+      }else{
+        let dh = Math.abs(hsl.h - p.h);
+        if(dh > 180) dh = 360 - dh;
+        const grayPen = chroma < .16 ? (.16 - chroma) * 360 : 0;
+        sc = dh * 1.45 + Math.abs(covL - p.l) * .85 + Math.abs(chroma - p.s) * 48 + grayPen;
+      }
       /* Prevent stark light/dark clashing (e.g. white shell on black cover) */
-      if(avgL < 95 && p.light === 2) sc += 240;
-      else if(avgL < 75 && p.light === 1) sc += 110;
-      else if(avgL > 185 && p.l < 70) sc += 160;
+      if(covL < 38 && p.light === 2) sc += 180;
+      else if(covL < 28 && p.light === 1) sc += 95;
+      else if(covL > 76 && p.l < 26) sc += 130;
       scored.push({ id, sc });
       if(sc < bestScore) bestScore = sc;
     }
     /* When multiple discs match well within a tight perceptual margin, pick one at random */
-    const margin = Math.min(36, bestScore * .22 + 18);
+    const margin = Math.min(18, bestScore * .22 + 9);
     const pool = scored.filter(x => x.sc <= bestScore + margin);
-    return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : "axia";
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : avail[0];
   }
 
   /* Build a sticker bg color from cover RGB + guaranteed WCAG >= 5.5:1 ink & muted colors */
@@ -226,7 +287,8 @@
   }
 
   function mdShellBg(disc){
-    const u = window.MD_ART && window.MD_ART[disc];
+    const art = window.MD_ART;
+    const u = art && (art[disc] || art[mdAvailDiscs()[0]]);
     return u ? "url('" + u + "')" : "";
   }
 
@@ -555,6 +617,7 @@
     };
   }
 
+  mdEnsureArtShards();
   mdDedupBuys();
   mdSync(false);
 })();

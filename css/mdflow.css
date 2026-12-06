@@ -140,9 +140,9 @@ html.mdflow .cflow .cf-card.md-shell .md-info{
   position:relative;
   z-index:2;
   flex:none;
-  margin-top:-22px;
-  padding:19px 7px 6.5px 7px;
-  background:linear-gradient(180deg,transparent 0px,color-mix(in srgb,var(--md-info-bg) 55%,transparent) 11px,color-mix(in srgb,var(--md-info-bg) 92%,transparent) 19px,var(--md-info-bg) 25px);
+  margin-top:-34px;
+  padding:28px 7px 6.5px 7px;
+  background:linear-gradient(180deg,transparent 0px,color-mix(in srgb,var(--md-info-bg) 38%,transparent) 12px,color-mix(in srgb,var(--md-info-bg) 78%,transparent) 22px,color-mix(in srgb,var(--md-info-bg) 96%,transparent) 29px,var(--md-info-bg) 35px);
   color:var(--md-info-ink);
   display:flex;
   flex-direction:column;
@@ -150,10 +150,10 @@ html.mdflow .cflow .cf-card.md-shell .md-info{
 }
 html.mdflow .cflow .cf-card.md-shell h2{
   font-family:var(--disp,inherit);
-  font-size:14px;
+  font-size:16px;
   font-weight:750;
-  line-height:1.2;
-  max-height:2.5em;
+  line-height:1.18;
+  max-height:2.45em;
   width:100%;
   margin:0;
   color:var(--md-info-ink);
