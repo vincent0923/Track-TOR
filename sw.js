@@ -1,5 +1,5 @@
 // Service Worker for 薄g (bG) PWA
-const CACHE_NAME = "tracktor-pwa-v43";
+const CACHE_NAME = "tracktor-pwa-v44";
 const ASSETS = [
   "./",
   "./index.html",
