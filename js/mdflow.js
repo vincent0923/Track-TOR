@@ -1,7 +1,7 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
    Unlocked in Effects for 360 G (3 × 120 G theme price).
    Applies ONLY to Cover Flow themes (never iPod themes).
-   Uses 11 factory-matched photorealistic MiniDisc shells (window.MD_ART in js/mdflow-art.js),
+   Uses 14 factory-matched photorealistic MiniDisc shells (window.MD_ART in js/mdflow-art.js),
    with an optional Effects toggle ("随机混搭滑盖") to mix-and-match shutters (window.MD_SHUTTERS). */
 (function(){
   const MDF_PRICE = 360;            /* 3 themes × 120 G */
@@ -9,7 +9,7 @@
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
   const MDF_KEY = PREFIX + "mdflow";
   const MDMIX_KEY = PREFIX + "mdmix";
-  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "zebra", "himd"];
+  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "zebra", "himd", "crimson", "sailor", "butterfly"];
   const MD_SALT = Math.floor(Math.random() * 1e6);
 
   const MD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -21,6 +21,12 @@
   const MIX_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
     + '<path d="M16 3h5v5M4 20l17-17M21 16v5h-5M15 15l6 6M4 4l5 5"/>'
     + '</svg>';
+
+  const MD_HEAD = '<div class="md-head" aria-hidden="true">'
+    + '<svg class="md-head-svg" viewBox="0 0 160 15" preserveAspectRatio="xMinYMid meet">'
+    + '<path d="M2 11.2L6.4 3.8L10.8 11.2Z" fill="currentColor"/>'
+    + '<text x="15" y="10.8" font-size="7.4" font-weight="700" letter-spacing="0.55" fill="currentColor" font-family="system-ui,-apple-system,sans-serif">INSERT THIS END</text>'
+    + '</svg></div>';
 
   const mdIsIpod = () => "ipod" in document.documentElement.dataset;
 
@@ -187,7 +193,7 @@
         + (mixDisabled ? ' aria-disabled="true"' : '') + '>'
         + MIX_ICON
         + '<span class="sp"><span>' + T("MDFlow 随机混搭滑盖", "MDFlow random shutter mix") + '</span>'
-        + '<small class="mdf-sub">' + T("关闭时使用 11 款原配碟身与滑盖", "Off uses 11 factory-matched shells & shutters") + '</small>'
+        + '<small class="mdf-sub">' + T("关闭时使用 14 款原配碟身与滑盖", "Off uses 14 factory-matched shells & shutters") + '</small>'
         + '</span>'
         + '<span class="sw" aria-hidden="true"></span>'
         + '</button>';
@@ -269,7 +275,7 @@
       if(!mdFlowActive()) return origCfCard.apply(this, arguments);
       const e = run.p.ex[i], a = run.sets[i];
       const vs = a.map(x => x.v);
-      const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join(" · ");
+      const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");
       const disc = mdDiscFor(run.sid || "md", i);
       const shellBg = mdShellBg(disc);
       const covers = mdRecentCovers();
@@ -281,6 +287,7 @@
         + (shellBg ? ' style="background-image:' + shellBg + '"' : '')
         + ' data-i="' + i + '" role="option" aria-selected="' + (i === run.ex) + '">'
         + '<div class="md-sticker">'
+        +   MD_HEAD
         +   '<div class="md-art"' + artStyle + '></div>'
         +   '<div class="md-info">'
         +     '<h2>' + esc(NS(e)) + '</h2>'
@@ -312,11 +319,18 @@
     el.style.backgroundRepeat = "";
     el.style.backgroundPosition = "";
 
-    const title = s && s.title ? esc(s.title) : "MiniDisc";
-    const artist = s && s.artist ? esc(s.artist) : "74 MIN · STEREO";
+    const rawTitle = (s && s.title) || "MiniDisc";
+    const rawArtist = (s && s.artist) || "74 MIN · STEREO";
+    const vlen = str => Array.from(String(str)).reduce((a, c) => a + (c.charCodeAt(0) > 127 ? 1.75 : /[A-Z]/.test(c) ? 1.15 : /[\s.,'":;ilI|!]/.test(c) ? .55 : 1), 0);
+    const tl = vlen(rawTitle), al = vlen(rawArtist);
+    const tf = tl <= 12 ? 10 : tl <= 18 ? 9 : tl <= 28 ? 8 : 7.2;
+    const af = al <= 14 ? 8 : al <= 22 ? 7.2 : 6.4;
+    const title = esc(rawTitle);
+    const artist = esc(rawArtist);
     el.innerHTML = '<div class="md-sticker">'
+      +   MD_HEAD
       +   '<div class="md-art">' + innerNote + '</div>'
-      +   (showFoot ? '<div class="md-foot"><b>' + title + '</b><small>' + artist + '</small></div>' : '')
+      +   (showFoot ? '<div class="md-foot" style="--md-tf:' + tf + 'px;--md-af:' + af + 'px"><b>' + title + '</b><small>' + artist + '</small></div>' : '')
       + '</div>'
       + mdMixShutterHtml(disc, seed, 0);
 
