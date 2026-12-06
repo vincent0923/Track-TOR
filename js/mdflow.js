@@ -24,9 +24,28 @@
 
   const mdIsIpod = () => "ipod" in document.documentElement.dataset;
 
+  function mdDedupBuys(){
+    try{
+      if(typeof state === "undefined" || !state || !state.settings || !Array.isArray(state.settings.buys)) return;
+      let seen = false, changed = false;
+      const cleaned = [];
+      for(const b of state.settings.buys){
+        if(b && b.id === MDF_BUY_ID){
+          if(seen){ changed = true; continue; }
+          seen = true;
+        }
+        cleaned.push(b);
+      }
+      if(changed){
+        state.settings.buys = cleaned;
+        if(typeof lsSave === "function") lsSave();
+      }
+    }catch(e){}
+  }
+
   function mdFlowOwned(){
     try{
-      return !!(window.state && state.settings && Array.isArray(state.settings.buys)
+      return !!(typeof state !== "undefined" && state && state.settings && Array.isArray(state.settings.buys)
         && state.settings.buys.some(b => b && b.id === MDF_BUY_ID));
     }catch(e){ return false; }
   }
@@ -137,6 +156,7 @@
 
   /* ---------- 1. Effects sheet integration (fxSheet) ---------- */
   function mdInjectFxRow(){
+    mdDedupBuys();
     const list = document.querySelector("#sheet .setlist");
     if(!list || list.querySelector('[data-act="mdflow"]')) return;
     const own = mdFlowOwned();
@@ -345,5 +365,6 @@
     };
   }
 
+  mdDedupBuys();
   mdSync(false);
 })();
