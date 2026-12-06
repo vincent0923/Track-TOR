@@ -1,11 +1,13 @@
 // Service Worker for 薄g (bG) PWA
-const CACHE_NAME = "tracktor-pwa-v25";
+const CACHE_NAME = "tracktor-pwa-v27";
 const ASSETS = [
   "./",
   "./index.html",
   "./css/p1.css",
   "./css/focus-cflow.css",
+  "./css/native-polish.css",
   "./css/focus-ipod.css",
+  "./css/ipod-hd.css",
   "./js/early.js",
   "./js/hant.js",
   "./js/core.js",
@@ -20,8 +22,16 @@ const ASSETS = [
   "./js/engine.js",
   "./js/scratch.js",
   "./js/p1.js",
+  "./js/pwa-update.js",
   "./js/p1focus.js",
   "./js/p1cflow.js",
+  "./js/ipod-art-ipc.js",
+  "./js/ipod-art-ipu2.js",
+  "./js/ipod-art-ipclr.js",
+  "./js/ipod-art-ipsmk.js",
+  "./js/ipod-art-ipylw.js",
+  "./js/ipod-art-ipgrn.js",
+  "./js/ipod-art-ipice.js",
   "./js/p1ipod.js",
   "./js/p1settings.js",
   "./js/p1day.js",
@@ -75,7 +85,7 @@ self.addEventListener("fetch", (e) => {
   // pick up old ones; when a newly stamped copy is stored, the copies with older stamps are dropped.
   if (e.request.mode === "navigate" || /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.endsWith("/")) {
     e.respondWith(
-      fetch(e.request).then((resp) => {
+      fetch(e.request, { cache: "no-cache" }).then((resp) => {
         if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy).then(() => {
