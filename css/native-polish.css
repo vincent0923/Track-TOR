@@ -27,7 +27,6 @@ html,body{overscroll-behavior-y:none;scrollbar-width:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"],.selectable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 *::-webkit-scrollbar{display:none}
-button,a,[role="button"],.dd,.tile,.pill,.f-sets i{touch-action:manipulation}
 
 /* P1-6: lift 11px micro-labels & prevent orphan Chinese headline wraps */
 .eyebrow,.pill,.tbl th,.stats span,.mask .flabel{font-size:12px}
