@@ -527,22 +527,31 @@
       const e = run.p.ex[i], a = run.sets[i];
       const vs = a.map(x => x.v);
       const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");
-      const disc = mdDiscFor(run.sid || "md", i);
-      const shellBg = mdShellBg(disc);
       const useMusic = typeof cfMusicOn === "function" && cfMusicOn();
       const covers = useMusic ? mdRecentCovers() : [];
       const cov = covers.length ? covers[i % covers.length] : (typeof cfArt === "function" ? cfArt(i) : "");
       const cachedMeta = cov ? MD_ART_META.get(cov) : null;
+      const disc = (cachedMeta && cachedMeta.disc) || mdDiscFor(run.sid || "md", i);
+      const shellBg = mdShellBg(disc);
       const artStyle = cov
         ? ' style="background-image:url(\'' + esc(cov) + '\')"'
         : ' style="background-image:' + mdFallbackPattern(i) + '"';
       const cardStyle = (shellBg ? 'background-image:' + shellBg + ';' : '')
         + (cachedMeta ? '--md-info-bg:' + cachedMeta.bg + ';--md-info-ink:' + cachedMeta.ink + ';--md-info-mut:' + cachedMeta.mut + ';' : '');
       if(cov && !cachedMeta){
-        const idxCopy = i, covCopy = cov, seedCopy = (run.sid || "md") + ":" + i;
+        const idxCopy = i, covCopy = cov, sidCopy = run.sid || "md", seedCopy = sidCopy + ":" + i;
         mdSampleArtMeta(covCopy, seedCopy, meta => {
           document.querySelectorAll('.cf-card.md-shell[data-i="' + idxCopy + '"]').forEach(el => {
-            if(el.dataset.mdArt === covCopy) mdApplyStickerColors(el, meta);
+            if(el.dataset.mdArt !== covCopy) return;
+            mdApplyStickerColors(el, meta);
+            if(meta.disc && el.dataset.md !== meta.disc){
+              el.dataset.md = meta.disc;
+              el.style.backgroundImage = mdShellBg(meta.disc);
+              const oldSh = el.querySelector(".md-shut-img");
+              if(oldSh) oldSh.remove();
+              const shHtml = mdMixShutterHtml(meta.disc, sidCopy, idxCopy);
+              if(shHtml) el.insertAdjacentHTML("beforeend", shHtml);
+            }
           });
         });
       }
