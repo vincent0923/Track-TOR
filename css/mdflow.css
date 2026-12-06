@@ -124,35 +124,40 @@
 }
 .md-art svg{width:46%;height:46%;opacity:.75;color:#fff;position:relative;z-index:1}
 
-/* ---------- Cover Flow cards in MDFlow mode (enlarged 192x192 for crisp legibility) ---------- */
+/* ---------- Cover Flow cards in MDFlow mode (enlarged 234x234 extending into reflection zone) ---------- */
 html.mdflow .cflow{
-  --cf:min(192px,50vw);
+  --cf:min(234px,60vw);
   --slot:calc(var(--cf) * 0.6667);
-  height:calc(var(--cf) * 1.52 + 12px);
-  margin-bottom:calc(var(--cf) * -.28);
+  height:calc(var(--cf) * 1.32 + 10px);
+  margin-bottom:calc(var(--cf) * -.22);
 }
-html.mdflow .cf-rail{padding-top:14px}
+html.mdflow .cf-scroll{
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 77%,rgba(0,0,0,.38) 90%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0%,#000 77%,rgba(0,0,0,.38) 90%,transparent 100%);
+}
+html.mdflow .cf-rail{padding-top:8px}
 html.mdflow .cflow .cf-card.cf-card.md-shell{
   padding:0;
   border:none!important;
   display:block;
   text-align:left;
   color:var(--md-info-ink);
+  -webkit-box-reflect:below 4px linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0) 68%,rgba(0,0,0,.09) 86%,rgba(0,0,0,.24) 100%);
 }
-html.mdflow .cflow .cf-card.md-shell{--md-cut:7.5px}
-html.mdflow .cflow .cf-card.md-shell .md-head{height:9px;padding:0 4.5px}
+html.mdflow .cflow .cf-card.md-shell{--md-cut:9px}
+html.mdflow .cflow .cf-card.md-shell .md-head{height:10.5px;padding:0 5px}
 html.mdflow .cflow .cf-card.md-shell .md-info{
   flex:none;
-  padding:4px 5.5px 4px 5.5px;
+  padding:5px 6.5px 5.5px 6.5px;
   background:var(--md-info-bg);
   color:var(--md-info-ink);
   display:flex;
   flex-direction:column;
-  gap:2px;
+  gap:2.5px;
 }
 html.mdflow .cflow .cf-card.md-shell h2{
   font-family:var(--disp,inherit);
-  font-size:11.5px;
+  font-size:13.5px;
   font-weight:750;
   line-height:1.18;
   max-height:2.4em;
@@ -171,12 +176,12 @@ html.mdflow .cflow .cf-card.md-shell .md-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:3px;
-  min-height:11px;
-  padding-right:6.5px;
+  gap:3.5px;
+  min-height:13px;
+  padding-right:8px;
 }
 html.mdflow .cflow .cf-card.md-shell .cf-sum{
-  font-size:9.2px;
+  font-size:10.8px;
   font-weight:700;
   letter-spacing:-.02em;
   color:var(--md-info-mut);
@@ -187,18 +192,18 @@ html.mdflow .cflow .cf-card.md-shell .cf-sum{
   white-space:nowrap;
 }
 html.mdflow .cflow .cf-card.md-shell .cf-sum small{
-  font-size:.8em;
+  font-size:.82em;
   margin-left:.08em;
 }
 html.mdflow .cflow .cf-card.md-shell .cf-pips{
   display:flex;
   flex:none;
-  gap:2.2px;
+  gap:2.5px;
   align-items:center;
 }
 html.mdflow .cflow .cf-card.md-shell .cf-pips i{
-  width:3.8px;
-  height:3.8px;
+  width:4.5px;
+  height:4.5px;
   background:color-mix(in srgb,var(--md-info-ink) 28%,transparent);
 }
 html.mdflow .cflow .cf-card.md-shell .cf-pips i.dn{
