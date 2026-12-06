@@ -86,7 +86,7 @@
 
   function mdShellBg(disc){
     const u = window.MD_ART && window.MD_ART[disc];
-    return u ? 'url("' + u + '")' : "";
+    return u ? "url('" + u + "')" : "";
   }
 
   function mdMixShutterHtml(disc, seed, idxOffset){
@@ -146,7 +146,7 @@
   function mdSync(refreshFocus){
     const on = mdFlowActive();
     document.documentElement.classList.toggle("mdflow", on);
-    if(on && typeof spMdCovers === "function" && typeof SP !== "undefined" && SP.tok && !SP.demo){
+    if(on && typeof cfMusicOn === "function" && cfMusicOn() && typeof spMdCovers === "function" && typeof SP !== "undefined" && SP.tok && !SP.demo){
       spMdCovers();
     }
     const mini = document.getElementById("mini");
@@ -211,6 +211,10 @@
   }
 
   document.addEventListener("click", function(e){
+    if(e.target.closest && e.target.closest('[data-act="cfart"]')){
+      if(mdFlowActive()) setTimeout(() => mdSync(true), 0);
+      return;
+    }
     const mixBtn = e.target.closest && e.target.closest('[data-act="mdmix"]');
     if(mixBtn){
       if(!mdFlowActive()) return;
@@ -278,8 +282,9 @@
       const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");
       const disc = mdDiscFor(run.sid || "md", i);
       const shellBg = mdShellBg(disc);
-      const covers = mdRecentCovers();
-      const cov = covers.length ? covers[i % covers.length] : "";
+      const useMusic = typeof cfMusicOn === "function" && cfMusicOn();
+      const covers = useMusic ? mdRecentCovers() : [];
+      const cov = covers.length ? covers[i % covers.length] : (typeof cfArt === "function" ? cfArt(i) : "");
       const artStyle = cov
         ? ' style="background-image:url(\'' + esc(cov) + '\')"'
         : ' style="background-image:' + mdFallbackPattern(i) + '"';
