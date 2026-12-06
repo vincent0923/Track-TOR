@@ -64,6 +64,7 @@ const SCR=(function(){
     el.addEventListener("pointerdown",e=>{if(done||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);root.classList.add("touched");const p=at(e);last=p;scratch(p,p)});
     el.addEventListener("pointermove",e=>{const f=last;if(!f||done)return;const p=at(e);last=p;scratch(f,p)});
     const rel=()=>{last=null};el.addEventListener("pointerup",rel);el.addEventListener("pointercancel",rel);
+    ["touchstart","touchmove","touchend"].forEach(k=>root.addEventListener(k,e=>{if(!done)e.stopPropagation()},{passive:true}));
     el.addEventListener("keydown",e=>{if(done||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();reveal()});
     return {reveal}}
   return {mount}})();

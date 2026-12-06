@@ -52,7 +52,7 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
   const th=document.documentElement.dataset.theme,md=document.documentElement.dataset.mode;
   const photo=typeof IP_SHELL!=="undefined"&&IP_SHELL[th]&&!(th==="ipc"&&md==="dark");
   f.innerHTML='<div class="f-top ip-top"><button class="mini" data-act="fleave" data-hold aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+SAVE_ICON+'</button><button class="mini" data-act="fmove" data-hold aria-label="'+T('按住加一个动作','Hold to add a move')+'">'+ICON.addMove+'</button><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
-    +'<div class="f-body ip-body" id="fBody"><div class="ip3d'+(photo?" ip-photo3d":"")+'"><div class="ipod'+(photo?" ip-photo":"")+'">'+(photo?"":(ipodDeco[th]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i>')+'<i class="ip-dim" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
+    +'<div class="f-body ip-body" id="fBody"><div class="ip3d'+(photo?" ip-photo3d":"")+'"><div class="ipod'+(photo?" ip-photo":"")+'">'+(photo?"":(ipodDeco[th]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i>')+'<i class="ip-dim" aria-hidden="true"></i><i class="ip-rim" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
   /* the wheel stays the same element, so a finger still on it keeps turning across a redraw */
   if(old){f.querySelector(".ip-wheel").replaceWith(old)}else ipWheel(f.querySelector(".ip-wheel"));
   ipTiltBind();
