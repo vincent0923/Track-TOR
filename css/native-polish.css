@@ -47,3 +47,10 @@ html:root.glass.glass.glass .mini-pl{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.36),0 10px 26px -10px rgba(0,0,0,.18)}
 :root[data-mode="dark"].glass.glass.glass :is(.dock,.mini-pl){
   box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 30px -10px rgba(0,0,0,.55)}
+
+/* P1-9: high-FPS Cover Flow + uninterrupted weather canvas compositing (zero visual downgrade) */
+html.cfmove #wx,html.cfmove #wxs{opacity:1!important}
+#wx,#wxs{will-change:transform;contain:strict}
+.cf-scroll{touch-action:pan-x;contain:layout style}
+.cf-slot{contain:layout style}
+.cflow .cf-card.cf-card{contain:layout style;backface-visibility:hidden}

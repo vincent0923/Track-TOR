@@ -42,7 +42,7 @@ function wxDark(){return document.documentElement.dataset.mode==="dark"}
 function wxCanvas(){if(WX.cv)return;const mk=id=>{const cv=document.createElement("canvas");cv.id=id;cv.className="wxl";cv.setAttribute("aria-hidden","true");document.body.appendChild(cv);return cv};
   WX.cs=mk("wxs");WX.cx=WX.cs.getContext("2d");WX.cv=mk("wx");WX.ctx=WX.cv.getContext("2d");wxResize();addEventListener("resize",wxResize)}
 function wxResize(){if(!WX.cv)return;WX.dpr=Math.min(2,devicePixelRatio||1);WX.W=innerWidth;WX.H=innerHeight;
-  [WX.cv,WX.cs].forEach(c=>{c.width=WX.W*WX.dpr;c.height=WX.H*WX.dpr});WX.sSig=null;WX.dyn=1}
+  [WX.cv,WX.cs].forEach(c=>{c.width=WX.W*WX.dpr;c.height=WX.H*WX.dpr});WX.sSig=null;WX.dyn=1;WX.dirty=null}
 const wxReduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* which way is down on the screen: from the phone's tilt (flat on a table, nothing runs) */
 function wxOrient(e){if(e.beta==null||e.gamma==null)return;const rad=Math.PI/180,b=e.beta*rad,g=e.gamma*rad;
@@ -53,7 +53,7 @@ function wxTiltOn(){if(wxTiltOn.done)return;const D=window.DeviceOrientationEven
   else{wxTiltOn.done=true;addEventListener("deviceorientation",wxOrient)}}
 function wxApply(fx,lv){fx=fx||"none";if(fx!==WX.fx){WX.drops=[];WX.flakes=[]}WX.fx=fx;WX.lv=lv||1;
   if(fx==="none"){cancelAnimationFrame(WX.raf);WX.raf=0;if(WX.cv){[WX.ctx,WX.cx].forEach(g=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,WX.cv.width,WX.cv.height)});WX.cv.hidden=WX.cs.hidden=true;WX.sSig=null}return}
-  wxCanvas();WX.cv.hidden=WX.cs.hidden=false;WX.sSig=null;WX.dyn=1;if(!window.DeviceOrientationEvent||typeof DeviceOrientationEvent.requestPermission!=="function")wxTiltOn();
+  wxCanvas();WX.cv.hidden=WX.cs.hidden=false;WX.sSig=null;WX.dyn=1;WX.dirty=null;if(!window.DeviceOrientationEvent||typeof DeviceOrientationEvent.requestPermission!=="function")wxTiltOn();
   if(fx==="rain"&&!WX.drops.length){const n=[8,13,18][WX.lv-1];for(let i=0;i<n;i++)WX.drops.push(wxDrop())}
   if(!WX.raf&&!document.hidden){WX.last=performance.now();WX.raf=requestAnimationFrame(wxTick)}}
 /* an uneven outline: 10 radii around the bead, smoothed; small beads are almost round */
@@ -102,24 +102,40 @@ function wxRain(dt,noNew){const lv=WX.lv-1,D=WX.drops,m=Math.hypot(WX.gx,WX.gy),
 function wxPath(g,d,run){const n=d.k.length;const pts=d.k.map((k,i)=>{const a=i/n*Math.PI*2;let x=Math.cos(a)*d.r*k,y=Math.sin(a)*d.r*k;
     if(y>0)y*=1.1;else y*=run?1.7:.92;if(run&&y<0)x*=1+y/(d.r*3.2);return [x,y]});
   g.beginPath();for(let i=0;i<=n;i++){const p=pts[i%n],q=pts[(i+1)%n],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2;if(i===0)g.moveTo(mx,my);else g.quadraticCurveTo(p[0],p[1],mx,my)}g.closePath()}
+/* retina offscreen sprite per drop: identical glass-bead visuals, 0 per-frame path/clip/gradient cost */
+function wxDropSprite(d,r,dark,run){const dpr=WX.dpr||1,rq=Math.max(.6,Math.round(r*4)/4),key=(dark?1:0)+"|"+(run?1:0)+"|"+rq+"|"+dpr;
+  if(d._sp&&d._sp.key===key&&d._sp.k===d.k)return d._sp;
+  const pad=Math.ceil(rq*2.6+3),w=pad*2,h=Math.ceil(rq*4.4+6),ox=pad,oy=Math.ceil(rq*2.6+3);
+  const cv=document.createElement("canvas");cv.width=Math.max(2,Math.ceil(w*dpr));cv.height=Math.max(2,Math.ceil(h*dpr));
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,ox*dpr,oy*dpr);const dd={r:rq,k:d.k};
+  /* the shadow it casts, a little downhill */
+  g.save();g.translate(0,rq*.3);wxPath(g,dd,run);g.fillStyle=dark?"rgba(0,0,0,.32)":"rgba(30,50,80,.14)";g.fill();g.restore();
+  /* body: almost clear, darker toward the uphill rim where the edge bends the light away */
+  wxPath(g,dd,run);g.save();g.clip();
+  const b=g.createLinearGradient(0,-rq*1.4,0,rq);b.addColorStop(0,dark?"rgba(150,175,210,.30)":"rgba(40,60,90,.34)");b.addColorStop(.45,dark?"rgba(255,255,255,.05)":"rgba(255,255,255,.12)");b.addColorStop(1,dark?"rgba(255,255,255,.08)":"rgba(255,255,255,.2)");
+  g.fillStyle=b;g.fillRect(-rq*2,-rq*2.5,rq*4,rq*4.5);
+  /* a lens: the bright sky above shows upside down at the downhill side */
+  if(rq>1.3){const l=g.createRadialGradient(0,rq*.55,0,0,rq*.55,rq*.95);l.addColorStop(0,dark?"rgba(225,240,255,.42)":"rgba(255,255,255,.85)");l.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=l;g.fillRect(-rq*2,-rq*2,rq*4,rq*4)}
+  g.restore();
+  /* the rim */
+  wxPath(g,dd,run);g.lineWidth=Math.max(.6,rq*.12);g.strokeStyle=dark?"rgba(170,195,225,.22)":"rgba(40,60,90,.22)";g.stroke();
+  /* glint uphill, not dead centre */
+  g.beginPath();g.ellipse(-rq*.3,-rq*.42,Math.max(.4,rq*.2),Math.max(.25,rq*.11),-.5,0,7);g.fillStyle="rgba(255,255,255,"+(dark?.75:.95)+")";g.fill();
+  return (d._sp={key,k:d.k,cv,w,h,ox,oy})}
+function wxFlakeSprite(dark){const dpr=WX.dpr||1,key=(dark?1:0)+"|"+dpr;if(WX._fsp&&WX._fsp.key===key)return WX._fsp.cv;
+  const S=32,cv=document.createElement("canvas");cv.width=cv.height=Math.ceil(S*dpr);const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
+  const cx=S/2,cy=S/2,r=10;
+  if(!dark){g.beginPath();g.arc(cx,cy+1.2,r+1.4,0,7);g.fillStyle="rgba(90,110,140,.22)";g.fill()}
+  const rg=g.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,"rgba(255,255,255,.95)");rg.addColorStop(1,"rgba(255,255,255,.25)");
+  g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=rg;g.fill();
+  WX._fsp={key,cv};return cv}
 function wxDrawDrop(g,d,dark){const life=d.melt?1-d.melt:1;if(life<=0)return;const run=d.slide||!!d.blow;
   if(run&&d.trail.length>2){g.save();g.lineCap="round";g.lineJoin="round";g.lineWidth=d.r*.75;g.strokeStyle=dark?"rgba(200,220,255,.07)":"rgba(80,100,130,.09)";
     g.beginPath();d.trail.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.restore()}
   const ang=d.blow?Math.atan2((d.lift||0)*.3+20,d.blow)-Math.PI/2:run?Math.atan2(WX.gy,WX.gx)-Math.PI/2:Math.atan2(WX.gy||1,WX.gx)-Math.PI/2+(d.rot||0),r=d.r*(d.melt?1-d.melt*.6:1);
-  g.save();g.globalAlpha=life;g.translate(d.x,d.y);g.rotate(ang);if(!run&&d.asp)g.scale(d.asp,1/Math.sqrt(d.asp));const dd={r,k:d.k};
-  /* the shadow it casts, a little downhill */
-  g.save();g.translate(0,r*.3);wxPath(g,dd,run);g.fillStyle=dark?"rgba(0,0,0,.32)":"rgba(30,50,80,.14)";g.fill();g.restore();
-  /* body: almost clear, darker toward the uphill rim where the edge bends the light away */
-  wxPath(g,dd,run);g.save();g.clip();
-  const b=g.createLinearGradient(0,-r*1.4,0,r);b.addColorStop(0,dark?"rgba(150,175,210,.30)":"rgba(40,60,90,.34)");b.addColorStop(.45,dark?"rgba(255,255,255,.05)":"rgba(255,255,255,.12)");b.addColorStop(1,dark?"rgba(255,255,255,.08)":"rgba(255,255,255,.2)");
-  g.fillStyle=b;g.fillRect(-r*2,-r*2.5,r*4,r*4.5);
-  /* a lens: the bright sky above shows upside down at the downhill side */
-  if(r>1.3){const l=g.createRadialGradient(0,r*.55,0,0,r*.55,r*.95);l.addColorStop(0,dark?"rgba(225,240,255,.42)":"rgba(255,255,255,.85)");l.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=l;g.fillRect(-r*2,-r*2,r*4,r*4)}
-  g.restore();
-  /* the rim */
-  wxPath(g,dd,run);g.lineWidth=Math.max(.6,r*.12);g.strokeStyle=dark?"rgba(170,195,225,.22)":"rgba(40,60,90,.22)";g.stroke();
-  /* glint uphill, not dead centre */
-  g.beginPath();g.ellipse(-r*.3,-r*.42,Math.max(.4,r*.2),Math.max(.25,r*.11),-.5,0,7);g.fillStyle="rgba(255,255,255,"+(dark?.75:.95)+")";g.fill();
+  const sp=wxDropSprite(d,r,dark,run);
+  g.save();g.globalAlpha=life;g.translate(d.x,d.y);g.rotate(ang);if(!run&&d.asp)g.scale(d.asp,1/Math.sqrt(d.asp));
+  g.drawImage(sp.cv,-sp.ox,-sp.oy,sp.w,sp.h);
   g.restore()}
 /* snow is on screen at once (the first flakes are spread over the whole screen, later ones start just above it); now
    and then a flake settles on the glass and melts into a bead of water, which then lives like rain: it dries, merges with
@@ -140,24 +156,31 @@ function wxLand(f){const r=1.6+f.r*.6,D=WX.drops,hit=D.find(d=>!d.slide&&!d.melt
 document.addEventListener("pointerdown",e=>{if(WX.fx==="none")return;if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")wxTiltOn();
   const x=e.clientX,y=e.clientY;WX.drops.forEach(d=>{if(!d.melt&&Math.hypot(d.x-x,d.y-y)<d.r+16)d.melt=.01});
   WX.flakes.forEach(f=>{if(!f.melt&&Math.hypot(f.x-x,f.y-y)<f.r+18)f.melt=.01})},{capture:true,passive:true});
-/* 30 frames a second is enough for drops and flakes and halves the cost of the full-screen canvas */
-/* while a finger is on the screen or something is still scrolling (WX.hold), the drops keep their last frame: the
-   full-screen redraw would compete with the scrolling for the main thread */
-function wxTick(now){if(now-WX.last<16||now<(WX.hold||0)||document.documentElement.classList.contains("touching")){if(now-WX.last>=16)WX.last=now;WX.raf=requestAnimationFrame(wxTick);return}const dt=Math.min(.07,(now-WX.last)/1000);WX.last=now;const g=WX.ctx,dark=wxDark(),reduce=wxReduced();
+/* smooth sprite-cached weather loop: keeps flowing at ~30fps during Cover Flow scroll/touch without pausing,
+   and uses dirty-rect clearing on the dynamic rain layer to save GPU bandwidth */
+function wxTick(now){const busy=now<(WX.hold||0)||document.documentElement.classList.contains("touching"),minStep=busy?32:16;
+  if(now-WX.last<minStep){WX.raf=requestAnimationFrame(wxTick);return}
+  const dt=Math.min(.07,(now-WX.last)/1000);WX.last=now;const g=WX.ctx,dark=wxDark(),reduce=wxReduced();
   g.setTransform(WX.dpr,0,0,WX.dpr,0,0);
   if(WX.fx==="rain"){if(!reduce)wxRain(dt);else WX.drops.forEach(d=>{if(d.melt)d.melt=Math.min(1,d.melt+dt*4)});
     const mov=d=>d.slide||d.blow||d.melt,still=WX.drops.filter(d=>!mov(d)),moving=WX.drops.filter(mov);
-    /* the resting layer: redrawn when its beads change (sizes counted in quarter pixels), the light turns or the tilt swings them 4°, at most four times a second */
-    let sig=(dark?"d":"l")+still.length+":"+Math.round(Math.atan2(WX.gy||1,WX.gx)/.07);for(const d of still)sig+=","+(d.x|0)+(d.r*4|0);
-    if(sig!==WX.sSig&&(now-(WX.sAt||0)>250||WX.sSig==null)){WX.sSig=sig;WX.sAt=now;const c=WX.cx;c.setTransform(WX.dpr,0,0,WX.dpr,0,0);c.clearRect(0,0,WX.W,WX.H);still.forEach(d=>wxDrawDrop(c,d,dark))}
-    if(moving.length||WX.dyn){g.clearRect(0,0,WX.W,WX.H);moving.forEach(d=>wxDrawDrop(g,d,dark));WX.dyn=moving.length>0}}
-  else{g.clearRect(0,0,WX.W,WX.H);
+    /* resting layer: skip non-urgent redraws mid-swipe so GPU stays free for Cover Flow */
+    if(!busy||WX.sSig==null){let sig=(dark?"d":"l")+still.length+":"+Math.round(Math.atan2(WX.gy||1,WX.gx)/.07);for(const d of still)sig+=","+(d.x|0)+(d.r*4|0);
+      if(sig!==WX.sSig&&(now-(WX.sAt||0)>250||WX.sSig==null)){WX.sSig=sig;WX.sAt=now;const c=WX.cx;c.setTransform(WX.dpr,0,0,WX.dpr,0,0);c.clearRect(0,0,WX.W,WX.H);still.forEach(d=>wxDrawDrop(c,d,dark))}}
+    if(moving.length||WX.dyn){
+      if(WX.dirty){const d=WX.dirty;g.clearRect(d.x,d.y,d.w,d.h)}else g.clearRect(0,0,WX.W,WX.H);
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+      moving.forEach(d=>{wxDrawDrop(g,d,dark);const p=d.r*3.2+6;x0=Math.min(x0,d.x-p);y0=Math.min(y0,d.y-p);x1=Math.max(x1,d.x+p);y1=Math.max(y1,d.y+p);
+        if(d.trail.length>2){for(const q of d.trail){x0=Math.min(x0,q.x-d.r-2);y0=Math.min(y0,q.y-d.r-2);x1=Math.max(x1,q.x+d.r+2);y1=Math.max(y1,q.y+d.r+2)}}});
+      WX.dyn=moving.length>0;
+      if(WX.dyn&&x1>x0){const rx=Math.max(0,Math.floor(x0)),ry=Math.max(0,Math.floor(y0)),rw=Math.min(WX.W-rx,Math.ceil(x1-rx)),rh=Math.min(WX.H-ry,Math.ceil(y1-ry));
+        WX.dirty=(rw*rh<WX.W*WX.H*.55)?{x:rx,y:ry,w:rw,h:rh}:null}else WX.dirty=null}}
+  else{WX.dirty=null;g.clearRect(0,0,WX.W,WX.H);
   if(WX.fx==="snow"){if(!reduce){wxSnow(dt);wxRain(dt,true)}else if(!WX.flakes.length){wxSnow(0);WX.flakes.forEach(f=>f.y=Math.random()*WX.H)}
     WX.drops.forEach(d=>wxDrawDrop(g,d,dark));
+    const fsp=wxFlakeSprite(dark);
     WX.flakes.forEach(f=>{const a=Math.max(0,Math.min(1,(WX.H-f.y)/120))*(f.melt?1-f.melt:1)*(1-(f.land||0)*.85),r=f.r*(f.melt?1+f.melt*.6:1)*(1-(f.land||0)*.3);
-      if(!dark){g.beginPath();g.arc(f.x,f.y+.6,r+.7,0,7);g.fillStyle="rgba(90,110,140,"+(.22*a)+")";g.fill()}
-      const rg=g.createRadialGradient(f.x,f.y,0,f.x,f.y,r);rg.addColorStop(0,"rgba(255,255,255,"+(.95*a)+")");rg.addColorStop(1,"rgba(255,255,255,"+(.25*a)+")");
-      g.beginPath();g.arc(f.x,f.y,r,0,7);g.fillStyle=rg;g.fill()})}
+      if(a<=.01)return;const sz=r*3.2;g.globalAlpha=a;g.drawImage(fsp,f.x-sz/2,f.y-sz/2,sz,sz)});g.globalAlpha=1}
   if(WX.sSig!==""){WX.sSig="";WX.cx.setTransform(1,0,0,1,0,0);WX.cx.clearRect(0,0,WX.cs.width,WX.cs.height)}}
   /* no motion wanted: draw once and stop */
   if(reduce&&!WX.drops.some(d=>d.melt>0&&d.melt<1)){WX.raf=0;return}

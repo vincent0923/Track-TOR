@@ -39,7 +39,7 @@ function cfCard(i,cls){const e=run.p.ex[i],a=run.sets[i],m=N(e).match(/[（(]([^
    bottom and right, drawn once on the record (nothing moves with the scrolling) */
 const CF_EDGES='<i class="cf-bev" aria-hidden="true"></i>';
 /* a move's name may take two lines on its record; one that still doesn't fit shrinks */
-function cfFit(){document.querySelectorAll(".cf-card h2").forEach(h=>{h.style.fontSize="";
+function cfFit(){document.querySelectorAll(".cf-card:not(.md-shell) h2").forEach(h=>{h.style.fontSize="";
   for(let k=0;k<14&&(h.scrollHeight>h.clientHeight+4||h.scrollWidth>h.clientWidth+1);k++){const f=parseFloat(getComputedStyle(h).fontSize);if(f<=11)break;h.style.fontSize=Math.max(11,f*.92)+"px"}})}
 /* the cover flow is the browser's own scrolling: the records sit in a row of narrow snap slots and CSS turns each one
    by where it is in the row (a scroll-driven animation, after Bramus's CSS Cover Flow demo on
@@ -50,10 +50,12 @@ function cfBind(sc,list){if(!sc)return;const slots=[...sc.querySelectorAll(".cf-
   const idx=()=>Math.max(0,Math.min(n-1,Math.round(sc.scrollLeft/sw)));
   sc.scrollLeft=Math.max(0,list.indexOf(run.ex))*sw;let shown=idx(),lx=sc.scrollLeft,lt=performance.now(),tm=0;
   const done=()=>{clearTimeout(tm);const ex=list[idx()];if(run&&!run.finished&&run.askFeel==null&&ex!=null&&ex!==run.ex){run.ex=ex;buzz(8);renderFocus(true)}};
-  /* while the row moves the rain fades out (a see-through layer is skipped by the GPU) and comes back once it rests */
-  const de=document.documentElement;let mvT=0;const still=()=>{de.classList.remove("cfmove")};
-  sc.addEventListener("scroll",()=>{const t=performance.now(),i=idx();if(typeof WX!=="undefined")WX.hold=t+250;if(!de.classList.contains("cfmove"))de.classList.add("cfmove");clearTimeout(mvT);mvT=setTimeout(still,220);if(i!==shown){cfTick(i-shown,Math.abs(sc.scrollLeft-lx)/Math.max(1,t-lt)*1000);buzz(4);shown=i}lx=sc.scrollLeft;lt=t;
-    clearTimeout(tm);tm=setTimeout(done,"onscrollend" in window?600:160)},{passive:true});
+  /* coalesce scroll reads into rAF for 120Hz responsiveness; rain stays visible (paced at 30fps via WX.hold) */
+  let raf=0;
+  const onFrame=()=>{raf=0;const t=performance.now(),x=sc.scrollLeft,i=Math.max(0,Math.min(n-1,Math.round(x/sw)));
+    if(i!==shown){cfTick(i-shown,Math.abs(x-lx)/Math.max(1,t-lt)*1000);buzz(4);shown=i}
+    lx=x;lt=t;clearTimeout(tm);tm=setTimeout(done,"onscrollend" in window?600:160)};
+  sc.addEventListener("scroll",()=>{if(typeof WX!=="undefined")WX.hold=performance.now()+200;if(!raf)raf=requestAnimationFrame(onFrame)},{passive:true});
   if("onscrollend" in window)sc.addEventListener("scrollend",done);
   slots.forEach((el,j)=>el.addEventListener("click",()=>{if(run.askFeel==null&&j!==idx())sc.scrollTo({left:j*sw,behavior:"smooth"})}));
   ["touchstart","touchmove","touchend"].forEach(k=>sc.addEventListener(k,e=>e.stopPropagation(),{passive:true}))}
