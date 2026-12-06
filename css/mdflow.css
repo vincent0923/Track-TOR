@@ -1,0 +1,212 @@
+/* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
+   11 factory-matched photorealistic MiniDisc shells with baked-in sliding shutters
+   (js/mdflow-art.js) and live recent-song album art mapped into the recessed sticker pocket.
+   Active only when html.mdflow is set (360 G unlock, Cover Flow themes only). */
+
+/* ---------- Effects sheet row (360 G price pill + iPod-theme note) ---------- */
+.mdf-opt{position:relative}
+.mdf-opt[aria-disabled="true"]{opacity:.48;pointer-events:none}
+.mdf-opt .sp{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mdf-opt .mdf-sub{font-size:12px;font-weight:500;color:var(--muted);line-height:1.25}
+.mdf-opt .pprice{flex:none;margin-left:8px}
+
+/* ---------- Photorealistic MiniDisc cartridge base ---------- */
+.md-shell{
+  --md-info-bg:#221A24;
+  --md-info-ink:#F5F3F7;
+  --md-info-mut:rgba(245,243,247,.68);
+  position:relative;
+  overflow:hidden;
+  background-color:transparent!important;
+  background-size:100% 100%!important;
+  background-position:center!important;
+  background-repeat:no-repeat!important;
+  border-radius:5%!important;
+  box-shadow:0 14px 26px -10px rgba(0,0,0,.55);
+}
+.md-shell[data-md="cobalt"]{--md-info-bg:#241926}
+.md-shell[data-md="smoke"]{--md-info-bg:#151820}
+.md-shell[data-md="amber"]{--md-info-bg:#1F1A12}
+.md-shell[data-md="clear"]{--md-info-bg:#18181D}
+.md-shell[data-md="mint"]{--md-info-bg:#162426}
+.md-shell[data-md="sony80"]{--md-info-bg:#171A21}
+.md-shell[data-md="sonyes"]{--md-info-bg:#F3F2EE;--md-info-ink:#18181A;--md-info-mut:rgba(24,24,26,.62)}
+.md-shell[data-md="victor"]{--md-info-bg:#102235}
+.md-shell[data-md="axia"]{--md-info-bg:#15161A}
+.md-shell[data-md="zebra"]{--md-info-bg:#F4F3EE;--md-info-ink:#141416;--md-info-mut:rgba(20,20,22,.62)}
+.md-shell[data-md="himd"]{--md-info-bg:#0E1E38}
+
+
+/* Optional randomized sliding shutter overlay (only rendered when mdMix toggle is ON) */
+.md-shut-img{
+  position:absolute;
+  left:59.72%;
+  top:37.22%;
+  width:40.28%;
+  height:26.94%;
+  z-index:3;
+  pointer-events:none;
+  background-size:100% 100%;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+
+/* Exact physical recessed sticker pocket:
+   left=8.1%, top=12.2%, width=50.3%, height=76.8% */
+.md-sticker{
+  position:absolute;
+  left:8.1%;
+  top:12.2%;
+  width:50.3%;
+  height:76.8%;
+  z-index:2;
+  border-radius:2.5px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  background:var(--md-info-bg);
+  box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(255,255,255,.12);
+}
+.md-art{
+  flex:1 1 auto;
+  min-height:0;
+  width:100%;
+  background-color:#26232D;
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  display:grid;
+  place-items:center;
+  position:relative;
+}
+.md-art::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(155deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 42%,rgba(0,0,0,.18) 100%);
+}
+.md-art svg{width:46%;height:46%;opacity:.75;color:#fff;position:relative;z-index:1}
+
+/* ---------- Cover Flow cards in MDFlow mode (150x150) ---------- */
+html.mdflow .cflow .cf-card.cf-card.md-shell{
+  padding:0;
+  display:block;
+  text-align:left;
+  color:var(--md-info-ink);
+}
+html.mdflow .cflow .cf-card.md-shell .md-info{
+  flex:none;
+  padding:4px 5px 4.5px;
+  background:var(--md-info-bg);
+  color:var(--md-info-ink);
+  display:flex;
+  flex-direction:column;
+  gap:1.5px;
+}
+html.mdflow .cflow .cf-card.md-shell h2{
+  font-family:var(--disp,inherit);
+  font-size:11px;
+  font-weight:750;
+  line-height:1.14;
+  max-height:2.32em;
+  width:100%;
+  margin:0;
+  color:var(--md-info-ink);
+  letter-spacing:-.01em;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+}
+html.mdflow .cflow .cf-card.md-shell .md-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:3px;
+  min-height:11px;
+}
+html.mdflow .cflow .cf-card.md-shell .cf-sum{
+  font-size:9px;
+  font-weight:700;
+  color:var(--md-info-mut);
+  margin:0;
+  white-space:nowrap;
+}
+html.mdflow .cflow .cf-card.md-shell .cf-sum small{
+  font-size:.75em;
+  margin-left:.1em;
+}
+html.mdflow .cflow .cf-card.md-shell .cf-pips{
+  display:flex;
+  gap:2px;
+  align-items:center;
+}
+html.mdflow .cflow .cf-card.md-shell .cf-pips i{
+  width:3.5px;
+  height:3.5px;
+  background:color-mix(in srgb,var(--md-info-ink) 28%,transparent);
+}
+html.mdflow .cflow .cf-card.md-shell .cf-pips i.dn{
+  background:var(--ac);
+}
+
+/* Mini done-stack thumbnails */
+html.mdflow .cf-mini .mc{
+  border-radius:4px;
+  box-shadow:0 4px 10px -3px rgba(0,0,0,.55);
+}
+
+/* ---------- Music Player covers in MDFlow mode ---------- */
+html.mdflow .sp-art.md-shell{
+  display:block;
+  box-shadow:0 18px 34px -10px rgba(0,0,0,.62);
+}
+html.mdflow .sp-art.md-shell .md-foot{
+  flex:none;
+  padding:5px 6px;
+  background:var(--md-info-bg);
+  color:var(--md-info-ink);
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+}
+html.mdflow .sp-art.md-shell .md-foot b{
+  font-size:9.5px;
+  font-weight:700;
+  line-height:1.15;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:var(--md-info-ink);
+}
+html.mdflow .sp-art.md-shell .md-foot small{
+  font-size:8px;
+  font-weight:500;
+  line-height:1.12;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:var(--md-info-mut);
+}
+
+/* Mini player bar MD cartridge */
+html.mdflow .mp-art.md-shell{
+  display:block;
+  box-shadow:0 4px 10px -3px rgba(0,0,0,.48);
+}
+html.mdflow .mp-art.md-shell .md-foot{display:none}
+html.mdflow .mp-art.md-shell .md-sticker{border-radius:1.5px}
+html.mdflow .mp-art.md-shell .md-art svg{width:56%;height:56%}
+
+/* Large mini-player variant (mini-big, 136x136) */
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot{display:flex;padding:3.5px 4.5px}
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot b{font-size:8px}
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot small{font-size:6.8px}
+
+/* ---------- E-Ink theme ---------- */
+html.mdflow[data-theme="eink"] .md-shell{
+  filter:grayscale(1) contrast(1.25);
+  box-shadow:none;
+}
