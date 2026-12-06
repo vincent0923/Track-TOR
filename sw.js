@@ -1,5 +1,5 @@
 // Service Worker for 薄g (bG) PWA
-const CACHE_NAME = "tracktor-pwa-v39";
+const CACHE_NAME = "tracktor-pwa-v40";
 const ASSETS = [
   "./",
   "./index.html",
@@ -46,6 +46,13 @@ const ASSETS = [
   "./js/mdflow-art-2.js",
   "./js/mdflow-art-4.js",
   "./js/mdflow-art-3.js",
+  "./js/mdflow-art-5.js",
+  "./js/mdflow-art-6.js",
+  "./js/mdflow-art-7.js",
+  "./js/mdflow-art-8.js",
+  "./js/mdflow-art-9.js",
+  "./js/mdflow-art-10.js",
+  "./js/mdflow-art-11.js",
   "./js/mdflow.js",
   "./js/aicam.js",
   "./manifest.json?v=6",

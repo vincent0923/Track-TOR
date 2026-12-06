@@ -9,7 +9,7 @@
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
   const MDF_KEY = PREFIX + "mdflow";
   const MDMIX_KEY = PREFIX + "mdmix";
-  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "zebra", "himd", "crimson", "sailor", "butterfly"];
+  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "zebra", "himd", "crimson", "sailor", "butterfly", "emerald", "bronze", "obsidian", "gold", "violet", "teal"];
   const MD_SALT = Math.floor(Math.random() * 1e6);
 
   const MD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -80,22 +80,28 @@
     return h >>> 0;
   }
 
-  /* Perceptual color signature for all 14 MiniDisc shells (l=luma 0-255, s=sat 0-1, light: 0=dark, 1=mid-light, 2=white/bright) */
+  /* Perceptual color signature for all 20 MiniDisc shells (calibrated to real album cover distributions) */
   const MD_PAL = {
-    cobalt:    { r: 30,  g: 82,  b: 205, l: 78,  s: .78, light: 0 },
-    smoke:     { r: 52,  g: 56,  b: 64,  l: 55,  s: .12, light: 0 },
-    amber:     { r: 214, g: 132, b: 36,  l: 145, s: .76, light: 0 },
-    clear:     { r: 168, g: 174, b: 184, l: 173, s: .08, light: 1 },
-    mint:      { r: 96,  g: 196, b: 176, l: 164, s: .48, light: 1 },
-    sony80:    { r: 186, g: 192, b: 200, l: 191, s: .06, light: 1 },
-    sonyes:    { r: 238, g: 235, b: 228, l: 235, s: .04, light: 2 },
-    victor:    { r: 64,  g: 168, b: 224, l: 143, s: .70, light: 0 },
-    axia:      { r: 28,  g: 32,  b: 38,  l: 31,  s: .14, light: 0 },
-    zebra:     { r: 224, g: 222, b: 218, l: 222, s: .03, light: 2 },
-    himd:      { r: 26,  g: 94,  b: 232, l: 82,  s: .85, light: 0 },
-    crimson:   { r: 198, g: 30,  b: 44,  l: 82,  s: .80, light: 0 },
-    sailor:    { r: 226, g: 124, b: 172, l: 160, s: .62, light: 1 },
-    butterfly: { r: 16,  g: 144, b: 188, l: 110, s: .84, light: 0 }
+    cobalt:    { r: 34,  g: 82,  b: 198, l: 82,  s: .66, light: 0 },
+    smoke:     { r: 74,  g: 78,  b: 86,  l: 77,  s: .14, light: 0 },
+    amber:     { r: 210, g: 128, b: 42,  l: 142, s: .66, light: 0 },
+    clear:     { r: 146, g: 156, b: 168, l: 154, s: .16, light: 1 },
+    mint:      { r: 96,  g: 192, b: 172, l: 162, s: .44, light: 1 },
+    sony80:    { r: 174, g: 180, b: 188, l: 179, s: .11, light: 1 },
+    sonyes:    { r: 204, g: 202, b: 196, l: 202, s: .10, light: 2 },
+    victor:    { r: 72,  g: 166, b: 218, l: 145, s: .60, light: 0 },
+    axia:      { r: 42,  g: 46,  b: 54,  l: 45,  s: .15, light: 0 },
+    zebra:     { r: 190, g: 188, b: 184, l: 188, s: .10, light: 1 },
+    himd:      { r: 30,  g: 96,  b: 216, l: 90,  s: .68, light: 0 },
+    crimson:   { r: 192, g: 38,  b: 50,  l: 86,  s: .68, light: 0 },
+    sailor:    { r: 220, g: 126, b: 172, l: 160, s: .52, light: 1 },
+    butterfly: { r: 24,  g: 138, b: 182, l: 110, s: .68, light: 0 },
+    emerald:   { r: 32,  g: 164, b: 86,  l: 116, s: .66, light: 0 },
+    bronze:    { r: 126, g: 86,  b: 48,  l: 92,  s: .50, light: 0 },
+    obsidian:  { r: 26,  g: 26,  b: 32,  l: 27,  s: .12, light: 0 },
+    gold:      { r: 212, g: 168, b: 74,  l: 168, s: .58, light: 1 },
+    violet:    { r: 126, g: 70,  b: 186, l: 100, s: .60, light: 0 },
+    teal:      { r: 24,  g: 118, b: 114, l: 90,  s: .64, light: 0 }
   };
   const MD_ART_META = new Map();
   const MD_ART_PEND = new Map();
@@ -104,22 +110,26 @@
     return MD_DISCS[(mdHash(seed) + (idxOffset || 0)) % MD_DISCS.length];
   }
 
-  function mdPickByColor(r, g, b, avgL, avgS, seed){
-    let best = "axia", bestScore = 1e9;
+  function mdPickByColor(r, g, b, avgL, avgS){
+    const scored = [];
+    let bestScore = 1e9;
     for(const id of MD_DISCS){
       const p = MD_PAL[id];
       if(!p) continue;
       let sc = Math.hypot((r - p.r) * .9, (g - p.g), (b - p.b) * .9)
-        + Math.abs(avgL - p.l) * .65
-        + Math.abs(avgS - p.s) * 130;
+        + Math.abs(avgL - p.l) * .60
+        + Math.abs(avgS - p.s) * 115;
       /* Prevent stark light/dark clashing (e.g. white shell on black cover) */
-      if(avgL < 105 && p.light === 2) sc += 280;
-      else if(avgL < 85 && p.light === 1) sc += 120;
-      else if(avgL > 185 && p.l < 70) sc += 170;
-      sc += (mdHash(seed + ":" + id) % 14);
-      if(sc < bestScore){ bestScore = sc; best = id; }
+      if(avgL < 95 && p.light === 2) sc += 240;
+      else if(avgL < 75 && p.light === 1) sc += 110;
+      else if(avgL > 185 && p.l < 70) sc += 160;
+      scored.push({ id, sc });
+      if(sc < bestScore) bestScore = sc;
     }
-    return best;
+    /* When multiple discs match well within a tight perceptual margin, pick one at random */
+    const margin = Math.min(36, bestScore * .22 + 18);
+    const pool = scored.filter(x => x.sc <= bestScore + margin);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : "axia";
   }
 
   /* Build a sticker bg color from cover RGB + guaranteed WCAG >= 5.5:1 ink & muted colors */
@@ -191,15 +201,16 @@
           mr += R; mg += G; mb += B;
           /* Slight boost for top/bottom artwork bands & vibrant hues for authentic printed MD label feel */
           const edge = (row <= 2 || row >= 13) ? 1.35 : 1;
-          const w = (.15 + s * s * 2.6) * edge;
+          const w = (.25 + s * s * 1.9) * edge;
           wr += R * w; wg += G * w; wb += B * w; wsum += w;
         }
         if(!cnt){ finish(null); return; }
         const avgL = sumL / cnt, avgS = sumS / cnt;
-        const r = avgS < .14 ? mr / cnt : wr / wsum;
-        const gr = avgS < .14 ? mg / cnt : wg / wsum;
-        const b = avgS < .14 ? mb / cnt : wb / wsum;
-        const disc = mdPickByColor(r, gr, b, avgL, avgS, seed);
+        const blend = Math.max(0, Math.min(1, (avgS - .12) / .12));
+        const r = (mr / cnt) * (1 - blend) + (wr / wsum) * blend;
+        const gr = (mg / cnt) * (1 - blend) + (wg / wsum) * blend;
+        const b = (mb / cnt) * (1 - blend) + (wb / wsum) * blend;
+        const disc = mdPickByColor(r, gr, b, avgL, avgS);
         const pal = mdStickerPalette(r, gr, b);
         finish({ disc, bg: pal.bg, ink: pal.ink, mut: pal.mut });
       }catch(e){ finish(null); }
@@ -323,7 +334,7 @@
         + (mixDisabled ? ' aria-disabled="true"' : '') + '>'
         + MIX_ICON
         + '<span class="sp"><span>' + T("MDFlow 随机混搭滑盖", "MDFlow random shutter mix") + '</span>'
-        + '<small class="mdf-sub">' + T("关闭时使用 14 款原配碟身与滑盖", "Off uses 14 factory-matched shells & shutters") + '</small>'
+        + '<small class="mdf-sub">' + T("关闭时使用 20 款原配碟身与滑盖", "Off uses 20 factory-matched shells & shutters") + '</small>'
         + '</span>'
         + '<span class="sw" aria-hidden="true"></span>'
         + '</button>';

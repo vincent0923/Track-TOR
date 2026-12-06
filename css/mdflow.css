@@ -16,7 +16,6 @@
   --md-info-ink:#F5F3F7;
   --md-info-mut:rgba(245,243,247,.68);
   --md-cut:6px;
-  --md-pocket:transparent;
   position:relative;
   overflow:hidden;
   background-color:transparent!important;
@@ -26,35 +25,26 @@
   border-radius:5%!important;
   box-shadow:0 8px 14px -6px rgba(0,0,0,.48);
 }
-.md-shell[data-md="cobalt"]{--md-info-bg:#241926;--md-pocket:linear-gradient(135deg,#2E6DA4,#4A9AD0)}
-.md-shell[data-md="smoke"]{--md-info-bg:#151820;--md-pocket:linear-gradient(135deg,#6B727A,#8E969E)}
-.md-shell[data-md="amber"]{--md-info-bg:#1F1A12;--md-pocket:linear-gradient(135deg,#B87C44,#D89E5E)}
-.md-shell[data-md="clear"]{--md-info-bg:#18181D;--md-pocket:linear-gradient(135deg,#C4CDD6,#DCE4EC)}
-.md-shell[data-md="mint"]{--md-info-bg:#162426;--md-pocket:linear-gradient(135deg,#8CB8AC,#B8D8D0)}
-.md-shell[data-md="sony80"]{--md-info-bg:#171A21;--md-pocket:linear-gradient(135deg,#5A7584,#8BA6B5)}
-.md-shell[data-md="sonyes"]{--md-info-bg:#F3F2EE;--md-info-ink:#18181A;--md-info-mut:rgba(24,24,26,.62);--md-pocket:linear-gradient(135deg,#D5D2CA,#C4C0B6)}
-.md-shell[data-md="victor"]{--md-info-bg:#102235;--md-pocket:linear-gradient(135deg,#78B8DC,#B8D4E8)}
-.md-shell[data-md="axia"]{--md-info-bg:#15161A;--md-pocket:linear-gradient(135deg,#8E9298,#C2C6CC)}
-.md-shell[data-md="zebra"]{--md-info-bg:#F4F3EE;--md-info-ink:#141416;--md-info-mut:rgba(20,20,22,.62);--md-pocket:linear-gradient(135deg,#C8C4BC,#B4B0A8)}
-.md-shell[data-md="himd"]{--md-info-bg:#0E1E38;--md-pocket:linear-gradient(135deg,#1A4B9C,#2F74D0)}
-.md-shell[data-md="crimson"]{--md-info-bg:#241114;--md-pocket:transparent}
-.md-shell[data-md="sailor"]{--md-info-bg:#2A1520;--md-pocket:transparent}
-.md-shell[data-md="butterfly"]{--md-info-bg:#071722;--md-pocket:linear-gradient(135deg,#0B4C74,#1688B0)}
-/* Exposed shell triangle behind the sticker's 45deg bottom-right cut so every disc shows a crisp cut corner */
-.md-shell::before{
-  content:"";
-  position:absolute;
-  right:41.6%;
-  bottom:11%;
-  width:calc(var(--md-cut,6px) + .5px);
-  height:calc(var(--md-cut,6px) + .5px);
-  z-index:2;
-  pointer-events:none;
-  background:var(--md-pocket,transparent);
-  clip-path:polygon(100% 0,100% 100%,0 100%);
-}
-
-
+.md-shell[data-md="cobalt"]{--md-info-bg:#241926}
+.md-shell[data-md="smoke"]{--md-info-bg:#151820}
+.md-shell[data-md="amber"]{--md-info-bg:#1F1A12}
+.md-shell[data-md="clear"]{--md-info-bg:#18181D}
+.md-shell[data-md="mint"]{--md-info-bg:#162426}
+.md-shell[data-md="sony80"]{--md-info-bg:#171A21}
+.md-shell[data-md="sonyes"]{--md-info-bg:#F3F2EE;--md-info-ink:#18181A;--md-info-mut:rgba(24,24,26,.62)}
+.md-shell[data-md="victor"]{--md-info-bg:#102235}
+.md-shell[data-md="axia"]{--md-info-bg:#15161A}
+.md-shell[data-md="zebra"]{--md-info-bg:#F4F3EE;--md-info-ink:#141416;--md-info-mut:rgba(20,20,22,.62)}
+.md-shell[data-md="himd"]{--md-info-bg:#0E1E38}
+.md-shell[data-md="crimson"]{--md-info-bg:#241114}
+.md-shell[data-md="sailor"]{--md-info-bg:#2A1520}
+.md-shell[data-md="butterfly"]{--md-info-bg:#071722}
+.md-shell[data-md="emerald"]{--md-info-bg:#0B2618}
+.md-shell[data-md="bronze"]{--md-info-bg:#21180E}
+.md-shell[data-md="obsidian"]{--md-info-bg:#121216}
+.md-shell[data-md="gold"]{--md-info-bg:#281E0E}
+.md-shell[data-md="violet"]{--md-info-bg:#1D102C}
+.md-shell[data-md="teal"]{--md-info-bg:#0A2220}
 /* Optional randomized sliding shutter overlay (only rendered when mdMix toggle is ON) */
 .md-shut-img{
   position:absolute;
@@ -147,20 +137,23 @@ html.mdflow .cflow .cf-card.cf-card.md-shell{
 html.mdflow .cflow .cf-card.md-shell{--md-cut:9px}
 html.mdflow .cflow .cf-card.md-shell .md-head{height:10.5px;padding:0 5px}
 html.mdflow .cflow .cf-card.md-shell .md-info{
+  position:relative;
+  z-index:2;
   flex:none;
-  padding:5px 6.5px 5.5px 6.5px;
-  background:var(--md-info-bg);
+  margin-top:-22px;
+  padding:19px 7px 6.5px 7px;
+  background:linear-gradient(180deg,transparent 0px,color-mix(in srgb,var(--md-info-bg) 55%,transparent) 11px,color-mix(in srgb,var(--md-info-bg) 92%,transparent) 19px,var(--md-info-bg) 25px);
   color:var(--md-info-ink);
   display:flex;
   flex-direction:column;
-  gap:2.5px;
+  gap:3px;
 }
 html.mdflow .cflow .cf-card.md-shell h2{
   font-family:var(--disp,inherit);
-  font-size:13.5px;
+  font-size:14px;
   font-weight:750;
-  line-height:1.18;
-  max-height:2.4em;
+  line-height:1.2;
+  max-height:2.5em;
   width:100%;
   margin:0;
   color:var(--md-info-ink);
