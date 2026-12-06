@@ -54,3 +54,6 @@ html.cfmove #wx,html.cfmove #wxs{opacity:1!important}
 .cf-scroll{touch-action:pan-x;contain:layout style}
 .cf-slot{contain:layout style}
 .cflow .cf-card.cf-card{contain:layout style;backface-visibility:hidden}
+html.infocus .wrap,html.infocus .dock{content-visibility:hidden!important}
+html.infocus :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-state:paused!important}
+html:root.glass.glass.glass.infocus .mini-pl{-webkit-backdrop-filter:blur(10px) saturate(1.65);backdrop-filter:blur(10px) saturate(1.65)}

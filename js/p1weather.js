@@ -52,7 +52,7 @@ function wxTiltOn(){if(wxTiltOn.done)return;const D=window.DeviceOrientationEven
   if(typeof D.requestPermission==="function"){wxTiltOn.done=true;D.requestPermission().then(r=>{if(r==="granted")addEventListener("deviceorientation",wxOrient)}).catch(()=>{wxTiltOn.done=false})}
   else{wxTiltOn.done=true;addEventListener("deviceorientation",wxOrient)}}
 function wxApply(fx,lv){fx=fx||"none";if(fx!==WX.fx){WX.drops=[];WX.flakes=[]}WX.fx=fx;WX.lv=lv||1;
-  if(fx==="none"){cancelAnimationFrame(WX.raf);WX.raf=0;if(WX.cv){[WX.ctx,WX.cx].forEach(g=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,WX.cv.width,WX.cv.height)});WX.cv.hidden=WX.cs.hidden=true;WX.sSig=null}return}
+  if(fx==="none"){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0;if(WX.cv){[WX.ctx,WX.cx].forEach(g=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,WX.cv.width,WX.cv.height)});WX.cv.hidden=WX.cs.hidden=true;WX.sSig=null}return}
   wxCanvas();WX.cv.hidden=WX.cs.hidden=false;WX.sSig=null;WX.dyn=1;WX.dirty=null;if(!window.DeviceOrientationEvent||typeof DeviceOrientationEvent.requestPermission!=="function")wxTiltOn();
   if(fx==="rain"&&!WX.drops.length){const n=[8,13,18][WX.lv-1];for(let i=0;i<n;i++)WX.drops.push(wxDrop())}
   if(!WX.raf&&!document.hidden){WX.last=performance.now();WX.raf=requestAnimationFrame(wxTick)}}
@@ -158,8 +158,10 @@ document.addEventListener("pointerdown",e=>{if(WX.fx==="none")return;if(typeof D
   WX.flakes.forEach(f=>{if(!f.melt&&Math.hypot(f.x-x,f.y-y)<f.r+18)f.melt=.01})},{capture:true,passive:true});
 /* smooth sprite-cached weather loop: keeps flowing at ~30fps during Cover Flow scroll/touch without pausing,
    and uses dirty-rect clearing on the dynamic rain layer to save GPU bandwidth */
-function wxTick(now){const busy=now<(WX.hold||0)||document.documentElement.classList.contains("touching"),minStep=busy?32:16;
-  if(now-WX.last<minStep){WX.raf=requestAnimationFrame(wxTick);return}
+function wxSched(wait){if(wait>18){WX.raf=0;clearTimeout(WX.tm);WX.tm=setTimeout(()=>{WX.tm=0;if(WX.fx!=="none"&&!document.hidden)WX.raf=requestAnimationFrame(wxTick)},wait)}
+  else{WX.raf=requestAnimationFrame(wxTick)}}
+function wxTick(now){WX.raf=0;const busy=now<(WX.hold||0)||document.documentElement.classList.contains("touching"),minStep=busy?34:16;
+  if(now-WX.last<minStep){wxSched(Math.max(0,minStep-(now-WX.last)-4));return}
   const dt=Math.min(.07,(now-WX.last)/1000);WX.last=now;const g=WX.ctx,dark=wxDark(),reduce=wxReduced();
   g.setTransform(WX.dpr,0,0,WX.dpr,0,0);
   if(WX.fx==="rain"){if(!reduce)wxRain(dt);else WX.drops.forEach(d=>{if(d.melt)d.melt=Math.min(1,d.melt+dt*4)});
@@ -168,14 +170,16 @@ function wxTick(now){const busy=now<(WX.hold||0)||document.documentElement.class
     if(!busy||WX.sSig==null){let sig=(dark?"d":"l")+still.length+":"+Math.round(Math.atan2(WX.gy||1,WX.gx)/.07);for(const d of still)sig+=","+(d.x|0)+(d.r*4|0);
       if(sig!==WX.sSig&&(now-(WX.sAt||0)>250||WX.sSig==null)){WX.sSig=sig;WX.sAt=now;const c=WX.cx;c.setTransform(WX.dpr,0,0,WX.dpr,0,0);c.clearRect(0,0,WX.W,WX.H);still.forEach(d=>wxDrawDrop(c,d,dark))}}
     if(moving.length||WX.dyn){
+      if(WX.cv.hidden&&moving.length)WX.cv.hidden=false;
       if(WX.dirty){const d=WX.dirty;g.clearRect(d.x,d.y,d.w,d.h)}else g.clearRect(0,0,WX.W,WX.H);
       let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
       moving.forEach(d=>{wxDrawDrop(g,d,dark);const p=d.r*3.2+6;x0=Math.min(x0,d.x-p);y0=Math.min(y0,d.y-p);x1=Math.max(x1,d.x+p);y1=Math.max(y1,d.y+p);
         if(d.trail.length>2){for(const q of d.trail){x0=Math.min(x0,q.x-d.r-2);y0=Math.min(y0,q.y-d.r-2);x1=Math.max(x1,q.x+d.r+2);y1=Math.max(y1,q.y+d.r+2)}}});
       WX.dyn=moving.length>0;
+      if(!WX.dyn)WX.cv.hidden=true;
       if(WX.dyn&&x1>x0){const rx=Math.max(0,Math.floor(x0)),ry=Math.max(0,Math.floor(y0)),rw=Math.min(WX.W-rx,Math.ceil(x1-rx)),rh=Math.min(WX.H-ry,Math.ceil(y1-ry));
         WX.dirty=(rw*rh<WX.W*WX.H*.55)?{x:rx,y:ry,w:rw,h:rh}:null}else WX.dirty=null}}
-  else{WX.dirty=null;g.clearRect(0,0,WX.W,WX.H);
+  else{if(WX.cv.hidden)WX.cv.hidden=false;WX.dirty=null;g.clearRect(0,0,WX.W,WX.H);
   if(WX.fx==="snow"){if(!reduce){wxSnow(dt);wxRain(dt,true)}else if(!WX.flakes.length){wxSnow(0);WX.flakes.forEach(f=>f.y=Math.random()*WX.H)}
     WX.drops.forEach(d=>wxDrawDrop(g,d,dark));
     const fsp=wxFlakeSprite(dark);
@@ -184,8 +188,8 @@ function wxTick(now){const busy=now<(WX.hold||0)||document.documentElement.class
   if(WX.sSig!==""){WX.sSig="";WX.cx.setTransform(1,0,0,1,0,0);WX.cx.clearRect(0,0,WX.cs.width,WX.cs.height)}}
   /* no motion wanted: draw once and stop */
   if(reduce&&!WX.drops.some(d=>d.melt>0&&d.melt<1)){WX.raf=0;return}
-  WX.raf=requestAnimationFrame(wxTick)}
-document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(WX.raf);WX.raf=0}else{wxRefresh(false)}});
+  wxSched(busy?30:0)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0}else{wxRefresh(false)}});
 
 /* weather icons, drawn for bG in the manner of Google's flat weather set (not its files): a yellow flower sun, a blue
    crescent moon, pale layered clouds, blue drops, grey snow stars, grey mist lines, a yellow bolt */

@@ -53,7 +53,7 @@ function cfBind(sc,list){if(!sc)return;const slots=[...sc.querySelectorAll(".cf-
   /* coalesce scroll reads into rAF for 120Hz responsiveness; rain stays visible (paced at 30fps via WX.hold) */
   let raf=0;
   const onFrame=()=>{raf=0;const t=performance.now(),x=sc.scrollLeft,i=Math.max(0,Math.min(n-1,Math.round(x/sw)));
-    if(i!==shown){cfTick(i-shown,Math.abs(x-lx)/Math.max(1,t-lt)*1000);buzz(4);shown=i}
+    if(i!==shown){cfTick(i-shown,Math.abs(x-lx)/Math.max(1,t-lt)*1000);setTimeout(()=>buzz(4),0);shown=i}
     lx=x;lt=t;clearTimeout(tm);tm=setTimeout(done,"onscrollend" in window?600:160)};
   sc.addEventListener("scroll",()=>{if(typeof WX!=="undefined")WX.hold=performance.now()+200;if(!raf)raf=requestAnimationFrame(onFrame)},{passive:true});
   if("onscrollend" in window)sc.addEventListener("scrollend",done);

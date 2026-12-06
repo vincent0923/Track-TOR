@@ -22,7 +22,7 @@
   background-position:center!important;
   background-repeat:no-repeat!important;
   border-radius:5%!important;
-  box-shadow:0 14px 26px -10px rgba(0,0,0,.55);
+  box-shadow:0 8px 14px -6px rgba(0,0,0,.48);
 }
 .md-shell[data-md="cobalt"]{--md-info-bg:#241926}
 .md-shell[data-md="smoke"]{--md-info-bg:#151820}
@@ -110,7 +110,14 @@
 }
 .md-art svg{width:46%;height:46%;opacity:.75;color:#fff;position:relative;z-index:1}
 
-/* ---------- Cover Flow cards in MDFlow mode (150x150) ---------- */
+/* ---------- Cover Flow cards in MDFlow mode (enlarged 192x192 for crisp legibility) ---------- */
+html.mdflow .cflow{
+  --cf:min(192px,50vw);
+  --slot:calc(var(--cf) * 0.6667);
+  height:calc(var(--cf) * 1.52 + 12px);
+  margin-bottom:calc(var(--cf) * -.28);
+}
+html.mdflow .cf-rail{padding-top:14px}
 html.mdflow .cflow .cf-card.cf-card.md-shell{
   padding:0;
   border:none!important;
@@ -118,21 +125,23 @@ html.mdflow .cflow .cf-card.cf-card.md-shell{
   text-align:left;
   color:var(--md-info-ink);
 }
+html.mdflow .cflow .cf-card.md-shell .md-sticker{--md-cut:7.5px}
+html.mdflow .cflow .cf-card.md-shell .md-head{height:9px;padding:0 4.5px}
 html.mdflow .cflow .cf-card.md-shell .md-info{
   flex:none;
-  padding:3px 4.5px 3px 4.5px;
+  padding:4px 5.5px 4px 5.5px;
   background:var(--md-info-bg);
   color:var(--md-info-ink);
   display:flex;
   flex-direction:column;
-  gap:1.5px;
+  gap:2px;
 }
 html.mdflow .cflow .cf-card.md-shell h2{
   font-family:var(--disp,inherit);
-  font-size:9.2px;
+  font-size:11.5px;
   font-weight:750;
-  line-height:1.15;
-  max-height:2.34em;
+  line-height:1.18;
+  max-height:2.4em;
   width:100%;
   margin:0;
   color:var(--md-info-ink);
@@ -148,12 +157,12 @@ html.mdflow .cflow .cf-card.md-shell .md-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:2px;
-  min-height:9px;
-  padding-right:5px;
+  gap:3px;
+  min-height:11px;
+  padding-right:6.5px;
 }
 html.mdflow .cflow .cf-card.md-shell .cf-sum{
-  font-size:7.5px;
+  font-size:9.2px;
   font-weight:700;
   letter-spacing:-.02em;
   color:var(--md-info-mut);
@@ -164,18 +173,18 @@ html.mdflow .cflow .cf-card.md-shell .cf-sum{
   white-space:nowrap;
 }
 html.mdflow .cflow .cf-card.md-shell .cf-sum small{
-  font-size:.78em;
+  font-size:.8em;
   margin-left:.08em;
 }
 html.mdflow .cflow .cf-card.md-shell .cf-pips{
   display:flex;
   flex:none;
-  gap:1.8px;
+  gap:2.2px;
   align-items:center;
 }
 html.mdflow .cflow .cf-card.md-shell .cf-pips i{
-  width:3px;
-  height:3px;
+  width:3.8px;
+  height:3.8px;
   background:color-mix(in srgb,var(--md-info-ink) 28%,transparent);
 }
 html.mdflow .cflow .cf-card.md-shell .cf-pips i.dn{
@@ -253,11 +262,11 @@ html.mdflow[data-mode="dark"] .md-shell::after{
   z-index:4;
   pointer-events:none;
   border-radius:inherit;
-  background:rgba(12,14,20,.18);
-  box-shadow:inset 0 0 8px 2px rgba(8,10,16,.36),inset 0 0 0 1px rgba(8,10,16,.44);
-}
-html.mdflow[data-mode="dark"] .mp-art.md-shell::after{
-  box-shadow:inset 0 0 4px 1px rgba(8,10,16,.34),inset 0 0 0 1px rgba(8,10,16,.42);
+  border:1px solid rgba(8,10,16,.44);
+  background:
+    linear-gradient(180deg,rgba(8,10,16,.34) 0%,rgba(8,10,16,0) 7%,rgba(8,10,16,0) 93%,rgba(8,10,16,.34) 100%),
+    linear-gradient(90deg,rgba(8,10,16,.34) 0%,rgba(8,10,16,0) 7%,rgba(8,10,16,0) 93%,rgba(8,10,16,.34) 100%),
+    rgba(12,14,20,.18);
 }
 
 /* ---------- E-Ink theme ---------- */
