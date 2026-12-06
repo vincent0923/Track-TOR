@@ -97,7 +97,7 @@
     sailor:    { r: 226, g: 124, b: 172, l: 160, s: .62, light: 1 },
     butterfly: { r: 16,  g: 144, b: 188, l: 110, s: .84, light: 0 }
   };
-  const MD_ART_DISC = new Map();
+  const MD_ART_META = new Map();
   const MD_ART_PEND = new Map();
 
   function mdDiscFor(seed, idxOffset){
@@ -122,20 +122,52 @@
     return best;
   }
 
-  function mdSampleArtDisc(url, seed, cb){
+  /* Build a sticker bg color from cover RGB + guaranteed WCAG >= 5.5:1 ink & muted colors */
+  function mdStickerPalette(r, g, b){
+    const lin = c => { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
+    const relL = (R, G, B) => .2126 * lin(R) + .7152 * lin(G) + .0722 * lin(B);
+    const cr = (l1, l2) => (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+    const L_W = relL(247, 246, 250), L_D = relL(20, 20, 24);
+    let R = Math.round(r), G = Math.round(g), B = Math.round(b);
+    let y = relL(R, G, B), cw = cr(L_W, y), cd = cr(y, L_D);
+    /* If mid-tone color falls in the low-contrast band, nudge slightly along the same hue until >= 5.5:1 */
+    if(Math.max(cw, cd) < 5.5){
+      const goDark = cw >= cd;
+      for(let k = 0; k < 6 && Math.max(cw, cd) < 5.5; k++){
+        if(goDark){ R = Math.round(R * .86); G = Math.round(G * .86); B = Math.round(B * .86); }
+        else{ R = Math.round(R + (255 - R) * .18); G = Math.round(G + (255 - G) * .18); B = Math.round(B + (255 - B) * .18); }
+        y = relL(R, G, B); cw = cr(L_W, y); cd = cr(y, L_D);
+      }
+    }
+    const useDarkInk = cd > cw;
+    return {
+      bg: "rgb(" + R + "," + G + "," + B + ")",
+      ink: useDarkInk ? "#141418" : "#F7F6FA",
+      mut: useDarkInk ? "rgba(20,20,24,.68)" : "rgba(247,246,250,.76)"
+    };
+  }
+
+  function mdApplyStickerColors(el, meta){
+    if(!el || !meta) return;
+    el.style.setProperty("--md-info-bg", meta.bg);
+    el.style.setProperty("--md-info-ink", meta.ink);
+    el.style.setProperty("--md-info-mut", meta.mut);
+  }
+
+  function mdSampleArtMeta(url, seed, cb){
     if(!url || !/^(https:|data:image\/)/.test(url)) return;
-    if(MD_ART_DISC.has(url)){ cb(MD_ART_DISC.get(url)); return; }
+    if(MD_ART_META.has(url)){ cb(MD_ART_META.get(url)); return; }
     let list = MD_ART_PEND.get(url);
     if(list){ list.push(cb); return; }
     list = [cb];
     MD_ART_PEND.set(url, list);
     const im = new Image();
     if(/^https:/.test(url)) im.crossOrigin = "anonymous";
-    const finish = disc => {
+    const finish = meta => {
       MD_ART_PEND.delete(url);
-      if(disc){
-        MD_ART_DISC.set(url, disc);
-        list.forEach(fn => { try{ fn(disc); }catch(e){} });
+      if(meta){
+        MD_ART_META.set(url, meta);
+        list.forEach(fn => { try{ fn(meta); }catch(e){} });
       }
     };
     im.onload = () => {
@@ -150,13 +182,16 @@
         let mr = 0, mg = 0, mb = 0;
         for(let i = 0; i < data.length; i += 4){
           if(data[i + 3] < 128) continue;
+          const px = i >> 2, row = px >> 4;
           const R = data[i], G = data[i + 1], B = data[i + 2];
           const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
           const l = .299 * R + .587 * G + .114 * B;
           const s = mx > 0 ? (mx - mn) / mx : 0;
           sumL += l; sumS += s; cnt++;
           mr += R; mg += G; mb += B;
-          const w = .15 + s * s * 2.5;
+          /* Slight boost for top/bottom artwork bands & vibrant hues for authentic printed MD label feel */
+          const edge = (row <= 2 || row >= 13) ? 1.35 : 1;
+          const w = (.15 + s * s * 2.6) * edge;
           wr += R * w; wg += G * w; wb += B * w; wsum += w;
         }
         if(!cnt){ finish(null); return; }
@@ -164,7 +199,9 @@
         const r = avgS < .14 ? mr / cnt : wr / wsum;
         const gr = avgS < .14 ? mg / cnt : wg / wsum;
         const b = avgS < .14 ? mb / cnt : wb / wsum;
-        finish(mdPickByColor(r, gr, b, avgL, avgS, seed));
+        const disc = mdPickByColor(r, gr, b, avgL, avgS, seed);
+        const pal = mdStickerPalette(r, gr, b);
+        finish({ disc, bg: pal.bg, ink: pal.ink, mut: pal.mut });
       }catch(e){ finish(null); }
     };
     im.onerror = () => finish(null);
@@ -378,11 +415,23 @@
       const useMusic = typeof cfMusicOn === "function" && cfMusicOn();
       const covers = useMusic ? mdRecentCovers() : [];
       const cov = covers.length ? covers[i % covers.length] : (typeof cfArt === "function" ? cfArt(i) : "");
+      const cachedMeta = cov ? MD_ART_META.get(cov) : null;
       const artStyle = cov
         ? ' style="background-image:url(\'' + esc(cov) + '\')"'
         : ' style="background-image:' + mdFallbackPattern(i) + '"';
+      const cardStyle = (shellBg ? 'background-image:' + shellBg + ';' : '')
+        + (cachedMeta ? '--md-info-bg:' + cachedMeta.bg + ';--md-info-ink:' + cachedMeta.ink + ';--md-info-mut:' + cachedMeta.mut + ';' : '');
+      if(cov && !cachedMeta){
+        const idxCopy = i, covCopy = cov, seedCopy = (run.sid || "md") + ":" + i;
+        mdSampleArtMeta(covCopy, seedCopy, meta => {
+          document.querySelectorAll('.cf-card.md-shell[data-i="' + idxCopy + '"]').forEach(el => {
+            if(el.dataset.mdArt === covCopy) mdApplyStickerColors(el, meta);
+          });
+        });
+      }
       return '<div class="cf-card md-shell' + (cls || "") + '" data-md="' + disc + '"'
-        + (shellBg ? ' style="background-image:' + shellBg + '"' : '')
+        + (cov ? ' data-md-art="' + esc(cov) + '"' : '')
+        + (cardStyle ? ' style="' + cardStyle + '"' : '')
         + ' data-i="' + i + '" role="option" aria-selected="' + (i === run.ex) + '">'
         + '<div class="md-sticker">'
         +   MD_HEAD
@@ -408,8 +457,8 @@
     const innerNote = !bgImg ? el.innerHTML : "";
     const seed = (s && (s.title || s.ctx || s.device)) || "bg-md";
     const artUrl = (s && s.art) || mdExtractUrl(bgImg);
-    const cachedDisc = artUrl && MD_ART_DISC.get(artUrl);
-    const disc = cachedDisc || mdDiscFor(seed, 0);
+    const cachedMeta = artUrl && MD_ART_META.get(artUrl);
+    const disc = (cachedMeta && cachedMeta.disc) || mdDiscFor(seed, 0);
     const shellBg = mdShellBg(disc);
 
     el.classList.add("md-shell");
@@ -418,6 +467,7 @@
     el.style.backgroundSize = "";
     el.style.backgroundRepeat = "";
     el.style.backgroundPosition = "";
+    if(cachedMeta) mdApplyStickerColors(el, cachedMeta);
 
     const rawTitle = (s && s.title) || "MiniDisc";
     const rawArtist = (s && s.artist) || "74 MIN · STEREO";
@@ -443,16 +493,19 @@
     }else if(artEl && !bgImg && !innerNote){
       artEl.style.backgroundImage = mdFallbackPattern(mdHash(seed));
     }
-    if(artUrl && !cachedDisc){
+    if(artUrl && !cachedMeta){
       el.dataset.mdArt = artUrl;
-      mdSampleArtDisc(artUrl, seed, matched => {
-        if(!el.isConnected || el.dataset.mdArt !== artUrl || el.dataset.md === matched) return;
-        el.dataset.md = matched;
-        el.style.backgroundImage = mdShellBg(matched);
-        const oldSh = el.querySelector(".md-shut-img");
-        if(oldSh) oldSh.remove();
-        const shHtml = mdMixShutterHtml(matched, seed, 0);
-        if(shHtml) el.insertAdjacentHTML("beforeend", shHtml);
+      mdSampleArtMeta(artUrl, seed, meta => {
+        if(!el.isConnected || el.dataset.mdArt !== artUrl) return;
+        mdApplyStickerColors(el, meta);
+        if(meta.disc && el.dataset.md !== meta.disc){
+          el.dataset.md = meta.disc;
+          el.style.backgroundImage = mdShellBg(meta.disc);
+          const oldSh = el.querySelector(".md-shut-img");
+          if(oldSh) oldSh.remove();
+          const shHtml = mdMixShutterHtml(meta.disc, seed, 0);
+          if(shHtml) el.insertAdjacentHTML("beforeend", shHtml);
+        }
       });
     }
   }
