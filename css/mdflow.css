@@ -15,6 +15,8 @@
   --md-info-bg:#221A24;
   --md-info-ink:#F5F3F7;
   --md-info-mut:rgba(245,243,247,.68);
+  --md-cut:6px;
+  --md-pocket:transparent;
   position:relative;
   overflow:hidden;
   background-color:transparent!important;
@@ -24,20 +26,33 @@
   border-radius:5%!important;
   box-shadow:0 8px 14px -6px rgba(0,0,0,.48);
 }
-.md-shell[data-md="cobalt"]{--md-info-bg:#241926}
-.md-shell[data-md="smoke"]{--md-info-bg:#151820}
-.md-shell[data-md="amber"]{--md-info-bg:#1F1A12}
-.md-shell[data-md="clear"]{--md-info-bg:#18181D}
-.md-shell[data-md="mint"]{--md-info-bg:#162426}
-.md-shell[data-md="sony80"]{--md-info-bg:#171A21}
-.md-shell[data-md="sonyes"]{--md-info-bg:#F3F2EE;--md-info-ink:#18181A;--md-info-mut:rgba(24,24,26,.62)}
-.md-shell[data-md="victor"]{--md-info-bg:#102235}
-.md-shell[data-md="axia"]{--md-info-bg:#15161A}
-.md-shell[data-md="zebra"]{--md-info-bg:#F4F3EE;--md-info-ink:#141416;--md-info-mut:rgba(20,20,22,.62)}
-.md-shell[data-md="himd"]{--md-info-bg:#0E1E38}
-.md-shell[data-md="crimson"]{--md-info-bg:#241114}
-.md-shell[data-md="sailor"]{--md-info-bg:#2A1520}
-.md-shell[data-md="butterfly"]{--md-info-bg:#071722}
+.md-shell[data-md="cobalt"]{--md-info-bg:#241926;--md-pocket:linear-gradient(135deg,#2E6DA4,#4A9AD0)}
+.md-shell[data-md="smoke"]{--md-info-bg:#151820;--md-pocket:linear-gradient(135deg,#6B727A,#8E969E)}
+.md-shell[data-md="amber"]{--md-info-bg:#1F1A12;--md-pocket:linear-gradient(135deg,#B87C44,#D89E5E)}
+.md-shell[data-md="clear"]{--md-info-bg:#18181D;--md-pocket:linear-gradient(135deg,#C4CDD6,#DCE4EC)}
+.md-shell[data-md="mint"]{--md-info-bg:#162426;--md-pocket:linear-gradient(135deg,#8CB8AC,#B8D8D0)}
+.md-shell[data-md="sony80"]{--md-info-bg:#171A21;--md-pocket:linear-gradient(135deg,#5A7584,#8BA6B5)}
+.md-shell[data-md="sonyes"]{--md-info-bg:#F3F2EE;--md-info-ink:#18181A;--md-info-mut:rgba(24,24,26,.62);--md-pocket:linear-gradient(135deg,#D5D2CA,#C4C0B6)}
+.md-shell[data-md="victor"]{--md-info-bg:#102235;--md-pocket:linear-gradient(135deg,#78B8DC,#B8D4E8)}
+.md-shell[data-md="axia"]{--md-info-bg:#15161A;--md-pocket:linear-gradient(135deg,#8E9298,#C2C6CC)}
+.md-shell[data-md="zebra"]{--md-info-bg:#F4F3EE;--md-info-ink:#141416;--md-info-mut:rgba(20,20,22,.62);--md-pocket:linear-gradient(135deg,#C8C4BC,#B4B0A8)}
+.md-shell[data-md="himd"]{--md-info-bg:#0E1E38;--md-pocket:linear-gradient(135deg,#1A4B9C,#2F74D0)}
+.md-shell[data-md="crimson"]{--md-info-bg:#241114;--md-pocket:transparent}
+.md-shell[data-md="sailor"]{--md-info-bg:#2A1520;--md-pocket:transparent}
+.md-shell[data-md="butterfly"]{--md-info-bg:#071722;--md-pocket:linear-gradient(135deg,#0B4C74,#1688B0)}
+/* Exposed shell triangle behind the sticker's 45deg bottom-right cut so every disc shows a crisp cut corner */
+.md-shell::before{
+  content:"";
+  position:absolute;
+  right:41.6%;
+  bottom:11%;
+  width:calc(var(--md-cut,6px) + .5px);
+  height:calc(var(--md-cut,6px) + .5px);
+  z-index:2;
+  pointer-events:none;
+  background:var(--md-pocket,transparent);
+  clip-path:polygon(100% 0,100% 100%,0 100%);
+}
 
 
 /* Optional randomized sliding shutter overlay (only rendered when mdMix toggle is ON) */
@@ -57,7 +72,6 @@
 /* Exact physical recessed sticker pocket with clean flat bottom-right 45deg corner cut:
    left=8.1%, top=12.2%, width=50.3%, height=76.8% */
 .md-sticker{
-  --md-cut:6px;
   position:absolute;
   left:8.1%;
   top:12.2%;
@@ -125,7 +139,7 @@ html.mdflow .cflow .cf-card.cf-card.md-shell{
   text-align:left;
   color:var(--md-info-ink);
 }
-html.mdflow .cflow .cf-card.md-shell .md-sticker{--md-cut:7.5px}
+html.mdflow .cflow .cf-card.md-shell{--md-cut:7.5px}
 html.mdflow .cflow .cf-card.md-shell .md-head{height:9px;padding:0 4.5px}
 html.mdflow .cflow .cf-card.md-shell .md-info{
   flex:none;
@@ -202,7 +216,7 @@ html.mdflow .sp-art.md-shell{
   display:block;
   box-shadow:0 18px 34px -10px rgba(0,0,0,.62);
 }
-html.mdflow .sp-art.md-shell .md-sticker{--md-cut:10px}
+html.mdflow .sp-art.md-shell{--md-cut:10px}
 html.mdflow .sp-art.md-shell .md-head{height:11px;padding:0 5px}
 html.mdflow .sp-art.md-shell .md-foot{
   flex:none;
@@ -243,15 +257,16 @@ html.mdflow .mp-art.md-shell{
   box-shadow:0 4px 10px -3px rgba(0,0,0,.48);
 }
 html.mdflow .mp-art.md-shell .md-head,html.mdflow .mp-art.md-shell .md-foot{display:none}
-html.mdflow .mp-art.md-shell .md-sticker{--md-cut:2.5px;border-radius:1.5px 1.5px 0 1.5px}
+html.mdflow .mp-art.md-shell{--md-cut:2.5px}
+html.mdflow .mp-art.md-shell .md-sticker{border-radius:1.5px 1.5px 0 1.5px}
 html.mdflow .mp-art.md-shell .md-art svg{width:56%;height:56%}
 
 /* Large mini-player variant (mini-big, 136x136) */
-html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-sticker{--md-cut:5.5px}
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell{--md-cut:5.5px}
 html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-head{display:flex;height:6.5px;padding:0 3px}
-html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot{display:flex;padding:3px 7.5px 3.5px 4.5px}
-html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot b{font-size:calc(var(--md-tf,9.5px) * .8);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.12}
-html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot small{font-size:calc(var(--md-af,8px) * .82);padding-right:5px}
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot{display:flex;flex:none;flex-direction:column;gap:1px;padding:3px 6px 3.5px 4.5px;background:var(--md-info-bg);color:var(--md-info-ink);text-align:left}
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot b{font-size:calc(var(--md-tf,9.5px) * .82);font-weight:700;color:var(--md-info-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.14}
+html.mdflow body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.md-shell .md-foot small{font-size:calc(var(--md-af,8px) * .82);font-weight:500;color:var(--md-info-mut);padding-right:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 
 /* ---------- Dark mode ambient dimming (~18%) & rim-highlight taming ---------- */

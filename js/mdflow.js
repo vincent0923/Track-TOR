@@ -80,8 +80,101 @@
     return h >>> 0;
   }
 
+  /* Perceptual color signature for all 14 MiniDisc shells (l=luma 0-255, s=sat 0-1, light: 0=dark, 1=mid-light, 2=white/bright) */
+  const MD_PAL = {
+    cobalt:    { r: 30,  g: 82,  b: 205, l: 78,  s: .78, light: 0 },
+    smoke:     { r: 52,  g: 56,  b: 64,  l: 55,  s: .12, light: 0 },
+    amber:     { r: 214, g: 132, b: 36,  l: 145, s: .76, light: 0 },
+    clear:     { r: 168, g: 174, b: 184, l: 173, s: .08, light: 1 },
+    mint:      { r: 96,  g: 196, b: 176, l: 164, s: .48, light: 1 },
+    sony80:    { r: 186, g: 192, b: 200, l: 191, s: .06, light: 1 },
+    sonyes:    { r: 238, g: 235, b: 228, l: 235, s: .04, light: 2 },
+    victor:    { r: 64,  g: 168, b: 224, l: 143, s: .70, light: 0 },
+    axia:      { r: 28,  g: 32,  b: 38,  l: 31,  s: .14, light: 0 },
+    zebra:     { r: 224, g: 222, b: 218, l: 222, s: .03, light: 2 },
+    himd:      { r: 26,  g: 94,  b: 232, l: 82,  s: .85, light: 0 },
+    crimson:   { r: 198, g: 30,  b: 44,  l: 82,  s: .80, light: 0 },
+    sailor:    { r: 226, g: 124, b: 172, l: 160, s: .62, light: 1 },
+    butterfly: { r: 16,  g: 144, b: 188, l: 110, s: .84, light: 0 }
+  };
+  const MD_ART_DISC = new Map();
+  const MD_ART_PEND = new Map();
+
   function mdDiscFor(seed, idxOffset){
     return MD_DISCS[(mdHash(seed) + (idxOffset || 0)) % MD_DISCS.length];
+  }
+
+  function mdPickByColor(r, g, b, avgL, avgS, seed){
+    let best = "axia", bestScore = 1e9;
+    for(const id of MD_DISCS){
+      const p = MD_PAL[id];
+      if(!p) continue;
+      let sc = Math.hypot((r - p.r) * .9, (g - p.g), (b - p.b) * .9)
+        + Math.abs(avgL - p.l) * .65
+        + Math.abs(avgS - p.s) * 130;
+      /* Prevent stark light/dark clashing (e.g. white shell on black cover) */
+      if(avgL < 105 && p.light === 2) sc += 280;
+      else if(avgL < 85 && p.light === 1) sc += 120;
+      else if(avgL > 185 && p.l < 70) sc += 170;
+      sc += (mdHash(seed + ":" + id) % 14);
+      if(sc < bestScore){ bestScore = sc; best = id; }
+    }
+    return best;
+  }
+
+  function mdSampleArtDisc(url, seed, cb){
+    if(!url || !/^(https:|data:image\/)/.test(url)) return;
+    if(MD_ART_DISC.has(url)){ cb(MD_ART_DISC.get(url)); return; }
+    let list = MD_ART_PEND.get(url);
+    if(list){ list.push(cb); return; }
+    list = [cb];
+    MD_ART_PEND.set(url, list);
+    const im = new Image();
+    if(/^https:/.test(url)) im.crossOrigin = "anonymous";
+    const finish = disc => {
+      MD_ART_PEND.delete(url);
+      if(disc){
+        MD_ART_DISC.set(url, disc);
+        list.forEach(fn => { try{ fn(disc); }catch(e){} });
+      }
+    };
+    im.onload = () => {
+      try{
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 16;
+        const g = cv.getContext("2d", { willReadFrequently: true });
+        g.drawImage(im, 0, 0, 16, 16);
+        const data = g.getImageData(0, 0, 16, 16).data;
+        let sumL = 0, sumS = 0, cnt = 0;
+        let wr = 0, wg = 0, wb = 0, wsum = 0;
+        let mr = 0, mg = 0, mb = 0;
+        for(let i = 0; i < data.length; i += 4){
+          if(data[i + 3] < 128) continue;
+          const R = data[i], G = data[i + 1], B = data[i + 2];
+          const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+          const l = .299 * R + .587 * G + .114 * B;
+          const s = mx > 0 ? (mx - mn) / mx : 0;
+          sumL += l; sumS += s; cnt++;
+          mr += R; mg += G; mb += B;
+          const w = .15 + s * s * 2.5;
+          wr += R * w; wg += G * w; wb += B * w; wsum += w;
+        }
+        if(!cnt){ finish(null); return; }
+        const avgL = sumL / cnt, avgS = sumS / cnt;
+        const r = avgS < .14 ? mr / cnt : wr / wsum;
+        const gr = avgS < .14 ? mg / cnt : wg / wsum;
+        const b = avgS < .14 ? mb / cnt : wb / wsum;
+        finish(mdPickByColor(r, gr, b, avgL, avgS, seed));
+      }catch(e){ finish(null); }
+    };
+    im.onerror = () => finish(null);
+    im.src = url;
+  }
+
+  function mdExtractUrl(bgImg){
+    if(!bgImg) return "";
+    const m = String(bgImg).match(/url\(["']?([^"')]+)["']?\)/);
+    return m ? m[1] : "";
   }
 
   function mdShellBg(disc){
@@ -314,7 +407,9 @@
     const bgPos = el.style.backgroundPosition;
     const innerNote = !bgImg ? el.innerHTML : "";
     const seed = (s && (s.title || s.ctx || s.device)) || "bg-md";
-    const disc = mdDiscFor(seed, 0);
+    const artUrl = (s && s.art) || mdExtractUrl(bgImg);
+    const cachedDisc = artUrl && MD_ART_DISC.get(artUrl);
+    const disc = cachedDisc || mdDiscFor(seed, 0);
     const shellBg = mdShellBg(disc);
 
     el.classList.add("md-shell");
@@ -347,6 +442,18 @@
       if(bgPos) artEl.style.backgroundPosition = bgPos;
     }else if(artEl && !bgImg && !innerNote){
       artEl.style.backgroundImage = mdFallbackPattern(mdHash(seed));
+    }
+    if(artUrl && !cachedDisc){
+      el.dataset.mdArt = artUrl;
+      mdSampleArtDisc(artUrl, seed, matched => {
+        if(!el.isConnected || el.dataset.mdArt !== artUrl || el.dataset.md === matched) return;
+        el.dataset.md = matched;
+        el.style.backgroundImage = mdShellBg(matched);
+        const oldSh = el.querySelector(".md-shut-img");
+        if(oldSh) oldSh.remove();
+        const shHtml = mdMixShutterHtml(matched, seed, 0);
+        if(shHtml) el.insertAdjacentHTML("beforeend", shHtml);
+      });
     }
   }
 
