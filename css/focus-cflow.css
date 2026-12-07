@@ -143,3 +143,8 @@ html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);h
 :root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done){--ac:#5A6F4C;--ac-soft:rgba(90,111,76,.22);--on-ac:#EEF2E8;border:1px solid #34442B;background:radial-gradient(120% 90% at 50% 80%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;
   box-shadow:0 0 0 4px #2C2A26,0 0 0 5px rgba(255,255,255,.75),0 10px 18px rgba(0,0,0,.22),inset 0 6px 12px rgba(10,20,5,.55),inset 0 -4px 8px rgba(200,225,180,.45)}
 :root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done):active{transform:scale(.96);box-shadow:0 0 0 4px #2C2A26,0 0 0 5px rgba(255,255,255,.75),0 4px 8px rgba(0,0,0,.2),inset 0 9px 16px rgba(10,20,5,.7)}
+/* the other stack drawn as small records (cfMini): the record itself at --mcs of its size, still, with no reflection */
+.cf-mini .mc.mcc{background:none;box-shadow:none;border-radius:0;overflow:visible}
+.cflow .cf-mini .mcc>.cf-card.cf-card{position:absolute;left:0;top:0;margin:0;transform:scale(var(--mcs,.17));transform-origin:0 0;animation:none!important;opacity:1;
+  -webkit-box-reflect:unset!important;pointer-events:none;will-change:auto;transition:none}
+.cflow .cf-mini .mcc .df-spin{animation:none!important}

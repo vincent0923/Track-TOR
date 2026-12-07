@@ -27,11 +27,12 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
     const fresh=[...t.querySelectorAll(".cf-slot > .cf-card")];let fit=0;keep.querySelectorAll(".cf-slot > .cf-card").forEach((c,j)=>{const n=fresh[j];if(!n)return;
       [...c.attributes].forEach(x=>{if(!n.hasAttribute(x.name))c.removeAttribute(x.name)});[...n.attributes].forEach(x=>{if(c.getAttribute(x.name)!==x.value)c.setAttribute(x.name,x.value)});
       if(c.innerHTML!==n.innerHTML){c.innerHTML=n.innerHTML;fit=1}});if(fit)cfFit();
+    const om=keep.querySelector(".cf-mini"),nm=t.querySelector(".cf-mini");if(om&&nm){if(om.innerHTML!==nm.innerHTML||om.className!==nm.className)om.replaceWith(nm)}else if(om)om.remove();else if(nm)keep.appendChild(nm);
     keep.querySelector(".cf-scroll").classList.toggle("lock",run.askFeel!=null)}
   else f.innerHTML=H;
   run.cfIn=0;
   const s=Math.floor((Date.now()-run.t0)/1000);$("#fTime").textContent=Math.floor(s/60)+":"+pad(s%60);
-  tickHold($('.tickb[data-tick]'));
+  tickHold($('.tickb[data-tick]'));cfMiniScale();
   setsCenter();if(!keep){cfBind($(".cf-scroll"),list);cfFit();if(document.fonts)document.fonts.ready.then(cfFit)}else document.querySelectorAll(".cf-slot > .cf-card").forEach((c,j)=>c.setAttribute("aria-selected",list[j]===run.ex));feelBind($(".feelbar"));setsHold();if(fly!=null)cfFly()}
 /* the words sit in dark ink on a pale veil over the top of the cover, so they read on any art (text on an image
    always gets a ground of its own: AGENTS.md「字色跟着底色走」) */
@@ -147,4 +148,8 @@ function cfAct(a){if(a==="rsback"){rsBack();return true}if(a!=="inc"&&a!=="dec")
   {const ci=curSet();if(ci<0)return true;run.doc.edited=true;const s=run.sets[run.ex][ci],st=run.p.ex[run.ex].unit==="秒"?5:1;s.v=Math.max(0,(+s.v||0)+(a==="inc"?st:-st));
       /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();buzz(6);if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
   return true}
-FOCUS.cflow={render:cfRender,setsX:cfSetsX,act:cfAct};
+/* the other stack in small: the records themselves, scaled down to a 38px thumbnail (a small MiniDisc, LP, CD or
+   cover, whatever the records are), with nothing on them to tap or read out */
+function cfMini(i){return '<i class="mc mcc">'+cfCard(i," cf-mc").replace(/ role="option"| aria-selected="[^"]*"| data-i="\d+"/g,"")+'</i>'}
+function cfMiniScale(){const m=$(".cflow .cf-mini"),sl=$(".cf-slot");if(m&&sl&&sl.offsetHeight)m.style.setProperty("--mcs",(38/sl.offsetHeight).toFixed(4))}
+FOCUS.cflow={render:cfRender,setsX:cfSetsX,act:cfAct,mini:cfMini};

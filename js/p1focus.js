@@ -44,9 +44,10 @@ function renderFocus(anim){
   run.cfPrev=list;run.cfPrevStk=run.stk;
   /* the other stack, small: two of its records' covers, one tucked behind the other, and a badge (a tick on the finished
      ones, a dumbbell on the ones still to do). A cover style that shows a record's cover sharp gives the same one here
-     (window.cfCoverAt); otherwise the record's own art */
+     (window.cfCoverAt); otherwise the record's own art. A kind of page that can draw its records small (K.mini) shows
+     them as they are: a small MiniDisc, LP or CD */
   const pick=run.stk==="done"?other.slice(0,2):done.slice().sort((x,y)=>Math.max(0,...run.sets[y].map(z=>z.o||0))-Math.max(0,...run.sets[x].map(z=>z.o||0))).filter(i=>i!==run.askFeel).slice(0,2),
-    mc=i=>{const u=(typeof window.cfCoverAt==="function"&&window.cfCoverAt(i))||cfArt(i);return '<i class="mc'+(u?"":" plain")+'"'+(u?' style="background-image:url('+u+')"':'')+'></i>'},
+    K=focusKind(),mc=i=>{if(K.mini)return K.mini(i);const u=(typeof window.cfCoverAt==="function"&&window.cfCoverAt(i))||cfArt(i);return '<i class="mc'+(u?"":" plain")+'"'+(u?' style="background-image:url('+u+')"':'')+'></i>'},
     mini=pick.length?'<button class="cf-mini'+(run.stk==="done"?"":" dn")+(pick.length>1?" two":"")+'" data-act="cfswap" aria-label="'+(run.stk==="done"?T('回到没练的动作','Back to the moves to do'):T('看练好的动作','See the finished moves'))+'">'
     +pick.slice().reverse().map(mc).join("")+'<b class="mb">'+(run.stk==="done"?ICON.dumbbell:ICON.check)+'</b></button>':'';
   focusKind().render(anim,list,mini,fly)}
