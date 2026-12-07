@@ -13,14 +13,9 @@
 :root[data-theme="tm4"] .tickb.done{background:var(--sub);color:#fff;box-shadow:var(--well-sh),0 0 18px color-mix(in srgb,var(--lamp) 45%,transparent)}
 :root[data-theme="tm4"] .tickb.done svg{filter:drop-shadow(0 0 6px var(--lamp))}
 
-:root[data-theme="braun"] .tickb{background:radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:#282622;box-shadow:0 16px 24px rgba(0,0,0,.32),0 4px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.7);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-:root[data-theme="braun"] .tickb:active{transform:rotate(30deg) scale(.96)}
-:root[data-theme="braun"] .tickb.done{background:radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:var(--on-ac)}
 :root[data-theme="tm4"] .tickb{--cap:linear-gradient(150deg,#3683D6 0%,#2A6DBC 50%,#2261AA 100%)}
 :root[data-theme="tm4"] .tickb.done{background:var(--sub)}
 
-:root[data-theme="braun"] .tickb{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.85),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
-:root[data-theme="braun"] .tickb.done{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
 /* the tick: the head seen end-on, a dark throat and the clear ring around it */
 :root[data-theme="dyson"] .tickb{background:radial-gradient(circle,var(--throat) 0 33%,rgba(0,0,0,.6) 34.5%,rgba(255,255,255,.35) 36%,rgba(255,255,255,.08) 38% 41%,rgba(0,0,0,.25) 42%,rgba(0,0,0,0) 44%),var(--fine),var(--metal);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal;color:#fff;box-shadow:0 0 0 1.5px var(--metal-edge),0 0 0 7px color-mix(in srgb,var(--bg) 80%,transparent),0 0 0 8px var(--line),0 18px 28px -8px var(--metal-sh),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -6px 12px rgba(60,20,0,.3)}
 :root[data-theme="dyson"] .tickb.done{background:var(--disc);color:var(--disc-ink);box-shadow:0 0 0 1.5px var(--rim),0 3px 0 1.5px var(--disc-edge)}
@@ -127,10 +122,6 @@ html:not([data-ipod]) .cflow{margin-top:52px;--cf:min(260px,48vw);--slot:calc(va
 /* the add-a-move key sits under the records, at the left end of the row of sets, clear of every record */
 .cflow .f-add{position:absolute;left:-2px;top:-47px;bottom:auto;z-index:3;width:44px;height:44px}
 .cflow .f-add svg{width:22px;height:22px}
-/* Cream Enamel: the tick is a wide green dish set into the enamel, the colour of its portrait key */
-:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done){--ac:#5A6F4C;--ac-soft:rgba(90,111,76,.22);--on-ac:#EEF2E8;border:1px solid #34442B;background:radial-gradient(120% 90% at 50% 80%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;
-  box-shadow:0 0 0 4px #2C2A26,0 0 0 5px rgba(255,255,255,.75),0 10px 18px rgba(0,0,0,.22),inset 0 6px 12px rgba(10,20,5,.55),inset 0 -4px 8px rgba(200,225,180,.45)}
-:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done):active{transform:scale(.96);box-shadow:0 0 0 4px #2C2A26,0 0 0 5px rgba(255,255,255,.75),0 4px 8px rgba(0,0,0,.2),inset 0 9px 16px rgba(10,20,5,.7)}
 /* the other stack drawn as small records (cfMini): the record itself at --mcs of its size, still, with no reflection */
 .cf-mini .mc.mcc{background:none;box-shadow:none;border-radius:0;overflow:visible}
 .cflow .cf-mini .mcc>.cf-card.cf-card{position:absolute;left:0;top:0;margin:0;transform:scale(var(--mcs,.17));transform-origin:0 0;animation:none!important;opacity:1;
@@ -138,3 +129,10 @@ html:not([data-ipod]) .cflow{margin-top:52px;--cf:min(260px,48vw);--slot:calc(va
 .cflow .cf-mini .mcc .df-spin{animation:none!important}
 @supports (animation-timeline:view()){html:not([data-ipod]) .cflow .cf-slot>.cf-card.cf-card,html:not([data-ipod]) .cflow .cf-rw{animation:cfTurn linear both,cfNear linear both;animation-timeline:--cfv,--cfv}}
 @keyframes cfNear{0%,26%{opacity:0}33%,67%{opacity:1}74%,100%{opacity:0}}
+/* Cream Enamel is matte: the tick is a green dish sunk into the enamel, and the records cast no reflection */
+:root[data-theme="braun"] .tickb{background:#5A6F4C;color:#EEF2E8;border:0;box-shadow:inset 0 4px 10px rgba(10,20,5,.6),inset 0 -1px 1px rgba(200,225,180,.35);transition:transform .12s,box-shadow .12s}
+:root[data-theme="braun"] .tickb:active{transform:scale(.97);box-shadow:inset 0 6px 14px rgba(10,20,5,.75)}
+:root[data-theme="braun"] .tickb.done{background:var(--ac);color:var(--on-ac);box-shadow:var(--dish-ac)}
+:root[data-theme="braun"] .tickb:not(.done){--on-ac:#EEF2E8}
+:root[data-theme="braun"] .cflow .cf-card.cf-card{-webkit-box-reflect:none}
+:root[data-theme="braun"] .cflow .cf-rw{display:none}
