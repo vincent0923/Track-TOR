@@ -13,7 +13,7 @@
   --push:#4396D9;--pull:#E8A04A;--cl-sh:0,0,0}
 
 .ip3d.ip-photo3d{aspect-ratio:620/1008;width:min(100%,380px,calc((100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.615))}
-.ipod.ip-photo,.ipod.ipod.ip-photo{aspect-ratio:620/1008;border-radius:9.35%/5.75%;background:var(--ip-shell) center/100% 100% no-repeat!important;
+.ipod.ip-photo,.ipod.ipod.ip-photo{aspect-ratio:620/1008;border-radius:12.2%/7.5%;background:var(--ip-shell) center/100% 100% no-repeat!important;
   box-shadow:0 24px 44px -16px rgba(15,23,42,.38),0 6px 14px -4px rgba(15,23,42,.22)!important}
 :root[data-mode="dark"] .ipod.ip-photo,:root[data-mode="dark"] .ipod.ipod.ip-photo{
   box-shadow:0 26px 48px -14px rgba(0,0,0,.72),0 6px 16px -4px rgba(0,0,0,.5)!important}
@@ -48,6 +48,8 @@
 :root[data-theme="ipc"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#F2F2F2 0%,#E6E6E6 55%,#DADADA 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F4F4F5 0%,#DCDDDF 60%,#C6C7CA 100%);--pw-ink:#5E6166}
 :root[data-theme="ipc"][data-mode="dark"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#2A2A2D 0%,#1F1F21 55%,#161618 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#38383C 0%,#2A2A2D 60%,#1E1E20 100%);--pw-ink:#E4E4E6}
 :root[data-theme="ipu2"]{--pw-bg:radial-gradient(120% 95% at 42% 18%,#B82420 0%,#A61C18 55%,#931410 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#252629 0%,#18191B 65%,#101112 100%);--pw-ink:#FFFFFF}
+/* U2 in light mode is the white plastic iPod: its own pale grey wheel and white centre button, not U2's red */
+:root[data-theme="ipu2"]:not([data-mode="dark"]){--pw-bg:radial-gradient(115% 95% at 42% 18%,#D3DAE1 0%,#CBD3DA 55%,#C1C8D0 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#FFFFFF 0%,#F8F9FA 62%,#ECEEF0 100%);--pw-ink:#565C63}
 :root[data-theme="ipclr"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#09568F 0%,#02477A 55%,#013B66 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#0A5B98 0%,#014D85 60%,#013F6E 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipsmk"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#809F85 0%,#75937A 55%,#6A866D 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F2D13E 0%,#E7C42F 60%,#D6B222 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipylw"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#F2C61B 0%,#EABB0F 55%,#DFAC02 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F0C114 0%,#E8B600 60%,#D8A600 100%);--pw-ink:#FFFFFF}

@@ -13,8 +13,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - ✅ **Board**: Settings › Share › Board. Pick 30 days, 90 days, a year or everything and the records become one picture: sessions, training days, sets and days a week, the training calendar, the main exercise, weight and waist, the food deficit and the fat it's worth, and average sleep, HRV and resting heart rate, in your theme's colours. Save it to photos, share it, or send it as a PDF.
 
 ### 改动 / Changed
-- iPod 机身换成高清照片；U2 特别版有了亮色版（白色机身、红转盘）；经典改名「银与黑」，亮是银色、暗是黑色阳极铝。
-  Sharper iPod bodies; U2 gets a light mode (white body, red wheel); Classic is now Silver & Black, in silver and black anodised aluminium.
+- iPod 机身换成高清照片；U2 特别版有了亮色版（白色塑料机身、浅灰转盘）；经典改名「银与黑」，亮是银色、暗是黑色阳极铝。
+  Sharper iPod bodies; U2 gets a light mode (white plastic, pale grey wheel); Classic is now Silver & Black, in silver and black anodised aluminium.
 
 ## [v2.11a] — 2026-12-07
 

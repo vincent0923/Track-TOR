@@ -4,7 +4,7 @@
   if(i0<0||i1<i0)return;
   THEMES.splice(i0,i1-i0+1,
     {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#D3B386","#F7F7F8","#4E5155","#3D3D41"],dz:"经典 iPod：亮是银色阳极铝机身、白转盘；暗是黑色阳极铝机身、黑转盘",de:"Classic iPod: silver anodised aluminium with a white wheel in light mode, black aluminium with a black wheel in dark mode"},
-    {id:"ipu2",ipod:1,zh:"U2 特别版",en:"U2 Special Edition",price:120,sw:["#F7F7F8","#222326","#A61C18","#FFFFFF"],dz:"红转盘、黑中键：亮是白色机身，暗是哑光黑灰机身",de:"A crimson wheel and black centre button: a white body in light mode, satin charcoal-black in dark mode"},
+    {id:"ipu2",ipod:1,zh:"U2 特别版",en:"U2 Special Edition",price:120,sw:["#F7F7F8","#222326","#A61C18","#FFFFFF"],dz:"亮是白色塑料机身、浅灰转盘；暗是哑光黑灰机身、红转盘与黑中键",de:"Light: white plastic with a pale grey wheel; dark: satin charcoal-black with a crimson wheel and black centre button"},
     {id:"ipclr",ipod:1,zh:"磨砂深海蓝",en:"Frosted Deep Blue",price:120,sw:["#004B87","#02477A","#091018","#4396D9"],dz:"亮：薄磨砂深海蓝透明壳透出电路板、深蓝转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted deep-blue translucent shell over a circuit board; dark: balanced night mode"},
     {id:"ipsmk",ipod:1,zh:"磨砂烟灰",en:"Frosted Smoke",price:120,sw:["#55585D","#75937A","#E7C42F","#EEF0F2"],dz:"亮：薄磨砂烟灰透明壳透出电路板、鼠尾草绿转盘、柠黄中键；暗：夜间护眼压暗平衡",de:"Light: Frosted smoke translucent shell over a circuit board, sage wheel and yellow centre button; dark: balanced night mode"},
     {id:"ipylw",ipod:1,zh:"磨砂柠黄",en:"Frosted Lemon",price:120,sw:["#EECE5C","#EABB0F","#5E5A3C","#F1F0EA"],dz:"亮：薄磨砂柠黄透明壳透出电路板、黄转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted lemon translucent shell over a circuit board with a yellow wheel; dark: balanced night mode"},
