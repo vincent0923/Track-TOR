@@ -6,6 +6,26 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.06a] — 2026-12-07
+
+### 新增 / Added
+- ✅ **App 里能直接听 Spotify，手机不用装 Spotify**：设定 › 音乐 多了「Spotify」，粘贴 Client ID、连接一次（需要 Premium），歌就在薄gc 里放出来；歌单、暂停、切歌、歌词、律动都和以前一样。登录借用网页版的地址跳回 App，Spotify 那边不用另外填。
+  **Spotify plays right in the app, no Spotify app on the phone needed**: Settings › Music has "Spotify" again; paste the Client ID and connect once (Premium), and songs play inside bGc, with playlists, pause, skip, lyrics and the beat as before. Sign-in returns to the app through the web version's address, so nothing new to register at Spotify.
+- ✅ **MDFlow 迷你光碟**（360 G，设定 › 特效）：Cover Flow 主题的动作唱片和播放器换成 20 款仿真 MiniDisc，碟身和标签颜色跟着歌曲封面配；可以开随机混搭滑盖。
+  **MDFlow MiniDiscs** (360 G, Settings › Effects): Cover Flow themes' exercise records and the player become 20 lifelike MiniDiscs, shell and label coloured to match the song's cover; an optional random shutter mix.
+
+### 改进 / Changed
+- ✅ **iPod 主题重做**：七款机身换成高清图（透明电路板、冰晶、磨砂柠檬、磨砂鼠尾草、深蓝、烟灰），冰晶和透明两款回来了，各有自己的庆祝音效。
+  **iPod themes redone**: seven bodies in HD art (see-through circuit board, ice crystal, frosted lemon, frosted sage, deep blue, smoke); the ice and clear ones are back, each with its own celebration sounds.
+- ✅ **更流畅**：雨雪改用缓存的小图画、只重画变了的地方，滑 Cover Flow 时雨不停；打开面板时背后的虚化更轻；屏幕外的长列表不画；专注时后面的页面不画。
+  **Smoother**: rain and snow drawn from cached sprites, only where something changed, and keep falling while Cover Flow moves; a lighter blur behind open panels; long lists off screen aren't drawn; the page behind the focus screen isn't drawn.
+
+### 修复 / Fixed
+- ✅ 打勾的庆祝音效有时没声音。 / The tick celebration's sound was sometimes silent.
+- ✅ 刮刮卡刮不动。 / The scratch card wouldn't scratch.
+
+---
+
 ## [v2.05a] — 2026-12-02
 
 ### 新增 / Added

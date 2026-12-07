@@ -6,6 +6,7 @@ import android.view.Display;
 import android.view.WindowManager;
 import android.view.ViewGroup.MarginLayoutParams;
 import android.view.View;
+import android.webkit.CookieManager;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import androidx.core.graphics.Insets;
@@ -41,6 +42,11 @@ public class MainActivity extends BridgeActivity {
         /* an app doesn't zoom: no pinch, no double-tap zoom, no zoom buttons (the page's viewport says the same) */
         WebSettings ws = wv.getSettings();
         ws.setSupportZoom(false); ws.setBuiltInZoomControls(false); ws.setDisplayZoomControls(false);
+        /* Spotify plays inside the page (Web Playback SDK, an iframe from sdk.scdn.co with its own cookies): sound may
+           start from a Web API call rather than a touch. Its DRM (protected media) is granted by Capacitor's own
+           BridgeWebChromeClient, which allows every request that isn't the camera or microphone */
+        ws.setMediaPlaybackRequiresUserGesture(false);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true);
         /* no overscroll glow or stretch at the ends of the page */
         wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
         fastest();

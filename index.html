@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https:; media-src 'self' data: blob: https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://sdk.scdn.co; frame-src https://sdk.scdn.co; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https:; media-src 'self' data: blob: https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>薄g</title>
 <meta name="theme-color" content="#F1F1EC">
@@ -10,13 +10,13 @@
 <link rel="manifest" href="manifest.json?v=6">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=6">
 <link rel="icon" href="icon-192.png?v=6" type="image/png">
-<script src="js/early.js?v=4eb07ad1"></script>
+<script src="js/early.js?v=cec955b6"></script>
 <link rel="preload" href="fonts/geist-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/p1.css?v=4eb07ad1"><link rel="stylesheet" href="css/focus-cflow.css?v=4eb07ad1"><link rel="stylesheet" href="css/native-polish.css?v=4eb07ad1">
-<link rel="stylesheet" href="css/focus-ipod.css?v=4eb07ad1">
-<link rel="stylesheet" href="css/ipod-hd.css?v=4eb07ad1">
-<link rel="stylesheet" href="css/ipod-thumbs.css?v=4eb07ad1">
-<link rel="stylesheet" href="css/mdflow.css?v=4eb07ad1"></head><body>
+<link rel="stylesheet" href="css/p1.css?v=cec955b6"><link rel="stylesheet" href="css/focus-cflow.css?v=cec955b6"><link rel="stylesheet" href="css/native-polish.css?v=cec955b6">
+<link rel="stylesheet" href="css/focus-ipod.css?v=cec955b6">
+<link rel="stylesheet" href="css/ipod-hd.css?v=cec955b6">
+<link rel="stylesheet" href="css/ipod-thumbs.css?v=cec955b6">
+<link rel="stylesheet" href="css/mdflow.css?v=cec955b6"></head><body>
 <div class="wrap">
   <header class="top">
     <div><p class="eyebrow"><span id="today"></span><button id="wxBadge" class="wxbadge" data-act="go" data-to="p1:weather" hidden></button></p><h1 id="title" aria-label="训练"></h1></div>
@@ -42,50 +42,50 @@
 <div class="focus" id="focus" aria-hidden="true"></div>
 <div class="sheet" id="sheet"><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
-<span id="ver" hidden>v2.05a</span>
+<span id="ver" hidden>v2.06a</span>
 
-<script defer src="js/hant.js?v=4eb07ad1"></script>
-<script defer src="js/core.js?v=4eb07ad1"></script>
-<script defer src="js/diet.js?v=4eb07ad1"></script>
-<script defer src="js/confetti.js?v=4eb07ad1"></script>
-<script defer src="js/sheetcore.js?v=4eb07ad1"></script>
-<script defer src="js/backupcore.js?v=4eb07ad1"></script>
-<script defer src="js/p1data.js?v=4eb07ad1"></script>
-<script defer src="js/p1fx.js?v=4eb07ad1"></script>
-<script defer src="js/p1stack.js?v=4eb07ad1"></script>
-<script defer src="js/coros.js?v=4eb07ad1"></script>
-<script defer src="js/engine.js?v=4eb07ad1"></script>
-<script defer src="js/scratch.js?v=4eb07ad1"></script>
-<script defer src="js/p1.js?v=4eb07ad1"></script>
-<script defer src="js/pwa-update.js?v=4eb07ad1"></script>
-<script defer src="js/p1focus.js?v=4eb07ad1"></script>
-<script defer src="js/p1cflow.js?v=4eb07ad1"></script>
-<script defer src="js/ipod-art-ipc.js?v=4eb07ad1"></script>
-<script defer src="js/ipod-art-ipu2.js?v=4eb07ad1"></script>
-<script defer src="js/ipod-art-ipclr.js?v=4eb07ad1"></script>
-<script defer src="js/ipod-art-ipsmk.js?v=4eb07ad1"></script>
-<script defer src="js/ipod-art-ipylw.js?v=4eb07ad1"></script>
-<script defer src="js/ipod-art-ipgrn.js?v=4eb07ad1"></script>
-<script defer src="js/ipod-art-ipice.js?v=4eb07ad1"></script>
-<script defer src="js/p1ipod.js?v=4eb07ad1"></script>
-<script defer src="js/p1settings.js?v=4eb07ad1"></script>
-<script defer src="js/strava.js?v=4eb07ad1"></script>
-<script defer src="js/app.js?v=4eb07ad1"></script>
-<script defer src="js/p1day.js?v=4eb07ad1"></script>
-<script defer src="js/p1weather.js?v=4eb07ad1"></script>
-<script defer src="js/sysmusic.js?v=4eb07ad1"></script>
-<script defer src="js/p1music.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-1.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-2.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-3.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-4.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-5.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-6.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-7.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-8.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-9.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-10.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow-art-11.js?v=4eb07ad1"></script>
-<script defer src="js/mdflow.js?v=4eb07ad1"></script>
-<script defer src="js/aicam.js?v=4eb07ad1"></script>
+<script defer src="js/hant.js?v=cec955b6"></script>
+<script defer src="js/core.js?v=cec955b6"></script>
+<script defer src="js/diet.js?v=cec955b6"></script>
+<script defer src="js/confetti.js?v=cec955b6"></script>
+<script defer src="js/sheetcore.js?v=cec955b6"></script>
+<script defer src="js/backupcore.js?v=cec955b6"></script>
+<script defer src="js/p1data.js?v=cec955b6"></script>
+<script defer src="js/p1fx.js?v=cec955b6"></script>
+<script defer src="js/p1stack.js?v=cec955b6"></script>
+<script defer src="js/coros.js?v=cec955b6"></script>
+<script defer src="js/engine.js?v=cec955b6"></script>
+<script defer src="js/scratch.js?v=cec955b6"></script>
+<script defer src="js/p1.js?v=cec955b6"></script>
+<script defer src="js/pwa-update.js?v=cec955b6"></script>
+<script defer src="js/p1focus.js?v=cec955b6"></script>
+<script defer src="js/p1cflow.js?v=cec955b6"></script>
+<script defer src="js/ipod-art-ipc.js?v=cec955b6"></script>
+<script defer src="js/ipod-art-ipu2.js?v=cec955b6"></script>
+<script defer src="js/ipod-art-ipclr.js?v=cec955b6"></script>
+<script defer src="js/ipod-art-ipsmk.js?v=cec955b6"></script>
+<script defer src="js/ipod-art-ipylw.js?v=cec955b6"></script>
+<script defer src="js/ipod-art-ipgrn.js?v=cec955b6"></script>
+<script defer src="js/ipod-art-ipice.js?v=cec955b6"></script>
+<script defer src="js/p1ipod.js?v=cec955b6"></script>
+<script defer src="js/p1settings.js?v=cec955b6"></script>
+<script defer src="js/strava.js?v=cec955b6"></script>
+<script defer src="js/app.js?v=cec955b6"></script>
+<script defer src="js/p1day.js?v=cec955b6"></script>
+<script defer src="js/p1weather.js?v=cec955b6"></script>
+<script defer src="js/sysmusic.js?v=cec955b6"></script>
+<script defer src="js/p1music.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-1.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-2.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-3.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-4.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-5.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-6.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-7.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-8.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-9.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-10.js?v=cec955b6"></script>
+<script defer src="js/mdflow-art-11.js?v=cec955b6"></script>
+<script defer src="js/mdflow.js?v=cec955b6"></script>
+<script defer src="js/aicam.js?v=cec955b6"></script>
 </body></html>

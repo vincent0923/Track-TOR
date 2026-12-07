@@ -46,9 +46,10 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof fu
 document.addEventListener("focusin",e=>{const t=e.target;if(!t.matches||!t.matches("input,textarea,select")||t.type==="checkbox")return;
   setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(err){}},350)});
 /* addresses opened into the app (bgc://localhost/…): Strava's sign-in coming back */
-try{const A=window.Capacitor.Plugins.App;A.addListener("appUrlOpen",e=>{if(e&&e.url&&typeof stravaCallback==="function")stravaCallback(e.url)});if(typeof A.getLaunchUrl!=="function")throw 0;
+try{const A=window.Capacitor.Plugins.App;const back=u=>{if(!u)return;if(/^bgc:\/\/localhost\/spotify/.test(u)){if(typeof spCallback==="function")spCallback(u)}else if(typeof stravaCallback==="function")stravaCallback(u)};
+  A.addListener("appUrlOpen",e=>back(e&&e.url));if(typeof A.getLaunchUrl!=="function")throw 0;
   /* the app was closed while Strava asked: it starts again with that address */
-  addEventListener("load",()=>A.getLaunchUrl().then(r=>{if(r&&r.url&&typeof stravaCallback==="function")stravaCallback(r.url)}).catch(()=>{}))}catch(e){}
+  addEventListener("load",()=>A.getLaunchUrl().then(r=>back(r&&r.url)).catch(()=>{}))}catch(e){}
 /* every sync (COROS or not) ends with Health Connect */
 const sync0=window.p1Sync;window.p1Sync=async q=>{await sync0(q);const m=await hcFill(true);if(m&&!q)toast(m)};
 addEventListener("load",()=>setTimeout(()=>hcFill(),1500));

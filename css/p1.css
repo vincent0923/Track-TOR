@@ -2155,3 +2155,6 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 /* a small lit dot on a settings row whose thing is on (AI set up, travel mode on) */
 .opt .dot-on{flex:none;width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 6px color-mix(in srgb,var(--good) 70%,transparent);margin-right:4px}
 .opt>.kd{flex:none;width:10px;height:10px;border-radius:50%}
+/* the web page reached by the app's Spotify sign-in: one key back to the app */
+.btn.spback{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;display:inline-flex;align-items:center;gap:10px;padding:14px 26px;text-decoration:none}
+.btn.spback .brand{width:22px;height:22px}

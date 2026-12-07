@@ -1,5 +1,5 @@
-/* 薄g · mini player: a remote for Spotify through the Web API (Spotify Connect). The app on the phone plays; this
-   page shows what's on and sends play / pause / next / previous / volume. Sign-in is PKCE with no server; the tokens
+/* 薄g · mini player: Spotify through the Web API (Spotify Connect). On the web the Spotify app on the phone plays;
+   in the app (薄gc) the page itself is the player (Web Playback SDK, below). This page shows what's on and sends play / pause / next / previous / volume. Sign-in is PKCE with no server; the tokens
    live in tracktor-sp, which backups don't carry. Control needs Premium.
    The client id is the user's own (Settings › Advanced › Spotify, tracktor-sp-cid). A preview with a sample track
    (tracktor-p1-music = demo) has no switch in the panel; it is there for tests.
@@ -10,7 +10,10 @@ const SP_K="tracktor-sp",SPM_K="tracktor-p1-music";
 /* everything playback-related in one sign-in, so a later feature never has to ask again */
 const SP_SCOPES="user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-read-playback-position user-top-read playlist-read-private playlist-read-collaborative user-library-read user-library-modify user-follow-read user-read-private streaming";
 const SP={tok:null,st:null,at:0,poll:0,busy:false,demo:false};
-const spRedirect=()=>location.origin+location.pathname.replace(/index\.html$/,"");
+/* the app signs in through the web version's address (already registered in the user's Spotify app; Spotify no
+   longer takes localhost): that page sees an "app." state and hands the code on to bgc://localhost/spotify */
+const SP_WEB="https://vincent0923.github.io/Track-TOR/";
+const spRedirect=()=>IN_APP?SP_WEB:location.origin+location.pathname.replace(/index\.html$/,"");
 function spMode(){try{return localStorage.getItem(SPM_K)||""}catch(e){return ""}}
 function spSetMode(v){try{v?localStorage.setItem(SPM_K,v):localStorage.removeItem(SPM_K)}catch(e){}}
 function spLoad(){try{SP.tok=JSON.parse(localStorage.getItem(SP_K)||"null")}catch(e){SP.tok=null}}
@@ -18,20 +21,25 @@ function spSave(){try{SP.tok?localStorage.setItem(SP_K,JSON.stringify(SP.tok)):l
 const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 
 /* ---------- sign-in (authorization code with PKCE) ---------- */
-async function spConnect(){if(!spCid())return;const v=b64u(crypto.getRandomValues(new Uint8Array(48))),state=b64u(crypto.getRandomValues(new Uint8Array(12)));
+async function spConnect(){if(!spCid())return;const v=b64u(crypto.getRandomValues(new Uint8Array(48))),state=(IN_APP?"app.":"")+b64u(crypto.getRandomValues(new Uint8Array(12)));
   const ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
   try{localStorage.setItem(SP_K+"-v",JSON.stringify({v,state}))}catch(e){}
-  location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:spCid(),response_type:"code",redirect_uri:spRedirect(),
-    code_challenge_method:"S256",code_challenge:ch,scope:SP_SCOPES,state})}
+  const u="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:spCid(),response_type:"code",redirect_uri:spRedirect(),
+    code_challenge_method:"S256",code_challenge:ch,scope:SP_SCOPES,state});
+  if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u});else location.href=u}
 async function spToken(body){const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
     body:new URLSearchParams(Object.assign({client_id:spCid()},body))});
   if(!r.ok)throw new Error("token "+r.status);const j=await r.json();
   SP.tok={a:j.access_token,r:j.refresh_token||(SP.tok&&SP.tok.r),x:Date.now()+(j.expires_in-60)*1000,s:j.scope||(SP.tok&&SP.tok.s)||""};spSave()}
-/* back from Spotify with ?code=… */
-async function spCallback(){const q=new URLSearchParams(location.search),code=q.get("code");if(!code&&!q.get("error"))return;
+/* back from Spotify with ?code=… (on the web this page; in the app the bgc:// address, see js/app.js) */
+async function spCallback(url){const q=new URLSearchParams(url?(url.split("?")[1]||""):location.search),code=q.get("code");if(!code&&!q.get("error"))return;
+  /* the web page, reached by the app's sign-in: pass it on to the app, with a key to tap if the browser holds it back */
+  if(!url&&!IN_APP&&/^app\./.test(q.get("state")||"")){const to="bgc://localhost/spotify"+location.search;history.replaceState(null,"",spRedirect());
+    const a=document.createElement("a");a.href=to;a.className="btn spback";a.innerHTML=BRAND.sp+'<span>'+T("回到薄gc","Back to bGc")+'</span>';
+    document.body.appendChild(a);setTimeout(()=>{location.href=to},60);return}
   let saved=null;try{saved=JSON.parse(localStorage.getItem(SP_K+"-v")||"null")}catch(e){}
-  history.replaceState(null,"",spRedirect());if(!code||!saved||q.get("state")!==saved.state)return;
-  try{await spToken({grant_type:"authorization_code",code,redirect_uri:spRedirect(),code_verifier:saved.v});spSetMode("on");localStorage.removeItem(SP_K+"-v");toast(T("已连接 Spotify","Spotify connected"));if(typeof advDone==="function")advDone("spotify");spStart()}
+  if(!url)history.replaceState(null,"",spRedirect());if(!code||!saved||q.get("state")!==saved.state)return;
+  try{await spToken({grant_type:"authorization_code",code,redirect_uri:spRedirect(),code_verifier:saved.v});spSetMode("on");localStorage.removeItem(SP_K+"-v");buzz(12);if(typeof advDone==="function")advDone("spotify");spStart()}
   catch(e){toast(T("连接 Spotify 失败","Couldn't connect Spotify"))}}
 async function spAuth(){spLoad();if(!SP.tok)return null;if(Date.now()>SP.tok.x){try{await spToken({grant_type:"refresh_token",refresh_token:SP.tok.r})}catch(e){SP.tok=null;spSave();return null}}return SP.tok.a}
 async function spApi(path,method,body){const a=await spAuth();if(!a)throw new Error("auth");
@@ -48,17 +56,35 @@ async function spPull(){if(SP.demo||SP.busy||SP.free||SP.sys)return;try{const j=
     else{const it=j.item;SP.st={id:it.id,title:it.name,artist:(it.artists||[]).map(a=>a.name).join(", ")||(it.show&&it.show.name)||"",art:spCover((it.album||it).images),
       dur:it.duration_ms,pos:j.progress_ms||0,playing:!!j.is_playing,ctx:j.context&&j.context.uri,shuf:!!j.shuffle_state,smart:!!j.smart_shuffle,rep:j.repeat_state||"off",vol:j.device&&j.device.volume_percent,device:j.device&&j.device.name}}
     SP.at=Date.now();spPaint()}catch(e){if(e.message==="auth"){spSetMode("");spPaint()}}}
+/* ---------- in the app: Spotify plays right here (Web Playback SDK), no Spotify app on the phone needed ----------
+   The page is a Spotify Connect device named 薄gc; everything else (playlists, pause, skip) still goes through the
+   Web API, aimed at this device. Premium only. The web version keeps remote-controlling the phone's Spotify. */
+const SPW={p:null,dev:null,load:null,err:""};
+function spwLoad(){if(SPW.load)return SPW.load;SPW.load=new Promise((res,rej)=>{if(window.Spotify&&Spotify.Player){res();return}
+  window.onSpotifyWebPlaybackSDKReady=res;const sc=document.createElement("script");sc.src="https://sdk.scdn.co/spotify-player.js";sc.async=true;
+  sc.onerror=()=>{SPW.load=null;rej(new Error("sdk"))};document.head.appendChild(sc)});return SPW.load}
+async function spwStart(){if(!IN_APP||SPW.p||spMode()!=="on"||!SP.tok)return;try{await spwLoad()}catch(e){SPW.err="net";return}if(SPW.p)return;
+  const p=new Spotify.Player({name:"薄gc",getOAuthToken:cb=>{spAuth().then(a=>{if(a)cb(a)})},volume:((SP.st&&SP.st.vol)||70)/100});SPW.p=p;
+  let pt=0;p.addListener("ready",({device_id})=>{SPW.dev=device_id;SPW.err=""});p.addListener("not_ready",()=>{SPW.dev=null});
+  p.addListener("player_state_changed",()=>{clearTimeout(pt);pt=setTimeout(spPull,250)});
+  p.addListener("initialization_error",()=>{SPW.err="init"});p.addListener("authentication_error",()=>{SPW.err="auth"});
+  p.addListener("account_error",()=>{SPW.err="premium";toast(T("在薄g 里直接放需要 Spotify Premium","Playing here needs Spotify Premium"))});
+  p.addListener("playback_error",()=>{SPW.err="play"});p.connect()}
+function spwStop(){if(SPW.p){try{SPW.p.disconnect()}catch(e){}}SPW.p=null;SPW.dev=null}
+/* the first tap wakes the player's audio (phones only start sound from a touch) */
+function spwWake(){if(SPW.p&&SPW.p.activateElement)try{SPW.p.activateElement()}catch(e){}}
 /* play on the phone by default: Spotify otherwise starts on whatever device was last active (a sound bar at home).
    The phone shows up as a "Smartphone" while Spotify is open there; if it isn't listed, Spotify picks as before */
-async function spPhone(){try{const d=await spApi("/me/player/devices"),ph=((d&&d.devices)||[]).find(x=>/smartphone/i.test(x.type));return ph?{id:ph.id,active:!!ph.is_active}:null}catch(e){return null}}
+async function spPhone(){if(IN_APP){spwStart();if(!SPW.dev)return null}
+  try{const d=await spApi("/me/player/devices"),ph=((d&&d.devices)||[]).find(x=>SPW.dev?x.id===SPW.dev:/smartphone/i.test(x.type));return ph?{id:ph.id,active:!!ph.is_active}:SPW.dev?{id:SPW.dev,active:false}:null}catch(e){return null}}
 /* the phone's Spotify isn't open: open it, and when the user comes back here finish what they pressed */
 function spOpenApp(then){SP.pending={f:then,at:Date.now()};location.href="spotify:"}
 /* back from Spotify: if music is already playing (the user picked something there, Liked Songs say), leave it alone;
    only when nothing plays, and within two minutes, finish the play that sent them there */
 async function spResume(){const p=SP.pending;SP.pending=null;if(!p||Date.now()-p.at>120000)return;
   try{const j=await spApi("/me/player");if(j&&j.is_playing){spPull();return}}catch(e){}p.f()}
-async function spPhoneWait(){for(let i=0;i<5;i++){const ph=await spPhone();if(ph)return ph;await new Promise(r=>setTimeout(r,800))}return null}
-async function spCmd(kind,back){const s=SP.st;buzz(8);if(typeof SFX!=="undefined")SFX.tap();
+async function spPhoneWait(){for(let i=0;i<(IN_APP?12:5);i++){const ph=await spPhone();if(ph)return ph;await new Promise(r=>setTimeout(r,800))}return null}
+async function spCmd(kind,back){const s=SP.st;buzz(8);spwWake();if(typeof SFX!=="undefined")SFX.tap();
   if(SP.sys){sysCmd(kind);return}
   if(SP.free){if(kind==='shuf'||kind==='rep')return;frCmd(kind);return}if(kind==='chprev'||kind==='chnext')return;
   if(kind==="shuf"||kind==="rep"){if(!s)return;if(kind==="shuf"){if(s.smart){s.smart=false;s.shuf=true}s.shuf=!s.shuf;try{localStorage.setItem(SP_K+"-shuf",s.shuf?"1":"0")}catch(e){}}else s.rep={off:"context",context:"track",track:"off"}[s.rep||"off"];
@@ -67,7 +93,7 @@ async function spCmd(kind,back){const s=SP.st;buzz(8);if(typeof SFX!=="undefined
   if(kind==="toggle"&&(!s||!s.title)&&spLast()){spPlayList(spLast());return}
   if(SP.demo){if(kind==="toggle"){s.pos=spNow();s.playing=!s.playing;SP.at=Date.now()}else if(kind==="next"||kind==="prev"){s.pos=0;SP.at=Date.now();s.playing=true}spPaint();return}
   SP.busy=true;try{
-    if(kind==="toggle"){if(s&&s.playing){s.pos=spNow();s.playing=false;spPaint();await spApi("/me/player/pause","PUT")}else{const ph=back?await spPhoneWait():await spPhone();if(!ph&&!back){SP.busy=false;spOpenApp(()=>spCmd("toggle",1));return}
+    if(kind==="toggle"){if(s&&s.playing){s.pos=spNow();s.playing=false;spPaint();await spApi("/me/player/pause","PUT")}else{const ph=back||IN_APP?await spPhoneWait():await spPhone();if(!ph&&!back&&!IN_APP){SP.busy=false;spOpenApp(()=>spCmd("toggle",1));return}
       if(s){s.playing=true;SP.at=Date.now();spPaint()}
       if(ph&&!ph.active)await spApi("/me/player","PUT",{device_ids:[ph.id],play:true});else await spApi("/me/player/play","PUT")}}
     else{/* repeat-one makes Spotify replay the same song on "next": like its own app, drop to repeat-all first */
@@ -520,41 +546,40 @@ async function spPlView(){const f=document.querySelector(".sheet.on .sp-full");i
   box.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>spPlayList(list[+b.dataset.i])))};
   draw();spRank(list).then(ch=>{if(ch)draw()}).catch(()=>{})}
 function spLast(){try{return JSON.parse(localStorage.getItem(SP_K+"-last")||"null")}catch(e){return null}}
-async function spPlayList(p,back){buzz(10);if(typeof SFX!=="undefined")SFX.tap();
+async function spPlayList(p,back){buzz(10);spwWake();if(typeof SFX!=="undefined")SFX.tap();
   if(SP.demo){const s=SP.st;s.shuf=spShuf();Object.assign(s,{title:p.name+T(" · 第 1 首"," · track 1"),artist:T("薄g · 预览","bG · preview"),pos:0,playing:true,ctx:p.uri});SP.at=Date.now();spPaint();return}
   try{localStorage.setItem(SP_K+"-last",JSON.stringify({name:p.name,uri:p.uri}));const pl=JSON.parse(localStorage.getItem(SP_K+"-played")||"{}");pl[p.uri]=Date.now();localStorage.setItem(SP_K+"-played",JSON.stringify(pl))}catch(e){}
   const body={context_uri:p.uri};
   const go=async dev=>{await spApi("/me/player/play"+(dev?"?device_id="+encodeURIComponent(dev):""),"PUT",body)};
-  const ph=back?await spPhoneWait():await spPhone();if(!ph&&!back){spOpenApp(()=>spPlayList(p,1));return}
+  const ph=back||IN_APP?await spPhoneWait():await spPhone();if(!ph&&!back&&!IN_APP){spOpenApp(()=>spPlayList(p,1));return}
   try{await go(ph?ph.id:null)}catch(e){
     if(e.status===404){try{const d=await spApi("/me/player/devices"),devs=(d&&d.devices)||[],pick=devs.find(x=>x.is_active)||devs.find(x=>/smartphone/i.test(x.type))||devs[0];
-        if(!pick){toast(T("先打开手机上的 Spotify","Open Spotify on your phone first"));return}await go(pick.id)}catch(e2){toast(T("放不了这个歌单","Couldn't play that playlist"));return}}
+        if(!pick){toast(IN_APP?T("Spotify 播放器没准备好，再试一次","Spotify's player isn't ready; try again"):T("先打开手机上的 Spotify","Open Spotify on your phone first"));return}await go(pick.id)}catch(e2){toast(T("放不了这个歌单","Couldn't play that playlist"));return}}
     else{toast(e.status===403?T("控制需要 Spotify Premium","Control needs Spotify Premium"):T("放不了这个歌单","Couldn't play that playlist"));return}}
   toast(T("开始播放「","Playing ")+p.name+T("」",""));if(SP.st)SP.st.ctx=p.uri;spMarkPl();setTimeout(spPull,900)}
 
 /* ---------- Settings › Advanced › Spotify ---------- */
 const SP_PASTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8"/></svg>';
 function openMusic(){const mode=spMode(),con=!!(SP.tok&&mode==="on"),cid=spCid();let tab=mode==="demo"?"on":mode;
-  const src='<div class="mode-tabs" role="group" style="margin-bottom:14px">'+[["",T("关","Off")]].concat(IN_APP?[["sys",T("手机播放器","Phone player")],["free",T("免费电台","Free radio")]]:[["free",T("免费电台","Free radio")],["on","Spotify"]]).map(([v,l])=>'<button type="button" data-msrc="'+v+'">'+l+'</button>').join("")+'</div>';
+  const src='<div class="mode-tabs" role="group" style="margin-bottom:14px">'+[["",T("关","Off")]].concat(IN_APP?[["sys",T("手机播放器","Phone player")],["free",T("免费电台","Free radio")],["on","Spotify"]]:[["free",T("免费电台","Free radio")],["on","Spotify"]]).map(([v,l])=>'<button type="button" data-msrc="'+v+'">'+l+'</button>').join("")+'</div>';
   const freeP='<div data-pane="free"><p class="calc-msg">'+T("网络电台和 Audius 的歌，免费、不用登录，在薄g 里直接播放；在播放器的「歌单」里选台，‹ › 换台或切歌。","Internet radio and Audius tracks, free with no sign-in, playing right here; pick a channel under Playlists in the player, ‹ › changes station or track.")+'</p><button class="btn wide" type="button" data-frpick>'+T("选台","Pick a channel")+'</button></div>';
   const spP='<div data-pane="on"><label class="flabel">Client ID<span class="pastef"><input id="spcid" data-sel autocomplete="off" spellcheck="false" placeholder="'+T("粘贴 Spotify 开发者后台里的 Client ID","Paste the Client ID from the Spotify developer dashboard")+'" value="'+esc(cid)+'"><button type="button" class="pastebtn" data-sppaste aria-label="'+T("粘贴","Paste")+'">'+SP_PASTE+'</button></span></label>'
-    +'<p class="calc-msg">'+T("控制播放需要 Spotify Premium。","Controlling playback needs Spotify Premium.")+'</p>'+(con?'<p class="wxnow">'+SPI.note+T('已连接 Spotify','Spotify connected')+'</p>':'')
+    +'<p class="calc-msg">'+(IN_APP?T("不用装 Spotify，歌在薄g 里直接放；需要 Spotify Premium。","No Spotify app needed: music plays right here in bG. Needs Spotify Premium."):T("控制播放需要 Spotify Premium。","Controlling playback needs Spotify Premium."))+'</p>'+(con?'<p class="wxnow">'+SPI.note+'</p>':'')
     +'<div class="row" style="justify-content:flex-end;margin-top:12px">'+(con?'<button class="btn ghost wide" type="button" data-spx>'+T('断开','Disconnect')+'</button>':'<button class="btn wide" type="button" data-spc>'+T('连接 Spotify','Connect Spotify')+'</button>')+'</div></div>';
   const sysP=IN_APP?'<div data-pane="sys"><p class="calc-msg">'+T("手机上正在放的歌，不管是 Apple Music、Spotify、QQ 音乐还是网易云，都显示在薄g 的播放器里，在这里暂停、切歌；播放器的「歌单」里选每个音乐 App 的歌单。第一次要在系统设置里允许薄g 读取通知（只用来看到正在放的歌，不读通知内容）。","Whatever the phone is playing, in Apple Music, Spotify, QQ Music or NetEase, shows in bG's player to pause and skip from here; pick each music app's playlists under Playlists in the player. The first time, allow bG notification access in the system settings (only to see what's playing; no notification is read).")+'</p><button class="btn wide" type="button" data-sysgrant>'+T("允许读取正在播放","Allow seeing what's playing")+'</button></div>':'';
-  /* in the app the phone's own player replaces the Spotify remote */
   /* everything else about music, under the source: favourite players (app), lyrics, records with song covers, beat */
   const go=(to,ic,t)=>'<button class="opt" type="button" data-mgo="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>',
     sw=(act,on,ic,t)=>'<button class="opt" type="button" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
   const more='<div class="setlist" style="margin-top:16px">'+(IN_APP?go("players",ICON.music,T("常用播放器","Favourite players")):'')+go("lyrics",LY_ICON,T("歌词来源","Lyric sources"))
     +sw("cfart",typeof cfMusicOn==="function"&&cfMusicOn(),ICON.music,T("唱片用音乐封面","Records with song covers"))+sw("groove",typeof grooveOn==="function"&&grooveOn(),ICON.music,T("音乐律动","Move with the music"))+'</div>';
-  const S=p1Sheet(T("音乐","Music"),src+sysP+freeP+(IN_APP?'':spP)+more,' ');
+  const S=p1Sheet(T("音乐","Music"),src+sysP+freeP+spP+more,' ');
   S.m.addEventListener("click",e=>{const g=e.target.closest("[data-mgo]");if(!g)return;const k=g.dataset.mgo;S.m.remove();P1_BACK=()=>openMusic();p1Open(k)});
   const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.classList.toggle("active",x.dataset.msrc===tab));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
   const inp=S.q("#spcid")||document.createElement("input"),save=()=>{const v=inp.value.replace(/[^A-Za-z0-9]/g,"").slice(0,64);inp.value=v;try{v?localStorage.setItem(SPC_K,v):localStorage.removeItem(SPC_K)}catch(e){}};
   inp.addEventListener("change",save);inp.addEventListener("focus",()=>setTimeout(()=>inp.select(),0));
   if(S.q("[data-sppaste]"))S.q("[data-sppaste]").addEventListener("click",async()=>{try{inp.value=await clipRead();save();buzz(10)}catch(e){inp.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"))}});
   const c=S.q("[data-spc]");if(c)c.addEventListener("click",()=>{save();if(!spCid()){toast(T("先填 Client ID","Fill in the Client ID first"));inp.focus();return}if(spMode()==="demo"){spSetMode("");spStop()}spConnect()});
-  const x=S.q("[data-spx]");if(x)x.addEventListener("click",()=>{SP.tok=null;spSave();spSetMode("");spStop();S.close()});
+  const x=S.q("[data-spx]");if(x)x.addEventListener("click",()=>{SP.tok=null;spSave();spSetMode("");spStop();spwStop();S.close()});
   S.q("[data-frpick]").addEventListener("click",()=>{S.close();setTimeout(()=>{spOpen();spPlView()},300)});
   const sg=S.q("[data-sysgrant]");if(sg){if(typeof sysBM==="function"&&sysBM())sysBM().status().then(r=>{if(r.granted){sg.textContent=T("已允许 · 打开播放器","Allowed · open the player");sg.dataset.ok="1"}}).catch(()=>{});
     sg.addEventListener("click",()=>{if(sg.dataset.ok){S.close();setTimeout(spOpen,300);return}sysBM().grant()})}
@@ -572,12 +597,12 @@ async function spMdCovers(){if(spMdCovers.done||typeof MD_COVERS==="undefined")r
   try{const r=await spApi("/me/player/recently-played?limit=30"),seen=new Set();
     ((r&&r.items)||[]).forEach(it=>{const u=spCover(it.track&&it.track.album&&it.track.album.images);if(u&&!seen.has(u)&&seen.size<14){seen.add(u);frCovers(u)}})}
   catch(e){spMdCovers.done=false}}
-function spStart(){if(IN_APP&&(spMode()==="on"||spMode()==="demo"))spSetMode("sys");spStop();SP.demo=spMode()==="demo";SP.sys=typeof sysOn==="function"&&sysOn();if(SP.sys){sysStart();return}SP.free=frOn();if(SP.free){const c=frLast();SP.st={title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,vol:70,device:T("薄g","bG"),ctx:c.uri,shuf:false,rep:"off"};SP.at=Date.now();spPaint();SP.poll=setInterval(()=>{if(!document.hidden)spTick()},1000);return}if(SP.demo){SP.st=Object.assign({},SP_DEMO);SP.at=Date.now()}
+function spStart(){if(IN_APP&&spMode()==="demo")spSetMode("sys");spStop();SP.demo=spMode()==="demo";SP.sys=typeof sysOn==="function"&&sysOn();if(SP.sys){sysStart();return}SP.free=frOn();if(SP.free){const c=frLast();SP.st={title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,vol:70,device:T("薄g","bG"),ctx:c.uri,shuf:false,rep:"off"};SP.at=Date.now();spPaint();SP.poll=setInterval(()=>{if(!document.hidden)spTick()},1000);return}if(SP.demo){SP.st=Object.assign({},SP_DEMO);SP.at=Date.now()}
   else if(!(spMode()==="on"&&SP.tok)){spPaint();return}
-  spPaint();if(!SP.demo){spPull();spMdCovers()}
+  spPaint();if(!SP.demo){spPull();spMdCovers();spwStart()}
   SP.poll=setInterval(()=>{if(document.hidden)return;const s=SP.st;if(SP.demo&&s&&s.playing&&spNow()>=s.dur){s.pos=0;SP.at=Date.now()}
     if(!SP.demo&&Date.now()-SP.at>5000)spPull();spTick()},1000)}
-function spStop(){clearInterval(SP.poll);SP.poll=0;SP.demo=false;SP.sys=false;if(SP.free&&FR.a){FR.want=false;FR.a.pause();FR.a.removeAttribute("src")}clearInterval(FR.meta);SP.free=false;FR.ch=null;SP.st=null;spPaint()}
+function spStop(){if(spMode()!=="on")spwStop();clearInterval(SP.poll);SP.poll=0;SP.demo=false;SP.sys=false;if(SP.free&&FR.a){FR.want=false;FR.a.pause();FR.a.removeAttribute("src")}clearInterval(FR.meta);SP.free=false;FR.ch=null;SP.st=null;spPaint()}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(SP.pending)setTimeout(spResume,300);const had=!!SP.tok;spLoad();if(!had&&SP.tok&&spMode()==="on"){spStart();return}if(SP.poll&&!SP.demo)spPull()});
 addEventListener("storage",e=>{if(e.key===SP_K){spLoad();if(SP.tok&&spMode()==="on"&&!SP.poll)spStart()}});
 spLoad();spCallback().finally(spStart);
