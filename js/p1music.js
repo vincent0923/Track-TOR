@@ -53,7 +53,7 @@ const SP_DEMO={shuf:false,rep:"off",title:T("示例歌曲","Sample track"),artis
 function spNow(){const s=SP.st;if(!s)return null;if(SP.free&&FR.a)return FR.a.currentTime*1000;return s.playing?Math.min(s.dur,s.pos+(Date.now()-SP.at)):s.pos}
 async function spPull(){if(SP.demo||SP.busy||SP.free||SP.sys)return;try{const j=await spApi("/me/player");
     if(!j||!j.item)SP.st=j&&j.device?{title:"",artist:"",art:"",dur:0,pos:0,playing:false,vol:j.device.volume_percent,device:j.device.name,idle:true}:null;
-    else{const it=j.item;SP.st={id:it.id,title:it.name,artist:(it.artists||[]).map(a=>a.name).join(", ")||(it.show&&it.show.name)||"",art:spCover((it.album||it).images),
+    else{const it=j.item;SP.st={id:it.id,title:it.name,artist:(it.artists||[]).map(a=>a.name).join(", ")||(it.show&&it.show.name)||"",art:spCover((it.album||it).images,480),
       dur:it.duration_ms,pos:j.progress_ms||0,playing:!!j.is_playing,ctx:j.context&&j.context.uri,shuf:!!j.shuffle_state,smart:!!j.smart_shuffle,rep:j.repeat_state||"off",vol:j.device&&j.device.volume_percent,device:j.device&&j.device.name,did:j.device&&j.device.id}}
     SP.at=Date.now();spPaint()}catch(e){if(e.message==="auth"){spSetMode("");spPaint()}}}
 /* ---------- in the app: Spotify plays right here (Web Playback SDK), no Spotify app on the phone needed ----------
@@ -147,14 +147,16 @@ function frLayers(c,song){const L=[],q=u=>"url('"+esc(u)+"')";
    station's drawn card; the addresses are kept (tracktor-md-covers) so a reload still has them, and they are fetched
    again at start so they are ready before the focus page draws */
 const MD_K="tracktor-md-covers";
-/* a cover the phone's own player handed over (a data: picture, js/sysmusic.js): shrunk to 96 px first (the records
-   blur it anyway), so a handful fit in storage and survive a restart */
+/* a cover the phone's own player handed over (a data: picture, js/sysmusic.js): shrunk to 480 px first (sharp on
+   a CD case or a sleeve, small enough that a handful fit in storage) and survive a restart */
 function frCoverData(u){if(!/^data:image\//.test(u||"")||frCoverData.last===u)return;frCoverData.last=u;const im=new Image();
-  im.onload=()=>{try{const c=document.createElement("canvas"),k=96/Math.max(im.naturalWidth,im.naturalHeight,1);c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+  im.onload=()=>{try{const c=document.createElement("canvas"),k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight,1));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);frCovers(c.toDataURL("image/jpeg",.8))}catch(e){}};im.src=u}
 function frCovers(u,keep){if(typeof MD_COVERS==="undefined"||!u||!/^(https:|data:image\/)/.test(u)||MD_COVERS.some(m=>m.src===u))return;const im=new Image();if(/^https:/.test(u))im.crossOrigin="anonymous";
-  im.onerror=()=>{const i=MD_COVERS.indexOf(im);if(i>=0)MD_COVERS.splice(i,1);frCoversSave()};im.src=u;MD_COVERS.push(im);if(MD_COVERS.length>24)MD_COVERS.shift();if(keep!==false)frCoversSave()}
-function frCoversSave(){try{const L=MD_COVERS.map(m=>m.src),d=L.filter(x=>/^data:/.test(x)).slice(-16);localStorage.setItem(MD_K,JSON.stringify(L.filter(x=>/^https:/.test(x)||d.includes(x))))}catch(e){}}
+  const drop=()=>{const i=MD_COVERS.indexOf(im);if(i>=0)MD_COVERS.splice(i,1);frCoversSave()};im.onerror=drop;
+  /* the tiny copies kept before (96 px) look blurred beside the others: let them go */
+  if(/^data:/.test(u))im.onload=()=>{if(Math.max(im.naturalWidth,im.naturalHeight)<200)drop()};im.src=u;MD_COVERS.push(im);if(MD_COVERS.length>24)MD_COVERS.shift();if(keep!==false)frCoversSave()}
+function frCoversSave(){try{const L=MD_COVERS.map(m=>m.src),d=L.filter(x=>/^data:/.test(x)).slice(-8);localStorage.setItem(MD_K,JSON.stringify(L.filter(x=>/^https:/.test(x)||d.includes(x))))}catch(e){}}
 try{(JSON.parse(localStorage.getItem(MD_K)||"[]")||[]).forEach(u=>frCovers(u,false))}catch(e){}
 /* each channel's last song cover (tracktor-fr-art), shown on its card in the channel list; a station that never
    names its songs keeps its drawn card */
@@ -510,8 +512,8 @@ async function spTracks(p,cache){const c=cache[p.uri];if(c&&c.s===p.snap)return 
   try{await pull("/playlists/"+id+"/items")}catch(e){t.length=0;await pull("/playlists/"+id+"/tracks")}
   cache[p.uri]={s:p.snap,t};return t}
 /* covers: the smallest one still sharp in a third of the screen (Spotify lists 640, 300 and 60 px; mosaics too) */
-function spCover(im){im=(im||[]).filter(x=>x&&x.url);if(!im.length)return "";const w=x=>x.width||0;if(!im.some(w))return im[0].url;
-  const ok=im.filter(x=>w(x)>=240).sort((a,b)=>w(a)-w(b));return (ok[0]||im.slice().sort((a,b)=>w(b)-w(a))[0]).url}
+function spCover(im,min){min=min||240;im=(im||[]).filter(x=>x&&x.url);if(!im.length)return "";const w=x=>x.width||0;if(!im.some(w))return im[0].url;
+  const ok=im.filter(x=>w(x)>=min).sort((a,b)=>w(a)-w(b));return (ok[0]||im.slice().sort((a,b)=>w(b)-w(a))[0]).url}
 const SP_NEED=["user-read-recently-played","playlist-read-private","user-modify-playback-state"];
 /* long-press the Spotify button: forget the cached playlists and their songs and rank again; a sign-in missing a
    permission the ranking needs is renewed once (asks for everything at once) */
@@ -605,7 +607,7 @@ p1Reg("music",openMusic);
    js/p1fx.js); without Spotify they stay plain */
 async function spMdCovers(){if(spMdCovers.done||typeof MD_COVERS==="undefined")return;spMdCovers.done=true;
   try{const r=await spApi("/me/player/recently-played?limit=30"),seen=new Set();
-    ((r&&r.items)||[]).forEach(it=>{const u=spCover(it.track&&it.track.album&&it.track.album.images);if(u&&!seen.has(u)&&seen.size<14){seen.add(u);frCovers(u)}})}
+    ((r&&r.items)||[]).forEach(it=>{const u=spCover(it.track&&it.track.album&&it.track.album.images,480);if(u&&!seen.has(u)&&seen.size<14){seen.add(u);frCovers(u)}})}
   catch(e){spMdCovers.done=false}}
 function spStart(){if(IN_APP&&spMode()==="demo")spSetMode("sys");spStop();SP.demo=spMode()==="demo";SP.sys=typeof sysOn==="function"&&sysOn();if(SP.sys){sysStart();return}SP.free=frOn();if(SP.free){const c=frLast();SP.st={title:c.name,artist:c.k==="radio"?T("电台","Radio"):"Audius",art:c.art,dur:0,pos:0,playing:false,vol:70,device:T("薄g","bG"),ctx:c.uri,shuf:false,rep:"off"};SP.at=Date.now();spPaint();SP.poll=setInterval(()=>{if(!document.hidden)spTick()},1000);return}if(SP.demo){SP.st=Object.assign({},SP_DEMO);SP.at=Date.now()}
   else if(!(spMode()==="on"&&SP.tok)){spPaint();return}

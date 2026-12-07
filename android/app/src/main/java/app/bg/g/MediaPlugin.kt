@@ -42,7 +42,7 @@ class MediaPlugin : Plugin() {
     private fun png(d: Drawable?, size: Int = 96): String? { d ?: return null
         val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888); val c = Canvas(b); d.setBounds(0, 0, size, size); d.draw(c)
         val o = ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.PNG, 100, o); return "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP) }
-    private fun jpg(b: Bitmap?, size: Int = 320): String? { b ?: return null
+    private fun jpg(b: Bitmap?, size: Int = 480): String? { b ?: return null
         val s = Bitmap.createScaledBitmap(b, size, size * b.height / maxOf(1, b.width), true)
         val o = ByteArrayOutputStream(); s.compress(Bitmap.CompressFormat.JPEG, 82, o); return "data:image/jpeg;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP) }
     private fun icon(pkg: String) = runCatching { png(context.packageManager.getApplicationIcon(pkg)) }.getOrNull()
