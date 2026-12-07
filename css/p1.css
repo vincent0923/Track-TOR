@@ -2195,10 +2195,10 @@ html.eink .mchart .cycband{background:none;border-left:1px dashed var(--ink);bor
 .letter .lbody p{margin:0 0 8px}
 .letter .lbody .setlist{margin:0 0 8px}
 html.eink .letter{box-shadow:none;border:1px solid var(--ink)}
-/* the small player's cover in a cover style (MD cartridge, CD case, LP sleeve) has square, hard edges: a size smaller
-   than the plain rounded cover, so it doesn't crowd the bar */
-.mini-pl .mp-art:is(.md-shell,.df-pl){width:44px;height:44px;margin-left:8px}
-.focus.on ~ .mini-pl .mp-art:is(.md-shell,.df-pl){width:32px;height:32px;margin-left:4px}
+/* the small player's cover (square, plain or as an MD cartridge, CD case or LP sleeve) sits a size smaller than the
+   bar's height with room on its left, so it doesn't crowd the bar */
+.mini-pl .mp-art{width:44px;height:44px;margin-left:8px}
+.focus.on ~ .mini-pl .mp-art{width:32px;height:32px;margin-left:4px}
 /* Cream Enamel: the accent keys are set into the enamel like its round keys, a dish rather than a dome: the top lip
    casts a shadow inside, the far wall catches the light, and a pale lip runs along the bottom edge */
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b,.dock .pc){

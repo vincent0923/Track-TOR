@@ -32,7 +32,7 @@ function ipNums(){const e=run.p.ex[run.ex],a=run.sets[run.ex],ci=curSet(),T0=run
   const v=ci<0?(a.length?+a[a.length-1].v||0:0):+a[ci].v||0,tg=+e.target||v||1,d=v-tg;
   return {l:v+'<small>'+U(e.unit)+'</small>',r:d<0?"−"+(-d):d>0?"+"+d:"0",w:Math.max(v>0?2:0,Math.min(100,v/Math.max(tg,1)*100)),over:d>0}}
 function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=run.sets[run.ex],ci=curSet(),pos=list.indexOf(run.ex),
-    tot=run.sets.reduce((s,x)=>s+x.length,0),dn=run.sets.reduce((s,x)=>s+x.filter(y=>y.d).length,0),art=cfArt(run.ex),
+    tot=run.sets.reduce((s,x)=>s+x.length,0),dn=run.sets.reduce((s,x)=>s+x.filter(y=>y.d).length,0),art=ipArt(run.ex),
     m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),nb=ipNums(),feel=run.askFeel!=null;
   const title=feel?T("感觉如何","How was it"):run.stk==="done"?T("练好的","Done"):T("正在练","Now Training");
   const sets='<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
@@ -176,4 +176,9 @@ const IP_ART={};
 
 /* the iPod row: from the left; once it doesn't fit, the set being done sits a third of the way in. No stacking */
 function ipSetsX(v,t,at){const c=curChip(t),mid=at(c)+c.offsetWidth/2,w=t.scrollWidth;return w<=v.clientWidth?0:Math.min(0,Math.max(v.clientWidth-w,v.clientWidth/3-mid))}
-FOCUS.ipod={render:ipRender,setsX:ipSetsX,stop:()=>{if(run){clearInterval(run.ipTm);run.ipT=null}}};
+/* a move's album art: with song covers on, the songs' own covers, sharp as on a real iPod (one per move, never the
+   same song twice; moves past the last song get their drawn cover); otherwise the drawn cover */
+function ipArt(i){const m=typeof cfMusicOn==="function"&&cfMusicOn()&&typeof MD_COVERS!=="undefined"?MD_COVERS.filter(x=>x.complete&&x.naturalWidth):[];
+  return !m.length?cfArt(i):i<m.length?m[i].src:cfArtOf(run.p.ex,i,true)}
+function ipMini(i){const u=ipArt(i);return '<i class="mc'+(u?"":" plain")+'"'+(u?' style="background-image:url('+u+')"':'')+'></i>'}
+FOCUS.ipod={mini:ipMini,render:ipRender,setsX:ipSetsX,stop:()=>{if(run){clearInterval(run.ipTm);run.ipT=null}}};
