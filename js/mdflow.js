@@ -188,17 +188,19 @@
     return avail[(mdHash(seed) + (idxOffset || 0)) % avail.length];
   }
 
-  function mdPickByColor(r, g, b, avgL, avgS, bwContrast){
-    const avail = mdAvailDiscs();
+  /* a cover's colour, as the disc matcher reads it */
+  function mdFeat(r, g, b, avgL, avgS, bwContrast){
     const hsl = mdRgbToHsl(r, g, b);
     const covL = avgL / 2.55;
     const chroma = (covL < 16 && hsl.s < .22) ? Math.min(hsl.s, avgS) : Math.max(hsl.s, avgS * .85);
-    const scored = [];
-    let bestScore = 1e9;
-    for(const id of avail){
-      const p = MD_PAL[id];
-      if(!p) continue;
-      let sc;
+    return { h: hsl.h, covL, chroma, avgS, bw: bwContrast };
+  }
+  /* how badly a disc goes with a cover (lower is better) */
+  function mdScoreDisc(id, f){
+    const p = MD_PAL[id];
+    if(!p || !f) return 1e6;
+    const { covL, chroma, avgS, bw: bwContrast } = f, hsl = { h: f.h };
+    let sc;
       if(p.bw){
         /* Zebra shell only pairs with high-contrast black & white covers */
         sc = (bwContrast && chroma < .22) ? (4 + chroma * 40) : 260;
@@ -217,6 +219,15 @@
         else if(covL < 28 && p.light === 1) sc += 95;
         else if(covL > 76 && p.l < 26) sc += 130;
       }
+    return sc;
+  }
+  function mdPickByColor(f){
+    const avail = mdAvailDiscs();
+    const scored = [];
+    let bestScore = 1e9;
+    for(const id of avail){
+      if(!MD_PAL[id]) continue;
+      const sc = mdScoreDisc(id, f);
       scored.push({ id, sc });
       if(sc < bestScore) bestScore = sc;
     }
@@ -260,8 +271,9 @@
     el.style.setProperty("--md-info-mut", meta.mut);
   }
 
+  const MD_ART_FAIL = new Set();
   function mdSampleArtMeta(url, seed, cb){
-    if(!url || !/^(https:|data:image\/)/.test(url)) return;
+    if(!url || !/^(https:|data:image\/)/.test(url) || MD_ART_FAIL.has(url)) return;
     if(MD_ART_META.has(url)){ cb(MD_ART_META.get(url)); return; }
     let list = MD_ART_PEND.get(url);
     if(list){ list.push(cb); return; }
@@ -271,6 +283,7 @@
     if(/^https:/.test(url)) im.crossOrigin = "anonymous";
     const finish = meta => {
       MD_ART_PEND.delete(url);
+      if(!meta) MD_ART_FAIL.add(url);
       if(meta){
         MD_ART_META.set(url, meta);
         list.forEach(fn => { try{ fn(meta); }catch(e){} });
@@ -311,9 +324,10 @@
         const r = (mr / cnt) * (1 - blend) + (wr / wsum) * blend;
         const gr = (mg / cnt) * (1 - blend) + (wg / wsum) * blend;
         const b = (mb / cnt) * (1 - blend) + (wb / wsum) * blend;
-        const disc = mdPickByColor(r, gr, b, avgL, avgS, bwContrast);
+        const feat = mdFeat(r, gr, b, avgL, avgS, bwContrast);
+        const disc = mdPickByColor(feat);
         const pal = mdStickerPalette(r, gr, b);
-        finish({ disc, bg: pal.bg, rgb: pal.rgb, ink: pal.ink, mut: pal.mut });
+        finish({ disc, feat, bg: pal.bg, rgb: pal.rgb, ink: pal.ink, mut: pal.mut });
       }catch(e){ finish(null); }
     };
     im.onerror = () => finish(null);
@@ -491,6 +505,71 @@
   });
 
   /* ---------- 2. Cover Flow cards as MiniDiscs (cfCard) ---------- */
+  /* how far apart two discs look: hue (only where both have colour), lightness, and clear vs coloured */
+  function mdDiscDist(a, b){
+    const p = MD_PAL[a] || {}, q = MD_PAL[b] || {};
+    let dh = Math.abs((p.h || 0) - (q.h || 0));
+    if(dh > 180) dh = 360 - dh;
+    return dh * Math.min(1, Math.min(p.s || 0, q.s || 0) * 2.5) + Math.abs((p.l || 0) - (q.l || 0)) * 1.2 + ((p.neu ? 1 : 0) !== (q.neu ? 1 : 0) ? 40 : 0);
+  }
+  /* this session's discs: a different one per exercise, each as unlike the ones before as it can be (a random first,
+     then the farthest each time, a little random), kept for the whole session; a move added later gets the next */
+  function mdRunDiscs(){
+    const n = run.p.ex.length, out = (run.mdDiscs || []).slice();
+    if(out.length >= n) return out;
+    const avail = mdAvailDiscs();
+    let seed = mdHash((run.sid || "md") + ":" + MD_SALT) || 1;
+    const rnd = () => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296;
+    const used = new Set(out);
+    while(out.length < n){
+      let pool = avail.filter(id => !used.has(id));
+      if(!pool.length){ used.clear(); pool = avail.slice(); }
+      let best = pool[Math.floor(rnd() * pool.length)];
+      if(out.length){
+        let bd = -1;
+        for(const id of pool){
+          const d = Math.min(...out.slice(-6).map(o => mdDiscDist(o, id))) + rnd() * 10;
+          if(d > bd){ bd = d; best = id; }
+        }
+      }
+      out.push(best); used.add(best);
+    }
+    run.mdDiscs = out;
+    return out;
+  }
+  /* song covers onto labels: each new cover (newest first) goes to the still-blank card whose disc it suits best and
+     stays there for the session; a cover whose colour isn't read yet is read first and placed on the next pass */
+  function mdRunCovers(){
+    const map = run.mdCov || (run.mdCov = {});
+    const discs = mdRunDiscs(), placed = new Set(Object.values(map));
+    for(const u of mdRecentCovers()){
+      if(placed.has(u)) continue;
+      const meta = MD_ART_META.get(u);
+      if(!meta){ mdSampleArtMeta(u, "", mdCoverTick); continue; }
+      const open = discs.map((d, i) => i).filter(i => !map[i]);
+      if(!open.length) break;
+      let bi = open[0], bs = 1e9;
+      for(const i of open){ const sc = mdScoreDisc(discs[i], meta.feat); if(sc < bs){ bs = sc; bi = i; } }
+      map[bi] = u; placed.add(u);
+    }
+    return map;
+  }
+  /* a new song (or a cover just read): place what fits and redraw the cards, at most every 400 ms */
+  let mdTickT = 0;
+  function mdCoverTick(){
+    clearTimeout(mdTickT);
+    mdTickT = setTimeout(() => {
+      if(typeof run === "undefined" || !run || !run.p || !mdFlowActive() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
+      const before = JSON.stringify(run.mdCov || {});
+      mdRunCovers();
+      if(JSON.stringify(run.mdCov) !== before && typeof renderFocus === "function"){ run.cfKey = ""; renderFocus(); }
+    }, 400);
+  }
+  if(typeof window.frCovers === "function"){
+    const origFrCovers = window.frCovers;
+    window.frCovers = function(){ const r = origFrCovers.apply(this, arguments); mdCoverTick(); return r; };
+  }
+
   if(typeof window.cfCard === "function"){
     const origCfCard = window.cfCard;
     window.cfCard = function(i, cls){
@@ -499,33 +578,25 @@
       const vs = a.map(x => x.v);
       const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");
       const useMusic = typeof cfMusicOn === "function" && cfMusicOn();
-      const covers = useMusic ? mdRecentCovers() : [];
-      const cov = covers.length ? covers[i % covers.length] : (typeof cfArt === "function" ? cfArt(i) : "");
+      /* the disc is this card's for the whole session; a song cover is stuck on its label once one fits, and until
+         then the label is blank paper (with song covers off, the theme's drawn cover as before) */
+      const disc = mdRunDiscs()[i] || mdDiscFor(run.sid || "md", i);
+      const cov = useMusic ? (mdRunCovers()[i] || "") : (typeof cfArt === "function" ? cfArt(i) : "");
+      const blank = useMusic && !cov;
       const cachedMeta = cov ? MD_ART_META.get(cov) : null;
-      const disc = (cachedMeta && cachedMeta.disc) || mdDiscFor(run.sid || "md", i);
-      const artStyle = cov
-        ? ' style="background-image:url(\'' + esc(cov) + '\')"'
-        : ' style="background-image:' + mdFallbackPattern(i) + '"';
+      const artStyle = cov ? ' style="background-image:url(\'' + esc(cov) + '\')"' : blank ? '' : ' style="background-image:' + mdFallbackPattern(i) + '"';
       const cardStyle = cachedMeta
         ? '--md-info-bg:' + cachedMeta.bg + ';--md-rgb:' + cachedMeta.rgb + ';--md-info-ink:' + cachedMeta.ink + ';--md-info-mut:' + cachedMeta.mut + ';'
         : '';
       if(cov && !cachedMeta){
-        const idxCopy = i, covCopy = cov, sidCopy = run.sid || "md", seedCopy = sidCopy + ":" + i;
-        mdSampleArtMeta(covCopy, seedCopy, meta => {
+        const idxCopy = i, covCopy = cov;
+        mdSampleArtMeta(covCopy, "", meta => {
           document.querySelectorAll('.cf-card.md-shell[data-i="' + idxCopy + '"]').forEach(el => {
-            if(el.dataset.mdArt !== covCopy) return;
-            mdApplyStickerColors(el, meta);
-            if(meta.disc && el.dataset.md !== meta.disc){
-              el.dataset.md = meta.disc;
-              const oldSh = el.querySelector(".md-shut-img");
-              if(oldSh) oldSh.remove();
-              const shHtml = mdMixShutterHtml(meta.disc, sidCopy, idxCopy);
-              if(shHtml) el.insertAdjacentHTML("beforeend", shHtml);
-            }
+            if(el.dataset.mdArt === covCopy) mdApplyStickerColors(el, meta);
           });
         });
       }
-      return '<div class="cf-card md-shell' + (cls || "") + '" data-md="' + disc + '"'
+      return '<div class="cf-card md-shell' + (blank ? ' md-blank' : '') + (cls || "") + '" data-md="' + disc + '"'
         + (cov ? ' data-md-art="' + esc(cov) + '"' : '')
         + (cardStyle ? ' style="' + cardStyle + '"' : '')
         + ' data-i="' + i + '" role="option" aria-selected="' + (i === run.ex) + '">'

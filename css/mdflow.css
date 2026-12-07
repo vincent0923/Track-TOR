@@ -307,3 +307,8 @@ html.mdflow[data-theme="eink"] .md-shell{
   filter:grayscale(1) contrast(1.25);
   box-shadow:none;
 }
+
+/* a card whose song cover hasn't come yet: a blank paper label, like a new disc */
+html.mdflow .cflow .cf-card.md-shell.md-blank{--md-info-bg:#EFEDE6;--md-info-ink:#1A1A1E;--md-info-mut:rgba(26,26,30,.6);--md-rgb:239,237,230}
+html.mdflow .cflow .cf-card.md-shell.md-blank .md-art{background:var(--md-info-bg)}
+html.mdflow .cflow .cf-card.md-shell.md-blank .md-art::after{background:linear-gradient(155deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%,rgba(0,0,0,.06) 100%)}

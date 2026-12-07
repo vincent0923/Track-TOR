@@ -154,7 +154,7 @@ function frCoverData(u){if(!/^data:image\//.test(u||"")||frCoverData.last===u)re
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);frCovers(c.toDataURL("image/jpeg",.8))}catch(e){}};im.src=u}
 function frCovers(u,keep){if(typeof MD_COVERS==="undefined"||!u||!/^(https:|data:image\/)/.test(u)||MD_COVERS.some(m=>m.src===u))return;const im=new Image();if(/^https:/.test(u))im.crossOrigin="anonymous";
   im.onerror=()=>{const i=MD_COVERS.indexOf(im);if(i>=0)MD_COVERS.splice(i,1);frCoversSave()};im.src=u;MD_COVERS.push(im);if(MD_COVERS.length>24)MD_COVERS.shift();if(keep!==false)frCoversSave()}
-function frCoversSave(){try{const L=MD_COVERS.map(m=>m.src),d=L.filter(x=>/^data:/.test(x)).slice(-8);localStorage.setItem(MD_K,JSON.stringify(L.filter(x=>/^https:/.test(x)||d.includes(x))))}catch(e){}}
+function frCoversSave(){try{const L=MD_COVERS.map(m=>m.src),d=L.filter(x=>/^data:/.test(x)).slice(-16);localStorage.setItem(MD_K,JSON.stringify(L.filter(x=>/^https:/.test(x)||d.includes(x))))}catch(e){}}
 try{(JSON.parse(localStorage.getItem(MD_K)||"[]")||[]).forEach(u=>frCovers(u,false))}catch(e){}
 /* each channel's last song cover (tracktor-fr-art), shown on its card in the channel list; a station that never
    names its songs keeps its drawn card */
