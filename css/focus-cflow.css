@@ -55,7 +55,7 @@ html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);h
 .cflow.in{animation:cfIn .45s var(--spring)}
 .cf-slot{position:relative;flex:none;width:var(--slot);height:var(--cf);scroll-snap-align:center;transform-style:preserve-3d;view-timeline:--cfv inline}
 .cflow .cf-card.cf-card{position:absolute;left:50%;top:0;width:var(--cf);height:var(--cf);margin:0 0 0 calc(var(--cf)/-2);padding:12px 12px 10px;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;justify-items:center;align-items:center;gap:3px;text-align:center;
-  border-radius:12px;background-color:var(--card);color:var(--ink);will-change:transform;cursor:pointer;-webkit-box-reflect:below .5em linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0) 66%,rgba(0,0,0,.08) 84%,rgba(0,0,0,.25) 100%);animation:cfTurn linear both;animation-timeline:--cfv}
+  border-radius:0;background-color:var(--card);color:var(--ink);will-change:transform;cursor:pointer;-webkit-box-reflect:below .5em linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0) 66%,rgba(0,0,0,.08) 84%,rgba(0,0,0,.25) 100%);animation:cfTurn linear both;animation-timeline:--cfv}
 .cflow .cf-card.cf-card h2{font-family:var(--disp,inherit);font-size:19px;line-height:1.18;max-height:2.4em;width:100%;padding:0;overflow:hidden;word-break:keep-all;overflow-wrap:normal}
 .cf-sub{font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
 .cf-sum{font-family:var(--num);font-size:16px;font-weight:700;letter-spacing:-.02em}
@@ -83,7 +83,7 @@ html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);h
    left (.f-add) */
 .cf-mini{position:absolute;right:12px;top:calc(var(--cf,150px) + 12px);z-index:3;width:52px;height:46px;transition:transform .3s var(--spring)}
 .cf-mini:active{transform:scale(.9)}
-.cf-mini .mc{position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:7px;background:var(--card) center/cover no-repeat;box-shadow:0 4px 10px -3px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
+.cf-mini .mc{position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:0;background:var(--card) center/cover no-repeat;box-shadow:0 4px 10px -3px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
 .cf-mini .mc.plain{box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(0,0,0,.35)}
 .cf-mini.two .mc:first-child{right:10px;bottom:7px;transform:scale(.86);filter:brightness(.8)}
 .cf-mini .mb{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--muted);box-shadow:0 1px 3px rgba(0,0,0,.35),0 0 0 1px var(--line)}
@@ -110,6 +110,8 @@ html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);h
 :root[data-theme="aqua"][data-mode="dark"] .tickb{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 0 1px #23272C,0 10px 20px -8px rgba(0,0,0,.6)}
 /* the records' rounded edge: a soft bright lip along the top and left, a falling shade along the bottom and right, a
    fine dark outline where the edge turns away; static, so the GPU keeps it with the record */
+/* square records (no rounded corners); the rim keeps the machined-aluminium edge: lit along the top and left, shaded
+   along the bottom and right */
 .cflow .cf-card .cf-bev{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 4px 5px -2px rgba(255,255,255,.35),inset 1.5px 0 0 rgba(255,255,255,.3),inset 4px 0 5px -2px rgba(255,255,255,.18),
     inset 0 -1.5px 0 rgba(0,0,0,.28),inset 0 -5px 6px -2px rgba(0,0,0,.22),inset -1.5px 0 0 rgba(0,0,0,.18),inset -5px 0 6px -2px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.25)}
