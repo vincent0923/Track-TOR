@@ -29,7 +29,7 @@ html.vinylflow .cflow{height:calc(var(--cf)*2 + 18px);margin-bottom:calc(var(--c
 .df-vinyl .df-slv{inset:0;z-index:2;background-image:var(--df-slv);background-size:100% 100%}
 .df-vinyl .df-tint{left:0;right:0;top:32.19%;bottom:0;z-index:3;border-radius:0 0 6px 6px;display:none;
   background:linear-gradient(165deg,rgba(var(--df-tint),.30),rgba(var(--df-tint),.15) 55%,rgba(var(--df-tint),.07)),linear-gradient(rgba(0,0,0,0) 60%,rgba(0,0,0,.16));
-  -webkit-mask:radial-gradient(circle calc(var(--dfw)*.071) at 50% 0,transparent 94%,#000 100%);mask:radial-gradient(circle calc(var(--dfw)*.071) at 50% 0,transparent 94%,#000 100%)}
+  -webkit-mask:radial-gradient(5.34% 4.1% at 50% 0,transparent 96%,#000 100%);mask:radial-gradient(5.34% 4.1% at 50% 0,transparent 96%,#000 100%)}
 .df-vinyl.df-tinted .df-tint{display:block}
 .df-vinyl .df-body{left:8%;right:8%;bottom:5%}
 .cflow .df-vinyl.df-vinyl h2{text-shadow:0 1px 6px rgba(0,0,0,.45)}
