@@ -639,15 +639,10 @@
   /* the players' disc from song to song. The player bar and the full player are rebuilt whenever anything in them
      changes, so the disc shown is kept as one element and put back into each rebuild; a new song's disc is decorated
      only once its colours are known (until then the last disc stays: no stand-in disc flashing for a moment), and then
-     it is loaded like a MiniDisc: the old one ejects to the side it came from and the new one slides in from the other,
-     settling with a little spring. Web Animations, so a rebuild in the middle doesn't restart them; translate, rotate,
+     it is loaded like a MiniDisc into a slot: the old one rises out at the top and the new one drops in from there,
+     going a touch too far and clicking back into place. Web Animations, so a rebuild in the middle doesn't restart them; translate,
      scale and opacity only, so the players' own transforms stay as they are */
   const MD_PL = {};
-  let MD_SWAP_DIR = 1;
-  if(typeof window.spCmd === "function"){
-    const origCmd = window.spCmd;
-    window.spCmd = function(kind){ if(kind === "prev") MD_SWAP_DIR = -1; else if(kind === "next" || kind === "chnext") MD_SWAP_DIR = 1; return origCmd.apply(this, arguments); };
-  }
   function mdPlRepaint(kind){
     if(kind === "mini"){ const m = document.getElementById("mini"); if(m && typeof spPaint === "function"){ m._h = ""; spPaint(); } }
     else if(typeof spPaintSheet === "function") spPaintSheet();
@@ -678,7 +673,6 @@
   }
   function mdSwap(st, old, neu){
     if(st.out) st.out.remove();
-    const d = MD_SWAP_DIR; MD_SWAP_DIR = 1;
     old.style.gridArea = neu.style.gridArea = "1 / 1";
     old.style.pointerEvents = "none";
     neu.before(old); st.out = old; st.outLive = true;
@@ -689,14 +683,16 @@
       return;
     }
     old.animate([
-      { translate: "0 0", rotate: "0deg", scale: "1", opacity: 1 },
-      { translate: (-d * 26) + "% 2%", rotate: (-d * 6) + "deg", scale: ".9", opacity: 0 }
-    ], { duration: 260, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }).onfinish = done;
+      { translate: "0 0", scale: "1", opacity: 1 },
+      { translate: "0 -24%", scale: ".95", opacity: 0 }
+    ], { duration: 240, easing: "cubic-bezier(.45,0,.8,.5)", fill: "forwards" }).onfinish = done;
     neu.animate([
-      { translate: (d * 28) + "% -2%", rotate: (d * 7) + "deg", scale: ".92", opacity: 0, offset: 0 },
-      { opacity: 1, offset: .35 },
-      { translate: "0 0", rotate: "0deg", scale: "1", opacity: 1 }
-    ], { duration: 520, delay: 70, easing: "cubic-bezier(.22,1.28,.42,1)", fill: "backwards" });
+      { translate: "0 -26%", scale: ".96", opacity: 0, easing: "cubic-bezier(.3,0,.6,1)" },
+      { opacity: 1, offset: .3 },
+      { translate: "0 3%", scale: "1", opacity: 1, offset: .58, easing: "cubic-bezier(.3,0,.5,1)" },
+      { translate: "0 -1%", offset: .8 },
+      { translate: "0 0", scale: "1", opacity: 1 }
+    ], { duration: 480, delay: 140, fill: "backwards" });
   }
 
   if(typeof window.spPaint === "function"){
