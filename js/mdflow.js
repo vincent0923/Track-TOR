@@ -83,9 +83,33 @@
   /* Track any disc whose artwork fails base64/decode validation so a blank shell can never appear */
   const MD_BAD = new Set();
   const MD_VERIFIED = new Set();
+  /* Build one shared stylesheet for all loaded MD shells & shutters so cards never clone 30KB base64 inline */
+  function mdRebuildArtCss(){
+    if(typeof document === "undefined" || !document.head) return;
+    const art = window.MD_ART || {};
+    const shut = window.MD_SHUTTERS || {};
+    const avail = mdAvailDiscs();
+    const fallback = art[avail[0]] || "";
+    const rules = [];
+    for(const id of MD_DISCS){
+      const u = (!MD_BAD.has(id) && art[id]) || fallback;
+      if(u) rules.push('html.mdflow .md-shell[data-md="' + id + '"]{background-image:url(\'' + u + '\')}');
+      if(shut[id]) rules.push('html.mdflow .md-shut-img[data-shut="' + id + '"]{background-image:url(\'' + shut[id] + '\')}');
+    }
+    let st = document.getElementById("md-art-css");
+    if(!st){
+      st = document.createElement("style");
+      st.id = "md-art-css";
+      document.head.appendChild(st);
+    }
+    const next = rules.join("\n");
+    if(st.textContent !== next) st.textContent = next;
+  }
+
   function mdVerifyArt(){
     const art = window.MD_ART;
     if(!art) return;
+    const toDecode = [];
     for(const id of MD_DISCS){
       if(MD_VERIFIED.has(id) || !art[id]) continue;
       MD_VERIFIED.add(id);
@@ -96,17 +120,27 @@
         MD_BAD.add(id);
         continue;
       }
-      if(typeof Image === "function"){
-        const im = new Image();
-        im.onerror = () => {
-          if(!MD_BAD.has(id)){
-            MD_BAD.add(id);
-            MD_ART_META.clear();
-            mdSync(true);
-          }
-        };
-        im.src = u;
-      }
+      toDecode.push([id, u]);
+    }
+    mdRebuildArtCss();
+    /* Defer Image decode check to idle time so startup and first swipe stay 120Hz smooth */
+    if(toDecode.length && typeof Image === "function"){
+      const runCheck = () => {
+        for(const [id, u] of toDecode){
+          const im = new Image();
+          im.onerror = () => {
+            if(!MD_BAD.has(id)){
+              MD_BAD.add(id);
+              mdRebuildArtCss();
+              MD_ART_META.clear();
+              mdSync(true);
+            }
+          };
+          im.src = u;
+        }
+      };
+      if(typeof requestIdleCallback === "function") requestIdleCallback(runCheck, { timeout: 2500 });
+      else setTimeout(runCheck, 1200);
     }
   }
 
@@ -251,6 +285,7 @@
     const useDarkInk = cd > cw;
     return {
       bg: "rgb(" + R + "," + G + "," + B + ")",
+      rgb: R + "," + G + "," + B,
       ink: useDarkInk ? "#141418" : "#F7F6FA",
       mut: useDarkInk ? "rgba(20,20,24,.68)" : "rgba(247,246,250,.76)"
     };
@@ -259,6 +294,7 @@
   function mdApplyStickerColors(el, meta){
     if(!el || !meta) return;
     el.style.setProperty("--md-info-bg", meta.bg);
+    if(meta.rgb) el.style.setProperty("--md-rgb", meta.rgb);
     el.style.setProperty("--md-info-ink", meta.ink);
     el.style.setProperty("--md-info-mut", meta.mut);
   }
@@ -316,7 +352,7 @@
         const b = (mb / cnt) * (1 - blend) + (wb / wsum) * blend;
         const disc = mdPickByColor(r, gr, b, avgL, avgS, bwContrast);
         const pal = mdStickerPalette(r, gr, b);
-        finish({ disc, bg: pal.bg, ink: pal.ink, mut: pal.mut });
+        finish({ disc, bg: pal.bg, rgb: pal.rgb, ink: pal.ink, mut: pal.mut });
       }catch(e){ finish(null); }
     };
     im.onerror = () => finish(null);
@@ -339,9 +375,8 @@
   function mdMixShutterHtml(disc, seed, idxOffset){
     if(!mdMixOn() || !window.MD_SHUTTERS) return "";
     const shut = MD_DISCS[(mdHash(seed + ":" + MD_SALT) + (idxOffset || 0) * 5 + 3) % MD_DISCS.length];
-    if(shut === disc) return "";
-    const u = window.MD_SHUTTERS[shut];
-    return u ? '<i class="md-shut-img" aria-hidden="true" style="background-image:url(\'' + u + '\')"></i>' : "";
+    if(shut === disc || !window.MD_SHUTTERS[shut]) return "";
+    return '<i class="md-shut-img" aria-hidden="true" data-shut="' + shut + '"></i>';
   }
 
   /* Collect recently heard real song covers (newest first) */
@@ -532,12 +567,12 @@
       const cov = covers.length ? covers[i % covers.length] : (typeof cfArt === "function" ? cfArt(i) : "");
       const cachedMeta = cov ? MD_ART_META.get(cov) : null;
       const disc = (cachedMeta && cachedMeta.disc) || mdDiscFor(run.sid || "md", i);
-      const shellBg = mdShellBg(disc);
       const artStyle = cov
         ? ' style="background-image:url(\'' + esc(cov) + '\')"'
         : ' style="background-image:' + mdFallbackPattern(i) + '"';
-      const cardStyle = (shellBg ? 'background-image:' + shellBg + ';' : '')
-        + (cachedMeta ? '--md-info-bg:' + cachedMeta.bg + ';--md-info-ink:' + cachedMeta.ink + ';--md-info-mut:' + cachedMeta.mut + ';' : '');
+      const cardStyle = cachedMeta
+        ? '--md-info-bg:' + cachedMeta.bg + ';--md-rgb:' + cachedMeta.rgb + ';--md-info-ink:' + cachedMeta.ink + ';--md-info-mut:' + cachedMeta.mut + ';'
+        : '';
       if(cov && !cachedMeta){
         const idxCopy = i, covCopy = cov, sidCopy = run.sid || "md", seedCopy = sidCopy + ":" + i;
         mdSampleArtMeta(covCopy, seedCopy, meta => {
@@ -546,7 +581,6 @@
             mdApplyStickerColors(el, meta);
             if(meta.disc && el.dataset.md !== meta.disc){
               el.dataset.md = meta.disc;
-              el.style.backgroundImage = mdShellBg(meta.disc);
               const oldSh = el.querySelector(".md-shut-img");
               if(oldSh) oldSh.remove();
               const shHtml = mdMixShutterHtml(meta.disc, sidCopy, idxCopy);
@@ -585,11 +619,10 @@
     const artUrl = (s && s.art) || mdExtractUrl(bgImg);
     const cachedMeta = artUrl && MD_ART_META.get(artUrl);
     const disc = (cachedMeta && cachedMeta.disc) || mdDiscFor(seed, 0);
-    const shellBg = mdShellBg(disc);
 
     el.classList.add("md-shell");
     el.dataset.md = disc;
-    el.style.backgroundImage = shellBg;
+    el.style.backgroundImage = "";
     el.style.backgroundSize = "";
     el.style.backgroundRepeat = "";
     el.style.backgroundPosition = "";
@@ -626,7 +659,6 @@
         mdApplyStickerColors(el, meta);
         if(meta.disc && el.dataset.md !== meta.disc){
           el.dataset.md = meta.disc;
-          el.style.backgroundImage = mdShellBg(meta.disc);
           const oldSh = el.querySelector(".md-shut-img");
           if(oldSh) oldSh.remove();
           const shHtml = mdMixShutterHtml(meta.disc, seed, 0);
