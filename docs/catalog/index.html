@@ -59,7 +59,7 @@ ol li{margin:4px 0}
   </div>
   <div class="stage" id="stage"></div>
 
-  <h2>按用途分的七类</h2>
+  <h2>按用途分的八类</h2>
   <div class="groups" id="groups"></div>
 
   <h2>主题速查</h2>
@@ -110,8 +110,9 @@ const GROUPS=[["确认 · 打勾 · 执行","按下去就做成一件事：打�
  ["选择 · 挑一个","从一组东西里挑：专注页的动作、主题、计划、日历里的一天、歌单。",["cover","thc","preset","cal","plgrid"]],
  ["导航 · 打开 · 关闭 · 复位","去别处或回来：底栏、顶栏圆钮、服务图标和主题键、关闭、复位、菜单行、歌单按钮。",["dock","headbtn","brand","small","row","pills"]],
  ["展示 · 数据 · 状态","只看不按（或点开看详情）：训练卡、目标板、数据卡、积木图、标签、G 币、提示条。",["hero","goals","tile","bricks","pill","toast"]],
- ["音乐","迷你播放器和完整播放器的控制。",["mini","transport"]]];
-const NAMES={box:"主题盲盒 · 刮刮卡",cover:"动作唱片 · 牌堆",brand:"服务图标 · 主题键",tick:"打勾按钮",hgo:"开练",btn:"主 / 次按钮",switch:"开关",modesw:"明暗开关",seg:"分段按钮",optpick:"单选行",mode:"随机 / 循环",knob:"旋钮",stepper:"加减",sets:"组别",vol:"音量",thc:"主题行",preset:"计划卡",cal:"日历日子",plgrid:"歌单格子",dock:"底栏",headbtn:"顶栏圆钮",small:"小圆钮",row:"菜单行",pills:"歌单按钮 · 底排",hero:"训练卡",goals:"目标板",tile:"数据卡",bricks:"积木柱状图",pill:"标签 · G 币",toast:"提示条",mini:"迷你播放器",transport:"播放控制"};
+ ["音乐","迷你播放器和完整播放器的控制。",["mini","transport"]],
+ ["专注页大类 · 封面样式","专注页的两大类（Cover Flow、iPod）各自的部件，和 Cover Flow 上可以买的三种封面样式：动作卡和播放器封面一起换。",["ipdev","mdflow","vinylflow","cdflow"]]];
+const NAMES={box:"主题盲盒 · 刮刮卡",cover:"动作唱片 · 牌堆",brand:"服务图标 · 主题键",tick:"打勾按钮",hgo:"开练",btn:"主 / 次按钮",switch:"开关",modesw:"明暗开关",seg:"分段按钮",optpick:"单选行",mode:"随机 / 循环",knob:"旋钮",stepper:"加减",sets:"组别",vol:"音量",thc:"主题行",preset:"计划卡",cal:"日历日子",plgrid:"歌单格子",dock:"底栏",headbtn:"顶栏圆钮",small:"小圆钮",row:"菜单行",pills:"歌单按钮 · 底排",hero:"训练卡",goals:"目标板",tile:"数据卡",bricks:"积木柱状图",pill:"标签 · G 币",toast:"提示条",mini:"迷你播放器",transport:"播放控制",ipdev:"iPod 机身",mdflow:"MDFlow",vinylflow:"Vinyl Flow",cdflow:"CD Flow"};
 let st={v:"one",t:"sysbo",m:"light",c:"tick"};
 try{Object.assign(st,JSON.parse(localStorage.getItem("cat-state")||"{}"))}catch(e){}
 const $=s=>document.querySelector(s);
