@@ -1263,23 +1263,19 @@ body.mini-big:not(:has(.focus.on)) .mini-pl .mp-b svg{width:24px;height:24px}
 body.mini-big:not(:has(.focus.on)) .mini-pl .mp-bar{left:18px;right:18px;bottom:7px;height:3px}
 body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bottom))}
 .thc b.sp{text-align:left}
-/* the blind box: one navy gift box with a light blue bow beside the balance; the badge counts what is still in it,
-   shown while a scratch is affordable. The shadow is drawn inside the picture (no filter on a moving button) */
+/* the blind box: one gift box in the theme's ink (the ribbon is the gap), like the other glyphs; the badge counts what
+   is still in it, shown while a scratch is affordable, ink on the card colour reversed */
 .coinbig .coin{--cs:38px}
-.boxbtn{flex:none;width:62px;height:62px;padding:0;border-radius:18px;background:none;transition:transform .3s var(--spring)}
-.boxbtn .gift{display:block;width:100%;height:100%;overflow:visible}
-.gift .g-s{fill:rgba(0,0,0,.22)}
-.gift .g-l{fill:#24408E}.gift .g-r{fill:#1B3275}.gift .g-t{fill:#2E4FA6}
-.gift .g-w{fill:#EAF3FC}.gift .g-b{fill:#4FA3E0}.gift .g-k{fill:#8CC8F2}
-:root[data-theme="eink"] .gift .g-l{fill:#3A3A3A}:root[data-theme="eink"] .gift .g-r{fill:#222}:root[data-theme="eink"] .gift .g-t{fill:#555}
-:root[data-theme="eink"] .gift .g-b,:root[data-theme="eink"] .gift .g-k{fill:#999}:root[data-theme="eink"] .gift .g-s{fill:none}
+.boxbtn{flex:none;width:62px;height:62px;padding:0;border-radius:18px;background:none;color:var(--ink);transition:transform .3s var(--spring)}
+.boxbtn .gift{display:block;width:100%;height:100%;overflow:visible;fill:currentColor}
+.gift .g-bow{fill:none;stroke:currentColor;stroke-width:3.6;stroke-linejoin:round}
 .boxbtn.pop{animation:boxPop .2s ease-out both!important}
 @keyframes boxPop{0%{transform:none}45%{transform:scale(.88)}100%{transform:scale(1.06)}}
 .boxbtn.no{animation:boxNo .45s ease-in-out!important}
 @keyframes boxNo{20%{transform:translateX(-6px) rotate(-4deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-2deg)}80%{transform:translateX(3px)}}
 .boxbtn:active{transform:scale(.92)}
 .boxbtn{position:relative}
-.boxn{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--ac);color:var(--on-ac);font:800 12px/22px var(--num);font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.boxn{position:absolute;top:-2px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--ink);color:var(--card);font:800 12px/22px var(--num);font-style:normal;text-align:center;box-shadow:0 0 0 2.5px var(--card)}
 .boxbtn.can{animation:boxWiggle 4.5s ease-in-out infinite}
 @keyframes boxWiggle{0%,86%,100%{transform:none}89%{transform:rotate(-6deg)}92%{transform:rotate(5deg)}95%{transform:rotate(-3deg)}}
 @media (prefers-reduced-motion: reduce){.boxbtn{animation:none!important}}

@@ -910,7 +910,7 @@ function iconSheet(){const cur=iconCur(),bal=coinTotal();
       +(own?'':'<span class="pill pprice'+(bal>=iconPrice(k)?' ac':'')+'">'+COIN+' '+iconPrice(k)+'</span>')+'</button>'}).join("")+'</div>')}
 /* one gift box for every skin; the number on its corner is how many things are left to win, shown while there is G
    enough to open it */
-const GIFT_SVG='<svg class="gift" viewBox="0 0 64 64" aria-hidden="true"><ellipse class="g-s" cx="32" cy="59.5" rx="22" ry="3"/><path class="g-l" d="M10 30l22 6v23l-22-7z"/><path class="g-r" d="M32 36l22-6v22l-22 7z"/><path class="g-l" d="M8 23l24 6v7L8 30z"/><path class="g-r" d="M32 29l24-6v7l-24 6z"/><path class="g-t" d="M8 23l24-6 24 6-24 6z"/><path class="g-w" d="M29.5 29.6l2.5.6 2.5-.6v29.2l-2.5.8-2.5-.8zM8 30l24 6.3 24-6.3v1.6l-24 6.3L8 31.6z"/><ellipse class="g-b" cx="25" cy="16.5" rx="7" ry="4" transform="rotate(-18 25 16.5)"/><ellipse class="g-b" cx="39" cy="16.5" rx="7" ry="4" transform="rotate(18 39 16.5)"/><circle class="g-b" cx="32" cy="19" r="3.4"/><circle class="g-k" cx="31" cy="18" r="1.2"/></svg>';
+const GIFT_SVG='<svg class="gift" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 23.5a3 3 0 0 1 3-3h16v11H10zM35 20.5h16a3 3 0 0 1 3 3v8H35zM13 35h16v22H16a3 3 0 0 1-3-3zM35 35h16v19a3 3 0 0 1-3 3H35z"/><path class="g-bow" d="M32 19c-4-7-13-9-14-4s8 5 14 4c6 1 15 1 14-4s-10-3-14 4z"/></svg>';
 function boxBtnHtml(){const n=boxLeft().length,can=n&&coinTotal()>=BOX_G;return '<button class="boxbtn'+(can?' can':'')+'" type="button" data-act="box" aria-label="'+T('盲盒','Blind box')+'">'+GIFT_SVG+(can?'<i class="boxn n">'+(n>99?"99+":n)+'</i>':'')+'</button>'}
 /* a tap opens the card at once; taps after it do nothing until the card is up */
 let boxBusy=0;
