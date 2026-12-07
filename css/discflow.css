@@ -21,7 +21,7 @@ html.cdflow[data-mode="light"]{--df-case:url(../img/cdflow/jewel-clear.webp)}
 /* LP: a portrait card the shape of the photo (768 × 1133, transparent round the record): the song cover shows through
    the label hole, the paper below the mouth takes a dark wash of the cover's colour (--df-tint, with the thumb notch
    cut out), and the words sit at its foot */
-html.vinylflow .cflow{height:calc(var(--cf)*2 + 18px);margin-bottom:calc(var(--cf)*-.5)}
+html.vinylflow:not([data-ipod]) .cflow{height:calc(var(--cf)*2 + 18px);margin-bottom:calc(var(--cf)*-.5)}
 .cflow .cf-card.cf-card.df-vinyl{--dfw:calc(var(--cf)*.8);width:var(--dfw);height:calc(var(--dfw)*1.475);margin-left:calc(var(--dfw)/-2);background:transparent;border-radius:0;overflow:visible}
 .df-vinyl .df-shd{left:0;right:0;top:32.19%;bottom:0;border-radius:6px;box-shadow:0 16px 24px -10px rgba(0,0,0,.7),0 4px 10px -4px rgba(0,0,0,.4)}
 .df-vinyl .df-lab{left:33.06%;top:21.92%;width:33.97%;height:23.04%;border-radius:50%;z-index:1}

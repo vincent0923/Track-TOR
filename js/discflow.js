@@ -1,7 +1,7 @@
 /* 薄g · Vinyl Flow and CD Flow: the Cover Flow records drawn as LP sleeves or CD jewel cases, and the music player's
    cover as a record peeking out of its sleeve (sliding out and spinning while it plays, in the big player) or a booklet in a jewel case. Each is bought in
-   Effects (360 G, like MDFlow); one cover style shows at a time (turning one on turns MDFlow and the other off), and
-   only on Cover Flow themes. The artwork (img/vinylflow/, img/cdflow/) is referenced only by rules under html.vinylflow /
+   Effects (360 G, like MDFlow); one cover style shows at a time (turning one on turns MDFlow and the other off). On iPod
+   themes only the player changes; the iPod's own training screen stays as it is. The artwork (img/vinylflow/, img/cdflow/) is referenced only by rules under html.vinylflow /
    html.cdflow, so the phone reads it only once a style is on. */
 (function(){
   const PRICE = 360;
@@ -20,7 +20,7 @@
   const chosen = () => { try{ return localStorage.getItem(KEY) || ""; }catch(e){ return ""; } };
   const choose = v => { try{ localStorage.setItem(KEY, v); }catch(e){} };
   /* the style showing now: "vinyl", "cd" or "" */
-  function dfActive(){ const k = chosen(); return KINDS[k] && owned(k) && !isIpod() ? k : ""; }
+  function dfActive(){ const k = chosen(); return KINDS[k] && owned(k) ? k : ""; }
   window.dfActive = dfActive;
 
   function dfSync(refreshFocus){
@@ -37,16 +37,16 @@
 
   /* ---------- Effects rows ---------- */
   function rowHtml(k){
-    const K = KINDS[k], own = owned(k), ipod = isIpod(), on = own && chosen() === k && !ipod;
+    const K = KINDS[k], own = owned(k), ipod = isIpod(), on = own && chosen() === k;
     if(!own){
       const bal = typeof coinTotal === "function" ? coinTotal() : 0;
       return '<button class="opt mdf-opt locked" type="button" data-act="discflow" data-k="' + k + '" data-hold>' + K.icon
         + '<span class="sp"><span>' + K.name + '</span><small class="mdf-sub">' + K.sub() + '</small></span>'
         + '<span class="pill pprice' + (bal >= PRICE ? " ac" : "") + '">' + (typeof COIN !== "undefined" ? COIN : "G") + " " + PRICE + '</span></button>';
     }
-    return '<button class="opt mdf-opt" type="button" data-act="discflow" data-k="' + k + '" role="switch" aria-checked="' + on + '"' + (ipod ? ' aria-disabled="true"' : '') + '>'
+    return '<button class="opt mdf-opt" type="button" data-act="discflow" data-k="' + k + '" role="switch" aria-checked="' + on + '">'
       + K.icon + '<span class="sp"><span>' + K.name + '</span>'
-      + (ipod ? '<small class="mdf-sub">' + T("仅适用于 Cover Flow 主题", "Cover Flow themes only") + '</small>' : '')
+      + (ipod ? '<small class="mdf-sub">' + T("iPod 主题下只换播放器", "On iPod themes only the player changes") + '</small>' : '')
       + '</span><span class="sw" aria-hidden="true"></span></button>';
   }
   function injectRows(){
@@ -58,7 +58,7 @@
   function paintRows(){
     document.querySelectorAll('#sheet [data-act="discflow"][role="switch"]').forEach(b => b.setAttribute("aria-checked", String(dfActive() === b.dataset.k)));
     const md = document.querySelector('#sheet [data-act="mdflow"][role="switch"]');
-    if(md && typeof mdFlowOn === "function") md.setAttribute("aria-checked", String(mdFlowOn() && !isIpod()));
+    if(md && typeof mdFlowOn === "function") md.setAttribute("aria-checked", String(mdFlowOn()));
   }
   if(typeof window.fxSheet === "function"){
     const orig = window.fxSheet;
@@ -100,11 +100,6 @@
       if(typeof SHEET_UP !== "undefined") SHEET_UP = up;
       return;
     }
-    if(isIpod()){
-      toast(T(K.name + " 仅适用于 Cover Flow 主题", K.name + " is for Cover Flow themes only"));
-      if(typeof buzz === "function") buzz([15, 25, 15]);
-      return;
-    }
     const next = chosen() === k ? "" : k;
     choose(next);
     if(next) mdOff();
@@ -139,7 +134,7 @@
   function coverTick(){
     clearTimeout(tickT);
     tickT = setTimeout(() => {
-      if(typeof run === "undefined" || !run || !run.p || !dfActive() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
+      if(typeof run === "undefined" || !run || !run.p || !dfActive() || isIpod() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
       const before = JSON.stringify(run.dfCov || {});
       runCovers();
       if(JSON.stringify(run.dfCov) !== before && typeof renderFocus === "function"){ run.cfKey = ""; renderFocus(); }
@@ -185,7 +180,7 @@
     const orig = window.cfCard;
     window.cfCard = function(i, cls){
       const k = dfActive();
-      if(!k) return orig.apply(this, arguments);
+      if(!k || isIpod()) return orig.apply(this, arguments);
       const e = run.p.ex[i], a = run.sets[i], vs = a.map(x => x.v);
       const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");
       const music = typeof cfMusicOn === "function" && cfMusicOn();

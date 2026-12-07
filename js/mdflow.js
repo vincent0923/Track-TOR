@@ -1,6 +1,6 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
    Unlocked in Effects for 360 G (3 × 120 G theme price).
-   Applies ONLY to Cover Flow themes (never iPod themes).
+   On iPod themes only the music player changes; the iPod's own training screen stays as it is.
    Uses 23 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
 (function(){
   const MDF_PRICE = 360;            /* 3 themes × 120 G */
@@ -63,7 +63,7 @@
   function mdMixOn(){ return false; }
 
   function mdFlowActive(){
-    return mdFlowOwned() && mdFlowOn() && !mdIsIpod();
+    return mdFlowOwned() && mdFlowOn();
   }
 
   window.mdFlowOwned = mdFlowOwned;
@@ -433,16 +433,15 @@
       html = '<button class="opt mdf-opt locked" type="button" data-act="mdflow" data-hold>'
         + MD_ICON
         + '<span class="sp"><span>MDFlow</span><small class="mdf-sub">'
-        + T("MiniDisc 封面流与播放器（仅 Cover Flow 主题）", "MiniDisc Cover Flow & player (Cover Flow themes only)")
+        + T("MiniDisc 封面流与播放器（iPod 主题下只换播放器）", "MiniDisc Cover Flow & player (only the player on iPod themes)")
         + '</small></span>'
         + '<span class="pill pprice' + (bal >= MDF_PRICE ? " ac" : "") + '">' + coinHtml + " " + MDF_PRICE + '</span>'
         + '</button>';
     }else{
-      html = '<button class="opt mdf-opt" type="button" data-act="mdflow" role="switch" aria-checked="' + (on && !ipod) + '"'
-        + (ipod ? ' aria-disabled="true"' : '') + '>'
+      html = '<button class="opt mdf-opt" type="button" data-act="mdflow" role="switch" aria-checked="' + on + '">'
         + MD_ICON
         + '<span class="sp"><span>MDFlow</span>'
-        + (ipod ? '<small class="mdf-sub">' + T("仅适用于 Cover Flow 主题", "Cover Flow themes only") + '</small>' : '')
+        + (ipod ? '<small class="mdf-sub">' + T("iPod 主题下只换播放器", "On iPod themes only the player changes") + '</small>' : '')
         + '</span>'
         + '<span class="sw" aria-hidden="true"></span>'
         + '</button>';
@@ -486,14 +485,7 @@
       const up = typeof SHEET_UP !== "undefined" ? SHEET_UP : null;
       if(typeof fxSheet === "function") fxSheet();
       if(typeof SHEET_UP !== "undefined") SHEET_UP = up;
-      toast(mdIsIpod()
-        ? T("已解锁 MDFlow，切到 Cover Flow 主题即生效", "MDFlow unlocked; switch to a Cover Flow theme to see it")
-        : T("已解锁并开启 MDFlow", "MDFlow unlocked and enabled"));
-      return;
-    }
-    if(mdIsIpod()){
-      toast(T("MDFlow 仅适用于 Cover Flow 主题", "MDFlow is for Cover Flow themes only"));
-      if(typeof buzz === "function") buzz([15, 25, 15]);
+      toast(T("已解锁并开启 MDFlow", "MDFlow unlocked and enabled"));
       return;
     }
     const next = !mdFlowOn();
@@ -559,7 +551,7 @@
   function mdCoverTick(){
     clearTimeout(mdTickT);
     mdTickT = setTimeout(() => {
-      if(typeof run === "undefined" || !run || !run.p || !mdFlowActive() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
+      if(typeof run === "undefined" || !run || !run.p || !mdFlowActive() || mdIsIpod() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
       const before = JSON.stringify(run.mdCov || {});
       mdRunCovers();
       if(JSON.stringify(run.mdCov) !== before && typeof renderFocus === "function"){ run.cfKey = ""; renderFocus(); }
@@ -573,7 +565,7 @@
   if(typeof window.cfCard === "function"){
     const origCfCard = window.cfCard;
     window.cfCard = function(i, cls){
-      if(!mdFlowActive()) return origCfCard.apply(this, arguments);
+      if(!mdFlowActive() || mdIsIpod()) return origCfCard.apply(this, arguments);
       const e = run.p.ex[i], a = run.sets[i];
       const vs = a.map(x => x.v);
       const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");

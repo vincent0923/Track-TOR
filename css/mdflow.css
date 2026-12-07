@@ -1,7 +1,8 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
    14 factory-matched photorealistic MiniDisc shells with baked-in sliding shutters
    (js/mdflow-art.js) and live recent-song album art mapped into the recessed sticker pocket.
-   Active only when html.mdflow is set (360 G unlock, Cover Flow themes only). */
+   Active only when html.mdflow is set (360 G unlock); on iPod themes only the player changes, so the Cover Flow rules
+   are kept off them. */
 
 /* ---------- Effects sheet row (360 G price pill + iPod-theme note) ---------- */
 .mdf-opt{position:relative}
@@ -120,15 +121,15 @@
 .md-art svg{width:46%;height:46%;opacity:.75;color:#fff;position:relative;z-index:1}
 
 /* ---------- Cover Flow cards in MDFlow mode (enlarged 234x234 extending into reflection zone) ---------- */
-html.mdflow .cflow{
+html.mdflow:not([data-ipod]) .cflow{
   --cf:min(234px,60vw);
   --slot:calc(var(--cf) * 0.6667);
   height:calc(var(--cf) * 1.32 + 10px);
   margin-bottom:calc(var(--cf) * -.22);
 }
 /* Keep .cf-scroll unmasked so Cover Flow stays on the 120Hz GPU compositor thread */
-html.mdflow .cf-rail{padding-top:8px}
-html.mdflow .cflow .cf-card.cf-card.md-shell{
+html.mdflow:not([data-ipod]) .cf-rail{padding-top:8px}
+html.mdflow:not([data-ipod]) .cflow .cf-card.cf-card.md-shell{
   padding:0;
   border:none!important;
   display:block;
@@ -138,10 +139,10 @@ html.mdflow .cflow .cf-card.cf-card.md-shell{
   backface-visibility:hidden;
   -webkit-box-reflect:below 4px linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0) 72%,rgba(0,0,0,.07) 88%,rgba(0,0,0,.20) 100%);
 }
-html.mdflow .cflow .cf-card.md-shell{--md-cut:9px}
-html.mdflow .cflow .cf-card.md-shell .md-head{position:relative;z-index:3;height:10.5px;padding:0 5px;border-bottom:none}
-html.mdflow .cflow .cf-card.md-shell .md-art{background-position:center 25%}
-html.mdflow .cflow .cf-card.md-shell .md-info{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell{--md-cut:9px}
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-head{position:relative;z-index:3;height:10.5px;padding:0 5px;border-bottom:none}
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-art{background-position:center 25%}
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-info{
   position:absolute;
   left:0;
   right:0;
@@ -156,7 +157,7 @@ html.mdflow .cflow .cf-card.md-shell .md-info{
   justify-content:flex-end;
   gap:6px;
 }
-html.mdflow .cflow .cf-card.md-shell h2{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell h2{
   font-family:var(--disp,inherit);
   font-size:16.5px;
   font-weight:750;
@@ -173,7 +174,7 @@ html.mdflow .cflow .cf-card.md-shell h2{
   -webkit-line-clamp:3;
   -webkit-box-orient:vertical;
 }
-html.mdflow .cflow .cf-card.md-shell .md-row{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
@@ -181,7 +182,7 @@ html.mdflow .cflow .cf-card.md-shell .md-row{
   min-height:14px;
   padding-right:8px;
 }
-html.mdflow .cflow .cf-card.md-shell .cf-sum{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .cf-sum{
   font-size:11.5px;
   font-weight:700;
   letter-spacing:-.02em;
@@ -192,27 +193,27 @@ html.mdflow .cflow .cf-card.md-shell .cf-sum{
   text-overflow:ellipsis;
   white-space:nowrap;
 }
-html.mdflow .cflow .cf-card.md-shell .cf-sum small{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .cf-sum small{
   font-size:.82em;
   margin-left:.08em;
 }
-html.mdflow .cflow .cf-card.md-shell .cf-pips{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .cf-pips{
   display:flex;
   flex:none;
   gap:2.5px;
   align-items:center;
 }
-html.mdflow .cflow .cf-card.md-shell .cf-pips i{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .cf-pips i{
   width:4.5px;
   height:4.5px;
   background:color-mix(in srgb,var(--md-info-ink) 28%,transparent);
 }
-html.mdflow .cflow .cf-card.md-shell .cf-pips i.dn{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .cf-pips i.dn{
   background:var(--ac);
 }
 
 /* Mini done-stack thumbnails */
-html.mdflow .cf-mini .mc{
+html.mdflow:not([data-ipod]) .cf-mini .mc{
   border-radius:4px;
   box-shadow:0 4px 10px -3px rgba(0,0,0,.55);
 }
@@ -309,6 +310,6 @@ html.mdflow[data-theme="eink"] .md-shell{
 }
 
 /* a card whose song cover hasn't come yet: a blank paper label, like a new disc */
-html.mdflow .cflow .cf-card.md-shell.md-blank{--md-info-bg:#EFEDE6;--md-info-ink:#1A1A1E;--md-info-mut:rgba(26,26,30,.6);--md-rgb:239,237,230}
-html.mdflow .cflow .cf-card.md-shell.md-blank .md-art{background:var(--md-info-bg)}
-html.mdflow .cflow .cf-card.md-shell.md-blank .md-art::after{background:linear-gradient(155deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%,rgba(0,0,0,.06) 100%)}
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell.md-blank{--md-info-bg:#EFEDE6;--md-info-ink:#1A1A1E;--md-info-mut:rgba(26,26,30,.6);--md-rgb:239,237,230}
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell.md-blank .md-art{background:var(--md-info-bg)}
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell.md-blank .md-art::after{background:linear-gradient(155deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%,rgba(0,0,0,.06) 100%)}
