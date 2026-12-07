@@ -2162,7 +2162,7 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 /* tap targets: every key takes at least a 44×44 touch (Apple HIG). Keys drawn smaller keep their look and get an
    invisible larger hit area from a pseudo-element; calendar days reach 44 tall by overlapping the row gap */
 .circ::before,.modesw::before,.hchev::before,:root:not([data-theme="aqua"]) :is(.hgo,.calnow)::before,.cal .dd::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);border-radius:inherit;background:none!important;box-shadow:none!important}
-.hchev,.calnow,.cal .dd{position:relative}
+.hchev,.calnow,.hgo,.cal .dd{position:relative}
 .cal .dd::before{width:100%}
 .goalcard .gnone{min-height:44px}
 /* menstrual cycle (js/cycle.js): a dot under period days, a ring on the expected ones; a faint band on the charts */
