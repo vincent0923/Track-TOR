@@ -152,21 +152,34 @@ function setMenu(ch,i){chipMenu(ch,[["reset",ICON.reset,T('重设这组','Reset 
     const x=run.sets[run.ex][i],e0=run.p.ex[run.ex];if(!x)return;
     if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(a=>a.forEach(y=>{if(y.o>o)y.o--}))}
     x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();buzz(8);renderFocus(true)})}
-/* a move's record held (each focus style binds its own records): a menu with the bin drops the move from today's
-   training, its sets with it (the hold is the care; at least one move stays). The record isn't lifted: it is drawn
-   in place by its style */
+/* a move's record held (each focus style binds its own records): a menu of three keys, start the move over (its
+   planned sets and reps, every tick cleared), swap it for another move in the same place, or drop it with its sets
+   (at least one move stays). The hold is the care. The record isn't lifted: its style draws it in place */
 function moveMenu(el,k){if(!run||run.finished||run.askFeel!=null||!run.p.ex[k])return;
-  chipMenu(el,[["drop",ICON.trash,T('删掉这个动作','Drop this move'),1]],sm=>{if(sm==="drop")dropRunMove(k)},1)}
+  chipMenu(el,[["reset",ICON.reset,T('重来这个动作','Start this move over')],["edit",ICON.pen,T('换一个动作','Swap the move')],["drop",ICON.trash,T('删掉这个动作','Drop this move'),1]],sm=>{
+    if(sm==="drop")dropRunMove(k);else if(sm==="reset")restartRunMove(k);
+    else if(sm==="edit"&&typeof movePick==="function"){const r=run;movePick(new Set(run.p.ex.map(e=>e.id)),mv=>{if(run===r&&!run.finished)swapRunMove(k,mv)},T('换一个动作','Swap the move'))}},1)}
+/* the tick order of the sets left closes up over a move's ticked sets taken away */
+function closeTicks(id){const doc=run.doc,gone=(doc.sets[id]||[]).map(y=>y.o).filter(Boolean);
+  if(gone.length)Object.keys(doc.sets).forEach(j=>{if(j!==id)(doc.sets[j]||[]).forEach(y=>{if(y.o)y.o-=gone.filter(o=>o<y.o).length})})}
+/* a new move as the session takes it: the last numbers it was done with, else sensible ones */
+function moveEntry(mv){const known=(typeof knownMoves==="function"?knownMoves():[]).find(k=>k.id===mv.id),
+    target=+mv.last>0?+mv.last:known&&known.target?known.target:mv.id==="pullup"?5:mv.unit==="秒"?30:10;
+  return {id:mv.id,name:mv.name,en:mv.en||mv.name,unit:mv.unit,target,sets:Math.max(1,Math.min(SET_MAX,known?known.sets:3)),note:null,noteEn:null,tempo:null}}
+/* the moves of the session rewritten (doc.ex), then the run picks them up again */
+function runMoves(ex,at){const doc=run.doc;doc.ex=ex;doc.edited=true;registerPlanned({[run.sid]:doc});run.p=BYID[run.sid];
+  run.sets=run.p.ex.map(x=>doc.sets[x.id]||(doc.sets[x.id]=[]));run.ex=Math.max(0,Math.min(at,run.sets.length-1));run.setsX=null;run.cfPrev=null}
+function restartRunMove(k){const e=run.p.ex[k],doc=run.doc;if(!e)return;closeTicks(e.id);
+  doc.sets[e.id]=Array.from({length:Math.max(1,+e.sets||1)},()=>({v:e.target,d:false}));if(doc.feel)delete doc.feel[e.id];doc.edited=true;
+  run.sets[k]=doc.sets[e.id];run.ex=k;run.stk="todo";run.setsX=null;lsSave();SFX.tap();buzz(8);renderFocus()}
+function swapRunMove(k,mv){const old=run.p.ex[k];if(!old)return;const doc=run.doc,e=moveEntry(mv);closeTicks(old.id);
+  delete doc.sets[old.id];if(doc.feel)delete doc.feel[old.id];doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}));
+  runMoves(run.p.ex.map((x,j)=>j===k?e:Object.assign({},x)),k);run.stk="todo";lsSave();SFX.land();buzz(12);renderFocus()}
 function dropRunMove(k){if(!run||run.finished)return;const e=run.p.ex[k];if(!e)return;
   if(run.p.ex.length<2){toast(T("至少留一个动作","Keep at least one move"));buzz([25,40,25]);return}
-  const doc=run.doc,gone=(doc.sets[e.id]||[]).map(y=>y.o).filter(Boolean);
-  /* the tick order of the sets left closes up over the ones dropped */
-  if(gone.length)Object.keys(doc.sets).forEach(id=>{if(id!==e.id)(doc.sets[id]||[]).forEach(y=>{if(y.o)y.o-=gone.filter(o=>o<y.o).length})});
-  doc.ex=run.p.ex.filter((x,j)=>j!==k).map(x=>Object.assign({},x));delete doc.sets[e.id];if(doc.feel)delete doc.feel[e.id];doc.edited=true;
-  registerPlanned({[run.sid]:doc});run.p=BYID[run.sid];run.sets=run.p.ex.map(x=>doc.sets[x.id]||(doc.sets[x.id]=[]));
-  if(run.ex>k||run.ex>=run.sets.length)run.ex=Math.max(0,run.ex-1);run.setsX=null;
+  const doc=run.doc;closeTicks(e.id);delete doc.sets[e.id];if(doc.feel)delete doc.feel[e.id];
+  runMoves(run.p.ex.filter((x,j)=>j!==k).map(x=>Object.assign({},x)),run.ex>k?run.ex-1:run.ex);
   document.dispatchEvent(new CustomEvent("focusmovedrop",{detail:k}));
-  run.cfPrev=null;
   lsSave();SFX.tap();buzz([10,30,10]);renderFocus()}
 /* a move has 15 sets at most (the + goes) */
 const SET_MAX=15;
@@ -229,10 +242,7 @@ function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y
    before first, then the common ones, then one of the user's own. It joins this session for good (doc.ex, edited), so a
    plan can grow out of what is actually done (free training and a plan of one's own read it back) */
 function focusAddMove(){if(!run||run.finished||typeof movePick!=="function")return;const r=run;movePick(new Set(run.p.ex.map(e=>e.id)),mv=>{if(run===r&&!run.finished)focusPutMove(mv)})}
-function focusPutMove(mv){const known=(typeof knownMoves==="function"?knownMoves():[]).find(k=>k.id===mv.id),
-    target=+mv.last>0?+mv.last:known&&known.target?known.target:mv.id==="pullup"?5:mv.unit==="秒"?30:10,
-    e={id:mv.id,name:mv.name,en:mv.en||mv.name,unit:mv.unit,target,sets:Math.max(1,Math.min(SET_MAX,known?known.sets:3)),note:null,noteEn:null,tempo:null};
-  const doc=run.doc;doc.ex=run.p.ex.map(x=>Object.assign({},x)).concat([e]);doc.edited=true;
+function focusPutMove(mv){const e=moveEntry(mv),doc=run.doc;
   run.p.ex.forEach(x=>{doc.sets[x.id]=doc.sets[x.id]||[]});doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}));
-  registerPlanned({[run.sid]:doc});run.p=BYID[run.sid];run.sets=run.p.ex.map(x=>doc.sets[x.id]);run.ex=run.sets.length-1;run.stk="todo";run.askFeel=null;run.setsX=null;
+  runMoves(run.p.ex.map(x=>Object.assign({},x)).concat([e]),run.p.ex.length);run.stk="todo";run.askFeel=null;
   lsSave();SFX.land();buzz(12);renderFocus(true)}
