@@ -1,20 +1,17 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
    Unlocked in Effects for 360 G (3 × 120 G theme price).
    Applies ONLY to Cover Flow themes (never iPod themes).
-   Uses 23 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below),
-   with an optional Effects toggle ("随机混搭滑盖") to mix-and-match shutters (window.MD_SHUTTERS). */
+   Uses 23 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
 (function(){
   const MDF_PRICE = 360;            /* 3 themes × 120 G */
   const MDF_BUY_ID = "fx:mdflow";
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
   const MDF_KEY = PREFIX + "mdflow";
-  const MDMIX_KEY = PREFIX + "mdmix";
   const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "himd", "crimson", "sailor", "butterfly", "emerald", "bronze", "obsidian", "gold", "violet", "teal", "skyline", "bridge", "dusk", "signal"];
-  /* the artwork is plain files (768 px shells, 310×207 shutters), referenced only by rules under html.mdflow, so the
+  /* the artwork is plain files (768 px shells, each with its own shutter), referenced only by rules under html.mdflow, so the
      phone reads them only once MDFlow is on */
   const MD_DIR = "img/mdflow/";
   window.MD_ART = Object.fromEntries(MD_DISCS.map(id => [id, MD_DIR + id + ".webp"]));
-  window.MD_SHUTTERS = Object.fromEntries(MD_DISCS.map(id => [id, MD_DIR + "shutter-" + id + ".webp"]));
   const MD_SALT = Math.floor(Math.random() * 1e6);
 
   const MD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -23,9 +20,6 @@
     + '<rect x="16" y="8.5" width="5" height="7" rx="1" fill="currentColor" fill-opacity=".2"/>'
     + '</svg>';
 
-  const MIX_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    + '<path d="M16 3h5v5M4 20l17-17M21 16v5h-5M15 15l6 6M4 4l5 5"/>'
-    + '</svg>';
 
   const MD_HEAD = '<div class="md-head" aria-hidden="true">'
     + '<svg class="md-head-svg" viewBox="0 0 160 15" preserveAspectRatio="xMinYMid meet">'
@@ -65,9 +59,8 @@
     try{ return localStorage.getItem(MDF_KEY) === "1"; }catch(e){ return false; }
   }
 
-  function mdMixOn(){
-    try{ return localStorage.getItem(MDMIX_KEY) === "1"; }catch(e){ return false; }
-  }
+  /* the random shutter mix has no switch any more: every disc keeps its own shutter */
+  function mdMixOn(){ return false; }
 
   function mdFlowActive(){
     return mdFlowOwned() && mdFlowOn() && !mdIsIpod();
@@ -431,20 +424,11 @@
         + '<span class="pill pprice' + (bal >= MDF_PRICE ? " ac" : "") + '">' + coinHtml + " " + MDF_PRICE + '</span>'
         + '</button>';
     }else{
-      const mixDisabled = ipod || !on;
       html = '<button class="opt mdf-opt" type="button" data-act="mdflow" role="switch" aria-checked="' + (on && !ipod) + '"'
         + (ipod ? ' aria-disabled="true"' : '') + '>'
         + MD_ICON
         + '<span class="sp"><span>MDFlow</span>'
         + (ipod ? '<small class="mdf-sub">' + T("仅适用于 Cover Flow 主题", "Cover Flow themes only") + '</small>' : '')
-        + '</span>'
-        + '<span class="sw" aria-hidden="true"></span>'
-        + '</button>'
-        + '<button class="opt mdf-opt" type="button" data-act="mdmix" role="switch" aria-checked="' + (mdMixOn() && !mixDisabled) + '"'
-        + (mixDisabled ? ' aria-disabled="true"' : '') + '>'
-        + MIX_ICON
-        + '<span class="sp"><span>' + T("MDFlow 随机混搭滑盖", "MDFlow random shutter mix") + '</span>'
-        + '<small class="mdf-sub">' + T("关闭时使用 20 款原配碟身与滑盖", "Off uses 20 factory-matched shells & shutters") + '</small>'
         + '</span>'
         + '<span class="sw" aria-hidden="true"></span>'
         + '</button>';
@@ -464,17 +448,6 @@
   document.addEventListener("click", function(e){
     if(e.target.closest && e.target.closest('[data-act="cfart"]')){
       if(mdFlowActive()) setTimeout(() => mdSync(true), 0);
-      return;
-    }
-    const mixBtn = e.target.closest && e.target.closest('[data-act="mdmix"]');
-    if(mixBtn){
-      if(!mdFlowActive()) return;
-      const next = !mdMixOn();
-      try{ localStorage.setItem(MDMIX_KEY, next ? "1" : "0"); }catch(err){}
-      mixBtn.setAttribute("aria-checked", String(next));
-      if(typeof buzz === "function") buzz(8);
-      if(typeof SFX !== "undefined") SFX.tap();
-      mdSync(true);
       return;
     }
     const b = e.target.closest && e.target.closest('[data-act="mdflow"]');
@@ -512,12 +485,6 @@
     const next = !mdFlowOn();
     try{ localStorage.setItem(MDF_KEY, next ? "1" : "0"); }catch(err){}
     b.setAttribute("aria-checked", String(next));
-    const mb = document.querySelector('#sheet [data-act="mdmix"]');
-    if(mb){
-      if(next) mb.removeAttribute("aria-disabled");
-      else mb.setAttribute("aria-disabled", "true");
-      mb.setAttribute("aria-checked", String(next && mdMixOn()));
-    }
     if(typeof buzz === "function") buzz(8);
     if(typeof SFX !== "undefined") SFX.tap();
     mdSync(true);

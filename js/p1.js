@@ -219,6 +219,10 @@ function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)}
   const later=ks.map(x=>{const nx=PROGRAM.filter(q=>q.kind===x.k&&q.day>x.n.day&&!(state.sessions[q.sid]&&state.sessions[q.sid].done)).sort((a,b)=>a.day-b.day)[0];return nx?{p:nx,lock:x.n}:null}).filter(Boolean);
   return ks.map(x=>({p:x.n,lock:null})).concat(later)}
 /* gesture marks beside a head that can be tapped to flip (turn to the next view) or swiped to slide (a stack) */
+/* two "follows the song's cover" switches: a dumbbell or a lit bulb, each with a small note */
+const ICON_NOTE='<path d="M16.6 21.2v-7.4l5-1.2v6.2"/><circle cx="14.8" cy="21.2" r="1.8"/><circle cx="19.8" cy="18.8" r="1.8"/>';
+ICON.covtrain='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5v8M11.5 3.5v8M2.2 5.8v3.4M14.3 5.8v3.4M5 7.5h6.5"/>'+ICON_NOTE+'</svg>';
+ICON.covlamp='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.6 11.4a4.6 4.6 0 1 1 4.8 0c-.5.4-.8 1-.8 1.7H6.4c0-.7-.3-1.3-.8-1.7z"/><path d="M6.4 16h3.2"/><path d="M8 .9v.1M2.2 2.9l.1.1M13.8 2.9l-.1.1M.9 8.3H1M15.1 8.3H15" stroke-width="1.8"/>'+ICON_NOTE+'</svg>';
 const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M8.3 7.2A8.6 5.3 0 0 0 10.6 17.2"/><path d="M15.7 16.8A8.6 5.3 0 0 0 13.4 6.8"/><path d="M10.3 14.6l3.2 2.7-3.2 2.7z" fill="currentColor" stroke="none"/><path d="M13.7 4.1l-3.2 2.7 3.2 2.7z" fill="currentColor" stroke="none"/></svg>';
 /* a card with the flip mark also flips when swiped across: a sideways swipe anywhere on it does what tapping its head
    does (the training deck: finger left for the next day, right for the one before). Not from a button, a field or a
@@ -997,7 +1001,7 @@ function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+
     /* the light of the lamp themes: its colour temperature, or the colour of the song's cover; greyed out on other themes */
     +'<p class="eyebrow" style="margin:14px 0 8px">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
     +'<span class="lampk" role="radiogroup">'+LAMP_STOPS.map(([k,c])=>'<button type="button" class="lk" data-k="'+k+'" role="radio" aria-checked="'+(lampK()===k)+'" style="--c:rgb('+c+')" aria-label="'+k+'"'+(lampTheme()?'':' disabled')+'></button>').join("")+'</span></div>'
-+sw("lampcov",lampCov(),ICON.music,T('跟随音乐封面','Follow the music cover'))+'</div>');CUR_SHEET=fxSheet;
++sw("lampcov",lampCov(),ICON.covlamp,T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>');CUR_SHEET=fxSheet;
   const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("click",e=>{const b=e.target.closest(".lk");if(!b||!lampTheme())return;try{localStorage.setItem(PK+"lampk:"+lampTh(),b.dataset.k)}catch(err){}
     r.querySelectorAll(".lk").forEach(x=>x.setAttribute("aria-checked",x===b));buzz(8);SFX.tap();lampSync(true)})}
 /* ---------- the lamp (THEMES lamp:1): --lamp on the root is the colour every glow is drawn in. A slider sets its

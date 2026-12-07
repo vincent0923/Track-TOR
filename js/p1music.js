@@ -571,7 +571,7 @@ function openMusic(){const mode=spMode(),con=!!(SP.tok&&mode==="on"),cid=spCid()
   const go=(to,ic,t)=>'<button class="opt" type="button" data-mgo="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>',
     sw=(act,on,ic,t)=>'<button class="opt" type="button" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
   const more='<div class="setlist" style="margin-top:16px">'+(IN_APP?go("players",ICON.music,T("常用播放器","Favourite players")):'')+go("lyrics",LY_ICON,T("歌词来源","Lyric sources"))
-    +sw("cfart",typeof cfMusicOn==="function"&&cfMusicOn(),ICON.music,T("唱片用音乐封面","Records with song covers"))+sw("groove",typeof grooveOn==="function"&&grooveOn(),ICON.music,T("音乐律动","Move with the music"))+'</div>';
+    +sw("cfart",typeof cfMusicOn==="function"&&cfMusicOn(),ICON.covtrain,T("动作卡片跟随歌曲封面","Exercise cards follow the song cover"))+sw("groove",typeof grooveOn==="function"&&grooveOn(),ICON.music,T("音乐律动","Move with the music"))+'</div>';
   const S=p1Sheet(T("音乐","Music"),src+sysP+freeP+spP+more,' ');
   S.m.addEventListener("click",e=>{const g=e.target.closest("[data-mgo]");if(!g)return;const k=g.dataset.mgo;S.m.remove();P1_BACK=()=>openMusic();p1Open(k)});
   const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.classList.toggle("active",x.dataset.msrc===tab));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
