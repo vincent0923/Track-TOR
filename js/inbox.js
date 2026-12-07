@@ -11,13 +11,13 @@ function list(){const cut=Date.now()-DAYS*864e5;return load().filter(m=>m&&m.id&
 const unread=()=>list().filter(m=>!m.r).length;
 const ENV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>';
 const icon=m=>m.k==="stale"&&typeof ICON!=="undefined"?ICON.dumbbell:ENV;
-function title(m){if(m.k==="stale")return T("没练完的 ","Unfinished: ")+LAB({kind:m.kind,day:m.day});return ""}
-function body(m){if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),day=dayLabel(m.d);
-  return '<p>'+T(name+' 练了 '+m.n+' 组，到凌晨 4 点还没练完，就先收起来了。',name+': '+m.n+' set'+(m.n>1?'s':'')+' done and still unfinished at 4 am, so it was put away.')+'</p>'
-    +'<p>'+T('练过的 '+m.n+' 组都在，记在'+day+'的加练里。','All '+m.n+' set'+(m.n>1?'s are':' is')+' kept, as extra practice on '+day+'.')+'</p>'
-    +'<div class="setlist"><button class="opt" data-inday="'+m.d+'">'+(typeof ICON!=="undefined"?ICON.dumbbell:'')+'<span class="sp">'+day+'</span>'+(typeof ICON!=="undefined"?ICON.right:'')+'</button></div>'
-    +'<p>'+(m.free?T('自由练里，这几组照样算进你最近的练法，以后排动作会参考它们。','In free training these sets still count toward how you train, and later sessions build on them.')
-      :T(name+' 不算练过，下次照原来的计划再排一次。没练完不会被当成「练不动」，也不会因此减量。',name+" doesn't count as done and is planned again as it was. Leaving it unfinished isn't taken as struggling, so nothing gets lighter."))+'</p>'}
+function title(m){if(m.k==="stale"){const n=LAB({kind:m.kind,day:m.day});return T(n+" 没练完",n+" unfinished")}return ""}
+function body(m){if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),o=dateObj(m.d),md=(o.getMonth()+1)+"."+o.getDate(),
+    mdEn=MON_EN[o.getMonth()]+" "+o.getDate(),rel=dayLabel(m.d),when=rel===md?md:rel+"（"+md+"）",whenEn=rel===md?mdEn:rel+" ("+mdEn+")";
+  return '<p>'+T(when+'你没有练完'+name+'，但记录不会丢：练过的 '+m.n+' 组都记下了，算作 '+md+' 的加练。',whenEn+" you didn't finish "+name+", but nothing is lost: the "+m.n+" set"+(m.n>1?"s":"")+" you did are saved as extra practice on "+mdEn+".")+'</p>'
+    +'<div class="setlist"><button class="opt" data-inday="'+m.d+'">'+(typeof ICON!=="undefined"?ICON.dumbbell:'')+'<span class="sp">'+md+'</span>'+(typeof ICON!=="undefined"?ICON.right:'')+'</button></div>'
+    +'<p>'+(m.free?T('下次排练习时，这几组也会一起参考。','Your next sessions will build on these sets too.')
+      :T('你可以重新再练一次'+name+'。','You can do '+name+' again whenever you like.'))+'</p>'}
 /* the header key: only while something is unread */
 function paint(){const b=document.getElementById("inboxBtn");if(!b)return;const n=unread();b.hidden=!n;
   if(n)b.innerHTML=ENV+'<b class="ibadge">'+(n>9?"9+":n)+'</b>';b.setAttribute("aria-label",T("信箱","Inbox")+(n?" · "+n:""))}
