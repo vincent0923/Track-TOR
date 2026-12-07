@@ -73,8 +73,9 @@
 .ip-scr .f-sets i.add{min-width:24px;width:24px;color:#7A7D82;opacity:1;background:none;box-shadow:inset 0 0 0 1px #C5C8CC}
 .ip-artw{position:relative}
 .ip-artm{transform-origin:0 0}
-/* the other stack sits on the lower left corner of the big cover */
-.ip-scr .cf-mini{right:auto;top:auto;left:-6px;bottom:-8px;width:46px;height:40px;margin:0;z-index:2}
+/* the other stack sits at the right of the screen, level with the foot of the big cover */
+.ip-np{position:relative}
+.ip-scr .cf-mini{left:auto;top:auto;right:12px;bottom:4px;width:46px;height:40px;margin:0;z-index:2}
 .ip-scr .cf-mini .mc{width:30px;height:30px;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.3);right:auto;left:0;outline:1.5px solid #fff}
 /* both small covers lean the same way as the big one, the back one a step behind and a little darker */
 .ip-scr .cf-mini .mc{transform:perspective(420px) rotateY(11deg);transform-origin:left center}
@@ -352,3 +353,7 @@ html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.
 html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 /* the set chips run along the bottom of the screen, just above the bar, at its width */
 .ipod .ip-scr>.f-setrow{flex:none;padding:0 3cqw}
+/* on the right, the stack's covers and badge hug its right edge, in line with the screen's text */
+.ip-scr .cf-mini .mc{left:auto;right:0}
+.ip-scr .cf-mini.two .mc:first-of-type{left:auto;right:7px}
+.ip-scr .cf-mini .mb{left:auto;right:-5px}
