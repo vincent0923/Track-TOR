@@ -50,7 +50,7 @@
     if(!mdOwned() && !owned("vinyl") && !owned("cd")) return;
     const html = '<p class="eyebrow" style="margin:14px 0 8px">' + T("封面样式", "Cover style") + '</p><div class="setlist" role="radiogroup">'
       + cvRow("", CF_ICON, "Cover Flow")
-      + (mdOwned() ? cvRow("md", window.MD_ICON || CF_ICON, "MDFlow") : "")
+      + (mdOwned() ? cvRow("md", window.MD_ICON || CF_ICON, "MD Flow") : "")
       + (owned("vinyl") ? cvRow("vinyl", KINDS.vinyl.icon, KINDS.vinyl.name) : "")
       + (owned("cd") ? cvRow("cd", KINDS.cd.icon, KINDS.cd.name) : "")
       + '</div>';
