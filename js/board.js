@@ -1,0 +1,132 @@
+/* 薄g · the board: what the records add up to over 30 days, 90 days, a year or everything, drawn as one picture in
+   the skin's colours to show friends. Settings › Share › Board. The panel previews the very picture that is shared:
+   save it to photos, share it, or share it as a one-page PDF (the same picture inside). Sections with nothing to show
+   are left out: training (sessions, days, sets, days a week), the training calendar, the main exercise, weight and
+   waist, food (days logged, average intake, the deficit and the fat it's worth), and recovery (sleep, HRV, resting
+   heart rate). Nothing is stored but the range last picked (tracktor-p1-boardr). */
+(function(){
+const RK=LS+"-p1-boardr",RANGES=[[30,T("30 天","30 days")],[90,T("90 天","90 days")],[365,T("一年","A year")],[0,T("全部","All")]];
+const getR=()=>{try{const v=+localStorage.getItem(RK);return RANGES.some(r=>r[0]===v)?v:30}catch(e){return 30}};
+const inR=(d,a,b)=>d&&d>=a&&d<=b;
+/* the first day anything was recorded */
+function firstDay(){let f=today();const see=d=>{if(d&&/^\d{4}-\d\d-\d\d$/.test(d)&&d<f)f=d};
+  Object.values(state.sessions||{}).forEach(s=>{if(s&&s.done)see(s.date)});Object.keys(state.metrics||{}).forEach(see);Object.keys(state.diet||{}).forEach(see);
+  Object.keys(state.dayx||{}).forEach(see);return f}
+const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+/* the numbers for one range */
+function boardData(n){const to=today(),from=n?ymdAdd(to,-(n-1)):firstDay(),days=Math.round(dnum(to)-dnum(from))+1;
+  let sess=0,sets=0;
+  Object.entries(state.sessions||{}).forEach(([sid,s])=>{if(!s||!BYID[sid]||!inR(s.date,from,to))return;
+    const tick=a=>(a||[]).forEach(x=>{if(x&&x.d)sets++});if(s.done)sess++;Object.values(s.sets||{}).forEach(tick);(s.xs||[]).forEach(it=>tick(it.sets))});
+  Object.values(state.dayx||{}).forEach(x=>{if(x&&inR(x.date,from,to))(x.xs||[]).forEach(it=>(it.sets||[]).forEach(z=>{if(z&&z.d)sets++}))});
+  const marks=dayMarks(),tdays=Object.keys(marks).filter(d=>inR(d,from,to));
+  /* a line over the range, starting from the last value before it when there is one */
+  const span=pts=>{const before=pts.filter(p=>p.date<from).pop(),inside=pts.filter(p=>inR(p.date,from,to));
+    const all=(before?[before]:[]).concat(inside);return all.length?{pts:all,a:all[0].y,b:all[all.length-1].y,n:inside.length}:null};
+  const main=span(mainSeries()),wt=span(avg7(wtMerged())),waist=span(series("waist"));
+  const last=ymdAdd(to,-1),food=[],gaps=[];for(let d=from;d<=to;d=ymdAdd(d,1)){const a=intakeOf(d);if(a!=null&&a>0)food.push(a);if(d<=last){const g=dietGapOf(d);if(g!=null)gaps.push(g)}}
+  const rec=k=>{const v=series(k).filter(p=>inR(p.date,from,to)).map(p=>p.y);return v.length?avg(v):null};
+  return {from,to,days,sess,sets,tdays:tdays.length,perWeek:tdays.length/Math.max(1,days/7),marks,main,wt,waist,
+    food:{n:food.length,avg:avg(food),gap:gaps.length?gaps.reduce((s,v)=>s+v,0):null},sleep:rec("sleep"),hrv:rec("hrv"),rhr:rec("rhr")}}
+/* ---------- the picture ---------- */
+function drawBoard(n){const D=boardData(n),K=shColors(),W=1080,P=56,G=24,CW=W-2*P,cv=document.createElement("canvas"),c=cv.getContext("2d");
+  const pr=document.createElement("i");pr.style.display="none";document.body.appendChild(pr);const kc=k=>{pr.style.color="var(--"+k+")";return getComputedStyle(pr).color};
+  const KC={push:kc("push"),pull:kc("pull"),third:kc("third"),sleep:kc("sleep")};pr.remove();
+  const F=(getComputedStyle(document.documentElement).getPropertyValue("--disp").trim()||'"Geist"')+',-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
+  const tx=(s,x,y,font,col,al)=>{c.font=font;c.fillStyle=col;c.textAlign=al||"left";c.fillText(HANT?s2t(String(s)):String(s),x,y)};
+  const wd=(s,font)=>{c.font=font;return c.measureText(HANT?s2t(String(s)):String(s)).width};
+  const card=(x,y,w,h)=>{c.save();c.shadowColor="rgba(0,0,0,.12)";c.shadowBlur=24;c.shadowOffsetY=8;c.fillStyle=K.card;c.beginPath();c.roundRect(x,y,w,h,28);c.fill();c.restore()};
+  const head=(s,x,y)=>tx(s,x,y,"700 30px "+F,K.muted);
+  const dec=v=>Math.abs(v)>=100||Number.isInteger(v)?fmt(v):(Math.round(v*10)/10).toFixed(1);
+  const sgn=v=>(v>0?"+":v<0?"−":"±")+dec(Math.abs(v));
+  /* a value with its unit after it, the unit smaller */
+  const big=(v,u,x,y,size,col)=>{tx(v,x,y,"800 "+size+"px "+F,col||K.ink);if(u)tx(u,x+wd(v,"800 "+size+"px "+F)+10,y,"600 "+Math.round(size*.42)+"px "+F,K.muted)};
+  const line=(pts,x,y,w,h,col)=>{if(!pts||pts.length<2)return;const xs=pts.map(p=>p.x||dnum(p.date)),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
+    const Q=pts.map((p,i)=>[x+(x1===x0?w/2:(xs[i]-x0)/(x1-x0)*w),y+6+(1-(ys[i]-lo)/sp)*(h-12)]);
+    const gr=c.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
+    c.save();c.globalAlpha=.18;c.fillStyle=gr;c.beginPath();c.moveTo(Q[0][0],y+h);Q.forEach(q=>c.lineTo(q[0],q[1]));c.lineTo(Q[Q.length-1][0],y+h);c.closePath();c.fill();c.restore();
+    c.strokeStyle=col;c.lineWidth=5;c.lineJoin="round";c.lineCap="round";c.beginPath();Q.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();
+    const e=Q[Q.length-1];c.fillStyle=K.card;c.beginPath();c.arc(e[0],e[1],9,0,7);c.fill();c.lineWidth=5;c.stroke()};
+  const rangeTxt=()=>{const f=d=>{const o=dateObj(d);return o.getFullYear()+"."+(o.getMonth()+1)+"."+o.getDate()};return f(D.from)+" – "+f(D.to)+" · "+D.days+T(" 天"," days")};
+  /* the sections, each with its height and how it's drawn */
+  const S=[];
+  S.push({h:200,draw:y=>{tx(T("薄g","bG"),P,y+44,"800 34px "+F,K.ac);tx(T("我的训练看板","My training board"),P,y+124,"800 68px "+F,K.ink);tx(rangeTxt(),P,y+178,"600 30px "+F,K.muted)}});
+  const tw=(CW-G)/2,th=176;
+  S.push({h:th*2+G,draw:y=>{[[T("训练","Sessions"),fmt(D.sess),T("次","")],[T("练了","Training days"),fmt(D.tdays),T("天","days")],
+      [T("完成","Sets done"),fmt(D.sets),T("组","sets")],[T("每周","A week"),(Math.round(D.perWeek*10)/10).toFixed(1),T("天","days")]].forEach(([l,v,u],i)=>{
+      const x=P+(i%2)*(tw+G),yy=y+Math.floor(i/2)*(th+G);card(x,yy,tw,th);head(l,x+32,yy+56);big(v,u,x+32,yy+140,76)})}});
+  /* the calendar: in a short range a month's page (a row a week, Monday first, the weekdays on top); in a longer one
+     weeks as columns, Monday on top. A day in the colour of what was trained (two kinds split corner to corner),
+     extra practice only as a ring */
+  {const mon=d=>{const o=dateObj(d),k=(o.getDay()+6)%7;return ymdAdd(d,-k)};let start=mon(D.from);let wks=Math.round((dnum(mon(D.to))-dnum(start))/7)+1;
+    if(wks>104){start=ymdAdd(mon(D.to),-103*7);wks=104}
+    const page=wks<=6,cols=page?7:wks,rows=page?wks:7,inner=CW-64,gap=page?12:cols>40?3:cols>20?5:8;
+    const cs=Math.min(page?96:72,(inner-(cols-1)*gap)/cols),gw=cols*cs+(cols-1)*gap,gh=rows*cs+(rows-1)*gap,top=page?140:96;
+    const kinds=[...new Set(Object.entries(D.marks).filter(([d])=>inR(d,D.from,D.to)).flatMap(([,s])=>[...s]).filter(k=>k!=="x"))].sort((a,b)=>planKinds().indexOf(a)-planKinds().indexOf(b));
+    const ch=top+gh+(kinds.length?76:32);
+    S.push({h:ch,draw:y=>{card(P,y,CW,ch);head(T("训练日历","Training calendar"),P+32,y+60);
+      const x0=P+32+(inner-gw)/2,y0=y+top,r=Math.min(cs*.28,16);
+      if(page)(LANG==="en"?["M","T","W","T","F","S","S"]:["一","二","三","四","五","六","日"]).forEach((w,i)=>tx(w,x0+i*(cs+gap)+cs/2,y0-20,"600 26px "+F,K.muted,"center"));
+      for(let w=0;w<wks;w++)for(let k=0;k<7;k++){const d=ymdAdd(start,w*7+k);if(d>D.to||!inR(d,D.from,D.to))continue;
+        const x=x0+(page?k:w)*(cs+gap),yy=y0+(page?w:k)*(cs+gap),m=D.marks[d],ks=m?[...m].filter(z=>z!=="x"):[];
+        c.save();c.beginPath();c.roundRect(x,yy,cs,cs,r);c.clip();
+        if(ks.length){c.fillStyle=KC[ks[0]]||K.ac;c.fillRect(x,yy,cs,cs);if(ks[1]){c.fillStyle=KC[ks[1]]||K.ac;c.beginPath();c.moveTo(x+cs,yy);c.lineTo(x+cs,yy+cs);c.lineTo(x,yy+cs);c.fill()}}
+        else{c.globalAlpha=.08;c.fillStyle=K.ink;c.fillRect(x,yy,cs,cs)}c.restore();
+        if(m&&m.has("x")&&!ks.length){const lw=Math.max(2,cs*.08);c.strokeStyle=K.ac;c.lineWidth=lw;c.beginPath();c.roundRect(x+lw/2,yy+lw/2,cs-lw,cs-lw,r);c.stroke()}}
+      let lx=P+32;const ly=y0+gh+56;kinds.forEach(k=>{const nm=dayName(k),s=T(nm.zh,nm.en);c.fillStyle=KC[k]||K.ac;c.beginPath();c.roundRect(lx,ly-22,24,24,6);c.fill();tx(s,lx+36,ly,"600 28px "+F,K.ink);lx+=36+wd(s,"600 28px "+F)+36})}})}
+  /* the main exercise: where it stands and how far it came */
+  if(D.main&&D.main.n){S.push({h:340,draw:y=>{card(P,y,CW,340);head(mainName(),P+32,y+60);big(dec(D.main.b),mainUnit(),P+32,y+150,84);
+    const dv=D.main.b-D.main.a;if(dv)tx(sgn(dv),W-P-32,y+150,"800 44px "+F,dv>0?K.good:K.muted,"right");line(D.main.pts,P+32,y+186,CW-64,124,KC.pull)}})}
+  /* body: the 7-day average weight and the waist, start to end; down is good */
+  const body=[D.wt&&D.wt.n?[T("体重","Weight"),D.wt,"kg",KC.push]:null,D.waist&&D.waist.n?[T("腰围","Waist"),D.waist,"cm",K.ac]:null].filter(Boolean);
+  if(body.length){const bw=body.length>1?(CW-G)/2:CW;S.push({h:320,draw:y=>body.forEach(([l,s,u,col],i)=>{const x=P+i*(bw+G);card(x,y,bw,320);head(l,x+32,y+60);
+    big(dec(s.b),u,x+32,y+140,64);const dv=s.b-s.a;tx(dv?sgn(dv)+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
+  /* food: what was logged and the deficit it adds up to */
+  if(D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("天","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
+    if(D.food.gap!=null)cells.push([D.food.gap>=0?T("总缺口","Total deficit"):T("总盈余","Total surplus"),fmt(Math.abs(D.food.gap)),"kcal"],[D.food.gap>=0?T("约等于减脂","About this much fat"):T("约等于增重","About this much gained"),(Math.abs(D.food.gap)/7700).toFixed(1),"kg"]);
+    const rows=Math.ceil(cells.length/2);S.push({h:96+rows*130,draw:y=>{card(P,y,CW,96+rows*130);head(T("饮食","Food"),P+32,y+60);
+      cells.forEach(([l,v,u],i)=>{const x=P+32+(i%2)*(CW/2),yy=y+96+Math.floor(i/2)*130;tx(l,x,yy+30,"600 28px "+F,K.muted);big(v,u,x,yy+100,56,i===3&&D.food.gap>=0?K.good:K.ink)})}})}
+  /* recovery: averages from the watch */
+  const rc=[[T("睡眠","Sleep"),D.sleep,T("分","pts")],["HRV",D.hrv,"ms"],[T("静息心率","Resting HR"),D.rhr,"bpm"]].filter(r=>r[1]!=null);
+  if(rc.length){S.push({h:226,draw:y=>{card(P,y,CW,226);head(T("恢复 · 平均","Recovery · average"),P+32,y+60);const cw=(CW-64)/rc.length;
+    rc.forEach(([l,v,u],i)=>{const x=P+32+i*cw;tx(l,x,y+118,"600 28px "+F,K.muted);big(fmt(v),u,x,y+190,56)})}})}
+  S.push({h:70,draw:y=>{const o=new Date();tx(T("薄g · ","bG · ")+o.getFullYear()+"."+(o.getMonth()+1)+"."+o.getDate(),W-P,y+44,"700 26px "+F,K.muted,"right")}});
+  const H=P+S.reduce((h,s)=>h+s.h+G,0)+P-G;cv.width=W;cv.height=H;
+  const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,K.bg);bg.addColorStop(1,K.card);c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.save();c.globalAlpha=.2;const gl=c.createRadialGradient(W*.85,0,0,W*.85,0,W*.8);gl.addColorStop(0,K.ac);gl.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=gl;c.fillRect(0,0,W,H);c.restore();
+  let y=P;S.forEach(s=>{s.draw(y);y+=s.h+G});return cv}
+/* ---------- a one-page PDF holding the picture (JPEG inside, the page as wide as A4) ---------- */
+function pdfOf(cv){const jpg=Uint8Array.from(atob(cv.toDataURL("image/jpeg",.92).split(",")[1]),ch=>ch.charCodeAt(0));
+  const pw=595.28,ph=+(pw*cv.height/cv.width).toFixed(2),enc=new TextEncoder(),parts=[],offs=[];let len=0;
+  const put=x=>{const b=typeof x==="string"?enc.encode(x):x;parts.push(b);len+=b.length};const obj=(n,body)=>{offs[n]=len;put(n+" 0 obj\n");body();put("\nendobj\n")};
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  obj(1,()=>put("<< /Type /Catalog /Pages 2 0 R >>"));obj(2,()=>put("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3,()=>put("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"));
+  obj(4,()=>{put("<< /Type /XObject /Subtype /Image /Width "+cv.width+" /Height "+cv.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+jpg.length+" >>\nstream\n");put(jpg);put("\nendstream")});
+  const cs="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";obj(5,()=>put("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream"));
+  const xr=len;put("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");
+  return new Blob(parts,{type:"application/pdf"})}
+window.drawBoard=drawBoard;window.boardPdf=pdfOf;
+/* ---------- the panel ---------- */
+async function send(blob,name,how){const mime=blob.type;
+  if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(blob);
+    if(how==="save"){try{await B.saveFile({data,name,mime});toast(T("图片已存到相册（薄g 文件夹）","Saved to photos (the 薄g album)"));return}catch(e){}}
+    try{await B.share({data,name,mime})}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
+  const file=new File([blob],name,{type:mime});
+  if((how!=="save"||/iP(hone|ad|od)/.test(navigator.userAgent))&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4)}
+function openBoard(){let n=getR(),cv=null;
+  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
+    +'<div class="seg" data-bdr style="margin-bottom:12px">'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
+    +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
+    +'<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" type="button" data-bd="save" style="flex:1">'+T('存图','Save')+'</button>'
+    +'<button class="btn ghost" type="button" data-bd="pdf" style="flex:1">PDF</button><button class="btn" type="button" data-bd="share" style="flex:1">'+ICON.share+T('分享','Share')+'</button></div>');
+  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n);im.src=cv.toDataURL("image/jpeg",.85)};paint();
+  $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
+    $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
+  const stamp=()=>{const o=new Date();return o.getFullYear()+pad(o.getMonth()+1)+pad(o.getDate())};
+  $("#sheet").querySelectorAll("[data-bd]").forEach(b=>b.addEventListener("click",async()=>{buzz(10);const how=b.dataset.bd,nm=T("薄g看板","bG-board")+"-"+stamp();
+    if(how==="pdf"){await send(pdfOf(cv),nm+".pdf","share");return}
+    const blob=await new Promise(res=>cv.toBlob(res,"image/png"));await send(blob,nm+".png",how)}))}
+window.openBoard=openBoard;
+})();

@@ -6,6 +6,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.12a] — 2026-12-08
+
+### 新增 / Added
+- ✅ **看板**：设定 › 分享 › 看板。选 30 天、90 天、一年或全部，把这段时间的记录画成一张图：练了几次几天、完成多少组、每周几天，训练日历，主项进步，体重和腰围的变化，饮食缺口和约等于减了多少脂肪，睡眠、HRV、静息心率的平均。颜色跟着你的主题。可以存进相册、直接分享，或存成 PDF 发给朋友。
+- ✅ **Board**: Settings › Share › Board. Pick 30 days, 90 days, a year or everything and the records become one picture: sessions, training days, sets and days a week, the training calendar, the main exercise, weight and waist, the food deficit and the fat it's worth, and average sleep, HRV and resting heart rate, in your theme's colours. Save it to photos, share it, or send it as a PDF.
+
+### 改动 / Changed
+- iPod 机身换成高清照片；U2 特别版有了亮色版（白色机身、红转盘）；经典改名「银与黑」，亮是银色、暗是黑色阳极铝。
+  Sharper iPod bodies; U2 gets a light mode (white body, red wheel); Classic is now Silver & Black, in silver and black anodised aluminium.
+
 ## [v2.11a] — 2026-12-07
 
 ### 新增 / Added

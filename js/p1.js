@@ -1037,6 +1037,7 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     +head(T('饮食','Food'))+'<div class="setlist">'+menu("dietmenu",ICON.table,T("饮食记账","Food log"))+'</div>'
     +head(T('健康数据','Health data'))+'<div class="setlist">'+row("p1:sources",ICON.pulse,T("数据来源","Data sources"))+'</div>'
     +head(T('音乐','Music'))+'<div class="setlist">'+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"))+'</div>'
+    +head(T('分享','Share'))+'<div class="setlist">'+menu("board",ICON.share,T("看板","Board"))+'</div>'
     +head(T('备份','Backup'))+'<div class="setlist">'+row("p1:backup",ICON.cloud,T("备份进度","Backup"))+'</div>'
     +'<p class="muted" data-fpsver style="font-size:12px;text-align:center;margin-top:18px">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'</p>');CUR_SHEET=meSheet}
 /* Settings › Food log: everything about the food diary in one place */
@@ -1162,6 +1163,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="go"){if(b.closest("#sheet")&&CUR_SHEET){const cur=CUR_SHEET,up=SHEET_UP;P1_BACK=()=>{cur();SHEET_UP=up}}bridge(b.dataset.to)}
   else if(a==="lang")setLang(b.dataset.l);
   else if(a==="fxmenu"){const up=CUR_SHEET;fxSheet();SHEET_UP=up}
+  else if(a==="board"&&typeof openBoard==="function"){const up=CUR_SHEET;openBoard();SHEET_UP=up}
   else if(a==="iconmenu"){const up=CUR_SHEET;iconSheet();SHEET_UP=up}
   else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();buzz(10);const up=SHEET_UP;iconSheet();SHEET_UP=up};
     if(iconOwned(k)){use();return}

@@ -1912,3 +1912,6 @@ html.vt-page main{view-transition-name:page}
   box-shadow:inset 0 3px 5px rgba(120,50,10,.42),inset 0 -2px 3px rgba(255,236,220,.6),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.dock .pc):active{transform:scale(.97);box-shadow:inset 0 4px 8px rgba(120,50,10,.55),0 1px 0 rgba(255,255,255,.8)}
 :root[data-theme="braun"] .f-sets i.dn svg{color:var(--ac-text)}
+/* Settings › Share › Board: the picture itself, scrolled inside the panel */
+.bdwrap{max-height:58dvh;overflow:auto;border-radius:16px;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
+.bdimg{display:block;width:100%;height:auto}
