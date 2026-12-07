@@ -7,9 +7,7 @@
 .tickb.done{background:var(--sub);color:var(--muted);box-shadow:none}
 /* bars are stacked bricks */
 /* the tick: a big round arcade button */
-:root[data-theme="toy"] .tickb{background:var(--red);color:#fff;box-shadow:0 8px 0 var(--red-lip),0 16px 28px rgba(0,0,0,.24),inset 0 3px 0 rgba(255,255,255,.28),inset 0 -4px 8px rgba(0,0,0,.2);transition:transform .1s,box-shadow .1s}
-:root[data-theme="toy"] .tickb:active{transform:translateY(6px);box-shadow:0 2px 0 var(--red-lip),inset 0 3px 0 rgba(255,255,255,.28)}
-:root[data-theme="toy"] .tickb.done{background:var(--sub);color:var(--muted);box-shadow:var(--well-sh)}
+
 :root[data-theme="tm4"] .tickb{background:radial-gradient(circle at 30% 25%,#4C98EA 0%,#2767B0 55%,#16437A 100%);color:#F0F7FF;box-shadow:0 5px 0 #0D2F59,0 6px 3px -1px rgba(2,10,24,.5),0 16px 22px -8px rgba(2,10,24,.55),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -12px 18px -12px rgba(4,18,40,.5);transition:transform .12s cubic-bezier(.34,1.56,.64,1),box-shadow .12s}
 :root[data-theme="tm4"] .tickb:active{transform:translate(1px,4px);box-shadow:1px 2px 4px rgba(4,15,32,.75),0 1px 0 #0F3460,inset 1px 1px 3px rgba(0,0,0,.5)}
 :root[data-theme="tm4"] .tickb.done{background:var(--sub);color:#fff;box-shadow:var(--well-sh),0 0 18px color-mix(in srgb,var(--lamp) 45%,transparent)}

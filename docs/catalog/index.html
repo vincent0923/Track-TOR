@@ -77,9 +77,7 @@ ol li{margin:4px 0}
 </div>
 <script>
 const THEMES=[
- ["sysbo","默认","亮暗两版","默认：亮是灰白底，暗是纯黑","Geist","橘红强调",["#E4E4EC","#F4513A"]],
- ["aurora","草木 · 极光","两版","原来的默认：石膏灰、细描边、柔和长阴影","Geist","绿色强调，冷淡克制",["#F1F1EC","#4FAF6A"]],
- ["toy","糖果塑料","两版","奶油 / 深紫塑料，唇边，点阵底板","等宽数字","积木柱子、塑料钉日历、拉动同步滑块",["#F4F1EA","#EB3B24"]],
+ ["aurora","草木 · 极光","两版","默认：石膏灰、细描边、柔和长阴影","Geist","绿色强调，冷淡克制",["#F1F1EC","#4FAF6A"]],
  ["tm4","钴蓝磨砂","只有暗","斜面蓝色阳极件，点阵底板","Doto（点阵，带辉光）","推子开关、键帽排、LED 辉光",["#123A6B","#2D76C6"]],
  ["braun","米白烤漆","只有亮","米白机身、凹碟","Inter Tight","方键、黑槽拨杆、滚花拨盘、柿橙圆点",["#D8D5CA","#F26422"]],
  ["aqua","水晶胶","两版","亮：细条纹底、拉丝金属窗；暗：石墨灰条纹、深色拉丝金属","Lucida Grande / 系统字","蓝色水晶胶按钮、金属拇指开关、半透明程序坞（取自 Igor Duca 的 Aqua 组件，MIT）",["#EEF0F3","#2F7DE0"]],
@@ -105,8 +103,9 @@ const GROUPS=[["确认 · 打勾 · 执行","按下去就做成一件事：打�
  ["音乐","迷你播放器和完整播放器的控制。",["mini","transport"]],
  ["专注页大类 · 封面样式","专注页的两大类（Cover Flow、iPod）各自的部件，和 Cover Flow 上可以买的三种封面样式：动作卡和播放器封面一起换。",["ipdev","mdflow","vinylflow","cdflow"]]];
 const NAMES={box:"主题盲盒 · 刮刮卡",cover:"动作唱片 · 牌堆",brand:"服务图标 · 主题键",tick:"打勾按钮",hgo:"开练",btn:"主 / 次按钮",switch:"开关",modesw:"明暗开关",seg:"分段按钮",optpick:"单选行",mode:"随机 / 循环",knob:"旋钮",stepper:"加减",sets:"组别",vol:"音量",thc:"主题行",preset:"计划卡",cal:"日历日子",plgrid:"歌单格子",dock:"底栏",headbtn:"顶栏圆钮",small:"小圆钮",row:"菜单行",pills:"歌单按钮 · 底排",hero:"训练卡",goals:"目标板",tile:"数据卡",bricks:"积木柱状图",pill:"标签 · G 币",toast:"提示条",mini:"迷你播放器",transport:"播放控制",ipdev:"iPod 机身",mdflow:"MDFlow",vinylflow:"Vinyl Flow",cdflow:"CD Flow"};
-let st={v:"one",t:"sysbo",m:"light",c:"tick"};
+let st={v:"one",t:"aurora",m:"light",c:"tick"};
 try{Object.assign(st,JSON.parse(localStorage.getItem("cat-state")||"{}"))}catch(e){}
+if(!THEMES.some(x=>x[0]===st.t))st.t="aurora";
 const $=s=>document.querySelector(s);
 const src=(t,m,only)=>"board.html?t="+t+"&m="+(FIXED[t]||m)+(only?"&only="+only:"");
 function chips(){

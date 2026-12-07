@@ -599,123 +599,8 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 .freehint .pill{flex:none;height:30px;padding:0 12px;font-size:12px}
 .freehint .fsreset{width:30px;height:30px}
 
-/* ======================= toy (Ovio "world=toy", from the Ovio toy UI kit) =======================
-   Cream plastic on a dotted board by day, dark plastic by night. Everything is a moulded part with a hard lip under
-   it; buttons are primary-colour keys that sink when pressed; bars are stacked bricks; numbers are monospaced. */
-:root[data-theme="toy"]{
-  --bg:#F4F1EA; --glow:none; --dot:#D6D0C2;
-  --card:#FAF8F2; --line:#E5DFD0; --lip:#DDD7C7; --lit:inset 0 1px 0 rgba(255,255,255,.9); --sub:#E8E2D5; --seg:#E8E2D5;
-  --well-sh:inset 0 2px 5px rgba(0,0,0,.11),inset 0 -1px 0 rgba(255,255,255,.85);
-  --dark:#2244FF; --dark-solid:#2244FF; --dark-line:#1228A6; --track:rgba(255,255,255,.28);
-  --ink:#181615; --muted:#8C857B; --ac:#2244FF; --on-ac:#FFFFFF; --ac-soft:rgba(34,68,255,.13); --ac-text:#2244FF; --ac-lip:#1228A6;
-  --red:#EB3B24; --red-lip:#A61F0E; --yel:#F2B726; --yel-lip:#B8830C; --grn:#2AB858; --grn-lip:#187D36;
-  --st1:rgba(34,68,255,.22); --st2:rgba(34,68,255,.6);
-  --push:#EB3B24; --pull:#2244FF; --third:#F2B726; --good:#2AB858; --bad:#EB3B24; --sleep:#8B5CF6;
-  --shadow:0 6px 0 var(--lip),0 14px 28px -6px rgba(30,24,14,.10);
-  --num:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-:root[data-theme="toy"][data-mode="dark"]{
-  /* night toys in a giant-robot palette: deep purple armour, fluorescent lime as the main colour, orange for the second */
-  --bg:#130C21; --dot:#25183D;
-  --card:#2B1B47; --line:#3D2963; --lip:#0B0615; --lit:inset 0 1px 0 rgba(255,255,255,.08); --sub:#1D1232; --seg:#1D1232;
-  --well-sh:inset 0 2px 5px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.05);
-  --dark:#6B3FB8; --dark-solid:#6B3FB8; --dark-line:#3F2180; --track:rgba(255,255,255,.2);
-  --ink:#F5F0FF; --muted:#A796C9; --ac:#9DF03A; --on-ac:#152007; --ac-soft:rgba(157,240,58,.16); --ac-text:#A8F44E; --ac-lip:#5A9612;
-  --red:#FF7A1A; --red-lip:#A84A00; --yel:#C8F53A; --yel-lip:#6E9410; --grn:#9DF03A; --grn-lip:#5A9612;
-  --st1:rgba(157,240,58,.2); --st2:rgba(157,240,58,.56);
-  --push:#9DF03A; --pull:#FF7A1A; --third:#B48CFF; --good:#9DF03A; --bad:#FF7A1A; --sleep:#B48CFF;
-  --shadow:0 6px 0 var(--lip),0 18px 34px -6px rgba(0,0,0,.6)}
-/* keys in the night version carry dark text where the colour is light */
-:root[data-theme="toy"][data-mode="dark"] .dock button[aria-selected="true"]{color:var(--on-ac)}
-:root[data-theme="toy"][data-mode="dark"] .cal .dd.trn b{color:#152007}
-:root[data-theme="toy"][data-mode="dark"] .cal .dd.trn[style*="--third"] b{color:#fff}
-:root[data-theme="toy"][data-mode="dark"] .cal .dd.today b{background:var(--yel);color:#152007;box-shadow:0 3px 0 var(--yel-lip)}
-:root[data-theme="toy"][data-mode="dark"] .toast{background:var(--yel);color:#152007;box-shadow:0 4px 0 var(--yel-lip)}
-/* the dotted board */
-:root[data-theme="toy"] body{background-image:radial-gradient(var(--dot) 1.35px,transparent 1.35px);background-size:20px 20px;background-attachment:scroll}
-:root[data-theme="toy"] h1,:root[data-theme="toy"] .hero h2,:root[data-theme="toy"] .big{font-weight:900}
-/* moulded cards with a lip */
-:root[data-theme="toy"] .card,:root[data-theme="toy"] .tile,:root[data-theme="toy"] .hero.dark{background:var(--card);border:1.5px solid var(--line);border-radius:24px;box-shadow:var(--shadow);color:var(--ink);--muted:inherit;--sub:inherit}
-:root[data-theme="toy"] .tile{transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
-:root[data-theme="toy"] .tile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--lip)}
-/* the goals board is a blue plastic slab */
-:root[data-theme="toy"] .dark:not(.hero){background:var(--dark);border:1.5px solid var(--dark-line);box-shadow:0 6px 0 var(--dark-line),inset 0 1.5px 0 rgba(255,255,255,.28),0 14px 28px -6px rgba(0,0,0,.18)}
-:root[data-theme="toy"] .hero .exl li b{color:color-mix(in srgb,var(--ink) 80%,transparent)}
-:root[data-theme="toy"] .hero .hwhy,:root[data-theme="toy"] .hero .lockline{color:var(--muted)}
-:root[data-theme="toy"] .hero .exl .slow{background:var(--sub)}
-:root[data-theme="toy"] .glowring{display:none}
-/* primary-colour keys that sink when pressed */
-:root[data-theme="toy"] .btn,:root[data-theme="toy"] .hgo{border-radius:16px;box-shadow:0 4px 0 var(--ac-lip),inset 0 1.5px 0 rgba(255,255,255,.28);transition:transform .1s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
-:root[data-theme="toy"] .hgo{background:var(--red);box-shadow:0 4px 0 var(--red-lip),inset 0 1.5px 0 rgba(255,255,255,.28);transform:rotate(-2deg)}
-:root[data-theme="toy"] .btn:active,:root[data-theme="toy"] .hgo:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ac-lip)}
-:root[data-theme="toy"] .hgo:active{box-shadow:0 1px 0 var(--red-lip)}
-:root[data-theme="toy"] .btn.ghost{background:color-mix(in srgb,var(--ink) 8%,var(--card));color:var(--ink);border:0;box-shadow:0 4px 0 var(--lip),inset 0 1.5px 0 rgba(255,255,255,.35)}
-:root[data-theme="toy"] .btn.ghost:active{box-shadow:0 1px 0 var(--lip)}
-:root[data-theme="toy"] .circ,:root[data-theme="toy"] .fsreset,:root[data-theme="toy"] .mini{background:var(--card);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--lip);color:var(--ink);transition:transform .1s,box-shadow .1s}
-:root[data-theme="toy"] .circ:active,:root[data-theme="toy"] .fsreset:active,:root[data-theme="toy"] .mini:active{transform:translateY(2px);box-shadow:0 1px 0 var(--lip)}
-:root[data-theme="toy"] .dark .fsreset{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25);box-shadow:0 3px 0 rgba(0,0,0,.25);color:#fff}
-/* recessed wells: options, segments, pills, the calendar line */
-:root[data-theme="toy"] .opt,:root[data-theme="toy"] .seg,:root[data-theme="toy"] .calpill,:root[data-theme="toy"] .thc,:root[data-theme="toy"] .preset{background:var(--sub);box-shadow:var(--well-sh);border:1.5px solid rgba(255,255,255,.4)}
-:root[data-theme="toy"][data-mode="dark"] .opt,:root[data-theme="toy"][data-mode="dark"] .seg,:root[data-theme="toy"][data-mode="dark"] .calpill,:root[data-theme="toy"][data-mode="dark"] .thc,:root[data-theme="toy"][data-mode="dark"] .preset{border-color:rgba(255,255,255,.05)}
-:root[data-theme="toy"] .opt[aria-pressed="true"],:root[data-theme="toy"] .preset.on,:root[data-theme="toy"] .thc.on{background:var(--yel);color:#181615;box-shadow:0 4px 0 var(--yel-lip),inset 0 1.5px 0 rgba(255,255,255,.45);border-color:transparent}
-:root[data-theme="toy"] .seg button[aria-pressed="true"]{background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red-lip),inset 0 1.5px 0 rgba(255,255,255,.28);transform:translateY(-1px)}
-/* the dock: a plastic tray, the chosen tab a blue key */
-:root[data-theme="toy"] .dock{background:var(--card);border:1.5px solid var(--line);box-shadow:0 5px 0 var(--lip),0 12px 26px rgba(0,0,0,.14)}
-:root[data-theme="toy"] .dock button{color:var(--muted)}
-:root[data-theme="toy"] .dock button[aria-selected="true"]{color:#fff}
-:root[data-theme="toy"] .dock .pc{border-radius:16px;box-shadow:0 4px 0 var(--ac-lip),inset 0 1.5px 0 rgba(255,255,255,.28);transition:transform .45s cubic-bezier(.34,1.8,.64,1),width .45s cubic-bezier(.34,1.8,.64,1)}
-/* calendar days are little pegs */
-:root[data-theme="toy"] .cal .dd.trn b{background:var(--kc);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--kc) 60%,#000)}
-:root[data-theme="toy"] .cal .dd.today b{background:var(--ink);color:var(--bg);box-shadow:0 3px 0 #000}
-/* the light/dark switch is the recessed capsule with a plastic puck */
-:root[data-theme="toy"] .modesw{background:var(--sub);box-shadow:var(--well-sh);border:1.5px solid rgba(255,255,255,.5)}
-:root[data-theme="toy"] .modesw .kn{background:var(--card);border:1px solid var(--line);box-shadow:0 3px 0 var(--lip),inset 0 1.5px 0 rgba(255,255,255,.9);transition:transform .55s cubic-bezier(.34,1.65,.64,1)}
-:root[data-theme="toy"] .modesw .kn::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--yel);box-shadow:0 0 6px var(--yel)}
-/* sheets and the deck */
-:root[data-theme="toy"] .sheet .panel,:root[data-theme="toy"] .mask .sheet{border:1.5px solid var(--line);box-shadow:0 -6px 0 var(--lip)}
-:root[data-theme="toy"] .fs-peek i{background:var(--card);border:1.5px solid var(--line);box-shadow:0 4px 0 var(--lip)}
-:root[data-theme="toy"] .fstack>.fs-top{box-shadow:var(--shadow)}
-:root[data-theme="toy"] .toast{background:#141413;color:#fff;border:0;box-shadow:0 4px 0 #000}
-:root[data-theme="toy"] .pill.ac{background:var(--yel);color:#181615;box-shadow:0 2px 0 var(--yel-lip)}
-/* a little life: pressed things wobble back */
-@keyframes toyPop{0%{transform:scale(.94)}55%{transform:scale(1.04)}100%{transform:none}}
-:root[data-theme="toy"] .cal button.dd:active b{animation:toyPop .35s cubic-bezier(.34,1.56,.64,1)}
-/* on the blue goals slab every ring fills in yellow */
-:root[data-theme="toy"] .goals4 circle.rv{stroke:var(--yel)}
-/* toy, in cartoon 3D (flat colour, a solid lip, no shine): round header buttons are plastic, bars are bricks with a lit top and a shaded foot,
-   chart lines are plastic tubes casting a shadow, rings are plastic hoops */
-:root[data-theme="toy"] :is(.top .circ,.msyncb){width:42px;height:42px;border:0;color:#fff;
-  background:var(--pc,var(--ac));
-  box-shadow:0 4px 0 var(--pl,var(--ac-lip)),0 8px 14px -6px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.12)}
-:root[data-theme="toy"] :is(.top .circ,.msyncb):active{transform:translateY(3px);box-shadow:0 1px 0 var(--pl,var(--ac-lip)),inset 0 -2px 0 rgba(0,0,0,.12)}
-:root[data-theme="toy"] :is(#syncBtn,.msyncb){--pc:var(--yel);--pl:var(--yel-lip)}
-:root[data-theme="toy"] #meBtn{--pc:var(--ac);--pl:var(--ac-lip)}
-:root[data-theme="toy"] :is(#syncBtn,.msyncb) .syncdot{background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.12),inset 0 -2px 0 rgba(0,0,0,.15)}
-:root[data-theme="toy"] :is(#syncBtn,.msyncb) .syncdot.ok{background:var(--grn);box-shadow:0 0 0 3px #fff,0 0 8px var(--grn)}
-:root[data-theme="toy"] #meBtn svg{filter:drop-shadow(0 1.5px 0 rgba(0,0,0,.25))}
-/* chart lines as plastic tubes */
-:root[data-theme="toy"] svg path[fill="none"]{stroke-width:4.5px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22))}
-:root[data-theme="toy"] .spark circle,:root[data-theme="toy"] .chart circle{r:5;stroke-width:3px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-:root[data-theme="toy"] .ring circle.rv{filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-
-/* the sync button's puck only shows in the toy skin */
-:is(.top .circ,.msyncb) .puck{display:contents}
-/* toy: pull-to-sync capsule (recessed well, plastic puck with a glowing dot, springs back) */
-:root[data-theme="toy"] .top :is(#syncBtn,.msyncb){width:94px;height:44px;border-radius:999px;padding:4px;display:flex;align-items:center;justify-content:flex-start;touch-action:none;
-  background:var(--sub);box-shadow:var(--well-sh);border:1.5px solid rgba(255,255,255,.55);color:inherit}
-:root[data-theme="toy"][data-mode="dark"] .top :is(#syncBtn,.msyncb){border-color:rgba(255,255,255,.06)}
-:root[data-theme="toy"] .top :is(#syncBtn,.msyncb):active{transform:none}
-:root[data-theme="toy"] :is(#syncBtn,.msyncb) .puck{display:flex;align-items:center;justify-content:center;width:46px;height:32px;border-radius:999px;background:var(--card);border:1px solid var(--line);
-  box-shadow:0 4px 0 var(--lip),0 4px 10px rgba(0,0,0,.12),inset 0 1.5px 0 rgba(255,255,255,.9);transition:transform .55s cubic-bezier(.34,1.65,.64,1)}
-:root[data-theme="toy"] :is(#syncBtn,.msyncb) .syncdot{width:11px;height:11px;background:var(--yel);box-shadow:0 0 8px var(--yel)}
-:root[data-theme="toy"] :is(#syncBtn,.msyncb) .syncdot.ok{background:var(--grn);box-shadow:0 0 8px var(--grn)}
-:root[data-theme="toy"] :is(#syncBtn,.msyncb).ready .syncdot{background:var(--grn);box-shadow:0 0 10px var(--grn)}
-:root[data-theme="toy"] :is(#syncBtn,.msyncb) .syncdot.spin{width:11px;height:11px;border:0;background:var(--ac);box-shadow:0 0 10px var(--ac);animation:toyBlink .6s ease-in-out infinite alternate}
+/* the sync light blinking while a sync runs */
 @keyframes toyBlink{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.1)}}
-/* toy: thicker panels: a lit top edge, a deeper 7px lip, a soft floor shadow */
-:root[data-theme="toy"]{--lip:#D2CAB6;--shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 7px 0 var(--lip),0 8px 0 rgba(60,45,20,.08),0 18px 30px -8px rgba(30,24,14,.16)}
-:root[data-theme="toy"][data-mode="dark"]{--lip:#0B0615;--shadow:inset 0 1.5px 0 rgba(255,255,255,.12),0 7px 0 var(--lip),0 8px 0 rgba(0,0,0,.25),0 20px 32px -8px rgba(0,0,0,.6)}
-:root[data-theme="toy"] .fs-peek i{box-shadow:0 7px 0 var(--lip)}
-:root[data-theme="toy"] .sheet .panel,:root[data-theme="toy"] .mask .sheet{box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 -7px 0 var(--lip)}
 
 /* single-look themes (no light/dark pair): the header switch goes away and the mode is fixed */
 :root[data-fixed] #modeBtn{display:none}
@@ -843,7 +728,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 /* display type: page titles, card headlines and the big numbers take --disp (a theme's voice); small numbers keep --num */
 :root{--disp:var(--num)}
 h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
-/* toy:dark */
 
 /* tm4 */
 :root[data-theme="tm4"]{font-synthesis-weight:none;--disp:"Doto","bG Pixel SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
@@ -913,10 +797,6 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 :root[data-dust="3"] #dust{opacity:1}
 #dust.wipe{opacity:0;clip-path:inset(0 0 0 100%);transition:clip-path 1.1s cubic-bezier(.6,0,.2,1),opacity .4s ease 1s}
 /* knobs and bricks in each theme's material */
-:root[data-theme="toy"] .knobw .knob{background:var(--yel);box-shadow:0 0 0 4px var(--sub),0 5px 0 var(--yel-lip),0 10px 16px -4px rgba(0,0,0,.3)}
-:root[data-theme="toy"] .knobw .knob i{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25)}
-:root[data-theme="toy"] .bks i{border-radius:4px;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.15),0 2px 0 color-mix(in srgb,var(--c) 55%,#000)}
-:root[data-theme="toy"] .bks{gap:2px}
 
 :root[data-theme="tm4"] .knobw .knob{background:var(--cap);box-shadow:var(--cap-sh),0 0 0 4px #0A2547}
 :root[data-theme="tm4"] .knobw .knob i{background:#fff;box-shadow:0 0 6px #fff,0 0 12px color-mix(in srgb,var(--lamp) 70%,#1F5FC0)}
@@ -1331,15 +1211,12 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
   --g-soft:linear-gradient(180deg,var(--g-top) 0%,rgba(255,255,255,.12) 42%,rgba(255,255,255,0) 100%);
   --g-key:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.2) 49%,rgba(255,255,255,0) 50.5%,rgba(0,0,0,.12) 100%)}
 :root[data-gloss][data-mode="dark"]{--g-top:rgba(255,255,255,.18);--g-mid:rgba(255,255,255,.05);--g-edge:rgba(0,0,0,.65);--g-inset:rgba(255,255,255,.16);--g-emb:var(--emb)}
-:root[data-gloss][data-theme="toy"]{--g-btn:var(--red,var(--ac))}
+
 :root[data-gloss][data-gloss] body{text-shadow:var(--g-emb)}
 /* surfaces: cards, tiles, panels and boards become glass slabs in the theme's own colour (--gb): a lighter top,
    a bright band across the top cut by a hard line, a darker foot, a white hairline on top and a dark rim */
 :root[data-gloss]{--g-slab:linear-gradient(180deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.14) 58px,rgba(255,255,255,0) 59px);--g-rim:rgba(0,0,0,.18)}
 :root[data-gloss][data-mode="dark"],:root[data-gloss][data-theme="tm4"]{--g-slab:linear-gradient(180deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.05) 58px,rgba(255,255,255,0) 59px);--g-rim:rgba(0,0,0,.6)}
-
-:root[data-gloss][data-theme="toy"]{--g-dk:#2244FF}
-:root[data-gloss][data-theme="toy"][data-mode="dark"]{--g-dk:#6B3FB8}
 
 :root[data-gloss][data-theme="tm4"]{--g-dk:var(--card)}
 :root[data-gloss][data-gloss] :is(.card,.tile,.sheet .panel,.mask .sheet,.mini-pl){--gb:var(--card)}
@@ -1381,9 +1258,6 @@ html:root .dock .pc.pc.pc{border-radius:inherit}
    per look below, at about 60%) over a blur of the page. Costs some GPU (backdrop-filter): a switch, off by default ---------- */
 :root.glass[data-theme="aurora"][data-mode="light"]{--gl-dock:#16161A;--gl-mp:#FFFFFF}
 :root.glass[data-theme="aurora"][data-mode="dark"]{--gl-dock:#101B29;--gl-mp:#101520}
-
-:root.glass[data-theme="toy"][data-mode="light"]{--gl-dock:#2242EC;--gl-mp:#F0F0EB}
-:root.glass[data-theme="toy"][data-mode="dark"]{--gl-dock:#653DAC;--gl-mp:#43365A}
 
 :root.glass[data-theme="tm4"][data-mode="dark"]{--gl-dock:#1E58A0;--gl-mp:#3E73AF}
 
@@ -1583,8 +1457,7 @@ label:has(>select),.field:has(select){cursor:pointer}
 .mfoot{margin-top:16px;gap:8px;align-items:center;flex-wrap:nowrap}
 .mfoot .pill{flex:none}
 .mfoot>button{flex:none}
-/* in a panel's small sync button the toy skin's slider groove gives way to just its light */
-:root[data-theme="toy"] .mfoot .msyncb .puck{display:contents!important}
+
 .mcard .mview{cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:8px}
 .mcard .mview:active{opacity:.6}
 .mcard .mview{display:grid;justify-items:start;gap:2px}
@@ -1709,10 +1582,6 @@ html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 .cal .hbot[aria-expanded="true"]{transform:rotate(180deg)}
 /* ---------- palette themes on the default theme's build (THEMES base:"aurora", html[data-base]): the default theme's
    shapes and type, their own colours; generated from each look's page, ink and two accents (light and dark pairs) ---------- */
-:root[data-theme="sysbo"]:not([data-mode="dark"]){--bg:#E4E4EC;--glow:radial-gradient(circle at 20% 0%,rgba(244,81,58,0.08),transparent 50%),radial-gradient(circle at 85% 90%,rgba(35,135,224,0.08),transparent 45%);--card:#F7F7FA;--line:rgba(34,34,46,0.07);--sub:#DBDBE3;--seg:#D4D4DD;--dark:linear-gradient(145deg,#482A30 0%,#1A1A22 100%);--dark-solid:#482A30;--dark-line:rgba(244,81,58,0.12);--track:#5E4449;--ink:#22222E;--muted:#6F6F79;--ac:#F4513A;--on-ac:#141414;--ac-soft:rgba(244,81,58,0.16);--ac-text:#C3412E;--st1:rgba(244,81,58,0.22);--st2:rgba(244,81,58,0.6);--push:#F4513A;--pull:#2387E0;--third:#8D6C7E;--good:#2E8A52;--bad:#C2453A;--sleep:#547FD2;color-scheme:light}
-:root.glass[data-theme="sysbo"][data-mode="light"]{--gl-dock:#482A30;--gl-mp:#F7F7FA}
-:root[data-theme="sysbo"][data-mode="dark"]{--bg:#000000;--glow:radial-gradient(circle at 20% 0%,rgba(244,81,58,0.1),transparent 50%),radial-gradient(circle at 85% 90%,rgba(35,135,224,0.08),transparent 45%);--card:#121212;--line:rgba(255,255,255,0.12);--sub:#1F1F1F;--seg:#171717;--dark:linear-gradient(145deg,#1A1A1A 0%,#000000 100%);--dark-solid:#1A1A1A;--dark-line:rgba(244,81,58,0.22);--track:#353535;--ink:#FFFFFF;--muted:#8C8C8C;--ac:#F4513A;--on-ac:#141414;--ac-soft:rgba(244,81,58,0.16);--ac-text:#F4513A;--st1:rgba(244,81,58,0.22);--st2:rgba(244,81,58,0.6);--push:#F4513A;--pull:#2387E0;--third:#8D6C7E;--good:#34D399;--bad:#FB7185;--sleep:#547FD2;color-scheme:dark;--shadow:0 0 0 .5px rgba(255,255,255,.06),0 1px 0 rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.8);--lit:inset 0 1px 0 rgba(255,255,255,.05)}
-:root.glass[data-theme="sysbo"][data-mode="dark"]{--gl-dock:#1A1A1A;--gl-mp:#121212}
 
 :root[data-theme="sunoc"]:not([data-mode="dark"]){--bg:#FDDDD8;--glow:radial-gradient(circle at 20% 0%,rgba(200,64,44,0.08),transparent 50%),radial-gradient(circle at 85% 90%,rgba(86,86,152,0.08),transparent 45%);--card:#FEF5F4;--line:rgba(94,28,18,0.07);--sub:#F6D4CF;--seg:#F0CEC8;--dark:linear-gradient(145deg,#712217 0%,#46150E 100%);--dark-solid:#712217;--dark-line:rgba(200,64,44,0.12);--track:#823D33;--ink:#5E1C12;--muted:#92655E;--ac:#C8402C;--on-ac:#FFFFFF;--ac-soft:rgba(200,64,44,0.16);--ac-text:#C8402C;--st1:rgba(200,64,44,0.22);--st2:rgba(200,64,44,0.6);--push:#C8402C;--pull:#565698;--third:#8F554B;--good:#2E8A52;--bad:#C2453A;--sleep:#6E66AE;color-scheme:light}
 :root.glass[data-theme="sunoc"][data-mode="light"]{--gl-dock:#712217;--gl-mp:#FEF5F4}

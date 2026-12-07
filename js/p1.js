@@ -55,12 +55,10 @@ function ringSvg(size,stroke,pct,color,track){const r=(size-stroke)/2,c=2*Math.P
 function animateRings(root){requestAnimationFrame(()=>requestAnimationFrame(()=>root.querySelectorAll("circle.rv").forEach(c=>c.style.strokeDashoffset=c.dataset.off)))}
 
 /* ---------- theme: follow the phone, or fixed light / dark ---------- */
-/* themes: each has a light and a dark version. The default (sysbo, "默认") is free; others are bought with G (settings.buys,
-   settings.theme). Meadow · Aurora was the default until v1.97a: people already on it keep it (themeKeep below) */
-const DEF_THEME="sysbo";
-const THEMES=[{id:"sysbo",base:"aurora",zh:"默认",en:"Default",price:0,sw:["#E4E4EC","#F4513A","#000000","#F4513A"],dz:"默认主题：亮是灰白底、墨色字、橘红强调；暗是纯黑底",de:"Light: pale grey, ink, orange-red; dark: pure black"},
-  {id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:120,dz:"原来的默认主题：亮是石膏灰配绿，暗是夜空配青色极光",de:"The former default: plaster grey with green; dark night sky with cyan aurora",sw:["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
-  {id:"toy",gloss:1,zh:"糖果塑料",en:"Candy Plastic",price:90,sw:["#F4F1EA","#EB3B24","#130C21","#9DF03A"],dz:"塑料按键、积木柱子、点阵底板",de:"Plastic keys, brick bars, a dotted board"},
+/* themes: each has a light and a dark version. The default (Meadow · Aurora) is free; others are bought with G
+   (settings.buys, settings.theme) */
+const DEF_THEME="aurora";
+const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,dz:"默认主题：亮是石膏灰配绿，暗是夜空配青色极光",de:"The default: plaster grey with green; dark night sky with cyan aurora",sw:["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
   {id:"aqua",zh:"水晶胶",en:"Aqua",price:120,sw:["#EEF0F3","#2F7DE0","#3B4048","#3A8AF0"],dz:"亮：蓝色水晶胶按钮、细条纹底、拉丝金属窗、半透明程序坞；暗：石墨灰的同一套",de:"Light: blue gel buttons, pinstripes, brushed-metal windows, a translucent dock; dark: the same in slate graphite"},
   {id:"halo",base:"aurora",lamp:1,lampK:30,zh:"暖光玻璃",en:"Warm Glass",price:120,sw:["#B9AEA2","#F5D9B0","#221C16","#E9A35C"],dz:"磨砂玻璃按键、底下透出暖光；亮是麦色墙面，暗是关了灯的麦色桌面",de:"Frosted glass keys with warm light glowing through; light is a wheat wall, dark a wheat desk with the lights off"},
   /* single-look themes: fix is the one mode they come in; the header switch hides */
@@ -92,17 +90,9 @@ function iconApply(){const n=iconCur();try{localStorage.setItem("tracktor-icon",
   const set=(sel,href)=>{const l=document.querySelector(sel);if(l&&l.getAttribute("href")!==href)l.setAttribute("href",href)};
   set('link[rel="manifest"]',"icons/"+n+".json?v="+ICON_V);set('link[rel="icon"]',"icons/"+n+".webp?v="+ICON_V);set('link[rel="apple-touch-icon"]',"icons/"+n+"-a.png?v="+ICON_V);
   if(typeof appIcon==="function")appIcon(n)}
-/* Meadow · Aurora stopped being free when the default changed: whoever was already using it (chosen, or never
-   chose and has records) gets it as owned, once, so their look doesn't change */
-function themeKeep(){const st=state.settings,b=st.buys||(st.buys=[]);if(b.some(x=>x.id==="aurora"))return;
-  /* a progress file from before the change may name it too */
-  let used=st.theme==="aurora";
-  if(!used&&!st.theme){let seen=false;try{seen=!!localStorage.getItem(PK+"defth");localStorage.setItem(PK+"defth","1")}catch(e){seen=true}
-    used=!seen&&!!(Object.keys(state.sessions||{}).length||Object.keys(state.metrics||{}).length)}
-  if(used){b.push({id:"aurora",g:0,d:today()});st.theme="aurora";lsSave()}}
 function themeOwned(id){const t=THEMES.find(x=>x.id===id);return !!t&&(!t.price||(state.settings.buys||[]).some(b=>b.id===id))}
 function applyMode(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
-  themeKeep();const th=themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME,fix=(THEMES.find(x=>x.id===th)||{}).fix,
+  const th=themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME,fix=(THEMES.find(x=>x.id===th)||{}).fix,
     dark=fix?fix==="dark":m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches),de=document.documentElement;
   de.dataset.mode=dark?"dark":"light";de.dataset.theme=th;{const b=(THEMES.find(x=>x.id===th)||{}).base;if(b)de.dataset.base=b;else delete de.dataset.base}if((THEMES.find(x=>x.id===th)||{}).gloss)de.dataset.gloss="";else delete de.dataset.gloss;if((THEMES.find(x=>x.id===th)||{}).lamp){de.dataset.lamp="";setTimeout(()=>{if(typeof lampSync==="function")lampSync(true)},0)}else delete de.dataset.lamp;if(fix)de.dataset.fixed="";else delete de.dataset.fixed;if(fix||(THEMES.find(x=>x.id===th)||{}).lit)de.dataset.lit="";else delete de.dataset.lit;if((THEMES.find(x=>x.id===th)||{}).ipod)de.dataset.ipod="";else delete de.dataset.ipod;
   iconApply();const tc=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||(dark?"#070A10":"#F1F1EC");document.querySelector('meta[name="theme-color"]').content=tc;appBars(tc,dark)}
@@ -835,7 +825,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const raw=m.raw?recent(m.raw(),chartRange):null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=pts.length?pts[0].x:0,px1=pts.length?pts[pts.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
     const ticks=pts.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(+v).toFixed(m.dec)+'</b></span>').join(""):'';
-    const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="puck"><i class="syncdot"></i></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
+    const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
       +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(last?last.y.toFixed(m.dec):"–")+'<small>'+m.unit+'</small></div><div id="mDelta">'+(last?deltaOf(m,all,chartRange):'')+'</div></div>'
       +(pts.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+pts[0].y).toFixed(m.dec)+" → "+(+pts[pts.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
@@ -1113,17 +1103,8 @@ window.p1Sync=p1Sync;
 function syncMirror(){const d=$("#syncDot"),b=$("#syncBtn");if(!d)return;document.querySelectorAll(".msyncb").forEach(m=>{const x=m.querySelector(".syncdot");if(x)x.className=d.className;m.classList.toggle("ready",!!(b&&b.classList.contains("ready")))})}
 new MutationObserver(syncMirror).observe(document.getElementById("syncDot"),{attributes:true,attributeFilter:["class"]});
 if(document.getElementById("syncBtn"))new MutationObserver(syncMirror).observe(document.getElementById("syncBtn"),{attributes:true,attributeFilter:["class"]});
-/* sync: a tap syncs. In the toy skin the button is the recessed capsule with a plastic puck (after the Ovio toy kit):
-   drag the puck to the far end and let go to sync, it springs back; a tap runs the puck across and syncs too */
-(function(){const b=$("#syncBtn"),pk=b.querySelector(".puck"),toy=()=>document.documentElement.dataset.theme==="toy";let x0=null,dx=0,moved=false,dragAt=0;
-  const max=()=>Math.max(30,b.clientWidth-pk.offsetWidth-10);
-  b.addEventListener("pointerdown",e=>{if(!toy())return;x0=e.clientX;dx=0;moved=false;pk.style.transition="none";try{b.setPointerCapture(e.pointerId)}catch(err){}});
-  b.addEventListener("pointermove",e=>{if(x0==null)return;dx=e.clientX-x0;if(Math.abs(dx)>4)moved=true;const x=Math.max(0,Math.min(max(),dx));pk.style.transform="translateX("+x+"px)";b.classList.toggle("ready",x>=max()*.8)});
-  const up=()=>{if(x0==null)return;const ok=Math.max(0,dx)>=max()*.8;x0=null;pk.style.transition="";pk.style.transform="";b.classList.remove("ready");
-    if(moved){dragAt=Date.now();if(ok){buzz(15);SFX.tap();p1Sync(false)}}};
-  b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);
-  b.addEventListener("click",()=>{if(Date.now()-dragAt<450)return;
-    if(toy()){pk.style.transform="translateX("+max()+"px)";setTimeout(()=>{pk.style.transform=""},380)}p1Sync(false)})})();
+/* sync: a tap syncs */
+$("#syncBtn").addEventListener("click",()=>p1Sync(false));
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(arrEdit&&b.closest(".dtiles")&&a!=="arrhide")return;
   if(a==="month"){monthOpen=!monthOpen;monthOff=0;weekOff=0;fsRender("cal");miniSize()}

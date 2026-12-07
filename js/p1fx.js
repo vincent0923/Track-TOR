@@ -100,25 +100,12 @@ function fxHit(at,len,f,q,vol,type){try{AC=AC||new (window.AudioContext||window.
   const t=c.currentTime+at,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=fxNoise;fl.type=type||"bandpass";fl.frequency.value=f;fl.Q.value=q||1;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(fl).connect(g).connect(c.destination);s.start(t,Math.random(),len+.02)}catch(e){}}
 const ding=(f,at,v)=>{v=v||.13;tone(f,at,.9,"sine",v);tone(f*2,at,.25,"sine",v*.25);tone(f*3,at,.08,"sine",v*.12)};
-const plop=(f,at,v)=>{tone(f,at,.12,"sine",v||.2,f*.35);fxHit(at,.05,700,.8,.05,"lowpass")};
 const chip=(f,at,d,v)=>{tone(f,at,d||.07,"square",v||.045)};
 /* the pieces */
-const TOYC=["#EB3B24","#2244FF","#F2B726","#2AB858","#FFFFFF"];
-function brickP(x,y,ang,sp){const w=pick([16,24,32]),col=pick(TOYC);return {x,y,vx:Math.cos(ang)*sp*.9,vy:Math.sin(ang)*sp,g:.32,bounce:.32,fh:6,va:rnd(-.25,.25),decay:.0045,
-  land:()=>landSnd(()=>{fxHit(0,.03,rnd(2600,4800),2,.09);tone(rnd(1400,2400),0,.018,"square",.025)}),
-  draw:(c,p)=>{c.translate(p.x,p.y);c.rotate(p.a);const h=11;c.fillStyle=col;
-    for(let k=0;k<w/8;k++){c.fillRect(-w/2+2+k*8,-h/2-3,5,3);c.fillStyle="rgba(255,255,255,.4)";c.fillRect(-w/2+2+k*8,-h/2-3,5,1);c.fillStyle=col}
-    c.beginPath();c.roundRect?c.roundRect(-w/2,-h/2,w,h,2):c.rect(-w/2,-h/2,w,h);c.fill();
-    c.fillStyle="rgba(255,255,255,.38)";c.fillRect(-w/2+1,-h/2+1,w-2,2);c.fillStyle="rgba(0,0,0,.22)";c.fillRect(-w/2+1,h/2-3,w-2,2)}}}
 function discP(x,y,ang,sp){const r=rnd(5,9),col=pick(["#FFAA6E","#FFAA6E","#F6F5EF","#4E6142","#282622"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.16,drag:.985,sway:.12,decay:.0045,va:rnd(.08,.2),
   draw:(c,p)=>{const sx=Math.abs(Math.cos(p.a));c.translate(p.x,p.y);c.scale(Math.max(.12,sx),1);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();
     c.fillStyle="rgba(255,255,255,"+(.15+.35*sx)+")";c.beginPath();c.arc(-r*.25,-r*.3,r*.45,0,7);c.fill()}}}
-function blobP(x,y,ang,sp){const r=rnd(7,13),col=pick(["#A4E2CD","#C4F7E5","#F2B38F","#B9AEEE","#FFFFFF"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.4,bounce:.22,fh:r*.8,decay:.005,sq:0,
-  land:p=>{p.sq=1;landSnd(()=>plop(rnd(260,380),0,.14))},
-  draw:(c,p)=>{const s=p.sq||0;c.translate(p.x,p.y+r*s*.3);c.scale(1+s*.45,1-s*.4);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();
-    c.fillStyle="rgba(0,0,0,.08)";c.beginPath();c.arc(r*.2,r*.3,r*.75,0,7);c.fill();c.fillStyle="rgba(255,255,255,.7)";c.beginPath();c.arc(-r*.35,-r*.35,r*.3,0,7);c.fill()}}}
-function pixelP(x,y,ang,sp){const s=pick([6,6,9]),col=pick(["#E8892B","#E2513A","#E7D4B4","#FFFFFF","#E8892B"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.26,decay:.006,
-  draw:(c,p)=>{const q=3,X=Math.round(p.x/q)*q,Y=Math.round(p.y/q)*q;if(p.life<.4&&(Math.floor(p.life*40)%2))return;c.fillStyle=col;c.fillRect(X,Y,s,s);c.fillStyle="rgba(0,0,0,.25)";c.fillRect(X,Y+s-2,s,2)}}}
+
 /* aqua: gel drops, blue, graphite and the three traffic-light colours, each with the glossy top highlight */
 function gelP(x,y,ang,sp){const r=rnd(5,10),col=pick(["#2F7DE0","#2F7DE0","#6CB0F7","#EC4C3C","#F5B731","#56C93F","#C3C8CF"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.2,drag:.985,decay:.005,
   draw:(c,p)=>{c.translate(p.x,p.y);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=1;c.stroke();
@@ -201,7 +188,6 @@ const THEME_FX={
   ipsmk:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   ipylw:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[880,1319,1760]:[1319]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   ipgrn:{make:leafP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[698,1047,1397]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
-  toy:{make:brickP,snd:big=>{const n=big?16:7;for(let k=0;k<n;k++)fxHit(k*.03+Math.random()*.03,.03,rnd(2400,5200),2.5,.08);tone(big?520:760,0,.12,"sine",.12,big?120:200)}},
   tm4:{led:true,snd:big=>{(big?[523,659,784,1047,1319,1568,2093]:[784,1047,1568]).forEach((f,i)=>{chip(f,i*.045,.08,.05);tone(f/2,i*.045,.1,"sawtooth",.025)});if(big)tone(220,0,1,"sawtooth",.03,1760)}},
   braun:{make:discP,snd:big=>{ding(big?1047:1319,0);if(big)ding(784,.22);tone(3000,0,.01,"square",.03)}}};
 const themeFx=()=>{const de=document.documentElement;return THEME_FX[de.dataset.theme]||THEME_FX[de.dataset.base]};

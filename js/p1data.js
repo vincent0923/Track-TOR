@@ -92,17 +92,8 @@ const SFX_BASE={tick:()=>{tone(784,0,.09,"triangle",.2);tone(1175,.06,.16,"trian
 /* a real-sounding mechanical click: a short burst of band-passed noise (the snap) over a low knock (the body);
    kept in the mid range so fast spinning never turns shrill */
 function click(f,q,v,knock){if(typeof fxHit==="function")fxHit(0,.022,f,q,v);if(knock)tone(knock,0,.03,"sine",v*1.1,knock*.6)}
-/* the toy skin sounds like toys: a bubble pop for a tick, a xylophone run, a cuckoo for the end of a rest,
-   a toy-trumpet fanfare, and a plastic click for taps */
-const xylo=(f,at,v)=>{tone(f,at,.35,"sine",v||.22);tone(f*4,at,.06,"sine",(v||.22)*.35);tone(f*2.76,at,.12,"triangle",(v||.22)*.18)};
-const SFX_TOY={tick:()=>{tone(950,0,.11,"sine",.26,240);tone(1900,0,.02,"square",.05)},
-  ex:()=>{[1047,1175,1319,1568,2093].forEach((f,i)=>xylo(f,i*.065,.2))},
-  rest:()=>{tone(784,0,.16,"sine",.22,740);tone(622,.22,.26,"sine",.22,590)},
-  done:()=>{[[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f,t])=>{tone(f,t,.16,"square",.06);tone(f,t,.16,"triangle",.14)});xylo(2093,.82,.18)},
-  tap:()=>{tone(1800,0,.018,"square",.05);tone(320,0,.03,"triangle",.1,180)},
-  detent:()=>{click(1400,1.1,.08,260)},land:()=>{click(1000,1,.1,200);tone(420,0,.08,"sine",.14,220)}};
 /* each skin can bring its own sounds (SFX_TH in js/p1fx.js); anything it leaves out falls back to the base set */
-const SFX=new Proxy({},{get:(o,k)=>{const th=document.documentElement.dataset.theme;if(th==="toy")return SFX_TOY[k];const t=typeof SFX_TH!=="undefined"&&(SFX_TH[th]||SFX_TH[document.documentElement.dataset.base]);return (t&&t[k])||SFX_BASE[k]}});
+const SFX=new Proxy({},{get:(o,k)=>{const th=document.documentElement.dataset.theme;const t=typeof SFX_TH!=="undefined"&&(SFX_TH[th]||SFX_TH[document.documentElement.dataset.base]);return (t&&t[k])||SFX_BASE[k]}});
 /* in the app, window.hap (js/app.js) plays the phone's own haptics; on the web it's the plain vibration */
 const buzz=ms=>{try{if(typeof window.hap==="function"&&window.hap(ms))return;navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
@@ -195,8 +186,9 @@ function coinBadges(){
     {k:"adv",ic:"flag",name:T("进阶设置","Advanced setup"),what:T("每连好一项：饮食表格、Spotify","Each one you connect: food table, Spotify"),pts:1000*Object.keys(st.adv||{}).length,have:Object.keys(st.adv||{}).length,unit:T("项",""),tiers:[1,2]}]}
 /* G earned minus G spent on themes (settings.buys) */
 /* themes taken out of the app: what was spent on them counts as given back (the records themselves stay) */
-const GONE_THEMES=new Set(["ember","clay","pocket","mac","nikon","iplav","md","ipod","skeuo","ipice","lidk","bwby","rwbr","hicon","eink"]);
-function coinSpent(){return (state.settings.buys||[]).reduce((a,b)=>a+(GONE_THEMES.has(b.id)?0:(+b.g||0)),0)}
+const GONE_THEMES=new Set(["ember","clay","pocket","mac","nikon","iplav","md","ipod","skeuo","ipice","lidk","bwby","rwbr","hicon","eink","sysbo","toy"]);
+/* G spent on a theme that's gone, or on the default theme (it was 120 G before it became the default), comes back */
+function coinSpent(){return (state.settings.buys||[]).reduce((a,b)=>a+(GONE_THEMES.has(b.id)||b.id===DEF_THEME?0:(+b.g||0)),0)}
 function coinTotal(){return coinBadges().reduce((a,b)=>a+b.pts,0)-coinSpent()}
 
 /* ---------- what js/coros.js expects from the page ---------- */
