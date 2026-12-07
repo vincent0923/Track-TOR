@@ -636,13 +636,76 @@
     }
   }
 
+  /* the players' disc from song to song. The player bar and the full player are rebuilt whenever anything in them
+     changes, so the disc shown is kept as one element and put back into each rebuild; a new song's disc is decorated
+     only once its colours are known (until then the last disc stays: no stand-in disc flashing for a moment), and then
+     it is loaded like a MiniDisc: the old one ejects to the side it came from and the new one slides in from the other,
+     settling with a little spring. Web Animations, so a rebuild in the middle doesn't restart them; translate, rotate,
+     scale and opacity only, so the players' own transforms stay as they are */
+  const MD_PL = {};
+  let MD_SWAP_DIR = 1;
+  if(typeof window.spCmd === "function"){
+    const origCmd = window.spCmd;
+    window.spCmd = function(kind){ if(kind === "prev") MD_SWAP_DIR = -1; else if(kind === "next" || kind === "chnext") MD_SWAP_DIR = 1; return origCmd.apply(this, arguments); };
+  }
+  function mdPlRepaint(kind){
+    if(kind === "mini"){ const m = document.getElementById("mini"); if(m && typeof spPaint === "function"){ m._h = ""; spPaint(); } }
+    else if(typeof spPaintSheet === "function") spPaintSheet();
+  }
+  function mdPlayerArt(kind, fresh, s){
+    const st = MD_PL[kind] || (MD_PL[kind] = {});
+    const box = fresh.closest("#mini, .sp-full") || fresh.parentNode, url = (s && s.art) || mdExtractUrl(fresh.style.backgroundImage) || "";
+    const key = (fresh.getAttribute("style") || "") + "|" + ((s && s.title) || "") + "|" + ((s && s.artist) || "");
+    const keepOn = n => { if(fresh.classList.contains("on") !== n.classList.contains("on")) n.classList.toggle("on"); };
+    const back = () => { keepOn(st.node); fresh.replaceWith(st.node); if(st.out && st.out.isConnected === false && st.outLive) st.node.before(st.out); };
+    if(st.node && st.key === key){ back(); st.box = box; return; }
+    const prev = st.node && st.box === box ? st.node : null;
+    const ready = !url || !/^(https:|data:image\/)/.test(url) || MD_ART_META.has(url) || MD_ART_FAIL.has(url) || st.force === key;
+    if(prev && !ready){
+      back();
+      if(st.wait !== key){
+        st.wait = key;
+        const go = () => { if(st.wait !== key) return; st.wait = null; mdPlRepaint(kind); };
+        mdSampleArtMeta(url, (s && (s.title || s.ctx || s.device)) || "bg-md", go);
+        setTimeout(() => { if(st.wait === key){ st.force = key; go(); } }, 1500);
+      }
+      return;
+    }
+    st.wait = null;
+    mdDecorateArt(fresh, s, true);
+    st.node = fresh; st.key = key; st.box = box;
+    if(prev) mdSwap(st, prev, fresh);
+  }
+  function mdSwap(st, old, neu){
+    if(st.out) st.out.remove();
+    const d = MD_SWAP_DIR; MD_SWAP_DIR = 1;
+    old.style.gridArea = neu.style.gridArea = "1 / 1";
+    old.style.pointerEvents = "none";
+    neu.before(old); st.out = old; st.outLive = true;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const done = () => { st.outLive = false; old.remove(); if(st.out === old) st.out = null; };
+    if(calm || !old.animate){
+      if(old.animate) old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = done; else done();
+      return;
+    }
+    old.animate([
+      { translate: "0 0", rotate: "0deg", scale: "1", opacity: 1 },
+      { translate: (-d * 26) + "% 2%", rotate: (-d * 6) + "deg", scale: ".9", opacity: 0 }
+    ], { duration: 260, easing: "cubic-bezier(.5,0,.8,.4)", fill: "forwards" }).onfinish = done;
+    neu.animate([
+      { translate: (d * 28) + "% -2%", rotate: (d * 7) + "deg", scale: ".92", opacity: 0, offset: 0 },
+      { opacity: 1, offset: .35 },
+      { translate: "0 0", rotate: "0deg", scale: "1", opacity: 1 }
+    ], { duration: 520, delay: 70, easing: "cubic-bezier(.22,1.28,.42,1)", fill: "backwards" });
+  }
+
   if(typeof window.spPaint === "function"){
     const origSpPaint = window.spPaint;
     window.spPaint = function(){
       const r = origSpPaint.apply(this, arguments);
       if(mdFlowActive()){
-        const mp = document.querySelector("#mini .mp-art");
-        if(mp) mdDecorateArt(mp, typeof SP !== "undefined" ? SP.st : null, true);
+        const mp = document.querySelector("#mini .mp-art:not(.md-shell)");
+        if(mp) mdPlayerArt("mini", mp, typeof SP !== "undefined" ? SP.st : null);
       }
       return r;
     };
@@ -653,8 +716,8 @@
     window.spPaintSheet = function(){
       const r = origSpPaintSheet.apply(this, arguments);
       if(mdFlowActive()){
-        const sp = document.querySelector(".sheet.on .sp-full .sp-art");
-        if(sp) mdDecorateArt(sp, typeof SP !== "undefined" ? SP.st : null, true);
+        const sp = document.querySelector(".sheet.on .sp-full .sp-art:not(.md-shell)");
+        if(sp) mdPlayerArt("sheet", sp, typeof SP !== "undefined" ? SP.st : null);
       }
       return r;
     };
