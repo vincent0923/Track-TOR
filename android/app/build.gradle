@@ -4,6 +4,10 @@ apply plugin: 'org.jetbrains.kotlin.android'
 /* the app's version is the one the page shows (index.html #ver, e.g. v1.94a); the version code, which the phone uses
    to tell an update, is the repository's commit count, so every build of a new commit installs over the last */
 def bgVer = (file("../../index.html").text =~ /id="ver"[^>]*>v([^<]+)</)[0][1]
+/* a shallow clone (a fresh cloud session) counts only the commits it fetched, giving a code lower than the phone's
+   and a package that won't install: refuse to build until the history is complete */
+if ("git rev-parse --is-shallow-repository".execute(null, file("../..")).text.trim() == "true")
+    throw new GradleException("Shallow clone: the version code would be too low. Run: git fetch --unshallow origin")
 def bgCode = "git rev-list --count HEAD".execute(null, file("../..")).text.trim().toInteger()
 
 /* the app's own signing key (~/.bgc/keystore.properties: storeFile, storePassword, keyAlias, keyPassword; kept out
