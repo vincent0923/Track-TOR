@@ -18,7 +18,8 @@
    name and sets at the right, a progress bar for the reps or seconds of the set being done) over a click wheel:
    turn it to go round the moves (on the feel step, to pick the feel); − + (where ⏮ ⏭ sit) change the number; holding
    the centre button fills a check under the set (1.5 s) and does it; MENU swaps to-do and done; ▶II times the set
-   (a move in seconds or minutes) or the rest after it (a move in reps, 90 s) ---------- */
+   of a move in seconds or minutes, and on a move in reps plays or pauses the music (the app never times anyone's rest).
+   The top of the screen shows the clock, as an iPod does ---------- */
 const ipodOn=()=>"ipod" in document.documentElement.dataset;
 const IP_I={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l9 7-9 7z" fill="currentColor"/><path d="M15 5h2.2v14H15zM19 5h2.2v14H19z" fill="currentColor"/></svg>',
   prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2.2v14H3zM13 5v14L5.5 12zM21.5 5v14L14 12z" fill="currentColor"/></svg>',
@@ -27,26 +28,30 @@ const IP_I={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l9 7-
   plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 4h2.4v6.8H20v2.4h-6.8V20h-2.4v-6.8H4v-2.4h6.8z" fill="currentColor"/></svg>',
   st:on=>'<svg viewBox="0 0 16 16" aria-hidden="true">'+(on?'<path d="M4 3h3v10H4zM9 3h3v10H9z"/>':'<path d="M4.5 3l8 5-8 5z"/>')+'</svg>'};
 const ipStep=e=>e.unit==="秒"?5:1;
-function ipNums(){const e=run.p.ex[run.ex],a=run.sets[run.ex],ci=curSet(),T0=run.ipT;
-  if(T0&&T0.rest&&Date.now()-(run.ipPeek||0)>1500){const s=Math.floor((Date.now()-T0.t0)/1000),R=90;return {l:Math.floor(s/60)+":"+pad(s%60),r:"−"+Math.floor(Math.max(0,R-s)/60)+":"+pad(Math.max(0,R-s)%60),w:Math.min(100,s/R*100),lab:T("休息","Rest")}}
+function ipNums(){const e=run.p.ex[run.ex],a=run.sets[run.ex],ci=curSet();
   const v=ci<0?(a.length?+a[a.length-1].v||0:0):+a[ci].v||0,tg=+e.target||v||1,d=v-tg;
-  return {l:v+'<small>'+U(e.unit)+'</small>',r:d<0?"−"+(-d):d>0?"+"+d:"0",w:Math.max(v>0?2:0,Math.min(100,v/Math.max(tg,1)*100)),over:d>0}}
+  /* a move in reps: the bar is cut into one piece per rep (up to 30) and fills piece by piece */
+  const seg=e.unit==="个"&&tg>1&&tg<=30?tg:0;
+  return {l:v+'<small>'+U(e.unit)+'</small>',r:d<0?"−"+(-d):d>0?"+"+d:"0",w:seg?Math.min(100,v/tg*100):Math.max(v>0?2:0,Math.min(100,v/Math.max(tg,1)*100)),over:d>0,seg}}
+/* the clock at the top of the screen (hours:minutes) */
+const ipClock=()=>{const d=new Date();return d.getHours()+":"+pad(d.getMinutes())};
+setInterval(()=>{const c=document.getElementById("ipClock");if(c)c.textContent=ipClock()},5000);
 function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=run.sets[run.ex],ci=curSet(),pos=list.indexOf(run.ex),
     tot=run.sets.reduce((s,x)=>s+x.length,0),dn=run.sets.reduce((s,x)=>s+x.filter(y=>y.d).length,0),art=ipArt(run.ex),
     m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),nb=ipNums(),feel=run.askFeel!=null;
   const title=feel?T("感觉如何","How was it"):run.stk==="done"?T("练好的","Done"):T("正在练","Now Training");
   const sets='<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
     +(a.length<SET_MAX?'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i>':'')+'</div></div>'+'</div>';
-  const scr='<div class="ip-scr" role="group" aria-label="'+esc(NS(e))+'"><div class="ip-bar"><b>'+title+'</b><span class="sp"></span><i class="ip-st'+(run.ipT?" on":"")+'">'+IP_I.st(!!run.ipT)+'</i><span class="n" id="fTime">0:00</span>'+ipBatHtml(dn,tot)+'</div>'
+  const scr='<div class="ip-scr" role="group" aria-label="'+esc(NS(e))+'"><div class="ip-bar"><b>'+title+'</b><span class="sp"></span><i class="ip-st'+(run.ipT?" on":"")+'">'+IP_I.st(!!run.ipT)+'</i><span class="n" id="ipClock">'+ipClock()+'</span>'+ipBatHtml(dn,tot)+'</div>'
     +'<div class="ip-np'+(anim&&run.ipDir?" sl"+(run.ipDir>0?"r":"l"):"")+'"><div class="ip-artw"><div class="ip-artm"><div class="ip-art'+(art?"":" plain")+'"'+(art?' style="background-image:url('+art+')"':'')+'></div></div>'+mini+'</div><div class="ip-info"><h2>'+esc(NS(e))+'</h2>'
     +'<p>'+esc(sub||LAB(p))+'</p><p class="ip-pos n">'+(pos+1)+' / '+list.length+'</p>'+sets+'</div></div>'
     +(feel?'<div class="feelbar ip-feel" role="slider" tabindex="0" aria-label="'+T('这个动作感觉？','How did that feel?')+'" aria-valuemin="1" aria-valuemax="4"><span class="fl-lab">'+T('转一转','Turn')+'</span><div class="fl-bks">'+FEEL4.map((x,i)=>'<i style="--i:'+i+'"></i>').join("")+'</div></div>'
-      :'<div class="ip-prog'+(nb.over?" over":"")+'"><span class="n" id="ipL">'+nb.l+'</span><i class="ip-trk"><i id="ipF" style="width:'+nb.w+'%"></i></i><span class="n" id="ipR">'+nb.r+'</span></div>')+'</div>';
+      :'<div class="ip-prog'+(nb.over?" over":"")+'"><span class="n" id="ipL">'+nb.l+'</span><i class="ip-trk'+(nb.seg?' seg" style="--seg:'+nb.seg:'')+'"><i id="ipF" style="width:'+nb.w+'%"></i></i><span class="n" id="ipR">'+nb.r+'</span></div>')+'</div>';
   const wheel='<div class="ip-wheel" role="group" aria-label="'+T('转盘：转动换动作','Click wheel: turn to go through the moves')+'"><i class="ip-ring" aria-hidden="true"></i>'
     +'<button type="button" class="ip-k ip-menu" data-ip="menu" aria-label="'+T('切换没练 / 练好','Swap to-do and done')+'">MENU</button>'
     +'<button type="button" class="ip-k ip-prev" data-ip="prev" aria-label="'+(e.unit==="秒"?T('少 5 秒','5 s less'):T('少一个','One less'))+'">'+IP_I.minus+'</button>'
     +'<button type="button" class="ip-k ip-next" data-ip="next" aria-label="'+(e.unit==="秒"?T('多 5 秒','5 s more'):T('多一个','One more'))+'">'+IP_I.plus+'</button>'
-    +'<button type="button" class="ip-k ip-play" data-ip="play" aria-label="'+(e.unit==="个"?T('休息计时','Rest timer'):T('计时','Time the set'))+'">'+IP_I.play+'</button>'
+    +'<button type="button" class="ip-k ip-play" data-ip="play" aria-label="'+(e.unit==="个"?T('播放 / 暂停音乐','Play / pause the music'):T('计时','Time the set'))+'">'+IP_I.play+'</button>'
     +'<button type="button" class="ip-ok" data-ip="ok" aria-label="'+(feel?T('确定','OK'):ci<0?T('已练好','Done'):T('按住完成这一组','Hold to finish the set'))+'"></button></div>';
   const old=f.querySelector(".ip-wheel"),swap=run.ipStk&&run.ipStk!==run.stk?ipSnap():null;run.ipStk=run.stk;
   const th=document.documentElement.dataset.theme,md=document.documentElement.dataset.mode;
@@ -57,7 +62,6 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
   if(old){f.querySelector(".ip-wheel").replaceWith(old)}else ipWheel(f.querySelector(".ip-wheel"));
   ipTiltBind();
   run.ipDir=0;run.cfIn=0;run.cfKey=null;{const ip=f.querySelector(".ipod");if(photo)ip.style.setProperty("--ip-shell",'url("'+IP_SHELL[th]+'")');else if(IP_ART[th])ip.style.setProperty("--ip-deco",ipDecoUrl(th))}if(swap)ipSwapFx(swap);
-  const s=Math.floor((Date.now()-run.t0)/1000);$("#fTime").textContent=Math.floor(s/60)+":"+pad(s%60);
   setsCenter();feelBind($(".feelbar"));setsHold()}
 /* swapping stacks: the big cover flies down into the small stack at its lower left corner while the other stack's
    cover grows out of that corner into the big place; transforms only, so the phone's compositor runs it at full rate */
@@ -104,31 +108,29 @@ function ipTurn(d){if(!run||run.finished)return;const fb=$(".feelbar");
   ipMove(d,true)}
 /* − +: the number of the set being done, one rep (5 seconds) a press */
 function ipNum(d){if(!run||run.finished||run.askFeel!=null)return;const ci=curSet();if(ci<0){SFX.tap();return}
-  /* resting: the number shows for a moment while it changes, then the rest comes back */
-  if(run.ipT&&run.ipT.rest)run.ipPeek=Date.now();else if(run.ipT)ipTime(false);
+  if(run.ipT)ipTime(false);
   const s=run.sets[run.ex][ci],st=ipStep(run.p.ex[run.ex]),v=Math.max(0,(+s.v||0)+d*st);if(v===+s.v)return;
   s.v=v;run.doc.edited=true;lsSave();SFX.detent();buzz(3);ipPaint()}
 function ipMove(d,wrap){const {todo,done}=cfLists(),list=run.stk==="done"?done:todo,i=list.indexOf(run.ex);let j=i+d;
   if(wrap&&list.length>1)j=(j+list.length)%list.length;
   if(j<0||j>=list.length||j===i){SFX.tap();return}if(run.ipT)ipTime(false);run.ex=list[j];run.ipDir=d;cfTick(d,200);buzz(6);renderFocus(true)}
-/* ▶II: a move in seconds or minutes counts the set up live; a move in reps times the rest (90 s, then a ding) */
+/* ▶II on a move in seconds or minutes: counts the set being done up live */
 function ipTime(on){clearInterval(run.ipTm);const T0=run.ipT;run.ipT=null;
-  if(!on){if(T0&&!T0.rest){const e=run.p.ex[T0.ex],x=run.sets[T0.ex][T0.ci];if(x&&!x.d){const s=Math.floor((Date.now()-T0.t0)/1000);x.v=e.unit==="分钟"?Math.max(1,Math.round(s/60)):s;run.doc.edited=true;lsSave()}}renderFocus();return}
-  const e=run.p.ex[run.ex],ci=curSet();if(e.unit==="个"&&ci<0&&!run.sets[run.ex].length)return;
-  run.ipT={t0:Date.now(),ex:run.ex,ci,rest:e.unit==="个"||ci<0};
+  if(!on){if(T0){const e=run.p.ex[T0.ex],x=run.sets[T0.ex][T0.ci];if(x&&!x.d){const s=Math.floor((Date.now()-T0.t0)/1000);x.v=e.unit==="分钟"?Math.max(1,Math.round(s/60)):s;run.doc.edited=true;lsSave()}}renderFocus();return}
+  const e=run.p.ex[run.ex],ci=curSet();if(e.unit==="个"||ci<0){SFX.tap();return}
+  run.ipT={t0:Date.now(),ex:run.ex,ci};
   run.ipTm=setInterval(()=>{if(!run||!run.ipT){return}const T1=run.ipT,s=Math.floor((Date.now()-T1.t0)/1000);
-    if(T1.rest){if(s>=90){SFX.rest();buzz([30,60,30]);ipTime(false);return}}
-    else{const x=run.sets[T1.ex][T1.ci];if(x)x.v=run.p.ex[T1.ex].unit==="分钟"?Math.floor(s/60):s}
+    const x=run.sets[T1.ex][T1.ci];if(x)x.v=run.p.ex[T1.ex].unit==="分钟"?Math.floor(s/60):s;
     ipPaint()},250);
   SFX.tap();buzz(8);renderFocus()}
 function ipPress(k){if(!run||run.finished)return;
   if(k==="ok"){if(run.askFeel!=null){const fb=$(".feelbar");if(fb&&fb._commit&&+fb.dataset.lv)fb._commit();else{SFX.tap();buzz(6)}return}
-    if(curSet()<0){SFX.tap();return}if(run.ipT)ipTime(false);tickSet();
-    /* a rep set done: the rest starts by itself */
-    if(run&&!run.finished&&run.askFeel==null&&run.p.ex[run.ex].unit==="个"&&curSet()>=0)ipTime(true);return}
+    if(curSet()<0){SFX.tap();return}if(run.ipT)ipTime(false);tickSet();return}
   if(k==="menu"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){if(!L.todo.length){SFX.tap();return}run.stk="todo";run.ex=L.todo[0]}else{if(!L.done.length){SFX.tap();return}run.stk="done";run.ex=cfLast(L.done)}if(run.ipT)ipTime(false);SFX.tap();buzz(8);renderFocus(true);return}
   if(k==="prev"||k==="next"){ipNum(k==="next"?1:-1);return}
-  if(k==="play"){if(run.askFeel!=null)return;ipTime(!run.ipT)}}
+  if(k==="play"){if(run.askFeel!=null)return;
+    if(run.p.ex[run.ex].unit==="个"){if(typeof SP!=="undefined"&&SP.st&&typeof spCmd==="function"){spCmd("toggle");buzz(8)}else SFX.tap();return}
+    ipTime(!run.ipT)}}
 /* holding the centre button: a check shows under the set being done and fills with the accent, glowing, in 0.9 s;
    full, the set is done and the check goes. Let go sooner and it fades. On the feel step it's a plain press */
 const IP_HOLD=HOLD_MS;
