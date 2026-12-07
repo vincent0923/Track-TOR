@@ -1,0 +1,78 @@
+/* 薄g · the music players' cover from song to song, in every cover style (Cover Flow's plain cover, MDFlow, Vinyl Flow,
+   CD Flow). The player bar and the full player are rebuilt whenever anything in them changes, so the cover showing is
+   kept as one element and put back into each rebuild of the same song and style. A new song slides in like a page in a
+   carousel: next from the right (the old one leaving to the left), previous from the left. A style that needs to read
+   the new song first (MDFlow's disc colours, window.mdPlWait) keeps the old cover up until it's ready, at most 1.5 s, so
+   no stand-in flashes for a moment. Web Animations, so a rebuild in the middle doesn't restart them; translate and
+   opacity only, so the players' own transforms stay as they are */
+(function(){
+  const PL = {};
+  let dir = 1;
+  if(typeof window.spCmd === "function"){
+    const orig = window.spCmd;
+    window.spCmd = function(kind){ if(kind === "prev") dir = -1; else if(kind === "next" || kind === "chnext") dir = 1; return orig.apply(this, arguments); };
+  }
+  const styleKey = () => { const de = document.documentElement; return ["mdflow", "vinylflow", "cdflow"].filter(c => de.classList.contains(c)).join() + "|" + de.dataset.theme + "|" + de.dataset.mode; };
+  const songKey = s => s ? [s.art || "", s.title || "", s.artist || ""].join("|") : "";
+  function repaint(kind){
+    if(kind === "mini"){ const m = document.getElementById("mini"); if(m && typeof spPaint === "function"){ m._h = ""; spPaint(); } }
+    else if(typeof spPaintSheet === "function") spPaintSheet();
+  }
+  function keep(kind, box, sel){
+    const cur = box && box.querySelector(sel);
+    if(!cur) return;
+    const st = PL[kind] || (PL[kind] = {});
+    if(cur === st.node) return;
+    const s = typeof SP !== "undefined" ? SP.st : null, sk = songKey(s), sty = styleKey(), key = sk + "#" + sty;
+    const prev = st.node && st.box === box ? st.node : null;
+    const put = () => {
+      if(cur.classList.contains("on") !== prev.classList.contains("on")) prev.classList.toggle("on");
+      cur.replaceWith(prev);
+      if(st.out && st.outLive && !st.out.isConnected) prev.before(st.out);
+    };
+    if(prev && st.key === key){ put(); return; }
+    const turn = prev && st.sk !== sk && st.sty === sty;
+    if(turn && st.force !== key && typeof window.mdPlWait === "function" && window.mdPlWait(s, () => { if(st.wait === key){ st.wait = null; repaint(kind); } })){
+      put();
+      if(st.wait !== key){ st.wait = key; setTimeout(() => { if(st.wait === key){ st.wait = null; st.force = key; repaint(kind); } }, 1500); }
+      return;
+    }
+    st.wait = null;
+    st.node = cur; st.box = box; st.key = key; st.sk = sk; st.sty = sty;
+    if(turn) slide(st, prev, cur);
+    else if(st.out){ st.out.remove(); st.out = null; st.outLive = false; }
+  }
+  function slide(st, old, neu){
+    if(st.out) st.out.remove();
+    const d = dir; dir = 1;
+    old.classList.add("pl-out");
+    old.style.pointerEvents = "none";
+    old.style.gridArea = neu.style.gridArea = "1 / 1";
+    neu.before(old); st.out = old; st.outLive = true;
+    const done = () => { st.outLive = false; old.remove(); if(st.out === old) st.out = null; };
+    if(!old.animate){ done(); return; }
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){
+      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = done;
+      return;
+    }
+    const t = { duration: 420, easing: "cubic-bezier(.32,.72,.24,1)" };
+    old.animate([
+      { translate: "0 0", opacity: 1 },
+      { opacity: 1, offset: .3 },
+      { translate: (-d * 100) + "% 0", opacity: 0 }
+    ], Object.assign({ fill: "forwards" }, t)).onfinish = done;
+    neu.animate([
+      { translate: (d * 100) + "% 0", opacity: 0 },
+      { opacity: 1, offset: .55 },
+      { translate: "0 0", opacity: 1 }
+    ], Object.assign({ fill: "backwards" }, t));
+  }
+  if(typeof window.spPaint === "function"){
+    const orig = window.spPaint;
+    window.spPaint = function(){ const r = orig.apply(this, arguments); keep("mini", document.getElementById("mini"), ".mp-artw > .mp-art:not(.pl-out)"); return r; };
+  }
+  if(typeof window.spPaintSheet === "function"){
+    const orig = window.spPaintSheet;
+    window.spPaintSheet = function(){ const r = orig.apply(this, arguments); keep("sheet", document.querySelector(".sheet.on .sp-full"), ":scope > .sp-art:not(.pl-out)"); return r; };
+  }
+})();

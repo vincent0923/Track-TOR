@@ -420,40 +420,14 @@
   }
   window.mdSync = mdSync;
 
-  /* ---------- 1. Effects sheet integration (fxSheet) ---------- */
-  function mdInjectFxRow(){
-    mdDedupBuys();
-    const list = document.querySelector("#sheet .setlist");
-    if(!list || list.querySelector('[data-act="mdflow"]')) return;
-    if(!mdFlowOwned()) return;   /* the row shows only once MDFlow is yours (it comes out of the blind box in the G shop) */
-    const html = '<button class="opt mdf-opt" type="button" data-act="mdflow" role="switch" aria-checked="' + mdFlowOn() + '">'
-      + MD_ICON + '<span class="sp"><span>MDFlow</span></span><span class="sw" aria-hidden="true"></span></button>';
-    list.insertAdjacentHTML("beforeend", html);
-  }
-
-  if(typeof window.fxSheet === "function"){
-    const origFxSheet = window.fxSheet;
-    window.fxSheet = function(){
-      const r = origFxSheet.apply(this, arguments);
-      mdInjectFxRow();
-      return r;
-    };
-  }
+  /* ---------- 1. Effects: the switch is the cover style block in js/discflow.js ---------- */
+  window.MD_ICON = MD_ICON;
 
   document.addEventListener("click", function(e){
     if(e.target.closest && e.target.closest('[data-act="cfart"]')){
       if(mdFlowActive()) setTimeout(() => mdSync(true), 0);
       return;
     }
-    const b = e.target.closest && e.target.closest('[data-act="mdflow"]');
-    if(!b) return;
-    if(!mdFlowOwned()) return;
-    const next = !mdFlowOn();
-    try{ localStorage.setItem(MDF_KEY, next ? "1" : "0"); }catch(err){}
-    b.setAttribute("aria-checked", String(next));
-    if(typeof buzz === "function") buzz(8);
-    if(typeof SFX !== "undefined") SFX.tap();
-    mdSync(true);
   });
 
   /* ---------- 2. Cover Flow cards as MiniDiscs (cfCard) ---------- */
@@ -636,64 +610,15 @@
     }
   }
 
-  /* the players' disc from song to song. The player bar and the full player are rebuilt whenever anything in them
-     changes, so the disc shown is kept as one element and put back into each rebuild; a new song's disc is decorated
-     only once its colours are known (until then the last disc stays: no stand-in disc flashing for a moment), and then
-     it is loaded like a MiniDisc into a slot: the old one rises out at the top and the new one drops in from there,
-     going a touch too far and clicking back into place. Web Animations, so a rebuild in the middle doesn't restart them; translate,
-     scale and opacity only, so the players' own transforms stay as they are */
-  const MD_PL = {};
-  function mdPlRepaint(kind){
-    if(kind === "mini"){ const m = document.getElementById("mini"); if(m && typeof spPaint === "function"){ m._h = ""; spPaint(); } }
-    else if(typeof spPaintSheet === "function") spPaintSheet();
-  }
-  function mdPlayerArt(kind, fresh, s){
-    const st = MD_PL[kind] || (MD_PL[kind] = {});
-    const box = fresh.closest("#mini, .sp-full") || fresh.parentNode, url = (s && s.art) || mdExtractUrl(fresh.style.backgroundImage) || "";
-    const key = (fresh.getAttribute("style") || "") + "|" + ((s && s.title) || "") + "|" + ((s && s.artist) || "");
-    const keepOn = n => { if(fresh.classList.contains("on") !== n.classList.contains("on")) n.classList.toggle("on"); };
-    const back = () => { keepOn(st.node); fresh.replaceWith(st.node); if(st.out && st.out.isConnected === false && st.outLive) st.node.before(st.out); };
-    if(st.node && st.key === key){ back(); st.box = box; return; }
-    const prev = st.node && st.box === box ? st.node : null;
-    const ready = !url || !/^(https:|data:image\/)/.test(url) || MD_ART_META.has(url) || MD_ART_FAIL.has(url) || st.force === key;
-    if(prev && !ready){
-      back();
-      if(st.wait !== key){
-        st.wait = key;
-        const go = () => { if(st.wait !== key) return; st.wait = null; mdPlRepaint(kind); };
-        mdSampleArtMeta(url, (s && (s.title || s.ctx || s.device)) || "bg-md", go);
-        setTimeout(() => { if(st.wait === key){ st.force = key; go(); } }, 1500);
-      }
-      return;
-    }
-    st.wait = null;
-    mdDecorateArt(fresh, s, true);
-    st.node = fresh; st.key = key; st.box = box;
-    if(prev) mdSwap(st, prev, fresh);
-  }
-  function mdSwap(st, old, neu){
-    if(st.out) st.out.remove();
-    old.style.gridArea = neu.style.gridArea = "1 / 1";
-    old.style.pointerEvents = "none";
-    neu.before(old); st.out = old; st.outLive = true;
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const done = () => { st.outLive = false; old.remove(); if(st.out === old) st.out = null; };
-    if(calm || !old.animate){
-      if(old.animate) old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = done; else done();
-      return;
-    }
-    old.animate([
-      { translate: "0 0", scale: "1", opacity: 1 },
-      { translate: "0 -24%", scale: ".95", opacity: 0 }
-    ], { duration: 240, easing: "cubic-bezier(.45,0,.8,.5)", fill: "forwards" }).onfinish = done;
-    neu.animate([
-      { translate: "0 -26%", scale: ".96", opacity: 0, easing: "cubic-bezier(.3,0,.6,1)" },
-      { opacity: 1, offset: .3 },
-      { translate: "0 3%", scale: "1", opacity: 1, offset: .58, easing: "cubic-bezier(.3,0,.5,1)" },
-      { translate: "0 -1%", offset: .8 },
-      { translate: "0 0", scale: "1", opacity: 1 }
-    ], { duration: 480, delay: 140, fill: "backwards" });
-  }
+  /* a new song's disc waits for its colours (js/plart.js keeps the last disc showing until then, so no stand-in disc
+     flashes for a moment): true while they're still being read, and done() once they are */
+  window.mdPlWait = function(s, done){
+    if(!mdFlowActive()) return false;
+    const url = (s && s.art) || "";
+    if(!url || !/^(https:|data:image\/)/.test(url) || MD_ART_META.has(url) || MD_ART_FAIL.has(url)) return false;
+    mdSampleArtMeta(url, (s && (s.title || s.ctx || s.device)) || "bg-md", done);
+    return true;
+  };
 
   if(typeof window.spPaint === "function"){
     const origSpPaint = window.spPaint;
@@ -701,7 +626,7 @@
       const r = origSpPaint.apply(this, arguments);
       if(mdFlowActive()){
         const mp = document.querySelector("#mini .mp-art:not(.md-shell)");
-        if(mp) mdPlayerArt("mini", mp, typeof SP !== "undefined" ? SP.st : null);
+        if(mp) mdDecorateArt(mp, typeof SP !== "undefined" ? SP.st : null, true);
       }
       return r;
     };
@@ -713,7 +638,7 @@
       const r = origSpPaintSheet.apply(this, arguments);
       if(mdFlowActive()){
         const sp = document.querySelector(".sheet.on .sp-full .sp-art:not(.md-shell)");
-        if(sp) mdPlayerArt("sheet", sp, typeof SP !== "undefined" ? SP.st : null);
+        if(sp) mdDecorateArt(sp, typeof SP !== "undefined" ? SP.st : null, true);
       }
       return r;
     };

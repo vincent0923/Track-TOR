@@ -5,11 +5,6 @@
    are kept off them. */
 
 /* ---------- Effects sheet row (360 G price pill + iPod-theme note) ---------- */
-.mdf-opt{position:relative}
-.mdf-opt[aria-disabled="true"]{opacity:.48;pointer-events:none}
-.mdf-opt .sp{display:flex;flex-direction:column;gap:2px;min-width:0}
-.mdf-opt .mdf-sub{font-size:12px;font-weight:500;color:var(--muted);line-height:1.25}
-.mdf-opt .pprice{flex:none;margin-left:8px}
 
 /* ---------- Photorealistic MiniDisc cartridge base ---------- */
 .md-shell{

@@ -33,23 +33,32 @@
   window.dfSync = dfSync;
 
   /* ---------- Effects rows ---------- */
-  /* a row only once the style is yours (they come out of the blind box in the G shop) */
-  function rowHtml(k){
-    const K = KINDS[k];
-    if(!owned(k)) return "";
-    return '<button class="opt mdf-opt" type="button" data-act="discflow" data-k="' + k + '" role="switch" aria-checked="' + (chosen() === k) + '">'
-      + K.icon + '<span class="sp"><span>' + K.name + '</span></span><span class="sw" aria-hidden="true"></span></button>';
+  /* Effects › Cover style: one block of four, only one on at a time. Cover Flow (the plain records, always there),
+     then MDFlow, Vinyl Flow and CD Flow once they're yours (they come out of the blind box in the G shop). Choosing one
+     turns the others off; the one that's on stays on when tapped (there's always a style) */
+  const CF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3.5 1.2v6.6l-3.5 1.2z"/><rect x="8" y="5" width="8" height="14" rx="1.5"/><path d="M21.5 7.5l-3.5 1.2v6.6l3.5 1.2z"/></svg>';
+  const mdOwned = () => typeof mdFlowOwned === "function" && mdFlowOwned();
+  /* the style chosen now: "", "md", "vinyl" or "cd" */
+  function cvNow(){ const k = dfActive(); if(k) return k; return typeof mdFlowActive === "function" && mdFlowActive() ? "md" : ""; }
+  function cvRow(k, icon, name){
+    return '<button class="opt" type="button" data-act="cvstyle" data-k="' + k + '" role="radio" aria-checked="' + (cvNow() === k) + '">'
+      + icon + '<span class="sp"><span>' + name + '</span></span><span class="sw" aria-hidden="true"></span></button>';
   }
   function injectRows(){
     const list = document.querySelector("#sheet .setlist");
-    if(!list || list.querySelector('[data-act="discflow"]')) return;
-    const md = list.querySelector('[data-act="mdflow"]'), html = rowHtml("vinyl") + rowHtml("cd");
-    if(md) md.insertAdjacentHTML("afterend", html); else list.insertAdjacentHTML("beforeend", html);
+    if(!list || document.querySelector('#sheet [data-act="cvstyle"]')) return;
+    if(!mdOwned() && !owned("vinyl") && !owned("cd")) return;
+    const html = '<p class="eyebrow" style="margin:14px 0 8px">' + T("封面样式", "Cover style") + '</p><div class="setlist" role="radiogroup">'
+      + cvRow("", CF_ICON, "Cover Flow")
+      + (mdOwned() ? cvRow("md", window.MD_ICON || CF_ICON, "MDFlow") : "")
+      + (owned("vinyl") ? cvRow("vinyl", KINDS.vinyl.icon, KINDS.vinyl.name) : "")
+      + (owned("cd") ? cvRow("cd", KINDS.cd.icon, KINDS.cd.name) : "")
+      + '</div>';
+    list.insertAdjacentHTML("afterend", html);
   }
   function paintRows(){
-    document.querySelectorAll('#sheet [data-act="discflow"][role="switch"]').forEach(b => b.setAttribute("aria-checked", String(dfActive() === b.dataset.k)));
-    const md = document.querySelector('#sheet [data-act="mdflow"][role="switch"]');
-    if(md && typeof mdFlowOn === "function") md.setAttribute("aria-checked", String(mdFlowOn()));
+    const now = cvNow();
+    document.querySelectorAll('#sheet [data-act="cvstyle"]').forEach(b => b.setAttribute("aria-checked", String(b.dataset.k === now)));
   }
   if(typeof window.fxSheet === "function"){
     const orig = window.fxSheet;
@@ -69,22 +78,18 @@
   }
   document.addEventListener("click", function(e){
     if(!e.target.closest) return;
-    /* MDFlow was just switched on (its own handler ran first): this style steps aside */
-    if(e.target.closest('[data-act="mdflow"]')){
-      if(typeof mdFlowOn === "function" && mdFlowOn() && chosen()){ choose(""); dfSync(true); paintRows(); }
-      return;
-    }
     if(e.target.closest('[data-act="cfart"]')){ if(dfActive()) setTimeout(() => dfSync(true), 0); return; }
-    const b = e.target.closest('[data-act="discflow"]');
+    const b = e.target.closest('[data-act="cvstyle"]');
     if(!b) return;
-    const k = b.dataset.k, K = KINDS[k];
-    if(!K) return;
-    if(!owned(k)) return;
-    const next = chosen() === k ? "" : k;
-    choose(next);
-    if(next) mdOff();
+    const k = b.dataset.k;
+    if(k === cvNow()) return;
+    if(k === "md"){ if(!mdOwned()) return; }
+    else if(k && !owned(k)) return;
+    choose(k === "md" ? "" : k);
+    try{ localStorage.setItem(PREFIX + "mdflow", k === "md" ? "1" : "0"); }catch(err){}
     if(typeof buzz === "function") buzz(8);
     if(typeof SFX !== "undefined") SFX.tap();
+    if(typeof mdSync === "function") mdSync(false);
     dfSync(true);
     paintRows();
   });
