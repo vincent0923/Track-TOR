@@ -42,9 +42,9 @@
 .ip-prog.over #ipR{color:#1E63CC;font-weight:700}
 .ip-trk{position:relative;height:9px;border-radius:2px;overflow:hidden;background:linear-gradient(180deg,#F6F6F6 0%,#E4E4E4 100%);box-shadow:inset 0 0 0 1px #C5C8CC}
 .ip-trk i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#8CC0FF 0%,#4D93F2 48%,#2F7BEA 52%,#3F8AF0 100%);box-shadow:inset 0 0 0 1px rgba(20,80,180,.35);transition:width .2s var(--ease)}
-/* a move in reps: the bar cut into one piece per rep (--seg, up to 30), a 2px gap between pieces */
-.ip-trk.seg{-webkit-mask-image:repeating-linear-gradient(90deg,#000 0,#000 calc(100% / var(--seg) - 2px),transparent calc(100% / var(--seg) - 2px),transparent calc(100% / var(--seg)));
-  mask-image:repeating-linear-gradient(90deg,#000 0,#000 calc(100% / var(--seg) - 2px),transparent calc(100% / var(--seg) - 2px),transparent calc(100% / var(--seg)))}
+/* a move in reps: a hairline (1px, pale) between reps (--reps of them, up to 30), drawn over the bar and its fill */
+.ip-trk.seg::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100% / var(--reps) - 1px),rgba(255,255,255,.7) calc(100% / var(--reps) - 1px),rgba(255,255,255,.7) calc(100% / var(--reps)))}
 .ip-scr .feelbar.ip-feel{margin:10px 12px 12px;width:auto;background:#F2F3F5;color:#2A2D31;box-shadow:inset 0 0 0 1px #D0D3D7}
 .ipod .f-setrow{max-width:100%}
 .ip-wheel{position:relative;width:min(66vw,250px,100%);aspect-ratio:1;border-radius:50%;margin-top:4px;background:var(--ip-wheel);box-shadow:inset 0 1px 2px rgba(255,255,255,.35),inset 0 -2px 5px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.3);touch-action:none;-webkit-user-select:none;user-select:none}
