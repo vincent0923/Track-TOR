@@ -76,15 +76,15 @@ async function sysPick(){await sysPlayers();const F=sysFav().map(sysApp).filter(
     try{const n=await sysBM().now({pref:pk});sysApply(n.np&&n.np.pkg===pk?n.np:null)}catch(e){sysIdle()}spPaint();if(document.querySelector(".sheet.on .sp-full"))spPaintSheet();const h=document.querySelector(".sheet.on .sp-srch");if(h)h.innerHTML=srcMark(1)}))}
 /* Settings › Music › Favourite players: only the music and audiobook apps on the phone (known by package or by name),
    the ticked ones first, then any the user added by hand, then the rest by sysRank; nothing ticked or added ever drops
-   out of the list. Spotify stays listed while it's connected inside bG, greyed out with the reason (sysSkip). "Add
+   out of the list. Spotify stays listed while it's connected inside bG, greyed out (sysSkip). "Add
    another app" searches all the phone's apps for one that doesn't say it plays audio (Tide); an added one stays in the
    list and is ticked if there's room, until it's held to take it out again. The user ticks three */
 function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
-  const S=p1Sheet(T("常用播放器","Favourite players"),'<p class="calc-msg">'+T("勾三个。播放器左上角的图标只在这三个里换，没在放歌时按播放就用最近换到的那个。","Tick three. The player's mark switches among them, and play with nothing playing uses the one you switched to last.")+'</p><div class="setlist" data-favlist><p class="muted">'+T("读取中…","Loading…")+'</p></div>'
+  const S=p1Sheet(T("常用播放器","Favourite players"),'<div class="setlist" data-favlist><p class="muted">'+T("读取中…","Loading…")+'</p></div>'
     +'<div data-allbox><button class="btn ghost wide" type="button" data-all>'+ICON.plus+T("添加别的 App","Add another app")+'</button></div>','<span></span>');
   const meta=p=>{const M=sysFavMeta();if(p&&!M[p.pkg]){M[p.pkg]={app:p.app,icon:p.icon};try{localStorage.setItem(sysFavMK,JSON.stringify(M))}catch(e){}}};
   const row=(p,F)=>{const n=F.indexOf(p.pkg)+1,off=sysSkip(p.pkg);return '<button class="opt" type="button" data-fv="'+esc(p.pkg)+'" role="checkbox" aria-checked="'+(n>0)+'"'+(off?' aria-disabled="true"':'')+'>'+(p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note)
-    +'<span class="sp">'+esc(p.app)+(off?'<small class="muted" style="display:block;font-weight:500">'+T("已连接 Spotify，在薄g 里直接放","Connected to Spotify, plays right in bG")+'</small>':'')+'</span>'+(off?'':n?'<b class="favn">'+n+'</b>':'<i class="favo"></i>')+'</button>'};
+    +'<span class="sp">'+esc(p.app)+'</span>'+(off?'':n?'<b class="favn">'+n+'</b>':'<i class="favo"></i>')+'</button>'};
   const tick=k=>{if(sysSkip(k)){buzz([20,30,20]);return}let F=sysFav();if(F.includes(k))F=F.filter(x=>x!==k);else{if(F.length>=3){toast(T("最多三个，先去掉一个","Three at most; untick one first"));buzz([20,30,20]);return}F.push(k)
       meta((SYS.all||[]).concat(every||[]).find(x=>x.pkg===k))}
     const raw=sysFavRaw(),hid=raw.indexOf(SYS_SP);if(hid>=0&&sysSkip(SYS_SP)&&!F.includes(SYS_SP))F.splice(Math.min(hid,F.length),0,SYS_SP);
