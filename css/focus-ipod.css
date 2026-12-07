@@ -350,3 +350,5 @@ html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.
 .ipod .ip-prog #ipL small{color:inherit;font-weight:700}
 @media (prefers-reduced-motion: reduce){.ip-hold,.ip-hold.on .fg{transition:none}}
 html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+/* the set chips run along the bottom of the screen, just above the bar, at its width */
+.ipod .ip-scr>.f-setrow{flex:none;padding:0 3cqw}
