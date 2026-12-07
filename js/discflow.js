@@ -154,6 +154,13 @@
   /* plain Cover Flow (no sleeve, no case, no MiniDisc) with song covers on: the records show the songs' covers sharp,
      the same as a CD's booklet without the case */
   function flatOn(){ return !dfActive() && !isIpod() && !(typeof mdFlowActive === "function" && mdFlowActive()) && typeof cfMusicOn === "function" && cfMusicOn() && document.documentElement.dataset.theme !== "eink"; }
+  /* the small stack of finished moves shows each record's sharp cover, the same one its card wears */
+  { const prev = window.cfCoverAt;
+    window.cfCoverAt = function(i){
+      const music = typeof cfMusicOn === "function" && cfMusicOn();
+      if(run && music && !isIpod() && (dfActive() || flatOn())){ const rc = runCovers(); if(dfActive() || Object.keys(rc).length) return rc[i] || (typeof cfArtOf === "function" ? cfArtOf(run.p.ex, i, true) : ""); }
+      return prev ? prev(i) : "";
+    }; }
   let tickT = 0;
   function coverTick(){
     clearTimeout(tickT);

@@ -504,6 +504,12 @@
     window.frCovers = function(){ const r = origFrCovers.apply(this, arguments); mdCoverTick(); return r; };
   }
 
+  /* the small stack of finished moves shows the cover stuck on each record's label (sharp), or its drawn cover */
+  { const prev = window.cfCoverAt;
+    window.cfCoverAt = function(i){
+      if(run && mdFlowActive() && !mdIsIpod() && typeof cfMusicOn === "function" && cfMusicOn()) return mdRunCovers()[i] || (typeof cfArtOf === "function" ? cfArtOf(run.p.ex, i, true) : "");
+      return prev ? prev(i) : "";
+    }; }
   if(typeof window.cfCard === "function"){
     const origCfCard = window.cfCard;
     window.cfCard = function(i, cls){

@@ -116,7 +116,7 @@ function bearingP(x,y,ang,sp){const r=rnd(3,6.5);return {x,y,vx:Math.cos(ang)*sp
   draw:(c,p)=>{const gr=c.createRadialGradient(p.x-r*.35,p.y-r*.4,r*.1,p.x,p.y,r);gr.addColorStop(0,"#FFFFFF");gr.addColorStop(.35,"#D6D9DD");gr.addColorStop(.75,"#7C8086");gr.addColorStop(1,"#3A3D41");
     c.fillStyle=gr;c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill();c.fillStyle="rgba(31,245,220,.55)";c.beginPath();c.arc(p.x+r*.3,p.y+r*.45,r*.28,0,7);c.fill()}}}
 function ringP(x,y,big){return {x,y,vx:0,vy:0,r:4,decay:big?.014:.022,draw:(c,p)=>{p.r+=big?9:6;c.strokeStyle="#24FCE2";c.lineWidth=(big?7:4)*p.life;c.shadowColor="#1FF5DC";c.shadowBlur=18;c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.stroke()}}}
-function discP(x,y,ang,sp){const r=rnd(5,9),col=pick(["#F26422","#F26422","#F6F5EF","#4E6142","#282622"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.16,drag:.985,sway:.12,decay:.0045,va:rnd(.08,.2),
+function discP(x,y,ang,sp){const r=rnd(5,9),col=pick(["#FFAA6E","#FFAA6E","#F6F5EF","#4E6142","#282622"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.16,drag:.985,sway:.12,decay:.0045,va:rnd(.08,.2),
   draw:(c,p)=>{const sx=Math.abs(Math.cos(p.a));c.translate(p.x,p.y);c.scale(Math.max(.12,sx),1);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();
     c.fillStyle="rgba(255,255,255,"+(.15+.35*sx)+")";c.beginPath();c.arc(-r*.25,-r*.3,r*.45,0,7);c.fill()}}}
 function blobP(x,y,ang,sp){const r=rnd(7,13),col=pick(["#A4E2CD","#C4F7E5","#F2B38F","#B9AEEE","#FFFFFF"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.4,bounce:.22,fh:r*.8,decay:.005,sq:0,

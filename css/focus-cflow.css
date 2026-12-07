@@ -20,13 +20,13 @@
 :root[data-theme="skeuo"] .tickb.done svg{filter:drop-shadow(0 0 6px #1FF5DC)}
 :root[data-theme="braun"] .tickb{background:radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:#282622;box-shadow:0 16px 24px rgba(0,0,0,.32),0 4px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.7);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 :root[data-theme="braun"] .tickb:active{transform:rotate(30deg) scale(.96)}
-:root[data-theme="braun"] .tickb.done{background:radial-gradient(circle closest-side,#FF7838 0%,#D94E14 66%,#A83608 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:#fff}
+:root[data-theme="braun"] .tickb.done{background:radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:var(--on-ac)}
 :root[data-theme="tm4"] .tickb{--cap:linear-gradient(150deg,#3683D6 0%,#2A6DBC 50%,#2261AA 100%)}
 :root[data-theme="tm4"] .tickb.done{background:var(--sub)}
 :root[data-theme="skeuo"] .tickb{background:radial-gradient(60% 45% at calc(var(--lx) - 5%) calc(var(--ly) + 5%),rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 50%,#F3F5F7 0%,#E2E4E7 55%,#BFC2C7 100%)}
 :root[data-theme="skeuo"] .tickb.done{background:#18191B}
 :root[data-theme="braun"] .tickb{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.85),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
-:root[data-theme="braun"] .tickb.done{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#FF7838 0%,#D94E14 66%,#A83608 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
+:root[data-theme="braun"] .tickb.done{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
 /* the tick: the head seen end-on, a dark throat and the clear ring around it */
 :root[data-theme="dyson"] .tickb{background:radial-gradient(circle,var(--throat) 0 33%,rgba(0,0,0,.6) 34.5%,rgba(255,255,255,.35) 36%,rgba(255,255,255,.08) 38% 41%,rgba(0,0,0,.25) 42%,rgba(0,0,0,0) 44%),var(--fine),var(--metal);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal;color:#fff;box-shadow:0 0 0 1.5px var(--metal-edge),0 0 0 7px color-mix(in srgb,var(--bg) 80%,transparent),0 0 0 8px var(--line),0 18px 28px -8px var(--metal-sh),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -6px 12px rgba(60,20,0,.3)}
 :root[data-theme="dyson"] .tickb.done{background:var(--disc);color:var(--disc-ink);box-shadow:0 0 0 1.5px var(--rim),0 3px 0 1.5px var(--disc-edge)}
@@ -55,7 +55,7 @@ html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);h
 .cflow.in{animation:cfIn .45s var(--spring)}
 .cf-slot{position:relative;flex:none;width:var(--slot);height:var(--cf);scroll-snap-align:center;transform-style:preserve-3d;view-timeline:--cfv inline}
 .cflow .cf-card.cf-card{position:absolute;left:50%;top:0;width:var(--cf);height:var(--cf);margin:0 0 0 calc(var(--cf)/-2);padding:12px 12px 10px;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;justify-items:center;align-items:center;gap:3px;text-align:center;
-  border-radius:12px;background-color:var(--card);color:var(--ink);will-change:transform;cursor:pointer;-webkit-box-reflect:below .5em linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.25));animation:cfTurn linear both;animation-timeline:--cfv}
+  border-radius:12px;background-color:var(--card);color:var(--ink);will-change:transform;cursor:pointer;-webkit-box-reflect:below .5em linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0) 66%,rgba(0,0,0,.08) 84%,rgba(0,0,0,.25) 100%);animation:cfTurn linear both;animation-timeline:--cfv}
 .cflow .cf-card.cf-card h2{font-family:var(--disp,inherit);font-size:19px;line-height:1.18;max-height:2.4em;width:100%;padding:0;overflow:hidden;word-break:keep-all;overflow-wrap:normal}
 .cf-sub{font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}
 .cf-sum{font-family:var(--num);font-size:16px;font-weight:700;letter-spacing:-.02em}
@@ -71,14 +71,17 @@ html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);h
 .cflow .cf-card.art .cf-pips{align-self:end;justify-self:end}
 .cflow .cf-card.art .cf-pips i{background:rgba(255,255,255,.4)}
 .cflow .cf-card.art .cf-pips i.dn{background:#fff}
-/* the reflections drawn by js (cfRefl) in place of box-reflect: a flipped copy under each record, turned with it */
+/* the reflections drawn by js (cfRefl) in place of box-reflect: a flipped copy under each record, turned with it. The
+   reflection fades out within its top third (the box-reflect mask above), so it is gone before the bottom of .cf-scroll
+   clips it */
 .cflow.cfr .cf-slot>.cf-card.cf-card{-webkit-box-reflect:unset!important}
 .cflow .cf-rw{position:absolute;pointer-events:none;will-change:transform;backface-visibility:hidden;animation:cfTurn linear both;animation-timeline:--cfv}
 .cflow .cf-rw>.cf-card.cf-card{position:absolute!important;left:0!important;top:0!important;margin:0!important;transform:scaleY(-1)!important;animation:none!important;will-change:auto!important;-webkit-box-reflect:unset!important;transition:none!important}
 .cflow .cf-fly.cf-fly{z-index:200!important;transform:none;animation:none;transition:transform .5s cubic-bezier(.5,0,.75,0),opacity .5s ease-in}
 .cflow .cf-fly.cf-fly.go{transform:translate(var(--fx),var(--fy)) scale(.16);opacity:.2}
-/* the other stack sits flat in the empty space left of the cover, clear of the set row and its + */
-.cf-mini{position:absolute;left:max(12px,calc(50% - var(--cf,150px)/2 - 74px));top:-92px;width:52px;height:46px;transition:transform .3s var(--spring)}
+/* the other stack sits under the right-hand records, just below the cover's foot; the add-a-move key mirrors it on the
+   left (.f-add) */
+.cf-mini{position:absolute;right:12px;top:calc(var(--cf,150px) + 12px);z-index:3;width:52px;height:46px;transition:transform .3s var(--spring)}
 .cf-mini:active{transform:scale(.9)}
 .cf-mini .mc{position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:7px;background:var(--card) center/cover no-repeat;box-shadow:0 4px 10px -3px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
 .cf-mini .mc.plain{box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(0,0,0,.35)}
@@ -132,5 +135,9 @@ html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);h
 :root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px var(--lamp))}
 /* add a move: a held key at the left edge of the records */
 /* the add-a-move key sits under the records, at the left end of the row of sets, clear of every record */
-.cflow .f-add{position:absolute;left:8px;top:auto;bottom:calc(var(--cf)*.12 - 56px);z-index:3;width:44px;height:44px}
+.cflow .f-add{position:absolute;left:12px;top:calc(var(--cf) + 13px);bottom:auto;z-index:3;width:44px;height:44px}
 .cflow .f-add svg{width:22px;height:22px}
+/* Cream Enamel: the tick is a wide green dish set into the enamel, the colour of its portrait key */
+:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done){--ac:#5A6F4C;--ac-soft:rgba(90,111,76,.22);--on-ac:#EEF2E8;border:1px solid #34442B;background:radial-gradient(120% 90% at 50% 80%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;
+  box-shadow:0 0 0 4px #2C2A26,0 0 0 5px rgba(255,255,255,.75),0 10px 18px rgba(0,0,0,.22),inset 0 6px 12px rgba(10,20,5,.55),inset 0 -4px 8px rgba(200,225,180,.45)}
+:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done):active{transform:scale(.96);box-shadow:0 0 0 4px #2C2A26,0 0 0 5px rgba(255,255,255,.75),0 4px 8px rgba(0,0,0,.2),inset 0 9px 16px rgba(10,20,5,.7)}
