@@ -74,8 +74,9 @@
 .ip-artw{position:relative}
 .ip-artm{transform-origin:0 0}
 /* the other stack sits at the right of the screen, level with the foot of the big cover */
-.ip-np{position:relative}
-.ip-scr .cf-mini{left:auto;top:auto;right:12px;bottom:4px;width:46px;height:40px;margin:0;z-index:2}
+.ip-np{position:relative;align-content:start}
+.ip-np .ip-info{align-self:stretch;display:flex;flex-direction:column}
+.ip-scr .cf-mini{position:relative;left:auto;top:auto;right:auto;bottom:auto;flex:none;align-self:flex-end;margin:auto 0 0;width:46px;height:40px;z-index:2}
 .ip-scr .cf-mini .mc{width:30px;height:30px;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.3);right:auto;left:0;outline:1.5px solid #fff}
 /* both small covers lean the same way as the big one, the back one a step behind and a little darker */
 .ip-scr .cf-mini .mc{transform:perspective(420px) rotateY(11deg);transform-origin:left center}
@@ -357,3 +358,5 @@ html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bott
 .ip-scr .cf-mini .mc{left:auto;right:0}
 .ip-scr .cf-mini.two .mc:first-of-type{left:auto;right:7px}
 .ip-scr .cf-mini .mb{left:auto;right:-5px}
+/* the small covers cast the same reflection as the big one, so the two stacks stand on one shelf */
+.ip-scr .cf-mini .mc{-webkit-box-reflect:below 1px linear-gradient(rgba(0,0,0,0) 62%,rgba(0,0,0,.28))}
