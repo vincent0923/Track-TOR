@@ -1052,7 +1052,7 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     +head(T('健康数据','Health data'))+'<div class="setlist">'+row("p1:sources",ICON.pulse,T("数据来源","Data sources"))+'</div>'
     +head(T('音乐','Music'))+'<div class="setlist">'+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"))+'</div>'
     +head(T('备份','Backup'))+'<div class="setlist">'+row("p1:backup",ICON.cloud,T("备份进度","Backup"))+'</div>'
-    +'<p class="muted" style="font-size:11px;text-align:center;margin-top:18px">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'</p>');CUR_SHEET=meSheet}
+    +'<p class="muted" data-fpsver style="font-size:11px;text-align:center;margin-top:18px">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'</p>');CUR_SHEET=meSheet}
 /* Settings › Food log: everything about the food diary in one place */
 function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',t=today();
   const ai=typeof aiReady==="function"&&aiReady(),trip=!!(state.settings.trip&&state.settings.trip.on);

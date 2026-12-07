@@ -22,8 +22,11 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
   if(keep){const t=document.createElement("div"),body=f.querySelector("#fBody");t.innerHTML=H;
     f.querySelector(".f-top").replaceWith(t.querySelector(".f-top"));f.querySelector("#fBottom").replaceWith(t.querySelector("#fBottom"));
     [...body.children].forEach(c=>{if(!c.classList.contains("cflow"))c.remove()});[...t.querySelector("#fBody").children].forEach(c=>{if(!c.classList.contains("cflow"))body.appendChild(c)});
-    /* a record whose numbers changed (a tick, an added or dropped set) gets its words and dots redone in place */
-    const fresh=[...t.querySelectorAll(".cf-slot .cf-card")];keep.querySelectorAll(".cf-slot .cf-card").forEach((c,j)=>{const n=fresh[j];if(n&&c.innerHTML!==n.innerHTML){c.innerHTML=n.innerHTML;cfFit()}});
+    /* a record whose numbers changed (a tick, an added or dropped set) gets its words and dots redone in place, and
+       one whose cover came in (drawn, or a song's) its own look; the record itself stays, so its turn never restarts */
+    const fresh=[...t.querySelectorAll(".cf-slot .cf-card")];let fit=0;keep.querySelectorAll(".cf-slot .cf-card").forEach((c,j)=>{const n=fresh[j];if(!n)return;
+      [...c.attributes].forEach(x=>{if(!n.hasAttribute(x.name))c.removeAttribute(x.name)});[...n.attributes].forEach(x=>{if(c.getAttribute(x.name)!==x.value)c.setAttribute(x.name,x.value)});
+      if(c.innerHTML!==n.innerHTML){c.innerHTML=n.innerHTML;fit=1}});if(fit)cfFit();
     keep.querySelector(".cf-scroll").classList.toggle("lock",run.askFeel!=null)}
   else f.innerHTML=H;
   run.cfIn=0;
@@ -39,8 +42,13 @@ function cfCard(i,cls){const e=run.p.ex[i],a=run.sets[i],m=N(e).match(/[（(]([^
    bottom and right, drawn once on the record (nothing moves with the scrolling) */
 const CF_EDGES='<i class="cf-bev" aria-hidden="true"></i>';
 /* a move's name may take two lines on its record; one that still doesn't fit shrinks */
-function cfFit(){document.querySelectorAll(".cf-card:not(.md-shell) h2").forEach(h=>{h.style.fontSize="";
-  for(let k=0;k<14&&(h.scrollHeight>h.clientHeight+4||h.scrollWidth>h.clientWidth+1);k++){const f=parseFloat(getComputedStyle(h).fontSize);if(f<=11)break;h.style.fontSize=Math.max(11,f*.92)+"px"}})}
+/* the size found is kept per name, record width and skin, so each name is measured once */
+const CF_FIT=new Map();
+function cfFit(){const de=document.documentElement;document.querySelectorAll(".cf-card:not(.md-shell) h2").forEach(h=>{const k=h.textContent+"|"+h.clientWidth+"|"+de.dataset.theme+"|"+de.dataset.mode;
+  if(CF_FIT.has(k)){const v=CF_FIT.get(k);if(h.style.fontSize!==v)h.style.fontSize=v;return}
+  h.style.fontSize="";
+  for(let k=0;k<14&&(h.scrollHeight>h.clientHeight+4||h.scrollWidth>h.clientWidth+1);k++){const f=parseFloat(getComputedStyle(h).fontSize);if(f<=11)break;h.style.fontSize=Math.max(11,f*.92)+"px"}
+  CF_FIT.set(k,h.style.fontSize)})}
 /* the cover flow is the browser's own scrolling: the records sit in a row of narrow snap slots and CSS turns each one
    by where it is in the row (a scroll-driven animation, after Bramus's CSS Cover Flow demo on
    scroll-driven-animations.style, Apache 2.0, docs/SDA-LICENSE.txt), so the turning runs off the main thread; slot size, angles and reflection as in that demo. Script only clicks as a record passes the middle, brings a tapped record round, and when the
@@ -49,7 +57,7 @@ function cfBind(sc,list){if(!sc)return;const slots=[...sc.querySelectorAll(".cf-
   const sw=slots[0].offsetWidth||100;
   const idx=()=>Math.max(0,Math.min(n-1,Math.round(sc.scrollLeft/sw)));
   sc.scrollLeft=Math.max(0,list.indexOf(run.ex))*sw;let shown=idx(),lx=sc.scrollLeft,lt=performance.now(),tm=0;
-  const done=()=>{clearTimeout(tm);const ex=list[idx()];if(run&&!run.finished&&run.askFeel==null&&ex!=null&&ex!==run.ex){run.ex=ex;buzz(8);renderFocus(true)}};
+  const done=()=>{clearTimeout(tm);const ex=list[idx()];if(run&&!run.finished&&run.askFeel==null&&ex!=null&&ex!==run.ex){run.ex=ex;buzz(8);requestAnimationFrame(()=>{if(run&&!run.finished)renderFocus(true)})}};
   /* coalesce scroll reads into rAF for 120Hz responsiveness; rain stays visible (paced at 30fps via WX.hold) */
   let raf=0;
   const onFrame=()=>{raf=0;const t=performance.now(),x=sc.scrollLeft,i=Math.max(0,Math.min(n-1,Math.round(x/sw)));

@@ -107,10 +107,13 @@
     const art = window.MD_ART;
     if(!art) return;
     mdRebuildArtCss();
-    /* a file that won't decode drops out of the rotation, so a blank shell never shows; checked only while MDFlow is
-       on (that is when the files are read anyway), at idle time */
-    if(typeof Image !== "function" || !document.documentElement.classList.contains("mdflow")) return;
-    const toDecode = MD_DISCS.filter(id => !MD_VERIFIED.has(id) && art[id]);
+  }
+  /* a file that won't load drops out of the rotation, so a blank shell never shows; checked only for the discs a
+     training or the player actually puts on screen (not all of them at once), each once, at idle time */
+  function mdCheck(ids){
+    const art = window.MD_ART;
+    if(!art || typeof Image !== "function" || !document.documentElement.classList.contains("mdflow")) return;
+    const toDecode = ids.filter(id => id && !MD_VERIFIED.has(id) && art[id]);
     if(!toDecode.length) return;
     toDecode.forEach(id => MD_VERIFIED.add(id));
     const runCheck = () => {
@@ -469,6 +472,8 @@
     if(run.mdDiscs) run.mdDiscs = run.mdDiscs.filter((x, i) => i !== k); run.mdCov = shift(run.mdCov); });
   function mdRunDiscs(){
     const n = run.p.ex.length, out = (run.mdDiscs || []).slice();
+    /* a disc whose file turned out not to load (mdCheck) gives its place to one still unused */
+    for(let k = 0; k < out.length; k++) if(MD_BAD.has(out[k])){ const pool = mdAvailDiscs().filter(id => !out.includes(id)); out[k] = pool[0] || mdAvailDiscs()[0]; run.mdDiscs = out; }
     if(out.length >= n) return out;
     const avail = mdAvailDiscs();
     let seed = mdHash((run.sid || "md") + ":" + MD_SALT) || 1;
@@ -488,6 +493,7 @@
       out.push(best); used.add(best);
     }
     run.mdDiscs = out;
+    mdCheck(out);
     return out;
   }
   /* song covers onto labels: each new cover (newest first) goes to the still-blank card whose disc it suits best and
@@ -515,7 +521,8 @@
       if(typeof run === "undefined" || !run || !run.p || !mdFlowActive() || mdIsIpod() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
       const before = JSON.stringify(run.mdCov || {});
       mdRunCovers();
-      if(JSON.stringify(run.mdCov) !== before && typeof renderFocus === "function"){ run.cfKey = ""; renderFocus(); }
+      /* the cards redone in place (js/p1cflow.js keeps the row and swaps what changed), not the whole row rebuilt */
+      if(JSON.stringify(run.mdCov) !== before && typeof renderFocus === "function") renderFocus();
     }, 400);
   }
   if(typeof window.frCovers === "function"){
@@ -582,6 +589,7 @@
 
     el.classList.add("md-shell");
     el.dataset.md = disc;
+    mdCheck([disc]);
     el.style.backgroundImage = "";
     el.style.backgroundSize = "";
     el.style.backgroundRepeat = "";

@@ -80,11 +80,11 @@ html[data-mode="dark"] .df-pl.df-vinyl .df-disc::after{content:"";position:absol
 /* small player: a sliver of record, still */
 .mp-art.df-pl.df-vinyl{margin-right:10px}
 /* the big player card on the training page: a smaller sleeve on the left of the art box, the record out to its right */
-body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.df-pl.df-vinyl{margin-right:0}
-body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.df-vinyl .df-sleeve{inset:auto;left:0;top:13%;width:74%;height:74%;border-radius:5px;box-shadow:0 10px 20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.16)}
-body.mini-big:not(:has(.focus.on)) .mini-pl .mp-art.df-vinyl .df-disc{inset:auto;left:1.5%;top:14.5%;width:71%;height:71%;transform:translateX(26%);box-shadow:0 8px 14px -4px rgba(0,0,0,.6)}
-body.mini-big:not(:has(.focus.on)) .mini-pl.playing .mp-art.df-vinyl .df-disc{transform:translateX(44%)}
-body.mini-big:not(:has(.focus.on)) .mini-pl.playing .mp-art.df-vinyl .df-spin{animation:dfSpin 18s linear infinite}
+:not(.infocus.infocus) > body.mini-big .mini-pl .mp-art.df-pl.df-vinyl{margin-right:0}
+:not(.infocus.infocus) > body.mini-big .mini-pl .mp-art.df-vinyl .df-sleeve{inset:auto;left:0;top:13%;width:74%;height:74%;border-radius:5px;box-shadow:0 10px 20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.16)}
+:not(.infocus.infocus) > body.mini-big .mini-pl .mp-art.df-vinyl .df-disc{inset:auto;left:1.5%;top:14.5%;width:71%;height:71%;transform:translateX(26%);box-shadow:0 8px 14px -4px rgba(0,0,0,.6)}
+:not(.infocus.infocus) > body.mini-big .mini-pl.playing .mp-art.df-vinyl .df-disc{transform:translateX(44%)}
+:not(.infocus.infocus) > body.mini-big .mini-pl.playing .mp-art.df-vinyl .df-spin{animation:dfSpin 18s linear infinite}
 /* the full player: the big sleeve, the record out further while playing */
 .sp-art.df-pl.df-vinyl{transform:translateX(-14%);transition:transform .6s cubic-bezier(.22,1.12,.36,1)}
 .sp-art.df-pl.df-vinyl .df-sleeve{border-radius:3%;box-shadow:0 18px 30px -10px rgba(0,0,0,.75),0 5px 12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.14)}

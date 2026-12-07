@@ -121,7 +121,7 @@
       if(typeof run === "undefined" || !run || !run.p || !dfActive() || isIpod() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
       const before = JSON.stringify(run.dfCov || {});
       runCovers();
-      if(JSON.stringify(run.dfCov) !== before && typeof renderFocus === "function"){ run.cfKey = ""; renderFocus(); }
+      if(JSON.stringify(run.dfCov) !== before && typeof renderFocus === "function") renderFocus();   /* redone in place */
     }, 400);
   }
   if(typeof window.frCovers === "function"){

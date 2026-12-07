@@ -72,35 +72,58 @@ function cfTick(dir,v){try{AC=AC||new (window.AudioContext||window.webkitAudioCo
 const CF_ART=new Map();
 function cfMusicOn(){try{return localStorage.getItem(PK+"cfart")==="1"}catch(e){return false}}
 function cfHash(s){let h=2166136261;for(const ch of String(s))h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
-function cfPal(){const pr=document.createElement("i");pr.style.display="none";document.body.appendChild(pr);
+/* the skin's colours, read once per skin and look */
+const CF_PAL=new Map();
+function cfPal(){const de=document.documentElement,k=de.dataset.theme+"|"+de.dataset.mode;if(CF_PAL.has(k))return CF_PAL.get(k);
+  const pr=document.createElement("i");pr.style.display="none";document.body.appendChild(pr);
   const rd=k=>{pr.style.color="";pr.style.color="var("+k+")";return getComputedStyle(pr).color};
-  const cols=[...new Set(["--ac","--push","--pull","--third","--good","--sleep","--bad"].map(rd))],r={cols,ink:rd("--ink"),card:rd("--card"),bg:rd("--bg")};pr.remove();return r}
-function cfArt(i){if(document.documentElement.dataset.theme==="eink")return "";const e=run.p.ex[i],de=document.documentElement,music=cfMusicOn()&&typeof MD_COVERS!=="undefined"?MD_COVERS.filter(m=>m.complete&&m.naturalWidth):[],
-    cov=music.length?music[i%music.length]:null,key=[de.dataset.theme,de.dataset.mode,e.id,cov?cov.src:cfDes(i)].join("|");
+  const cols=[...new Set(["--ac","--push","--pull","--third","--good","--sleep","--bad"].map(rd))],r={cols,ink:rd("--ink"),card:rd("--card"),bg:rd("--bg")};pr.remove();CF_PAL.set(k,r);return r}
+/* a cover for move i of a list of moves: drawn by the worker (js/cfart-worker.js) when the phone has one, so the page
+   never waits; until it is ready the record shows plain and the page is redrawn when it comes ("cfartready"). The next
+   training's covers are drawn ahead while the training page sits idle (cfPrewarm), so they are usually ready */
+function cfArt(i){return run?cfArtOf(run.p.ex,i):""}
+function cfArtOf(ex,i){if(document.documentElement.dataset.theme==="eink")return "";const e=ex[i];if(!e)return "";const de=document.documentElement,music=cfMusicOn()&&typeof MD_COVERS!=="undefined"?MD_COVERS.filter(m=>m.complete&&m.naturalWidth):[],
+    cov=music.length?music[i%music.length]:null,des=cfDesOf(ex,i),key=[de.dataset.theme,de.dataset.mode,e.id,cov?cov.src:des].join("|");
   if(CF_ART.has(key))return CF_ART.get(key);
-  const S=480,cv=document.createElement("canvas");cv.width=cv.height=S;const g=cv.getContext("2d");let url="";
+  const job={key,e,cov,des};if(cfArtAsk(job))return "";
+  const url=cfArtDraw(job);CF_ART.set(key,url);return url}
+/* the drawing itself, on the page (no worker, or the worker couldn't) */
+function cfArtDraw({e,cov,des}){const S=480,cv=document.createElement("canvas");cv.width=cv.height=S;const g=cv.getContext("2d");let url="";
   try{if(cov){g.filter="blur(26px)";const k=Math.max(S/cov.naturalWidth,S/cov.naturalHeight)*1.35,cw=cov.naturalWidth*k,ch=cov.naturalHeight*k;g.drawImage(cov,(S-cw)/2,(S-ch)/2,cw,ch);g.filter="none"}
-    else cfDesign(g,S,cfHash(e.id),cfPal(),cfDes(i));
+    else cfDesign(g,S,cfHash(e.id),cfPal(),des);
     cfFinish(g,S);
     url=cv.toDataURL("image/jpeg",.86)}catch(err){url=""}
   /* a song's cover that can't be read back (a server without CORS taints the canvas): the move's own drawn cover */
-  if(!url&&cov)try{const c2=document.createElement("canvas");c2.width=c2.height=S;const g2=c2.getContext("2d");cfDesign(g2,S,cfHash(e.id),cfPal(),cfDes(i));cfFinish(g2,S);url=c2.toDataURL("image/jpeg",.86)}catch(err){url=""}
-  CF_ART.set(key,url);return url}
+  if(!url&&cov)try{const c2=document.createElement("canvas");c2.width=c2.height=S;const g2=c2.getContext("2d");cfDesign(g2,S,cfHash(e.id),cfPal(),des);cfFinish(g2,S);url=c2.toDataURL("image/jpeg",.86)}catch(err){url=""}
+  return url}
+let CF_W=null;const CF_JOBS=new Map();
+function cfWorker(){if(CF_W!==null)return CF_W;CF_W=false;
+  try{if(typeof Worker==="function"&&typeof OffscreenCanvas==="function"&&typeof createImageBitmap==="function"){const sc=document.querySelector('script[src*="js/cfart.js"]'),v=sc&&/\?v=([^&]+)/.exec(sc.getAttribute("src"));
+    CF_W=new Worker("js/cfart-worker.js"+(v?"?v="+v[1]:""));
+    CF_W.onmessage=m=>{const {key,blob}=m.data||{},job=CF_JOBS.get(key);CF_JOBS.delete(key);if(!job)return;
+      CF_ART.set(key,blob?URL.createObjectURL(blob):cfArtDraw(job));cfArtDone()};
+    /* a worker that fails altogether: everything waiting is drawn here, and from now on always here */
+    CF_W.onerror=()=>{CF_W=false;CF_JOBS.forEach(job=>CF_ART.set(job.key,cfArtDraw(job)));CF_JOBS.clear();cfArtDone()}}}catch(e){CF_W=false}
+  return CF_W}
+function cfArtAsk(job){const w=cfWorker();if(!w)return false;if(CF_JOBS.has(job.key))return true;CF_JOBS.set(job.key,job);
+  const msg={key:job.key,S:480,h:cfHash(job.e.id),P:cfPal(),des:job.des,bmp:null},send=()=>{try{w.postMessage(msg,msg.bmp?[msg.bmp]:[])}catch(e){CF_JOBS.delete(job.key);CF_ART.set(job.key,cfArtDraw(job));cfArtDone()}};
+  /* a song cover goes over as a bitmap; one that can't (a server without CORS) is drawn by the page, as before */
+  if(job.cov)createImageBitmap(job.cov).then(b=>{msg.bmp=b;send()}).catch(()=>{CF_JOBS.delete(job.key);CF_ART.set(job.key,cfArtDraw(job));cfArtDone()});
+  else send();
+  return true}
+/* covers that came in: the focus page (if open) redrawn once for all of them, in place */
+let cfArtT=0;
+function cfArtDone(){if(cfArtT)return;cfArtT=requestAnimationFrame(()=>{cfArtT=0;if(typeof run!=="undefined"&&run&&!run.finished&&$("#focus.on"))renderFocus()})}
+/* the next training's covers drawn ahead, when the phone is idle (after start and after a change of skin) */
+let cfWarmT=0;
+function cfPrewarm(){clearTimeout(cfWarmT);cfWarmT=setTimeout(()=>{const go=()=>{try{if(run||!cfWorker())return;const d=typeof heroDeck==="function"&&heroDeck()[0],p=d&&(d.p||BYID[d.sid]);
+    if(p&&p.ex)p.ex.forEach((x,i)=>cfArtOf(p.ex,i))}catch(e){}};
+  if(typeof requestIdleCallback==="function")requestIdleCallback(go,{timeout:3000});else go()},1200)}
+addEventListener("load",cfPrewarm);
+if(typeof applyMode==="function"){const am0=applyMode;applyMode=function(){const r=am0.apply(this,arguments);cfPrewarm();return r}}
 /* which of the eight designs: the move's own, unless an earlier move of this session has it, then the next free one */
-function cfDes(i){const used=new Set();let d=0;for(let j=0;j<=i;j++){d=cfHash(run.p.ex[j].id)%8;for(let k=0;k<8&&used.has(d);k++)d=(d+1)%8;used.add(d)}return d}
-/* Apple Music style: two of the skin's colours across the cover at the design's angle, two or three soft clouds of
-   the others melted in, a pale wash from the top-left corner (where the words sit, in dark ink) and a deep shadow in
-   the bottom-right; two of the eight designs lay a soft grid of round lights over it */
-function cfDesign(g,S,h,P,des){let sd=h||1;const rnd=()=>{sd=(Math.imul(sd,1664525)+1013904223)>>>0;return sd/4294967296};
-  const pool=P.cols.slice(),pick=()=>pool.length?pool.splice(Math.floor(rnd()*pool.length),1)[0]:P.cols[Math.floor(rnd()*P.cols.length)];
-  const c0=pick(),c1=pick(),c2=pick(),c3=pick(),an=des*Math.PI/4+rnd()*.4,dx=Math.cos(an)*S*.7,dy=Math.sin(an)*S*.7;
-  g.filter="saturate(1.35)";const lg=g.createLinearGradient(S/2-dx,S/2-dy,S/2+dx,S/2+dy);lg.addColorStop(0,c0);lg.addColorStop(1,c1);g.fillStyle=lg;g.fillRect(0,0,S,S);
-  g.filter="blur("+Math.round(S*.1)+"px) saturate(1.35)";[c2,c3,c0].slice(0,2+(des%2)).forEach(c=>{g.globalAlpha=.85;g.fillStyle=c;g.beginPath();g.ellipse(S*(.15+rnd()*.75),S*(.25+rnd()*.7),S*(.22+rnd()*.2),S*(.18+rnd()*.2),rnd()*3,0,7);g.fill()});
-  g.globalAlpha=1;g.filter="none";
-  if(des===3||des===6){const n=3,r=S/(n*2),gl=g.createLinearGradient(0,0,S,S);gl.addColorStop(0,c2);gl.addColorStop(1,c3);g.filter="blur(1.5px) saturate(1.35)";g.globalAlpha=.7;
-    for(let y=0;y<n;y++)for(let x=0;x<n;x++){g.fillStyle=gl;g.beginPath();g.arc(r+x*2*r,r+y*2*r+S*.04,r*.97,0,7);g.fill()}g.globalAlpha=1;g.filter="none"}}
-function cfFinish(g,S){const w=g.createRadialGradient(0,0,0,0,0,S*1.05);w.addColorStop(0,"rgba(255,255,255,.7)");w.addColorStop(.38,"rgba(255,255,255,.22)");w.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=w;g.fillRect(0,0,S,S);
-  const d=g.createRadialGradient(S,S,0,S,S,S*.75);d.addColorStop(0,"rgba(12,8,18,.88)");d.addColorStop(.5,"rgba(12,8,18,.35)");d.addColorStop(1,"rgba(12,8,18,0)");g.fillStyle=d;g.fillRect(0,0,S,S)}
+function cfDes(i){return cfDesOf(run.p.ex,i)}
+function cfDesOf(ex,i){const used=new Set();let d=0;for(let j=0;j<=i;j++){d=cfHash(ex[j].id)%8;for(let k=0;k<8&&used.has(d);k++)d=(d+1)%8;used.add(d)}return d}
 /* the feel bar: tap or drag across four bricks; let go and it's kept (touch again within a moment to change it) */
 function feelBind(el){if(!el)return;const bks=[...el.querySelectorAll(".fl-bks i")],lab=el.querySelector(".fl-lab");let lv=0,drag=0,tm=0;
   const show=n=>{if(n===lv)return;lv=n;bks.forEach((b,i)=>b.classList.toggle("on",i<n));const f=FEEL4[n-1];lab.textContent=T(f[1],f[2]);el.setAttribute("aria-valuenow",n);el.dataset.lv=n;SFX.detent();buzz(6)};
