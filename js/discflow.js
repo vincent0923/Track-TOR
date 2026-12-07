@@ -108,11 +108,43 @@
   document.addEventListener("focusmovedrop", e => { if(typeof run === "undefined" || !run) return; const k = e.detail;
     const shift = m => { if(!m) return m; const o = {}; Object.keys(m).forEach(i => { i = +i; if(i !== k) o[i > k ? i - 1 : i] = m[i]; }); return o; };
     run.dfCov = shift(run.dfCov); });
+  /* the same song's cover can arrive under two addresses (Spotify's picture and the phone player's copy, or two sizes):
+     a tiny print of each picture (8 × 8 in colour) tells them apart: a twin differs from it by a few shades, another
+     cover by far more, so no two
+     records show the same art */
+  const PRINT = new Map();
+  function printOf(u){
+    if(PRINT.has(u)) return PRINT.get(u);
+    let im = null;
+    try{ if(typeof MD_COVERS !== "undefined") im = MD_COVERS.find(m => m && m.src === u) || null; }catch(e){}
+    if(!im || !im.complete || !im.naturalWidth){
+      if(!im){ im = new Image(); if(/^https:/.test(u)) im.crossOrigin = "anonymous"; im.onload = () => { PRINT.delete(u); coverTick(); }; im.src = u; PRINT.set(u, null); }
+      return null;
+    }
+    let p = "";
+    try{
+      const c = document.createElement("canvas"); c.width = c.height = 8;
+      const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, 8, 8);
+      const d = g.getImageData(0, 0, 8, 8).data, v = [];
+      for(let i = 0; i < d.length; i += 4) v.push(d[i], d[i+1], d[i+2]);
+      p = v;
+    }catch(e){ p = ""; }
+    PRINT.set(u, p);
+    return p;
+  }
+  const alike = (a, b) => { if(!a || !b) return false; let d = 0; for(let i = 0; i < a.length; i++) d += Math.abs(a[i] - b[i]); return d / a.length < 14; };
   function runCovers(){
-    const map = run.dfCov || (run.dfCov = {}), used = new Set(Object.values(map)), n = run.p.ex.length;
+    const map = run.dfCov || (run.dfCov = {}), n = run.p.ex.length;
+    /* a record already given a cover that turns out to be another's twin gives it back */
+    const seen = [];
+    Object.keys(map).map(Number).sort((a, b) => a - b).forEach(i => { const p = printOf(map[i]); if(p && seen.some(q => alike(p, q))) delete map[i]; else if(p) seen.push(p); });
+    const used = new Set(Object.values(map));
     let i = 0;
     for(const u of recentCovers()){
       if(used.has(u)) continue;
+      const p = printOf(u);
+      if(p && seen.some(q => alike(p, q))) continue;
+      if(p) seen.push(p);
       while(i < n && map[i]) i++;
       if(i >= n) break;
       map[i] = u; used.add(u);
@@ -180,9 +212,10 @@
       const e = run.p.ex[i], a = run.sets[i], vs = a.map(x => x.v);
       const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");
       const music = typeof cfMusicOn === "function" && cfMusicOn();
-      /* plain Cover Flow with more moves than songs heard: the covers come round again, never a blurred one beside them */
-      const rc = music ? runCovers() : null, all = rc ? Object.values(rc) : [];
-      const cov = music ? (rc[i] || (k === "flat" && all.length ? all[i % all.length] : "")) : (typeof cfArt === "function" ? cfArt(i) : "");
+      /* plain Cover Flow with more moves than songs heard: the rest get the app's own drawn covers (each different),
+         never a song's cover twice and never a blurred one */
+      const rc = music ? runCovers() : null;
+      const cov = music ? (rc[i] || (k === "flat" && typeof cfArtOf === "function" ? cfArtOf(run.p.ex, i, true) : "")) : (typeof cfArt === "function" ? cfArt(i) : "");
       const art = cov ? ' style="background-image:url(\'' + esc(cov) + '\')"' : "";
       const tint = k === "vinyl" && cov ? dfTint(cov) : "";
       const body = '<div class="df-body"><h2>' + esc(NS(e)) + '</h2>'
