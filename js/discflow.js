@@ -119,11 +119,14 @@
     }
     return map;
   }
+  /* plain Cover Flow (no sleeve, no case, no MiniDisc) with song covers on: the records show the songs' covers sharp,
+     the same as a CD's booklet without the case */
+  function flatOn(){ return !dfActive() && !isIpod() && !(typeof mdFlowActive === "function" && mdFlowActive()) && typeof cfMusicOn === "function" && cfMusicOn() && document.documentElement.dataset.theme !== "eink"; }
   let tickT = 0;
   function coverTick(){
     clearTimeout(tickT);
     tickT = setTimeout(() => {
-      if(typeof run === "undefined" || !run || !run.p || !dfActive() || isIpod() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
+      if(typeof run === "undefined" || !run || !run.p || !(dfActive() || flatOn()) || isIpod() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
       const before = JSON.stringify(run.dfCov || {});
       runCovers();
       if(JSON.stringify(run.dfCov) !== before && typeof renderFocus === "function") renderFocus();   /* redone in place */
@@ -168,18 +171,21 @@
   if(typeof window.cfCard === "function"){
     const orig = window.cfCard;
     window.cfCard = function(i, cls){
-      const k = dfActive();
+      let k = dfActive();
+      if(!k && flatOn() && Object.keys(runCovers()).length) k = "flat";
       if(!k || isIpod()) return orig.apply(this, arguments);
       const e = run.p.ex[i], a = run.sets[i], vs = a.map(x => x.v);
       const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");
       const music = typeof cfMusicOn === "function" && cfMusicOn();
-      const cov = music ? (runCovers()[i] || "") : (typeof cfArt === "function" ? cfArt(i) : "");
+      /* plain Cover Flow with more moves than songs heard: the covers come round again, never a blurred one beside them */
+      const rc = music ? runCovers() : null, all = rc ? Object.values(rc) : [];
+      const cov = music ? (rc[i] || (k === "flat" && all.length ? all[i % all.length] : "")) : (typeof cfArt === "function" ? cfArt(i) : "");
       const art = cov ? ' style="background-image:url(\'' + esc(cov) + '\')"' : "";
       const tint = k === "vinyl" && cov ? dfTint(cov) : "";
       const body = '<div class="df-body"><h2>' + esc(NS(e)) + '</h2>'
         + '<div class="df-meta"><p class="cf-sum n">' + sum + (a.length ? '<small>' + U(e.unit) + '</small>' : '') + '</p>'
         + '<span class="cf-pips">' + a.map(x => '<i' + (x.d ? ' class="dn"' : '') + '></i>').join("") + '</span></div></div>';
-      const face = k === "vinyl"
+      const face = k === "flat" ? '<i class="df-bk"' + art + '></i><i class="cf-bev" aria-hidden="true"></i>' : k === "vinyl"
         ? '<i class="df-shd"></i><i class="df-lab' + (cov ? '' : ' blank') + '"' + art + '></i><i class="df-slv"></i><i class="df-tint"></i>'
         : '<i class="df-bk' + (cov ? '' : ' blank') + '"' + art + '></i><i class="df-case"></i>';
       return '<div class="cf-card df-card df-' + k + (cov ? '' : ' df-blank') + (tint ? ' df-tinted' : '') + (cls || "") + '"'

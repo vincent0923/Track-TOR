@@ -94,3 +94,8 @@ html[data-mode="dark"] .df-pl.df-vinyl .df-disc::after{content:"";position:absol
 @keyframes dfSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.df-pl .df-spin{animation:none!important}}
 :root[data-theme="eink"] .df-pl .df-spin{animation:none!important}
+/* plain Cover Flow with song covers (js/discflow.js flatOn): the cover sharp and full, the words on a dark wash at the bottom */
+.cflow .cf-card.cf-card.df-flat{background:#141518}
+.df-flat .df-bk{inset:0;z-index:1;border-radius:inherit}
+.df-flat .df-body{left:0;right:0;bottom:0;padding:24px 12px 8px;background:linear-gradient(rgba(10,10,14,0),rgba(10,10,14,.8) 40%)}
+.df-flat .cf-bev{z-index:5}
