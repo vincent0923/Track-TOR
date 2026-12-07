@@ -1,0 +1,70 @@
+/* 薄g · Vinyl Flow and CD Flow (js/discflow.js): the Cover Flow records as matte LP sleeves or CD jewel cases, and the
+   player's cover as a record sliding out of its sleeve or a booklet in a case. Active only under html.vinylflow /
+   html.cdflow; the artwork is read only then. Nothing here moves but the record turning (transform only); its shadow
+   sits on the still wrapper, never on the turning part. */
+html.vinylflow{--df-slv:url(../img/vinylflow/vinyl-sleeve-card.webp);--df-vin:url(../img/vinylflow/vinyl-black.webp)}
+html.vinylflow[data-mode="light"]{--df-vin:url(../img/vinylflow/vinyl-amber.webp)}
+html.cdflow{--df-case:url(../img/cdflow/jewel-black.webp)}
+html.cdflow[data-mode="light"]{--df-case:url(../img/cdflow/jewel-clear.webp)}
+
+/* ---------- Cover Flow records ---------- */
+.cflow .cf-card.cf-card.df-card{display:block;padding:0;overflow:hidden;text-align:left;background:#141518;color:#F8FAFC;--muted:rgba(241,245,249,.66);text-shadow:none}
+.df-card > i{position:absolute;display:block;pointer-events:none;background-size:cover;background-position:center;background-repeat:no-repeat}
+.df-card .df-body{position:absolute;z-index:3;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.cflow .df-card.df-card h2{margin:0;font-size:15px;font-weight:760;line-height:1.18;letter-spacing:-.015em;max-height:2.4em;overflow:hidden;color:inherit;width:100%}
+.df-card .df-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}
+.df-card .cf-sum{font-size:11.5px;color:inherit;opacity:1}
+.df-card .cf-pips i{width:4.5px;height:4.5px;background:rgba(255,255,255,.24)}
+.df-card .cf-pips i.dn{background:var(--ac)}
+
+/* LP: the sleeve photo (a matte charcoal jacket with the record peeking out of its mouth) over the song cover, which
+   shows through the label hole; the words printed on the jacket below */
+.df-vinyl{border-radius:5%!important;box-shadow:0 14px 24px -10px rgba(0,0,0,.75)}
+.df-vinyl .df-slv{inset:0;z-index:2;background-image:var(--df-slv);background-size:100% 100%}
+.df-vinyl .df-lab{left:38.1%;top:27.23%;width:23.67%;height:23.67%;border-radius:50%;z-index:1}
+.df-vinyl .df-lab.blank{background:radial-gradient(circle,#141518 0 6%,#EFEDE6 7% 100%)}
+.df-vinyl .df-body{left:16.5%;right:16.5%;top:46%;bottom:8%}
+.df-vinyl .df-tag{font-size:7px;font-weight:700;letter-spacing:.12em;color:rgba(255,255,255,.36);text-transform:uppercase;white-space:nowrap}
+
+/* CD: the cover is the booklet behind the case's front; the words sit on a dark band along its foot (on a blank paper
+   insert, in ink) */
+.df-cd{border-radius:3%!important;background:transparent!important;box-shadow:0 12px 22px -10px rgba(0,0,0,.65)}
+.df-cd .df-bk{left:13.6%;top:2.4%;width:80.6%;height:95.2%;z-index:1}
+.df-cd .df-bk.blank{background:#EFEDE6}
+.df-cd .df-case{inset:0;z-index:2;background-image:var(--df-case);background-size:100% 100%}
+.df-cd .df-body{left:17%;right:9%;bottom:6%;top:auto;padding:16px 8px 6px;margin:0 -4px;background:linear-gradient(rgba(10,10,14,0),rgba(10,10,14,.78) 38%);border-radius:0 0 2px 2px}
+.df-cd.df-blank .df-body{background:none;color:#1A1A1E;--muted:rgba(26,26,30,.6)}
+.df-cd.df-blank .cf-pips i{background:rgba(26,26,30,.2)}
+
+/* ---------- the music player ---------- */
+.mp-art.df-pl,.sp-art.df-pl{position:relative;background:none!important;box-shadow:none;border-radius:0;overflow:visible}
+.df-pl > i,.df-pl i i{position:absolute;display:block}
+.df-pl .df-cov:not(.df-dl){inset:0}
+.df-pl .df-cov{background-size:cover;background-position:center;background-repeat:no-repeat}
+.df-pl .df-cov.none{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 70%,#fff),var(--ac))}
+
+/* CD: booklet in the case */
+.df-pl.df-cd .df-cov{inset:auto;left:13.6%;top:2.4%;width:80.6%;height:95.2%}
+.df-pl.df-cd .df-case{inset:0;background:var(--df-case) center/100% 100% no-repeat}
+.df-pl.df-cd{border-radius:3%;box-shadow:0 10px 22px -10px rgba(0,0,0,.55)}
+.mp-art.df-pl.df-cd{box-shadow:0 2px 6px rgba(0,0,0,.25)}
+
+/* LP: the record (its label the song cover) slides out of the sleeve to the right on a spring and turns while the
+   song plays; the sheen stays still above it, like a lamp's reflection */
+.df-pl.df-vinyl .df-disc{inset:2.5%;border-radius:50%;box-shadow:0 10px 18px -6px rgba(0,0,0,.6)}
+.df-pl.df-vinyl .df-spin{inset:0;border-radius:50%}
+.df-pl.df-vinyl .df-vin{inset:0;background:var(--df-vin) center/100% 100% no-repeat}
+.df-pl.df-vinyl .df-dl{inset:auto;left:32.8%;top:32.8%;width:34.4%;height:34.4%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(246,238,224,.4)}
+.df-pl.df-vinyl .df-sheen{inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 36deg,rgba(255,255,255,.17),rgba(255,255,255,0) 40deg,rgba(0,0,0,.22) 115deg,rgba(255,255,255,.14) 185deg,rgba(255,255,255,0) 225deg,rgba(0,0,0,.22) 300deg,rgba(255,255,255,.17));
+  -webkit-mask:radial-gradient(circle,transparent 34%,#000 35%,#000 98.5%,transparent 100%);mask:radial-gradient(circle,transparent 34%,#000 35%,#000 98.5%,transparent 100%)}
+.sp-art.df-pl.df-vinyl{transform:translateX(-14%);transition:transform .6s cubic-bezier(.22,1.12,.36,1)}
+.sp-art.df-pl.df-vinyl .df-sleeve{inset:0;border-radius:3%;overflow:hidden;box-shadow:0 18px 30px -10px rgba(0,0,0,.75),0 5px 12px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.14)}
+.sp-art.df-pl.df-vinyl .df-sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.18) 0,rgba(0,0,0,.28) 3px,rgba(255,255,255,.08) 7px,transparent 14px),linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 38%,rgba(0,0,0,0) 42%,rgba(0,0,0,.18))}
+.sp-art.df-pl.df-vinyl .df-disc{transform:translateX(26%);transition:transform .68s cubic-bezier(.22,1.16,.36,1)}
+.sp-art.df-pl.df-vinyl.on .df-disc{transform:translateX(41%)}
+.sp-art.df-pl.df-vinyl.on .df-spin{animation:dfSpin 18s linear infinite}
+.mp-art.df-pl.df-vinyl .df-disc{inset:0;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+@keyframes dfSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.sp-art.df-pl.df-vinyl.on .df-spin{animation:none}}
+:root[data-theme="eink"] .df-pl .df-spin{animation:none!important}
