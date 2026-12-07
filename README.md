@@ -29,7 +29,7 @@
 | 🪙 G | 力量、减脂、腰围有真实进步就拿 G，以后在设定里的 G 分商店换主题 |
 | ⌚ 连接高驰 | 授权一次，自动续期，同步健康和活动数据 |
 | 🍽️ 饮食账本 | 在饮食页填总热量和蛋白质、脂肪、碳水、蔬菜，也能逐项记明细，自动算热量缺口和约合多少脂肪；也能粘贴任何在线表格的分享链接（Google 表格、腾讯文档或自己的网址），拉取每日饮食 |
-| 💾 进度文件 | 一键存成 txt 放在手机里，换手机选这个文件就能恢复 |
+| 💾 存档 | 训练、身体数据、饮食导出成一份 CSV 表格，Excel、Numbers、Google 表格都能打开；换手机选这个文件就能恢复 |
 | 🌧️ 天气 | 选任何一个城市，屏幕跟着那里的天气下雨、下雪、起雾 |
 | 🌐 语言 | 简体中文、繁体中文、English |
 | 📲 装到主屏 | 像 App 一样全屏运行，没网也能记 |
@@ -46,15 +46,15 @@
 
 - 所有记录都存在你手机的浏览器里，没有账号，也没有我们的服务器。
 - 高驰由你的浏览器直接连接，不经过第三方。
-- 浏览器偶尔会清空本地数据，记得定期点备份图标保存进度文件。
-- 进度文件不带高驰授权，换手机恢复后重新连一次高驰；它带着你的饮食表格链接，所以不要把它发给别人。
+- 浏览器偶尔会清空本地数据，记得定期点备份图标导出存档。
+- 存档不带高驰授权，换手机恢复后重新连一次高驰；它带着你的饮食表格链接，所以不要把它发给别人。
 - 想断开高驰，在「备份进度」里登出，可以选择保留数据，或只清除高驰同步来的数据。
 
 ## 更多
 
 产品定位、设计取向和现有功能见 [产品说明](docs/PRODUCT.md)，版本记录见 [更新日志](CHANGELOG.md)。
 
-当前版本 **v2.09a**。Alpha 表示已经在日常使用，还在持续打磨。
+当前版本 **v2.10a**。Alpha 表示已经在日常使用，还在持续打磨。
 
 © 2026 vincent0923，保留所有权利。见 [LICENSE](LICENSE)。数字字体 Geist 按 SIL Open Font License 附带，许可见 [fonts/GEIST-OFL.txt](fonts/GEIST-OFL.txt)。「玩具」皮肤照开源的 [Ovio UI](https://ovioui.vercel.app)（MIT）toy 风格用纯 CSS 重做。庆祝用的彩带和粒子来自 [canvas-confetti](https://github.com/catdad/canvas-confetti)（ISC，见 [docs/CANVAS-CONFETTI-LICENSE.txt](docs/CANVAS-CONFETTI-LICENSE.txt)）。部分图标来自 [Lucide](https://lucide.dev)（ISC 许可，见 [docs/LUCIDE-LICENSE.txt](docs/LUCIDE-LICENSE.txt)）。
 
@@ -89,7 +89,7 @@ Most people don't need another training plan. They need a reason to keep going. 
 | 🪙 G | Real progress in strength, fat loss and waist earns G (for Grind), to spend on themes in the barGain store in Settings later |
 | ⌚ COROS connection | Authorize once and it renews itself, syncing your health and activity data |
 | 🍽️ Diet ledger | On the Diet tab, enter total calories plus protein, fat, carbs, and veg, or log item by item and see your calorie gap and the fat it adds up to. It can also pull your daily food from any online table by pasting its link (Google Sheets, Tencent Docs, or your own URL) |
-| 💾 Progress file | Save a txt file to your phone, then pick it to restore on a new one |
+| 💾 Archive | Workouts, body numbers and food exported as one CSV that opens in Excel, Numbers or Google Sheets; pick it to restore on a new phone |
 | 🌧️ Weather | Pick any city and the screen rains, snows or mists with its weather |
 | 🌐 Language | Simplified Chinese, Traditional Chinese, English |
 | 📲 Home screen install | Runs full screen like an app and works offline |
@@ -108,14 +108,14 @@ Switch the language under the avatar › Language.
 
 - Everything stays in your phone's browser. There are no accounts and no servers of ours.
 - Your browser connects to COROS directly, with no third party in between.
-- Browsers sometimes clear local data, so tap the backup icon now and then to save a progress file.
-- The progress file doesn't carry your COROS sign-in, so connect COROS again after restoring on a new phone. It does carry your food table link, so don't send it to other people.
+- Browsers sometimes clear local data, so tap the backup icon now and then to export an archive.
+- The archive doesn't carry your COROS sign-in, so connect COROS again after restoring on a new phone. It does carry your food table link, so don't send it to other people.
 - To disconnect COROS, log out from the Back up panel. You can keep your data or delete only what COROS synced.
 
 ## More
 
 See the [product notes](docs/PRODUCT.md) (in Chinese) for positioning, design principles, and how things work today, and the [changelog](CHANGELOG.md) for version history.
 
-Current version: **v2.09a**. Alpha means it's in daily use and still being refined.
+Current version: **v2.10a**. Alpha means it's in daily use and still being refined.
 
 © 2026 vincent0923. All rights reserved. See [LICENSE](LICENSE). The Geist number font is included under the SIL Open Font License; see [fonts/GEIST-OFL.txt](fonts/GEIST-OFL.txt). The Toy skin follows the toy look of the open-source [Ovio UI](https://ovioui.vercel.app) (MIT), redone in plain CSS. Celebration confetti comes from [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC; see [docs/CANVAS-CONFETTI-LICENSE.txt](docs/CANVAS-CONFETTI-LICENSE.txt)). Some icons come from [Lucide](https://lucide.dev) (ISC license; see [docs/LUCIDE-LICENSE.txt](docs/LUCIDE-LICENSE.txt)).

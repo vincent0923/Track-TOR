@@ -1,4 +1,4 @@
-/* ---------- backup: compact text, "PP2z:" + base64(deflate(json)); shared by both pages ---------- */
+/* ---------- backup: the pieces of the progress object (pack / unpack) that the archive CSV (js/archive.js) is made from; older progress files ("PP2z:" + base64(deflate(json))) are still read ---------- */
 /* metric columns in a backup row, in this order; new columns are only ever appended */
 const MK=["pullups","weight","waist","sleep","sleepH","weightC","hrv","rhr","active","steps","ex","exP","exL","gm","sv"];   /* gm (v1.46a): hand-logged main exercise other than pull-ups, {id: value}; sv (v1.91a): Strava workouts {k, p, l} */
 /* session keys in S: u = push, l = pull, t = the third training day (added in v1.41a) */
@@ -42,24 +42,15 @@ function unpack(j){
     const doc={date:d,xs:noted?(v[0].length?v[0]:null):v};if(noted)doc.note=v[1];return [d,doc]})):null;
   return {sessions,metrics,diet,settings:j.g?Object.assign({},GDEF,j.g):null,extras:j.x||null,dayx,su:typeof j.su==="string"?j.su:""};
 }
-const b64e=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
-async function encodeBackup(){
-  const json=JSON.stringify(pack());
-  if(window.CompressionStream){try{const st=new Blob([json]).stream().pipeThrough(new CompressionStream("deflate-raw"));return "PP2z:"+b64e(new Uint8Array(await new Response(st).arrayBuffer()))}catch(e){}}
-  return "PP2:"+json;
-}
+/* the archive CSV (js/archive.js) or an older progress file ("PP2z:"/"PP2:"; still read, no longer written) */
 async function decodeBackup(text){
+  if(typeof isArchive==="function"&&isArchive(text))return unpack(csvToPack(text));
   text=text.trim().replace(/\s+/g,"");
   if(text.startsWith("PP2z:")){const st=new Blob([b64d(text.slice(5))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return unpack(JSON.parse(await new Response(st).text()))}
   if(text.startsWith("PP2:"))return unpack(JSON.parse(text.slice(4)));
   const j=JSON.parse(text); if(j&&j.app==="pushpull")return {sessions:j.sessions||{},metrics:j.metrics||{}};
   throw new Error("bad");
-}
-function backupFileName(){
-  const d=new Date();
-  const stamp=d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes());
-  return T("薄g进度","bG-progress")+"-"+stamp+".txt";
 }
 
 /* ---------- 每 5 天自动提醒备份进度（防浏览器清缓存丢数据） ---------- */

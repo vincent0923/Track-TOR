@@ -16,7 +16,7 @@
 - 给别的 AI 派任务时：一件事一个，写清楚要改哪些文件、不许碰哪些、怎么算做完。Gemini 自动审 PR 的补充规则在 `.gemini/review-rules.md`。
 
 ## 发版
-- 现在的版本号是 v2.09a。只有加了新功能才升版本号；只改视觉或音效的不升、不写 CHANGELOG。
+- 现在的版本号是 v2.10a。只有加了新功能才升版本号；只改视觉或音效的不升、不写 CHANGELOG。
 - 版本号三处同步：`index.html` 里的 `#ver`，`README.md` 中英文各一处。`CHANGELOG.md` 加一条，中英双语。产品有变化时同步 `docs/PRODUCT.md`。
 - 出包：`npm run sync`，再 `cd android && /opt/gradle/bin/gradle assembleRelease`（给用户的一律是 release 包），装包发给用户。安装包的版本名取 `index.html` 的 `#ver`，版本号取提交总数，不手改；新会话的仓库常是浅克隆（只有最近几十个提交），先 `git fetch --unshallow origin`，不然版本号变小、手机装不上（`build.gradle` 遇到浅克隆会直接报错）。
 - 签名：debug 和 release 都用 App 自己的钥匙（别名 `bgc`，PKCS12，指纹 SHA-256 `64:E3:AF:8E…16:4A`），钥匙和密码不进仓库，放在用户的 Google 表格「薄gc 钥匙」（id `12FA3skcqahwy-LgbEFtpd2hrUiOJvOe734PomLH4OOQ`，B2 别名、B3 密码、B4 钥匙的 base64、B5 指纹）；新会话编译前读出来还原成 `~/.bgc/bgc.p12` 和 `~/.bgc/keystore.properties`（storeFile、storePassword、keyAlias、keyPassword）。`android/app/build.gradle` 读这个文件，没有它就退回本机的 debug 钥匙，装不上用户手机上的版本，发包前一定要还原。

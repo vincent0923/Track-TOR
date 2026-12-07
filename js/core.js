@@ -182,7 +182,7 @@ function dropZeroSets(){let n=0;const clean=arr=>{if(!Array.isArray(arr))return 
   Object.values(state.sessions||{}).forEach(doc=>{if(!doc)return;if(doc.sets)Object.keys(doc.sets).forEach(id=>doc.sets[id]=clean(doc.sets[id]));(doc.xs||[]).forEach(it=>it.sets=clean(it.sets))});
   Object.values(state.dayx||{}).forEach(d=>(d&&d.xs||[]).forEach(it=>it.sets=clean(it.sets)));return n}
 function lsSave(){
-  try{localStorage.setItem(DATA_K,JSON.stringify(state));lsOk=true}catch(e){if(lsOk){lsOk=false;toast(T("这个浏览器不允许保存，请先保存进度文件","This browser can't save data — save a progress file now"))}}
+  try{localStorage.setItem(DATA_K,JSON.stringify(state));lsOk=true}catch(e){if(lsOk){lsOk=false;toast(T("这个浏览器不允许保存，请先导出存档","This browser can't save data — export an archive now"))}}
 }
 
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}

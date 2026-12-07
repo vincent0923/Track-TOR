@@ -1,5 +1,5 @@
 /* 薄g main interface: settings sheets. Training plan, profile, goals, the food table link, charts &
-   watch calories, backup and restore (the progress file, js/backupcore.js), the first-visit welcome and the
+   watch calories, backup and restore (the archive CSV, js/archive.js), the first-visit welcome and the
    5-day backup reminder. Editors use the shared .mask > .sheet look (css/p1.css). */
 (function(){
 const PASTE_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8"/></svg>';
@@ -111,14 +111,14 @@ function openWatch(){const full=!!st().watchFull;
 /* which of COROS's numbers to sync (inside the COROS panel) */
 function syncChipsHtml(){return '<p class="eyebrow" style="margin-top:14px">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
 function syncChipsBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-pressed",String(on));lsSave();renderAll();buzz(8)})}
-/* backup: the progress file (js/backupcore.js); iPhone home-screen apps save through the share sheet */
-async function saveBackup(){const name=backupFileName(),file=new File([await encodeBackup()],name,{type:"text/plain"});
+/* backup: the archive CSV (js/archive.js; older progress files still restore); iPhone home-screen apps save through the share sheet */
+async function saveBackup(){const name=archiveName(),file=new File([archiveCsv()],name,{type:"text/csv"});
   if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(file);
-    try{await B.saveFile({data,name,mime:"text/plain"});markBackedUp();toast(T("已存到 下载/薄g："+name,"Saved to Download/薄g: "+name))}
-    catch(e){try{await B.share({data,name,mime:"text/plain"});markBackedUp()}catch(e2){toast(T("保存失败，请再试一次","Couldn't save; try again"))}}
+    try{await B.saveFile({data,name,mime:"text/csv"});markBackedUp();toast(T("已存到 下载/薄g："+name,"Saved to Download/薄g: "+name))}
+    catch(e){try{await B.share({data,name,mime:"text/csv"});markBackedUp()}catch(e2){toast(T("保存失败，请再试一次","Couldn't save; try again"))}}
     return}
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent);
-  if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});markBackedUp();toast(T("进度文件已保存","Progress file saved"))}catch(e){if(!e||e.name!=="AbortError")toast(T("保存失败，请再试一次","Couldn't save; try again"))}return}
+  if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});markBackedUp();toast(T("存档已保存","Archive saved"))}catch(e){if(!e||e.name!=="AbortError")toast(T("保存失败，请再试一次","Couldn't save; try again"))}return}
   const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);
   markBackedUp();toast(T("已保存 "+name,"Saved "+name))}
 function applyImport(j){state.sessions=j.sessions;state.metrics=j.metrics;if(j.diet)state.diet=j.diet;if(j.settings)state.settings=j.settings;if(j.dayx)state.dayx=j.dayx;
@@ -126,10 +126,10 @@ function applyImport(j){state.sessions=j.sessions;state.metrics=j.metrics;if(j.d
   if(j.su){try{localStorage.setItem(SHEET_URL_K,j.su)}catch(e){}}
   lsSave();engPlanAll();renderAll();toast(T("进度已导入","Progress imported"))}
 function openBackup(){const t=lastBackupTs();
-  const S=sheet(T("备份进度","Backup"),'<p class="calc-msg" style="margin:0">'+T("记录都存在这台手机的浏览器里，浏览器偶尔会清空。存一个进度文件，换手机或出问题时选它恢复。高驰授权不在里面，换手机后重新连一次高驰。","Your records live in this phone's browser, which sometimes clears data. Save a progress file and pick it to restore on a new phone or after a problem. Your COROS sign-in isn't in it; connect COROS again on a new phone.")+'</p>'
+  const S=sheet(T("备份进度","Backup"),'<p class="calc-msg" style="margin:0">'+T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone.")+'</p>'
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
-    +'<button class="btn" type="button" data-bksave style="height:48px;font-size:15px;width:100%">'+T("保存进度文件","Save a progress file")+'</button>'
-    +'<button class="btn ghost" type="button" data-bkload style="height:48px;font-size:15px;width:100%">'+T("从进度文件恢复","Restore from a progress file")+'</button><input type="file" accept=".txt,text/plain" data-bkfile hidden>'
+    +'<button class="btn" type="button" data-bksave style="height:48px;font-size:15px;width:100%">'+T("导出存档","Export archive")+'</button>'
+    +'<button class="btn ghost" type="button" data-bkload style="height:48px;font-size:15px;width:100%">'+T("从存档恢复","Restore from archive")+'</button><input type="file" accept=".csv,.txt,text/csv,text/plain" data-bkfile hidden>'
     +'<p class="calc-msg" id="bkm"></p><div class="row" id="bkc" hidden style="gap:8px"><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="btn recsave" type="button" data-bkyes style="width:auto;padding:0 18px">'+T("导入","Import")+'</button></div>'
     ,'<span></span>');
   let pending=null;
@@ -137,7 +137,7 @@ function openBackup(){const t=lastBackupTs();
   S.q("[data-bkload]").addEventListener("click",()=>S.q("[data-bkfile]").click());
   S.q("[data-bkfile]").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value="";
     if(txt.trim().startsWith("PP2g:")){giftImport(txt.trim());return}
-    let j;try{j=await decodeBackup(txt)}catch(err){toast(T("这不是有效的进度文件","Not a valid progress file"));return}
+    let j;try{j=await decodeBackup(txt)}catch(err){toast(T("这不是薄g的存档","Not a bG archive"));return}
     pending=j;const n=Object.values(j.sessions).filter(s=>s&&s.done).length,m=Object.keys(j.metrics).length,d=j.diet?Object.keys(j.diet).length:0;
     S.q("#bkm").textContent=T("含 "+n+" 次完成训练、"+m+" 天身体数据"+(d?"、"+d+" 天饮食":"")+"，导入会覆盖当前进度。","Contains "+n+" finished sessions, "+m+" days of body data"+(d?", "+d+" days of food":"")+". Importing replaces current progress.");S.q("#bkc").hidden=false});
   S.q("[data-bkno]").addEventListener("click",()=>{pending=null;S.q("#bkc").hidden=true;S.q("#bkm").textContent=""});
@@ -149,7 +149,7 @@ function giftImport(txt){let o=null;try{o=JSON.parse(txt.slice(5))}catch(e){}
     const ids=new Set(THEMES.map(t=>t.id));s.buys=s.buys.filter(b=>!ids.has(b.id));s.buys.push({id:key,g:0,d:today()});s.theme=DEF_THEME;lsSave();
     if(typeof applyMode==="function")applyMode();toast(T("主题都锁上了，G 已退回","Themes locked again; your G is back"));if(typeof SFX!=="undefined")SFX.done();return}
   const g=o&&Math.round(+o.g),id=o&&String(o.id||"").slice(0,40);
-  if(!id||!(g>0&&g<=100000)){toast(T("这不是有效的进度文件","Not a valid progress file"));return}
+  if(!id||!(g>0&&g<=100000)){toast(T("这不是薄g的存档","Not a bG archive"));return}
   const s=st(),key="gift:"+id;s.buys=s.buys||[];if(s.buys.some(b=>b.id===key)){toast(T("这份 G 已经加过了","This G was already added"));return}
   s.buys.push({id:key,g:-g,d:today()});lsSave();toast("+"+g+" G");if(typeof celebrate==="function")celebrate(6,1);if(typeof SFX!=="undefined")SFX.done()}
 /* plans to unlock: push/pull, free training and your own plan come with the app; the other presets cost G (bought ones
@@ -257,7 +257,7 @@ window.p1Open=k=>{if(typeof closeSheet==="function")closeSheet(true);OPEN[k]()};
 /* first visit and the 5-day backup reminder */
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem("tracktor-p1-welcomed")==="1"}catch(e){}
   if(FRESH&&!seen){try{localStorage.setItem("tracktor-p1-welcomed","1")}catch(e){}openWelcome();return}
-  if(backupRemindDue()){const S=sheet(T("该备份进度了","Time to back up"),'<p class="calc-msg" style="margin:0">'+T("浏览器偶尔会清空本地数据，建议每 5 天存一次进度文件。","Browsers sometimes clear local data; save a progress file every 5 days or so.")+'</p>','<button class="btn ghost" type="button" data-later>'+T("以后","Later")+'</button><button class="btn recsave" type="button" data-now style="width:auto;padding:0 18px">'+T("现在保存","Save now")+'</button>');
+  if(backupRemindDue()){const S=sheet(T("该备份进度了","Time to back up"),'<p class="calc-msg" style="margin:0">'+T("浏览器偶尔会清空本地数据，建议每 5 天导出一次存档。","Browsers sometimes clear local data; export an archive every 5 days or so.")+'</p>','<button class="btn ghost" type="button" data-later>'+T("以后","Later")+'</button><button class="btn recsave" type="button" data-now style="width:auto;padding:0 18px">'+T("现在导出","Export now")+'</button>');
     S.q("[data-later]").addEventListener("click",()=>{markBackedUp();S.close()});S.q("[data-now]").addEventListener("click",()=>{S.close();saveBackup()})}},900);
 /* drop-down lists open the app's own picker instead of the phone's: a panel titled with what is being picked, a close
    button, the options with a tick on the current one. The <select> stays in the page showing the value (taps pass

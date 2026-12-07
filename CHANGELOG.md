@@ -6,6 +6,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.10a] — 2026-12-07
+
+### 改动 / Changed
+- ✅ **存档换成表格**：「备份进度」导出的不再是看不懂的 txt，而是一份 CSV 表格，Excel、Numbers、Google 表格都能打开：每次训练的每一组、每一样食物和它的热量、每天的体重腰围等身体数据，一行一样，带日期、单位和备注。它同时就是备份：换手机或出问题时选它恢复，在表格里改过的数（一组的个数、体重、食物热量）也照改过的恢复。旧的 txt 进度文件照样能恢复。
+- ✅ **Archive is now a spreadsheet**: Backup exports a CSV instead of an opaque txt. It opens in Excel, Numbers or Google Sheets, one row per set, food (with calories) and body number, with date, unit and note. It is also the backup: pick it to restore, and numbers you edited in the spreadsheet (a set, a weight, a food's calories) come back as edited. Older txt progress files still restore.
+
 ## [v2.09a] — 2026-12-07
 
 ### 新增 / Added
