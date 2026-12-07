@@ -117,6 +117,5 @@ html[data-mode="dark"] .df-pl.df-vinyl .df-disc::after{content:"";position:absol
 .df-pl.df-vinyl .df-sleeve .df-cov{inset:var(--lp-bw,0)}
 .df-pl.df-vinyl .df-sleeve::after{z-index:5}
 /* LP in the focus page: sized so the record in the middle and one either side (records peeking out included) show
-   whole and just fit; records further out fade away (cfNear, css/mdflow.css) */
+   whole and just fit; records further out fade away (cfNear, css/focus-cflow.css) */
 html.vinylflow:not([data-ipod]) .cflow{--cf:min(250px,46vw)}
-html.vinylflow:not([data-ipod]) .cflow .cf-card.cf-card,html.vinylflow:not([data-ipod]) .cflow .cf-rw{animation:cfTurn linear both,cfNear linear both;animation-timeline:--cfv,--cfv}

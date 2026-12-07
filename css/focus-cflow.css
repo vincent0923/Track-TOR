@@ -43,7 +43,10 @@
    pulled one slot in towards the middle; 640px of perspective */
 .cflow{--cf:150px;--slot:100px;position:relative;width:100%;height:calc(var(--cf)*1.75 + 18px);margin-top:4px}
 /* on the phone the records are bigger, the reflection cut shorter so the page still fits */
-html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);height:calc(var(--cf)*1.4 + 18px);margin-bottom:calc(var(--cf)*-.12)}
+/* sized so the record in the middle and one either side show whole and just fit the screen (a neighbour's outer edge
+   sits about 0.98 × --cf from the middle); records further out fade away (cfNear: the timeline runs over seven slots,
+   a slot is 1/7 of it). MD Flow and Vinyl Flow set their own --cf */
+html:not([data-ipod]) .cflow{--cf:min(260px,48vw);--slot:calc(var(--cf)*.6667);height:calc(var(--cf)*1.4 + 18px);margin-bottom:calc(var(--cf)*-.12)}
 /* the row is exactly six slots wide, as in the demo (wider than the phone; what sticks out is never seen), so each
    neighbour lands one slot out and five records show */
 .cf-scroll{position:absolute;top:0;bottom:0;left:calc(50% - var(--slot)*3);right:calc(50% - var(--slot)*3);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;perspective:640px;outline:none;-webkit-user-select:none;user-select:none}
@@ -148,3 +151,5 @@ html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);h
 .cflow .cf-mini .mcc>.cf-card.cf-card{position:absolute;left:0;top:0;margin:0;transform:scale(var(--mcs,.17));transform-origin:0 0;animation:none!important;opacity:1;
   -webkit-box-reflect:unset!important;pointer-events:none;will-change:auto;transition:none}
 .cflow .cf-mini .mcc .df-spin{animation:none!important}
+@supports (animation-timeline:view()){html:not([data-ipod]) .cflow .cf-slot>.cf-card.cf-card,html:not([data-ipod]) .cflow .cf-rw{animation:cfTurn linear both,cfNear linear both;animation-timeline:--cfv,--cfv}}
+@keyframes cfNear{0%,26%{opacity:0}33%,67%{opacity:1}74%,100%{opacity:0}}
