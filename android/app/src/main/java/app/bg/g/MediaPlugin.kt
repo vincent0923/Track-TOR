@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.media.MediaMetadata
 import android.media.session.MediaController
+import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Build
@@ -36,7 +37,7 @@ class MediaPlugin : Plugin() {
     private val msm get() = context.getSystemService(MediaSessionManager::class.java)
     private val listener get() = ComponentName(context, MediaListener::class.java)
     private fun granted() = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
-    private fun controllers(): List<MediaController> = if (!granted()) emptyList() else runCatching { msm.getActiveSessions(listener) }.getOrDefault(emptyList())
+    private fun controllers(): List<MediaController> = if (!granted()) emptyList() else runCatching { msm.getActiveSessions(listener).filter { it.packageName != context.packageName } }.getOrDefault(emptyList())
     private fun label(pkg: String) = runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
     private fun png(d: Drawable?, size: Int = 96): String? { d ?: return null
         val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888); val c = Canvas(b); d.setBounds(0, 0, size, size); d.draw(c)
@@ -110,7 +111,30 @@ class MediaPlugin : Plugin() {
         if (!watching) { runCatching { msm.addOnActiveSessionsChangedListener(sessions, listener, main); watching = true } }
         hook(controllers()); call.resolve(JSObject().put("granted", true))
     }
-    override fun handleOnDestroy() { if (watching) runCatching { msm.removeOnActiveSessionsChangedListener(sessions) }; hook(null) }
+    override fun handleOnDestroy() { if (watching) runCatching { msm.removeOnActiveSessionsChangedListener(sessions) }; hook(null); mine?.release(); mine = null }
+
+    /* bG's own media session, while the page itself plays (Spotify inside bG, the free radio): the WebView makes
+       none, so headphone keys (AirPods squeeze, double squeeze), the lock screen and the car would reach nobody.
+       The page reports what plays (own {on, playing, title, artist}); the keys come back as "key" events
+       {cmd: toggle / next / prev} */
+    private var mine: MediaSession? = null
+    @PluginMethod fun own(call: PluginCall) { main.post {
+        if (call.getBoolean("on") != true) { mine?.run { isActive = false; release() }; mine = null; call.resolve(); return@post }
+        val ms = mine ?: MediaSession(context, "bG").also { m -> mine = m
+            val key = { c: String -> notifyListeners("key", JSObject().put("cmd", c)) }
+            m.setCallback(object : MediaSession.Callback() {
+                override fun onPlay() { key("play") }
+                override fun onPause() { key("pause") }
+                override fun onStop() { key("pause") }
+                override fun onSkipToNext() { key("next") }
+                override fun onSkipToPrevious() { key("prev") } }, main) }
+        val playing = call.getBoolean("playing") == true
+        ms.setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+            PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP)
+            .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f).build())
+        ms.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, call.getString("title") ?: "")
+            .putString(MediaMetadata.METADATA_KEY_ARTIST, call.getString("artist") ?: "").build())
+        ms.isActive = true; call.resolve() } }
 
     @PluginMethod fun control(call: PluginCall) {
         val pkg = call.getString("pkg"); val action = call.getString("action")

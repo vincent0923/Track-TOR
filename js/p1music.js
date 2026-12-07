@@ -54,7 +54,7 @@ function spNow(){const s=SP.st;if(!s)return null;if(SP.free&&FR.a)return FR.a.cu
 async function spPull(){if(SP.demo||SP.busy||SP.free||SP.sys)return;try{const j=await spApi("/me/player");
     if(!j||!j.item)SP.st=j&&j.device?{title:"",artist:"",art:"",dur:0,pos:0,playing:false,vol:j.device.volume_percent,device:j.device.name,idle:true}:null;
     else{const it=j.item;SP.st={id:it.id,title:it.name,artist:(it.artists||[]).map(a=>a.name).join(", ")||(it.show&&it.show.name)||"",art:spCover((it.album||it).images),
-      dur:it.duration_ms,pos:j.progress_ms||0,playing:!!j.is_playing,ctx:j.context&&j.context.uri,shuf:!!j.shuffle_state,smart:!!j.smart_shuffle,rep:j.repeat_state||"off",vol:j.device&&j.device.volume_percent,device:j.device&&j.device.name}}
+      dur:it.duration_ms,pos:j.progress_ms||0,playing:!!j.is_playing,ctx:j.context&&j.context.uri,shuf:!!j.shuffle_state,smart:!!j.smart_shuffle,rep:j.repeat_state||"off",vol:j.device&&j.device.volume_percent,device:j.device&&j.device.name,did:j.device&&j.device.id}}
     SP.at=Date.now();spPaint()}catch(e){if(e.message==="auth"){spSetMode("");spPaint()}}}
 /* ---------- in the app: Spotify plays right here (Web Playback SDK), no Spotify app on the phone needed ----------
    The page is a Spotify Connect device named 薄gc; everything else (playlists, pause, skip) still goes through the
@@ -276,7 +276,16 @@ function spGroove(){const de=document.documentElement,s=SP.st,on=!!(s&&s.playing
   const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=12;const x=c.getContext("2d");x.drawImage(im,0,0,12,12);
     const d=x.getImageData(0,0,12,12).data;let best=null,bs=-1;for(let k=0;k<d.length;k+=4){const r=d[k],g=d[k+1],b=d[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,sc=sat*(mx/255);if(sc>bs){bs=sc;best=[r,g,b]}}
     if(best)de.style.setProperty("--alb","rgb("+best.join(",")+")")}catch(e){}};im.src=s.art}
-function spPaint(){spGroove();if(typeof lampSync==="function")lampSync();let el=document.getElementById("mini");const on=SP.demo||SP.free||SP.sys||(spMode()==="on"&&SP.tok);
+/* in the App, while bG itself plays (Spotify inside bG, the free radio), a native media session takes the headphone
+   keys (MediaPlugin own); the phone's player mode leaves them to that player */
+const SPO={k:"",bound:0};
+function spOwn(){const bm=IN_APP&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BgMedia;if(!bm||!bm.own)return;const s=SP.st;
+  const on=!!s&&!SP.sys&&!SP.demo&&(SP.free||(spMode()==="on"&&!!SPW.dev&&s.did===SPW.dev));
+  const k=on?[s.playing,s.title,s.artist].join("|"):"";if(k===SPO.k)return;SPO.k=k;
+  if(on&&!SPO.bound){SPO.bound=1;bm.addListener("key",e=>{const c=e&&e.cmd,p=!!(SP.st&&SP.st.playing);
+    if(c==="next"||c==="prev")spCmd(c);else if(c==="play"&&!p||c==="pause"&&p)spCmd("toggle")})}
+  try{bm.own(on?{on:true,playing:!!s.playing,title:s.title||"",artist:s.artist||""}:{on:false})}catch(e){}}
+function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync();let el=document.getElementById("mini");const on=SP.demo||SP.free||SP.sys||(spMode()==="on"&&SP.tok);
   document.body.classList.toggle("has-mini",!!on);if(!on){if(el)el.remove();if(window.LS_SUB&&LS_SUB.el)lySub();return}
   if(!el){el=document.createElement("div");el.id="mini";el.className="mini-pl";document.body.appendChild(el);
     el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(b.dataset.sp==="lysub"){if(Date.now()-(LS_SUB.held||0)<700)return;lySubToggle();return}if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}spOpen()});
