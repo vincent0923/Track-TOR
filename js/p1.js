@@ -905,7 +905,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* the blind box: 100 G for something you don't have yet (a theme, or a cover style for the music player and Cover
    Flow), picked at random, shown on a scratch card. The cover styles can only be had this way */
 const BOX_G=100;
-const BOX_FX=[{id:"fx:mdflow",name:"MD Flow",img:"img/mdflow/amber.webp"},{id:"fx:vinylflow",name:"Vinyl Flow",img:"img/vinylflow/vinyl-sleeve-portrait.webp"},{id:"fx:cdflow",name:"CD Flow",img:"img/cdflow/jewel-clear.webp"}];
+const BOX_FX=[{id:"fx:mdflow",name:"MD Flow",img:"img/mdflow/amber.webp"},{id:"fx:vinylflow",name:"Vinyl Flow",img:"img/vinylflow/vinyl-black.webp"},{id:"fx:cdflow",name:"CD Flow",img:"img/cdflow/jewel-clear.webp"}];
 const fxOwned=id=>(state.settings.buys||[]).some(b=>b&&b.id===id);
 function boxLeft(){return THEMES.filter(t=>!themeOwned(t.id)).map(th=>({th})).concat(BOX_FX.filter(f=>!fxOwned(f.id)).map(fx=>({fx})))}
 function iconSheet(){const cur=iconCur(),bal=coinTotal();

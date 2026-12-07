@@ -140,6 +140,9 @@
   /* the sleeve takes a dark wash of its song cover's colour: the cover's average, weighted to its colourful pixels and
      lifted to a clear mid tone; read once per cover (a cover that can't be read leaves the sleeve plain black) */
   const TINT = new Map();
+  /* each cover gets one of three sleeves, the same every time: printed to the edge, a thin border in a dark shade of
+     the cover's colour, or a wide border of old paper */
+  function frameOf(u){ let h = 0; for(let i = Math.max(0, u.length - 64); i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) >>> 0; return h % 3; }
   function dfTint(u){
     if(TINT.has(u)) return TINT.get(u);
     TINT.set(u, "");
@@ -185,10 +188,12 @@
       const body = '<div class="df-body"><h2>' + esc(NS(e)) + '</h2>'
         + '<div class="df-meta"><p class="cf-sum n">' + sum + (a.length ? '<small>' + U(e.unit) + '</small>' : '') + '</p>'
         + '<span class="cf-pips">' + a.map(x => '<i' + (x.d ? ' class="dn"' : '') + '></i>').join("") + '</span></div></div>';
+      const fr = cov ? frameOf(cov) : 0;
       const face = k === "flat" ? '<i class="df-bk"' + art + '></i><i class="cf-bev" aria-hidden="true"></i>' : k === "vinyl"
-        ? '<i class="df-shd"></i><i class="df-lab' + (cov ? '' : ' blank') + '"' + art + '></i><i class="df-slv"></i><i class="df-tint"></i>'
+        ? '<i class="df-disc"><i class="df-spin"><i class="df-vin"></i><i class="df-dl' + (cov ? '' : ' blank') + '"' + art + '></i></i><i class="df-sheen"></i></i>'
+          + '<i class="df-sleeve df-fr' + fr + '"><i class="df-art' + (cov ? '' : ' blank') + '"' + art + '></i><i class="df-wear"></i></i>'
         : '<i class="df-bk' + (cov ? '' : ' blank') + '"' + art + '></i><i class="df-case"></i>';
-      return '<div class="cf-card df-card df-' + k + (cov ? '' : ' df-blank') + (tint ? ' df-tinted' : '') + (cls || "") + '"'
+      return '<div class="cf-card df-card df-' + k + (cov ? '' : ' df-blank') + (tint ? ' df-tinted' : '') + (k === "vinyl" ? ' df-f' + fr : '') + (cls || "") + '"'
         + (cov && k === "vinyl" ? ' data-df-cov="' + esc(cov) + '"' : '') + (tint ? ' style="--df-tint:' + tint + '"' : '')
         + ' data-i="' + i + '" role="option" aria-selected="' + (i === run.ex) + '">'
         + face + body + '</div>';
@@ -205,7 +210,10 @@
     const cov = '<i class="df-cov' + (bg.i ? '' : ' none') + '"></i>';
     el.innerHTML = k === "cd"
       ? cov + '<i class="df-case"></i>'
-      : '<i class="df-disc"><i class="df-spin"><i class="df-vin"></i>' + cov.replace("df-cov", "df-cov df-dl") + '</i><i class="df-sheen"></i></i><i class="df-sleeve">' + cov + '</i>';
+      : '<i class="df-disc"><i class="df-spin"><i class="df-vin"></i>' + cov.replace("df-cov", "df-cov df-dl") + '</i><i class="df-sheen"></i></i><i class="df-sleeve df-fr' + (bg.i ? frameOf(bg.i) : 0) + '">' + cov + '<i class="df-wear"></i></i>';
+    /* the sleeve's thin border takes the cover's colour once it's read */
+    const u = (/url\(["']?([^"')]+)["']?\)/.exec(bg.i || "") || [])[1];
+    if(k === "vinyl" && u){ el.dataset.dfCov = u; const t = dfTint(u); if(t){ el.style.setProperty("--df-tint", t); el.classList.add("df-tinted"); } }
     if(bg.i) el.querySelectorAll(".df-cov").forEach(c => { c.style.backgroundImage = bg.i; if(bg.s) c.style.backgroundSize = bg.s; if(bg.r) c.style.backgroundRepeat = bg.r; if(bg.p) c.style.backgroundPosition = bg.p; });
   }
   if(typeof window.spPaint === "function"){

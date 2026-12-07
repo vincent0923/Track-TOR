@@ -4,7 +4,7 @@
    Active only under html.vinylflow / html.cdflow; the artwork is read only then. Nothing here moves but the record
    turning (transform only); shadows sit on still layers, and dark mode tones the bright rims down with a dark layer
    masked by the artwork itself (no filter). */
-html.vinylflow{--df-slv:url(../img/vinylflow/vinyl-sleeve-portrait.webp);--df-vin:url(../img/vinylflow/vinyl-black.webp)}
+html.vinylflow{--df-vin:url(../img/vinylflow/vinyl-black.webp)}
 html.cdflow{--df-case:url(../img/cdflow/jewel-black.webp)}
 html.cdflow[data-mode="light"]{--df-case:url(../img/cdflow/jewel-clear.webp)}
 
@@ -18,23 +18,37 @@ html.cdflow[data-mode="light"]{--df-case:url(../img/cdflow/jewel-clear.webp)}
 .df-card .cf-pips i{width:4.5px;height:4.5px;background:rgba(255,255,255,.24)}
 .df-card .cf-pips i.dn{background:var(--ac)}
 
-/* LP: a portrait card the shape of the photo (768 × 1133, transparent round the record): the song cover shows through
-   the label hole, the paper below the mouth takes a dark wash of the cover's colour (--df-tint, with the thumb notch
-   cut out), and the words sit at its foot */
-html.vinylflow:not([data-ipod]) .cflow{height:calc(var(--cf)*2 + 18px);margin-bottom:calc(var(--cf)*-.5)}
-.cflow .cf-card.cf-card.df-vinyl{--dfw:calc(var(--cf)*.8);width:var(--dfw);height:calc(var(--dfw)*1.475);margin-left:calc(var(--dfw)/-2);background:transparent;border-radius:0;overflow:visible}
-.df-vinyl .df-shd{left:0;right:0;top:32.19%;bottom:0;border-radius:6px;box-shadow:0 16px 24px -10px rgba(0,0,0,.7),0 4px 10px -4px rgba(0,0,0,.4)}
-.df-vinyl .df-lab{left:33.06%;top:21.92%;width:33.97%;height:23.04%;border-radius:50%;z-index:1}
-.df-vinyl .df-lab.blank{background:radial-gradient(circle,#141518 0 6%,#EFEDE6 7% 100%)}
-.df-vinyl .df-slv{inset:0;z-index:2;background-image:var(--df-slv);background-size:100% 100%}
-.df-vinyl .df-tint{left:0;right:0;top:32.19%;bottom:0;z-index:3;border-radius:0 0 6px 6px;display:none;
-  background:linear-gradient(165deg,rgba(var(--df-tint),.30),rgba(var(--df-tint),.15) 55%,rgba(var(--df-tint),.07)),linear-gradient(rgba(0,0,0,0) 60%,rgba(0,0,0,.16));
-  -webkit-mask:radial-gradient(5.34% 4.1% at 50% 0,transparent 96%,#000 100%);mask:radial-gradient(5.34% 4.1% at 50% 0,transparent 96%,#000 100%)}
-.df-vinyl.df-tinted .df-tint{display:block}
-.df-vinyl .df-body{left:8%;right:8%;bottom:5%}
+/* LP: a square sleeve with the record peeking out on its right (the record behind it, its label the cover too; only
+   the record in front turns, slowly). The sleeve is one of three (js/discflow.js frameOf): printed to the edge, a thin
+   border in a dark shade of the cover's colour (--df-tint), or a wide border of old paper; worn paper over it all, and
+   the words on a dark wash at its foot */
+.cflow .cf-card.cf-card.df-vinyl{--dfw:calc(var(--cf)*.84);width:var(--dfw);height:var(--dfw);top:calc((var(--cf) - var(--dfw))/2);margin-left:calc(var(--dfw)*-.57);background:transparent;border-radius:0;overflow:visible;box-shadow:none}
+.df-vinyl i i{position:absolute;display:block}
+.df-card.df-vinyl .df-disc{left:18.9%;top:2.4%;width:95.3%;height:95.3%;z-index:1;border-radius:50%;box-shadow:0 12px 20px -6px rgba(0,0,0,.6)}
+.df-card.df-vinyl .df-spin,.df-card.df-vinyl .df-vin,.df-card.df-vinyl .df-sheen{inset:0;border-radius:50%}
+.df-card.df-vinyl .df-vin{background:var(--df-vin) center/100% 100% no-repeat}
+.df-card.df-vinyl .df-dl{left:32.8%;top:32.8%;width:34.4%;height:34.4%;border-radius:50%;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(246,238,224,.38),0 0 0 1px rgba(0,0,0,.45)}
+.df-card.df-vinyl .df-dl.blank{background:#EFEDE6}
+.df-card.df-vinyl .df-sheen{pointer-events:none;
+  background:conic-gradient(from 36deg,rgba(255,255,255,.17),rgba(255,255,255,0) 40deg,rgba(0,0,0,.22) 115deg,rgba(255,255,255,.14) 185deg,rgba(255,255,255,0) 225deg,rgba(0,0,0,.22) 300deg,rgba(255,255,255,.17));
+  -webkit-mask:radial-gradient(circle,transparent 34%,#000 35%,#000 98.5%,transparent 100%);mask:radial-gradient(circle,transparent 34%,#000 35%,#000 98.5%,transparent 100%)}
+html[data-mode="dark"] .df-card.df-vinyl .df-sheen{opacity:.55}
+.cflow .cf-card.df-vinyl[aria-selected="true"] .df-spin{animation:dfSpin 18s linear infinite}
+.cflow .cf-rw .df-spin{animation:none!important}
+.df-card.df-vinyl .df-sleeve{inset:0;z-index:2;overflow:hidden;background:var(--lp-frame,#E7DECB);box-shadow:0 18px 34px -10px rgba(0,0,0,.72),0 4px 10px -2px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.14)}
+.df-card.df-vinyl .df-art{inset:var(--lp-bw,0);background-size:cover;background-position:center;box-shadow:0 0 0 .5px rgba(0,0,0,.22)}
+.df-card.df-vinyl .df-art.blank{background:#2A2B30}
+/* a faded print: lifted blacks, a warm cast and the spine crease on the left (drawn over the art, no filter) */
+.df-card.df-vinyl .df-art::after,.df-pl.df-vinyl .df-sleeve .df-cov::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,252,246,.30) 0,rgba(255,252,246,.16) 2%,rgba(0,0,0,.22) 4%,rgba(255,255,255,.10) 5%,transparent 9%),linear-gradient(150deg,rgba(248,242,232,.11),rgba(248,242,232,.03) 45%,rgba(16,14,18,.12)),rgba(214,190,150,.1)}
+.df-vinyl .df-wear{inset:0;z-index:4;pointer-events:none;background:url(../img/vinylflow/sleeve-wear.webp) center/100% 100% no-repeat;opacity:.4}
+.df-vinyl .df-fr0{--lp-bw:0px}
+.df-vinyl .df-fr1{--lp-bw:1.9%;--lp-frame:color-mix(in srgb,rgb(var(--df-tint,40,57,76)) 45%,#10141A)}
+.df-vinyl .df-fr2{--lp-bw:4.2%;--lp-frame:#E7DECB}
+.cflow .df-card.df-vinyl .df-body{left:var(--lp-bw,0);right:var(--lp-bw,0);bottom:var(--lp-bw,0);z-index:5;padding:32px 12px 8px;background:linear-gradient(180deg,rgba(12,12,16,0),rgba(12,12,16,.44) 45%,rgba(12,12,16,.8))}
+.df-vinyl.df-f1 .df-body{--lp-bw:1.9%}.df-vinyl.df-f2 .df-body{--lp-bw:4.2%}
 .cflow .df-vinyl.df-vinyl h2{text-shadow:0 1px 6px rgba(0,0,0,.45)}
-.df-vinyl.df-tinted .cf-pips i.dn{background:rgb(var(--df-tint))}
-html[data-mode="dark"] .df-vinyl .df-slv::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.1);-webkit-mask:var(--df-slv) center/100% 100%;mask:var(--df-slv) center/100% 100%}
+.df-vinyl .cf-pips i.dn{background:#fff}
 
 /* CD: the cover is the booklet behind the case's front; the words sit on a dark band along its foot (on a blank paper
    insert, in ink) */
@@ -66,7 +80,7 @@ html[data-mode="dark"] .df-cd .df-case::after,html[data-mode="dark"] .df-pl.df-c
    The small player shows a sliver of the record and stays still; the big player card and the full player slide the
    record out on a spring and turn it while the song plays. The sheen stays still above the record, like a lamp's
    reflection */
-.df-pl.df-vinyl .df-sleeve{inset:0;z-index:2;border-radius:4px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16)}
+.df-pl.df-vinyl .df-sleeve{inset:0;z-index:2;border-radius:2px;overflow:hidden;background:var(--lp-frame,#E7DECB);box-shadow:0 4px 10px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.16)}
 .df-pl.df-vinyl .df-sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.2) 0,rgba(0,0,0,.3) 4%,rgba(255,255,255,.08) 7%,transparent 12%),linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 38%,rgba(0,0,0,0) 42%,rgba(0,0,0,.18))}
 .df-pl.df-vinyl .df-disc{inset:4%;z-index:1;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.5);transform:translateX(24%);transition:transform .6s cubic-bezier(.22,1.15,.36,1)}
 .df-pl.df-vinyl .df-spin{inset:0;border-radius:50%}
@@ -99,3 +113,5 @@ html[data-mode="dark"] .df-pl.df-vinyl .df-disc::after{content:"";position:absol
 .df-flat .df-bk{inset:0;z-index:1;border-radius:inherit}
 .df-flat .df-body{left:0;right:0;bottom:0;padding:24px 12px 8px;background:linear-gradient(rgba(10,10,14,0),rgba(10,10,14,.8) 40%)}
 .df-flat .cf-bev{z-index:5}
+.df-pl.df-vinyl .df-sleeve .df-cov{inset:var(--lp-bw,0)}
+.df-pl.df-vinyl .df-sleeve::after{z-index:5}
