@@ -304,14 +304,12 @@ function heroBackLater(){clearTimeout(heroBackT);heroBackT=setTimeout(()=>{const
   if(c<0||c===heroI%deck.length||!fsHost("hero")||(typeof run!=="undefined"&&run)||document.hidden||!$("#v-train")||$("#v-train").hidden||document.querySelector("#sheet.on")){if(c>=0&&c!==heroI%deck.length)heroBackLater();return}
   heroFlip(c)},15000)}
 addEventListener("pointerdown",()=>{if(heroBackT)heroBackLater()},{capture:true,passive:true});
-/* a session left unfinished past the next 4 am after its first tick, and at least 6 hours on (so morning and evening
-   of one day stay one session, a late night running past midnight isn't cut, and the next morning starts fresh), was
-   never started:
+/* a session left unfinished past the next 4 am after its first tick (so morning and evening of one day stay one
+   session, a late night running past midnight isn't cut, and the next morning starts fresh) was never started:
    the sets done go to the extra practice of the day they were done (that day's finished session, or dayx), and the
    session goes back to how it was planned, untouched, so the engine plans it again. doc.st (ms, this phone only) is
    when the first set was ticked; an older doc.sd (a date) counts from the end of that day */
-const STALE_GAP=6*36e5;
-function staleAt(st){const d=new Date(st);d.setHours(4,0,0,0);if(d.getTime()<=st)d.setDate(d.getDate()+1);return Math.max(d.getTime(),st+STALE_GAP)}
+function staleAt(st){const d=new Date(st);d.setHours(4,0,0,0);if(d.getTime()<=st)d.setDate(d.getDate()+1);return d.getTime()}
 function heroCloseStale(){const now=Date.now();let n=0;
   for(const [sid,doc] of Object.entries(state.sessions)){if(!doc||doc.done||!doc.sets||(typeof run!=="undefined"&&run&&run.doc===doc))continue;
     const p=BYID[sid],arr=Object.values(doc.sets);if(!p||!arr.some(a=>Array.isArray(a)&&a.some(x=>x&&x.d)))continue;
