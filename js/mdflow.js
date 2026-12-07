@@ -1,7 +1,7 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
    Unlocked in Effects for 360 G (3 × 120 G theme price).
    Applies ONLY to Cover Flow themes (never iPod themes).
-   Uses 14 factory-matched photorealistic MiniDisc shells (window.MD_ART in js/mdflow-art.js),
+   Uses 23 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below),
    with an optional Effects toggle ("随机混搭滑盖") to mix-and-match shutters (window.MD_SHUTTERS). */
 (function(){
   const MDF_PRICE = 360;            /* 3 themes × 120 G */
@@ -9,7 +9,12 @@
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
   const MDF_KEY = PREFIX + "mdflow";
   const MDMIX_KEY = PREFIX + "mdmix";
-  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "zebra", "himd", "crimson", "sailor", "butterfly", "emerald", "bronze", "obsidian", "gold", "violet", "teal"];
+  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "himd", "crimson", "sailor", "butterfly", "emerald", "bronze", "obsidian", "gold", "violet", "teal", "skyline", "bridge", "dusk", "signal"];
+  /* the artwork is plain files (768 px shells, 310×207 shutters), referenced only by rules under html.mdflow, so the
+     phone reads them only once MDFlow is on */
+  const MD_DIR = "img/mdflow/";
+  window.MD_ART = Object.fromEntries(MD_DISCS.map(id => [id, MD_DIR + id + ".webp"]));
+  window.MD_SHUTTERS = Object.fromEntries(MD_DISCS.map(id => [id, MD_DIR + "shutter-" + id + ".webp"]));
   const MD_SALT = Math.floor(Math.random() * 1e6);
 
   const MD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -109,39 +114,29 @@
   function mdVerifyArt(){
     const art = window.MD_ART;
     if(!art) return;
-    const toDecode = [];
-    for(const id of MD_DISCS){
-      if(MD_VERIFIED.has(id) || !art[id]) continue;
-      MD_VERIFIED.add(id);
-      const u = art[id];
-      const comma = typeof u === "string" ? u.indexOf(",") : -1;
-      const b64 = comma > 0 ? u.slice(comma + 1) : "";
-      if(!b64 || b64.length < 100 || (b64.length % 4) !== 0){
-        MD_BAD.add(id);
-        continue;
-      }
-      toDecode.push([id, u]);
-    }
     mdRebuildArtCss();
-    /* Defer Image decode check to idle time so startup and first swipe stay 120Hz smooth */
-    if(toDecode.length && typeof Image === "function"){
-      const runCheck = () => {
-        for(const [id, u] of toDecode){
-          const im = new Image();
-          im.onerror = () => {
-            if(!MD_BAD.has(id)){
-              MD_BAD.add(id);
-              mdRebuildArtCss();
-              MD_ART_META.clear();
-              mdSync(true);
-            }
-          };
-          im.src = u;
-        }
-      };
-      if(typeof requestIdleCallback === "function") requestIdleCallback(runCheck, { timeout: 2500 });
-      else setTimeout(runCheck, 1200);
-    }
+    /* a file that won't decode drops out of the rotation, so a blank shell never shows; checked only while MDFlow is
+       on (that is when the files are read anyway), at idle time */
+    if(typeof Image !== "function" || !document.documentElement.classList.contains("mdflow")) return;
+    const toDecode = MD_DISCS.filter(id => !MD_VERIFIED.has(id) && art[id]);
+    if(!toDecode.length) return;
+    toDecode.forEach(id => MD_VERIFIED.add(id));
+    const runCheck = () => {
+      for(const id of toDecode){
+        const im = new Image();
+        im.onerror = () => {
+          if(!MD_BAD.has(id)){
+            MD_BAD.add(id);
+            mdRebuildArtCss();
+            MD_ART_META.clear();
+            mdSync(true);
+          }
+        };
+        im.src = art[id];
+      }
+    };
+    if(typeof requestIdleCallback === "function") requestIdleCallback(runCheck, { timeout: 2500 });
+    else setTimeout(runCheck, 1200);
   }
 
   /* Return only discs whose artwork is loaded and valid so a blank/transparent shell can never appear */
@@ -150,36 +145,6 @@
     if(!art) return MD_DISCS;
     const ok = MD_DISCS.filter(id => !!art[id] && !MD_BAD.has(id));
     return ok.length ? ok : MD_DISCS;
-  }
-
-  /* Self-heal: if an older cached index.html omitted art shards 8-11, load them dynamically */
-  let mdShardsRequested = false;
-  function mdEnsureArtShards(){
-    mdVerifyArt();
-    if(mdShardsRequested || typeof document === "undefined" || !document.head) return;
-    const art = window.MD_ART || {};
-    const missing = [
-      ["sailor", "js/mdflow-art-8.js"],
-      ["emerald", "js/mdflow-art-9.js"],
-      ["obsidian", "js/mdflow-art-10.js"],
-      ["teal", "js/mdflow-art-11.js"]
-    ].filter(([k]) => !art[k]);
-    if(!missing.length) return;
-    mdShardsRequested = true;
-    let left = missing.length;
-    for(const [, src] of missing){
-      const sc = document.createElement("script");
-      sc.src = src + "?v=42";
-      sc.async = true;
-      sc.onload = sc.onerror = () => {
-        if(--left <= 0){
-          mdVerifyArt();
-          MD_ART_META.clear();
-          mdSync(true);
-        }
-      };
-      document.head.appendChild(sc);
-    }
   }
 
   function mdRgbToHsl(r, g, b){
@@ -203,7 +168,7 @@
     smoke:     { neu: 1, h: 220, l: 36, s: .08, light: 0 },
     clear:     { neu: 1, h: 210, l: 55, s: .08, light: 1 },
     sony80:    { neu: 1, h: 215, l: 70, s: .07, light: 1 },
-    zebra:     { neu: 1, bw: 1,  h: 40, l: 50, s: .04, light: 1 },
+    signal:    { neu: 1, bw: 1,  h: 0,  l: 55, s: .03, light: 1 },
     sonyes:    { neu: 1, h: 45,  l: 86, s: .06, light: 2 },
     crimson:   { neu: 0, h: 356, l: 42, s: .70, light: 0 },
     amber:     { neu: 0, h: 26,  l: 52, s: .70, light: 0 },
@@ -217,7 +182,10 @@
     himd:      { neu: 0, h: 218, l: 40, s: .72, light: 0 },
     cobalt:    { neu: 0, h: 226, l: 34, s: .68, light: 0 },
     violet:    { neu: 0, h: 274, l: 46, s: .58, light: 0 },
-    sailor:    { neu: 0, h: 335, l: 70, s: .36, light: 1 }
+    sailor:    { neu: 0, h: 335, l: 70, s: .36, light: 1 },
+    skyline:   { neu: 0, h: 196, l: 55, s: .80, light: 1 },
+    bridge:    { neu: 0, h: 64,  l: 55, s: .70, light: 1 },
+    dusk:      { neu: 0, h: 284, l: 28, s: .50, light: 0 }
   };
   const MD_ART_META = new Map();
   const MD_ART_PEND = new Map();
@@ -428,6 +396,7 @@
   function mdSync(refreshFocus){
     const on = mdFlowActive();
     document.documentElement.classList.toggle("mdflow", on);
+    if(on) mdVerifyArt();
     if(on && typeof cfMusicOn === "function" && cfMusicOn() && typeof spMdCovers === "function" && typeof SP !== "undefined" && SP.tok && !SP.demo){
       spMdCovers();
     }
@@ -702,7 +671,7 @@
     };
   }
 
-  mdEnsureArtShards();
+  mdRebuildArtCss();
   mdDedupBuys();
   mdSync(false);
 })();
