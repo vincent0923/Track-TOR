@@ -49,7 +49,7 @@ html[data-mode="dark"] .df-cd{box-shadow:0 12px 24px -10px rgba(0,0,0,.75),inset
 html[data-mode="dark"] .df-cd .df-case::after,html[data-mode="dark"] .df-pl.df-cd .df-case::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.16);-webkit-mask:var(--df-case) center/100% 100%;mask:var(--df-case) center/100% 100%}
 
 /* ---------- the music player ---------- */
-.mp-art.df-pl,.sp-art.df-pl{position:relative;background:none!important;box-shadow:none;border-radius:0;overflow:visible}
+.mp-art.df-pl,.sp-art.df-pl{position:relative;background:none!important;box-shadow:none!important;border:0!important;outline:0!important;border-radius:0!important;overflow:visible}
 .df-pl > i,.df-pl i i{position:absolute;display:block}
 .df-pl .df-cov:not(.df-dl){inset:0}
 .df-pl .df-cov{background-size:cover;background-position:center;background-repeat:no-repeat}
@@ -58,8 +58,9 @@ html[data-mode="dark"] .df-cd .df-case::after,html[data-mode="dark"] .df-pl.df-c
 /* CD: booklet in the case */
 .df-pl.df-cd .df-cov{inset:auto;left:13.6%;top:2.4%;width:80.6%;height:95.2%}
 .df-pl.df-cd .df-case{inset:0;background:var(--df-case) center/100% 100% no-repeat}
-.df-pl.df-cd{border-radius:3%;box-shadow:0 10px 22px -10px rgba(0,0,0,.55)}
-.mp-art.df-pl.df-cd{box-shadow:0 2px 6px rgba(0,0,0,.25)}
+/* the case's own shadow is on the case layer: the art box itself never draws an edge, whatever the theme gives it */
+.df-pl.df-cd .df-case{border-radius:3%;box-shadow:0 10px 22px -10px rgba(0,0,0,.55)}
+.mp-art.df-pl.df-cd .df-case{box-shadow:0 2px 6px rgba(0,0,0,.25)}
 
 /* LP: the sleeve (the song cover, a spine crease and a little gloss) with the record behind it, its label the cover too.
    The small player shows a sliver of the record and stays still; the big player card and the full player slide the
