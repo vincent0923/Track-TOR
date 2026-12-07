@@ -1,7 +1,9 @@
 /* 薄g · a frame meter for checking smoothness on the phone itself: hold the version line at the foot of Settings for
    the hold time to switch it on or off (tracktor-p1-fps, off by default). A small pill at the top: frames per second,
    the slowest frame and how many frames ran long (over one and a half of the usual) in the last two seconds. Its frame
-   loop runs only while it is on */
+   loop runs only while it is on. On the Cover Flow focus page a tap on the pill runs a speed test: the records are
+   swiped across and back once as they are, then once with each costly ingredient left out for that run only, and the
+   frame rate of each run is listed (a tap closes the list), so the phone itself shows what costs the frames */
 (function(){
   const K = (typeof PK === "string" ? PK : "tracktor-p1-") + "fps";
   let el = null, raf = 0, last = 0, d = [], t = 0;
@@ -19,9 +21,44 @@
     }
     raf = requestAnimationFrame(tick);
   }
+  const LAB = [
+    [T("原样", "As is"), ""],
+    [T("无倒影", "No reflections"), ".cflow .cf-card.cf-card{-webkit-box-reflect:unset!important}"],
+    [T("无立体", "No 3D depth"), ".cf-rail,.cf-slot{transform-style:flat!important}"],
+    [T("不转动", "No turning"), ".cflow .cf-card.cf-card{animation:none!important}"],
+    [T("无毛玻璃", "No frosted glass"), "*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"],
+    [T("无阴影", "No shadows"), "#focus *,.mini-pl,.mini-pl *{box-shadow:none!important;text-shadow:none!important;filter:none!important}"],
+    [T("只留卡片", "Records only"), "#focus *:not(.cflow,.cflow *,:has(.cflow)),.mini-pl,.wxl{visibility:hidden!important}"]];
+  let busy = false;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function sweep(sc, to){
+    const g = []; let l = 0, go = true;
+    const f = n => { if(l) g.push(n - l); l = n; if(go) requestAnimationFrame(f); };
+    requestAnimationFrame(f); sc.scrollTo({ left: to, behavior: "smooth" }); await wait(1100); go = false;
+    return g;
+  }
+  async function lab(){
+    const sc = document.querySelector("#focus .cf-scroll"), sl = sc && sc.querySelector(".cf-slot");
+    if(busy || !sc || !sl) return;
+    busy = true; cancelAnimationFrame(raf); raf = 0;
+    const sw = sl.offsetWidth, n = sc.querySelectorAll(".cf-slot").length, home = sc.scrollLeft, i0 = Math.round(home / sw),
+      far = (i0 < n / 2 ? Math.min(n - 1, i0 + 4) : Math.max(0, i0 - 4)) * sw, st = document.createElement("style"), out = [];
+    document.head.appendChild(st);
+    for(let k = 0; k < LAB.length; k++){
+      el.textContent = (k + 1) + "/" + LAB.length + " · " + LAB[k][0];
+      st.textContent = LAB[k][1]; await wait(500);
+      const g = (await sweep(sc, far)).concat(await sweep(sc, home)), s2 = g.slice().sort((a, b) => a - b);
+      out.push([LAB[k][0], Math.round(g.length / (g.reduce((a, b) => a + b, 0) / 1000)), Math.round(s2[Math.floor(s2.length * .95)] || 0)]);
+    }
+    st.remove();
+    el.classList.add("lab"); el.innerHTML = out.map(r => "<div><span>" + r[0] + "</span><b>" + r[1] + " fps</b><small>" + r[2] + " ms</small></div>").join("")
+      + "<div><span>" + (document.documentElement.dataset.theme || "") + (document.documentElement.classList.contains("mdflow") ? " · MD" : "") + "</span><b>" + innerWidth + "×" + innerHeight + "</b><small>×" + devicePixelRatio + "</small></div>";
+    el.addEventListener("click", () => { el.classList.remove("lab"); busy = false; last = 0; d = []; raf = requestAnimationFrame(tick); }, { once: true });
+  }
   function start(){
     if(el) return;
     el = document.createElement("div"); el.className = "fpsm n"; el.setAttribute("aria-hidden", "true"); el.textContent = "…";
+    el.addEventListener("click", () => { if(!el.classList.contains("lab")) lab(); });
     document.body.appendChild(el); last = 0; d = []; raf = requestAnimationFrame(tick);
   }
   function stop(){ cancelAnimationFrame(raf); raf = 0; if(el) el.remove(); el = null; }

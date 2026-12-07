@@ -1085,6 +1085,9 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 .mcard .bricks{height:120px}
 .mcard .mbody{margin-top:12px}
 .bkread{position:absolute;top:14px;right:14px;font-size:13px;font-weight:700;color:var(--ink);padding:4px 10px;border-radius:999px;background:var(--sub);opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .3s var(--spring);pointer-events:none;white-space:nowrap}
+html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
+.fpsm.lab{top:calc(40px + env(safe-area-inset-top));border-radius:14px;padding:10px 14px;font-size:13px;line-height:20px}
+.fpsm.lab div{display:grid;grid-template-columns:7em 4.5em 3.5em;gap:6px}.fpsm.lab b,.fpsm.lab small{text-align:right}
 .bkread.on{opacity:1;transform:none}
 .bkf{font-size:11px;font-weight:700;margin-top:8px;gap:8px;letter-spacing:.02em}
 .bkf .kd{display:inline-block;width:16px;height:9px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.28)}
