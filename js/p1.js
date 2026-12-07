@@ -159,7 +159,7 @@ function dayCell(s,marks,out){const t=today(),mk=marks[s],kinds=mk?[...mk].filte
   /* more than one training that day (two or three kinds, or a session plus extra practice): the date is cut on the
      diagonal into one colour per training */
   const segs=kinds.length&&mk.has("x")?kinds.concat("muted"):kinds,multi=segs.length>1;
-  const st=kinds.length?' style="--kc:var(--'+kinds[0]+')'+(multi?';--s1:var(--'+segs[0]+');--s2:var(--'+segs[1]+');--s3:var(--'+(segs[2]||segs[1])+');--p1:'+(segs.length>2?'33.4%':'50%')+';--p2:'+(segs.length>2?'66.7%':'100%'):'')+'"':'',inner='<b>'+dateObj(s).getDate()+'</b>';
+  const st=kinds.length?' style="--kc:var(--'+kinds[0]+')'+(multi?';--s1:var(--'+segs[0]+');--s2:var(--'+segs[1]+');--s3:var(--'+(segs[2]||segs[1])+');--p1:'+(segs.length>2?'33.4%':'50%')+';--p2:'+(segs.length>2?'66.7%':'100%'):'')+'"':'',inner='<b>'+dateObj(s).getDate()+'</b>'+(typeof cycOn==="function"&&cycOn()&&(cycPeriod(s)||cycPredicted(s))?'<i class="cycm'+(s>t?' fut':'')+'" aria-hidden="true"></i>':'');
   return s>t?'<div class="dd'+cls+'">'+inner+'</div>':'<button class="dd'+cls+'"'+st+' data-act="calsel" data-d="'+s+'" aria-label="'+(LANG==="en"?MON_EN[dateObj(s).getMonth()]+" "+dateObj(s).getDate():(dateObj(s).getMonth()+1)+"月"+dateObj(s).getDate()+"日")+'">'+inner+'</button>'}
 /* the line under the calendar appears only for a tapped day: what was trained (in that day's colour), the extra
    practice, or a rest day; the pen opens the day to change it or add practice */
@@ -570,11 +570,11 @@ function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],d
 function flapHtml(txt){return '<span class="flap">'+[...txt].map((c,i)=>'<span style="--i:'+i+'">'+c+'</span>').join("")+'</span>'}
 function gapCardHtml(){const {from,to,days,gaps}=gapData();
   /* long windows draw one bar per week so the bars stay readable */
-  let cols=days.map((d,i)=>({g:gaps[i],l:days.length<=14?WD[dateObj(d).getDay()]:""}));
+  let cols=days.map((d,i)=>({g:gaps[i],l:days.length<=14?WD[dateObj(d).getDay()]:"",pm:typeof cycPremen==="function"&&cycPremen(d)}));
   if(days.length>31){cols=[];for(let i=0;i<days.length;i+=7){const ch=gaps.slice(i,i+7).filter(g=>g!=null);cols.push({g:ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null,l:""})}}
   const cm=Math.max(300,...cols.filter(c=>c.g!=null).map(c=>Math.abs(c.g)));
   return '<section class="card gapcard" id="gapCard">'+gapHeadHtml()
-    +'<div class="gchart" data-act="intake" role="button" aria-label="'+T('摄入与消耗','Intake vs burn')+'">'+bricksHtml(cols.map(c=>({n:c.g==null?0:Math.max(1,Math.round(Math.abs(c.g)/cm*8)),c:c.g==null?"":c.g>=0?"var(--good)":"var(--bad)",l:c.l})),true)+'</div>'
+    +'<div class="gchart" data-act="intake" role="button" aria-label="'+T('摄入与消耗','Intake vs burn')+'">'+bricksHtml(cols.map(c=>({n:c.g==null?0:Math.max(1,Math.round(Math.abs(c.g)/cm*8)),c:c.g==null?"":(x=>c.pm?"color-mix(in srgb,"+x+" 50%,var(--card))":x)(c.g>=0?"var(--good)":"var(--bad)"),l:c.l})),true)+'</div>'
     +(days.length?'<div class="row muted" style="font-size:12px;font-weight:600;margin-top:6px"><span>'+dayLabel(from)+'</span><span class="sp"></span><span>'+dayLabel(to)+'</span></div>':'')
     +'</section>'}
 /* the head of the gap card (and of the intake panel): the period, the total and its fat; tap it for the next period */
@@ -846,7 +846,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="puck"><i class="syncdot"></i></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
       +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(last?last.y.toFixed(m.dec):"–")+'<small>'+m.unit+'</small></div><div id="mDelta">'+(last?deltaOf(m,all,chartRange):'')+'</div></div>'
-      +(pts.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+pts[0].y).toFixed(m.dec)+" → "+(+pts[pts.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
+      +(pts.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+pts[0].y).toFixed(m.dec)+" → "+(+pts[pts.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="row muted" style="font-size:12px;font-weight:600;margin-top:6px"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'
         +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+lo.toFixed(m.dec)+'</span><span class="pill">'+T('最高 ','High ')+hi.toFixed(m.dec)+'</span><span class="pill">'+pts.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');

@@ -107,7 +107,7 @@ function xChips(){document.querySelectorAll("#sheetBody .xchip").forEach(ch=>{ho
 function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
   const head=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dt.getDay()]+", "+MON_EN[dt.getMonth()]+" "+dt.getDate():(dt.getMonth()+1)+"月"+dt.getDate()+"日 周"+WD[dt.getDay()];
   const any=ss.length||(xDocFor(d,false)&&(xDocFor(d,false).xs||[]).some(it=>it.sets.some(x=>x.d)));
-  const html='<div class="sh-h"><h3>'+(d===today()?T('今天','Today'):head)+'</h3>'+(any?'<button class="mini" data-act="tshare" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>':'')+'</div>'
+  const html='<div class="sh-h"><h3>'+(d===today()?T('今天','Today'):head)+'</h3>'+(typeof cycOn==="function"&&cycOn()&&d<=today()?'<button class="mini cyck" data-act="cyc" aria-pressed="'+cycPeriod(d)+'" aria-label="'+T('经期','Period')+'">'+CYC_ICON+'</button>':'')+(any?'<button class="mini" data-act="tshare" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>':'')+'</div>'
     +(d===today()?'<p class="muted" style="font-size:12px;margin:-8px 0 12px">'+head+'</p>':'')
     +(ss.length?ss.map(sessHtml).join(''):'<p class="muted" style="font-size:13px">'+T('这天没有完成的训练','No finished session this day')+'</p>')
     +extrasHtml(d)+(editSid?'':'<div class="sh-foot"><button class="mini" data-act="close" aria-label="'+T('保存并关闭','Save and close')+'">'+SAVE_ICON+'</button></div>');
@@ -120,6 +120,7 @@ function changed(){if(typeof engFree==="function"&&engFree())engPlanAll();lsSave
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="cal"){openDay(b.dataset.d);return}
   if(!curDay||!$("#sheet").classList.contains("on")||$("#sheetBody").dataset.day!==curDay)return;
+  if(a==="cyc"){cycToggle(curDay);if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(8);changed();return}
   if(a==="tshare"){if(typeof SFX!=="undefined")SFX.tap();finShare(curDay);return}
   if(a==="dreset"){const sid=b.dataset.sid,p=BYID[sid];if(!p)return;
     holdDone(b,()=>{resetSession(sid);lsSave();changed()},T('再点一次，「'+LAB(p)+'」退回没练的样子（加练会留下）','Tap again to put '+LAB(p)+' back as not done (extra practice stays)'));return}

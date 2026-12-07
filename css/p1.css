@@ -2165,3 +2165,10 @@ html[data-theme="eink"] #lysub p{background:#fff;color:#000;text-shadow:none;box
 .hchev,.calnow,.cal .dd{position:relative}
 .cal .dd::before{width:100%}
 .goalcard .gnone{min-height:44px}
+/* menstrual cycle (js/cycle.js): a dot under period days, a ring on the expected ones; a faint band on the charts */
+.cal .dd .cycm{position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:999px;background:var(--cyc,var(--bad));pointer-events:none}
+.cal .dd .cycm.fut{background:none;box-shadow:inset 0 0 0 1px var(--cyc,var(--bad))}
+.mchart .cycband{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--cyc,var(--bad)) 10%,transparent);pointer-events:none}
+html.eink .mchart .cycband{background:none;border-left:1px dashed var(--ink);border-right:1px dashed var(--ink)}
+.mini.cyck[aria-pressed="true"]{color:var(--cyc,var(--bad))}
+.mini.cyck[aria-pressed="true"] svg path{fill:currentColor}

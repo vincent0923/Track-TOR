@@ -6,6 +6,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.08a] — 2026-12-07
+
+### 新增 / Added
+- ✅ **经期**：个人资料里性别选女时多一个开关（默认关）。打开后，日历那天的面板头部有一滴水的键，点一下记经期；日历在经期的日子下面画一个小点，预计的下一次画空心圈。经期前一周，体重、HRV、静息心率的大图上有一条淡淡的色带，热量缺口的积木变浅。全程不写字。
+- ✅ **Period**: with sex set to female, Profile gains a switch (off by default). Once on, a drop key in the day sheet's header marks a period day; the calendar puts a small dot under period days and a ring under the expected next ones. The week before a period gets a faint band on the weight, HRV and resting-heart-rate charts and lighter bricks in the calorie gap. No words anywhere.
+
 ## [v2.07a] — 2026-12-07
 
 ### 新增 / Added
