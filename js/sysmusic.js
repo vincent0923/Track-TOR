@@ -20,10 +20,14 @@ function sysSpApi(){try{return !!JSON.parse(localStorage.getItem("tracktor-sp")|
 const sysSkip=pkg=>pkg===SYS_SP&&sysSpApi();
 function sysFavRaw(){try{const a=JSON.parse(localStorage.getItem(sysFavK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 function sysFav(){return sysFavRaw().filter(k=>!sysSkip(k)).slice(0,3)}
-const SYS_MUSIC=["com.apple.android.music","com.spotify.music","com.tencent.qqmusic","com.netease.cloudmusic","com.kugou.android","com.kugou.android.lite","cn.kuwo.player","com.luna.music","cmccwm.mobilemusic","com.google.android.apps.youtube.music","com.amazon.mp3","com.aspiro.tidal","deezer.android.app","com.soundcloud.android"];
-const SYS_BOOK=["com.ximalaya.ting.android","fm.qingting.qtradio","bubei.tingshu","com.tencent.weread","com.dragon.read","com.audible.application","au.com.shiftyjelly.pocketcasts","app.podcast.cosmos","com.lizhi.fm"];
+const SYS_MUSIC=["com.apple.android.music","com.spotify.music","com.tencent.qqmusic","com.netease.cloudmusic","com.kugou.android","com.kugou.android.lite","cn.kuwo.player","com.luna.music","cmccwm.mobilemusic","cn.wenyu.bodian","com.google.android.apps.youtube.music","com.amazon.mp3","com.aspiro.tidal","deezer.android.app","com.soundcloud.android","com.qobuz.music","com.pandora.android","com.clearchannel.iheartradio.controller","com.shazam.android"];
+const SYS_BOOK=["com.ximalaya.ting.android","fm.qingting.qtradio","bubei.tingshu","com.xs.fm","com.tencent.weread","com.dragon.read","com.lizhi.fm","app.podcast.cosmos","com.audible.application","au.com.shiftyjelly.pocketcasts","fm.castbox.audiobook.radio.podcast","grit.storytel.app","com.overdrive.mobile.android.libby","com.google.android.apps.podcasts","com.bambuna.podcastaddict"];
 const SYS_OWN=["com.android.bbkmusic","com.miui.player","com.sec.android.app.music","com.heytap.music","com.oppo.music","com.huawei.music","com.android.music","com.google.android.music"];
 function sysRank(p){const i=SYS_MUSIC.indexOf(p.pkg);if(i>=0)return i;if(SYS_BOOK.includes(p.pkg)||/书|听|book|podcast|audible|播客|电台|fm\b/i.test(p.app||""))return 100;if(/潮汐|冥想|白噪|助眠|睡眠|sleep|meditat|calm/i.test(p.app||""))return 250;if(SYS_OWN.includes(p.pkg))return 300;return 200}
+/* apps the user added to the list by hand (Favourite players › Add another app), kept with their names and icons in
+   tracktor-sysfavm like the favourites */
+const sysAddK="tracktor-sysadd";
+function sysAdded(){try{const a=JSON.parse(localStorage.getItem(sysAddK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
 const sysPrefK="tracktor-sysplayer";
 function sysPref(){let v="";try{v=localStorage.getItem(sysPrefK)||""}catch(e){}const A=SYS.all||[],F=sysFav().filter(k=>sysApp(k));
   if(sysSkip(v))v="";
@@ -55,7 +59,8 @@ function sysMark(){const p=sysApp(SYS.pkg||sysPref());return p&&p.icon?'<img cla
 /* the phone lists every app that takes media keys (banks, cloud drives, chat apps too): only the music and
    audiobook players are kept, known by package or by name, and whatever is playing or was picked */
 const SYS_NAME=/音乐|music|听|书|播客|podcast|电台|radio|\bfm\b|audible|喜马拉雅|蜻蜓|酷狗|酷我|汽水|网易云|潮汐|冥想|白噪|abook|audiobook/i;
-function sysKeep(p){if(sysSkip(p.pkg))return false;const k=[].concat(SYS_MUSIC,SYS_BOOK,SYS_OWN);let pick="";try{pick=localStorage.getItem(sysPrefK)||""}catch(e){}
+function sysAudio(p){return [].concat(SYS_MUSIC,SYS_BOOK,SYS_OWN).includes(p.pkg)||sysAdded().includes(p.pkg)||(SYS_NAME.test(p.app||"")&&!/notebook|onenote|记事|笔记/i.test(p.app||""))}
+function sysKeep(p){if(sysSkip(p.pkg))return false;const k=[].concat(SYS_MUSIC,SYS_BOOK,SYS_OWN,sysAdded());let pick="";try{pick=localStorage.getItem(sysPrefK)||""}catch(e){}
   return k.includes(p.pkg)||p.pkg===SYS.pkg||p.pkg===pick||(SYS_NAME.test(p.app||"")&&!/notebook|onenote|记事|笔记/i.test(p.app||""))}
 async function sysPlayers(){if(SYS.players)return SYS.players;try{SYS.all=(await sysBM().players()).players||[]}catch(e){SYS.all=[]}SYS.players=SYS.all.filter(sysKeep);return SYS.players}
 /* back in the app after granting access in the system settings */
@@ -69,26 +74,43 @@ async function sysPick(){await sysPlayers();const F=sysFav().map(sysApp).filter(
   S.q("[data-favs]").addEventListener("click",()=>{S.m.remove();closeSheet(true);setTimeout(()=>p1Open("players"),250)});
   S.m.querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click",async()=>{const pk=b.dataset.pk;try{localStorage.setItem(sysPrefK,pk)}catch(e){}buzz(8);S.close();
     try{const n=await sysBM().now({pref:pk});sysApply(n.np&&n.np.pkg===pk?n.np:null)}catch(e){sysIdle()}spPaint();if(document.querySelector(".sheet.on .sp-full"))spPaintSheet();const h=document.querySelector(".sheet.on .sp-srch");if(h)h.innerHTML=srcMark(1)}))}
-/* Settings › Advanced › Favourite players: the phone's audio apps first; "all apps" below, with a search box, for a
-   player that doesn't say it is one (Tide); the user ticks three */
+/* Settings › Music › Favourite players: only the music and audiobook apps on the phone (known by package or by name),
+   the ticked ones first, then any the user added by hand, then the rest by sysRank; nothing ticked or added ever drops
+   out of the list. Spotify stays listed while it's connected inside bG, greyed out with the reason (sysSkip). "Add
+   another app" searches all the phone's apps for one that doesn't say it plays audio (Tide); an added one stays in the
+   list and is ticked if there's room, until it's held to take it out again. The user ticks three */
 function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
   const S=p1Sheet(T("常用播放器","Favourite players"),'<p class="calc-msg">'+T("勾三个。播放器左上角的图标只在这三个里换，没在放歌时按播放就用最近换到的那个。","Tick three. The player's mark switches among them, and play with nothing playing uses the one you switched to last.")+'</p><div class="setlist" data-favlist><p class="muted">'+T("读取中…","Loading…")+'</p></div>'
-    +'<div data-allbox><button class="btn ghost wide" type="button" data-all>'+T("显示全部 App","Show all apps")+'</button></div>','<span></span>');
-  const row=(p,F)=>{const n=F.indexOf(p.pkg)+1;return '<button class="opt" type="button" data-fv="'+esc(p.pkg)+'" role="checkbox" aria-checked="'+(n>0)+'">'+(p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note)+'<span class="sp">'+esc(p.app)+'</span>'+(n?'<b class="favn">'+n+'</b>':'<i class="favo"></i>')+'</button>'};
-  const tick=k=>{let F=sysFav();if(F.includes(k))F=F.filter(x=>x!==k);else{if(F.length>=3){toast(T("最多三个，先去掉一个","Three at most; untick one first"));buzz([20,30,20]);return}F.push(k)
-      const p=(SYS.all||[]).concat(every||[]).find(x=>x.pkg===k);if(p){const M=sysFavMeta();M[k]={app:p.app,icon:p.icon};try{localStorage.setItem(sysFavMK,JSON.stringify(M))}catch(e){}}}
+    +'<div data-allbox><button class="btn ghost wide" type="button" data-all>'+ICON.plus+T("添加别的 App","Add another app")+'</button></div>','<span></span>');
+  const meta=p=>{const M=sysFavMeta();if(p&&!M[p.pkg]){M[p.pkg]={app:p.app,icon:p.icon};try{localStorage.setItem(sysFavMK,JSON.stringify(M))}catch(e){}}};
+  const row=(p,F)=>{const n=F.indexOf(p.pkg)+1,off=sysSkip(p.pkg);return '<button class="opt" type="button" data-fv="'+esc(p.pkg)+'" role="checkbox" aria-checked="'+(n>0)+'"'+(off?' aria-disabled="true"':'')+'>'+(p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note)
+    +'<span class="sp">'+esc(p.app)+(off?'<small class="muted" style="display:block;font-weight:500">'+T("已连接 Spotify，在薄g 里直接放","Connected to Spotify, plays right in bG")+'</small>':'')+'</span>'+(off?'':n?'<b class="favn">'+n+'</b>':'<i class="favo"></i>')+'</button>'};
+  const tick=k=>{if(sysSkip(k)){buzz([20,30,20]);return}let F=sysFav();if(F.includes(k))F=F.filter(x=>x!==k);else{if(F.length>=3){toast(T("最多三个，先去掉一个","Three at most; untick one first"));buzz([20,30,20]);return}F.push(k)
+      meta((SYS.all||[]).concat(every||[]).find(x=>x.pkg===k))}
     const raw=sysFavRaw(),hid=raw.indexOf(SYS_SP);if(hid>=0&&sysSkip(SYS_SP)&&!F.includes(SYS_SP))F.splice(Math.min(hid,F.length),0,SYS_SP);
     try{localStorage.setItem(sysFavK,JSON.stringify(F))}catch(e){}buzz(8);flipMove(S.m,"[data-fv]","data-fv",draw);if(SP.sys){if(!SP.st||!SP.st.playing)sysIdle();spPaint()}};
-  const draw=()=>{const F=sysFav(),box=S.q("[data-favlist]");if(!box)return;
-    /* the ticked ones (wherever they came from), then the phone's audio apps */
-    const top=F.map(sysApp).filter(Boolean),rest=(SYS.all||[]).filter(p=>!F.includes(p.pkg)&&!sysSkip(p.pkg)).sort((a,b)=>sysRank(a)-sysRank(b)||String(a.app).localeCompare(String(b.app)));
-    box.innerHTML=top.concat(rest).map(p=>row(p,F)).join("")||'<p class="muted">'+T("手机上没找到能放音频的 App","No audio app found on the phone")+'</p>';
-    const all=S.q("[data-alllist]");if(all){const shown=new Set(top.concat(rest).map(p=>p.pkg)),k=q.trim().toLowerCase();
-      all.innerHTML=(every||[]).filter(p=>!shown.has(p.pkg)&&!sysSkip(p.pkg)&&(!k||String(p.app).toLowerCase().includes(k)||p.pkg.includes(k))).map(p=>row(p,F)).join("")||'<p class="muted">'+T("没有找到","Nothing found")+'</p>'}
-    S.m.querySelectorAll("[data-fv]").forEach(b=>b.onclick=()=>tick(b.dataset.fv))};
+  /* an app from all apps: into the list for good, and ticked when there's room */
+  const add=k=>{const p=(every||[]).find(x=>x.pkg===k);if(!p)return;meta(p);const A=sysAdded();if(!A.includes(k)){A.push(k);try{localStorage.setItem(sysAddK,JSON.stringify(A))}catch(e){}}
+    SYS.players=null;if(sysFav().length<3&&!sysFav().includes(k))tick(k);else{buzz(8);flipMove(S.m,"[data-fv]","data-fv",draw)}};
+  const list=()=>{const F=sysFav(),seen=new Set(),out=[],put=p=>{if(p&&!seen.has(p.pkg)){seen.add(p.pkg);out.push(p)}};
+    F.map(sysApp).forEach(put);
+    sysAdded().map(sysApp).forEach(put);
+    (SYS.all||[]).filter(sysAudio).sort((a,b)=>sysRank(a)-sysRank(b)||String(a.app).localeCompare(String(b.app))).forEach(put);
+    if(sysSkip(SYS_SP))put(sysApp(SYS_SP));
+    return out};
+  const draw=()=>{const F=sysFav(),box=S.q("[data-favlist]");if(!box)return;const L=list();
+    box.innerHTML=L.map(p=>row(p,F)).join("")||'<p class="muted">'+T("手机上没找到放音乐或有声书的 App","No music or audiobook app found on the phone")+'</p>';
+    box.querySelectorAll("[data-fv]").forEach(b=>{b.onclick=()=>{if(Date.now()-(b._held||0)<600)return;tick(b.dataset.fv)};
+      /* one added by hand: hold it to take it back out of the list (and out of the three) */
+      if(sysAdded().includes(b.dataset.fv)&&typeof holdBind==="function")holdBind(b,()=>{b._held=Date.now();const k=b.dataset.fv;
+        try{localStorage.setItem(sysAddK,JSON.stringify(sysAdded().filter(x=>x!==k)));localStorage.setItem(sysFavK,JSON.stringify(sysFavRaw().filter(x=>x!==k)))}catch(e){}
+        SYS.players=null;buzz(18);flipMove(S.m,"[data-fv]","data-fv",draw);if(SP.sys){if(!SP.st||!SP.st.playing)sysIdle();spPaint()}})});
+    const all=S.q("[data-alllist]");if(all){const shown=new Set(L.map(p=>p.pkg)),k=q.trim().toLowerCase();
+      all.innerHTML=(every||[]).filter(p=>!shown.has(p.pkg)&&(!k||String(p.app).toLowerCase().includes(k)||p.pkg.includes(k))).slice(0,k?60:30).map(p=>'<button class="opt" type="button" data-add="'+esc(p.pkg)+'">'+(p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note)+'<span class="sp">'+esc(p.app)+'</span>'+ICON.plus+'</button>').join("")||'<p class="muted">'+T("没有找到","Nothing found")+'</p>';
+      all.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>add(b.dataset.add))}};
   S.q("[data-all]").addEventListener("click",async()=>{buzz(6);const box=S.q("[data-allbox]");box.innerHTML='<p class="muted">'+T("读取中…","Loading…")+'</p>';
     try{every=(await bm.apps()).apps||[]}catch(e){every=[]}
-    box.innerHTML='<p class="eyebrow" style="margin:6px 0 8px">'+T("全部 App","All apps")+'</p><input data-sel data-allq placeholder="'+T("搜索 App，比如 潮汐","Search apps, e.g. Tide")+'" autocomplete="off"><div class="setlist" data-alllist style="margin-top:10px"></div>';
-    S.q("[data-allq]").addEventListener("input",e=>{q=e.target.value;flipMove(S.m,"[data-fv]","data-fv",draw)});draw()});
+    box.innerHTML='<p class="eyebrow" style="margin:6px 0 8px">'+T("添加别的 App","Add another app")+'</p><input data-sel data-allq placeholder="'+T("搜索 App，比如 潮汐","Search apps, e.g. Tide")+'" autocomplete="off"><div class="setlist" data-alllist style="margin-top:10px"></div>';
+    S.q("[data-allq]").addEventListener("input",e=>{q=e.target.value;draw()});draw();S.q("[data-allq]").focus()});
   SYS.players=null;sysPlayers().then(draw)}
 if(window.p1Reg&&IN_APP)p1Reg("players",sysFavPanel);
