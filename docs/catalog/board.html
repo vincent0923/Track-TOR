@@ -7,8 +7,8 @@
 <script>
 /* ?t=theme&m=light|dark&only=component-id ; CSS path differs between the repo (../../css) and the published page (css) */
 (function(){var q=new URLSearchParams(location.search),de=document.documentElement,t=q.get("t")||"aurora",m=q.get("m")||"light";
-  var FIX={ipu2:"dark",tm4:"dark",skeuo:"light",braun:"light",forest:"dark"};
-  de.dataset.theme=t;de.dataset.mode=FIX[t]||m;if(FIX[t])de.dataset.fixed="";if(["toy","tm4","braun","dyson"].includes(t))de.dataset.gloss="";if(["ipc","ipu2","ipclr","ipsmk","ipylw","ipgrn","ipice"].includes(t))de.dataset.ipod="";if(["sysbo","halo","lidk","sunoc","blobe","bwby","rwbr","hicon","forest"].includes(t))de.dataset.base="aurora";
+  var FIX={ipu2:"dark",tm4:"dark",braun:"light",forest:"dark"};
+  de.dataset.theme=t;de.dataset.mode=FIX[t]||m;if(FIX[t])de.dataset.fixed="";if(["toy","tm4","braun","dyson"].includes(t))de.dataset.gloss="";if(["ipc","ipu2","ipclr","ipsmk","ipylw","ipgrn"].includes(t))de.dataset.ipod="";if(["sysbo","halo","sunoc","blobe","forest"].includes(t))de.dataset.base="aurora";
   de.style.setProperty("--lx","30%");de.style.setProperty("--ly","10%");de.style.setProperty("--rot","0deg");de.style.setProperty("--rt",".5");
   /* the app's style sheets, in index.html's order */
   document.write(["p1","focus-cflow","native-polish","focus-ipod","ipod-hd","ipod-thumbs","mdflow","discflow"].map(f=>'<link rel="stylesheet" href="../../css/'+f+'.css">').join(""));de.classList.add("mdflow","vinylflow","cdflow");window.BASE="../../";

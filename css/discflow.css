@@ -107,7 +107,7 @@ html[data-mode="dark"] .df-pl.df-vinyl .df-disc::after{content:"";position:absol
 .sp-art.df-pl.df-vinyl.on .df-spin{animation:dfSpin 18s linear infinite}
 @keyframes dfSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.df-pl .df-spin{animation:none!important}}
-:root[data-theme="eink"] .df-pl .df-spin{animation:none!important}
+
 /* plain Cover Flow with song covers (js/discflow.js flatOn): the cover sharp and full, the words on a dark band at the bottom.
    The bands under the words on CD, LP and these covers all fade in like MD Flow's label: clear at the top, solid by 45% */
 .cflow .cf-card.cf-card.df-flat{background:#141518}

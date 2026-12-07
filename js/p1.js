@@ -61,13 +61,10 @@ const DEF_THEME="sysbo";
 const THEMES=[{id:"sysbo",base:"aurora",zh:"默认",en:"Default",price:0,sw:["#E4E4EC","#F4513A","#000000","#F4513A"],dz:"默认主题：亮是灰白底、墨色字、橘红强调；暗是纯黑底",de:"Light: pale grey, ink, orange-red; dark: pure black"},
   {id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:120,dz:"原来的默认主题：亮是石膏灰配绿，暗是夜空配青色极光",de:"The former default: plaster grey with green; dark night sky with cyan aurora",sw:["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
   {id:"toy",gloss:1,zh:"糖果塑料",en:"Candy Plastic",price:90,sw:["#F4F1EA","#EB3B24","#130C21","#9DF03A"],dz:"塑料按键、积木柱子、点阵底板",de:"Plastic keys, brick bars, a dotted board"},
-  {id:"eink",zh:"墨水屏",en:"E-Ink",price:120,sw:["#ECEBE6","#111111","#161616","#E6E5E0"],dz:"电子书屏：纸白底、墨黑字、细黑框、翻页时闪一下",de:"An e-reader screen: paper white, ink black, thin black rules, a flash as the page turns"},
   {id:"aqua",zh:"水晶胶",en:"Aqua",price:120,sw:["#EEF0F3","#2F7DE0","#3B4048","#3A8AF0"],dz:"亮：蓝色水晶胶按钮、细条纹底、拉丝金属窗、半透明程序坞；暗：石墨灰的同一套",de:"Light: blue gel buttons, pinstripes, brushed-metal windows, a translucent dock; dark: the same in slate graphite"},
   {id:"halo",base:"aurora",lamp:1,lampK:30,zh:"暖光玻璃",en:"Warm Glass",price:120,sw:["#B9AEA2","#F5D9B0","#221C16","#E9A35C"],dz:"磨砂玻璃按键、底下透出暖光；亮是麦色墙面，暗是关了灯的麦色桌面",de:"Frosted glass keys with warm light glowing through; light is a wheat wall, dark a wheat desk with the lights off"},
-  {id:"ipod",zh:"白瓷",en:"Porcelain",price:120,lit:1,sw:["#FBFBFA","#2F7BEA","#151516","#2F7BEA"],dz:"高光白瓷面板、镀铬边、点按转盘",de:"Glossy porcelain face, chrome rim, a click wheel"},
   /* single-look themes: fix is the one mode they come in; the header switch hides */
   {id:"tm4",gloss:1,lamp:1,lampK:90,zh:"钴蓝磨砂",en:"Frosted Cobalt",price:120,fix:"dark",sw:["#123A6B","#2D76C6","#FFFFFF","#FF6E30"],dz:"圆柱按键、点阵屏、发光指示灯",de:"Cylinder keys, a dot-matrix screen, glowing LEDs"},
-  {id:"skeuo",zh:"拉丝铝 · 霓虹",en:"Brushed Alloy",price:120,fix:"light",sw:["#86888D","#C4C6CA","#18191B","#1FF5DC"],dz:"金属旋钮、黑色表圈、青色霓虹",de:"Metal knobs, a black bezel, cyan neon"},
   {id:"braun",gloss:1,zh:"米白烤漆",en:"Cream Enamel",price:90,fix:"light",sw:["#D8D5CA","#F6F5EF","#1C1B18","#FFAA6E"],dz:"方键、凹碟、滚花拨盘",de:"Square keys, concave dishes, a fluted dial"},
   {id:"dyson",gloss:1,zh:"粉瓷 · 铜蓝",en:"Rose Ceramic · Copper Blue",price:120,lit:1,sw:["#EDDBD3","#C46F6C","#141936","#D49A5E"],dz:"亮：奶白陶瓷机身配玫瑰金属；暗：普鲁士蓝哑光配金铜；旋纹按钮、滤网纹样",de:"Light: cream ceramic with rose metal; dark: Prussian blue matte with rich copper; spun-ring buttons, filter grille"},
   /* iPod family (ipod:1): html[data-ipod]; the focus page becomes the player, a Now Playing screen over a click wheel (ipRender) */
@@ -77,12 +74,8 @@ const THEMES=[{id:"sysbo",base:"aurora",zh:"默认",en:"Default",price:0,sw:["#E
   {id:"ipylw",ipod:1,zh:"陶瓷柠黄",en:"Ceramic Lemon",price:120,sw:["#EECE5C","#EDBB28","#5E5A3C","#F1F0EA"],dz:"亮：柠黄亮面陶瓷机身、黄转盘；暗：同色深釉",de:"Light: Glossy lemon ceramic, a yellow wheel; dark: the same in a deep glaze"},
   {id:"ipgrn",ipod:1,zh:"陶瓷青绿",en:"Ceramic Sage",price:120,sw:["#78A874","#679A57","#3E5640","#EDF1EC"],dz:"亮：青绿亮面陶瓷机身、绿转盘；暗：同色深釉",de:"Light: Glossy sage ceramic, a green wheel; dark: the same in a deep glaze"},
   /* palette themes: the default theme's build in other colours (base:"aurora" → html[data-base]) */
-  {id:"lidk",base:"aurora",zh:"亮 · 暗",en:"Light · Dark",price:120,sw:["#F7F7FB","#F4513A","#22222E","#F4513A"],dz:"亮：白底、墨色字、橘红强调；暗：深靛蓝底",de:"Light: white, ink, orange-red; dark: deep indigo"},
   {id:"sunoc",base:"aurora",zh:"日落 · 海洋",en:"Sunset · Ocean",price:120,sw:["#FDDDD8","#C8402C","#12385E","#4FA8F2"],dz:"亮：日落桃粉、砖红强调；暗：深海蓝、天蓝强调",de:"Light: sunset peach with brick red; dark: deep ocean blue with sky blue"},
   {id:"blobe",base:"aurora",zh:"花开 · 莓果",en:"Blossom · Berry",price:120,sw:["#FFE0F5","#C556B6","#3A3466","#8F87F0"],dz:"亮：花瓣粉、紫红强调；暗：莓果紫、薰衣草强调",de:"Light: petal pink with magenta; dark: berry purple with lavender"},
-  {id:"bwby",base:"aurora",zh:"蓝白 · 黑黄",en:"Blue & White · Black & Yellow",price:120,sw:["#DCEBFA","#0A5BA8","#1A1704","#FFE000"],dz:"亮：浅蓝白、深蓝强调；暗：黑底黄字",de:"Light: pale blue and white with deep blue; dark: yellow on black"},
-  {id:"rwbr",base:"aurora",zh:"红白 · 蓝红",en:"Red & White · Blue & Red",price:120,sw:["#FAE2E4","#DC143C","#04203F","#E8146E"],dz:"亮：浅粉白、正红强调；暗：藏青底、玫红强调",de:"Light: pale pink-white with crimson; dark: navy with rose red"},
-  {id:"hicon",base:"aurora",zh:"高对比",en:"High contrast",price:120,sw:["#FFFFFF","#D40000","#000000","#FF4433"],dz:"纯白或纯黑底，字和强调色对比最强",de:"Pure white or pure black, the strongest contrast"},
   {id:"forest",base:"aurora",zh:"森林",en:"Forest",price:120,fix:"dark",sw:["#1A4934","#2E9068","#1A4934","#2E9068"],dz:"深林绿底、薄荷字、翠绿强调",de:"Deep forest green, mint text, emerald accent"}];
 /* ---------- the app icon: the thin g in seven finishes, the same as the Android app (tools/gicons.py). It doesn't
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
@@ -126,9 +119,6 @@ function fullOn(){try{return localStorage.getItem(PK+"full")==="1"}catch(e){retu
 function fullApply(){if(IN_APP)try{window.Capacitor.Plugins.BgNative.fullscreen({on:fullOn()})}catch(e){}}
 function glassApply(){document.documentElement.classList.toggle("glass",glassOn())}
 glassApply();
-/* the e-ink skin: a full refresh flashes the screen black for an instant when the page turns, like an e-reader */
-function einkFlash(){if(document.documentElement.dataset.theme!=="eink"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const f=document.createElement("div");f.className="einkflash";document.body.appendChild(f);setTimeout(()=>f.classList.add("w"),70);setTimeout(()=>f.remove(),150)}
 /* a finger on the screen: html.touching, so the music rhythm pauses and the tilt light holds while scrolling or swiping */
 (function(){const de=document.documentElement;let t=0;
   addEventListener("touchstart",()=>{clearTimeout(t);if(!de.classList.contains("touching"))de.classList.add("touching")},{passive:true,capture:true});
@@ -636,7 +626,7 @@ async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem
    smoothly harder. Back: ease-out cubic over .6s, which matches the measured return of vivo's own lists (no overshoot) */
 const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="cubic-bezier(.33,1,.68,1)";
 (function(){let el=null,y0=null,x0=0,dir=0,act=false,win=false;
-  const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
+  const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scroller=t=>{for(let n=t;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==="auto"||o==="scroll")&&n.scrollHeight>n.clientHeight+1)return n}return null};
   document.addEventListener("touchstart",e=>{y0=null;const t=e.target;if(e.touches.length>1||still()||(typeof run!=="undefined"&&run)||!t.closest||t.closest(".cf-scroll,input,textarea,select,.mini-pl,.dock,#lysub,.focus,.aicard,.lampk"))return;
     const sc=scroller(t),pane=t.closest("#sheet.on .panel,body>.mask .sheet");
@@ -652,7 +642,7 @@ const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="c
   document.addEventListener("touchend",end);document.addEventListener("touchcancel",end)})();
 /* the same give when a fling (the system's own momentum, left untouched) runs into an end: the faster it was going,
    the bigger the little bump (same rubber curve), then back. Only numbers are kept while scrolling; a style is written only at the end */
-(function(){const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches||document.documentElement.dataset.theme==="eink";
+(function(){const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const last=new WeakMap();let down=false;
   addEventListener("touchstart",()=>{down=true},{passive:true,capture:true});addEventListener("touchend",()=>{down=false},{passive:true,capture:true});
   const busy=new WeakSet();
@@ -1084,14 +1074,14 @@ function placePc(anim){const b=document.querySelector('.dock [aria-selected="tru
 let cur="train";
 /* with the calendar folded on the training page there is room: the mini player grows into a big card */
 function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!monthOpen)}
-function show(v,anim,keep){if(anim)einkFlash();cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+function show(v,anim,keep){cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
 document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);pageFade(()=>show(b.dataset.v,true))}});
 /* a page change cross-fades the page itself (a view transition named only on main, so the dock and the player go on
    moving live); not where it isn't supported, on e-ink, or with reduced motion */
-function pageFade(fn){const de=document.documentElement;if(!document.startViewTransition||de.dataset.theme==="eink"||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}
+function pageFade(fn){const de=document.documentElement;if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}
   try{de.classList.add("vt-page");const t=document.startViewTransition(fn);t.finished.finally(()=>de.classList.remove("vt-page"))}catch(e){de.classList.remove("vt-page");fn()}}
 /* sliding a finger along the dock drags the highlight with it; let go and it settles on the nearest tab */
 const dockDrag={x0:0,on:false,done:false,base:0};

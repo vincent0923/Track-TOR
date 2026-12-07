@@ -8,9 +8,8 @@
     {id:"ipclr",ipod:1,zh:"磨砂深海蓝",en:"Frosted Deep Blue",price:120,sw:["#004B87","#02477A","#091018","#4396D9"],dz:"亮：薄磨砂深海蓝透明壳透出电路板、深蓝转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted deep-blue translucent shell over a circuit board; dark: balanced night mode"},
     {id:"ipsmk",ipod:1,zh:"磨砂烟灰",en:"Frosted Smoke",price:120,sw:["#55585D","#75937A","#E7C42F","#EEF0F2"],dz:"亮：薄磨砂烟灰透明壳透出电路板、鼠尾草绿转盘、柠黄中键；暗：夜间护眼压暗平衡",de:"Light: Frosted smoke translucent shell over a circuit board, sage wheel and yellow centre button; dark: balanced night mode"},
     {id:"ipylw",ipod:1,zh:"磨砂柠黄",en:"Frosted Lemon",price:120,sw:["#EECE5C","#EABB0F","#5E5A3C","#F1F0EA"],dz:"亮：薄磨砂柠黄透明壳透出电路板、黄转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted lemon translucent shell over a circuit board with a yellow wheel; dark: balanced night mode"},
-    {id:"ipgrn",ipod:1,zh:"磨砂青绿",en:"Frosted Sage",price:120,sw:["#78A874","#7B947D","#3E5640","#EDF1EC"],dz:"亮：薄磨砂青绿透明壳透出电路板、绿转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted sage translucent shell over a circuit board with a green wheel; dark: balanced night mode"},
-    {id:"ipice",ipod:1,zh:"冰晶蓝",en:"Ice Crystal",price:120,sw:["#A8D0EB","#E4EEF7","#1A3148","#6AA8E4"],dz:"亮：冰蓝缎面机身、水钻镶边屏幕与转盘、拉丝银转盘；暗：夜间护眼压暗平衡",de:"Light: Satin ice-blue body with rhinestone-trimmed screen and wheel, spun-silver wheel; dark: balanced night mode"});
-  if(typeof state!=="undefined"&&state.settings&&["ipclr","ipice"].includes(state.settings.theme)&&typeof applyMode==="function")applyMode();
+    {id:"ipgrn",ipod:1,zh:"磨砂青绿",en:"Frosted Sage",price:120,sw:["#78A874","#7B947D","#3E5640","#EDF1EC"],dz:"亮：薄磨砂青绿透明壳透出电路板、绿转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted sage translucent shell over a circuit board with a green wheel; dark: balanced night mode"});
+  if(typeof state!=="undefined"&&state.settings&&state.settings.theme==="ipclr"&&typeof applyMode==="function")applyMode();
 })();
 /* 薄g · the iPod focus page (skins with ipod:1): the body, the Now Playing screen and the click wheel, the tilt,
    the battery, the stickers. The shared part is in js/p1focus.js. */

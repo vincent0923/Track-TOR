@@ -14,28 +14,19 @@
 :root[data-theme="tm4"] .tickb:active{transform:translate(1px,4px);box-shadow:1px 2px 4px rgba(4,15,32,.75),0 1px 0 #0F3460,inset 1px 1px 3px rgba(0,0,0,.5)}
 :root[data-theme="tm4"] .tickb.done{background:var(--sub);color:#fff;box-shadow:var(--well-sh),0 0 18px color-mix(in srgb,var(--lamp) 45%,transparent)}
 :root[data-theme="tm4"] .tickb.done svg{filter:drop-shadow(0 0 6px var(--lamp))}
-:root[data-theme="skeuo"] .tickb{background:radial-gradient(circle at 38% 28%,#FFFFFF 0%,#E6E8EB 55%,#C4C7CC 100%);color:#26282B;box-shadow:0 0 0 9px #18191B,0 0 0 10px rgba(255,255,255,.35),0 18px 28px rgba(0,0,0,.6),inset 0 -3px 6px rgba(0,0,0,.25);transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
-:root[data-theme="skeuo"] .tickb:active{transform:scale(.95) rotate(20deg)}
-:root[data-theme="skeuo"] .tickb.done{background:#18191B;color:#24FCE2;box-shadow:0 0 0 9px #2B2D30,0 0 22px rgba(31,245,220,.55),inset 0 4px 8px rgba(0,0,0,.8)}
-:root[data-theme="skeuo"] .tickb.done svg{filter:drop-shadow(0 0 6px #1FF5DC)}
+
 :root[data-theme="braun"] .tickb{background:radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:#282622;box-shadow:0 16px 24px rgba(0,0,0,.32),0 4px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.7);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
 :root[data-theme="braun"] .tickb:active{transform:rotate(30deg) scale(.96)}
 :root[data-theme="braun"] .tickb.done{background:radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:var(--on-ac)}
 :root[data-theme="tm4"] .tickb{--cap:linear-gradient(150deg,#3683D6 0%,#2A6DBC 50%,#2261AA 100%)}
 :root[data-theme="tm4"] .tickb.done{background:var(--sub)}
-:root[data-theme="skeuo"] .tickb{background:radial-gradient(60% 45% at calc(var(--lx) - 5%) calc(var(--ly) + 5%),rgba(255,255,255,.95),rgba(255,255,255,0) 70%),radial-gradient(circle at 50% 50%,#F3F5F7 0%,#E2E4E7 55%,#BFC2C7 100%)}
-:root[data-theme="skeuo"] .tickb.done{background:#18191B}
+
 :root[data-theme="braun"] .tickb{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.85),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
 :root[data-theme="braun"] .tickb.done{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
 /* the tick: the head seen end-on, a dark throat and the clear ring around it */
 :root[data-theme="dyson"] .tickb{background:radial-gradient(circle,var(--throat) 0 33%,rgba(0,0,0,.6) 34.5%,rgba(255,255,255,.35) 36%,rgba(255,255,255,.08) 38% 41%,rgba(0,0,0,.25) 42%,rgba(0,0,0,0) 44%),var(--fine),var(--metal);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal;color:#fff;box-shadow:0 0 0 1.5px var(--metal-edge),0 0 0 7px color-mix(in srgb,var(--bg) 80%,transparent),0 0 0 8px var(--line),0 18px 28px -8px var(--metal-sh),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -6px 12px rgba(60,20,0,.3)}
 :root[data-theme="dyson"] .tickb.done{background:var(--disc);color:var(--disc-ink);box-shadow:0 0 0 1.5px var(--rim),0 3px 0 1.5px var(--disc-edge)}
-:root[data-theme="ipod"] .tickb{width:112px;height:112px;background:radial-gradient(circle,var(--center) 0 31%,rgba(0,0,0,.14) 32%,rgba(0,0,0,0) 34%),radial-gradient(130% 80% at var(--lx) 0%,rgba(255,255,255,calc(.5*var(--rt))),rgba(255,255,255,0) 55%),var(--wheel);color:var(--muted);box-shadow:inset 0 1px 2px rgba(255,255,255,.6),inset 0 -2px 4px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.08),0 10px 18px -8px rgba(0,0,0,.3)}
-:root[data-theme="ipod"] .tickb svg{color:var(--ink)}
-:root[data-theme="ipod"] .tickb:active{background:radial-gradient(circle,var(--center) 0 31%,rgba(0,0,0,.2) 32%,rgba(0,0,0,0) 34%),var(--wheel);filter:brightness(.97)}
-:root[data-theme="ipod"] .tickb.done{background:radial-gradient(circle,#2F7BEA 0 31%,rgba(0,0,0,.14) 32%,rgba(0,0,0,0) 34%),var(--wheel)}
-:root[data-theme="ipod"] .tickb.done svg{color:#fff}
-:root[data-theme="ipod"][data-mode="dark"] .tickb{box-shadow:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -2px 4px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.06),0 10px 18px -8px rgba(0,0,0,.6)}
+
 /* the move records: a cover flow (js: cfBind). A record is kept light for the GPU: no reflection, no clipping, one plain
    shadow and none of the skins' card dressing (each of those cost an extra off-screen pass per record per frame) */
 /* geometry and reflection as in Bramus's CSS Cover Flow demo: a record is 1.5 slots wide in the middle and two thirds of
@@ -94,16 +85,11 @@ html:not([data-ipod]) .cflow{margin-top:52px;--cf:min(260px,48vw);--slot:calc(va
 .cf-mini.dn .mb{background:var(--ac);color:var(--on-ac)}
 .cf-mini .mb svg{width:11px;height:11px}
 .cf-mini.got{animation:cfGot .5s var(--spring)}
-:root[data-theme="eink"] .cflow .cf-card.cf-card{border:var(--ek-rule);-webkit-box-reflect:unset}
-/* e-ink stops time-based motion, not the records turning with the scroll */
-:root[data-theme="eink"] .cflow .cf-card.cf-card{animation-duration:auto!important}
+
 /* the big tick: a domed glass button with a bright crescent on top */
 :root[data-gloss][data-gloss] .tickb:not(.done){background:radial-gradient(ellipse 72% 42% at 50% 20%,rgba(255,255,255,.8),rgba(255,255,255,.12) 70%,rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 80%,color-mix(in srgb,var(--g-btn) 75%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 70%,#000) 100%);
   color:var(--on-ac);border:1px solid color-mix(in srgb,var(--g-btn) 55%,#000);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.35),0 16px 28px -12px color-mix(in srgb,var(--g-btn) 70%,#000)}
-/* keys: solid ink with paper letters, or paper with an ink rule */
-:root[data-theme="eink"] :is(.btn:not(.ghost),.hgo,.pill.ac,.dock .pc,.tickb:not(.done),.f-sets i.cur){background:var(--ac);color:var(--on-ac);border:var(--ek-rule);box-shadow:none;border-radius:10px;text-shadow:none;filter:none}
-:root[data-theme="eink"] .tickb{border-radius:50%;width:92px;height:92px}
-:root[data-theme="eink"] .tickb.done{background:var(--card);color:var(--ink);border:var(--ek-rule);box-shadow:none}
+
 /* the big tick: a round gel button (dock icon), the done one green like the traffic light */
 :root[data-theme="aqua"] .tickb{overflow:hidden;background:var(--capsule);color:#3A3F47;box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 0 0 1px #8B909A,0 10px 20px -8px rgba(20,30,50,.35)}
 :root[data-theme="aqua"] .tickb::before{content:"";position:absolute;left:12%;right:12%;top:3%;height:45%;border-radius:999px;background:var(--shine);opacity:.7;pointer-events:none}
@@ -119,7 +105,7 @@ html:not([data-ipod]) .cflow{margin-top:52px;--cf:min(260px,48vw);--slot:calc(va
 .cflow .cf-card .cf-bev{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 4px 5px -2px rgba(255,255,255,.35),inset 1.5px 0 0 rgba(255,255,255,.3),inset 4px 0 5px -2px rgba(255,255,255,.18),
     inset 0 -1.5px 0 rgba(0,0,0,.28),inset 0 -5px 6px -2px rgba(0,0,0,.22),inset -1.5px 0 0 rgba(0,0,0,.18),inset -5px 0 6px -2px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.25)}
-:root[data-theme="eink"] .cflow .cf-card .cf-bev{display:none}
+
 /* focus page: the covers' reflection is cut shorter, so the sets, the number and the tick sit higher, nearer the thumb */
 .cflow{margin-bottom:calc(var(--cf)*-.34)}
 /* the tick is held: the check inside fills with the button's own ink and glows; full is done */

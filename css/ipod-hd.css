@@ -51,7 +51,6 @@
 :root[data-theme="ipsmk"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#809F85 0%,#75937A 55%,#6A866D 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F2D13E 0%,#E7C42F 60%,#D6B222 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipylw"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#F2C61B 0%,#EABB0F 55%,#DFAC02 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F0C114 0%,#E8B600 60%,#D8A600 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipgrn"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#87A089 0%,#7B947D 55%,#6E8670 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#829983 0%,#778E78 60%,#6B816C 100%);--pw-ink:#FFFFFF}
-:root[data-theme="ipice"]{--pw-bg:radial-gradient(circle at 50% 50%,rgba(255,255,255,.32) 0%,rgba(255,255,255,0) 68%),conic-gradient(from 18deg,#F2F7FB 0deg,#D0DFEC 40deg,#FAFDFE 85deg,#C2D4E4 135deg,#F0F6FB 185deg,#CADBE9 235deg,#F7FBFE 288deg,#D2E0EC 332deg,#F2F7FB 360deg);--pw-ok:radial-gradient(95% 95% at 44% 26%,#B8D7EB 0%,#A4C8DF 60%,#92BAD4 100%);--pw-ink:#4A749E}
 
 /* Balanced dark-mode Option B: Self-Tinted Ambient (absorbs white studio rim + theme-colored translucent edge glow) */
 .ip-dim,.ip-rim{display:none}
@@ -60,7 +59,7 @@
 :root[data-theme="ipsmk"]{--t-top:rgba(155,185,160,.24);--t-bot:rgba(120,140,125,.18);--t-edge:rgba(182,208,186,.30);--t-stroke:rgba(20,24,22,.9)}
 :root[data-theme="ipgrn"]{--t-top:rgba(126,192,122,.26);--t-bot:rgba(85,145,82,.20);--t-edge:rgba(156,214,152,.32);--t-stroke:rgba(14,28,16,.9)}
 :root[data-theme="ipylw"]{--t-top:rgba(242,198,64,.26);--t-bot:rgba(185,142,28,.18);--t-edge:rgba(255,216,102,.34);--t-stroke:rgba(36,28,10,.9)}
-:root[data-theme="ipice"]{--t-top:rgba(156,212,250,.28);--t-bot:rgba(104,166,214,.20);--t-edge:rgba(190,228,255,.36);--t-stroke:rgba(16,32,48,.9)}
+
 :root[data-mode="dark"]:not([data-theme="ipu2"]) .ipod.ip-photo .ip-dim{
   display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
   background:radial-gradient(86% 85% at 50% 49%,rgba(8,12,20,.20) 50%,rgba(4,8,16,.72) 86%,rgba(2,5,10,.94) 100%);

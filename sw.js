@@ -1,5 +1,5 @@
 // Service Worker for 薄g (bG) PWA
-const CACHE_NAME = "tracktor-pwa-v53";
+const CACHE_NAME = "tracktor-pwa-v54";
 const ASSETS = [
   "./",
   "./index.html",
@@ -37,7 +37,6 @@ const ASSETS = [
   "./js/ipod-art-ipsmk.js",
   "./js/ipod-art-ipylw.js",
   "./js/ipod-art-ipgrn.js",
-  "./js/ipod-art-ipice.js",
   "./js/p1ipod.js",
   "./js/p1settings.js",
   "./js/p1day.js",

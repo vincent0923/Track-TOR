@@ -84,7 +84,7 @@ function cfPal(){const de=document.documentElement,k=de.dataset.theme+"|"+de.dat
    never waits; until it is ready the record shows plain and the page is redrawn when it comes ("cfartready"). The next
    training's covers are drawn ahead while the training page sits idle (cfPrewarm), so they are usually ready */
 function cfArt(i){return run?cfArtOf(run.p.ex,i):""}
-function cfArtOf(ex,i,plain){if(document.documentElement.dataset.theme==="eink")return "";const e=ex[i];if(!e)return "";const de=document.documentElement,music=!plain&&cfMusicOn()&&typeof MD_COVERS!=="undefined"?MD_COVERS.filter(m=>m.complete&&m.naturalWidth):[],
+function cfArtOf(ex,i,plain){const e=ex[i];if(!e)return "";const de=document.documentElement,music=!plain&&cfMusicOn()&&typeof MD_COVERS!=="undefined"?MD_COVERS.filter(m=>m.complete&&m.naturalWidth):[],
     cov=music.length?music[i%music.length]:null,des=cfDesOf(ex,i),key=[de.dataset.theme,de.dataset.mode,e.id,cov?cov.src:des].join("|");
   if(CF_ART.has(key))return CF_ART.get(key);
   const job={key,e,cov,des};if(cfArtAsk(job))return "";

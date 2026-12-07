@@ -1,7 +1,7 @@
 /* Theme thumbnails for the blind box and the theme list: the three main pages (training, food, progress) of every
    theme and look, filled with made-up demo data, in English (one set for every language), shot in a headless browser and joined into one strip per look
    at img/th/<theme>-<light|dark>.webp. Run from the repo root after a theme or a main page changes visibly:
-     python3 -m http.server 8765 &   then   node tools/thumbs.js   (or  node tools/thumbs.js aqua,eink  for just those themes)
+     python3 -m http.server 8765 &   then   node tools/thumbs.js   (or  node tools/thumbs.js aqua,toy  for just those themes)
    Needs Playwright (require('playwright')). */
 const {chromium}=require("playwright"),fs=require("fs"),path=require("path");
 const BASE="http://localhost:8765/index.html",OUT=path.join(__dirname,"..","img","th"),PW=330,PH=714;

@@ -18,7 +18,7 @@ window.srcHead=srcHead;window.srcKeys=srcKeys;window.srcBind=srcBind;
    row slides from where it was to where it is on the house spring; new rows fade in. Rows are matched by an
    attribute (key); root may hold several lists, so a row can travel from one to another. No motion on e-ink. */
 function flipMove(root,sel,key,render){const before=new Map();root.querySelectorAll(sel).forEach(e=>before.set(e.getAttribute(key),e.getBoundingClientRect()));render();
-  if(document.documentElement.dataset.theme==="eink"||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const spring=getComputedStyle(document.documentElement).getPropertyValue("--spring").trim()||"cubic-bezier(.34,1.3,.64,1)";
   root.querySelectorAll(sel).forEach(e=>{const r0=before.get(e.getAttribute(key)),r=e.getBoundingClientRect();
     if(!r0){e.animate([{opacity:0,transform:"scale(.97)"},{opacity:1,transform:"none"}],{duration:260,easing:"ease-out"});return}

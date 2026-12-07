@@ -163,7 +163,7 @@
      the same as a CD's booklet without the case */
   /* the iPod page's album art uses the same covers, one song per move (js/p1ipod.js ipArt) */
   window.dfRunCovers = () => (typeof run !== "undefined" && run && run.p ? runCovers() : {});
-  function flatOn(){ return !dfActive() && !isIpod() && !(typeof mdFlowActive === "function" && mdFlowActive()) && typeof cfMusicOn === "function" && cfMusicOn() && document.documentElement.dataset.theme !== "eink"; }
+  function flatOn(){ return !dfActive() && !isIpod() && !(typeof mdFlowActive === "function" && mdFlowActive()) && typeof cfMusicOn === "function" && cfMusicOn(); }
   /* the small stack of finished moves shows each record's sharp cover, the same one its card wears */
   { const prev = window.cfCoverAt;
     window.cfCoverAt = function(i){

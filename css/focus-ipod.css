@@ -57,7 +57,6 @@
 .ip-ok{position:absolute;inset:33%;border-radius:50%;background:var(--ip-center);box-shadow:0 0 0 1px rgba(0,0,0,.1),inset 0 1px 1px rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.12)}
 .ip-ok:active{filter:brightness(.92)}
 :root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] .ip-ok{box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
-/* ice crystal: rhinestones round the screen and the wheel */
 /* clear cobalt: the screen sits in a darker window */
 
 /* everything about the sets lives on the screen: the set chips and the other stack sit in a row above the progress bar */
@@ -265,31 +264,6 @@ html:root[data-ipod] :is(.btn,.hgo):active{filter:brightness(.92)}
 html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.pill.ac,.dock .pc,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on),html:root[data-theme="ipylw"] .dock button[aria-selected="true"]{color:#3A2E00;text-shadow:0 1px 0 rgba(255,255,255,.45)}
 html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.dock .pc) svg{filter:none}
 
-/* ice crystal (63294): satin pearlescent ice-blue body, rhinestone-studded screen & wheel, radial spun-silver wheel */
-:root[data-theme="ipice"]{--bg:#ECF3F9;--glow:none;--card:#FFFFFF;--line:rgba(30,75,120,.08);--sub:#EFF5FB;--seg:#E1ECF6;--dark:linear-gradient(160deg,#4E7BA8 0%,#305982 100%);--dark-solid:#3B6794;--dark-line:rgba(255,255,255,.22);--track:rgba(255,255,255,.28);--ink:#17283A;--muted:#526A82;--ac:#3A78B8;--on-ac:#fff;--ac-soft:rgba(58,120,184,.14);--ac-text:#2A619C;--st1:rgba(58,120,184,.24);--st2:rgba(58,120,184,.6);--push:#3A78B8;--pull:#7A98B8;--third:#849CB4;--good:#2E9B5E;--bad:#D93B30;--sleep:#7C6CD8;
-  --ip-body:radial-gradient(95% 45% at 24% 8%,rgba(255,255,255,.65),rgba(255,255,255,0) 60%),linear-gradient(180deg,#CBE4F7 0%,#ACD2EC 52%,#90BCE0 100%);
-  --ip-edge:inset 0 .45cqw .35cqw rgba(255,255,255,.85),inset 0 -2.4cqw 3cqw -1.2cqw rgba(40,80,120,.22),0 .5px 1px rgba(30,65,100,.28),0 4px 10px -2px rgba(30,65,100,.24),0 22px 36px -12px rgba(30,65,100,.35);
-  --ip-bezel:#9BB3C9;--ip-wl:#4A749E;
-  --ip-wheel:radial-gradient(circle at 50% 50%,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 68%),conic-gradient(from 15deg,#ECF3F9 0deg,#C8D7E6 38deg,#F7FAFD 82deg,#B9CBE0 132deg,#EEF5FB 182deg,#C4D5E5 230deg,#F5FAFE 285deg,#CCD9E7 330deg,#ECF3F9 360deg);
-  --ip-center:radial-gradient(95% 95% at 44% 28%,#C2DDF2 0%,#A3C9E6 60%,#8CB6DA 100%);
-  --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
-:root.glass[data-theme="ipice"]{--gl-dock:#F1F6FB;--gl-mp:#F1F6FB}
-:root[data-theme="ipice"] .ip-deco{z-index:2}
-:root[data-theme="ipice"] .ip-scr{border:2.2cqw solid #B7CADB;border-radius:2.6cqw;box-shadow:0 0 0 .25cqw rgba(255,255,255,.75),inset 0 0 0 .25cqw rgba(50,90,130,.28)}
-:root[data-theme="ipice"] .ip-wheel{box-shadow:inset 0 .3cqw .45cqw rgba(255,255,255,.7),inset 0 -.3cqw .5cqw rgba(40,75,115,.18),0 0 0 .22cqw rgba(80,120,160,.28)}
-:root[data-theme="ipice"] .ip-ok{box-shadow:0 0 0 .22cqw rgba(70,110,150,.32),inset 0 .35cqw .45cqw rgba(255,255,255,.45),inset 0 -.25cqw .35cqw rgba(30,65,100,.16)}
-:root[data-theme="ipice"] .ip-k{font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.65)}
-
-:root[data-theme="ipice"][data-mode="dark"]{--bg:#0E151E;--glow:none;--card:#172230;--line:rgba(160,205,245,.1);--sub:#1E2B3C;--seg:#1E2B3C;--dark:linear-gradient(160deg,#25384D 0%,#152230 100%);--dark-solid:#1D2C3D;--ink:#EBF3FA;--muted:#8CA8C4;--ac:#6AA8E4;--on-ac:#0B1826;--ac-soft:rgba(106,168,228,.18);--ac-text:#93C4F4;--push:#6AA8E4;--pull:#9BB8D4;--track:rgba(255,255,255,.14);color-scheme:dark;
-  --ip-body:radial-gradient(95% 45% at 24% 8%,rgba(160,210,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,#25425E 0%,#1A3148 52%,#112233 100%);
-  --ip-edge:inset 0 .4cqw .35cqw rgba(180,220,255,.35),inset 0 -2.4cqw 3cqw -1.2cqw rgba(0,0,0,.45),0 .5px 1px rgba(0,0,0,.6),0 22px 36px -12px rgba(0,0,0,.65);
-  --ip-bezel:#38536E;--ip-wl:#D2E6F8;
-  --ip-wheel:radial-gradient(circle at 50% 50%,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 68%),conic-gradient(from 15deg,#4A5E73 0deg,#304154 38deg,#5C728A 82deg,#273647 132deg,#4E6378 182deg,#2E3F51 230deg,#596F86 285deg,#344558 330deg,#4A5E73 360deg);
-  --ip-center:radial-gradient(95% 95% at 44% 28%,#39648C 0%,#284C6E 60%,#1D3B58 100%)}
-:root.glass[data-theme="ipice"][data-mode="dark"]{--gl-dock:#172230;--gl-mp:#1B2736}
-:root[data-theme="ipice"][data-mode="dark"] .ip-scr{border-color:#2F4963}
-:root[data-theme="ipice"][data-mode="dark"] .ip-k{text-shadow:0 1px 0 rgba(0,0,0,.5)}
-
 /* the iPod battery: red when the phone is low, a small bolt while it charges */
 .ip-bat.low i{background:linear-gradient(180deg,#FF8A7A,#E03A2A)}
 .ip-bat.chg::before{content:"";position:absolute;left:50%;top:50%;width:62%;height:120%;transform:translate(-50%,-50%);z-index:1;background:#2A2D31;clip-path:polygon(58% 0,20% 56%,46% 56%,38% 100%,80% 40%,54% 40%);filter:drop-shadow(0 0 .5px #fff)}
@@ -334,9 +308,6 @@ html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.
 /* side colours by skin */
 :root[data-theme="ipc"][data-mode="dark"],:root[data-theme="ipu2"]{--ip-side:linear-gradient(90deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%);--ip-side-h:linear-gradient(180deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%)}
 :root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]){--ip-side:linear-gradient(90deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%);--ip-side-h:linear-gradient(180deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%)}
-:root[data-theme="ipice"]{--ip-side:linear-gradient(90deg,#CBE4F7 0%,#A6CEE9 35%,#83B3D8 75%,#6A9BC2 100%);--ip-side-h:linear-gradient(180deg,#CBE4F7 0%,#A6CEE9 35%,#83B3D8 75%,#6A9BC2 100%)}
-:root[data-theme="ipice"][data-mode="dark"]{--ip-side:linear-gradient(90deg,#2C4D6D 0%,#1C3650 45%,#102234 100%);--ip-side-h:linear-gradient(180deg,#2C4D6D 0%,#1C3650 45%,#102234 100%)}
-
 
 /* iPod: holding the centre button fills a check under the set being done (js ipHoldBind, 1.2 s) */
 .ip-hold{position:absolute;z-index:3;width:7.5cqw;height:7.5cqw;margin-left:-3.75cqw;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .18s,transform .35s var(--spring)}

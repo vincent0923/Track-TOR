@@ -442,7 +442,7 @@ function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini");clearIn
 function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||""),cur=el.querySelector(".ls-cur"),nx=el.querySelector(".ls-nx");
   const put=(a,b,k)=>{if(LS_SUB.at===k&&LS_SUB.key===key)return;LS_SUB.at=k;LS_SUB.key=key;
     /* the next line rolls up into the place of the one just sung, which drifts up and fades; nothing jumps */
-    const roll=a&&a===nx.textContent&&cur.textContent&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&document.documentElement.dataset.theme!=="eink";
+    const roll=a&&a===nx.textContent&&cur.textContent&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!roll){cur.textContent=a;nx.textContent=b;el.classList.toggle("quiet",!a);return}
     const r0=nx.getBoundingClientRect(),gone=cur.cloneNode(true),c0=cur.getBoundingClientRect(),box=el.getBoundingClientRect();
     gone.className="ls-gone";gone.style.cssText="position:absolute;left:"+(c0.left-box.left)+"px;top:"+(c0.top-box.top)+"px;width:"+c0.width+"px;margin:0";el.appendChild(gone);
