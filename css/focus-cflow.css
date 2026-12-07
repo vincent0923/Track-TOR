@@ -46,7 +46,7 @@
 /* sized so the record in the middle and one either side show whole and just fit the screen (a neighbour's outer edge
    sits about 0.98 × --cf from the middle); records further out fade away (cfNear: the timeline runs over seven slots,
    a slot is 1/7 of it). MD Flow and Vinyl Flow set their own --cf */
-html:not([data-ipod]) .cflow{--cf:min(260px,48vw);--slot:calc(var(--cf)*.6667);height:calc(var(--cf)*1.4 + 18px);margin-bottom:calc(var(--cf)*-.12)}
+html:not([data-ipod]) .cflow{margin-top:52px;--cf:min(260px,48vw);--slot:calc(var(--cf)*.6667);height:calc(var(--cf)*1.4 + 18px);margin-bottom:calc(var(--cf)*-.12)}
 /* the row is exactly six slots wide, as in the demo (wider than the phone; what sticks out is never seen), so each
    neighbour lands one slot out and five records show */
 .cf-scroll{position:absolute;top:0;bottom:0;left:calc(50% - var(--slot)*3);right:calc(50% - var(--slot)*3);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;perspective:640px;outline:none;-webkit-user-select:none;user-select:none}
@@ -83,8 +83,9 @@ html:not([data-ipod]) .cflow{--cf:min(260px,48vw);--slot:calc(var(--cf)*.6667);h
 .cflow .cf-fly.cf-fly{z-index:200!important;transform:none;animation:none;transition:transform .5s cubic-bezier(.5,0,.75,0),opacity .5s ease-in}
 .cflow .cf-fly.cf-fly.go{transform:translate(var(--fx),var(--fy)) scale(.16);opacity:.2}
 /* the other stack sits above the records on the right, its right edge in line with the mini player's (the flow is 2px
-   inside it); the add-a-move key mirrors it on the left (.f-add) */
-.cf-mini{position:absolute;right:-2px;top:-42px;z-index:3;width:52px;height:46px;transition:transform .3s var(--spring)}
+   inside it); the add-a-move key mirrors it on the left (.f-add). The flow keeps a 52px band above it for them
+   (margin-top), so they never reach the mini player whatever the phone's height */
+.cf-mini{position:absolute;right:-2px;top:-48px;z-index:3;width:52px;height:46px;transition:transform .3s var(--spring)}
 .cf-mini:active{transform:scale(.9)}
 .cf-mini .mc{position:absolute;right:0;bottom:0;width:38px;height:38px;border-radius:0;background:var(--card) center/cover no-repeat;box-shadow:0 4px 10px -3px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
 .cf-mini .mc.plain{box-shadow:0 0 0 1px var(--line),0 4px 10px -4px rgba(0,0,0,.35)}
@@ -140,7 +141,7 @@ html:not([data-ipod]) .cflow{--cf:min(260px,48vw);--slot:calc(var(--cf)*.6667);h
 :root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px var(--lamp))}
 /* add a move: a held key at the left edge of the records */
 /* the add-a-move key sits under the records, at the left end of the row of sets, clear of every record */
-.cflow .f-add{position:absolute;left:-2px;top:-41px;bottom:auto;z-index:3;width:44px;height:44px}
+.cflow .f-add{position:absolute;left:-2px;top:-47px;bottom:auto;z-index:3;width:44px;height:44px}
 .cflow .f-add svg{width:22px;height:22px}
 /* Cream Enamel: the tick is a wide green dish set into the enamel, the colour of its portrait key */
 :root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done){--ac:#5A6F4C;--ac-soft:rgba(90,111,76,.22);--on-ac:#EEF2E8;border:1px solid #34442B;background:radial-gradient(120% 90% at 50% 80%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;

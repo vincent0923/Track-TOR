@@ -117,8 +117,12 @@
     if(PRINT.has(u)) return PRINT.get(u);
     let im = null;
     try{ if(typeof MD_COVERS !== "undefined") im = MD_COVERS.find(m => m && m.src === u) || null; }catch(e){}
+    /* not loaded yet: null for now, and the records are looked at again once it is (a picture that can't load or be
+       read back gets "", a print that matches nothing) */
     if(!im || !im.complete || !im.naturalWidth){
-      if(!im){ im = new Image(); if(/^https:/.test(u)) im.crossOrigin = "anonymous"; im.onload = () => { PRINT.delete(u); coverTick(); }; im.src = u; PRINT.set(u, null); }
+      if(!im){ im = new Image(); if(/^https:/.test(u)) im.crossOrigin = "anonymous"; im.onload = () => { PRINT.delete(u); coverTick(); }; im.onerror = () => { PRINT.set(u, ""); coverTick(); }; im.src = u; PRINT.set(u, null); }
+      else if(!im.complete){ PRINT.set(u, null); im.addEventListener("load", () => { PRINT.delete(u); coverTick(); }, { once: true }); im.addEventListener("error", () => { PRINT.set(u, ""); coverTick(); }, { once: true }); }
+      else PRINT.set(u, "");
       return null;
     }
     let p = "";
@@ -143,6 +147,10 @@
     for(const u of recentCovers()){
       if(used.has(u)) continue;
       const p = printOf(u);
+      /* its print isn't read yet: placed on a later pass, so a twin can't slip in meanwhile; one that can't be read at all
+         (a server without CORS) is left out, as there's no telling it from its twin (the saved copy of the same cover is
+         readable and is used instead) */
+      if(!p) continue;
       if(p && seen.some(q => alike(p, q))) continue;
       if(p) seen.push(p);
       while(i < n && map[i]) i++;
@@ -153,6 +161,8 @@
   }
   /* plain Cover Flow (no sleeve, no case, no MiniDisc) with song covers on: the records show the songs' covers sharp,
      the same as a CD's booklet without the case */
+  /* the iPod page's album art uses the same covers, one song per move (js/p1ipod.js ipArt) */
+  window.dfRunCovers = () => (typeof run !== "undefined" && run && run.p ? runCovers() : {});
   function flatOn(){ return !dfActive() && !isIpod() && !(typeof mdFlowActive === "function" && mdFlowActive()) && typeof cfMusicOn === "function" && cfMusicOn() && document.documentElement.dataset.theme !== "eink"; }
   /* the small stack of finished moves shows each record's sharp cover, the same one its card wears */
   { const prev = window.cfCoverAt;
@@ -165,7 +175,7 @@
   function coverTick(){
     clearTimeout(tickT);
     tickT = setTimeout(() => {
-      if(typeof run === "undefined" || !run || !run.p || !(dfActive() || flatOn()) || isIpod() || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
+      if(typeof run === "undefined" || !run || !run.p || !(dfActive() || flatOn() || isIpod()) || !(typeof cfMusicOn === "function" && cfMusicOn())) return;
       const before = JSON.stringify(run.dfCov || {});
       runCovers();
       if(JSON.stringify(run.dfCov) !== before && typeof renderFocus === "function") renderFocus();   /* redone in place */

@@ -1107,6 +1107,9 @@ const dockDrag={x0:0,on:false,done:false,base:0};
     if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}else placePc(true)};
   d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)})();
 addEventListener("resize",()=>placePc(false));
+/* the highlight follows its tab whenever a tab changes size (the font arriving, a theme or language switch), not only on a tap */
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!dockDrag.on)placePc(true)}),d=document.querySelector(".dock");ro.observe(d);d.querySelectorAll("[data-v]").forEach(b=>ro.observe(b))}
+if(document.fonts)document.fonts.ready.then(()=>placePc(false));
 $("#meBtn").addEventListener("click",meSheet);
 /* COROS (js/coros.js): the header dot syncs; it turns while syncing and is green once synced today. On open, a
    connected watch syncs quietly when the last sync is over two hours old. */

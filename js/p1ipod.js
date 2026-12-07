@@ -177,8 +177,8 @@ const IP_ART={};
 /* the iPod row: from the left; once it doesn't fit, the set being done sits a third of the way in. No stacking */
 function ipSetsX(v,t,at){const c=curChip(t),mid=at(c)+c.offsetWidth/2,w=t.scrollWidth;return w<=v.clientWidth?0:Math.min(0,Math.max(v.clientWidth-w,v.clientWidth/3-mid))}
 /* a move's album art: with song covers on, the songs' own covers, sharp as on a real iPod (one per move, never the
-   same song twice; moves past the last song get their drawn cover); otherwise the drawn cover */
-function ipArt(i){const m=typeof cfMusicOn==="function"&&cfMusicOn()&&typeof MD_COVERS!=="undefined"?MD_COVERS.filter(x=>x.complete&&x.naturalWidth):[];
-  return !m.length?cfArt(i):i<m.length?m[i].src:cfArtOf(run.p.ex,i,true)}
+   same song twice, js/discflow.js; moves past the last song get their drawn cover); otherwise the drawn cover */
+function ipArt(i){if(!(typeof cfMusicOn==="function"&&cfMusicOn()&&typeof window.dfRunCovers==="function"))return cfArt(i);
+  return window.dfRunCovers()[i]||cfArtOf(run.p.ex,i,true)}
 function ipMini(i){const u=ipArt(i);return '<i class="mc'+(u?"":" plain")+'"'+(u?' style="background-image:url('+u+')"':'')+'></i>'}
 FOCUS.ipod={mini:ipMini,render:ipRender,setsX:ipSetsX,stop:()=>{if(run){clearInterval(run.ipTm);run.ipT=null}}};
