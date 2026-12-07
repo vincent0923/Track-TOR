@@ -42,6 +42,8 @@
    that on the sides (scaled down there, so the words in the middle are drawn at full size, not blown up), turned 45° and
    pulled one slot in towards the middle; 640px of perspective */
 .cflow{--cf:150px;--slot:100px;position:relative;width:100%;height:calc(var(--cf)*1.75 + 18px);margin-top:4px}
+/* on the phone the records are bigger, the reflection cut shorter so the page still fits */
+html:not([data-ipod]) .cflow{--cf:min(216px,56vw);--slot:calc(var(--cf)*.6667);height:calc(var(--cf)*1.4 + 18px);margin-bottom:calc(var(--cf)*-.12)}
 /* the row is exactly six slots wide, as in the demo (wider than the phone; what sticks out is never seen), so each
    neighbour lands one slot out and five records show */
 .cf-scroll{position:absolute;top:0;bottom:0;left:calc(50% - var(--slot)*3);right:calc(50% - var(--slot)*3);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;perspective:640px;outline:none;-webkit-user-select:none;user-select:none}
@@ -129,5 +131,6 @@
 :root[data-theme="halo"] .tickb .tk :is(.bg,.fg){stroke:var(--ac)}
 :root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px var(--lamp))}
 /* add a move: a held key at the left edge of the records */
-.cflow .f-add{position:absolute;left:-6px;top:12px;z-index:3;width:42px;height:42px}
+/* the add-a-move key sits under the records, at the left end of the row of sets, clear of every record */
+.cflow .f-add{position:absolute;left:8px;top:auto;bottom:calc(var(--cf)*.12 - 56px);z-index:3;width:44px;height:44px}
 .cflow .f-add svg{width:22px;height:22px}
