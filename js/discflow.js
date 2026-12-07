@@ -1,19 +1,16 @@
 /* 薄g · Vinyl Flow and CD Flow: the Cover Flow records drawn as LP sleeves or CD jewel cases, and the music player's
    cover as a record peeking out of its sleeve (sliding out and spinning while it plays, in the big player) or a booklet in a jewel case. Each is bought in
-   Effects (360 G, like MDFlow); one cover style shows at a time (turning one on turns MDFlow and the other off). On iPod
+   the blind box (G shop) and switched in Effects; one cover style shows at a time (turning one on turns MDFlow and the other off). On iPod
    themes only the player changes; the iPod's own training screen stays as it is. The artwork (img/vinylflow/, img/cdflow/) is referenced only by rules under html.vinylflow /
    html.cdflow, so the phone reads it only once a style is on. */
 (function(){
-  const PRICE = 360;
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
   const KEY = PREFIX + "discflow";
   const KINDS = {
     vinyl: { buy: "fx:vinylflow", name: "Vinyl Flow",
-      sub: () => T("黑胶封套封面流，唱片从封套里滑出转动", "LP sleeves in Cover Flow; the record slides out and spins"),
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><path d="M15.5 6.2a7 7 0 1 1 0 11.6"/><circle cx="15.5" cy="12" r="1.6"/></svg>' },
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><path d="M15.5 6.2a7 7 0 1 1 0 11.6"/><circle cx="15.5" cy="12" r="1.6"/></svg>' },
     cd: { buy: "fx:cdflow", name: "CD Flow",
-      sub: () => T("CD 盒封面流，歌曲封面就是盒里的小册子", "CD jewel cases in Cover Flow, the song cover as the booklet"),
-      icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M6 3v18"/><circle cx="13.5" cy="12" r="5"/><circle cx="13.5" cy="12" r="1.2"/></svg>' }
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M6 3v18"/><circle cx="13.5" cy="12" r="5"/><circle cx="13.5" cy="12" r="1.2"/></svg>' }
   };
   const isIpod = () => "ipod" in document.documentElement.dataset;
   const owned = k => { try{ return !!(state && state.settings && Array.isArray(state.settings.buys) && state.settings.buys.some(b => b && b.id === KINDS[k].buy)); }catch(e){ return false; } };
@@ -36,18 +33,12 @@
   window.dfSync = dfSync;
 
   /* ---------- Effects rows ---------- */
+  /* a row only once the style is yours (they come out of the blind box in the G shop) */
   function rowHtml(k){
-    const K = KINDS[k], own = owned(k), ipod = isIpod(), on = own && chosen() === k;
-    if(!own){
-      const bal = typeof coinTotal === "function" ? coinTotal() : 0;
-      return '<button class="opt mdf-opt locked" type="button" data-act="discflow" data-k="' + k + '" data-hold>' + K.icon
-        + '<span class="sp"><span>' + K.name + '</span><small class="mdf-sub">' + K.sub() + '</small></span>'
-        + '<span class="pill pprice' + (bal >= PRICE ? " ac" : "") + '">' + (typeof COIN !== "undefined" ? COIN : "G") + " " + PRICE + '</span></button>';
-    }
-    return '<button class="opt mdf-opt" type="button" data-act="discflow" data-k="' + k + '" role="switch" aria-checked="' + on + '">'
-      + K.icon + '<span class="sp"><span>' + K.name + '</span>'
-      + (ipod ? '<small class="mdf-sub">' + T("iPod 主题下只换播放器", "On iPod themes only the player changes") + '</small>' : '')
-      + '</span><span class="sw" aria-hidden="true"></span></button>';
+    const K = KINDS[k];
+    if(!owned(k)) return "";
+    return '<button class="opt mdf-opt" type="button" data-act="discflow" data-k="' + k + '" role="switch" aria-checked="' + (chosen() === k) + '">'
+      + K.icon + '<span class="sp"><span>' + K.name + '</span></span><span class="sw" aria-hidden="true"></span></button>';
   }
   function injectRows(){
     const list = document.querySelector("#sheet .setlist");
@@ -64,6 +55,13 @@
     const orig = window.fxSheet;
     window.fxSheet = function(){ const r = orig.apply(this, arguments); injectRows(); return r; };
   }
+  /* the blind box's "Use": turn on the style just won (MDFlow, Vinyl Flow or CD Flow), the others off */
+  window.flowUse = function(id){
+    if(id === "fx:mdflow"){ choose(""); try{ localStorage.setItem(PREFIX + "mdflow", "1"); }catch(e){} if(typeof mdSync === "function") mdSync(true); dfSync(true); return; }
+    const k = Object.keys(KINDS).find(x => KINDS[x].buy === id);
+    if(!k) return;
+    choose(k); mdOff(); dfSync(true);
+  };
   /* MDFlow off whenever one of these goes on */
   function mdOff(){
     try{ localStorage.setItem(PREFIX + "mdflow", "0"); }catch(e){}
@@ -81,25 +79,7 @@
     if(!b) return;
     const k = b.dataset.k, K = KINDS[k];
     if(!K) return;
-    if(!owned(k)){
-      const bal = typeof coinTotal === "function" ? coinTotal() : 0;
-      if(bal < PRICE){
-        toast(T(K.name + " 要 " + PRICE + " G，还差 " + (PRICE - bal) + " G", K.name + " costs " + PRICE + " G; you need " + (PRICE - bal) + " more"));
-        if(typeof buzz === "function") buzz([25, 40, 25]);
-        return;
-      }
-      state.settings.buys = (state.settings.buys || []).concat([{ id: K.buy, g: PRICE, d: today() }]);
-      lsSave();
-      choose(k); mdOff();
-      if(typeof celebrate === "function") celebrate(6, 1);
-      if(typeof SFX !== "undefined") SFX.done();
-      if(typeof buzz === "function") buzz([20, 40, 20]);
-      dfSync(true);
-      const up = typeof SHEET_UP !== "undefined" ? SHEET_UP : null;
-      if(typeof fxSheet === "function") fxSheet();
-      if(typeof SHEET_UP !== "undefined") SHEET_UP = up;
-      return;
-    }
+    if(!owned(k)) return;
     const next = chosen() === k ? "" : k;
     choose(next);
     if(next) mdOff();

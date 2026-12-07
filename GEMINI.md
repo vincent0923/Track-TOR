@@ -17,7 +17,7 @@
 - `js/p1.js` 的 `THEMES` 登记（名字中英双语、价格、只有一种明暗的写 `fix`、发光的写 `lamp:1`、建在默认主题上的写 `base:"aurora"`）。
 - `css/p1.css` 里 `:root[data-theme="<id>"]` 的亮、暗两版变量；按键、卡片、开关、底栏、分段按钮（`--sg-*`）、半透明玻璃的 `--gl-dock`/`--gl-mp`；底栏圆角 = 高亮块圆角 + 7px。
 - 庆祝效果 `THEME_FX`、音效 `SFX_TH`（没有自己的就沿用 base 的）。
-- 主题盲盒的信封：`tools/icons.py` 的 `LOOKS` 加纸色再跑；主题缩略图：`node tools/thumbs.js <id>`，再把 `js/p1.js` 的 `TH_V` 加一。
+- 主题缩略图：`node tools/thumbs.js <id>`，再把 `js/p1.js` 的 `TH_V` 加一。
 - 组件目录 `docs/catalog/index.html` 的 `THEMES`/`FIXED` 登记。
 - 墨水屏、减少动态效果下不出错；字够清楚（灰字和强调色上的字对比度 4.5 以上）。
 

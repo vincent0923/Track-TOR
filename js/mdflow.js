@@ -1,9 +1,8 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
-   Unlocked in Effects for 360 G (3 × 120 G theme price).
+   Won from the blind box in the G shop (100 G a scratch), then switched in Effects.
    On iPod themes only the music player changes; the iPod's own training screen stays as it is.
    Uses 23 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
 (function(){
-  const MDF_PRICE = 360;            /* 3 themes × 120 G */
   const MDF_BUY_ID = "fx:mdflow";
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
   const MDF_KEY = PREFIX + "mdflow";
@@ -423,29 +422,9 @@
     mdDedupBuys();
     const list = document.querySelector("#sheet .setlist");
     if(!list || list.querySelector('[data-act="mdflow"]')) return;
-    const own = mdFlowOwned();
-    const on = own && mdFlowOn();
-    const ipod = mdIsIpod();
-    const bal = typeof coinTotal === "function" ? coinTotal() : 0;
-    const coinHtml = typeof COIN !== "undefined" ? COIN : "G";
-    let html;
-    if(!own){
-      html = '<button class="opt mdf-opt locked" type="button" data-act="mdflow" data-hold>'
-        + MD_ICON
-        + '<span class="sp"><span>MDFlow</span><small class="mdf-sub">'
-        + T("MiniDisc 封面流与播放器（iPod 主题下只换播放器）", "MiniDisc Cover Flow & player (only the player on iPod themes)")
-        + '</small></span>'
-        + '<span class="pill pprice' + (bal >= MDF_PRICE ? " ac" : "") + '">' + coinHtml + " " + MDF_PRICE + '</span>'
-        + '</button>';
-    }else{
-      html = '<button class="opt mdf-opt" type="button" data-act="mdflow" role="switch" aria-checked="' + on + '">'
-        + MD_ICON
-        + '<span class="sp"><span>MDFlow</span>'
-        + (ipod ? '<small class="mdf-sub">' + T("iPod 主题下只换播放器", "On iPod themes only the player changes") + '</small>' : '')
-        + '</span>'
-        + '<span class="sw" aria-hidden="true"></span>'
-        + '</button>';
-    }
+    if(!mdFlowOwned()) return;   /* the row shows only once MDFlow is yours (it comes out of the blind box in the G shop) */
+    const html = '<button class="opt mdf-opt" type="button" data-act="mdflow" role="switch" aria-checked="' + mdFlowOn() + '">'
+      + MD_ICON + '<span class="sp"><span>MDFlow</span></span><span class="sw" aria-hidden="true"></span></button>';
     list.insertAdjacentHTML("beforeend", html);
   }
 
@@ -465,29 +444,7 @@
     }
     const b = e.target.closest && e.target.closest('[data-act="mdflow"]');
     if(!b) return;
-    if(!mdFlowOwned()){
-      const bal = typeof coinTotal === "function" ? coinTotal() : 0;
-      if(bal < MDF_PRICE){
-        toast(T("MDFlow 要 " + MDF_PRICE + " G，还差 " + (MDF_PRICE - bal) + " G",
-          "MDFlow costs " + MDF_PRICE + " G; you need " + (MDF_PRICE - bal) + " more"));
-        if(typeof buzz === "function") buzz([25, 40, 25]);
-        return;
-      }
-      state.settings.buys = (state.settings.buys || []).concat([{
-        id: MDF_BUY_ID, g: MDF_PRICE, d: today()
-      }]);
-      try{ localStorage.setItem(MDF_KEY, "1"); }catch(err){}
-      lsSave();
-      if(typeof celebrate === "function") celebrate(6, 1);
-      if(typeof SFX !== "undefined") SFX.done();
-      if(typeof buzz === "function") buzz([20, 40, 20]);
-      mdSync(true);
-      const up = typeof SHEET_UP !== "undefined" ? SHEET_UP : null;
-      if(typeof fxSheet === "function") fxSheet();
-      if(typeof SHEET_UP !== "undefined") SHEET_UP = up;
-      toast(T("已解锁并开启 MDFlow", "MDFlow unlocked and enabled"));
-      return;
-    }
+    if(!mdFlowOwned()) return;
     const next = !mdFlowOn();
     try{ localStorage.setItem(MDF_KEY, next ? "1" : "0"); }catch(err){}
     b.setAttribute("aria-checked", String(next));

@@ -86,22 +86,18 @@ const THEMES=[{id:"sysbo",base:"aurora",zh:"默认",en:"Default",price:0,sw:["#E
   {id:"forest",base:"aurora",zh:"森林",en:"Forest",price:120,fix:"dark",sw:["#1A4934","#2E9068","#1A4934","#2E9068"],dz:"深林绿底、薄荷字、翠绿强调",de:"Deep forest green, mint text, emerald accent"}];
 /* ---------- the app icon: the thin g in seven finishes, the same as the Android app (tools/gicons.py). It doesn't
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
-   app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. The
-   blind box's envelope stays in the look's own colour (icons/<look>-heart.webp, tools/icons.py). ICON_V: bump when
+   app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. ICON_V: bump when
    the pictures are remade ---------- */
 const ICON_V=2,ICON_G=100,ICONS=[["g1","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"]];
 const iconPrice=id=>id==="g1"?0:ICON_G;
 const iconOwned=id=>!iconPrice(id)||(state.settings.buys||[]).some(b=>b.id==="icon:"+id);
 function iconCur(){let v="g1";try{v=localStorage.getItem(PK+"icon")||"g1"}catch(e){}return ICONS.some(x=>x[0]===v)&&iconOwned(v)?v:"g1"}
-const iconLook=()=>{const de=document.documentElement;return (de.dataset.theme||DEF_THEME)+"-"+(de.dataset.mode||"light")};
 const iconSrc=id=>"icons/"+(id||iconCur())+".webp?v="+ICON_V;
-const envSrc=()=>"icons/"+iconLook()+"-heart.webp?v="+ICON_V;
 /* point the page at the chosen icon: favicon, iPhone icon and the manifest (js/early.js does the same from
    "tracktor-icon" before anything else loads, so an install picks it up); in the app the launcher icon too */
 function iconApply(){const n=iconCur();try{localStorage.setItem("tracktor-icon",n)}catch(e){}
   const set=(sel,href)=>{const l=document.querySelector(sel);if(l&&l.getAttribute("href")!==href)l.setAttribute("href",href)};
   set('link[rel="manifest"]',"icons/"+n+".json?v="+ICON_V);set('link[rel="icon"]',"icons/"+n+".webp?v="+ICON_V);set('link[rel="apple-touch-icon"]',"icons/"+n+"-a.png?v="+ICON_V);
-  document.querySelectorAll(".ev i:not(.ev-hole)").forEach(e=>{e.style.backgroundImage="url("+envSrc()+")"});
   if(typeof appIcon==="function")appIcon(n)}
 /* Meadow · Aurora stopped being free when the default changed: whoever was already using it (chosen, or never
    chose and has records) gets it as owned, once, so their look doesn't change */
@@ -901,41 +897,46 @@ function thView(id){const th=THEMES.find(t=>t.id===id);if(!th)return;const ps=th
   box.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;go(Math.abs(dx)>30?(dx<0?-1:1):-1)});
   const close=()=>{m.classList.remove("on");setTimeout(()=>m.remove(),300)};m.addEventListener("click",e=>{if(e.target===m)close()});paint()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-thv]");if(b){e.stopPropagation();thView(b.dataset.thv)}},true);
-/* the theme blind box: 100 G for a theme you don't have yet, picked at random, shown on a scratch card */
+/* the blind box: 100 G for something you don't have yet (a theme, or a cover style for the music player and Cover
+   Flow), picked at random, shown on a scratch card. The cover styles can only be had this way */
 const BOX_G=100;
-function boxLeft(){return THEMES.filter(t=>!themeOwned(t.id))}
-/* the blind box is a closed envelope, always in colour; it shakes when it can't be opened (short of G, or nothing left) */
+const BOX_FX=[{id:"fx:mdflow",name:"MDFlow",img:"img/mdflow/amber.webp"},{id:"fx:vinylflow",name:"Vinyl Flow",img:"img/vinylflow/vinyl-sleeve-portrait.webp"},{id:"fx:cdflow",name:"CD Flow",img:"img/cdflow/jewel-clear.webp"}];
+const fxOwned=id=>(state.settings.buys||[]).some(b=>b&&b.id===id);
+function boxLeft(){return THEMES.filter(t=>!themeOwned(t.id)).map(th=>({th})).concat(BOX_FX.filter(f=>!fxOwned(f.id)).map(fx=>({fx})))}
 function iconSheet(){const cur=iconCur(),bal=coinTotal();
   openSheet('<div class="sh-h"><h3>'+T('App 图标','App icon')+'</h3><span class="coinchip">'+COIN+'<b class="n">'+fmt(bal)+'</b></span><button class="mini info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">i</button><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="theory" hidden><p>'+T('图案自己选，不跟主题走；第一张免费，其他的用 G 换，点两下买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把薄g从主屏幕删掉、再重新添加一次。在薄g App 里换，桌面图标马上就变。','Pick the picture; it doesn\'t follow the theme. The first is free, the others cost G (two taps to buy). An icon already on the home screen doesn\'t change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once.')+'</p></div>'
     +'<div class="icgrid">'+ICONS.map(([k,zh,en])=>{const own=iconOwned(k);return '<button class="icopt'+(own?'':' locked')+'" data-act="iconpick"'+(own?'':' data-hold')+' data-k="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+T(zh,en)+'"><img src="'+iconSrc(k)+'" alt="">'
       +(own?'':'<span class="pill pprice'+(bal>=iconPrice(k)?' ac':'')+'">'+COIN+' '+iconPrice(k)+'</span>')+'</button>'}).join("")+'</div>')}
-/* the blind box is the app icon with its card tucked down inside the envelope; opening lifts the card out until the
-   picture is exactly the icon. Three cut-outs of the one picture: the back, the card (moves), the two front flaps */
-const ENVELOPE=(B=>'<span class="ev" aria-hidden="true"><i class="ev-back"'+B+'></i><i class="ev-hole"></i><i class="ev-card"'+B+'></i><i class="ev-front"'+B+'></i></span>')(' style="background-image:url(ICONSRC)"');
-function boxBtnHtml(){const n=boxLeft().length;return '<button class="boxbtn'+(n&&coinTotal()>=BOX_G?' can':'')+'" type="button" data-act="box" aria-label="'+T('主题盲盒','Theme blind box')+'">'+ENVELOPE.replace(/ICONSRC/g,envSrc())+(n?'<i class="boxn n">'+n+'</i>':'')+'</button>'}
-function openBox(btn){btn=btn||$(".boxbtn");const left=boxLeft();
+/* one gift box for every skin; the number on its corner is how many things are left to win, shown while there is G
+   enough to open it */
+const GIFT_SVG='<svg class="gift" viewBox="0 0 64 64" aria-hidden="true"><ellipse class="g-s" cx="32" cy="59.5" rx="22" ry="3"/><path class="g-l" d="M10 30l22 6v23l-22-7z"/><path class="g-r" d="M32 36l22-6v22l-22 7z"/><path class="g-l" d="M8 23l24 6v7L8 30z"/><path class="g-r" d="M32 29l24-6v7l-24 6z"/><path class="g-t" d="M8 23l24-6 24 6-24 6z"/><path class="g-w" d="M29.5 29.6l2.5.6 2.5-.6v29.2l-2.5.8-2.5-.8zM8 30l24 6.3 24-6.3v1.6l-24 6.3L8 31.6z"/><ellipse class="g-b" cx="25" cy="16.5" rx="7" ry="4" transform="rotate(-18 25 16.5)"/><ellipse class="g-b" cx="39" cy="16.5" rx="7" ry="4" transform="rotate(18 39 16.5)"/><circle class="g-b" cx="32" cy="19" r="3.4"/><circle class="g-k" cx="31" cy="18" r="1.2"/></svg>';
+function boxBtnHtml(){const n=boxLeft().length,can=n&&coinTotal()>=BOX_G;return '<button class="boxbtn'+(can?' can':'')+'" type="button" data-act="box" aria-label="'+T('盲盒','Blind box')+'">'+GIFT_SVG+(can?'<i class="boxn n">'+(n>99?"99+":n)+'</i>':'')+'</button>'}
+/* a tap opens the card at once; taps after it do nothing until the card is up */
+let boxBusy=0;
+function openBox(btn){btn=btn||$(".boxbtn");if(boxBusy)return;const left=boxLeft();
   if(!left.length||coinTotal()<BOX_G){if(btn){btn.classList.remove("no");void btn.offsetWidth;btn.classList.add("no")}buzz([25,40,25]);return}
-  if(btn&&btn.classList.contains("open"))return;
-  /* the flap lifts, the app icon comes out, and the scratch card opens */
-  SFX.tap();buzz(15);if(btn)btn.classList.add("open");setTimeout(boxReveal,btn&&!matchMedia("(prefers-reduced-motion: reduce)").matches?1350:0)}
-function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G)return;
+  boxBusy=1;SFX.tap();buzz(15);if(btn){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}
+  setTimeout(boxReveal,matchMedia("(prefers-reduced-motion: reduce)").matches?0:160)}
+function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxBusy=0;return}
   /* nothing is spent until the card is scratched past half: close it before that and the box stays shut */
-  const th=now[Math.random()*now.length|0];
-  setTimeout(()=>{const eb=$(".boxbtn");if(eb)eb.classList.remove("open")},400);
+  const pick=now[Math.random()*now.length|0],th=pick.th,fx=pick.fx;
   const S=p1Sheet("",'<div class="scrhost"></div>','<button class="btn ghost wide" type="button" data-boxok hidden>'+T('收下','Keep it')+'</button><button class="btn wide" type="button" data-boxuse hidden>'+T('使用','Use')+'</button>');
-  /* the scratch card is Ovio's, in the world that suits the skin */
+  setTimeout(()=>{boxBusy=0},400);
   /* the card wears the skin you are in: its colours and grain (Ovio's scratch card underneath) */
   const world="skin";
-  S.q(".sheet").setAttribute("aria-label",T("主题盲盒","Theme blind box"));
+  S.q(".sheet").setAttribute("aria-label",T("盲盒","Blind box"));
   const host=S.q(".scrhost"),act=S.q("[data-boxok]").parentNode;
   act.querySelector("[data-boxok]").addEventListener("click",()=>{const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;S.close();coinSheet(false);if(pn)pn.scrollTop=y});
-  act.querySelector("[data-boxuse]").addEventListener("click",()=>{const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;SFX.tap();S.close();themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0),300)});
-  let snd=0;SCR.mount(host,{world,label:T("主题盲盒","Theme blind box"),hint:T("刮开","Scratch to reveal"),coin:T("用硬币刮","scratch with a coin"),there:T("就是它 ✿","there it is ✿"),
-    content:thStack(th,1)+'<b>'+T(th.zh,th.en)+(th.fix?'':SUNMOON)+'</b>',
+  act.querySelector("[data-boxuse]").addEventListener("click",()=>{const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;SFX.tap();S.close();
+    if(fx){if(typeof flowUse==="function")flowUse(fx.id);coinSheet(false);if(pn)pn.scrollTop=y;setTimeout(()=>celebrate(1,0),300);return}
+    themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0),300)});
+  const id=th?th.id:fx.id,owned=()=>th?themeOwned(th.id):fxOwned(fx.id);
+  let snd=0;SCR.mount(host,{world,label:T("盲盒","Blind box"),hint:T("刮开","Scratch to reveal"),coin:T("用硬币刮","scratch with a coin"),there:T("就是它 ✿","there it is ✿"),
+    content:th?thStack(th,1)+'<b>'+T(th.zh,th.en)+(th.fix?'':SUNMOON)+'</b>':'<span class="boxfx"><img src="'+fx.img+'" alt=""></span><b>'+fx.name+'</b>',
     onProgress(){const t=performance.now();if(t-snd>70){snd=t;if(typeof fxHit==="function")fxHit(0,.06,2600,.5,.025,"highpass");buzz(3)}},
-    onReveal(){if(themeOwned(th.id)||coinTotal()<BOX_G){S.close();return}
-      state.settings.buys=(state.settings.buys||[]).concat([{id:th.id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1);buzz([20,40,30]);act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
+    onReveal(){if(owned()||coinTotal()<BOX_G){S.close();return}
+      state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1);buzz([20,40,30]);act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
 /* a new skin fades in over the old one, so the eye has a moment (the browser's view transition; a plain swap where
    there is none, or when motion is turned down) */
 function themeFade(fn){if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}try{document.startViewTransition(fn)}catch(e){fn()}}
