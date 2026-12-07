@@ -1,7 +1,8 @@
 /* 薄g · the music players' cover from song to song, in every cover style (Cover Flow's plain cover, MDFlow, Vinyl Flow,
    CD Flow). The player bar and the full player are rebuilt whenever anything in them changes, so the cover showing is
-   kept as one element and put back into each rebuild of the same song and style. A new song slides in like a page in a
-   carousel: next from the right (the old one leaving to the left), previous from the left. A style that needs to read
+   kept as one element and put back into each rebuild of the same song and style. A new song's cover drifts in a little from
+   the right as it fades in while the old one drifts left and fades away (previous: the other way round), once its
+   pictures are decoded. A style that needs to read
    the new song first (MDFlow's disc colours, window.mdPlWait) keeps the old cover up until it's ready, at most 1.5 s, so
    no stand-in flashes for a moment. Web Animations, so a rebuild in the middle doesn't restart them; translate and
    opacity only, so the players' own transforms stay as they are */
@@ -29,6 +30,7 @@
       if(cur.classList.contains("on") !== prev.classList.contains("on")) prev.classList.toggle("on");
       cur.replaceWith(prev);
       if(st.out && st.outLive && !st.out.isConnected) prev.before(st.out);
+      if(st.gone && st.gone._live && !st.gone.isConnected) (st.out && st.out.isConnected ? st.out : prev).before(st.gone);
     };
     if(prev && st.key === key){ put(); return; }
     const turn = prev && st.sk !== sk && st.sty === sty;
@@ -42,30 +44,53 @@
     if(turn) slide(st, prev, cur);
     else if(st.out){ st.out.remove(); st.out = null; st.outLive = false; }
   }
+  /* the images a cover is drawn with (its own and its layers'), decoded before it moves in: a phone that shows a cover
+     before its pictures are ready paints nothing for a frame or two, which looked like the player going blank */
+  function ready(el){
+    const urls = new Set();
+    [el, ...el.querySelectorAll("*")].forEach(n => { const bg = getComputedStyle(n).backgroundImage; if(bg && bg !== "none") bg.replace(/url\(["']?([^"')]+)["']?\)/g, (m, u) => { urls.add(u); return m; }); });
+    const all = [...urls].map(u => { const im = new Image(); im.src = u; return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); });
+    return Promise.race([Promise.all(all), new Promise(r => setTimeout(r, 900))]);
+  }
+  /* where an element is in its slide right now, so a new song mid-slide carries on from there instead of jumping */
+  function now(el){ const cs = getComputedStyle(el); return { translate: cs.translate === "none" ? "0px 0px" : cs.translate, opacity: +cs.opacity }; }
   function slide(st, old, neu){
-    if(st.out) st.out.remove();
     const d = dir; dir = 1;
+    /* a cover still leaving from the song before: frozen where it is, then it leaves with this one */
+    const gone = st.out && st.outLive ? st.out : null;
+    if(st.gone && st.gone !== gone){ st.gone._live = false; st.gone.remove(); }
+    if(gone && !gone.isConnected) neu.before(gone);
+    const gFrom = gone ? now(gone) : null;
+    st.gone = gone;
+    if(gone){ gone._live = true; gone.getAnimations().forEach(a => a.cancel()); gone.animate([gFrom, gFrom], { duration: 1e6, fill: "forwards" }); }
     old.classList.add("pl-out");
     old.style.pointerEvents = "none";
     old.style.gridArea = neu.style.gridArea = "1 / 1";
     neu.before(old); st.out = old; st.outLive = true;
+    const from = now(old);
+    old.getAnimations().forEach(a => a.cancel());
     const done = () => { st.outLive = false; old.remove(); if(st.out === old) st.out = null; };
     if(!old.animate){ done(); return; }
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches){
-      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = done;
-      return;
-    }
-    const t = { duration: 420, easing: "cubic-bezier(.32,.72,.24,1)" };
-    old.animate([
-      { translate: "0 0", opacity: 1 },
-      { opacity: 1, offset: .3 },
-      { translate: (-d * 100) + "% 0", opacity: 0 }
-    ], Object.assign({ fill: "forwards" }, t)).onfinish = done;
-    neu.animate([
-      { translate: (d * 100) + "% 0", opacity: 0 },
-      { opacity: 1, offset: .55 },
-      { translate: "0 0", opacity: 1 }
-    ], Object.assign({ fill: "backwards" }, t));
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    /* held where the old one is (fully hidden, the old one fully shown) until the new one's pictures are ready */
+    const hold = neu.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1e6, fill: "forwards" });
+    const stay = old.animate([from, from], { duration: 1e6, fill: "forwards" });
+    const rest = Math.max(0, 1 - from.opacity - (gFrom ? gFrom.opacity : 0));
+    ready(neu).then(() => {
+      hold.cancel(); stay.cancel();
+      if(gone){ gone.getAnimations().forEach(a => a.cancel()); gone.animate([gFrom, { translate: (-d * 14) + "% 0", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.25,.75,.3,1)", fill: "forwards" }).onfinish = () => { gone._live = false; gone.remove(); }; }
+      if(st.out !== old) return;
+      if(calm){
+        old.animate([{ opacity: from.opacity }, { opacity: 0 }], { duration: 260, fill: "forwards" }).onfinish = done;
+        neu.animate([{ opacity: rest }, { opacity: 1 }], { duration: 260, fill: "backwards" });
+        return;
+      }
+      /* no flying off: the old one drifts a little to one side as it fades away and the new one drifts in from the other
+         side as it fades in, at the same pace, so together they always make one whole cover */
+      const t = { duration: 650, easing: "cubic-bezier(.25,.75,.3,1)" };
+      old.animate([from, { translate: (-d * 14) + "% 0", opacity: 0 }], Object.assign({ fill: "forwards" }, t)).onfinish = done;
+      neu.animate([{ translate: (d * 14) + "% 0", opacity: rest }, { translate: "0 0", opacity: 1 }], Object.assign({ fill: "backwards" }, t));
+    });
   }
   if(typeof window.spPaint === "function"){
     const orig = window.spPaint;
