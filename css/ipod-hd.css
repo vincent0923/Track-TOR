@@ -45,7 +45,8 @@
 .ipod.ip-photo .ip-wheel .ip-ok:active{filter:brightness(.88)}
 
 /* Colour-matched vector wheel & center button palettes */
-:root[data-theme="ipc"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#D3DAE1 0%,#CBD3DA 55%,#C1C8D0 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#FFFFFF 0%,#F8F9FA 62%,#ECEEF0 100%);--pw-ink:#FFFFFF}
+:root[data-theme="ipc"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#F2F2F2 0%,#E6E6E6 55%,#DADADA 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F4F4F5 0%,#DCDDDF 60%,#C6C7CA 100%);--pw-ink:#5E6166}
+:root[data-theme="ipc"][data-mode="dark"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#2A2A2D 0%,#1F1F21 55%,#161618 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#38383C 0%,#2A2A2D 60%,#1E1E20 100%);--pw-ink:#E4E4E6}
 :root[data-theme="ipu2"]{--pw-bg:radial-gradient(120% 95% at 42% 18%,#B82420 0%,#A61C18 55%,#931410 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#252629 0%,#18191B 65%,#101112 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipclr"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#09568F 0%,#02477A 55%,#013B66 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#0A5B98 0%,#014D85 60%,#013F6E 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipsmk"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#809F85 0%,#75937A 55%,#6A866D 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F2D13E 0%,#E7C42F 60%,#D6B222 100%);--pw-ink:#FFFFFF}
@@ -54,20 +55,19 @@
 
 /* Balanced dark-mode Option B: Self-Tinted Ambient (absorbs white studio rim + theme-colored translucent edge glow) */
 .ip-dim,.ip-rim{display:none}
-:root[data-theme="ipc"]{--t-top:rgba(195,205,218,.22);--t-bot:rgba(140,152,168,.16);--t-edge:rgba(218,226,236,.28);--t-stroke:rgba(18,22,28,.9)}
 :root[data-theme="ipclr"]{--t-top:rgba(45,140,225,.28);--t-bot:rgba(18,86,155,.22);--t-edge:rgba(96,178,248,.34);--t-stroke:rgba(8,34,62,.9)}
 :root[data-theme="ipsmk"]{--t-top:rgba(155,185,160,.24);--t-bot:rgba(120,140,125,.18);--t-edge:rgba(182,208,186,.30);--t-stroke:rgba(20,24,22,.9)}
 :root[data-theme="ipgrn"]{--t-top:rgba(126,192,122,.26);--t-bot:rgba(85,145,82,.20);--t-edge:rgba(156,214,152,.32);--t-stroke:rgba(14,28,16,.9)}
 :root[data-theme="ipylw"]{--t-top:rgba(242,198,64,.26);--t-bot:rgba(185,142,28,.18);--t-edge:rgba(255,216,102,.34);--t-stroke:rgba(36,28,10,.9)}
 
-:root[data-mode="dark"]:not([data-theme="ipu2"]) .ipod.ip-photo .ip-dim{
+:root[data-mode="dark"]:not([data-theme="ipu2"],[data-theme="ipc"]) .ipod.ip-photo .ip-dim{
   display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
   background:radial-gradient(86% 85% at 50% 49%,rgba(8,12,20,.20) 50%,rgba(4,8,16,.72) 86%,rgba(2,5,10,.94) 100%);
   mix-blend-mode:multiply}
-:root[data-mode="dark"]:not([data-theme="ipu2"]) .ipod.ip-photo .ip-rim{
+:root[data-mode="dark"]:not([data-theme="ipu2"],[data-theme="ipc"]) .ipod.ip-photo .ip-rim{
   display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
   background:radial-gradient(120% 45% at 50% 0%,var(--t-top) 0%,transparent 55%),radial-gradient(110% 32% at 50% 100%,var(--t-bot) 0%,transparent 52%);
   box-shadow:inset 0 1.5px 3px var(--t-edge),inset 0 -2px 8px rgba(0,0,0,.65),inset 0 0 0 1.5px var(--t-stroke)}
-:root[data-mode="dark"]:not([data-theme="ipu2"]) .ipod.ip-photo .ip-scr{
+:root[data-mode="dark"]:not([data-theme="ipu2"],[data-theme="ipc"]) .ipod.ip-photo .ip-scr{
   background:#ECEFF3;box-shadow:0 0 0 1px rgba(0,0,0,.42)!important}
 :root[data-mode="dark"] .ipod.ip-photo .ip-sheen::before{opacity:.42}

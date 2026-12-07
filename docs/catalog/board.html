@@ -155,11 +155,11 @@ document.querySelectorAll("img[data-base]").forEach(i=>i.src=(window.BASE||"")+i
 (function(){const s=document.createElement("script");s.src=(window.BASE||"")+"js/scratch.js";s.onload=()=>{const t=document.documentElement.dataset.theme,
   h=document.querySelector(".scrhost"),B=(window.BASE??"../../")+"img/th/tm4-dark.webp",pg=k=>'<i style="--k:'+k+';background-image:url('+B+');background-position:'+["0%","50%","100%"][k]+' 0"></i>';
   if(h&&typeof SCR!=="undefined")SCR.mount(h,{world:"skin",label:"主题盲盒",hint:"刮开",content:'<span class="thstk big" style="--n:3">'+pg(2)+pg(1)+pg(0)+'</span><b>钴蓝磨砂</b>'})};document.body.appendChild(s)})();
-/* MiniDisc shells by disc id; the iPod's photographed shell for the clear skins (the white one in dark is drawn) */
+/* MiniDisc shells by disc id; the iPod's photographed shell (js/ipod-art.js: which photo each skin and mode wears) */
 document.querySelectorAll("[data-md]").forEach(e=>e.style.backgroundImage="url("+(window.BASE||"")+"img/mdflow/"+e.dataset.md+".webp)");
 (function(){const de=document.documentElement,t=de.dataset.theme;if(!("ipod" in de.dataset))return;
-  const drawn=t==="ipc"&&de.dataset.mode==="dark";document.querySelector(".ipv-photo").hidden=drawn;document.querySelector(".ipv-drawn").hidden=!drawn;if(drawn)return;
-  const s=document.createElement("script");s.src=(window.BASE||"")+"js/ipod-art-"+t+".js";s.onload=()=>{const ip=document.querySelector(".ipv-photo .ipod");if(ip&&window.IP_SHELL&&IP_SHELL[t])ip.style.setProperty("--ip-shell",'url("'+IP_SHELL[t]+'")');h()};document.body.appendChild(s)})();
+  const s=document.createElement("script");s.src=(window.BASE||"")+"js/ipod-art.js";s.onload=()=>{const u=window.ipShellOf&&ipShellOf(t,de.dataset.mode),drawn=!u;
+    document.querySelector(".ipv-photo").hidden=drawn;document.querySelector(".ipv-drawn").hidden=!drawn;const ip=document.querySelector(".ipv-photo .ipod");if(ip&&u)ip.style.setProperty("--ip-shell",'url("'+u+'")');h()};document.body.appendChild(s)})();
 /* tell the catalogue how tall this board is */
 function h(){try{parent.postMessage({board:location.search,h:Math.ceil(document.body.getBoundingClientRect().height)},"*")}catch(e){}}
 addEventListener("load",()=>{h();setTimeout(h,400);setTimeout(h,1200)});let last=0;new ResizeObserver(()=>{const v=Math.ceil(document.body.getBoundingClientRect().height);if(Math.abs(v-last)>2){last=v;h()}}).observe(document.body);

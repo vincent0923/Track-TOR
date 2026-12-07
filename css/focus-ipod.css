@@ -9,6 +9,8 @@
   --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
 :root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"]{--bg:#0F0F11;--card:#1C1C1E;--line:rgba(255,255,255,.07);--sub:#242427;--seg:#242427;--dark:linear-gradient(160deg,#2E2E31 0%,#1A1A1C 100%);--dark-solid:#232325;--ink:#F2F2F3;--muted:#9A9AA0;--ac:#D8372E;--ac-soft:rgba(216,55,46,.16);--ac-text:#FF6A60;--st1:rgba(216,55,46,.24);--st2:rgba(216,55,46,.6);--push:#E0453B;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;
   --ip-body:linear-gradient(180deg,#2C2C2E 0%,#1E1E20 60%,#161617 100%);--ip-edge:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 6px rgba(0,0,0,.4),0 0 0 1px #000,0 24px 40px -18px rgba(0,0,0,.8);--ip-wheel:radial-gradient(circle at 50% 30%,#C42A22 0%,#A3221B 100%);--ip-wl:#F6E3E0;--ip-center:linear-gradient(180deg,#1A1A1B 0%,#0E0E0F 100%);--ip-bezel:#0A0A0B;color-scheme:dark}
+/* U2 in light mode: the white body keeps U2's red */
+:root[data-theme="ipu2"]:not([data-mode="dark"]){--ac:#C8261F;--on-ac:#fff;--ac-soft:rgba(200,38,31,.12);--ac-text:#B01E18}
 
 :root[data-ipod] .dock button[aria-selected="true"]{color:var(--on-ac)}
 :root.glass[data-theme="ipc"][data-mode="light"]{--gl-dock:#F6F7F8;--gl-mp:#F6F7F8}
@@ -275,7 +277,7 @@ html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.dock .pc) svg{filter:no
   box-shadow:inset 0 0 0 .22cqw rgba(255,255,255,var(--rl-rim,.45)),inset 0 0 .5cqw .3cqw rgba(0,0,0,var(--rl-edge,.07)),
     inset 5.5cqw 0 6.5cqw -3.2cqw rgba(0,0,0,var(--rl-side,.13)),inset -5.5cqw 0 6.5cqw -3.2cqw rgba(0,0,0,var(--rl-side2,.17)),
     inset 0 6cqw 7cqw -3.4cqw rgba(255,255,255,var(--rl-top,.3)),inset 0 -7cqw 8cqw -3.4cqw rgba(0,0,0,var(--rl-bot,.22))}
-:root:is([data-theme="ipu2"],[data-theme="ipc"][data-mode="dark"],[data-theme="ipsmk"],[data-theme="ipclr"]){--rl-rim:.18;--rl-edge:.26;--rl-side:.28;--rl-side2:.34;--rl-top:.12;--rl-bot:.4}
+:root:is([data-theme="ipu2"][data-mode="dark"],[data-theme="ipc"][data-mode="dark"],[data-theme="ipsmk"],[data-theme="ipclr"]){--rl-rim:.18;--rl-edge:.26;--rl-side:.28;--rl-side2:.34;--rl-top:.12;--rl-bot:.4}
 
 /* translucent PCB iPods in dark mode */
 :root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"])[data-mode="dark"]{--bg:#0F1013;--glow:none;--card:#1A1C20;--line:rgba(255,255,255,.07);--sub:#23262B;--seg:#23262B;--dark:linear-gradient(160deg,#2A2D33 0%,#191B1F 100%);--dark-solid:#202227;--ink:#EEF0F3;--muted:#9A9FA8;--track:rgba(255,255,255,.12);color-scheme:dark}
@@ -308,7 +310,7 @@ html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.
 .ip-sheen::before{content:"";position:absolute;inset:-20%;background:radial-gradient(45% 35% at 35% 22%,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);transform:translate(var(--sx,0%),var(--sy,0%));transition:transform .55s var(--spring)}
 .ip3d.tilting .ip-sheen::before{transition:none}
 /* side colours by skin */
-:root[data-theme="ipc"][data-mode="dark"],:root[data-theme="ipu2"]{--ip-side:linear-gradient(90deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%);--ip-side-h:linear-gradient(180deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%)}
+:root[data-theme="ipc"][data-mode="dark"],:root[data-theme="ipu2"][data-mode="dark"]{--ip-side:linear-gradient(90deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%);--ip-side-h:linear-gradient(180deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%)}
 :root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]){--ip-side:linear-gradient(90deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%);--ip-side-h:linear-gradient(180deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%)}
 
 /* iPod: holding the centre button fills a check under the set being done (js ipHoldBind, 1.2 s) */

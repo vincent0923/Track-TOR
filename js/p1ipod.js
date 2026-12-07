@@ -3,8 +3,8 @@
   const i0=THEMES.findIndex(t=>t.id==="ipc"),i1=THEMES.findIndex(t=>t.id==="ipgrn");
   if(i0<0||i1<i0)return;
   THEMES.splice(i0,i1-i0+1,
-    {id:"ipc",ipod:1,zh:"经典 · 白与黑",en:"Classic · White & Black",price:120,sw:["#D3B386","#F7F7F8","#4E5155","#3D3D41"],dz:"经典 iPod：亮是纯白机身、浅灰转盘与白中键；暗是黑色铝机身、黑转盘",de:"Classic iPod: pure white in light mode, black aluminium in dark mode"},
-    {id:"ipu2",ipod:1,zh:"U2 特别版",en:"U2 Special Edition",price:120,fix:"dark",sw:["#4E5155","#222326","#A61C18","#FFFFFF"],dz:"哑光黑灰机身、鲜红转盘与黑中键",de:"Satin charcoal-black body with a crimson wheel and matte black centre button"},
+    {id:"ipc",ipod:1,zh:"经典 · 白与黑",en:"Classic · White & Black",price:120,sw:["#D3B386","#F7F7F8","#4E5155","#3D3D41"],dz:"经典 iPod：亮是银色阳极铝机身、白转盘；暗是黑色阳极铝机身、黑转盘",de:"Classic iPod: silver anodised aluminium with a white wheel in light mode, black aluminium with a black wheel in dark mode"},
+    {id:"ipu2",ipod:1,zh:"U2 特别版",en:"U2 Special Edition",price:120,sw:["#F7F7F8","#222326","#A61C18","#FFFFFF"],dz:"红转盘、黑中键：亮是白色机身，暗是哑光黑灰机身",de:"A crimson wheel and black centre button: a white body in light mode, satin charcoal-black in dark mode"},
     {id:"ipclr",ipod:1,zh:"磨砂深海蓝",en:"Frosted Deep Blue",price:120,sw:["#004B87","#02477A","#091018","#4396D9"],dz:"亮：薄磨砂深海蓝透明壳透出电路板、深蓝转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted deep-blue translucent shell over a circuit board; dark: balanced night mode"},
     {id:"ipsmk",ipod:1,zh:"磨砂烟灰",en:"Frosted Smoke",price:120,sw:["#55585D","#75937A","#E7C42F","#EEF0F2"],dz:"亮：薄磨砂烟灰透明壳透出电路板、鼠尾草绿转盘、柠黄中键；暗：夜间护眼压暗平衡",de:"Light: Frosted smoke translucent shell over a circuit board, sage wheel and yellow centre button; dark: balanced night mode"},
     {id:"ipylw",ipod:1,zh:"磨砂柠黄",en:"Frosted Lemon",price:120,sw:["#EECE5C","#EABB0F","#5E5A3C","#F1F0EA"],dz:"亮：薄磨砂柠黄透明壳透出电路板、黄转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted lemon translucent shell over a circuit board with a yellow wheel; dark: balanced night mode"},
@@ -55,13 +55,13 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
     +'<button type="button" class="ip-ok" data-ip="ok" aria-label="'+(feel?T('确定','OK'):ci<0?T('已练好','Done'):T('按住完成这一组','Hold to finish the set'))+'"></button></div>';
   const old=f.querySelector(".ip-wheel"),swap=run.ipStk&&run.ipStk!==run.stk?ipSnap():null;run.ipStk=run.stk;
   const th=document.documentElement.dataset.theme,md=document.documentElement.dataset.mode;
-  const photo=typeof IP_SHELL!=="undefined"&&IP_SHELL[th]&&!(th==="ipc"&&md==="dark");
+  const shell=typeof ipShellOf==="function"?ipShellOf(th,md):"",photo=!!shell;
   f.innerHTML='<div class="f-top ip-top"><button class="mini" data-act="fleave" data-hold aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+SAVE_ICON+'</button><button class="mini" data-act="fmove" data-hold aria-label="'+T('按住加一个动作','Hold to add a move')+'">'+ICON.addMove+'</button><span class="ip-rs">'+ipRsKey()+'</span><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
     +'<div class="f-body ip-body" id="fBody"><div class="ip3d'+(photo?" ip-photo3d":"")+'"><div class="ipod'+(photo?" ip-photo":"")+'">'+(photo?"":(ipodDeco[th]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i>')+'<i class="ip-dim" aria-hidden="true"></i><i class="ip-rim" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
   /* the wheel stays the same element, so a finger still on it keeps turning across a redraw */
   if(old){f.querySelector(".ip-wheel").replaceWith(old)}else ipWheel(f.querySelector(".ip-wheel"));
   ipTiltBind();
-  run.ipDir=0;run.cfIn=0;run.cfKey=null;{const ip=f.querySelector(".ipod");if(photo)ip.style.setProperty("--ip-shell",'url("'+IP_SHELL[th]+'")');else if(IP_ART[th])ip.style.setProperty("--ip-deco",ipDecoUrl(th))}if(swap)ipSwapFx(swap);
+  run.ipDir=0;run.cfIn=0;run.cfKey=null;{const ip=f.querySelector(".ipod");if(photo)ip.style.setProperty("--ip-shell",'url("'+shell+'")');else if(IP_ART[th])ip.style.setProperty("--ip-deco",ipDecoUrl(th))}if(swap)ipSwapFx(swap);
   /* the big cover held: the move menu (start over, swap, drop), as on a Cover Flow record */
   holdBind(f.querySelector(".ip-artw"),()=>{run.held=Date.now();moveMenu(f.querySelector(".ip-art"),run.ex)});
   setsCenter();feelBind($(".feelbar"));setsHold()}
