@@ -24,7 +24,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
     [...body.children].forEach(c=>{if(!c.classList.contains("cflow"))c.remove()});[...t.querySelector("#fBody").children].forEach(c=>{if(!c.classList.contains("cflow"))body.appendChild(c)});
     /* a record whose numbers changed (a tick, an added or dropped set) gets its words and dots redone in place, and
        one whose cover came in (drawn, or a song's) its own look; the record itself stays, so its turn never restarts */
-    const fresh=[...t.querySelectorAll(".cf-slot .cf-card")];let fit=0;keep.querySelectorAll(".cf-slot .cf-card").forEach((c,j)=>{const n=fresh[j];if(!n)return;
+    const fresh=[...t.querySelectorAll(".cf-slot > .cf-card")];let fit=0;keep.querySelectorAll(".cf-slot > .cf-card").forEach((c,j)=>{const n=fresh[j];if(!n)return;
       [...c.attributes].forEach(x=>{if(!n.hasAttribute(x.name))c.removeAttribute(x.name)});[...n.attributes].forEach(x=>{if(c.getAttribute(x.name)!==x.value)c.setAttribute(x.name,x.value)});
       if(c.innerHTML!==n.innerHTML){c.innerHTML=n.innerHTML;fit=1}});if(fit)cfFit();
     keep.querySelector(".cf-scroll").classList.toggle("lock",run.askFeel!=null)}
@@ -32,7 +32,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
   run.cfIn=0;
   const s=Math.floor((Date.now()-run.t0)/1000);$("#fTime").textContent=Math.floor(s/60)+":"+pad(s%60);
   tickHold($('.tickb[data-tick]'));
-  setsCenter();if(!keep){cfBind($(".cf-scroll"),list);cfFit();if(document.fonts)document.fonts.ready.then(cfFit)}else document.querySelectorAll(".cf-card").forEach((c,j)=>c.setAttribute("aria-selected",list[j]===run.ex));feelBind($(".feelbar"));setsHold();if(fly!=null)cfFly()}
+  setsCenter();if(!keep){cfBind($(".cf-scroll"),list);cfFit();if(document.fonts)document.fonts.ready.then(cfFit)}else document.querySelectorAll(".cf-slot > .cf-card").forEach((c,j)=>c.setAttribute("aria-selected",list[j]===run.ex));feelBind($(".feelbar"));setsHold();if(fly!=null)cfFly()}
 function cfCard(i,cls){const e=run.p.ex[i],a=run.sets[i],m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),
     vs=a.map(x=>x.v),sum=!a.length?"—":vs.every(v=>v===vs[0])?a.length+" × "+vs[0]:vs.join(" · ");
   const art=cfArt(i);
@@ -44,7 +44,7 @@ const CF_EDGES='<i class="cf-bev" aria-hidden="true"></i>';
 /* a move's name may take two lines on its record; one that still doesn't fit shrinks */
 /* the size found is kept per name, record width and skin, so each name is measured once */
 const CF_FIT=new Map();
-function cfFit(){const de=document.documentElement;document.querySelectorAll(".cf-card:not(.md-shell) h2").forEach(h=>{const k=h.textContent+"|"+h.clientWidth+"|"+de.dataset.theme+"|"+de.dataset.mode;
+function cfFit(){const de=document.documentElement;document.querySelectorAll(".cf-slot > .cf-card:not(.md-shell) h2").forEach(h=>{const k=h.textContent+"|"+h.clientWidth+"|"+de.dataset.theme+"|"+de.dataset.mode;
   if(CF_FIT.has(k)){const v=CF_FIT.get(k);if(h.style.fontSize!==v)h.style.fontSize=v;return}
   h.style.fontSize="";
   for(let k=0;k<14&&(h.scrollHeight>h.clientHeight+4||h.scrollWidth>h.clientWidth+1);k++){const f=parseFloat(getComputedStyle(h).fontSize);if(f<=11)break;h.style.fontSize=Math.max(11,f*.92)+"px"}
@@ -53,7 +53,36 @@ function cfFit(){const de=document.documentElement;document.querySelectorAll(".c
    by where it is in the row (a scroll-driven animation, after Bramus's CSS Cover Flow demo on
    scroll-driven-animations.style, Apache 2.0, docs/SDA-LICENSE.txt), so the turning runs off the main thread; slot size, angles and reflection as in that demo. Script only clicks as a record passes the middle, brings a tapped record round, and when the
    scrolling stops makes the middle record's move the current one */
-function cfBind(sc,list){if(!sc)return;const slots=[...sc.querySelectorAll(".cf-slot")],n=slots.length;if(!n)return;
+/* the reflections: -webkit-box-reflect has the phone redraw every record's mirror image on every frame of the turning
+   (that alone halved the frame rate), so each record's mirror is a copy of it instead, set under it in its slot with
+   the gap and mask its box-reflect asks for, flipped, and turned by the same scroll-driven animation about the record's
+   own middle. The copy is painted once and after that only moved. A watcher redoes a slot's copy whenever its record
+   changes (words, dots, cover, look), and all of them when the skin or light changes */
+const CF_REFL=typeof CSS!=="undefined"&&CSS.supports&&CSS.supports("animation-timeline:view()");
+function cfRefl(slot,flow){const old=slot.querySelector(":scope > .cf-rw"),c=slot.querySelector(":scope > .cf-card");if(old)old.remove();if(!c)return;
+  flow.classList.remove("cfr");const cs=getComputedStyle(c),m=/^below\s+(-?[\d.]+)px\s*(.*)$/.exec(cs.webkitBoxReflect||"");flow.classList.add("cfr");
+  if(!m||c.classList.contains("cf-fly"))return;
+  const gap=+m[1],mask=cfMaskOf(m[2]),W=c.offsetWidth,H=c.offsetHeight,o=cs.transformOrigin.split(" ").map(parseFloat),
+    w=document.createElement("div"),k=c.cloneNode(true);
+  w.className="cf-rw";w.setAttribute("aria-hidden","true");
+  w.style.cssText="left:"+c.offsetLeft+"px;top:"+(c.offsetTop+H+gap)+"px;width:"+W+"px;height:"+H+"px;transform-origin:"+o[0]+"px "+(o[1]-H-gap)+"px";
+  k.classList.add("cf-refl");k.removeAttribute("data-i");k.removeAttribute("role");if(mask){k.style.webkitMaskImage=mask;k.style.maskImage=mask}
+  w.appendChild(k);slot.appendChild(w)}
+/* the image part of a box-reflect mask ("linear-gradient(…) 0 fill / auto / 0 stretch" → the gradient) */
+function cfMaskOf(t){const i=t.indexOf("(");if(i<0)return "";let d=0;for(let j=i;j<t.length;j++){if(t[j]==="(")d++;else if(t[j]===")"&&!--d)return t.slice(0,j+1)}return ""}
+function cfReflBind(sc){if(!CF_REFL)return;const flow=sc.closest(".cflow"),rail=sc.querySelector(".cf-rail");if(!flow||!rail)return;
+  let todo=new Set(),all=false,raf=0;
+  const go=()=>{raf=0;if(!rail.isConnected){mo.disconnect();mh.disconnect();return}
+    (all?[...rail.children]:[...todo]).forEach(sl=>{if(sl.isConnected)cfRefl(sl,flow)});todo=new Set();all=false};
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(go)};
+  const mo=new MutationObserver(rs=>{rs.forEach(r=>{const t=r.target.nodeType===1?r.target:r.target.parentElement;if(!t||t.closest(".cf-rw"))return;
+      if(r.type==="childList"&&[...r.addedNodes,...r.removedNodes].every(n=>n.classList&&n.classList.contains("cf-rw")))return;
+      const sl=t.closest(".cf-slot");if(sl)todo.add(sl)});if(todo.size)ask()});
+  const mh=new MutationObserver(()=>{all=true;ask()});
+  mo.observe(rail,{subtree:true,childList:true,attributes:true,characterData:true});
+  mh.observe(document.documentElement,{attributes:true,attributeFilter:["class","data-theme","data-mode","data-base"]});
+  all=true;go()}
+function cfBind(sc,list){if(!sc)return;cfReflBind(sc);const slots=[...sc.querySelectorAll(".cf-slot")],n=slots.length;if(!n)return;
   const sw=slots[0].offsetWidth||100;
   const idx=()=>Math.max(0,Math.min(n-1,Math.round(sc.scrollLeft/sw)));
   sc.scrollLeft=Math.max(0,list.indexOf(run.ex))*sw;let shown=idx(),lx=sc.scrollLeft,lt=performance.now(),tm=0;

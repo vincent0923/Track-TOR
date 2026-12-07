@@ -23,7 +23,7 @@
   }
   const LAB = [
     [T("原样", "As is"), ""],
-    [T("无倒影", "No reflections"), ".cflow .cf-card.cf-card{-webkit-box-reflect:unset!important}"],
+    [T("无倒影", "No reflections"), ".cflow .cf-card.cf-card{-webkit-box-reflect:unset!important}.cf-rw{display:none!important}"],
     [T("无立体", "No 3D depth"), ".cf-rail,.cf-slot{transform-style:flat!important}"],
     [T("不转动", "No turning"), ".cflow .cf-card.cf-card{animation:none!important}"],
     [T("无毛玻璃", "No frosted glass"), "*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"],
