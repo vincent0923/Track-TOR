@@ -184,6 +184,13 @@ function moveMenu(el,k){if(!run||run.finished||run.askFeel!=null||!run.p.ex[k])r
   chipMenu(el,[["reset",ICON.reset,T('重来这个动作','Start this move over')],["edit",ICON.pen,T('换一个动作','Swap the move')],["drop",ICON.trash,T('删掉这个动作','Drop this move'),1]],sm=>{
     if(sm==="drop")dropRunMove(k);else if(sm==="reset")restartRunMove(k);
     else if(sm==="edit"&&typeof movePick==="function"){const r=run;movePick(new Set(run.p.ex.map(e=>e.id)),mv=>{if(run===r&&!run.finished)swapRunMove(k,mv)},T('换一个动作','Swap the move'))}},1)}
+/* a move whose sets or numbers differ from what the engine suggested (each kind shows a reset key for it) */
+function exChanged(i){const e=run.p.ex[i],a=run.sets[i];if(!e||!a)return false;const dn=a.filter(x=>x.d).length;
+  return a.length!==Math.max(+e.sets||1,dn)||a.some(x=>!x.d&&+x.v!==+e.target)}
+/* the reset key (held): back to the suggested sets and reps; done sets stay */
+function rsBack(){const i=run.ex,e0=run.p.ex[i],a=run.sets[i],dn=a.filter(x=>x.d);
+  a.length=0;dn.forEach(x=>a.push(x));for(let k=dn.length;k<(+e0.sets||1);k++)a.push({v:e0.target,d:false});
+  run.doc.edited=true;run.setsX=null;lsSave();renderFocus(true)}
 /* the tick order of the sets left closes up over a move's ticked sets taken away */
 function closeTicks(id){const doc=run.doc,gone=(doc.sets[id]||[]).map(y=>y.o).filter(Boolean);
   if(gone.length)Object.keys(doc.sets).forEach(j=>{if(j!==id)(doc.sets[j]||[]).forEach(y=>{if(y.o)y.o-=gone.filter(o=>o<y.o).length})})}
@@ -258,6 +265,7 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     else if(a==="addset"){const arr=run.sets[run.ex],l=arr[arr.length-1];if(arr.length>=SET_MAX)return;arr.push({v:l?l.v:run.p.ex[run.ex].target,d:false});run.doc.edited=true;lsSave();run.askFeel=null;SFX.tap();buzz(8);renderFocus(true)}
     else if(a==="fshare"){SFX.tap();finShare()}
     else if(a==="fmove"){SFX.tap();focusAddMove()}
+    else if(a==="rsback")rsBack();
     else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();buzz(8);renderFocus(true)}
 }
 /* save and leave (the door key on every kind of focus page, a held key like any other: data-hold); everything ticked

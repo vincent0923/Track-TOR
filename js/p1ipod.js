@@ -56,13 +56,18 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
   const old=f.querySelector(".ip-wheel"),swap=run.ipStk&&run.ipStk!==run.stk?ipSnap():null;run.ipStk=run.stk;
   const th=document.documentElement.dataset.theme,md=document.documentElement.dataset.mode;
   const photo=typeof IP_SHELL!=="undefined"&&IP_SHELL[th]&&!(th==="ipc"&&md==="dark");
-  f.innerHTML='<div class="f-top ip-top"><button class="mini" data-act="fleave" data-hold aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+SAVE_ICON+'</button><button class="mini" data-act="fmove" data-hold aria-label="'+T('按住加一个动作','Hold to add a move')+'">'+ICON.addMove+'</button><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
+  f.innerHTML='<div class="f-top ip-top"><button class="mini" data-act="fleave" data-hold aria-label="'+T('按住存好退出','Hold to save and leave')+'">'+SAVE_ICON+'</button><button class="mini" data-act="fmove" data-hold aria-label="'+T('按住加一个动作','Hold to add a move')+'">'+ICON.addMove+'</button><span class="ip-rs">'+ipRsKey()+'</span><span class="sp"></span><span class="f-lab">'+LAB(p)+'</span></div>'
     +'<div class="f-body ip-body" id="fBody"><div class="ip3d'+(photo?" ip-photo3d":"")+'"><div class="ipod'+(photo?" ip-photo":"")+'">'+(photo?"":(ipodDeco[th]||(()=>""))()+'<i class="ip-roll" aria-hidden="true"></i>')+'<i class="ip-dim" aria-hidden="true"></i><i class="ip-rim" aria-hidden="true"></i><i class="ip-sheen" aria-hidden="true"></i>'+scr+wheel+'</div>'+IP_SIDES+'</div></div><div></div>';
   /* the wheel stays the same element, so a finger still on it keeps turning across a redraw */
   if(old){f.querySelector(".ip-wheel").replaceWith(old)}else ipWheel(f.querySelector(".ip-wheel"));
   ipTiltBind();
   run.ipDir=0;run.cfIn=0;run.cfKey=null;{const ip=f.querySelector(".ipod");if(photo)ip.style.setProperty("--ip-shell",'url("'+IP_SHELL[th]+'")');else if(IP_ART[th])ip.style.setProperty("--ip-deco",ipDecoUrl(th))}if(swap)ipSwapFx(swap);
+  /* the big cover held: the move menu (start over, swap, drop), as on a Cover Flow record */
+  holdBind(f.querySelector(".ip-artw"),()=>{run.held=Date.now();moveMenu(f.querySelector(".ip-art"),run.ex)});
   setsCenter();feelBind($(".feelbar"));setsHold()}
+/* the reset key in the top row, next to add-a-move: only while this move's sets or numbers differ from the suggestion */
+const ipRsKey=()=>run&&run.askFeel==null&&exChanged(run.ex)?'<button class="mini" data-act="rsback" data-hold aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'';
+function ipRsSync(){const r=$(".ip-rs");if(!r)return;const k=ipRsKey();if(!!k!==!!r.firstElementChild)r.innerHTML=k}
 /* swapping stacks: the big cover flies down into the small stack at its lower left corner while the other stack's
    cover grows out of that corner into the big place; transforms only, so the phone's compositor runs it at full rate */
 function ipSnap(){const a=$(".ip-art"),m=$(".ip-np .cf-mini .mc:last-of-type");if(!a)return null;
@@ -102,7 +107,7 @@ function ipTiltBind(){const w=$(".ip3d");if(!w||w.dataset.tilt)return;w.dataset.
   const up=()=>{if(!st)return;st=null;w.classList.remove("tilting");w.style.transform="";w.style.setProperty("--sx","0%");w.style.setProperty("--sy","0%")};
   w.addEventListener("pointerup",up);w.addEventListener("pointercancel",up)}
 /* the numbers on the screen, redone in place while the wheel turns or the timer runs */
-function ipPaint(){const L=$("#ipL");if(!L)return;const nb=ipNums();L.innerHTML=nb.l;$("#ipR").textContent=nb.r;$("#ipF").style.width=nb.w+"%";L.parentNode.classList.toggle("over",!!nb.over)}
+function ipPaint(){const L=$("#ipL");if(!L)return;const nb=ipNums();L.innerHTML=nb.l;$("#ipR").textContent=nb.r;$("#ipF").style.width=nb.w+"%";L.parentNode.classList.toggle("over",!!nb.over);ipRsSync()}
 function ipTurn(d){if(!run||run.finished)return;const fb=$(".feelbar");
   if(run.askFeel!=null){if(fb&&fb._show)fb._show(Math.max(1,Math.min(4,(+fb.dataset.lv||0)+d)));return}
   ipMove(d,true)}

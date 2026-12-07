@@ -121,15 +121,9 @@ function setsFit(v,t,x,at){t.classList.remove("stk");t.querySelectorAll("i.far")
   const cur=t.querySelector(".cur");if(!cur)return;const rest=[];let n=cur.nextElementSibling;while(n&&n.dataset.i!=null){rest.push(n);n=n.nextElementSibling}
   if(!rest.length)return;t.classList.add("stk");cur.style.zIndex=30;rest.forEach((c,k)=>{c.style.zIndex=29-k;if(k>=2)c.classList.add("far")})}
 /* a move changed from what was suggested (sets added or dropped, reps or seconds changed on a set not yet done) */
-function exChanged(i){const e=run.p.ex[i],a=run.sets[i];if(!e||!a)return false;const dn=a.filter(x=>x.d).length;
-  return a.length!==Math.max(+e.sets||1,dn)||a.some(x=>!x.d&&+x.v!==+e.target)}
 /* the reset key comes and goes in place as the numbers change */
 function rsSync(){const r=$(".f-rsrow");if(!r||!run)return;const on=exChanged(run.ex);if(on===!!r.firstElementChild)return;
   r.innerHTML=on?'<button class="f-rs" data-act="rsback" data-hold aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':''}
-/* held half a second (a swipe through the covers can't set it off): back to the suggested sets and reps; done sets stay */
-function rsBack(){const i=run.ex,e0=run.p.ex[i],a=run.sets[i],dn=a.filter(x=>x.d);
-  a.length=0;dn.forEach(x=>a.push(x));for(let k=dn.length;k<(+e0.sets||1);k++)a.push({v:e0.target,d:false});
-  run.doc.edited=true;run.setsX=null;lsSave();renderFocus(true)}
 /* the tick: held, the check inside the button fills and glows (TICK_MS); the buzz at the end is the set being done,
    at that very moment. Let go sooner and it empties. The iPod's centre button holds the same way (ipHoldBind) */
 const TICK_MS=HOLD_MS,TICK_SVG='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path class="bg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path class="fg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>';
@@ -144,7 +138,7 @@ function tickNow(){buzz(18);tickBuzzed=Date.now();const c=document.querySelector
 /* the Cover Flow row: the set being done in the middle; what still won't fit stacks behind it (setsFit) */
 function cfSetsX(v,t,at){const xOf=()=>{const c=curChip(t);return v.clientWidth/2-(at(c)+c.offsetWidth/2)};setsFit(v,t,xOf(),at);return xOf()}
 /* its own keys: − + change the number of the set being done */
-function cfAct(a){if(a==="rsback"){rsBack();return true}if(a!=="inc"&&a!=="dec")return false;
+function cfAct(a){if(a!=="inc"&&a!=="dec")return false;
   {const ci=curSet();if(ci<0)return true;run.doc.edited=true;const s=run.sets[run.ex][ci],st=run.p.ex[run.ex].unit==="秒"?5:1;s.v=Math.max(0,(+s.v||0)+(a==="inc"?st:-st));
       /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();buzz(6);if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
   return true}
