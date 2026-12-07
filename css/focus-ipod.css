@@ -360,3 +360,9 @@ html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bott
 .ip-scr .cf-mini .mb{left:auto;right:-5px}
 /* the small covers cast the same reflection as the big one, so the two stacks stand on one shelf */
 .ip-scr .cf-mini .mc{-webkit-box-reflect:below 1px linear-gradient(rgba(0,0,0,0) 62%,rgba(0,0,0,.28))}
+/* too many sets for the screen: the row fills the width exactly (ipSetsX), the other sets shrink to slim pills */
+.ip-scr .f-sets.tight{-webkit-mask-image:none;mask-image:none}
+.ip-scr .f-sets.tight .fs-track{width:100%;gap:3px}
+.ipod .ip-scr .f-sets.tight i:not(.cur):not(.add){flex:1 1 0;min-width:0;padding:0;overflow:hidden;white-space:nowrap}
+.ip-scr .f-sets.bare i:not(.cur):not(.add){font-size:0}
+.ip-scr .f-sets.bare i:not(.cur):not(.add) svg{display:none}

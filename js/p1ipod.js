@@ -177,10 +177,13 @@ function ipDecoUrl(th){if(IP_DECO.has(th))return IP_DECO.get(th);const f=IP_ART[
 const IP_STAR=(R,k)=>{let d="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?R*(k||.46):R;d+=(i?"L":"M")+(r*Math.cos(a)).toFixed(3)+","+(r*Math.sin(a)).toFixed(3)}return d+"Z"};
 const IP_ART={};
 
-/* the iPod row: from the left; once it doesn't fit, the set being done sits a third of the way in. No stacking */
-function ipSetsX(v,t,at){const c=curChip(t),mid=at(c)+c.offsetWidth/2,w=t.scrollWidth;return w<=v.clientWidth?0:Math.min(0,Math.max(v.clientWidth-w,v.clientWidth/3-mid))}
-/* a move's album art: with song covers on, the songs' own covers, sharp as on a real iPod (one per move, never the
-   same song twice, js/discflow.js; moves past the last song get their drawn cover); otherwise the drawn cover */
+/* the iPod row never scrolls: once the sets don't fit, the set being done and the + keep their size and the others
+   share what's left evenly, as slim pills; when a pill gets too narrow for its number it shows only its colour */
+function ipSetsX(v,t){v.classList.remove("tight","bare");if(t.scrollWidth<=v.clientWidth)return 0;
+  v.classList.add("tight");const k=[...t.children],o=k.filter(c=>!c.classList.contains("cur")&&!c.classList.contains("add"));
+  /* each slim pill's share of the row (fixed chips measured as they are; the pills may still be animating) */
+  const fixed=k.filter(c=>!o.includes(c)).reduce((w,c)=>w+c.offsetWidth,0),share=(v.clientWidth-fixed-3*(k.length-1))/(o.length||1);
+  if(share<22)v.classList.add("bare");return 0}
 function ipArt(i){if(!(typeof cfMusicOn==="function"&&cfMusicOn()&&typeof window.dfRunCovers==="function"))return cfArt(i);
   return window.dfRunCovers()[i]||cfArtOf(run.p.ex,i,true)}
 function ipMini(i){const u=ipArt(i);return '<i class="mc'+(u?"":" plain")+'"'+(u?' style="background-image:url('+u+')"':'')+'></i>'}
