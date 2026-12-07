@@ -319,6 +319,7 @@ function heroCloseStale(){const now=Date.now();let n=0;
     p.ex.forEach(e=>{const done=(doc.sets[e.id]||[]).filter(x=>x&&x.d);if(done.length)xs.push({id:e.id,name:e.name,en:e.en||e.name,unit:e.unit,sets:done.map(x=>({v:+x.v||0,d:true}))})});
     (doc.xs||[]).forEach(it=>xs.push(it));
     const host=PROGRAM.map(q=>state.sessions[q.sid]).find(s2=>s2&&s2.done&&s2.date===d)||(state.dayx[d]=state.dayx[d]||{date:d,xs:null});
+    const nDone=xs.reduce((a,it)=>a+it.sets.length,0);if(typeof inboxAdd==="function"&&nDone)inboxAdd({id:"stale:"+sid+":"+doc.st,k:"stale",kind:p.kind,day:p.day,n:nDone,d,free:typeof engFree==="function"&&engFree()});
     host.xs=host.xs||[];xs.forEach(it=>{const h=host.xs.find(y=>y.id===it.id);if(h)h.sets=h.sets.concat(it.sets);else host.xs.push(it)});
     delete doc.xs;delete doc.feel;delete doc.edited;delete doc.st;delete doc.sd;doc.date=null;doc.sets={};
     p.ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});n++}
@@ -1043,6 +1044,7 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     menu=(act,ic,t)=>'<button class="opt" data-act="'+act+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>',
     head=(t,first)=>'<p class="eyebrow" style="margin:'+(first?"0":"18px")+' 0 8px">'+t+'</p>';
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
+    +(typeof inboxCount==="function"&&inboxCount()?'<div class="setlist" style="margin-bottom:16px"><button class="opt" data-act="inbox">'+INBOX_ICON+'<span class="sp">'+T('信箱','Inbox')+'</span>'+(inboxUnread()?'<b class="ibadge in">'+inboxUnread()+'</b>':'')+ICON.right+'</button></div>':'')
     +head(T('外观','Appearance'),1)
     +("fixed" in document.documentElement.dataset?'':'<div class="seg" style="margin-bottom:8px">'+[["auto",T("跟随手机","Phone")],["light",T("亮","Light")],["dark",T("暗","Dark")]].map(([k,l])=>'<button data-act="mode" data-m="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join("")+'</div>')
     +'<div class="seg langseg" translate="no" style="margin-bottom:8px">'+[["zh","简中"],["zht","繁中"],["en","Eng"]].map(([k,l])=>'<button data-act="lang" data-l="'+k+'" aria-pressed="'+((HANT?"zht":LANG)===k)+'">'+l+'</button>').join("")+'</div>'
@@ -1163,6 +1165,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="dietmenu"){const up=CUR_SHEET;dietSheet();SHEET_UP=up}
   else if(a==="day"){const inArch=!!b.closest("#sheet .archsh");daySheet(b.dataset.d);if(inArch)SHEET_UP=archSheet}
   else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
+  else if(a==="inbox"){inboxOpen()}
   else if(a==="metric"){if(tileEdit)return;chartRange=30;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */

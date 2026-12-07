@@ -6,6 +6,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.09a] — 2026-12-07
+
+### 新增 / Added
+- ✅ **信箱**：App 自己替你做了决定时（例如练了一半的训练过了凌晨 4 点被收起来），会写一封信放进信箱。顶栏出现一个带数字的信封，点开看：练过的组记在哪一天的加练里（点一下直接打开那天）、这次训练为什么不算、会不会影响以后的排法。读完信封就消失，设定最上面能再翻出来。不弹窗、不打扰。
+- ✅ **Inbox**: when the app decides something on your behalf (say, a half-done session put away at 4 am), it leaves a letter. An envelope with a count appears in the header; open it to see where the sets went (tap to open that day), why the session doesn't count, and whether later sessions change. Once read, the envelope goes; Settings keeps the letters at the top. No pop-ups.
+
+### 改动 / Changed
+- 练了一半的训练改成过了凌晨 4 点就收尾（原来是第一组打勾后 24 小时）。
+  A half-done session is now put away at the next 4 am (was 24 hours after the first tick).
+
 ## [v2.08a] — 2026-12-07
 
 ### 新增 / Added

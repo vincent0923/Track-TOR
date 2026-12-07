@@ -1,0 +1,38 @@
+/* The in-app inbox: small letters about something the app did on its own, for whoever wants to know why. Nothing pops
+   up: an envelope appears in the header with the number unread (gone once they're read), and Settings keeps the
+   letters to read again. Each letter is stored as data (its kind and figures, in tracktor-p1-inbox, this phone only,
+   the newest 30 for 60 days) and written out when opened, so it follows the language.
+   Kinds: "stale" — a session left half done was put away at 4 am (js/p1.js heroCloseStale). */
+(function(){
+const KEY="tracktor-p1-inbox",KEEP=30,DAYS=60;
+const load=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}};
+const save=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}};
+function list(){const cut=Date.now()-DAYS*864e5;return load().filter(m=>m&&m.id&&m.t>cut).sort((a,b)=>b.t-a.t).slice(0,KEEP)}
+const unread=()=>list().filter(m=>!m.r).length;
+const ENV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>';
+const icon=m=>m.k==="stale"&&typeof ICON!=="undefined"?ICON.dumbbell:ENV;
+function title(m){if(m.k==="stale")return T("没练完的 ","Unfinished: ")+LAB({kind:m.kind,day:m.day});return ""}
+function body(m){if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),day=dayLabel(m.d);
+  return '<p>'+T(name+' 练了 '+m.n+' 组，到凌晨 4 点还没练完，就先收起来了。',name+': '+m.n+' set'+(m.n>1?'s':'')+' done and still unfinished at 4 am, so it was put away.')+'</p>'
+    +'<p>'+T('练过的 '+m.n+' 组都在，记在'+day+'的加练里。','All '+m.n+' set'+(m.n>1?'s are':' is')+' kept, as extra practice on '+day+'.')+'</p>'
+    +'<div class="setlist"><button class="opt" data-inday="'+m.d+'">'+(typeof ICON!=="undefined"?ICON.dumbbell:'')+'<span class="sp">'+day+'</span>'+(typeof ICON!=="undefined"?ICON.right:'')+'</button></div>'
+    +'<p>'+(m.free?T('自由练里，这几组照样算进你最近的练法，以后排动作会参考它们。','In free training these sets still count toward how you train, and later sessions build on them.')
+      :T(name+' 不算练过，下次照原来的计划再排一次。没练完不会被当成「练不动」，也不会因此减量。',name+" doesn't count as done and is planned again as it was. Leaving it unfinished isn't taken as struggling, so nothing gets lighter."))+'</p>'}
+/* the header key: only while something is unread */
+function paint(){const b=document.getElementById("inboxBtn");if(!b)return;const n=unread();b.hidden=!n;
+  if(n)b.innerHTML=ENV+'<b class="ibadge">'+(n>9?"9+":n)+'</b>';b.setAttribute("aria-label",T("信箱","Inbox")+(n?" · "+n:""))}
+let openId=null;
+function render(){const l=list(),host=document.getElementById("sheetBody");if(!host)return;
+  host.innerHTML='<div class="sh-h"><h3>'+T("信箱","Inbox")+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
+    +'<div class="inbox">'+l.map(m=>'<div class="letter'+(m.r?'':' new')+(m.id===openId?' open':'')+'"><button class="opt" data-letter="'+m.id+'" aria-expanded="'+(m.id===openId)+'"><i class="lic">'+icon(m)+'</i><span class="sp">'+title(m)+'<small class="muted">'+dayLabel(new Date(m.t).getFullYear()+"-"+pad(new Date(m.t).getMonth()+1)+"-"+pad(new Date(m.t).getDate()))+'</small></span><i class="ldot" aria-hidden="true"></i></button>'
+      +(m.id===openId?'<div class="lbody">'+body(m)+'</div>':'')+'</div>').join("")+'</div>'}
+function open(){openId=null;const l=list(),f=l.find(m=>!m.r);if(f){openId=f.id;read(f.id)}openSheet("");render()}
+function read(id){const l=load(),m=l.find(x=>x.id===id);if(m&&!m.r){m.r=1;save(l);paint()}}
+window.inboxAdd=m=>{const l=load();if(l.some(x=>x.id===m.id))return;l.push(Object.assign({t:Date.now()},m));save(l.sort((a,b)=>b.t-a.t).slice(0,KEEP));paint()};
+window.inboxOpen=open;window.inboxCount=()=>list().length;window.inboxUnread=unread;window.INBOX_ICON=ENV;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-letter],[data-inday],#inboxBtn");if(!t)return;
+  if(t.id==="inboxBtn"){if(typeof buzz==="function")buzz(8);if(typeof SFX!=="undefined")SFX.tap();open();return}
+  if(t.dataset.inday){const d=t.dataset.inday;closeSheet(true);p1OpenDay(d);return}
+  const id=t.dataset.letter;openId=openId===id?null:id;if(openId)read(id);if(typeof SFX!=="undefined")SFX.tap();render()});
+document.addEventListener("DOMContentLoaded",paint);addEventListener("storage",e=>{if(e.key===KEY)paint()});
+})();
