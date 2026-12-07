@@ -6,6 +6,25 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.07a] — 2026-12-07
+
+### 新增 / Added
+- ✅ **Vinyl Flow 黑胶唱片、CD Flow 光盘盒**：Cover Flow 的动作卡片和播放器换成黑胶封套（颜色跟着歌曲封面）或 CD 盒；iPod 主题也能用（只换播放器）。
+  **Vinyl Flow records and CD Flow jewel cases**: Cover Flow exercise cards and the player become vinyl sleeves (tinted by the song cover) or CD cases; also on iPod themes (player only).
+- ✅ **礼物盒**：G 分商店只剩一个礼物盒图标，角标提示还能刮几次；MDFlow、Vinyl Flow、CD Flow 只能从刮刮卡刮到。
+  **Gift box**: the G shop has one gift-box icon with a badge for draws left; MDFlow, Vinyl Flow and CD Flow are won only from the scratch card.
+- ✅ **长按动作卡片**：弹出菜单，可以重新开始、换一个动作或删掉这个动作。
+  **Hold an exercise card**: a menu to start it over, swap the move, or drop it.
+
+### 改进 / Changed
+- ✅ **专注页快多了、滑起来满帧**：打开专注页从一秒多变成一眨眼；唱片的倒影改成画一次就好，Cover Flow 和 MDFlow 滑动从约 30 帧到 60 帧，样子不变。
+  **Focus page much faster and smooth**: it opens in a blink instead of over a second; record reflections are drawn once, so Cover Flow and MDFlow swipe at 60 fps instead of about 30, looking the same.
+
+### 修复 / Fixed
+- ✅ 连上 Spotify 后，手机播放器不再去控制 Spotify App（就算它是常用播放器）。 / With Spotify connected, the phone player no longer drives the Spotify app, even as a favourite.
+
+---
+
 ## [v2.06a] — 2026-12-07
 
 ### 新增 / Added
