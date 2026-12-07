@@ -3,7 +3,7 @@
 Claude、Gemini、Codex 等所有在这个仓库写代码的 AI 都照这份做。细节在 `docs/DEV.md`（按标题搜，用到哪段读哪段）；产品现在什么样、设计取向在 `docs/PRODUCT.md`（改产品前先读）。
 
 ## 这是什么
-- 产品是安卓 App **薄gc**：静态网页（无构建、无框架）装进 Capacitor 壳。界面一律改网页（`index.html`、`css/`、`js/`），网页做不到的写原生插件（`android/app/src/main/java/app/bg/g/`）。网页版已归档，不再单独发布。
+- 产品是安卓 App **薄gc**：静态网页（无构建、无框架）装进 Capacitor 壳。界面一律改网页（`index.html`、`css/`、`js/`），网页做不到的写原生插件（`android/app/src/main/java/app/bg/g/`）。同一份网页代码有两个出口：装进壳的薄gc，和 `main` 自动发布到 GitHub Pages 的 PWA。PWA 是看板：新功能、特别是视觉，先在 PWA 上快速迭代，用户用手机打开看效果，再随下一次出包进 gc。
 - 脚本都带 `defer`、按 `index.html` 里的顺序执行、共享全局作用域；没有模块、没有打包。
 - 数据全在手机的 `localStorage`（`tracktor-data` 和 `tracktor-` 开头的键），没有服务器。
 
@@ -12,7 +12,7 @@ Claude、Gemini、Codex 等所有在这个仓库写代码的 AI 都照这份做�
 - 不写改代码或部署的教程给用户看。
 
 ## 多个 AI 怎么协作
-- **角色**：Claude 是整合者，负责审 PR、合并进 `main`、升版本号、写 `CHANGELOG.md`、出安装包，也做交互、数据和原生功能。Gemini 主管视觉（主题、配色、质感、图标、素材，见 `GEMINI.md`）。其他 AI 只做分给自己的那一件事。
+- **角色**：Claude 是整合者，负责审 PR、合并进 `main`、升版本号、写 `CHANGELOG.md`、出安装包，也做交互、数据和原生功能。Gemini 主管视觉（主题、配色、质感、图标、素材，见 `GEMINI.md`），只改网页部分（`index.html`、`css/`、`js/`、`img/`，在 PWA 上看效果），不碰 `android/` 和出包；原生插件、gc 出包归 Claude。原生仓库 Tone-G 的薄gk 已暂停。其他 AI 只做分给自己的那一件事。
 - **用户不懂技术、不记流程**：他只说想要什么、给参考图。怎么拆、怎么做、怎么测、怎么交接，都由 AI 自己照这份规矩办，不要反过来让用户决定技术细节，也不要教他操作。
 - **一件事一个分支**：从最新的 `main` 开分支，名字 `<你的名字>/<简短任务名>`（例：`gemini/theme-forest-tweak`）。不直接推 `main`，不改别人的分支。
 - **只碰任务需要的文件**：大文件（`js/p1.js`、`css/p1.css`）改动尽量小而集中，不顺手重排、重命名、格式化无关的代码，免得和别人的分支冲突。
