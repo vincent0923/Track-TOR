@@ -1,8 +1,7 @@
 /* 薄g · the music players' cover from song to song, in every cover style (Cover Flow's plain cover, MDFlow, Vinyl Flow,
    CD Flow). The player bar and the full player are rebuilt whenever anything in them changes, so the cover showing is
-   kept as one element and put back into each rebuild of the same song and style. A new song's cover drifts in a little from
-   the right as it fades in while the old one drifts left and fades away (previous: the other way round), once its
-   pictures are decoded. A style that needs to read
+   kept as one element and put back into each rebuild of the same song and style. A new song slides in like a carousel: next
+   from the right (the old one leaving to the left), previous from the left, in 0.3 s, once its pictures are decoded. A style that needs to read
    the new song first (MDFlow's disc colours, window.mdPlWait) keeps the old cover up until it's ready, at most 1.5 s, so
    no stand-in flashes for a moment. Web Animations, so a rebuild in the middle doesn't restart them; translate and
    opacity only, so the players' own transforms stay as they are */
@@ -78,18 +77,17 @@
     const rest = Math.max(0, 1 - from.opacity - (gFrom ? gFrom.opacity : 0));
     ready(neu).then(() => {
       hold.cancel(); stay.cancel();
-      if(gone){ gone.getAnimations().forEach(a => a.cancel()); gone.animate([gFrom, { translate: (-d * 14) + "% 0", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.25,.75,.3,1)", fill: "forwards" }).onfinish = () => { gone._live = false; gone.remove(); }; }
+      if(gone){ gone.getAnimations().forEach(a => a.cancel()); gone.animate([gFrom, { translate: (-d * 100) + "% 0", opacity: 0 }], { duration: 300, easing: "cubic-bezier(.32,.72,.24,1)", fill: "forwards" }).onfinish = () => { gone._live = false; gone.remove(); }; }
       if(st.out !== old) return;
       if(calm){
-        old.animate([{ opacity: from.opacity }, { opacity: 0 }], { duration: 260, fill: "forwards" }).onfinish = done;
-        neu.animate([{ opacity: rest }, { opacity: 1 }], { duration: 260, fill: "backwards" });
+        old.animate([{ opacity: from.opacity }, { opacity: 0 }], { duration: 300, fill: "forwards" }).onfinish = done;
+        neu.animate([{ opacity: rest }, { opacity: 1 }], { duration: 300, fill: "backwards" });
         return;
       }
-      /* no flying off: the old one drifts a little to one side as it fades away and the new one drifts in from the other
-         side as it fades in, at the same pace, so together they always make one whole cover */
-      const t = { duration: 650, easing: "cubic-bezier(.25,.75,.3,1)" };
-      old.animate([from, { translate: (-d * 14) + "% 0", opacity: 0 }], Object.assign({ fill: "forwards" }, t)).onfinish = done;
-      neu.animate([{ translate: (d * 14) + "% 0", opacity: rest }, { translate: "0 0", opacity: 1 }], Object.assign({ fill: "backwards" }, t));
+      /* a carousel: the old one slides out to one side and the new one slides in from the other, quickly */
+      const t = { duration: 300, easing: "cubic-bezier(.32,.72,.24,1)" };
+      old.animate([from, { opacity: from.opacity, offset: .3 }, { translate: (-d * 100) + "% 0", opacity: 0 }], Object.assign({ fill: "forwards" }, t)).onfinish = done;
+      neu.animate([{ translate: (d * 100) + "% 0", opacity: rest }, { opacity: 1, offset: .55 }, { translate: "0 0", opacity: 1 }], Object.assign({ fill: "backwards" }, t));
     });
   }
   if(typeof window.spPaint === "function"){
