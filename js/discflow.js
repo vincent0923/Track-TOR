@@ -1,5 +1,5 @@
 /* 薄g · Vinyl Flow and CD Flow: the Cover Flow records drawn as LP sleeves or CD jewel cases, and the music player's
-   cover as a record sliding out of its sleeve (spinning while it plays) or a booklet in a jewel case. Each is bought in
+   cover as a record peeking out of its sleeve (sliding out and spinning while it plays, in the big player) or a booklet in a jewel case. Each is bought in
    Effects (360 G, like MDFlow); one cover style shows at a time (turning one on turns MDFlow and the other off), and
    only on Cover Flow themes. The artwork (img/vinylflow/, img/cdflow/) is referenced only by rules under html.vinylflow /
    html.cdflow, so the phone reads it only once a style is on. */
@@ -150,6 +150,37 @@
     window.frCovers = function(){ const r = orig.apply(this, arguments); coverTick(); return r; };
   }
 
+  /* the sleeve takes a dark wash of its song cover's colour: the cover's average, weighted to its colourful pixels and
+     lifted to a clear mid tone; read once per cover (a cover that can't be read leaves the sleeve plain black) */
+  const TINT = new Map();
+  function dfTint(u){
+    if(TINT.has(u)) return TINT.get(u);
+    TINT.set(u, "");
+    const im = new Image();
+    if(/^https:/.test(u)) im.crossOrigin = "anonymous";
+    im.onload = () => {
+      try{
+        const c = document.createElement("canvas"); c.width = c.height = 16;
+        const x = c.getContext("2d"); x.drawImage(im, 0, 0, 16, 16);
+        const d = x.getImageData(0, 0, 16, 16).data;
+        let r = 0, g = 0, b = 0, w = 0;
+        for(let i = 0; i < d.length; i += 4){
+          const mx = Math.max(d[i], d[i+1], d[i+2]), mn = Math.min(d[i], d[i+1], d[i+2]), k = .15 + (mx - mn) / 255;
+          r += d[i] * k; g += d[i+1] * k; b += d[i+2] * k; w += k;
+        }
+        r /= w; g /= w; b /= w;
+        const mx = Math.max(r, g, b) || 1, f = 210 / mx;
+        const t = [r, g, b].map(v => Math.round(Math.min(255, v * f))).join(",");
+        TINT.set(u, t);
+        document.querySelectorAll(".df-vinyl[data-df-cov]").forEach(el => {
+          if(el.dataset.dfCov === u){ el.style.setProperty("--df-tint", t); el.classList.add("df-tinted"); }
+        });
+      }catch(e){}
+    };
+    im.src = u;
+    return "";
+  }
+
   if(typeof window.cfCard === "function"){
     const orig = window.cfCard;
     window.cfCard = function(i, cls){
@@ -160,20 +191,22 @@
       const music = typeof cfMusicOn === "function" && cfMusicOn();
       const cov = music ? (runCovers()[i] || "") : (typeof cfArt === "function" ? cfArt(i) : "");
       const art = cov ? ' style="background-image:url(\'' + esc(cov) + '\')"' : "";
-      const body = '<div class="df-body">' + (k === "vinyl" ? '<span class="df-tag">SIDE ' + String.fromCharCode(65 + i % 26) + ' · 33⅓ RPM</span>' : '')
-        + '<h2>' + esc(NS(e)) + '</h2>'
+      const tint = k === "vinyl" && cov ? dfTint(cov) : "";
+      const body = '<div class="df-body"><h2>' + esc(NS(e)) + '</h2>'
         + '<div class="df-meta"><p class="cf-sum n">' + sum + (a.length ? '<small>' + U(e.unit) + '</small>' : '') + '</p>'
         + '<span class="cf-pips">' + a.map(x => '<i' + (x.d ? ' class="dn"' : '') + '></i>').join("") + '</span></div></div>';
       const face = k === "vinyl"
-        ? '<i class="df-lab' + (cov ? '' : ' blank') + '"' + art + '></i><i class="df-slv"></i>'
+        ? '<i class="df-shd"></i><i class="df-lab' + (cov ? '' : ' blank') + '"' + art + '></i><i class="df-slv"></i><i class="df-tint"></i>'
         : '<i class="df-bk' + (cov ? '' : ' blank') + '"' + art + '></i><i class="df-case"></i>';
-      return '<div class="cf-card df-card df-' + k + (cov ? '' : ' df-blank') + (cls || "") + '" data-i="' + i + '" role="option" aria-selected="' + (i === run.ex) + '">'
+      return '<div class="cf-card df-card df-' + k + (cov ? '' : ' df-blank') + (tint ? ' df-tinted' : '') + (cls || "") + '"'
+        + (cov && k === "vinyl" ? ' data-df-cov="' + esc(cov) + '"' : '') + (tint ? ' style="--df-tint:' + tint + '"' : '')
+        + ' data-i="' + i + '" role="option" aria-selected="' + (i === run.ex) + '">'
         + face + body + '</div>';
     };
   }
 
   /* ---------- the music player's cover ---------- */
-  function decorate(el, big){
+  function decorate(el){
     const k = dfActive();
     if(!el || !k || el.classList.contains("df-pl")) return;
     const st = el.style, bg = { i: st.backgroundImage, s: st.backgroundSize, r: st.backgroundRepeat, p: st.backgroundPosition };
@@ -182,18 +215,16 @@
     const cov = '<i class="df-cov' + (bg.i ? '' : ' none') + '"></i>';
     el.innerHTML = k === "cd"
       ? cov + '<i class="df-case"></i>'
-      : big
-        ? '<i class="df-disc"><i class="df-spin"><i class="df-vin"></i>' + cov.replace("df-cov", "df-cov df-dl") + '</i><i class="df-sheen"></i></i><i class="df-sleeve">' + cov + '</i>'
-        : '<i class="df-disc"><i class="df-spin"><i class="df-vin"></i>' + cov.replace("df-cov", "df-cov df-dl") + '</i><i class="df-sheen"></i></i>';
+      : '<i class="df-disc"><i class="df-spin"><i class="df-vin"></i>' + cov.replace("df-cov", "df-cov df-dl") + '</i><i class="df-sheen"></i></i><i class="df-sleeve">' + cov + '</i>';
     if(bg.i) el.querySelectorAll(".df-cov").forEach(c => { c.style.backgroundImage = bg.i; if(bg.s) c.style.backgroundSize = bg.s; if(bg.r) c.style.backgroundRepeat = bg.r; if(bg.p) c.style.backgroundPosition = bg.p; });
   }
   if(typeof window.spPaint === "function"){
     const orig = window.spPaint;
-    window.spPaint = function(){ const r = orig.apply(this, arguments); if(dfActive()) decorate(document.querySelector("#mini .mp-art"), false); return r; };
+    window.spPaint = function(){ const r = orig.apply(this, arguments); if(dfActive()) decorate(document.querySelector("#mini .mp-art")); return r; };
   }
   if(typeof window.spPaintSheet === "function"){
     const orig = window.spPaintSheet;
-    window.spPaintSheet = function(){ const r = orig.apply(this, arguments); if(dfActive()) decorate(document.querySelector(".sheet.on .sp-full .sp-art"), true); return r; };
+    window.spPaintSheet = function(){ const r = orig.apply(this, arguments); if(dfActive()) decorate(document.querySelector(".sheet.on .sp-full .sp-art")); return r; };
   }
   if(typeof window.applyMode === "function"){
     const orig = window.applyMode;

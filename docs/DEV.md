@@ -32,7 +32,7 @@
 
 ## 代码结构
 - 专注页按「大类」分开，大类之间互不影响（现在两类：Cover Flow 和 iPod；以后加 MiniDisc 等就是再加一类，每类下面再分颜色和质感的主题）：
-- Cover Flow 的封面样式（设定 › 特效 里买，各 360 G，只在 Cover Flow 主题上，一次只开一种，开一种就关掉别的）：MDFlow（`js/mdflow.js` + `css/mdflow.css`，23 张 MiniDisc 在 `img/mdflow/`）；Vinyl Flow 和 CD Flow（`js/discflow.js` + `css/discflow.css`，`html.vinylflow`/`html.cdflow`，localStorage `tracktor-p1-discflow`，购买记 `fx:vinylflow`/`fx:cdflow`；图在 `img/vinylflow/`、`img/cdflow/`，亮色用琥珀黑胶和透明 CD 盒，暗色用黑胶和黑边盒）。它们包住 `cfCard`（训练卡）和 `spPaint`/`spPaintSheet`（播放器封面）；歌曲封面每张只贴到一张卡上、整场不换。图片只在 CSS 里 `html.<样式>` 下引用，不开不下载。素材由 Gemini 出图、Claude 接入（`GEMINI.md`「交图片素材」）。
+- Cover Flow 的封面样式（设定 › 特效 里买，各 360 G，只在 Cover Flow 主题上，一次只开一种，开一种就关掉别的）：MDFlow（`js/mdflow.js` + `css/mdflow.css`，23 张 MiniDisc 在 `img/mdflow/`）；Vinyl Flow 和 CD Flow（`js/discflow.js` + `css/discflow.css`，`html.vinylflow`/`html.cdflow`，localStorage `tracktor-p1-discflow`，购买记 `fx:vinylflow`/`fx:cdflow`；图在 `img/vinylflow/`、`img/cdflow/`；黑胶卡是竖版纸套（照片 768×1133），纸套下半截按歌曲封面的颜色透色（`dfTint` 取封面的平均色）；迷你播放器露一点唱片不转，训练页的大播放卡和完整播放器里唱片滑出、放歌时转；CD 亮色用透明盒、暗色用黑边盒；暗色下用以图片自身为遮罩的暗层压低外圈反光，不用 filter）。它们包住 `cfCard`（训练卡）和 `spPaint`/`spPaintSheet`（播放器封面）；歌曲封面每张只贴到一张卡上、整场不换。图片只在 CSS 里 `html.<样式>` 下引用，不开不下载。素材由 Gemini 出图、Claude 接入（`GEMINI.md`「交图片素材」）。
   - 共用的核心 `js/p1focus.js`：一次训练 `run`、两摞动作、组和组胶囊、打勾和删组、组菜单、每个动作的封面 `cfArt`、感觉条、结算页。`renderFocus` 算好要显示什么，交给大类去画。
   - 大类登记在 `FOCUS[id] = {render, setsX, act?, stop?}`（`js/p1focus.js` 开头的说明），主题在 `THEMES` 里用 `focus:"<id>"` 选大类（`ipod:1` 的算 "ipod"，没写的是 "cflow"），`focusKind()` 取当前的。
   - 每个大类自己一个 js 和一个 css：Cover Flow 是 `js/p1cflow.js` + `css/focus-cflow.css`（唱片、按住打勾的大圆键、复位键、组胶囊叠放、− +）；iPod 是 `js/p1ipod.js` + `css/focus-ipod.css`（机身、屏幕、转盘、倾斜、电池、各 iPod 主题的颜色和桌面）。大类的代码和样式只放在自己的文件里，不往核心或别的大类里写；核心不出现某个大类的名字。
