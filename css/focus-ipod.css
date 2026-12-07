@@ -10,7 +10,7 @@
 :root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"]{--bg:#0F0F11;--card:#1C1C1E;--line:rgba(255,255,255,.07);--sub:#242427;--seg:#242427;--dark:linear-gradient(160deg,#2E2E31 0%,#1A1A1C 100%);--dark-solid:#232325;--ink:#F2F2F3;--muted:#9A9AA0;--ac:#D8372E;--ac-soft:rgba(216,55,46,.16);--ac-text:#FF6A60;--st1:rgba(216,55,46,.24);--st2:rgba(216,55,46,.6);--push:#E0453B;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;
   --ip-body:linear-gradient(180deg,#2C2C2E 0%,#1E1E20 60%,#161617 100%);--ip-edge:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 6px rgba(0,0,0,.4),0 0 0 1px #000,0 24px 40px -18px rgba(0,0,0,.8);--ip-wheel:radial-gradient(circle at 50% 30%,#C42A22 0%,#A3221B 100%);--ip-wl:#F6E3E0;--ip-center:linear-gradient(180deg,#1A1A1B 0%,#0E0E0F 100%);--ip-bezel:#0A0A0B;color-scheme:dark}
 /* U2 in light mode: the white body keeps U2's red */
-:root[data-theme="ipu2"]:not([data-mode="dark"]){--ac:#C8261F;--on-ac:#fff;--ac-soft:rgba(200,38,31,.12);--ac-text:#B01E18}
+:root[data-theme="ipu2"]:not([data-mode="dark"]){--ac:#C8261F;--on-ac:#fff;--ac-soft:rgba(200,38,31,.12);--ac-text:#B01E18;--st1:rgba(200,38,31,.22);--st2:rgba(200,38,31,.58);--push:#C8261F;--pull:#E07B22}
 
 :root[data-ipod] .dock button[aria-selected="true"]{color:var(--on-ac)}
 :root.glass[data-theme="ipc"][data-mode="light"]{--gl-dock:#F6F7F8;--gl-mp:#F6F7F8}
