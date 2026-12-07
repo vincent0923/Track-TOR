@@ -23,5 +23,5 @@
 
 ## 不要做的
 - 不推 `main`、不升版本号、不改 `CHANGELOG.md`、不出安装包，这些是 Claude 的。
-- 不用 `backdrop-filter`，动画只动 `transform`/`opacity`（参考图里的毛玻璃、模糊，用别的办法模拟）。
+- 不用 `backdrop-filter`（例外：特效里默认关着、用户自己开的效果，比如「半透明玻璃」`html.glass`），动画只动 `transform`/`opacity`（参考图里的毛玻璃、模糊，用别的办法模拟）。
 - 不用网上图片的原图（版权）；参考图只拿来看，素材自己生成或自己画。
