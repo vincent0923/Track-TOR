@@ -8,7 +8,7 @@
   const KEY = PREFIX + "discflow";
   const KINDS = {
     vinyl: { buy: "fx:vinylflow", name: "Vinyl Flow",
-        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="13" height="16" rx="1.5"/><path d="M15.5 6.2a7 7 0 1 1 0 11.6"/><circle cx="15.5" cy="12" r="1.6"/></svg>' },
+        icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="16" rx="1.5"/><path d="M17 5.8a6.5 6.5 0 0 1 0 12.4"/><circle cx="10" cy="12" r="2.4"/></svg>' },
     cd: { buy: "fx:cdflow", name: "CD Flow",
         icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M6 3v18"/><circle cx="13.5" cy="12" r="5"/><circle cx="13.5" cy="12" r="1.2"/></svg>' }
   };
