@@ -118,8 +118,10 @@
 .md-art svg{width:46%;height:46%;opacity:.75;color:#fff;position:relative;z-index:1}
 
 /* ---------- Cover Flow cards in MDFlow mode (enlarged 234x234 extending into reflection zone) ---------- */
+/* sized so the record in the middle and one either side show whole and just fit the screen (a neighbour's outer
+   edge sits about 0.98 × --cf from the middle); records further out fade away (cfNear) */
 html.mdflow:not([data-ipod]) .cflow{
-  --cf:min(234px,60vw);
+  --cf:min(260px,48vw);
   --slot:calc(var(--cf) * 0.6667);
   height:calc(var(--cf) * 1.32 + 10px);
   margin-bottom:calc(var(--cf) * -.22);
@@ -310,3 +312,7 @@ html.mdflow[data-theme="eink"] .md-shell{
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell.md-blank{--md-info-bg:#EFEDE6;--md-info-ink:#1A1A1E;--md-info-mut:rgba(26,26,30,.6);--md-rgb:239,237,230}
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell.md-blank .md-art{background:var(--md-info-bg)}
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell.md-blank .md-art::after{background:linear-gradient(155deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 45%,rgba(0,0,0,.06) 100%)}
+
+/* only three records: the middle one and its neighbours (the timeline runs over seven slots, a slot is 1/7 of it) */
+html.mdflow:not([data-ipod]) .cflow .cf-card.cf-card,html.mdflow:not([data-ipod]) .cflow .cf-rw{animation:cfTurn linear both,cfNear linear both;animation-timeline:--cfv,--cfv}
+@keyframes cfNear{0%,26%{opacity:0}33%,67%{opacity:1}74%,100%{opacity:0}}
