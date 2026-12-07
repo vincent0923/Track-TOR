@@ -352,7 +352,7 @@ function promptCorosToken(){
   mask.className = "mask";
   mask.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${T("连接高驰","Connect COROS")}" style="max-width:480px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <b style="font-size:16px">${T("连接高驰","Connect COROS")}</b>
+      <b style="font-size:17px">${T("连接高驰","Connect COROS")}</b>
       <button type="button" data-close class="iconbtn" aria-label="${T("关闭","Close")}">${CLOSE_ICON}</button>
     </div>
     <p class="sub" style="margin:0 0 12px">${T(
@@ -362,7 +362,7 @@ function promptCorosToken(){
 
     <div id="corosAuthBox">
       <div class="field" style="margin-bottom:10px"><label for="corosRegionSel">${T("高驰账号所在区域","COROS account region")}</label>
-        <select id="corosRegionSel" style="width:100%;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--sunk);color:var(--ink)">
+        <select id="corosRegionSel" style="width:100%;font:inherit;font-size:17px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--sunk);color:var(--ink)">
           <option value="cn">${T("中国大陆","Mainland China")}</option>
           <option value="eu">${T("欧洲","Europe")}</option>
           <option value="us">${T("美国及其他地区","US & other regions")}</option>

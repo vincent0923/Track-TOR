@@ -1,6 +1,6 @@
 /* Run before every commit, by every AI working here: node tools/check.mjs
    1. stamps the script and style addresses in index.html (tools/stamp.py), so phones never pair a new page with old files
-   2. parses every js file for syntax errors
+   2. parses every js file for syntax errors, and checks css/p1.css keeps to the size scale (tools/scale.mjs)
    3. opens the app in a headless browser (Playwright) with made-up data (tools/demo.cjs), goes through the three pages,
       today's day sheet, a training session in the focus page and the full music player, and fails on any page error.
    Serves the repo itself on a free port; needs no other server. Without Playwright, step 3 is skipped with a warning
@@ -25,6 +25,10 @@ catch(e){fail("tools/stamp.py failed: "+(e.stderr||e.message))}
 const js=fs.readdirSync(path.join(ROOT,"js")).filter(f=>f.endsWith(".js"));
 for(const f of js){try{new vm.Script(fs.readFileSync(path.join(ROOT,"js",f),"utf8"),{filename:f})}catch(e){fail("js/"+f+": "+e.message)}}
 if(!bad)ok(js.length+" js files parse");
+
+/* 2b. size scale: font sizes, radii and spacing in css/p1.css stay on the steps in tools/scale.mjs */
+{const {scan}=await import("./scale.mjs");const r=scan(fs.readFileSync(path.join(ROOT,"css/p1.css"),"utf8"));
+  if(r.bad.length)fail("css/p1.css: "+r.bad.length+" size(s) off the scale (node tools/scale.mjs lists them, --snap fixes them): "+r.bad.slice(0,5).join(", "));else ok("sizes on the scale")}
 
 /* 3. browser */
 let pw=null;try{pw=require("playwright")}catch(e){}
