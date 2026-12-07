@@ -58,7 +58,15 @@ function cfBind(sc,list){if(!sc)return;const slots=[...sc.querySelectorAll(".cf-
   sc.addEventListener("scroll",()=>{if(typeof WX!=="undefined")WX.hold=performance.now()+200;if(!raf)raf=requestAnimationFrame(onFrame)},{passive:true});
   if("onscrollend" in window)sc.addEventListener("scrollend",done);
   slots.forEach((el,j)=>el.addEventListener("click",()=>{if(run.askFeel==null&&j!==idx())sc.scrollTo({left:j*sw,behavior:"smooth"})}));
-  ["touchstart","touchmove","touchend"].forEach(k=>sc.addEventListener(k,e=>e.stopPropagation(),{passive:true}))}
+  ["touchstart","touchmove","touchend"].forEach(k=>sc.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
+  /* a record held still for the hold time opens the move menu (js/p1focus.js moveMenu); any scroll lets go. Not
+     holdBind: its press animation would replace the record's own scroll-driven turn */
+  slots.forEach((el,j)=>{el.addEventListener("contextmenu",e=>e.preventDefault());
+    el.addEventListener("pointerdown",e=>{if(e.button>0||run.askFeel!=null)return;const x=e.clientX,y=e.clientY;
+      const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel,true)),
+        cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
+      ["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel,true));
+      const tm=setTimeout(()=>{off();if(typeof SFX!=="undefined")SFX.tap();buzz(18);run.held=Date.now();moveMenu(el.querySelector(".cf-card")||el,list[j])},HOLD_MS)})})}
 /* a move just finished: its record shrinks into the done stack, which gives a little bump */
 function cfFly(){const c=$(".cf-fly"),m=$(".cf-mini");if(!c)return;
   if(!m||matchMedia("(prefers-reduced-motion: reduce)").matches){c.remove();return}

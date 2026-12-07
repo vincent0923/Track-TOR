@@ -138,13 +138,13 @@ function chipHtml(x,i,ci){
     :'<i class="'+(i===ci?"cur":"")+'" data-i="'+i+'">'+(i===ci?T("第 "+(i+1)+" 组","Set "+(i+1)):i+1)+'</i>'}
 /* the set menu: the chip lifts above a dimmed screen, the menu springs open under it. chipMenu is shared (the day
    sheet's extra practice uses it too): keys is [[id, icon, label, bad?]], pick(id) runs after the menu closes */
-function chipMenu(ch,keys,pick){const r=ch.getBoundingClientRect(),m=document.createElement("div");m.className="smenu-mask";
-  const lift=ch.cloneNode(true);lift.className=ch.className+" smenu-chip";lift.removeAttribute("data-act");const cs=getComputedStyle(ch);
+function chipMenu(ch,keys,pick,noLift){const r=ch.getBoundingClientRect(),m=document.createElement("div");m.className="smenu-mask";
+  const lift=noLift?document.createElement("i"):ch.cloneNode(true);lift.className=ch.className+" smenu-chip";lift.removeAttribute("data-act");const cs=getComputedStyle(ch);
   lift.style.cssText="left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;height:"+r.height+"px;border-radius:"+cs.borderRadius+";background:"+cs.backgroundColor+";color:"+cs.color+";font:"+cs.font+";display:flex;align-items:center;justify-content:center;gap:3px;padding:0;white-space:nowrap;box-sizing:border-box";
   const w=keys.length*52+6,up=r.top>innerHeight*.62,x=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2));
   m.innerHTML='<div class="smenu'+(up?" up":"")+'" role="menu" style="left:'+x+'px;'+(up?'bottom:'+(innerHeight-r.top+8):'top:'+(r.bottom+8))+'px;transform-origin:'+(r.left+r.width/2-x)+'px '+(up?'100%':'0')+'">'
     +keys.map(k=>'<button role="menuitem" data-sm="'+k[0]+'"'+(k[3]?' class="bad"':'')+' aria-label="'+k[2]+'">'+k[1]+'</button>').join('')+'</div>';
-  m.appendChild(lift);document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
+  if(!noLift)m.appendChild(lift);document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
   const close=()=>{m.classList.remove("on");m.classList.add("off");setTimeout(()=>m.remove(),220)};
   m.addEventListener("click",e=>{const b=e.target.closest("[data-sm]");close();if(b)pick(b.dataset.sm)})}
 function setMenu(ch,i){chipMenu(ch,[["reset",ICON.reset,T('重设这组','Reset set')],["drop",ICON.trash,T('删掉这组','Drop set'),1]],sm=>{if(!run)return;
@@ -152,6 +152,22 @@ function setMenu(ch,i){chipMenu(ch,[["reset",ICON.reset,T('重设这组','Reset 
     const x=run.sets[run.ex][i],e0=run.p.ex[run.ex];if(!x)return;
     if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(a=>a.forEach(y=>{if(y.o>o)y.o--}))}
     x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();buzz(8);renderFocus(true)})}
+/* a move's record held (each focus style binds its own records): a menu with the bin drops the move from today's
+   training, its sets with it (the hold is the care; at least one move stays). The record isn't lifted: it is drawn
+   in place by its style */
+function moveMenu(el,k){if(!run||run.finished||run.askFeel!=null||!run.p.ex[k])return;
+  chipMenu(el,[["drop",ICON.trash,T('删掉这个动作','Drop this move'),1]],sm=>{if(sm==="drop")dropRunMove(k)},1)}
+function dropRunMove(k){if(!run||run.finished)return;const e=run.p.ex[k];if(!e)return;
+  if(run.p.ex.length<2){toast(T("至少留一个动作","Keep at least one move"));buzz([25,40,25]);return}
+  const doc=run.doc,gone=(doc.sets[e.id]||[]).map(y=>y.o).filter(Boolean);
+  /* the tick order of the sets left closes up over the ones dropped */
+  if(gone.length)Object.keys(doc.sets).forEach(id=>{if(id!==e.id)(doc.sets[id]||[]).forEach(y=>{if(y.o)y.o-=gone.filter(o=>o<y.o).length})});
+  doc.ex=run.p.ex.filter((x,j)=>j!==k).map(x=>Object.assign({},x));delete doc.sets[e.id];if(doc.feel)delete doc.feel[e.id];doc.edited=true;
+  registerPlanned({[run.sid]:doc});run.p=BYID[run.sid];run.sets=run.p.ex.map(x=>doc.sets[x.id]||(doc.sets[x.id]=[]));
+  if(run.ex>k||run.ex>=run.sets.length)run.ex=Math.max(0,run.ex-1);run.setsX=null;
+  document.dispatchEvent(new CustomEvent("focusmovedrop",{detail:k}));
+  run.cfPrev=null;
+  lsSave();SFX.tap();buzz([10,30,10]);renderFocus()}
 /* a move has 15 sets at most (the + goes) */
 const SET_MAX=15;
 /* the moment the hold is full: the buzz and the look of the set done go out in the same frame, the bookkeeping

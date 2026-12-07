@@ -99,6 +99,10 @@
   }
   /* each new cover goes onto the first record still without one and stays there for the session, so no two records
      share a cover and none changes under the thumb */
+  /* a move dropped from the session: the records after it keep their covers, one place down */
+  document.addEventListener("focusmovedrop", e => { if(typeof run === "undefined" || !run) return; const k = e.detail;
+    const shift = m => { if(!m) return m; const o = {}; Object.keys(m).forEach(i => { i = +i; if(i !== k) o[i > k ? i - 1 : i] = m[i]; }); return o; };
+    run.dfCov = shift(run.dfCov); });
   function runCovers(){
     const map = run.dfCov || (run.dfCov = {}), used = new Set(Object.values(map)), n = run.p.ex.length;
     let i = 0;

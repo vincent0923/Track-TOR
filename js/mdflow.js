@@ -463,6 +463,10 @@
   }
   /* this session's discs: a different one per exercise, each as unlike the ones before as it can be (a random first,
      then the farthest each time, a little random), kept for the whole session; a move added later gets the next */
+  /* a move dropped from the session: the cards after it keep their discs and covers, one place down */
+  document.addEventListener("focusmovedrop", e => { if(typeof run === "undefined" || !run) return; const k = e.detail;
+    const shift = m => { if(!m) return m; const o = {}; Object.keys(m).forEach(i => { i = +i; if(i !== k) o[i > k ? i - 1 : i] = m[i]; }); return o; };
+    if(run.mdDiscs) run.mdDiscs = run.mdDiscs.filter((x, i) => i !== k); run.mdCov = shift(run.mdCov); });
   function mdRunDiscs(){
     const n = run.p.ex.length, out = (run.mdDiscs || []).slice();
     if(out.length >= n) return out;
