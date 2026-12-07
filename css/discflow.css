@@ -4,7 +4,7 @@
    Active only under html.vinylflow / html.cdflow; the artwork is read only then. Nothing here moves but the record
    turning (transform only); shadows sit on still layers, and dark mode tones the bright rims down with a dark layer
    masked by the artwork itself (no filter). */
-html.vinylflow{--df-slv:url(../img/vinylflow/vinyl-sleeve-card.webp);--df-vin:url(../img/vinylflow/vinyl-black.webp)}
+html.vinylflow{--df-slv:url(../img/vinylflow/vinyl-sleeve-portrait.webp);--df-vin:url(../img/vinylflow/vinyl-black.webp)}
 html.cdflow{--df-case:url(../img/cdflow/jewel-black.webp)}
 html.cdflow[data-mode="light"]{--df-case:url(../img/cdflow/jewel-clear.webp)}
 
