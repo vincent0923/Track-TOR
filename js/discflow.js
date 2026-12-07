@@ -212,10 +212,10 @@
       const e = run.p.ex[i], a = run.sets[i], vs = a.map(x => x.v);
       const sum = !a.length ? "—" : vs.every(v => v === vs[0]) ? a.length + " × " + vs[0] : vs.join("·");
       const music = typeof cfMusicOn === "function" && cfMusicOn();
-      /* plain Cover Flow with more moves than songs heard: the rest get the app's own drawn covers (each different),
-         never a song's cover twice and never a blurred one */
+      /* more moves than songs heard: the rest get the app's own drawn covers (each different), never a song's cover
+         twice and never a blurred one */
       const rc = music ? runCovers() : null;
-      const cov = music ? (rc[i] || (k === "flat" && typeof cfArtOf === "function" ? cfArtOf(run.p.ex, i, true) : "")) : (typeof cfArt === "function" ? cfArt(i) : "");
+      const cov = music ? (rc[i] || (typeof cfArtOf === "function" ? cfArtOf(run.p.ex, i, true) : "")) : (typeof cfArt === "function" ? cfArt(i) : "");
       const art = cov ? ' style="background-image:url(\'' + esc(cov) + '\')"' : "";
       const tint = k === "vinyl" && cov ? dfTint(cov) : "";
       const body = '<div class="df-body"><h2>' + esc(NS(e)) + '</h2>'

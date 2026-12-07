@@ -2193,3 +2193,7 @@ html.eink .mchart .cycband{background:none;border-left:1px dashed var(--ink);bor
 .letter .lbody p{margin:0 0 8px}
 .letter .lbody .setlist{margin:0 0 8px}
 html.eink .letter{box-shadow:none;border:1px solid var(--ink)}
+/* the small player's cover in a cover style (MD cartridge, CD case, LP sleeve) has square, hard edges: a size smaller
+   than the plain rounded cover, so it doesn't crowd the bar */
+.mini-pl .mp-art:is(.md-shell,.df-pl){width:44px;height:44px;margin-left:8px}
+.focus.on ~ .mini-pl .mp-art:is(.md-shell,.df-pl){width:32px;height:32px;margin-left:4px}
