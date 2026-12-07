@@ -7,6 +7,8 @@
 /* ---------- Effects sheet row (360 G price pill + iPod-theme note) ---------- */
 
 /* ---------- Photorealistic MiniDisc cartridge base ---------- */
+/* text on a label: one colour sits under the words (--md-rgb, the same as --md-info-bg) and the ink is worked out
+   from it (dark ink on a light ground, light ink on a dark one, >= 4.5:1); every disc sets all of them together */
 .md-shell{
   --md-info-bg:#221A24;
   --md-rgb:34,26,36;
@@ -22,29 +24,29 @@
   border-radius:5%!important;
   box-shadow:0 8px 14px -6px rgba(0,0,0,.48);
 }
-.md-shell[data-md="cobalt"]{--md-info-bg:#241926}
-.md-shell[data-md="smoke"]{--md-info-bg:#151820}
-.md-shell[data-md="amber"]{--md-info-bg:#1F1A12}
-.md-shell[data-md="clear"]{--md-info-bg:#18181D}
-.md-shell[data-md="mint"]{--md-info-bg:#162426}
-.md-shell[data-md="sony80"]{--md-info-bg:#171A21}
-.md-shell[data-md="sonyes"]{--md-info-bg:#F3F2EE;--md-info-ink:#18181A;--md-info-mut:rgba(24,24,26,.62)}
-.md-shell[data-md="victor"]{--md-info-bg:#102235}
-.md-shell[data-md="axia"]{--md-info-bg:#15161A}
-.md-shell[data-md="signal"]{--md-info-bg:#F4F3EE;--md-info-ink:#141416;--md-info-mut:rgba(20,20,22,.62)}
-.md-shell[data-md="skyline"]{--md-info-bg:#0A2A3A}
-.md-shell[data-md="bridge"]{--md-info-bg:#14261A}
-.md-shell[data-md="dusk"]{--md-info-bg:#1E1028}
-.md-shell[data-md="himd"]{--md-info-bg:#0E1E38}
-.md-shell[data-md="crimson"]{--md-info-bg:#241114}
-.md-shell[data-md="sailor"]{--md-info-bg:#2A1520}
-.md-shell[data-md="butterfly"]{--md-info-bg:#071722}
-.md-shell[data-md="emerald"]{--md-info-bg:#0B2618}
-.md-shell[data-md="bronze"]{--md-info-bg:#21180E}
-.md-shell[data-md="obsidian"]{--md-info-bg:#121216}
-.md-shell[data-md="gold"]{--md-info-bg:#281E0E}
-.md-shell[data-md="violet"]{--md-info-bg:#1D102C}
-.md-shell[data-md="teal"]{--md-info-bg:#0A2220}
+.md-shell[data-md="cobalt"]{--md-info-bg:#241926;--md-rgb:36,25,38;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="smoke"]{--md-info-bg:#151820;--md-rgb:21,24,32;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="amber"]{--md-info-bg:#1F1A12;--md-rgb:31,26,18;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="clear"]{--md-info-bg:#18181D;--md-rgb:24,24,29;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="mint"]{--md-info-bg:#162426;--md-rgb:22,36,38;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="sony80"]{--md-info-bg:#171A21;--md-rgb:23,26,33;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="sonyes"]{--md-info-bg:#F3F2EE;--md-rgb:243,242,238;--md-info-ink:#141418;--md-info-mut:rgba(20,20,24,.68)}
+.md-shell[data-md="victor"]{--md-info-bg:#102235;--md-rgb:16,34,53;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="axia"]{--md-info-bg:#15161A;--md-rgb:21,22,26;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="signal"]{--md-info-bg:#F4F3EE;--md-rgb:244,243,238;--md-info-ink:#141418;--md-info-mut:rgba(20,20,24,.68)}
+.md-shell[data-md="skyline"]{--md-info-bg:#0A2A3A;--md-rgb:10,42,58;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="bridge"]{--md-info-bg:#14261A;--md-rgb:20,38,26;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="dusk"]{--md-info-bg:#1E1028;--md-rgb:30,16,40;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="himd"]{--md-info-bg:#0E1E38;--md-rgb:14,30,56;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="crimson"]{--md-info-bg:#241114;--md-rgb:36,17,20;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="sailor"]{--md-info-bg:#2A1520;--md-rgb:42,21,32;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="butterfly"]{--md-info-bg:#071722;--md-rgb:7,23,34;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="emerald"]{--md-info-bg:#0B2618;--md-rgb:11,38,24;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="bronze"]{--md-info-bg:#21180E;--md-rgb:33,24,14;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="obsidian"]{--md-info-bg:#121216;--md-rgb:18,18,22;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="gold"]{--md-info-bg:#281E0E;--md-rgb:40,30,14;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="violet"]{--md-info-bg:#1D102C;--md-rgb:29,16,44;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="teal"]{--md-info-bg:#0A2220;--md-rgb:10,34,32;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 /* Optional randomized sliding shutter overlay (only rendered when mdMix toggle is ON) */
 .md-shut-img{
   position:absolute;
