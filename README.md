@@ -30,6 +30,7 @@
 | ⌚ 连接高驰 | 授权一次，自动续期，同步健康和活动数据 |
 | 🍽️ 饮食账本 | 在饮食页填总热量和蛋白质、脂肪、碳水、蔬菜，也能逐项记明细，自动算热量缺口和约合多少脂肪；也能粘贴任何在线表格的分享链接（Google 表格、腾讯文档或自己的网址），拉取每日饮食 |
 | 💾 存档 | 训练、身体数据、饮食导出成一份 CSV 表格，Excel、Numbers、Google 表格都能打开；换手机选这个文件就能恢复 |
+| ☁️ 云备份 | 连上自己的 Google Drive 或 Firebase，记录一变就自动存一份，换手机一键恢复 |
 | 🌧️ 天气 | 选任何一个城市，屏幕跟着那里的天气下雨、下雪、起雾 |
 | 🌐 语言 | 简体中文、繁体中文、English |
 | 📲 装到主屏 | 像 App 一样全屏运行，没网也能记 |
@@ -54,7 +55,7 @@
 
 产品定位、设计取向和现有功能见 [产品说明](docs/PRODUCT.md)，版本记录见 [更新日志](CHANGELOG.md)。
 
-当前版本 **v2.10a**。Alpha 表示已经在日常使用，还在持续打磨。
+当前版本 **v2.11a**。Alpha 表示已经在日常使用，还在持续打磨。
 
 © 2026 vincent0923，保留所有权利。见 [LICENSE](LICENSE)。数字字体 Geist 按 SIL Open Font License 附带，许可见 [fonts/GEIST-OFL.txt](fonts/GEIST-OFL.txt)。「玩具」皮肤照开源的 [Ovio UI](https://ovioui.vercel.app)（MIT）toy 风格用纯 CSS 重做。庆祝用的彩带和粒子来自 [canvas-confetti](https://github.com/catdad/canvas-confetti)（ISC，见 [docs/CANVAS-CONFETTI-LICENSE.txt](docs/CANVAS-CONFETTI-LICENSE.txt)）。部分图标来自 [Lucide](https://lucide.dev)（ISC 许可，见 [docs/LUCIDE-LICENSE.txt](docs/LUCIDE-LICENSE.txt)）。
 
@@ -90,6 +91,7 @@ Most people don't need another training plan. They need a reason to keep going. 
 | ⌚ COROS connection | Authorize once and it renews itself, syncing your health and activity data |
 | 🍽️ Diet ledger | On the Diet tab, enter total calories plus protein, fat, carbs, and veg, or log item by item and see your calorie gap and the fat it adds up to. It can also pull your daily food from any online table by pasting its link (Google Sheets, Tencent Docs, or your own URL) |
 | 💾 Archive | Workouts, body numbers and food exported as one CSV that opens in Excel, Numbers or Google Sheets; pick it to restore on a new phone |
+| ☁️ Cloud backup | Link your own Google Drive or Firebase; a copy goes up whenever your records change, and a new phone restores in one go |
 | 🌧️ Weather | Pick any city and the screen rains, snows or mists with its weather |
 | 🌐 Language | Simplified Chinese, Traditional Chinese, English |
 | 📲 Home screen install | Runs full screen like an app and works offline |
@@ -116,6 +118,6 @@ Switch the language under the avatar › Language.
 
 See the [product notes](docs/PRODUCT.md) (in Chinese) for positioning, design principles, and how things work today, and the [changelog](CHANGELOG.md) for version history.
 
-Current version: **v2.10a**. Alpha means it's in daily use and still being refined.
+Current version: **v2.11a**. Alpha means it's in daily use and still being refined.
 
 © 2026 vincent0923. All rights reserved. See [LICENSE](LICENSE). The Geist number font is included under the SIL Open Font License; see [fonts/GEIST-OFL.txt](fonts/GEIST-OFL.txt). The Toy skin follows the toy look of the open-source [Ovio UI](https://ovioui.vercel.app) (MIT), redone in plain CSS. Celebration confetti comes from [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC; see [docs/CANVAS-CONFETTI-LICENSE.txt](docs/CANVAS-CONFETTI-LICENSE.txt)). Some icons come from [Lucide](https://lucide.dev) (ISC license; see [docs/LUCIDE-LICENSE.txt](docs/LUCIDE-LICENSE.txt)).

@@ -125,21 +125,27 @@ function applyImport(j){state.sessions=j.sessions;state.metrics=j.metrics;if(j.d
   if(j.extras)moveDatedExtras(j.extras);dropZeroSets();resetPlanned(state.sessions);
   if(j.su){try{localStorage.setItem(SHEET_URL_K,j.su)}catch(e){}}
   lsSave();engPlanAll();renderAll();toast(T("进度已导入","Progress imported"))}
-function openBackup(){const t=lastBackupTs();
+/* what a backup holds, in one line, before it replaces anything (also the cloud backups, js/cloudbk.js) */
+const bkSum=j=>{const n=Object.values(j.sessions).filter(s=>s&&s.done).length,m=Object.keys(j.metrics).length,d=j.diet?Object.keys(j.diet).length:0;
+  return T("含 "+n+" 次完成训练、"+m+" 天身体数据"+(d?"、"+d+" 天饮食":"")+"，导入会覆盖当前进度。","Contains "+n+" finished sessions, "+m+" days of body data"+(d?", "+d+" days of food":"")+". Importing replaces current progress.")};
+window.p1BkSum=bkSum;window.p1Import=j=>applyImport(j);
+/* closing a cloud backup's panel comes back here, and from here back to the menu it was opened from */
+function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBackupTs();
   const S=sheet(T("备份进度","Backup"),'<p class="calc-msg" style="margin:0">'+T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone.")+'</p>'
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
     +'<button class="btn" type="button" data-bksave style="height:48px;font-size:15px;width:100%">'+T("导出存档","Export archive")+'</button>'
     +'<button class="btn ghost" type="button" data-bkload style="height:48px;font-size:15px;width:100%">'+T("从存档恢复","Restore from archive")+'</button><input type="file" accept=".csv,.txt,text/csv,text/plain" data-bkfile hidden>'
-    +'<p class="calc-msg" id="bkm"></p><div class="row" id="bkc" hidden style="gap:8px"><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="btn recsave" type="button" data-bkyes style="width:auto;padding:0 18px">'+T("导入","Import")+'</button></div>'
+    +'<p class="calc-msg" id="bkm"></p><div class="row" id="bkc" hidden style="gap:8px"><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="btn recsave" type="button" data-bkyes data-hold style="width:auto;padding:0 18px">'+T("导入","Import")+'</button></div>'
+    +(typeof cloudRows==="function"?'<p class="eyebrow" style="margin:18px 0 8px">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
     ,'<span></span>');
+  S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;S.m.remove();P1_BACK=()=>openBackup(back);OPEN[b.dataset.cloud]()});
   let pending=null;
   S.q("[data-bksave]").addEventListener("click",saveBackup);
   S.q("[data-bkload]").addEventListener("click",()=>S.q("[data-bkfile]").click());
   S.q("[data-bkfile]").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value="";
     if(txt.trim().startsWith("PP2g:")){giftImport(txt.trim());return}
     let j;try{j=await decodeBackup(txt)}catch(err){toast(T("这不是薄g的存档","Not a bG archive"));return}
-    pending=j;const n=Object.values(j.sessions).filter(s=>s&&s.done).length,m=Object.keys(j.metrics).length,d=j.diet?Object.keys(j.diet).length:0;
-    S.q("#bkm").textContent=T("含 "+n+" 次完成训练、"+m+" 天身体数据"+(d?"、"+d+" 天饮食":"")+"，导入会覆盖当前进度。","Contains "+n+" finished sessions, "+m+" days of body data"+(d?", "+d+" days of food":"")+". Importing replaces current progress.");S.q("#bkc").hidden=false});
+    pending=j;S.q("#bkm").textContent=bkSum(j);S.q("#bkc").hidden=false});
   S.q("[data-bkno]").addEventListener("click",()=>{pending=null;S.q("#bkc").hidden=true;S.q("#bkm").textContent=""});
   S.q("[data-bkyes]").addEventListener("click",()=>{if(!pending)return;applyImport(pending);S.close()})}
 /* a G top-up file ("PP2g:" + {"id","g"}) adds G and touches nothing else; the same file counts once */
@@ -242,7 +248,7 @@ function openCoros(){if(!readCorosToken()){const back=P1_BACK;P1_BACK=null;promp
   S.m.querySelectorAll("[data-co]").forEach(c=>c.addEventListener("click",()=>{const wipe=c.dataset.co==="wipe";
     holdDone(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},
       wipe?T("再点一次登出并清除同步来的数据，手动记录的不动","Tap again to sign out and delete what COROS synced; manual records stay"):T("再点一次登出高驰，数据都保留","Tap again to sign out of COROS; all data stays"))}))}
-const OPEN={sources:()=>openSources(),coros:openCoros,plan:()=>openPlan(false),profile:openProfile,goals:openGoals,table:openTable,watch:openWatch,backup:openBackup,aifmt:openAiFmt};
+const OPEN={sources:()=>openSources(),coros:openCoros,plan:()=>openPlan(false),profile:openProfile,goals:openGoals,table:openTable,watch:openWatch,backup:()=>openBackup(),aifmt:openAiFmt};
 /* Settings › Food log › each daily target opens the same panel as holding that ring */
 ["p","c","f","veg","kcal"].forEach(k=>{OPEN["dg_"+k]=()=>openTarget(k)});
 /* travel mode: on or off, and how many calories an empty day gets at 22:30 (js/diet.js tripFill) */

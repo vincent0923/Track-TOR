@@ -1,0 +1,124 @@
+/* 薄g · cloud backup: the archive (js/archive.js) kept in the person's own Google Drive or Firebase, never on a
+   server of ours. Settings › Backup lists both; each panel walks through setting it up with links and copy / paste
+   keys, then backs up by itself and restores the latest copy.
+   Google Drive: a small Apps Script the person deploys as their own web app (script copied from here, with a random
+   key in it that only this phone knows); it keeps one file a day in the Drive folder 「薄g 备份」, the latest 30.
+   Firebase: a Realtime Database in locked mode, written through its REST API with the database secret; one copy a
+   day under /bg/<yyyymmdd>, the latest 30.
+   The address, key and secret stay on this phone (tracktor-cloud), never in the archive. A backup goes up a few
+   seconds after the app opens, when it goes to the background and every 10 minutes while open, only when the
+   records changed since the last one. A good backup counts as backing up (markBackedUp), so the 5-day reminder
+   stays away while it works and comes back when it doesn't. */
+(function(){
+const K=LS+"-cloud",KEEP=30;
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){return {}}};
+const save=c=>{try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}};
+const on=k=>{const c=cfg()[k];return !!(c&&c.ok)};
+window.cloudOn=()=>on("gd")||on("fb");
+const ymd=()=>today().replace(/-/g,"");
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return (h>>>0).toString(36)+"."+s.length.toString(36)};
+const rand=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("")};
+async function http(url,method,body){const r=await fetch(url,{method:method||"GET",body,cache:"no-store",redirect:"follow"});return {status:r.status,text:await r.text()}}
+const mark=svg=>'<img class="brand" alt="" src="data:image/svg+xml,'+encodeURIComponent(svg)+'">';
+const DOWN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 .5 7.97"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>';
+
+/* the Apps Script the person deploys: answers only with this phone's key */
+const SCRIPT=key=>`// 薄g 备份 · bG backup
+const KEY="${key}",DIR="薄g 备份",KEEP=${KEEP};
+function dir(){const i=DriveApp.getFoldersByName(DIR);return i.hasNext()?i.next():DriveApp.createFolder(DIR)}
+function files(){const a=[],i=dir().getFiles();while(i.hasNext())a.push(i.next());return a.sort((x,y)=>x.getName()<y.getName()?1:-1)}
+function out(t){return ContentService.createTextOutput(t)}
+function doGet(e){if(e.parameter.k!==KEY)return out("no");if(e.parameter.ping)return out("bg-ok");const f=files()[0];return out(f?f.getBlob().getDataAsString("UTF-8"):"")}
+function doPost(e){if(e.parameter.k!==KEY)return out("no");const n="薄g-"+String(e.parameter.d||"").replace(/\\D/g,"").slice(0,8)+".csv",d=dir(),o=d.getFilesByName(n);
+  while(o.hasNext())o.next().setTrashed(true);d.createFile(n,e.postData.contents,MimeType.CSV);files().slice(KEEP).forEach(f=>f.setTrashed(true));return out("bg-ok")}
+`;
+const fbBase=c=>c.url.replace(/\/+$/,"")+"/bg",fbAuth=c=>"auth="+encodeURIComponent(c.sec);
+async function fbKeys(c){const r=await http(fbBase(c)+".json?shallow=true&"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return Object.keys(JSON.parse(r.text)||{}).sort()}
+const SV={
+  gd:{to:"gdrive",name:"Google Drive",
+    mark:()=>mark('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#fff"/><g transform="translate(3.6 4.6) scale(.1925)"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></g></svg>'),
+    clean:v=>(v.match(/https:\/\/script\.google\.com\/(?:a\/[^/\s]+\/)?macros\/s\/[\w-]+\/exec/)||[""])[0],
+    ping:async c=>{let r;try{r=await http(c.url+"?k="+c.key+"&ping=1")}catch(e){throw new Error(T("连不上，检查一下网络","Can't reach it; check the connection"))}
+      if(r.text.trim()!=="bg-ok")throw new Error(T("连不上脚本：部署时「谁有权访问」要选「任何人」，脚本要整段换成复制的那份","The script didn't answer: deploy with access for Anyone, and replace the whole script with the copied one"))},
+    put:async(c,csv)=>{const r=await http(c.url+"?k="+c.key+"&d="+ymd(),"POST",csv);if(r.text.trim()!=="bg-ok")throw new Error("HTTP "+r.status)},
+    get:async c=>{const r=await http(c.url+"?k="+c.key);if(r.status!==200||r.text.trim()==="no")throw new Error("HTTP "+r.status);return r.text}},
+  fb:{to:"fbase",name:"Firebase",
+    mark:()=>mark('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#fff"/><path d="M6 18.2 8.3 3.9c.08-.5.75-.62.99-.17l2.4 4.5z" fill="#ffa000"/><path d="m12.6 10.1-1.9-3.6L6 18.2z" fill="#f57c00"/><path d="m18 18.2-1.8-11.3c-.06-.42-.58-.58-.87-.27L6 18.2l5.4 3c.37.2.83.2 1.2 0z" fill="#ffca28"/></svg>'),
+    clean:{cbu:v=>(v.match(/https:\/\/[\w-]+(?:\.[\w-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)/)||[""])[0],cbs:v=>(v.match(/[A-Za-z0-9]{40}/)||[""])[0]},
+    ping:async c=>{let r;try{r=await http(fbBase(c)+".json?shallow=true&"+fbAuth(c))}catch(e){throw new Error(T("连不上，检查一下网络和数据库网址","Can't reach it; check the connection and the database address"))}
+      if(r.status===401||r.status===403)throw new Error(T("密钥不对，重新复制一次","The secret was refused; copy it again"));if(r.status!==200)throw new Error(T("数据库网址不对","That database address doesn't work")+" (HTTP "+r.status+")")},
+    put:async(c,csv)=>{const r=await http(fbBase(c)+"/"+ymd()+".json?"+fbAuth(c),"PUT",JSON.stringify(csv));if(r.status!==200)throw new Error("HTTP "+r.status);
+      const old=(await fbKeys(c)).reverse().slice(KEEP);for(const k of old)await http(fbBase(c)+"/"+k+".json?"+fbAuth(c),"DELETE")},
+    get:async c=>{const k=(await fbKeys(c)).pop();if(!k)return "";const r=await http(fbBase(c)+"/"+k+".json?"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return JSON.parse(r.text)||""}}};
+
+/* back up to each connected place whose last copy is older than the records (force: now, whatever changed) */
+let busy=null;
+function cloudBackup(force){if(busy)return busy;const ks=["gd","fb"].filter(on);if(!ks.length||typeof archiveCsv!=="function")return Promise.resolve(null);
+  busy=(async()=>{const csv=archiveCsv(),sig=hash(csv.split("\r\n").slice(2).join("\n"));let ok=null;
+    for(const k of ks){const c=cfg();if(!c[k]||(!force&&(c[k].sig===sig||Date.now()-(c[k].try||0)<120e3)))continue;c[k].try=Date.now();save(c);
+      try{await SV[k].put(c[k],csv);const c2=cfg();if(c2[k]){c2[k].sig=sig;c2[k].at=Date.now();delete c2[k].err;save(c2)}markBackedUp();ok=ok!==false}
+      catch(e){const c2=cfg();if(c2[k]){c2[k].err=String(e&&e.message||e).slice(0,120);save(c2)}ok=false}}
+    return ok})().finally(()=>{busy=null});return busy}
+window.cloudBackup=cloudBackup;
+setTimeout(()=>cloudBackup(),8000);setInterval(()=>{if(!document.hidden)cloudBackup()},600e3);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudBackup()});
+
+/* Settings › Backup: one row each, a green dot when it's connected and working */
+window.cloudRows=()=>'<div class="setlist">'+["gd","fb"].map(k=>{const c=cfg()[k];return '<button class="opt" type="button" data-cloud="'+SV[k].to+'">'+SV[k].mark()+'<span class="sp">'+SV[k].name+'</span>'
+  +(on(k)&&!c.err?'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>':'')+ICON.right+'</button>'}).join("")+'</div>';
+
+const web=u=>{buzz(8);if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")};
+const pf=(id,attrs,v)=>'<span class="pastef"><input id="'+id+'" data-sel autocomplete="off" spellcheck="false" '+attrs+' value="'+esc(v||"")+'"><button type="button" class="pastebtn" data-paste="'+id+'" aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span>';
+const when=t=>new Date(t).toLocaleString(LANG==="en"?"en":"zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const empty=()=>!Object.values(state.sessions||{}).some(s=>s&&s.done)&&!Object.keys(state.metrics||{}).length&&!Object.keys(state.diet||{}).length;
+
+function panel(k){return on(k)?connected(k):setup(k,cfg()[k]||{})}
+function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
+  const S=p1Sheet(s.name,srcHead(s.mark(),s.name,c.err?esc(T("上次备份没成功：","The last backup failed: ")+c.err):c.at?T("上次备份 ","Last backup ")+when(c.at):"",
+      k==="gd"?T("记录一有变化就自动存一份到你 Google Drive 的「薄g 备份」文件夹，一天一份，留最近 30 天。文件是存档表格，Google 表格能直接打开。断开（链条）不会删掉已经存的文件。","Whenever your records change, a copy goes to the 「薄g 备份」 folder in your Google Drive: one a day, the latest 30 kept. Each is the archive spreadsheet; Google Sheets opens it. Disconnecting (the chain) leaves the saved files alone.")
+        :T("记录一有变化就自动存一份到你自己的 Firebase 数据库，一天一份，留最近 30 天。数据库网址和密钥只存在这台手机上。断开（链条）不会删掉已经存的备份。","Whenever your records change, a copy goes to your own Firebase database: one a day, the latest 30 kept. The address and secret stay on this phone. Disconnecting (the chain) leaves the saved copies alone."))
+    +srcKeys([["data-cbup",ICON.cloud,T("现在备份","Back up now"),1],["data-cbget",DOWN,T("从云端恢复","Restore from the cloud")],["data-cboff data-hold",ICON.unlink,T("断开","Disconnect")]])
+    +'<p class="calc-msg" data-cbm hidden></p><button class="btn wide" type="button" data-cbyes data-hold hidden>'+T("导入","Import")+'</button>','<span></span>');srcBind(S);
+  const redraw=()=>{if(S.m.isConnected){S.m.remove();connected(k)}};
+  S.q("[data-cbup]").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("spin");const ok=await cloudBackup(true);
+    if(ok){SFX.done();if(typeof celebrate==="function")celebrate(4,0)}else{const c2=cfg()[k];toast(c2&&c2.err?T("备份没成功：","Backup failed: ")+c2.err:T("备份没成功","Backup failed"))}redraw()});
+  const get=async()=>{const b=S.q("[data-cbget]");b.disabled=true;b.classList.add("spin");let j=null;
+    try{const txt=await s.get(cfg()[k]);if(txt&&txt.trim())j=await decodeBackup(txt)}catch(e){toast(T("读不到云端的备份：","Couldn't read the cloud backup: ")+(e&&e.message||e))}
+    b.disabled=false;b.classList.remove("spin");if(!j){if(!autoGet)toast(T("云端还没有备份","No backup in the cloud yet"));return}
+    pending=j;const m=S.q("[data-cbm]");m.textContent=p1BkSum(j);m.hidden=false;S.q("[data-cbyes]").hidden=false};
+  S.q("[data-cbget]").addEventListener("click",()=>{buzz(8);get()});
+  S.q("[data-cbyes]").addEventListener("click",()=>{if(!pending)return;p1Import(pending);const c2=cfg();if(c2[k]){c2[k].sig="";save(c2)}S.close()});
+  S.q("[data-cboff]").addEventListener("click",()=>{const c2=cfg();delete c2[k];save(c2);toast(T("已断开 ","Disconnected from ")+s.name);S.close()});
+  if(autoGet)get()}
+/* not connected: step by step, links that open the right page, copy and paste keys, and a check as soon as
+   everything is pasted */
+function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cfg();all.gd=c;save(all)}
+  const body=k==="gd"?'<ol class="steps">'
+      +'<li><b>'+T("打开 Google Apps Script，用你的 Google 账号登录","Open Google Apps Script and sign in with your Google account")+'</b><button class="btn wide" type="button" data-cbweb="https://script.new">'+T("打开 Apps Script","Open Apps Script")+'</button></li>'
+      +'<li><b>'+T("复制脚本，到脚本页里全选、粘贴，替换原来的内容，点保存（磁盘图标）","Copy the script; on the script page select all, paste over it, and tap save (the disk)")+'</b><button class="btn ghost wide" type="button" data-cbcode>'+T("复制脚本","Copy the script")+'</button></li>'
+      +'<li><b>'+T("点右上角「部署」›「新建部署」，类型（齿轮）选「Web 应用」，「谁有权访问」选「任何人」，点「部署」","Tap Deploy › New deployment, pick Web app as the type (the gear), set Who has access to Anyone, and tap Deploy")+'</b>'
+        +'<span class="muted">'+T("要授权时：选你的账号 ›「高级」›「转至…（不安全）」›「允许」。这个脚本是你自己的，只用来存薄g 的存档。","When asked to authorise: pick your account › Advanced › Go to … (unsafe) › Allow. The script is your own and only keeps bG's archive.")+'</span></li>'
+      +'<li><b>'+T("复制「Web 应用」的网址，点粘贴键","Copy the Web app URL and tap paste")+'</b>'+pf("cbu",'type="url" inputmode="url"',c.url)+'</li></ol>'
+    :'<ol class="steps">'
+      +'<li><b>'+T("打开 Firebase，用 Google 账号登录，新建一个项目（名字随便，Google Analytics 可以关掉）","Open Firebase, sign in with Google and create a project (any name; Google Analytics can be off)")+'</b><button class="btn wide" type="button" data-cbweb="https://console.firebase.google.com/">'+T("打开 Firebase","Open Firebase")+'</button></li>'
+      +'<li><b>'+T("打开 Realtime Database，选刚建的项目，点「创建数据库」，位置随便，选「以锁定模式启动」","Open Realtime Database, pick the new project, tap Create database, any location, Start in locked mode")+'</b><button class="btn ghost wide" type="button" data-cbweb="https://console.firebase.google.com/project/_/database">'+T("打开 Realtime Database","Open Realtime Database")+'</button></li>'
+      +'<li><b>'+T("复制页面上的数据库网址（https:// 开头），点粘贴键","Copy the database address on the page (starts with https://) and tap paste")+'</b>'+pf("cbu",'type="url" inputmode="url"',c.url)+'</li>'
+      +'<li><b>'+T("打开数据库密钥，点「显示」，复制，点粘贴键","Open the database secrets, tap Show, copy it and tap paste")+'</b><button class="btn ghost wide" type="button" data-cbsec>'+T("打开数据库密钥","Open the database secrets")+'</button>'+pf("cbs","",c.sec)+'</li></ol>';
+  const S=p1Sheet(s.name,body+'<p class="calc-msg">'+T("网址和密钥只存在这台手机上，不进存档。","The address and key stay on this phone and never go into the archive.")+'</p>','<span></span>');
+  const clean=id=>k==="gd"?s.clean:s.clean[id];
+  S.m.querySelectorAll("[data-cbweb]").forEach(b=>b.addEventListener("click",()=>web(b.dataset.cbweb)));
+  const code=S.q("[data-cbcode]");if(code)code.addEventListener("click",async()=>{buzz(8);const ok=await clipCopy(SCRIPT(cfg().gd.key));if(ok){SFX.tap();toast(T("脚本已复制","Script copied"))}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
+  const sec=S.q("[data-cbsec]");if(sec)sec.addEventListener("click",()=>{const u=SV.fb.clean.cbu(S.q("#cbu").value||""),h=u.replace(/^https:\/\//,"").split(".")[0].replace(/-default-rtdb$/,"");
+    web("https://console.firebase.google.com/project/"+(h||"_")+"/settings/serviceaccounts/databasesecrets")});
+  let trying=false;
+  const keep=()=>{const all=cfg(),c2=all[k]=all[k]||{};["cbu","cbs"].forEach(id=>{const i=S.q("#"+id);if(i){i.value=clean(id)(i.value||"");c2[id==="cbu"?"url":"sec"]=i.value||""}});save(all);return c2};
+  const tryIt=async()=>{const c2=keep();if(trying||!c2.url||(k==="fb"&&!c2.sec))return;trying=true;const f=S.q(k==="fb"?"#cbs":"#cbu").closest(".pastef");f.classList.add("ai-busy");
+    try{await s.ping(c2);const all=cfg();all[k].ok=1;save(all);SFX.done();if(typeof celebrate==="function")celebrate(6,1);
+      const fresh=empty();S.m.remove();connected(k,fresh);if(!fresh)cloudBackup(true)}
+    catch(e){toast(e&&e.message||String(e));f.classList.remove("ai-busy")}trying=false};
+  ["cbu","cbs"].forEach(id=>{const i=S.q("#"+id);if(i)i.addEventListener("change",tryIt)});
+  S.m.querySelectorAll("[data-paste]").forEach(b=>b.addEventListener("click",async()=>{const i=S.q("#"+b.dataset.paste);let v="";try{v=await clipRead()}catch(e){}
+    v=clean(b.dataset.paste)(String(v||""));if(!v){toast(T("剪贴板里没找到，先到网页上复制","Nothing usable on the clipboard; copy it on the web page first"));i.focus();return}
+    i.value=v;buzz(10);tryIt()}))}
+p1Reg("gdrive",()=>panel("gd"));p1Reg("fbase",()=>panel("fb"));
+})();

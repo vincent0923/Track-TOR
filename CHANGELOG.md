@@ -6,6 +6,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.11a] — 2026-12-07
+
+### 新增 / Added
+- ✅ **云备份**：备份进度里多了 Google Drive 和 Firebase。照着几步点链接、复制、粘贴就连上，之后记录一有变化就自动存一份存档到你自己的云盘或数据库，一天一份，留最近 30 天。新手机连上同一个地方，直接给出恢复。网址和密钥只存在这台手机上。
+- ✅ **Cloud backup**: Backup now offers Google Drive and Firebase. A few steps of tapping links, copying and pasting link it; from then on, whenever your records change, the archive goes to your own Drive or database, one a day, the latest 30 kept. A new phone linked to the same place offers to restore right away. The address and keys stay on this phone.
+
+### 改动 / Changed
+- 从存档恢复时，「导入」要长按（会覆盖当前进度）。
+  Importing a backup now takes a long press (it replaces current progress).
+
 ## [v2.10a] — 2026-12-07
 
 ### 改动 / Changed
