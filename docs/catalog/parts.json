@@ -1,0 +1,372 @@
+{
+ "tick": {
+  "zh": "打勾按钮",
+  "own": [
+   "tickb"
+  ]
+ },
+ "box": {
+  "zh": "盲盒 · 刮刮卡",
+  "own": [
+   "boxbtn",
+   "ovs-*"
+  ]
+ },
+ "hgo": {
+  "zh": "开练",
+  "own": [
+   "hgo"
+  ]
+ },
+ "btn": {
+  "zh": "主按钮 / 次按钮",
+  "own": [
+   "btn",
+   "ghost"
+  ]
+ },
+ "dkeys": {
+  "zh": "一排键 · AI 记账",
+  "own": [
+   "dkeys"
+  ]
+ },
+ "switch": {
+  "zh": "开关",
+  "own": [
+   "sw"
+  ]
+ },
+ "modesw": {
+  "zh": "明暗开关",
+  "own": [
+   "modesw",
+   "kn"
+  ]
+ },
+ "seg": {
+  "zh": "分段按钮",
+  "own": [
+   "seg",
+   "langseg"
+  ]
+ },
+ "optpick": {
+  "zh": "单选行 / 菜单行",
+  "own": [
+   "opt"
+  ]
+ },
+ "mode": {
+  "zh": "随机 / 循环",
+  "own": [
+   "sp-mode"
+  ]
+ },
+ "knob": {
+  "zh": "旋钮",
+  "own": [
+   "knobw",
+   "knob",
+   "kl"
+  ]
+ },
+ "cover": {
+  "zh": "动作唱片 · 牌堆",
+  "own": [
+   "cflow",
+   "cf-card",
+   "cf-mini",
+   "cf-rail",
+   "cf-*"
+  ]
+ },
+ "stepper": {
+  "zh": "加减",
+  "own": [
+   "f-num"
+  ]
+ },
+ "sets": {
+  "zh": "组别",
+  "own": [
+   "f-sets",
+   "fs-track"
+  ]
+ },
+ "vol": {
+  "zh": "音量",
+  "own": [
+   "sp-vol"
+  ]
+ },
+ "thc": {
+  "zh": "主题行",
+  "own": [
+   "thc",
+   "thstk",
+   "sunmoon",
+   "thok",
+   "thv-*"
+  ]
+ },
+ "preset": {
+  "zh": "计划卡",
+  "own": [
+   "preset",
+   "pprice",
+   "pn-*",
+   "plannote"
+  ]
+ },
+ "cal": {
+  "zh": "日历日子",
+  "own": [
+   "cal",
+   "dd",
+   "calpill",
+   "calnow"
+  ]
+ },
+ "plgrid": {
+  "zh": "歌单格子",
+  "own": [
+   "sp-cell"
+  ]
+ },
+ "dock": {
+  "zh": "底栏",
+  "own": [
+   "dock",
+   "pc"
+  ]
+ },
+ "headbtn": {
+  "zh": "顶栏圆钮",
+  "own": [
+   "circ",
+   "top"
+  ]
+ },
+ "small": {
+  "zh": "小圆钮",
+  "own": [
+   "mini",
+   "fsreset"
+  ]
+ },
+ "brand": {
+  "zh": "服务图标 · 主题键",
+  "own": [
+   "brand"
+  ]
+ },
+ "pills": {
+  "zh": "歌单按钮 · 歌单页底排",
+  "own": [
+   "sp-plbtn",
+   "sp-plf",
+   "sp-pill",
+   "sp-x"
+  ]
+ },
+ "hero": {
+  "zh": "训练卡",
+  "own": [
+   "hero",
+   "hcard",
+   "htop",
+   "fstack",
+   "fs-peek",
+   "fs-top"
+  ]
+ },
+ "goals": {
+  "zh": "目标板",
+  "own": [
+   "goals4",
+   "ring",
+   "goalcard"
+  ]
+ },
+ "tile": {
+  "zh": "数据卡",
+  "own": [
+   "tile"
+  ]
+ },
+ "bricks": {
+  "zh": "积木柱状图",
+  "own": [
+   "bricks",
+   "bks",
+   "bk",
+   "mcard"
+  ]
+ },
+ "pill": {
+  "zh": "标签 · G 币",
+  "own": [
+   "pill",
+   "gpill",
+   "coin"
+  ]
+ },
+ "toast": {
+  "zh": "提示条",
+  "own": [
+   "toast"
+  ]
+ },
+ "mini": {
+  "zh": "迷你播放器",
+  "own": [
+   "mini-pl",
+   "mp-art",
+   "mp-t",
+   "mp-hold",
+   "mp-*"
+  ]
+ },
+ "transport": {
+  "zh": "播放控制",
+  "own": [
+   "sp-ctl",
+   "sp-big"
+  ]
+ },
+ "ipwheel": {
+  "zh": "点按转盘",
+  "own": [
+   "ip-wheel"
+  ]
+ },
+ "ipdev": {
+  "zh": "iPod 机身",
+  "own": [
+   "ip3d",
+   "ipod",
+   "ip-scr",
+   "ip-*"
+  ]
+ },
+ "mdflow": {
+  "zh": "MDFlow",
+  "own": [
+   "mdflow",
+   "md-shell",
+   "md-sticker",
+   "md-*"
+  ]
+ },
+ "vinylflow": {
+  "zh": "Vinyl Flow",
+  "own": [
+   "vinylflow",
+   "df-vinyl"
+  ]
+ },
+ "cdflow": {
+  "zh": "CD Flow",
+  "own": [
+   "cdflow",
+   "df-cd",
+   "df-pl",
+   "df-*"
+  ]
+ },
+ "sheet": {
+  "zh": "面板",
+  "own": [
+   "mask",
+   "sheet",
+   "panel",
+   "sh-*"
+  ]
+ },
+ "card": {
+  "zh": "卡片",
+  "own": [
+   "card",
+   "dark",
+   "eyebrow",
+   "big",
+   "stats",
+   "chart",
+   "legend",
+   "tilebar",
+   "dtile"
+  ]
+ },
+ "tabs": {
+  "zh": "页签",
+  "own": [
+   "mode-tabs"
+  ]
+ },
+ "form": {
+  "zh": "表单 · 记账",
+  "own": [
+   "flabel",
+   "form-body",
+   "pastef",
+   "pastebtn",
+   "calc-*",
+   "burn-*",
+   "iconbtn",
+   "tbl",
+   "tfood"
+  ]
+ },
+ "aiphoto": {
+  "zh": "AI 看图",
+  "own": [
+   "ai-*",
+   "aibadge",
+   "aicard",
+   "ac-*"
+  ]
+ },
+ "player": {
+  "zh": "完整播放器",
+  "own": [
+   "sp-*",
+   "ly-*",
+   "fr-*",
+   "seek"
+  ]
+ },
+ "focus": {
+  "zh": "专注页 · 结算",
+  "own": [
+   "focus",
+   "f-*",
+   "fin-*",
+   "fb-*",
+   "fbrief",
+   "medal",
+   "feelbar",
+   "fl-*"
+  ]
+ },
+ "setmenu": {
+  "zh": "组菜单",
+  "own": [
+   "smenu",
+   "smenu-*"
+  ]
+ },
+ "glass": {
+  "zh": "半透明玻璃",
+  "own": [
+   "glass"
+  ]
+ },
+ "dev": {
+  "zh": "开发者帧率表",
+  "own": [
+   "fpsm",
+   "fps-*"
+  ]
+ }
+}

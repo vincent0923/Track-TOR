@@ -665,15 +665,17 @@ function daySheet(d){const day=state.diet[d]||{},items=day.items||[],tt=dietTota
     +(day.note?'<p class="muted" style="font-size:12px;margin-top:12px">'+escHtml(day.note)+'</p>':'')
     +dayKeys(d))}
 
-/* the day's keys, one row of the same size: the AI's settings (lit once it can read photos), a photo taken or picked
-   for the AI (read in the background, the rows land in that day), and writing it in by hand */
+/* the day's keys, one row of the same key: the AI's settings, a photo taken or picked for the AI (read in the
+   background, the rows land in that day), and writing it in by hand. Until an AI that reads photos is set up, the three
+   AI keys' marks are grey */
 const AI_SPARK='<path d="M19.2 1.8l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="currentColor" stroke="none"/>';
 const DK_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10h2.8l1.5-2.2h6.4L14.7 10h2.8v10.5h-15z"/><circle cx="10" cy="15" r="3.2"/>'+AI_SPARK+'</svg>',
   DK_PIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7.5" width="15.5" height="13.5" rx="2.3"/><circle cx="7.5" cy="12.3" r="1.6"/><path d="M18 17.2l-4-4-7.6 7.6"/>'+AI_SPARK+'</svg>';
 function dayKeys(d){const on=typeof aiReady==="function"&&aiReady();
-  return '<div class="dkeys"><button class="btn ghost dk-ai'+(on?' on':'')+'" data-act="aiset" aria-label="'+T('AI 看图设置','AI photo settings')+'">'+AI_BADGE+'</button>'
-    +'<button class="btn" data-act="aishot" data-cam="1" data-d="'+d+'" aria-label="'+T('拍照让 AI 记','Photograph it for the AI')+'">'+DK_CAM+'</button>'
-    +'<button class="btn ghost" data-act="aishot" data-cam="0" data-d="'+d+'" aria-label="'+T('从相册选照片让 AI 记','Pick a photo for the AI')+'">'+DK_PIC+'</button>'
+  const k='btn ghost'+(on?'':' off');
+  return '<div class="dkeys"><button class="'+k+'" data-act="aiset" aria-label="'+T('AI 看图设置','AI photo settings')+'">'+AI_BADGE+'</button>'
+    +'<button class="'+k+'" data-act="aishot" data-cam="1" data-d="'+d+'" aria-label="'+T('拍照让 AI 记','Photograph it for the AI')+'">'+DK_CAM+'</button>'
+    +'<button class="'+k+'" data-act="aishot" data-cam="0" data-d="'+d+'" aria-label="'+T('从相册选照片让 AI 记','Pick a photo for the AI')+'">'+DK_PIC+'</button>'
     +'<button class="btn ghost" data-act="go" data-to="diet:'+d+'" aria-label="'+T('手写','Write it in')+'">'+ICON.pen+'</button></div>'}
 
 /* a day's food as a picture to send to friends: the table drawn on a canvas in the current skin's colours. A panel
