@@ -63,7 +63,7 @@ const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,d
   {id:"halo",base:"aurora",lamp:1,lampK:30,zh:"暖光玻璃",en:"Warm Glass",price:120,sw:["#B9AEA2","#F5D9B0","#221C16","#E9A35C"],dz:"磨砂玻璃按键、底下透出暖光；亮是麦色墙面，暗是关了灯的麦色桌面",de:"Frosted glass keys with warm light glowing through; light is a wheat wall, dark a wheat desk with the lights off"},
   /* single-look themes: fix is the one mode they come in; the header switch hides */
   {id:"tm4",gloss:1,lamp:1,lampK:90,zh:"钴蓝磨砂",en:"Frosted Cobalt",price:120,fix:"dark",sw:["#123A6B","#2D76C6","#FFFFFF","#FF6E30"],dz:"圆柱按键、点阵屏、发光指示灯",de:"Cylinder keys, a dot-matrix screen, glowing LEDs"},
-  {id:"braun",gloss:1,zh:"米白烤漆",en:"Cream Enamel",price:90,fix:"light",sw:["#D8D5CA","#F6F5EF","#1C1B18","#FFAA6E"],dz:"平的和凹的面板，凹下去的圆键、橄榄绿打勾",de:"Flat and sunken panels, round keys pressed into the enamel, an olive tick"},
+  {id:"braun",gloss:1,zh:"米白烤漆",en:"Cream Enamel",price:90,fix:"light",sw:["#D8D5CA","#F6F5EF","#1C1B18","#FFAA6E"],dz:"平的和凹的面板，细边凹下去的圆键、橄榄绿打勾",de:"Flat and sunken panels, round keys pressed into the enamel, an olive tick"},
   {id:"dyson",gloss:1,zh:"粉瓷 · 铜蓝",en:"Rose Ceramic · Copper Blue",price:120,lit:1,sw:["#EDDBD3","#C46F6C","#141936","#D49A5E"],dz:"亮：奶白陶瓷机身配玫瑰金属；暗：普鲁士蓝哑光配金铜；旋纹按钮、滤网纹样",de:"Light: cream ceramic with rose metal; dark: Prussian blue matte with rich copper; spun-ring buttons, filter grille"},
   /* iPod family (ipod:1): html[data-ipod]; the focus page becomes the player, a Now Playing screen over a click wheel (ipRender) */
   {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#D3B386","#D9DBDE","#4E5155","#3D3D41"],dz:"iPod classic：亮是银色铝机身、白转盘，放在 Apple Store 的木桌上；暗是黑色铝机身、黑转盘，放在铝合金展示台上",de:"iPod classic: light is silver aluminium with a white wheel on an Apple Store wooden table; dark is black aluminium with a black wheel on an aluminium display stand"},
@@ -865,7 +865,7 @@ const SUNMOON='<svg class="sunmoon" viewBox="0 0 34 18" aria-label="'+T('亮暗�
 const thModes=th=>th.fix?[th.fix]:["light","dark"];
 function thPages(th,mode){return [].concat(...(mode?[mode]:thModes(th)).map(m=>[0,1,2].map(i=>({m,i}))))}
 /* TH_V: bump when tools/thumbs.js remakes the pictures (the service worker keeps images until their address changes) */
-const TH_V=17;
+const TH_V=18;
 const thPage=(th,p)=>'background-image:url(img/th/'+th.id+'-'+p.m+'.webp?v='+TH_V+');background-position:'+["0%","50%","100%"][p.i]+' 0';
 /* the stack: the first page on top, the rest stepped right and down behind it */
 function thStack(th,big,mode){const ps=thPages(th,mode);

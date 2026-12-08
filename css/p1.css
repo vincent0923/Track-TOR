@@ -1921,12 +1921,14 @@ html.vt-page main{view-transition-name:page}
 :root[data-theme="braun"][data-gloss][data-gloss] .dark:not(.hero){background:var(--grain),#1C1B18;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;border:0;box-shadow:0 2px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85)}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.fs-peek i,.fstack[data-fs="hero"] .fs-peek i){background:#E4E1D6;border:1px solid rgba(40,38,34,.1);box-shadow:none}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.fstack>.fs-top,.fstack[data-fs="hero"]>.fs-top){box-shadow:none}
+/* sunk panels: the food today card, the small stat tiles and the music player sit in the enamel like the calendar's day strip */
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.card:has(.dtoday),.tile,.mini-pl){background:var(--grain),linear-gradient(180deg,#D6D2C6 0%,#E3E0D5 40%,#EEECE4 100%);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal;border:0;box-shadow:inset 0 4px 9px rgba(60,52,38,.2),inset 0 -3px 6px rgba(255,255,255,.85),0 1px 0 #fff}
 :root[data-theme="braun"][data-gloss][data-gloss] .dock{background:var(--grain),#1C1B18;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;border:0;box-shadow:0 3px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85)}
 :root[data-theme="braun"][data-gloss][data-gloss] .dock button{text-shadow:none}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.btn,.hgo,.pill,.f-sets i){border-radius:999px}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)){background:radial-gradient(circle at 45% 65%,#F5F3EB 0%,#D8D4C6 65%,#B8B4A6 100%);color:var(--ink);border:0;text-shadow:none;box-shadow:0 0 0 3px #2C2A26,0 0 0 4px rgba(255,255,255,.7),0 8px 14px rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.18),inset 0 -3px 5px #fff}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add)){background:linear-gradient(180deg,#D3CFC2 0%,#E2DFD3 45%,#F3F1EA 100%);box-shadow:0 0 0 2px #2C2A26,0 0 0 3px rgba(255,255,255,.7),inset 0 3px 5px rgba(0,0,0,.2),inset 0 -2px 3px #fff}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add)):active{transform:scale(.96);box-shadow:0 0 0 3px #2C2A26,0 3px 5px rgba(0,0,0,.25),inset 0 4px 8px rgba(0,0,0,.28)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)){background:radial-gradient(120% 90% at 50% 82%,#FBFAF5 0%,#E7E4D9 50%,#D2CEC1 100%);color:var(--ink);border:1px solid #A9A598;text-shadow:none;box-shadow:inset 0 3px 5px rgba(60,52,38,.32),inset 0 -2px 3px rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="braun"][data-gloss][data-gloss] #meBtn{background:radial-gradient(120% 90% at 50% 82%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;border:1px solid #34442B;box-shadow:inset 0 3px 5px rgba(10,20,5,.55),inset 0 -2px 3px rgba(200,225,180,.45),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active{transform:scale(.96);box-shadow:inset 0 4px 8px rgba(60,52,38,.45),0 1px 0 rgba(255,255,255,.8)}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.shopc,.badge){background:var(--bowl);border:0;box-shadow:var(--well-sh)}
 :root[data-theme="braun"][data-gloss][data-gloss] .opt{border-radius:999px}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:var(--bowl);box-shadow:var(--well-sh),inset 0 0 0 2px #F08F4C}
@@ -1939,7 +1941,7 @@ html.vt-page main{view-transition-name:page}
 /* the switch: a sunk track and a round enamel knob */
 :root[data-theme="braun"][data-gloss][data-gloss] .opt .sw{width:52px;height:30px;border-radius:999px;padding:0;border:0;background:var(--bowl);box-shadow:var(--well-sh)}
 :root[data-theme="braun"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw{background:radial-gradient(120% 90% at 50% 82%,#FFC294 0%,#F08F4C 50%,#C8692A 100%);box-shadow:inset 0 3px 5px rgba(120,50,10,.42),inset 0 -2px 3px rgba(255,236,220,.6)}
-:root[data-theme="braun"][data-gloss][data-gloss] .opt .sw::after{top:3px;left:3px;width:24px;height:24px;border-radius:50%;border:0;background:radial-gradient(circle at 45% 65%,#F5F3EB 0%,#D8D4C6 65%,#B8B4A6 100%);box-shadow:0 0 0 2px #2C2A26,0 3px 5px rgba(0,0,0,.25),inset 0 2px 4px rgba(0,0,0,.18),inset 0 -2px 3px #fff}
+:root[data-theme="braun"][data-gloss][data-gloss] .opt .sw::after{top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(120% 90% at 50% 82%,#FBFAF5 0%,#E7E4D9 50%,#D2CEC1 100%);border:1px solid #A9A598;box-shadow:inset 0 2px 4px rgba(60,52,38,.3),inset 0 -2px 3px rgba(255,255,255,.75)}
 :root[data-theme="braun"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw::after{transform:translateX(22px)}
 :root[data-theme="braun"][data-gloss][data-gloss] .opt .sw::before{content:none}
 /* Settings › Share › Board: the picture itself, scrolled inside the panel */
