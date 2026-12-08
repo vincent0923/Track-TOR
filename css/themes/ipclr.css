@@ -19,5 +19,5 @@
   --mt:#0A4B80;--mt2:#032D52;--bg:#091018;--card:#111B26;--sub:#182534;--seg:#182534;
   --ac:#4396D9;--on-ac:#061626;--ac-soft:rgba(67,150,217,.18);--ac-text:#7BB8EB;
   --push:#4396D9;--pull:#E8A04A;--cl-sh:0,0,0}
-:root[data-theme="ipclr"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#09568F 0%,#02477A 55%,#013B66 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#0A5B98 0%,#014D85 60%,#013F6E 100%);--pw-ink:#FFFFFF}
+:root[data-theme="ipclr"]{--pw-ok:radial-gradient(95% 95% at 44% 26%,#0A5B98 0%,#014D85 60%,#013F6E 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipclr"]{--t-top:rgba(45,140,225,.28);--t-bot:rgba(18,86,155,.22);--t-edge:rgba(96,178,248,.34);--t-stroke:rgba(8,34,62,.9)}

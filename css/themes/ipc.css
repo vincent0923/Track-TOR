@@ -28,5 +28,5 @@
 :root[data-theme="ipc"][data-mode="dark"] .ip-scr{border-color:#050506;box-shadow:0 0 0 .25cqw rgba(0,0,0,.35),inset 0 0 0 .2cqw rgba(0,0,0,.25)}
 :root[data-theme="ipc"][data-mode="dark"]{--ip-side:linear-gradient(90deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%);--ip-side-h:linear-gradient(180deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%)}
 /* Colour-matched vector wheel & center button palettes */
-:root[data-theme="ipc"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#F2F2F2 0%,#E6E6E6 55%,#DADADA 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F4F4F5 0%,#DCDDDF 60%,#C6C7CA 100%);--pw-ink:#5E6166}
-:root[data-theme="ipc"][data-mode="dark"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#2A2A2D 0%,#1F1F21 55%,#161618 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#38383C 0%,#2A2A2D 60%,#1E1E20 100%);--pw-ink:#E4E4E6}
+:root[data-theme="ipc"]{--pw-ink:#5E6166}
+:root[data-theme="ipc"][data-mode="dark"]{--pw-ink:#E4E4E6}

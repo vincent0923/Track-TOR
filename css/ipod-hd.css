@@ -11,7 +11,8 @@
 :root[data-mode="dark"] .ipod.ip-photo,:root[data-mode="dark"] .ipod.ipod.ip-photo{
   box-shadow:0 26px 48px -14px rgba(0,0,0,.72),0 6px 16px -4px rgba(0,0,0,.5)!important}
 .ipod.ip-photo::before,.ipod.ip-photo::after{display:none!important}
-.ipod.ip-photo .ip-scr{left:var(--ps-l,10.2%);top:var(--ps-t,7.4%);width:var(--ps-w,79.6%);height:var(--ps-h,37.0%);border:none!important;border-radius:1.4cqw;box-shadow:none!important;background:#FFFFFF;z-index:4}
+/* the screen is the photo's glass: the content sits on it, with nothing of its own behind */
+.ipod.ip-photo .ip-scr{left:var(--ps-l,10.2%);top:var(--ps-t,7.4%);width:var(--ps-w,79.6%);height:var(--ps-h,37.0%);border:none!important;border-radius:1.4cqw;box-shadow:none!important;background:none;z-index:4}
 .ipod.ip-photo .ip-scr::after{inset:0;background:linear-gradient(120deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.03) 32%,rgba(255,255,255,0) 32.5%)}
 .ipod.ip-photo .ip-bar{height:6.6cqw;font-size:3.3cqw;padding:0 2.2cqw}
 .ipod.ip-photo .ip-bar .n{font-size:2.8cqw}
@@ -22,10 +23,11 @@
 .ipod.ip-photo .ip-prog{padding:1.8cqw 2.6cqw 2.2cqw;font-size:3cqw}
 .ipod.ip-photo .ip-scr .f-sets i{height:5.6cqw;min-width:8.6cqw;font-size:2.9cqw}
 
-/* Razor-sharp pure vector click wheel overlaid seamlessly into the shell's wheel recess */
+/* the click wheel is the photo's own: only what the photo lacks is drawn on it, at its place (js/ipod-art.js IP_GEO).
+   Every photo: − and + (the classic photos had ⏮ ⏭ erased). The frosted ones (blank disc): also MENU, ▶II and the centre
+   button. .ip-ownk: the photo has its MENU, ▶II and centre button, so those keys are only places to press. */
 .ipod.ip-photo .ip-wheel{left:var(--pw-l,18.8%);top:var(--pw-t,51.6%);width:var(--pw-w,62.4%);aspect-ratio:1;border-radius:50%;z-index:1;
-  background:var(--pw-bg);
-  box-shadow:inset 0 .28cqw .45cqw rgba(255,255,255,.22),inset 0 -.32cqw .55cqw rgba(0,0,0,.22),0 0 0 .22cqw rgba(0,0,0,.25)!important}
+  background:none!important;box-shadow:none!important}
 .ipod.ip-photo .ip-wheel .ip-k{color:var(--pw-ink,#FFFFFF)!important;font:600 3.7cqw/1 -apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;letter-spacing:.04em;text-shadow:none!important;transition:opacity .12s}
 .ipod.ip-photo .ip-wheel .ip-k svg{width:5.0cqw;height:5.0cqw;opacity:1}
 .ipod.ip-photo .ip-wheel .ip-menu{top:4.8%;left:calc(50% - 8.5cqw)}
@@ -34,8 +36,11 @@
 .ipod.ip-photo .ip-wheel .ip-next{right:2.4%;top:calc(50% - 5.5cqw);width:13cqw}
 .ipod.ip-photo .ip-wheel .ip-k:active{opacity:.55}
 .ipod.ip-photo .ip-wheel .ip-ok{inset:var(--pw-i,32.2%);border-radius:50%;background:var(--pw-ok);
-  box-shadow:0 0 0 .22cqw rgba(0,0,0,.28),inset 0 .28cqw .45cqw rgba(255,255,255,.2),inset 0 -.28cqw .45cqw rgba(0,0,0,.18)!important;transition:filter .12s}
+  box-shadow:0 0 0 .22cqw rgba(0,0,0,.28),inset 0 .28cqw .45cqw rgba(255,255,255,.2),inset 0 -.28cqw .45cqw rgba(0,0,0,.18)!important;transition:filter .12s,background .12s}
 .ipod.ip-photo .ip-wheel .ip-ok:active{filter:brightness(.88)}
+.ipod.ip-photo.ip-ownk .ip-wheel :is(.ip-menu,.ip-play){color:transparent!important}
+.ipod.ip-photo.ip-ownk .ip-wheel .ip-ok{background:none;box-shadow:none!important}
+.ipod.ip-photo.ip-ownk .ip-wheel .ip-ok:active{background:rgba(0,0,0,.14);filter:none}
 
 /* Balanced dark-mode Option B: Self-Tinted Ambient (absorbs white studio rim + theme-colored translucent edge glow) */
 .ip-dim,.ip-rim{display:none}
