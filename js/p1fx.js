@@ -184,10 +184,7 @@ const THEME_FX={
   aqua:{make:gelP,snd:big=>{(big?[784,1047,1319,1568]:[1047,1568]).forEach((f,i)=>bell(f,i*.08,.05));tone(2400,0,.01,"sine",.03)}},
   ipc:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);bell(big?1319:1568,.02,.06);if(big)bell(1976,.14,.04)}},
   ipclr:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
-  ipu2:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[659,988,1319,1976]:[988,1319]).forEach((f,i)=>bell(f,.02+i*.09,.05))}},
   ipsmk:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
-  ipylw:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[880,1319,1760]:[1319]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
-  ipgrn:{make:leafP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[698,1047,1397]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   tm4:{led:true,snd:big=>{(big?[523,659,784,1047,1319,1568,2093]:[784,1047,1568]).forEach((f,i)=>{chip(f,i*.045,.08,.05);tone(f/2,i*.045,.1,"sawtooth",.025)});if(big)tone(220,0,1,"sawtooth",.03,1760)}},
   braun:{make:discP,snd:big=>{ding(big?1047:1319,0);if(big)ding(784,.22);tone(3000,0,.01,"square",.03)}}};
 const themeFx=()=>{const de=document.documentElement;return THEME_FX[de.dataset.theme]||THEME_FX[de.dataset.base]};
@@ -212,7 +209,7 @@ function themedCannons(t){const [W,H]=PX.size();[0,250,500].forEach(d=>setTimeou
 /* themed sounds for ticks, a finished exercise, the end of a rest, the finished session and taps */
 /* the iPod skins: the wheel's own tiny click as it turns */
 const IP_SFX={detent:()=>click(3400,1.6,.05),tap:()=>tone(3000,0,.006,"square",.025)};
-const SFX_TH={ipc:IP_SFX,ipu2:IP_SFX,ipclr:IP_SFX,ipsmk:IP_SFX,ipylw:IP_SFX,ipgrn:IP_SFX,
+const SFX_TH={ipc:IP_SFX,ipclr:IP_SFX,ipsmk:IP_SFX,
   tm4:{tick:()=>{chip(1047,0,.05,.05);chip(2093,.05,.07,.045)},ex:()=>[523,659,784,1047,1568].forEach((f,i)=>chip(f,i*.05,.07,.05)),
     rest:()=>{chip(1568,0,.06);chip(1568,.12,.06)},done:()=>{[523,659,784,1047,1319,1568,2093].forEach((f,i)=>{chip(f,i*.06,.1,.05);tone(f/2,i*.06,.12,"sawtooth",.02)})},tap:()=>chip(2400,0,.012,.03),detent:()=>click(1700,1,.07,190),land:()=>{click(1200,.9,.09,140);chip(523,.02,.05,.03)}},
   aqua:{tick:()=>{bell(1568,0,.05);tone(3200,0,.008,"sine",.03)},ex:()=>[1047,1319,1568].forEach((f,i)=>bell(f,i*.08,.05)),rest:()=>{bell(1319,0,.05);bell(1319,.22,.05)},

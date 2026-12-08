@@ -190,7 +190,7 @@ function coinBadges(){
     {k:"adv",ic:"flag",name:T("进阶设置","Advanced setup"),what:T("每连好一项：饮食表格、Spotify","Each one you connect: food table, Spotify"),pts:1000*Object.keys(st.adv||{}).length,have:Object.keys(st.adv||{}).length,unit:T("项",""),tiers:[1,2]}]}
 /* G earned minus G spent on themes (settings.buys) */
 /* themes taken out of the app: what was spent on them counts as given back (the records themselves stay) */
-const GONE_THEMES=new Set(["ember","clay","pocket","mac","nikon","iplav","md","ipod","skeuo","ipice","lidk","bwby","rwbr","hicon","eink","sysbo","toy"]);
+const GONE_THEMES=new Set(["ember","clay","pocket","mac","nikon","iplav","md","ipod","skeuo","ipice","lidk","bwby","rwbr","hicon","eink","sysbo","toy","ipu2","ipylw","ipgrn"]);
 /* G spent on a theme that's gone, or on the default theme (it was 120 G before it became the default), comes back */
 function coinSpent(){return (state.settings.buys||[]).reduce((a,b)=>a+(GONE_THEMES.has(b.id)||b.id===DEF_THEME?0:(+b.g||0)),0)}
 function coinTotal(){return coinBadges().reduce((a,b)=>a+b.pts,0)-coinSpent()}

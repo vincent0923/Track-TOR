@@ -1,14 +1,11 @@
-/* register/update the 7 high-DPI iPod themes in THEMES without touching js/p1.js */
+/* register/update the high-DPI iPod themes in THEMES without touching js/p1.js */
 (function(){if(typeof THEMES==="undefined")return;
-  const i0=THEMES.findIndex(t=>t.id==="ipc"),i1=THEMES.findIndex(t=>t.id==="ipgrn");
+  const i0=THEMES.findIndex(t=>t.id==="ipc"),i1=THEMES.findIndex(t=>t.id==="ipsmk");
   if(i0<0||i1<i0)return;
   THEMES.splice(i0,i1-i0+1,
     {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#D3B386","#F7F7F8","#4E5155","#3D3D41"],dz:"经典 iPod：亮是银色阳极铝机身、白转盘；暗是黑色阳极铝机身、黑转盘",de:"Classic iPod: silver anodised aluminium with a white wheel in light mode, black aluminium with a black wheel in dark mode"},
-    {id:"ipu2",ipod:1,zh:"U2 特别版",en:"U2 Special Edition",price:120,sw:["#F7F7F8","#222326","#A61C18","#FFFFFF"],dz:"亮是白色塑料机身、浅灰转盘；暗是哑光黑灰机身、红转盘与黑中键",de:"Light: white plastic with a pale grey wheel; dark: satin charcoal-black with a crimson wheel and black centre button"},
     {id:"ipclr",ipod:1,zh:"磨砂深海蓝",en:"Frosted Deep Blue",price:120,sw:["#004B87","#02477A","#091018","#4396D9"],dz:"亮：薄磨砂深海蓝透明壳透出电路板、深蓝转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted deep-blue translucent shell over a circuit board; dark: balanced night mode"},
-    {id:"ipsmk",ipod:1,zh:"磨砂烟灰",en:"Frosted Smoke",price:120,sw:["#55585D","#75937A","#E7C42F","#EEF0F2"],dz:"亮：薄磨砂烟灰透明壳透出电路板、鼠尾草绿转盘、柠黄中键；暗：夜间护眼压暗平衡",de:"Light: Frosted smoke translucent shell over a circuit board, sage wheel and yellow centre button; dark: balanced night mode"},
-    {id:"ipylw",ipod:1,zh:"磨砂柠黄",en:"Frosted Lemon",price:120,sw:["#EECE5C","#EABB0F","#5E5A3C","#F1F0EA"],dz:"亮：薄磨砂柠黄透明壳透出电路板、黄转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted lemon translucent shell over a circuit board with a yellow wheel; dark: balanced night mode"},
-    {id:"ipgrn",ipod:1,zh:"磨砂青绿",en:"Frosted Sage",price:120,sw:["#78A874","#7B947D","#3E5640","#EDF1EC"],dz:"亮：薄磨砂青绿透明壳透出电路板、绿转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted sage translucent shell over a circuit board with a green wheel; dark: balanced night mode"});
+    {id:"ipsmk",ipod:1,zh:"磨砂烟灰",en:"Frosted Smoke",price:120,sw:["#55585D","#75937A","#E7C42F","#EEF0F2"],dz:"亮：薄磨砂烟灰透明壳透出电路板、鼠尾草绿转盘、柠黄中键；暗：夜间护眼压暗平衡",de:"Light: Frosted smoke translucent shell over a circuit board, sage wheel and yellow centre button; dark: balanced night mode"});
   if(typeof state!=="undefined"&&state.settings&&state.settings.theme==="ipclr"&&typeof applyMode==="function")applyMode();
 })();
 /* 薄g · the iPod focus page (skins with ipod:1): the body, the Now Playing screen and the click wheel, the tilt,
@@ -169,8 +166,7 @@ function ipWheel(w){if(!w)return;let st=null;const STEP=Math.PI/5;
   ["touchstart","touchmove","touchend"].forEach(k=>w.addEventListener(k,e=>e.stopPropagation(),{passive:true}))}
 /* stickers and rhinestones on the body, by skin (drawn as SVG, nothing from the photos) */
 const ipodDeco={
-  /* the U2 face: a fine line of light running round inside the rolled edge */
-  ipu2:()=>'<i class="ip-gloss" aria-hidden="true"></i>'};
+};
 /* what is laid on (or, for the clear shell, under) the body, drawn once per skin as one SVG picture in millimetres of the
    real iPod (61.8 × 103.5; screen window 4.7,7.6 52.4 × 39.8; wheel centre 30.9,75, radius 19) and used as a background,
    so it costs nothing while the page moves */

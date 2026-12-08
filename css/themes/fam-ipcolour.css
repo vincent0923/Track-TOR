@@ -1,7 +1,7 @@
 /* the coloured iPods: clear, smoke, yellow and green */
-/* ---------- translucent PCB iPods (ipclr 63292, ipsmk 63309, ipylw 63310-L, ipgrn 63310-R):
+/* ---------- translucent PCB iPods (ipclr 63292, ipsmk 63309):
    coloured clear polycarbonate shell over the detailed SVG circuit board (.ip-deco) ---------- */
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ipod.ipod{
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"]) .ipod.ipod{
   background:radial-gradient(95% 42% at 26% 6%,rgba(255,255,255,.52),rgba(255,255,255,0) 62%),
     linear-gradient(164deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.08) 16%,rgba(255,255,255,0) 28%),
     linear-gradient(180deg,color-mix(in srgb,var(--mt) 78%,#fff) 0%,var(--mt) 48%,var(--mt2) 100%);
@@ -9,30 +9,30 @@
     inset 2.4cqw 0 2.8cqw -1.4cqw rgba(255,255,255,.28),inset -2.4cqw 0 2.8cqw -1.4cqw rgba(0,0,0,.18),
     inset 0 -2.2cqw 2.8cqw -1.2cqw rgba(0,0,0,.26),
     0 .5px 1px rgba(var(--cl-sh),.35),0 4px 8px -2px rgba(var(--cl-sh),.3),0 22px 36px -12px rgba(var(--cl-sh),.42)}
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ip-deco{opacity:.92}
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ip-scr{
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"]) .ip-deco{opacity:.92}
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"]) .ip-scr{
   border:2cqw solid color-mix(in srgb,var(--mt2) 68%,#000);border-radius:2.8cqw;
   box-shadow:0 .25cqw .5cqw rgba(var(--cl-sh),.38),inset 0 0 0 .25cqw rgba(0,0,0,.35),0 0 0 .2cqw rgba(255,255,255,.28)}
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ip-wheel{
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"]) .ip-wheel{
   background:var(--cl-wheel);
   box-shadow:inset 0 .3cqw .45cqw rgba(255,255,255,.18),inset 0 -.4cqw .6cqw rgba(0,0,0,.16),
     0 0 0 .22cqw rgba(var(--cl-sh),.35),0 .6cqw 1.4cqw rgba(var(--cl-sh),.38)}
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]) .ip-ok{
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"]) .ip-ok{
   background:var(--cl-center);
   box-shadow:0 0 0 .22cqw rgba(var(--cl-sh),.32),inset 0 .45cqw .65cqw rgba(0,0,0,.2),inset 0 -.28cqw .3cqw rgba(255,255,255,.2)}
 :root:is([data-theme="ipsmk"],[data-theme="ipclr"]){--rl-rim:.18;--rl-edge:.26;--rl-side:.28;--rl-side2:.34;--rl-top:.12;--rl-bot:.4}
 /* translucent PCB iPods in dark mode */
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"])[data-mode="dark"]{--bg:#0F1013;--glow:none;--card:#1A1C20;--line:rgba(255,255,255,.07);--sub:#23262B;--seg:#23262B;--dark:linear-gradient(160deg,#2A2D33 0%,#191B1F 100%);--dark-solid:#202227;--ink:#EEF0F3;--muted:#9A9FA8;--track:rgba(255,255,255,.12);color-scheme:dark}
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"])[data-mode="dark"] .ip-scr{border-color:#08090B}
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"])[data-mode="dark"]{--bg:#0F1013;--glow:none;--card:#1A1C20;--line:rgba(255,255,255,.07);--sub:#23262B;--seg:#23262B;--dark:linear-gradient(160deg,#2A2D33 0%,#191B1F 100%);--dark-solid:#202227;--ink:#EEF0F3;--muted:#9A9FA8;--track:rgba(255,255,255,.12);color-scheme:dark}
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"])[data-mode="dark"] .ip-scr{border-color:#08090B}
 /* side colours by skin */
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"]){--ip-side:linear-gradient(90deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%);--ip-side-h:linear-gradient(180deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%)}
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"])[data-mode="dark"] .ipod.ip-photo .ip-dim{
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"]){--ip-side:linear-gradient(90deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%);--ip-side-h:linear-gradient(180deg,color-mix(in srgb,var(--mt) 80%,#fff) 0%,var(--mt) 30%,var(--mt2) 70%,color-mix(in srgb,var(--mt2) 70%,#000) 100%)}
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"])[data-mode="dark"] .ipod.ip-photo .ip-dim{
   display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
   background:radial-gradient(86% 85% at 50% 49%,rgba(8,12,20,.20) 50%,rgba(4,8,16,.72) 86%,rgba(2,5,10,.94) 100%);
   mix-blend-mode:multiply}
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"])[data-mode="dark"] .ipod.ip-photo .ip-rim{
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"])[data-mode="dark"] .ipod.ip-photo .ip-rim{
   display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;
   background:radial-gradient(120% 45% at 50% 0%,var(--t-top) 0%,transparent 55%),radial-gradient(110% 32% at 50% 100%,var(--t-bot) 0%,transparent 52%);
   box-shadow:inset 0 1.5px 3px var(--t-edge),inset 0 -2px 8px rgba(0,0,0,.65),inset 0 0 0 1.5px var(--t-stroke)}
-:root:is([data-theme="ipclr"],[data-theme="ipsmk"],[data-theme="ipylw"],[data-theme="ipgrn"])[data-mode="dark"] .ipod.ip-photo .ip-scr{
+:root:is([data-theme="ipclr"],[data-theme="ipsmk"])[data-mode="dark"] .ipod.ip-photo .ip-scr{
   background:#ECEFF3;box-shadow:0 0 0 1px rgba(0,0,0,.42)!important}
