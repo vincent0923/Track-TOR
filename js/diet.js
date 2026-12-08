@@ -421,19 +421,8 @@ function openDietEntryModal(initDate){
     m.querySelector("[data-close]").addEventListener("click", closeIt);
     /* AI photo logging: the photo goes off to be read in the background (js/aicam.js aiQueuePhoto) */
     m.querySelector("[data-aiset]").addEventListener("click", ()=>{ if(typeof aiPanel==="function"){ buzz(6); aiPanel(); } });
-    m.querySelectorAll("[data-aishot]").forEach(b=>b.addEventListener("click", ()=>{
-      if(typeof aiReady!=="function"||!aiReady()){ toast(T("先设好 AI","Set up the AI first")); if(typeof aiPanel==="function") aiPanel(); return; }
-      /* the picker's input lives in the page until it answers (a detached one can lose its answer in the app's web view) */
-      const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.hidden = true; if(b.dataset.aishot==="1") inp.capture = "environment";
-      document.body.appendChild(inp); setTimeout(()=>inp.remove(), 600000);
-      inp.addEventListener("change", ()=>{ inp.remove();
-        const f = inp.files && inp.files[0]; if(!f) return;
-        /* the photo is read in the background: the log can be closed now; the rows arrive in this day either way */
-        aiQueuePhoto(f, curDate).catch(err=>{ toast(err.message || String(err)); buzz([20,30,20]); });
-        if(typeof SFX!=="undefined") SFX.tap(); buzz(10);
-      });
-      inp.click();
-    }));
+    /* the photo is read in the background: the log can be closed now; the rows arrive in this day either way */
+    m.querySelectorAll("[data-aishot]").forEach(b=>b.addEventListener("click", ()=>{ if(typeof aiPick==="function") aiPick(b.dataset.aishot==="1", curDate); }));
     m.querySelector("#fdDate").addEventListener("change", e=>{
       syncFormFromDOM();
       curDate = e.target.value || today();

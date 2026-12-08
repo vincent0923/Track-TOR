@@ -6,6 +6,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.15a] — 2026-12-08
+
+### 改动 / Changed
+- 📷 **记一笔换成一排键**：某天的饮食明细下面，原来的「记一笔」长条键换成一排同样大小的四个键：AI 看图设置（设好后亮起）、拍照让 AI 记、从相册选照片让 AI 记、手写。照片在后台读，读出来的食物记进那一天。
+  **One row of keys instead of "Log food"**: under a day's food, the long "Log food" key is now a row of four keys of the same size: the AI photo settings (lit once it is set up), a photo for the AI, a picture from the album for the AI, and writing it in. The photo is read in the background and the foods land in that day.
+- 🎨 **米白烤漆**：底色深一点、看得见颗粒；训练卡、卡路里积木的槽和专注页换成 Dock 那样带颗粒的黑色凹面。
+  **Cream Enamel**: a slightly deeper background where the grain shows; the training card, the calorie bricks' well and the focus page are now the dock's grained, sunken black.
+
+---
+
 ## [v2.14a] — 2026-12-08
 
 ### 新增 / Added

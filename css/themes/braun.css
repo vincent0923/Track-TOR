@@ -118,3 +118,16 @@
 :root[data-theme="braun"] .cflow .cf-card.cf-card{-webkit-box-reflect:none}
 :root[data-theme="braun"] .cflow .cf-rw{display:none}
 :root[data-theme="braun"] .calpill{background:var(--grain-c),var(--bowl);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal}
+/* the page: oat a shade deeper, so the grain shows; the words straight on it a shade darker to match */
+:root[data-theme="braun"][data-gloss][data-gloss]{--bg:#C7C2B3}
+:root[data-theme="braun"][data-gloss][data-gloss] body{background-color:#C7C2B3}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.top,.top *){--muted:#5E594D}
+/* the black sunken panels, all in the dock's grained black with light words: the training card, the goal card (above),
+   the calorie bricks' well and the whole focus page */
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.hero.dark,.card .bricks,.focus){background:var(--grain),#1C1B18;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;
+  --ink:#F2F0E8;--muted:#A6A296;--line:rgba(255,255,255,.08);--sub:rgba(255,255,255,.07);--track:rgba(255,255,255,.14);--bowl:rgba(255,255,255,.06);color:var(--ink)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.hero.dark,.card .bricks){border:0;box-shadow:0 3px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85)}
+:root[data-theme="braun"][data-gloss][data-gloss] .hero.dark{border-radius:24px}
+:root[data-theme="braun"][data-gloss][data-gloss] .card .bricks{--good:#A9C196;--bad:#FF9A5C}
+/* the cream keys on the black focus page keep their dark words */
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.focus button:not(.tickb),.focus .fs-track i:not(.cur):not(.add)){--ink:#282622;--muted:#6E6A5E;color:var(--ink)}

@@ -118,6 +118,15 @@ function aiJobs(){try{const a=JSON.parse(localStorage.getItem(AI_JOBS)||"[]");re
 function aiJobsSave(a){try{localStorage.setItem(AI_JOBS,JSON.stringify(a.slice(-6)))}catch(e){try{localStorage.setItem(AI_JOBS,JSON.stringify(a.slice(-2)))}catch(e2){}}}
 function aiJobPut(j){const a=aiJobs().filter(x=>x.id!==j.id);if(j.keep!==false)a.push(j);aiJobsSave(a)}
 async function aiQueuePhoto(file,date){const jpeg=await aiShrink(file),j={id:Date.now().toString(36),date:date||today(),jpeg,at:Date.now()};aiJobPut(j);aiRunJob(j)}
+/* take a photo (cam) or pick one, and send it off to be read for that day; without an AI set up, open its settings */
+function aiPick(cam,date,after){if(!aiReady()){toast(T("先设好 AI","Set up the AI first"));aiPanel();return}
+  /* the picker's input lives in the page until it answers (a detached one can lose its answer in the app's web view) */
+  const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;if(cam)inp.capture="environment";
+  document.body.appendChild(inp);setTimeout(()=>inp.remove(),600000);
+  inp.addEventListener("change",()=>{inp.remove();const f=inp.files&&inp.files[0];if(!f)return;
+    aiQueuePhoto(f,date).catch(err=>{toast(err.message||String(err));buzz([20,30,20])});
+    if(typeof SFX!=="undefined")SFX.tap();buzz(10);if(after)after()});
+  inp.click()}
 async function aiRunJob(j){if(AI_RUN.has(j.id))return;AI_RUN.add(j.id);aiMark();delete j.err;delete j.kind;aiJobPut(j);
   try{const r=await aiPhotoAsk(j.jpeg),items=aiFoods(r.txt);
     if(items.length){const d=state.diet[j.date]=state.diet[j.date]||{items:[]};d.items=(d.items||[]).concat(items);lsSave();if(typeof renderAll==="function")renderAll()}
@@ -200,4 +209,4 @@ function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
   q("[data-aioff]").addEventListener("click",()=>{delete c.keys[cur];delete c.models[cur];if(c.ok)delete c.ok[cur];if(c.prov===cur)c.prov="";aiSave(c);run++;paint();q("#aiModels").innerHTML="";buzz([10,30,10]);document.dispatchEvent(new Event("aichange"))});
   q("[data-ok]").addEventListener("click",()=>{if(c.keys[cur]&&c.models[cur]){c.prov=cur;aiSave(c)}S.close()})}
 if(window.p1Reg)p1Reg("ai",aiPanel);
-window.aiReady=aiReady;window.aiPhotoFoods=aiPhotoFoods;window.aiQueuePhoto=aiQueuePhoto;window.aiPanel=aiPanel;
+window.aiReady=aiReady;window.aiPhotoFoods=aiPhotoFoods;window.aiQueuePhoto=aiQueuePhoto;window.aiPanel=aiPanel;window.aiPick=aiPick;

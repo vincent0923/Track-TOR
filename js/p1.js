@@ -663,7 +663,18 @@ function daySheet(d){const day=state.diet[d]||{},items=day.items||[],tt=dietTota
     +(!items.length&&d===today()&&intakeOf(d)==null?'<p class="empty">'+T('今天还没记','Nothing logged today')+'</p>':items.length?'<table class="tbl"><tr><th>'+T('食物','Food')+'</th><th>'+T('蛋白','Prot.')+'</th><th>'+T('脂肪','Fat')+'</th><th>'+T('碳水','Carbs')+'</th><th>'+T('蔬菜','Veg')+'</th><th>kcal</th></tr>'+items.map(it=>'<tr><td>'+escHtml(it.name||"")+'</td><td>'+f1(it.p)+'</td><td>'+f1(it.f)+'</td><td>'+f1(it.c)+'</td><td>'+f1(it.veg)+'</td><td>'+f1(it.kcal)+'</td></tr>').join("")
       +(items.length>1?'<tr class="tot"><td>'+T('合计','Total')+'</td><td>'+f1(tt.p)+'</td><td>'+f1(tt.f)+'</td><td>'+f1(tt.c)+'</td><td>'+f1(tt.veg)+'</td><td>'+f1(tt.kcal)+'</td></tr>':'')+'</table>':'<p class="empty">'+T('这天只记了总数','Only a total that day')+'</p>')
     +(day.note?'<p class="muted" style="font-size:12px;margin-top:12px">'+escHtml(day.note)+'</p>':'')
-    +(d===today()?'<button class="btn" style="margin-top:16px;height:46px;font-size:15px" data-act="go" data-to="diet:'+d+'">'+ICON.plus+T('记一笔','Log food')+'</button>':'<button class="btn ghost" style="margin-top:16px;height:46px;font-size:15px" data-act="go" data-to="diet:'+d+'">'+ICON.pen+T('编辑这天','Edit this day')+'</button>'))}
+    +dayKeys(d))}
+
+/* the day's keys, one row of the same size: the AI's settings (lit once it can read photos), a photo taken or picked
+   for the AI (read in the background, the rows land in that day), and writing it in by hand */
+const AI_SPARK='<path d="M19.2 1.8l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="currentColor" stroke="none"/>';
+const DK_CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 10h2.8l1.5-2.2h6.4L14.7 10h2.8v10.5h-15z"/><circle cx="10" cy="15" r="3.2"/>'+AI_SPARK+'</svg>',
+  DK_PIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7.5" width="15.5" height="13.5" rx="2.3"/><circle cx="7.5" cy="12.3" r="1.6"/><path d="M18 17.2l-4-4-7.6 7.6"/>'+AI_SPARK+'</svg>';
+function dayKeys(d){const on=typeof aiReady==="function"&&aiReady();
+  return '<div class="dkeys"><button class="btn ghost dk-ai'+(on?' on':'')+'" data-act="aiset" aria-label="'+T('AI 看图设置','AI photo settings')+'">'+AI_BADGE+'</button>'
+    +'<button class="btn" data-act="aishot" data-cam="1" data-d="'+d+'" aria-label="'+T('拍照让 AI 记','Photograph it for the AI')+'">'+DK_CAM+'</button>'
+    +'<button class="btn ghost" data-act="aishot" data-cam="0" data-d="'+d+'" aria-label="'+T('从相册选照片让 AI 记','Pick a photo for the AI')+'">'+DK_PIC+'</button>'
+    +'<button class="btn ghost" data-act="go" data-to="diet:'+d+'" aria-label="'+T('手写','Write it in')+'">'+ICON.pen+'</button></div>'}
 
 /* a day's food as a picture to send to friends: the table drawn on a canvas in the current skin's colours. A panel
    shows it first, with a switch for whether burn and deficit go in (remembered), then save it or share it */
@@ -1146,6 +1157,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
     if(typeof syncing!=="undefined"&&syncing||p1Syncing)return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
     p1Sync(false).finally(()=>{if($("#sheet").classList.contains("on")&&$("#chart,.mhead")&&metricSheet.redraw)metricSheet.redraw()})}
+  else if(a==="aiset"){if(typeof aiPanel==="function"){buzz(6);aiPanel()}}
+  else if(a==="aishot"){if(typeof aiPick==="function")aiPick(b.dataset.cam==="1",b.dataset.d,()=>closeSheet())}
   else if(a==="mainv"){if(tileEdit)return;mainView=(mainView+1)%MAIN_VIEWS.length;try{localStorage.setItem(PK+"mainr",String(mainView))}catch(err){}SFX.tap();buzz(6);const t=$('.tile[data-k="pull"]');if(t)flipSwap(t.querySelector(".mcard"),mainCardHtml)}
   else if(a==="mrange"){chartRange=M_RANGES[(M_RANGES.indexOf(chartRange)+1)%M_RANGES.length];SFX.tap();buzz(6);metricSheet.redraw()}
   else if(a==="gapr"){if(Date.now()-gapHeld<800)return;gapNext()}
