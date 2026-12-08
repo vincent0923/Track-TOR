@@ -2,7 +2,8 @@
    up: the person key in the header wears the number unread (gone once they're read), and Settings keeps the
    letters to read again. Each letter is stored as data (its kind and figures, in tracktor-p1-inbox, this phone only,
    the newest 30 for 60 days) and written out when opened, so it follows the language.
-   Kinds: "stale" — a session left half done was put away at 4 am (js/p1.js heroCloseStale). */
+   Kinds: "stale" — a session left half done was put away at 4 am (js/p1.js heroCloseStale); "plan" — the engine
+   changed days not yet trained (js/engine.js engPlanAll): for each day, each move's old and new sets × target and why. */
 (function(){
 const KEY="tracktor-p1-inbox",KEEP=30,DAYS=60;
 const load=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}};
@@ -10,9 +11,15 @@ const save=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}};
 function list(){const cut=Date.now()-DAYS*864e5;return load().filter(m=>m&&m.id&&m.t>cut).sort((a,b)=>b.t-a.t).slice(0,KEEP)}
 const unread=()=>list().filter(m=>!m.r).length;
 const ENV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>';
-const icon=m=>m.k==="stale"&&typeof ICON!=="undefined"?ICON.dumbbell:ENV;
-function title(m){if(m.k==="stale"){const n=LAB({kind:m.kind,day:m.day});return T(n+" 没练完",n+" unfinished")}return ""}
-function body(m){if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),o=dateObj(m.d),md=(o.getMonth()+1)+"."+o.getDate(),
+const icon=m=>(m.k==="stale"||m.k==="plan")&&typeof ICON!=="undefined"?ICON.dumbbell:ENV;
+function title(m){if(m.k==="stale"){const n=LAB({kind:m.kind,day:m.day});return T(n+" 没练完",n+" unfinished")}
+  if(m.k==="plan")return T("后面的训练调整了","Sessions ahead adjusted");return ""}
+const fmSet=x=>x.s+" × "+x.t+(x.u?T(" 秒"," s"):"")+(x.tp?" · "+T("慢速","slow"):"");
+function planBody(m){return '<p>'+T('引擎按你最新的记录，重新排了后面还没练的训练：','The engine re-planned the sessions ahead from your latest records:')+'</p>'
+  +m.L.map(x=>'<p><b>'+LAB(x)+'</b></p><div class="setlist">'+x.ch.map(c=>'<div class="row"><span class="sp">'+esc(T(c.z,c.e))+'</span><b class="n">'
+    +(c.from?fmSet(c.from):'')+(c.from&&c.to?' → ':'')+(c.to?fmSet(c.to):(c.from?' → ':'')+T('去掉','dropped'))+'</b></div>'
+    +(c.to&&(c.to.wz||c.to.we)?'<p class="muted" style="font-size:12px;margin:0 0 8px">'+esc(T(c.to.wz,c.to.we))+'</p>':'')).join('')+'</div>').join('')}
+function body(m){if(m.k==="plan")return planBody(m);if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),o=dateObj(m.d),md=(o.getMonth()+1)+"."+o.getDate(),
     mdEn=MON_EN[o.getMonth()]+" "+o.getDate(),rel=dayLabel(m.d),when=rel===md?md:rel+"（"+md+"）",whenEn=rel===md?mdEn:rel+" ("+mdEn+")";
   return '<p>'+T(when+'你没有练完'+name+'，但记录不会丢：练过的 '+m.n+' 组都记下了，算作 '+md+' 的加练。',whenEn+" you didn't finish "+name+", but nothing is lost: the "+m.n+" set"+(m.n>1?"s":"")+" you did are saved as extra practice on "+mdEn+".")+'</p>'
     +'<div class="setlist"><button class="opt" data-inday="'+m.d+'">'+(typeof ICON!=="undefined"?ICON.dumbbell:'')+'<span class="sp">'+md+'</span>'+(typeof ICON!=="undefined"?ICON.right:'')+'</button></div>'

@@ -69,7 +69,7 @@ function xDocFor(d,make){const ss=sessionsOn(d);if(ss.length)return state.sessio
 /* the last value logged for an extra, anywhere, so a new set starts there */
 function lastVal(id){let best=null,bd="";const look=(doc,date)=>{(doc&&doc.xs||[]).forEach(it=>{if(it.id!==id)return;const s=it.sets.filter(x=>x.d);if(s.length&&(date||"")>=bd){bd=date||"";best=+s[s.length-1].v}})};
   Object.values(state.sessions).forEach(s=>look(s,s&&s.date));Object.values(state.dayx||{}).forEach(x=>look(x,x&&x.date));return best}
-const pending={};   /* the value waiting in each extra's stepper */
+const pending={};let editX=false,planDirty=false;   /* editX: moving a day of extras only; planDirty: a record moved, so re-plan when done */   /* the value waiting in each extra's stepper */
 function sessHtml(p){const doc=state.sessions[p.sid],ed=editSid===p.sid;
   return '<div class="plan1"><div class="row"><i class="kd" style="background:var(--'+p.kind+')"></i><b class="sp">'+LAB(p)+'</b>'+(ed?'<button class="mini dreset" data-act="dreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')+'<button class="pill'+(ed?' ac dsave':'')+'" data-act="dedit" data-sid="'+p.sid+'"'+(ed?' aria-label="'+T('保存','Save')+'"':'')+'>'+(ed?SAVE_ICON:T('修改','Edit'))+'</button></div>'
     +p.ex.map(e=>{const a=(doc.sets&&doc.sets[e.id])||[];
@@ -93,10 +93,18 @@ function resetSession(sid){const doc=state.sessions[sid];if(!doc)return false;
   editSid=null;planWatch(engPlanAll);toast(LAB(p)+T(' 回到可练',' is ready again'));return true}
 /* a finished session moved to another day (logged late): its extras go with it; extras already on the new day, kept
    apart there for want of a session, join it; the sheet follows it to that day */
-function moveSession(sid,dv){const doc=state.sessions[sid];if(!doc||!doc.done||!doc.date)return false;const t=dateObj(doc.date);t.setDate(t.getDate()+dv);
-  const nd=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());if(nd>today())return false;
-  const dx=state.dayx[nd];if(dx&&!sessionsOn(nd).length){if(dx.xs&&dx.xs.length)doc.xs=(doc.xs||[]).concat(dx.xs);dx.xs=null;if(Object.keys(dx).every(k=>k==="date"||k==="xs"))delete state.dayx[nd]}
-  doc.date=nd;curDay=nd;$("#sheetBody").dataset.day=nd;return true}
+function moveSession(sid,dv){const doc=state.sessions[sid];if(!doc||!doc.done||!doc.date)return false;const nd=ymdShift(doc.date,dv);if(nd>today())return false;
+  const dx=state.dayx[nd];if(dx&&!sessionsOn(nd).length){xMerge(doc,dx);if(Object.keys(dx).every(k=>k==="date"||k==="xs"))delete state.dayx[nd]}
+  doc.date=nd;curDay=nd;$("#sheetBody").dataset.day=nd;planDirty=true;return true}
+/* one day's extras (and its note) poured into another record: the same move keeps one row, its sets added on */
+function xMerge(to,from){const xs=to.xs=to.xs||[];(from.xs||[]).forEach(it=>{const h=xs.find(x=>x.id===it.id);if(h)h.sets=h.sets.concat(it.sets);else xs.push(it)});
+  if(!xs.length)to.xs=null;from.xs=null;if(from.note){to.note=[to.note,from.note].filter(Boolean).join("\n");delete from.note}}
+function ymdShift(d,dv){const t=dateObj(d);t.setDate(t.getDate()+dv);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())}
+/* a day of extras only, moved whole to another day: into that day's finished session if it has one, else its extras */
+function moveExtras(dv){const src=state.dayx[curDay];if(!src||sessionsOn(curDay).length)return false;const nd=ymdShift(curDay,dv);if(nd>today())return false;
+  const ss=sessionsOn(nd),to=ss.length?state.sessions[ss[0].sid]:(state.dayx[nd]=state.dayx[nd]||{date:nd,xs:null});
+  xMerge(to,src);delete state.dayx[curDay];if(!ss.length&&!to.xs&&!to.note)delete state.dayx[nd];
+  curDay=nd;$("#sheetBody").dataset.day=nd;planDirty=true;if(ss.length){editX=false;}return true}
 function dropSet(doc,id,i){const arr=doc.sets[id],x=arr[i];if(!x)return;arr.splice(i,1);if(x.d&&x.o)Object.values(doc.sets).forEach(r=>r.forEach(y=>{if(y.o>x.o)y.o--}));if(typeof buzz==="function")buzz(10)}
 function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=new Set(items.map(i=>i.id));
   const rows=items.map((it,k)=>{const unit=it.unit==="秒"?T(" 秒"," s"):"",v=pending[it.id]!=null?pending[it.id]:(lastVal(it.id)??(it.id==="pullup"?1:10));pending[it.id]=v;
@@ -104,7 +112,8 @@ function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=n
       +'<div class="xsets">'+it.sets.filter(x=>x.d).map((x,i)=>'<span class="pill ac xchip" tabindex="0" data-k="'+k+'" data-i="'+i+'" aria-label="'+T('长按：删掉这一组','Hold: delete this set')+'">'+x.v+unit+'</span>').join('')+'</div>'
       +'<div class="row xstep"><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="-1" aria-label="'+T('减','Less')+'">−</button><b class="n">'+v+'</b><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="1" aria-label="'+T('加','More')+'">+</button>'
       +'<span class="sp"></span><button class="pill ac xlog" data-act="xlog" data-k="'+k+'"'+(v>0?'':' disabled')+'>'+T('记一组','Log a set')+'</button></div></div>'}).join('');
-  return '<p class="xhead">'+T('加练','Extra practice')+'</p>'+rows+'<div class="xadds"><button class="pill xpick" data-act="xpick">'+ICON.plus+T('加一个动作','Add a move')+'</button></div>'}
+  const solo=!sessionsOn(d).length&&items.some(it=>it.sets.some(x=>x.d))&&!editSid;
+  return '<p class="xhead">'+T('加练','Extra practice')+(solo?'<button class="pill'+(editX?' ac dsave':'')+'" data-act="xedit"'+(editX?' aria-label="'+T('保存','Save')+'"':'')+'>'+(editX?SAVE_ICON:T('修改','Edit'))+'</button>':'')+'</p>'+rows+'<div class="xadds"><button class="pill xpick" data-act="xpick">'+ICON.plus+T('加一个动作','Add a move')+'</button></div>'}
 /* an extra set's chip: a tap only nudges it (and says to hold); held, the set menu lifts out of it with 🗑 */
 function xDrop(k,i){const doc=xDocFor(curDay,false),it=doc&&doc.xs[k];if(!it)return;const done=it.sets.filter(x=>x.d),x=done[i];if(!x)return;it.sets.splice(it.sets.indexOf(x),1);
   if(!it.sets.length)doc.xs.splice(k,1);if(doc.xs&&!doc.xs.length&&state.dayx[curDay]===doc&&!doc.note)delete state.dayx[curDay];if(typeof SFX!=="undefined")SFX.tap();buzz([10,30,10]);changed()}
@@ -113,16 +122,20 @@ function xChips(){document.querySelectorAll("#sheetBody .xchip").forEach(ch=>{ho
 function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
   const head=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dt.getDay()]+", "+MON_EN[dt.getMonth()]+" "+dt.getDate():(dt.getMonth()+1)+"月"+dt.getDate()+"日 周"+WD[dt.getDay()];
   const any=ss.length||(xDocFor(d,false)&&(xDocFor(d,false).xs||[]).some(it=>it.sets.some(x=>x.d)));
-  const mv=editSid&&ss.some(p=>p.sid===editSid)?'<button class="mini dmove" data-act="dmove" data-dv="-1" aria-label="'+T('挪到前一天','Move to the day before')+'">'+ICON.right+'</button><button class="mini dmove" data-act="dmove" data-dv="1"'+(d>=today()?' disabled':'')+' aria-label="'+T('挪到后一天','Move to the day after')+'">'+ICON.right+'</button>':'';
+  const mv=(editSid&&ss.some(p=>p.sid===editSid))||(editX&&!ss.length&&state.dayx[d])?'<button class="mini dmove" data-act="dmove" data-dv="-1" aria-label="'+T('挪到前一天','Move to the day before')+'">'+ICON.right+'</button><button class="mini dmove" data-act="dmove" data-dv="1"'+(d>=today()?' disabled':'')+' aria-label="'+T('挪到后一天','Move to the day after')+'">'+ICON.right+'</button>':'';
   const html='<div class="sh-h"><h3>'+(d===today()?T('今天','Today'):head)+'</h3>'+mv+(typeof cycOn==="function"&&cycOn()&&d<=today()?'<button class="mini cyck" data-act="cyc" aria-pressed="'+cycPeriod(d)+'" aria-label="'+T('经期','Period')+'">'+CYC_ICON+'</button>':'')+(any?'<button class="mini" data-act="tshare" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>':'')+'</div>'
     +(d===today()?'<p class="muted" style="font-size:12px;margin:-8px 0 12px">'+head+'</p>':'')
     +(ss.length?ss.map(sessHtml).join(''):'<p class="muted" style="font-size:13px">'+T('这天没有完成的训练','No finished session this day')+'</p>')
-    +extrasHtml(d)+(editSid?'':'<div class="sh-foot"><button class="mini" data-act="close" aria-label="'+T('保存并关闭','Save and close')+'">'+SAVE_ICON+'</button></div>');
+    +extrasHtml(d)+(editSid||editX?'':'<div class="sh-foot"><button class="mini" data-act="close" aria-label="'+T('保存并关闭','Save and close')+'">'+SAVE_ICON+'</button></div>');
   const body=$("#sheetBody"),sc=$("#sheet .panel").scrollTop;
   if($("#sheet").classList.contains("on")&&body.dataset.day===d){body.innerHTML=html;$("#sheet .panel").scrollTop=sc}else{openSheet(html);body.dataset.day=d}xChips()}
-function openDay(d){if(d==="today")d=today();if(d>today())return;curDay=d;editSid=null;Object.keys(pending).forEach(k=>delete pending[k]);
+function openDay(d){if(d==="today")d=today();if(d>today())return;curDay=d;editSid=null;editX=false;Object.keys(pending).forEach(k=>delete pending[k]);
   if(typeof run!=="undefined"&&run&&!run.finished)closeRun();$("#sheetBody").dataset.day="";render()}
 window.p1OpenDay=openDay;window.p1ResetSession=resetSession;
+/* after a record moves day, the engine plans what comes next again from the records in their new order (planWatch
+   writes to the inbox what that changed); also when the sheet is closed mid-edit */
+function replan(){if(!planDirty)return;planDirty=false;planWatch(engPlanAll);lsSave();if(typeof renderAll==="function")renderAll()}
+new MutationObserver(()=>{if(!$("#sheet").classList.contains("on")){editX=false;replan()}}).observe($("#sheet"),{attributes:true,attributeFilter:["class"]});
 function changed(){if(typeof engFree==="function"&&engFree())engPlanAll();lsSave();if(typeof renderAll==="function")renderAll();render();if(typeof finRefresh==="function")finRefresh()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="cal"){openDay(b.dataset.d);return}
@@ -131,8 +144,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="tshare"){if(typeof SFX!=="undefined")SFX.tap();finShare(curDay);return}
   if(a==="dreset"){const sid=b.dataset.sid,p=BYID[sid];if(!p)return;
     holdDone(b,()=>{resetSession(sid);lsSave();changed()},T('再点一次，「'+LAB(p)+'」退回没练的样子（加练会留下）','Tap again to put '+LAB(p)+' back as not done (extra practice stays)'));return}
-  if(a==="dedit"){const was=editSid;editSid=was===b.dataset.sid?null:b.dataset.sid;if(was&&!editSid){planWatch(engPlanAll);changed();okTick()}else render();return}
-  if(a==="dmove"){if(editSid&&moveSession(editSid,+b.dataset.dv)){if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(8);lsSave();if(typeof renderAll==="function")renderAll();render()}return}
+  if(a==="dedit"){const was=editSid;editSid=was===b.dataset.sid?null:b.dataset.sid;if(was&&!editSid){planDirty=false;planWatch(engPlanAll);changed();okTick()}else render();return}
+  if(a==="xedit"){editX=!editX;if(!editX){replan();okTick()}render();return}
+  if(a==="dmove"){if(editSid?moveSession(editSid,+b.dataset.dv):editX&&moveExtras(+b.dataset.dv)){if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(8);lsSave();if(typeof renderAll==="function")renderAll();render()}return}
   if(a==="dsv"||a==="dst"||a==="ddel"||a==="dadd"){const sid=b.dataset.sid,doc=state.sessions[sid],id=b.dataset.e,arr=doc.sets[id]=doc.sets[id]||[],i=+b.dataset.i,x=arr[i],e=BYID[sid].ex.find(y=>y.id===id);
     if(a==="dadd"){const l=arr[arr.length-1];arr.push({v:l?l.v:(e?e.target:1),d:true,o:maxOrdOf(doc)+1});if(typeof SFX!=="undefined")SFX.tap()}
     else if(a==="ddel")dropSet(doc,id,i);

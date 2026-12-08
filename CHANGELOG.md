@@ -6,6 +6,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.19a] — 2026-12-08
+
+### 新增 / Added
+- 📅 **只记了加练的日子也能挪**：那天没有正式训练时，「加练」旁边有「修改」，点开后日期旁的 ‹ › 把整天的加练挪到别的日子；挪到有训练的日子就并进那次训练，同一个动作并成一行。
+- ✉️ **训练调整了会来信**：引擎每次重新排后面还没练的训练、内容有变（换动作、组数、个数、慢速）时，信箱里来一封信，按训练日列出每个动作从多少变成多少、为什么。挪了记录的日期后，引擎会按新的顺序重新排。
+- 📅 **Move a day of extras only**: on a day without a session, Edit beside Extra practice brings up ‹ › by the date to move that day's extras whole; onto a day with a session they join it, one row per move.
+- ✉️ **A letter when the plan changes**: whenever the engine re-plans the sessions ahead and something changes (a move, sets, reps, tempo), the inbox gets a letter listing each change by day with the reason. Moving a record's date makes the engine re-plan from the new order.
+
+### 改动 / Changed
+- 🧠 **引擎看前 2 次**：每种训练日按前 2 次（原来 3 次）的表现排下一次，连着 2 次到顶就加、连着 2 次没达标就减，调整更快。
+- 🧠 **The engine looks at the last 2 sessions** of each kind (was 3): two in a row at the top steps up, two in a row short eases off, so it adapts sooner.
+
 ## [v2.18a] — 2026-12-08
 
 ### 新增 / Added

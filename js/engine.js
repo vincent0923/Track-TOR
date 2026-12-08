@@ -1,10 +1,10 @@
-/* ---------- training engine: plans the next two sessions of each kind from the last three ----------
+/* ---------- training engine: plans the next two sessions of each kind from the last two ----------
    No AI, just rules from proven methods: double progression (add reps up to the top of the range, then make the
    exercise harder and drop back), autoregulation from how each exercise felt (easy / right / hard) and how much the
    reps fell from the first set to the last, bodyweight progression ladders, a session cap of 5–12 working sets, and a
    lighter session after two rough ones in a row. Sessions already started (a tick or an edited number) are left alone.
    Planned sessions keep their exercises in doc.ex and the reasons in doc.why (see registerPlanned in js/core.js). */
-const ENG_SETS_MIN=2,ENG_SETS_MAX=4,ENG_SESSION_MIN=5,ENG_SESSION_MAX=12,ENG_LOOK=3,ENG_AHEAD=2;
+const ENG_SETS_MIN=2,ENG_SETS_MAX=4,ENG_SESSION_MIN=5,ENG_SESSION_MAX=12,ENG_LOOK=2,ENG_AHEAD=2;
 /* easier → harder; each step keeps its own id, so history follows the exercise actually done */
 const ENG_LADDERS=[
   [{id:"incline",name:"斜板俯卧撑",en:"Incline push-ups"},{id:"std",name:"标准俯卧撑",en:"Push-ups"},{id:"decline",name:"下斜俯卧撑",en:"Decline push-ups"},
@@ -243,7 +243,21 @@ function freePattern(){if(!engFree())return null;const {days}=freeLog(),ds=Objec
   if(keys.length<2||keys.length>3||cover<5)return null;
   const groups=keys.map(k=>k.split("+")),id=keys.sort().join("|");if(state.settings.freeHintOff===id)return null;
   return {id,groups:groups.sort((a,b)=>a.join()<b.join()?-1:1)}}
-function engPlanAll(){let changed=false;
+/* every re-plan writes the inbox a letter when a day not yet started changed (its moves, sets, targets or tempo),
+   with the engine's reason for each; days that only now appear, and a change of plan, aren't letters */
+function engPlanAll(){const pid=()=>{const p=state.settings.plan;return typeof p==="string"?p:p&&(p.id||"custom")},p0=pid(),a=engAhead(),r=engPlanCore();
+  if(pid()===p0&&typeof inboxAdd==="function"){const b=engAhead(),L=[];
+    Object.keys(b).forEach(sid=>{const A=a[sid],B=b[sid];if(!A)return;const ch=[],key=e=>[e.s,e.t,e.tp].join("|");
+      B.ex.forEach((e,i)=>{const o=A.ex.find(x=>x.id===e.id)||(A.ex[i]&&!B.ex.some(y=>y.id===A.ex[i].id)?A.ex[i]:null);
+        if(!o)ch.push({z:e.z,e:e.e,to:e});else if(o.id!==e.id||key(o)!==key(e))ch.push({z:o.id!==e.id?o.z+" → "+e.z:e.z,e:o.id!==e.id?o.e+" → "+e.e:e.e,from:o,to:e})});
+      A.ex.forEach(o=>{if(!B.ex.some(e=>e.id===o.id)&&!B.ex.some((e,i)=>A.ex[i]===o))ch.push({z:o.z,e:o.e,from:o})});
+      if(ch.length)L.push({kind:B.kind,day:B.day,ch})});
+    if(L.length)inboxAdd({id:"plan:"+Date.now(),k:"plan",L})}
+  return r}
+/* the days not yet started, as the letter needs them: names and reasons in both languages, the figures bare */
+function engAhead(){const o={};PROGRAM.forEach(p=>{const s=state.sessions[p.sid];if(s&&(s.done||engStarted(s)))return;
+  o[p.sid]={kind:p.kind,day:p.day,ex:p.ex.map(e=>({id:e.id,z:(e.name||"").replace(/（.*）/,""),e:(e.en||e.name||"").replace(/\s*\(.*\)/,""),s:e.sets,t:e.target,tp:e.tempo?1:0,u:e.unit==="秒"?1:0,wz:e.why||"",we:e.whyEn||e.why||""}))}});return o}
+function engPlanCore(){let changed=false;
   /* a new user who never picked a plan trains free */
   if(!state.settings.plan&&!Object.values(state.sessions).some(s=>s&&s.done))state.settings.plan=freePlanDoc();
   if(engFree()){const kind="push",hist=engDone(kind),virtual={};let d=hist.length?Math.max(...hist.map(p=>p.day)):0,sim=null;
