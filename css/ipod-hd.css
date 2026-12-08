@@ -1,7 +1,10 @@
 
 
 .ip3d.ip-photo3d{aspect-ratio:620/1008;width:min(100%,380px,calc((100dvh - 96px - var(--sat) - env(safe-area-inset-bottom))*.615))}
-.ipod.ip-photo,.ipod.ipod.ip-photo{aspect-ratio:620/1008;border-radius:12.2%/7.5%;background:var(--ip-shell) center/100% 100% no-repeat!important;
+/* the photo is the whole body: its corners (about 146 px of 960 × 1560) are the box's, so the shadow follows them, and the
+   drawn side faces stay hidden (they showed through the photo's transparent corners and edges) */
+.ip3d.ip-photo3d>.ip-sd{display:none}
+.ipod.ip-photo,.ipod.ipod.ip-photo{aspect-ratio:620/1008;border-radius:15.2%/9.4%;background:var(--ip-shell) center/100% 100% no-repeat!important;
   box-shadow:0 24px 44px -16px rgba(15,23,42,.38),0 6px 14px -4px rgba(15,23,42,.22)!important}
 :root[data-mode="dark"] .ipod.ip-photo,:root[data-mode="dark"] .ipod.ipod.ip-photo{
   box-shadow:0 26px 48px -14px rgba(0,0,0,.72),0 6px 16px -4px rgba(0,0,0,.5)!important}
