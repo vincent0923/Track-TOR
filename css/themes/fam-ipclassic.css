@@ -16,23 +16,24 @@ html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghos
 html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.circ){--circ-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--circ-press-shadow:initial}
 html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.mini){--mini-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--mini-press-shadow:initial}
 html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.btn){--btn-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--btn-press-shadow:initial}
-/* ---------- 经典：the silver one is the last click-wheel iPod, anodised aluminium with a white wheel, on an Apple
-   Store maple table; the U2 one is glossy black with a red wheel on a brushed aluminium display stand. The table and
-   the stand are the page itself, on every page ---------- */
-:root[data-theme="ipc"]{--bg:#D3B386;--muted:#5E5850;--ip-wl:#B4B7BC;--ip-bezel:#0B0C0E;
+/* ---------- 经典：the silver one in a pale grey studio (light), the black one in a dark one (dark): the room of the
+   iPod photo, the body taken out, is every page's background ---------- */
+:root[data-theme="ipc"]{--bg:#E4E5E8;--muted:#5D6066;--ip-wl:#B4B7BC;--ip-bezel:#0B0C0E;
   --ip-wheel:radial-gradient(120% 90% at 50% 18%,#FFFFFF 0%,#F6F6F5 45%,#E9E9E8 100%);
   --ip-center:radial-gradient(90% 90% at 50% 25%,#FFFFFF 0%,#F7F7F6 55%,#ECECEB 100%);
   --ip-face:linear-gradient(172deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 70%,rgba(0,0,0,.07) 100%),radial-gradient(140% 60% at 30% 0%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%),url(../../img/tex-6.webp) 0 0/90px 90px,linear-gradient(180deg,#E2E4E7 0%,#D3D6DA 55%,#C6C9CE 100%);
   --ip-rim:linear-gradient(135deg,#FBFBFC 0%,#A5A9AF 22%,#EEF0F2 45%,#8C9096 70%,#DADCDF 88%,#A0A4AA 100%);
   --ip-cast:0 .5px 1px rgba(40,25,10,.45),0 3px 6px -1px rgba(60,35,10,.35),0 18px 26px -8px rgba(70,40,10,.38),0 46px 60px -24px rgba(70,40,10,.35);
-  --store:linear-gradient(180deg,rgba(255,250,240,.28) 0%,rgba(255,250,240,0) 30%,rgba(60,35,10,0) 70%,rgba(60,35,10,.12) 100%) no-repeat,url(../../img/tex-wood.webp) 0 0/800px 800px repeat}
-:root[data-theme="ipc"][data-mode="dark"]{--bg:#4E5155;--muted:#B5B8BE;--ip-wl:#F4DCDA;--ip-bezel:#050506;
+  --store:url(../../img/ipc-light.webp)}
+:root[data-theme="ipc"][data-mode="dark"]{--bg:#1D1D1F;--muted:#B5B8BE;--ip-wl:#F4DCDA;--ip-bezel:#050506;
   --ip-wheel:radial-gradient(120% 90% at 50% 18%,#D0302B 0%,#B8211D 55%,#9F1A17 100%);
   --ip-center:radial-gradient(90% 90% at 50% 20%,#2A2A2C 0%,#121213 60%,#070708 100%);
   --ip-face:linear-gradient(158deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,0) 30.5%),radial-gradient(120% 50% at 70% 100%,rgba(255,255,255,.05),rgba(255,255,255,0) 60%),linear-gradient(180deg,#19191B 0%,#0D0D0E 60%,#08080A 100%);
   --ip-cast:0 .5px 1px rgba(0,0,0,.6),0 3px 6px -1px rgba(0,0,0,.45),0 18px 26px -8px rgba(0,0,0,.5),0 46px 60px -24px rgba(0,0,0,.5);
-  --store:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%) no-repeat,linear-gradient(180deg,rgba(18,19,22,.42) 0%,rgba(18,19,22,.6) 100%) no-repeat,url(../../img/tex-alu.webp) 0 0/600px 600px repeat}
-:root[data-theme="ipc"] body,:root[data-theme="ipc"] .focus{background:var(--store);background-color:var(--bg)}
+  --store:url(../../img/ipc-dark.webp)}
+:root[data-theme="ipc"] body{background:none}
+:root[data-theme="ipc"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--store) center/cover no-repeat}
+:root[data-theme="ipc"] .focus{background:var(--store) center/cover no-repeat;background-color:var(--bg)}
 :root[data-theme="ipc"] .ip-top .mini{--mini-bg:var(--ips);--mini-bg-size:initial}
 :root[data-theme="ipc"] .ip-top .f-lab{color:var(--ink);opacity:.75}
 /* the body: a polished steel edge, the face inset 0.4 mm inside it, the shadow it casts on the table */

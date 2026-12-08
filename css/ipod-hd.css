@@ -1,12 +1,12 @@
 
 
-.ip3d.ip-photo3d{aspect-ratio:620/1008;width:min(100%,380px,calc((100dvh - 96px - var(--sat) - env(safe-area-inset-bottom))*.615))}
+.ip3d.ip-photo3d{aspect-ratio:var(--ip-ar,620/1008);width:min(100%,380px,calc((100dvh - 96px - var(--sat) - env(safe-area-inset-bottom))*.615))}
 /* the photo is the whole body, scaled to fill the box (js/ipod-art.js IP_GEO): the box takes its corners, so the shadow
    follows them, and the drawn side faces stay hidden (they showed through the photo's transparent corners and edges) */
 .ip3d.ip-photo3d>.ip-sd{display:none}
 /* the drifting light only on the body itself: masked by the photo */
 .ipod.ip-photo .ip-sheen{border-radius:0;-webkit-mask:var(--ip-shell) center/var(--ip-bgs,100% 100%) no-repeat;mask:var(--ip-shell) center/var(--ip-bgs,100% 100%) no-repeat}
-.ipod.ip-photo,.ipod.ipod.ip-photo{aspect-ratio:620/1008;border-radius:var(--ip-rad,12.5%/7.7%);background:var(--ip-shell) center/var(--ip-bgs,100% 100%) no-repeat!important;
+.ipod.ip-photo,.ipod.ipod.ip-photo{aspect-ratio:var(--ip-ar,620/1008);border-radius:var(--ip-rad,12.5%/7.7%);background:var(--ip-shell) center/var(--ip-bgs,100% 100%) no-repeat!important;
   box-shadow:0 24px 44px -16px rgba(15,23,42,.38),0 6px 14px -4px rgba(15,23,42,.22)!important}
 :root[data-mode="dark"] .ipod.ip-photo,:root[data-mode="dark"] .ipod.ipod.ip-photo{
   box-shadow:0 26px 48px -14px rgba(0,0,0,.72),0 6px 16px -4px rgba(0,0,0,.5)!important}
@@ -45,3 +45,11 @@
 /* Balanced dark-mode Option B: Self-Tinted Ambient (absorbs white studio rim + theme-colored translucent edge glow) */
 .ip-dim,.ip-rim{display:none}
 :root[data-mode="dark"] .ipod.ip-photo .ip-sheen::before{opacity:.42}
+
+/* a body cut from a photo of a room (js/ipod-art.js IP_GEO room): the room, the body taken out, is the focus page's
+   background, lined up behind it (ipRoomFit), so the photo's own light and shadow are all there is; the screen is lit
+   inside the photo's dark glass */
+:root[data-ipod] #focus[data-room]{background:var(--room) var(--room-p)/var(--room-s) no-repeat;background-color:var(--bg)}
+.ipod.ip-photo.ip-room,:root[data-mode="dark"] .ipod.ipod.ip-photo.ip-room{box-shadow:none!important}
+.ipod.ip-room .ip-sheen{-webkit-mask:none;mask:none;border-radius:inherit}
+.ipod.ip-photo.ip-room .ip-scr{background:#FFFFFF;border-radius:.8cqw;box-shadow:0 0 0 .3cqw rgba(0,0,0,.35)!important}
