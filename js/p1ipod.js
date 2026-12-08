@@ -58,7 +58,7 @@ function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=r
   /* the wheel stays the same element, so a finger still on it keeps turning across a redraw */
   if(old){f.querySelector(".ip-wheel").replaceWith(old)}else ipWheel(f.querySelector(".ip-wheel"));
   ipTiltBind();
-  run.ipDir=0;run.cfIn=0;run.cfKey=null;{const ip=f.querySelector(".ipod");if(photo)ip.style.setProperty("--ip-shell",'url("'+shell+'")');else if(IP_ART[th])ip.style.setProperty("--ip-deco",ipDecoUrl(th))}if(swap)ipSwapFx(swap);
+  run.ipDir=0;run.cfIn=0;run.cfKey=null;{const ip=f.querySelector(".ipod");if(photo){ip.style.setProperty("--ip-shell",'url("'+shell+'")');if(typeof ipGeoVars==="function")ipGeoVars(ip,ipGeoOf(th,md))}else if(IP_ART[th])ip.style.setProperty("--ip-deco",ipDecoUrl(th))}if(swap)ipSwapFx(swap);
   /* the big cover held: the move menu (start over, swap, drop), as on a Cover Flow record */
   holdBind(f.querySelector(".ip-artw"),()=>{run.held=Date.now();moveMenu(f.querySelector(".ip-art"),run.ex)});
   setsCenter();feelBind($(".feelbar"));setsHold()}
