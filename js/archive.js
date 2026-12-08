@@ -19,6 +19,23 @@ const ARCH_CK=LS+"-p1-expc";
 const archCatsGet=()=>{try{const a=JSON.parse(localStorage.getItem(ARCH_CK));if(Array.isArray(a)&&a.length)return a.filter(k=>ARCH_CATS.some(c=>c[0]===k))}catch(e){}return ARCH_CATS.map(c=>c[0])};
 /* the kinds as a row of chips (at least one stays on) */
 function archCatsHtml(){const on=archCatsGet();return '<div class="chips" data-expc>'+ARCH_CATS.map(([k,z,e])=>'<button type="button" class="chip" data-c="'+k+'" aria-pressed="'+on.includes(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
+/* the same kinds as a list of switches (advanced export, restore): only the kinds in `have`, `on` switched on */
+const ARCH_IC={train:()=>ICON.dumbbell,body:()=>ICON.target,sleep:()=>ICON.moon,act:()=>ICON.pulse,
+  food:()=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8"/><path d="M11 3v8a2 2 0 0 1-2 2"/><path d="M17 21V3c-2 1-3 4-3 8h3"/></svg>'};
+function archSwHtml(on,have){have=have||ARCH_CATS.map(c=>c[0]);return '<div class="setlist" data-expc>'+ARCH_CATS.filter(c=>have.includes(c[0])).map(([k,z,e])=>'<button class="opt" type="button" data-c="'+k+'" role="switch" aria-checked="'+on.includes(k)+'">'+ARCH_IC[k]()+'<span class="sp">'+T(z,e)+'</span><span class="sw" aria-hidden="true"></span></button>').join("")+'</div>'}
+/* store: remember the pick (the export's); at least one stays on */
+function archSwBind(box,cb,store){box.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const on=b.getAttribute("aria-checked")!=="true";
+  if(!on&&box.querySelectorAll('[aria-checked="true"]').length<2){buzz(20);return}
+  b.setAttribute("aria-checked",String(on));const a=[...box.querySelectorAll('[aria-checked="true"]')].map(x=>x.dataset.c);
+  if(store){try{localStorage.setItem(ARCH_CK,JSON.stringify(a))}catch(err){}}buzz(8);if(cb)cb(a)})}
+/* which kinds an unpacked backup holds, and the same backup cut down to some kinds (it then imports as a partial one) */
+function bkKinds(j){const k=new Set(),P=j.part?new Set(j.part):null;
+  if(Object.values(j.sessions||{}).some(s=>s&&s.date)||Object.keys(j.dayx||{}).length)k.add("train");
+  Object.values(j.metrics||{}).forEach(m=>Object.keys(m).forEach(c=>{if(ARCH_COL[c])k.add(ARCH_COL[c])}));
+  if(j.diet&&Object.keys(j.diet).length)k.add("food");return ARCH_CATS.map(c=>c[0]).filter(c=>k.has(c)&&(!P||P.has(c)))}
+function bkPick(j,sel){const S=new Set(sel),m={};
+  Object.entries(j.metrics||{}).forEach(([d,r])=>{const o={};Object.keys(r).forEach(c=>{if(S.has(ARCH_COL[c]))o[c]=r[c]});if(Object.keys(o).length)m[d]=Object.assign({date:d},o)});
+  return {sessions:S.has("train")?j.sessions:{},dayx:S.has("train")?j.dayx:null,metrics:m,diet:S.has("food")?j.diet:null,su:S.has("food")?j.su:"",part:[...S]}}
 function archCatsBind(box,cb){box.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const on=b.getAttribute("aria-pressed")!=="true";
   if(!on&&box.querySelectorAll('[aria-pressed="true"]').length<2){buzz(20);return}
   b.setAttribute("aria-pressed",String(on));const a=[...box.querySelectorAll('[aria-pressed="true"]')].map(x=>x.dataset.c);try{localStorage.setItem(ARCH_CK,JSON.stringify(a))}catch(err){}buzz(8);if(cb)cb(a)})}
