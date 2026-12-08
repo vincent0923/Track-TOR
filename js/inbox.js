@@ -23,8 +23,8 @@ function body(m){if(m.k==="plan")return planBody(m);if(m.k!=="stale")return "";c
     mdEn=MON_EN[o.getMonth()]+" "+o.getDate(),rel=dayLabel(m.d),when=rel===md?md:rel+"（"+md+"）",whenEn=rel===md?mdEn:rel+" ("+mdEn+")";
   return '<p>'+T(when+'你没有练完'+name+'，但记录不会丢：练过的 '+m.n+' 组都记下了，算作 '+md+' 的加练。',whenEn+" you didn't finish "+name+", but nothing is lost: the "+m.n+" set"+(m.n>1?"s":"")+" you did are saved as extra practice on "+mdEn+".")+'</p>'
     +'<div class="setlist"><button class="opt" data-inday="'+m.d+'">'+(typeof ICON!=="undefined"?ICON.dumbbell:'')+'<span class="sp">'+md+'</span>'+(typeof ICON!=="undefined"?ICON.right:'')+'</button></div>'
-    +'<p>'+(m.free?T('下次排练习时，这几组也会一起参考。','Your next sessions will build on these sets too.')
-      :T('你可以重新再练一次'+name+'。','You can do '+name+' again whenever you like.'))+'</p>'}
+    +'<p>'+T('没练完的一次说明不了什么，所以这几组不算进训练引擎的参考，后面的训练照原来的记录排。','A session cut short says little, so these sets aren\'t used to plan what comes next.')
+      +(m.free?'':T('你可以重新再练一次'+name+'。',' You can do '+name+' again whenever you like.'))+'</p>'}
 /* no key of its own: while something is unread, the person key (Settings, where the inbox is) wears the number */
 function paint(){const b=document.getElementById("meBtn");if(!b)return;const n=unread();let g=b.querySelector(".ibadge");
   if(!n){if(g)g.remove();b.setAttribute("aria-label",T("设定","Settings"));return}

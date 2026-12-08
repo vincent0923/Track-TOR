@@ -80,7 +80,7 @@ function engDayXs(d){if(!d)return [];const out=[];Object.values(state.sessions).
   if(state.dayx&&state.dayx[d]&&state.dayx[d].xs)out.push(...state.dayx[d].xs);return out}
 function engResult(p,id){const doc=state.sessions[p.sid],e=p.ex.find(x=>x.id===id);if(!e)return null;const a=(doc.sets&&doc.sets[id])||[];
   const r={target:e.target,planned:a.length||e.sets,got:a.filter(x=>x.d).map(x=>+x.v||0),feel:doc.feel&&doc.feel[id]||null,tempo:engTempo(e)};
-  const xg=[].concat(...engDayXs(doc.date).filter(it=>it.id===id).map(it=>it.sets.filter(x=>x.d).map(x=>+x.v||0))).sort((x,y)=>y-x);
+  const xg=[].concat(...engDayXs(doc.date).filter(it=>it.id===id).map(it=>it.sets.filter(x=>x.d&&!x.st).map(x=>+x.v||0))).sort((x,y)=>y-x);
   if(xg.length){const miss=Math.max(0,r.planned-r.got.length);r.got=r.got.concat(xg.slice(0,miss));const left=xg.slice(miss);
     if(left.some(v=>v>=r.target*0.5)&&r.feel!=="tough"&&r.feel!=="hard")r.feel="easy";r.xtra=xg}
   /* no feel asked any more: it is read from what was done. Every planned set done and the fewest reps above the target
@@ -90,7 +90,7 @@ function engResult(p,id){const doc=state.sessions[p.sid],e=p.ex.find(x=>x.id===i
 /* a move done as extra practice on another training day counts too, when its best set reached the target */
 function engXRecs(id,target){const out=[],days=new Set(Object.values(state.sessions).filter(s=>s&&s.done&&s.date).map(s=>s.date));
   days.forEach(d=>{if(PROGRAM.some(p=>{const s=state.sessions[p.sid];return s&&s.done&&s.date===d&&p.ex.some(e=>e.id===id)}))return;
-    const got=[].concat(...engDayXs(d).filter(it=>it.id===id).map(it=>it.sets.filter(x=>x.d).map(x=>+x.v||0)));
+    const got=[].concat(...engDayXs(d).filter(it=>it.id===id).map(it=>it.sets.filter(x=>x.d&&!x.st).map(x=>+x.v||0)));
     if(got.length&&Math.max(...got)>=target)out.push([d,{target:Math.min(...got),planned:got.length,got,feel:null,tempo:null}])});return out}
 /* the old programme wrote the tempo into the name */
 function engTempo(e){return e.tempo||(/慢速\s*3-1-1/.test(e.name||"")?"3-1-1":null)}
@@ -207,7 +207,7 @@ function engMoveHist(id){const out=[];
   engDoneAll().forEach(p=>{const r=engResult(p,id);if(r&&r.got.length)out.push([state.sessions[p.sid].date||"",r])});
   /* extras on a day whose session had the move are already in that session's result */
   const inSess=new Set(engDoneAll().filter(p=>p.ex.some(e=>e.id===id)).map(p=>state.sessions[p.sid].date));
-  const xs=(d,items)=>(items||[]).forEach(it=>{if(it.id!==id||inSess.has(d))return;const got=it.sets.filter(x=>x.d).map(x=>+x.v||0);if(got.length)out.push([d,{target:Math.min(...got),planned:got.length,got,feel:null,tempo:null}])});
+  const xs=(d,items)=>(items||[]).forEach(it=>{if(it.id!==id||inSess.has(d))return;const got=it.sets.filter(x=>x.d&&!x.st).map(x=>+x.v||0);if(got.length)out.push([d,{target:Math.min(...got),planned:got.length,got,feel:null,tempo:null}])});
   Object.values(state.sessions).forEach(s=>{if(s&&s.date)xs(s.date,s.xs)});Object.values(state.dayx||{}).forEach(x=>{if(x&&x.date)xs(x.date,x.xs)});
   return out.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1])}
 /* the strength moves of the last 3 weeks, each with its newest record, and which moves each day had */
@@ -215,7 +215,7 @@ function freeLog(){const cut=ymdAdd(today(),-21),mv={},days={};
   const note=(id,name,en,unit,d,got,sets)=>{if(!d||d<cut)return;const m={id,name,en:en||name,unit};if(engActivity(m)||m.unit==="分钟")return;
     const o=mv[id]=mv[id]||Object.assign(m,{last:"",n:0});if(d>=o.last){o.last=d;o.name=name;o.en=en||name;o.unit=unit;o.sets=sets;o.min=Math.min(...got)}o.n++;(days[d]=days[d]||new Set()).add(id)};
   engDoneAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(got.length)note(e.id,engBase(e),engBaseEn(e),e.unit,doc.date,got,a.length)})});
-  const xs=(d,items)=>(items||[]).forEach(it=>{const got=it.sets.filter(x=>x.d).map(x=>+x.v||0);if(got.length)note(it.id,typeof xName==="function"?xName(it):it.name,it.name,it.unit,d,got,got.length)});
+  const xs=(d,items)=>(items||[]).forEach(it=>{const got=it.sets.filter(x=>x.d&&!x.st).map(x=>+x.v||0);if(got.length)note(it.id,typeof xName==="function"?xName(it):it.name,it.name,it.unit,d,got,got.length)});
   Object.values(state.sessions).forEach(s=>{if(s&&s.date)xs(s.date,s.xs)});Object.values(state.dayx||{}).forEach(x=>{if(x&&x.date)xs(x.date,x.xs)});
   return {pool:Object.values(mv),days}}
 /* the moves for one free session; virtual = moves already planned in the sessions before it (treated as done then) */

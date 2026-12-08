@@ -15,6 +15,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - ✉️ **A letter when the plan changes**: whenever the engine re-plans the sessions ahead and something changes (a move, sets, reps, tempo), the inbox gets a letter listing each change by day with the reason. Moving a record's date makes the engine re-plan from the new order.
 
 ### 改动 / Changed
+- 🧠 **没练完的不算数**：开练了却跨日没练完、被收成那天加练的那几组，不再算进训练引擎的参考（记录照样留着、照样显示）。以前收起来的，第一次打开新版时也会补上标记。
+- 🧠 **Unfinished sessions don't count**: sets from a session left unfinished overnight and kept as that day's extras no longer feed the engine (they stay in the records). Ones put away before this are marked the first time the new version opens.
 - 🧠 **引擎看前 2 次**：每种训练日按前 2 次（原来 3 次）的表现排下一次，连着 2 次到顶就加、连着 2 次没达标就减，调整更快。
 - 🧠 **The engine looks at the last 2 sessions** of each kind (was 3): two in a row at the top steps up, two in a row short eases off, so it adapts sooner.
 

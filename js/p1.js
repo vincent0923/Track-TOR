@@ -295,13 +295,21 @@ addEventListener("pointerdown",()=>{if(heroBackT)heroBackLater()},{capture:true,
    session goes back to how it was planned, untouched, so the engine plans it again. doc.st (ms, this phone only) is
    when the first set was ticked; an older doc.sd (a date) counts from the end of that day */
 function staleAt(st){const d=new Date(st);d.setHours(4,0,0,0);if(d.getTime()<=st)d.setDate(d.getDate()+1);return d.getTime()}
-function heroCloseStale(){const now=Date.now();let n=0;
+/* the sets of a session put away unfinished are kept as that day's extras but marked st:1, so the engine doesn't plan
+   from them (a session cut short says little about what the moves can take). Sets put away before the mark existed
+   are found once from the inbox's letters about them: that session's moves on that day */
+function staleMark(){try{if(localStorage.getItem(PK+"stmark"))return;let hit=0;const l=JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]");
+  l.forEach(m=>{if(!m||m.k!=="stale"||!m.d)return;const p=PROGRAM.find(q=>q.kind===m.kind&&q.day===m.day);if(!p)return;const ids=new Set(p.ex.map(e=>e.id));
+    const hosts=PROGRAM.map(q=>state.sessions[q.sid]).filter(s2=>s2&&s2.done&&s2.date===m.d).concat(state.dayx[m.d]?[state.dayx[m.d]]:[]);
+    hosts.forEach(h=>(h.xs||[]).forEach(it=>{if(ids.has(it.id))it.sets.forEach(x=>{if(x.d&&!x.st){x.st=1;hit=1}})}))});
+  localStorage.setItem(PK+"stmark","1");lsSave();if(hit&&typeof engPlanAll==="function")engPlanAll()}catch(e){}}
+function heroCloseStale(){staleMark();const now=Date.now();let n=0;
   for(const [sid,doc] of Object.entries(state.sessions)){if(!doc||doc.done||!doc.sets||(typeof run!=="undefined"&&run&&run.doc===doc))continue;
     const p=BYID[sid],arr=Object.values(doc.sets);if(!p||!arr.some(a=>Array.isArray(a)&&a.some(x=>x&&x.d)))continue;
     if(!doc.st){doc.st=doc.sd?new Date(doc.sd+"T23:59").getTime():now;delete doc.sd;n++;continue}
     if(now<staleAt(doc.st))continue;
     const t0=new Date(doc.st),d=t0.getFullYear()+"-"+pad(t0.getMonth()+1)+"-"+pad(t0.getDate()),xs=[];
-    p.ex.forEach(e=>{const done=(doc.sets[e.id]||[]).filter(x=>x&&x.d);if(done.length)xs.push({id:e.id,name:e.name,en:e.en||e.name,unit:e.unit,sets:done.map(x=>({v:+x.v||0,d:true}))})});
+    p.ex.forEach(e=>{const done=(doc.sets[e.id]||[]).filter(x=>x&&x.d);if(done.length)xs.push({id:e.id,name:e.name,en:e.en||e.name,unit:e.unit,sets:done.map(x=>({v:+x.v||0,d:true,st:1}))})});
     (doc.xs||[]).forEach(it=>xs.push(it));
     const host=PROGRAM.map(q=>state.sessions[q.sid]).find(s2=>s2&&s2.done&&s2.date===d)||(state.dayx[d]=state.dayx[d]||{date:d,xs:null});
     const nDone=xs.reduce((a,it)=>a+it.sets.length,0);if(typeof inboxAdd==="function"&&nDone)inboxAdd({id:"stale:"+sid+":"+doc.st,k:"stale",kind:p.kind,day:p.day,n:nDone,d,free:typeof engFree==="function"&&engFree()});
