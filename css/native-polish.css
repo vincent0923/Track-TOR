@@ -37,10 +37,6 @@ h1,h2,h3,.sh-h h3{text-wrap:balance}
 .boxbtn.can{animation:none}
 
 /* P1-8: upgrade html.glass with atmospheric-glass specular top rim & contrast floor */
-html:root.glass.glass.glass .dock{
-  background:var(--g-key,linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02))),color-mix(in srgb,var(--gl-dock,#202024) 24%,transparent);
-  -webkit-backdrop-filter:blur(16px) saturate(1.85);backdrop-filter:blur(16px) saturate(1.85);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 28px -10px rgba(0,0,0,.22)}
 html:root.glass.glass.glass .mini-pl{
   background:var(--g-slab,linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.02))),color-mix(in srgb,var(--gl-mp,#fff) 28%,transparent);
   -webkit-backdrop-filter:blur(16px) saturate(1.85);backdrop-filter:blur(16px) saturate(1.85);

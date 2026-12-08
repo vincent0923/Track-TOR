@@ -11,7 +11,7 @@ them with the page's version (#ver): the app compares these to update themes ove
 import hashlib, json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-files = sorted(list((root / "css").glob("*.css")) + list((root / "js").glob("*.js")))
+files = sorted(list((root / "css").glob("*.css")) + list((root / "css" / "parts").glob("*.css")) + list((root / "js").glob("*.js")))
 h = hashlib.sha1()
 for f in files:
     h.update(f.name.encode()); h.update(f.read_bytes())
@@ -24,7 +24,7 @@ changed = False
 for name in ("index.html",):
     page = root / name
     html = page.read_text(encoding="utf-8")
-    new = re.sub(r'((?:href|src)="(?:css|js)/[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"', r'\1?v=' + stamp + '"', html)
+    new = re.sub(r'((?:href|src)="(?:css|js)/(?:parts/)?[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"', r'\1?v=' + stamp + '"', html)
     new = re.sub(r'(href="css/themes/([\w-]+)\.css)(?:\?v=[0-9a-f]+)?"', lambda m: m.group(1) + '?v=' + th[m.group(2)] + '"', new)
     if new != html:
         page.write_text(new, encoding="utf-8"); changed = True

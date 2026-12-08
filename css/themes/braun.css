@@ -17,12 +17,7 @@
 :root[data-theme="braun"] .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#F7F5EE 0%,#E2DFD2 100%);color:var(--ink);border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.3),inset 0 1.5px 1px #fff}
 :root[data-theme="braun"] .seg{border-radius:12px}
 :root[data-theme="braun"] .opt[aria-checked="true"] .sw{background:#FFAA6E}
-:root[data-theme="braun"] .dock{background:#1C1B18;border:0;border-radius:16px;box-shadow:0 3px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85),0 16px 30px rgba(38,34,26,.3)}
-:root[data-theme="braun"] .dock button,:root[data-theme="braun"] .dock .pc{border-radius:12px}
-:root[data-theme="braun"] .dock button{color:#9C988C}
-:root[data-theme="braun"] .dock .pc{background:linear-gradient(180deg,#F7F5EE 0%,#E2DFD2 100%);box-shadow:0 3px 5px rgba(0,0,0,.45),inset 0 1.5px 1px #fff,inset 0 -2px 2px rgba(0,0,0,.12)}
-:root[data-theme="braun"] .dock button[aria-selected="true"]{color:#282622}
-:root[data-theme="braun"] .dock button[aria-selected="true"] svg{color:var(--on-ac)}
+:root[data-theme="braun"] .dock{--dock-bg:var(--grain),#1C1B18;--dock-bg-size:200px 200px,auto;--dock-bg-blend:soft-light,normal;--dock-border:0;--dock-radius:24px;--dock-shadow:0 3px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85);--dock-ink:#9C988C;--dock-ink-on:#282622;--dock-ink-on-icon:var(--on-ac);--dock-emb:none;--dock-key-radius:12px;--dock-pc-bg:radial-gradient(120% 90% at 50% 82%,color-mix(in srgb,var(--g-btn) 60%,#fff) 0%,var(--g-btn) 50%,color-mix(in srgb,var(--g-btn) 80%,#000) 100%);--dock-pc-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);--dock-pc-radius:16px;--dock-pc-shadow:inset 0 3px 5px rgba(120,50,10,.42),inset 0 -2px 3px rgba(255,236,220,.6),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
 :root[data-theme="braun"] .cal .dd b{border-radius:8px}
 :root[data-theme="braun"] .cal .dd.trn b{background:linear-gradient(180deg,#F7F5EE 0%,#E2DFD2 100%);color:var(--kc);box-shadow:0 2px 3px rgba(0,0,0,.28),inset 0 1px 1px #fff,inset 0 -2px 0 var(--kc)}
 :root[data-theme="braun"] .cal .dd.today b{background:var(--dot);color:var(--on-ac);border-radius:50%;box-shadow:0 2px 4px rgba(180,60,10,.45),inset 0 1px 1px rgba(255,255,255,.45)}
@@ -40,7 +35,7 @@
 :root[data-theme="braun"]{--grain:url(../../img/tex-0.webp);--spec:radial-gradient(130% 85% at var(--lx) var(--ly),rgba(255,255,255,calc(.75*var(--rt))),rgba(255,255,255,calc(.18*var(--rt))) 40%,rgba(255,255,255,calc(0*var(--rt))) 64%);--mat:linear-gradient(172deg,#F4F3EC 0%,#E8E6DC 62%,#DCD9CD 100%);--shadow:0 6px 0 #B9B5A7,0 7px 2px -1px rgba(60,52,38,.35),0 16px 22px -8px rgba(60,52,38,.28),0 36px 48px -22px rgba(60,52,38,.35),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06),inset 0 -14px 22px -14px rgba(90,80,60,.16)}
 :root[data-theme="braun"] body{background-image:radial-gradient(100% 55% at 40% -8%,rgba(255,255,255,.55),rgba(255,255,255,0) 65%),radial-gradient(140% 90% at 50% 118%,rgba(70,60,40,.22),rgba(70,60,40,0) 60%),var(--grain);background-size:100% 100%,100% 100%,200px 200px;background-blend-mode:normal,normal,soft-light;background-attachment:scroll}
 :root[data-theme="braun"] .card,:root[data-theme="braun"] .tile,:root[data-theme="braun"] .hero.dark,:root[data-theme="braun"] .sheet .panel,:root[data-theme="braun"] .mask .sheet{background:var(--spec),var(--grain),var(--mat);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal}
-:root[data-theme="braun"] .dark:not(.hero),:root[data-theme="braun"] .dock{background:radial-gradient(120% 80% at var(--lx) var(--ly),rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--grain),#1C1B18;background-size:100% 100%,200px 200px,auto;background-blend-mode:normal,soft-light,normal}
+:root[data-theme="braun"] .dark:not(.hero){background:radial-gradient(120% 80% at var(--lx) var(--ly),rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--grain),#1C1B18;background-size:100% 100%,200px 200px,auto;background-blend-mode:normal,soft-light,normal}
 :root[data-theme="braun"] .btn,:root[data-theme="braun"] .hgo{background:radial-gradient(80% 70% at calc(var(--lx) - 10%) 20%,rgba(255,255,255,.4),rgba(255,255,255,0) 60%),var(--dot)}
 :root[data-theme="braun"] .glowring{display:none}
 /* braun */
@@ -60,15 +55,13 @@
 :root[data-theme="braun"] .bks i{border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.25)}
 :root.glass[data-theme="braun"][data-mode="light"]{--gl-dock:#1D1C1A;--gl-mp:#E8E8E2}
 :root[data-theme="braun"]{--sg-on-ink:#1E1208;--sg-on-ts:var(--emb)}
-:root[data-theme="braun"] .dock.dock.dock{border-radius:24px}
-:root[data-theme="braun"] .dock.dock .pc.pc{border-radius:16px}
 /* Cream Enamel: the accent keys are set into the enamel like its round keys, a dish rather than a dome: the top lip
    casts a shadow inside, the far wall catches the light, and a pale lip runs along the bottom edge */
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b,.dock .pc){
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b){
   background:radial-gradient(120% 90% at 50% 82%,color-mix(in srgb,var(--g-btn) 60%,#fff) 0%,var(--g-btn) 50%,color-mix(in srgb,var(--g-btn) 80%,#000) 100%);
   border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);color:var(--on-ac);text-shadow:0 1px 0 rgba(255,236,220,.45);
   box-shadow:inset 0 3px 5px rgba(120,50,10,.42),inset 0 -2px 3px rgba(255,236,220,.6),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.dock .pc):active{transform:scale(.97);box-shadow:inset 0 4px 8px rgba(120,50,10,.55),0 1px 0 rgba(255,255,255,.8)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur):active{transform:scale(.97);box-shadow:inset 0 4px 8px rgba(120,50,10,.55),0 1px 0 rgba(255,255,255,.8)}
 :root[data-theme="braun"] .f-sets i.dn svg{color:var(--ac-text)}
 /* Cream Enamel, panels and keys: only two kinds of panel, flat (cards, sheets, the player) and sunk (the dark board,
    wells, the dock's slot), with no glass sheen; no glossy or square keys: every key is a round or pill-shaped dish
@@ -83,8 +76,6 @@
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.fs-peek i,.fstack[data-fs="hero"] .fs-peek i){background:#E4E1D6;border:1px solid rgba(40,38,34,.1);box-shadow:none}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.fstack>.fs-top,.fstack[data-fs="hero"]>.fs-top){box-shadow:none}
 /* sunk panels: the food today card, the small stat tiles and the music player sit in the enamel like the calendar's day strip */
-:root[data-theme="braun"][data-gloss][data-gloss] .dock{background:var(--grain),#1C1B18;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;border:0;box-shadow:0 3px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85)}
-:root[data-theme="braun"][data-gloss][data-gloss] .dock button{text-shadow:none}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.btn,.hgo,.pill,.f-sets i){border-radius:999px}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)){background:radial-gradient(120% 90% at 50% 82%,#FBFAF5 0%,#E7E4D9 50%,#D2CEC1 100%);color:var(--ink);border:1px solid #A9A598;text-shadow:none;box-shadow:inset 0 3px 5px rgba(60,52,38,.32),inset 0 -2px 3px rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
 :root[data-theme="braun"][data-gloss][data-gloss] #meBtn{background:radial-gradient(120% 90% at 50% 82%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;border:1px solid #34442B;box-shadow:inset 0 3px 5px rgba(10,20,5,.55),inset 0 -2px 3px rgba(200,225,180,.45),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}

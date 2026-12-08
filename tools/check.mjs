@@ -26,8 +26,8 @@ const js=fs.readdirSync(path.join(ROOT,"js")).filter(f=>f.endsWith(".js"));
 for(const f of js){try{new vm.Script(fs.readFileSync(path.join(ROOT,"js",f),"utf8"),{filename:f})}catch(e){fail("js/"+f+": "+e.message)}}
 if(!bad)ok(js.length+" js files parse");
 
-/* 2b. size scale: font sizes, radii and spacing in css/p1.css stay on the steps in tools/scale.mjs */
-{const {scan}=await import("./scale.mjs");const files=["css/p1.css",...fs.readdirSync(path.join(ROOT,"css/themes")).filter(f=>f.endsWith(".css")).map(f=>"css/themes/"+f)];let bad=0;
+/* 2b. size scale: font sizes, radii and spacing in css/p1.css, css/parts/ and the themes stay on the steps in tools/scale.mjs */
+{const {scan}=await import("./scale.mjs");const files=["css/p1.css",...fs.readdirSync(path.join(ROOT,"css/parts")).filter(f=>f.endsWith(".css")).map(f=>"css/parts/"+f),...fs.readdirSync(path.join(ROOT,"css/themes")).filter(f=>f.endsWith(".css")).map(f=>"css/themes/"+f)];let bad=0;
   for(const f of files){const r=scan(fs.readFileSync(path.join(ROOT,f),"utf8"));if(r.bad.length){bad++;fail(f+": "+r.bad.length+" size(s) off the scale (node tools/scale.mjs lists them, --snap fixes them): "+r.bad.slice(0,5).join(", "))}}
   if(!bad)ok("sizes on the scale")}
 /* 2c. themes over the air: every theme has its file, its <link data-th> and a manifest entry with the page version */

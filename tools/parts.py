@@ -96,7 +96,7 @@ def owner_of(sel):
 GLUE = re.compile(r"(\[[\w-]+(?:=[^\]]*)?\])\1|(\.[\w-]+)\2(?![\w-])")
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    files = sorted((ROOT / "css").glob("*.css")) + sorted((ROOT / "css/themes").glob("*.css"))
+    files = sorted((ROOT / "css").glob("*.css")) + sorted((ROOT / "css/parts").glob("*.css")) + sorted((ROOT / "css/themes").glob("*.css"))
     by = defaultdict(list); unclaimed = defaultdict(int)
     for f in files:
         rel = str(f.relative_to(ROOT))

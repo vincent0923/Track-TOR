@@ -44,11 +44,8 @@
 :root[data-theme="halo"][data-theme] :is(.btn,.hgo,.calnow){border-radius:16px}
 :root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){border-radius:24px}
 /* the dock: a glass bar, the highlight a brighter pane with the glow under it; concentric (14 + 7) */
-:root[data-theme="halo"][data-theme] .dock.dock.dock{background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);border-radius:24px;box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop)}
-:root[data-theme="halo"][data-theme] .dock.dock .pc.pc{border-radius:16px;background:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));border:1px solid var(--hx-rim);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
-:root[data-theme="halo"][data-mode="dark"][data-theme] .dock.dock .pc.pc{background:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent))}
-:root[data-theme="halo"][data-theme] .dock button{color:var(--muted)}
-:root[data-theme="halo"][data-theme] .dock button[aria-selected="true"]{color:var(--ink)}
+:root[data-theme="halo"] .dock{--dock-bg:var(--hx-fill),var(--card);--dock-border:1px solid var(--hx-rim);--dock-radius:24px;--dock-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop);--dock-ink:var(--muted);--dock-ink-on:var(--ink);--dock-pc-bg:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));--dock-pc-border:1px solid var(--hx-rim);--dock-pc-radius:16px;--dock-pc-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
+:root[data-theme="halo"][data-mode="dark"] .dock{--dock-pc-bg:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent))}
 /* the light / dark switch and the settings switches: a glass groove, the knob a glass bead lit from below */
 :root[data-theme="halo"][data-theme] :is(.modesw,.opt .sw){background:linear-gradient(180deg,rgba(60,44,28,.1),rgba(255,253,250,.18));border:1px solid var(--hx-rim);box-shadow:inset 0 2px 4px rgba(60,42,24,.22),0 0 0 1px var(--hx-edge),0 1px 0 rgba(255,255,255,.5)}
 :root[data-theme="halo"][data-mode="dark"][data-theme] :is(.modesw,.opt .sw){background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,238,214,.05));box-shadow:inset 0 2px 4px rgba(0,0,0,.5),0 0 0 1px var(--hx-edge)}

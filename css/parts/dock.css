@@ -1,0 +1,51 @@
+/* Part: the dock (底栏) — the bar at the bottom with the three pages and the sliding highlight (.pc).
+   Its looks come only from the knobs below. A theme sets knobs on the dock, e.g.
+     :root[data-theme="x"] .dock{--dock-bg:…;--dock-ink:…}
+   and never restyles .dock, its buttons or .pc itself (a ::before/::after decoration of its own is fine).
+   The defaults are the plain dark bar with the accent highlight.
+
+   the bar          --dock-bg (any background, layers too) · --dock-bg-size · --dock-bg-blend · --dock-border
+                    --dock-radius · --dock-shadow
+   the page keys    --dock-ink (not chosen) · --dock-ink-on (the chosen page) · --dock-ink-on-icon (its icon, when it
+                    differs) · --dock-emb (text-shadow on the keys) · --dock-emb-on · --dock-on-filter · --dock-key-radius
+   the highlight    --dock-pc-bg · --dock-pc-bg-size · --dock-pc-bg-blend · --dock-pc-border · --dock-pc-radius (follows
+                    the bar) · --dock-pc-shadow · --dock-pc-clip (overflow, for a shine drawn inside it) · --dock-pc-move
+                    (its slide: a transition) */
+.dock{
+  --dock-bg:var(--dark);--dock-bg-size:auto;--dock-bg-blend:normal;--dock-border:1px solid var(--dark-line);
+  --dock-radius:999px;--dock-shadow:0 16px 36px -12px rgba(0,0,0,.5);
+  --dock-ink:rgba(255,255,255,.55);--dock-ink-on:var(--on-ac);--dock-ink-on-icon:var(--dock-ink-on);
+  --dock-emb:none;--dock-emb-on:var(--dock-emb);--dock-on-filter:none;--dock-key-radius:999px;
+  --dock-pc-bg:var(--ac);--dock-pc-bg-size:auto;--dock-pc-bg-blend:normal;--dock-pc-border:none;--dock-pc-radius:var(--dock-radius);
+  --dock-pc-shadow:0 6px 18px -6px var(--ac);--dock-pc-clip:visible;--dock-pc-move:transform .45s var(--spring),width .45s var(--spring);
+  position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:8px;
+  touch-action:none;
+  background:var(--dock-bg);background-size:var(--dock-bg-size);background-blend-mode:var(--dock-bg-blend);
+  border:var(--dock-border);border-radius:var(--dock-radius);box-shadow:var(--dock-shadow)}
+.dock button{position:relative;z-index:1;height:48px;white-space:nowrap;min-width:56px;padding:0 16px;border-radius:var(--dock-key-radius);display:flex;align-items:center;justify-content:center;gap:8px;
+  color:var(--dock-ink);text-shadow:var(--dock-emb);font-size:15px;font-weight:700;transition:color .3s var(--ease)}
+.dock button svg{width:21px;height:21px;flex:none}
+.dock button span{display:none}
+.dock button[aria-selected="true"]{color:var(--dock-ink-on);text-shadow:var(--dock-emb-on);filter:var(--dock-on-filter)}
+.dock button[aria-selected="true"] svg{color:var(--dock-ink-on-icon)}
+.dock button[aria-selected="true"] span{display:inline}
+.dock .pc{position:absolute;z-index:0;top:6px;left:0;height:48px;
+  background:var(--dock-pc-bg);background-size:var(--dock-pc-bg-size);background-blend-mode:var(--dock-pc-bg-blend);
+  border:var(--dock-pc-border);border-radius:var(--dock-pc-radius);box-shadow:var(--dock-pc-shadow);overflow:var(--dock-pc-clip);transition:var(--dock-pc-move)}
+
+/* the raised-plastic look the gloss themes share (a theme's own knobs override it) */
+:root[data-gloss] .dock{
+  --dock-bg:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.07) 49%,rgba(255,255,255,0) 50.5%,rgba(0,0,0,.25) 100%),var(--dark-solid);
+  --dock-border:1px solid rgba(0,0,0,.6);--dock-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 4px rgba(0,0,0,.35),0 16px 30px -12px rgba(0,0,0,.55);
+  --dock-emb:var(--emb);
+  --dock-pc-bg:var(--g-key),var(--g-btn);--dock-pc-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);
+  --dock-pc-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 3px rgba(0,0,0,.45)}
+
+/* Settings › Effects › see-through glass (off unless the user turns it on): over any theme the bar turns see-through;
+   over a light page its idle icons turn dark so they stay readable */
+html:root.glass.glass.glass .dock{
+  background:var(--g-key,linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02))),color-mix(in srgb,var(--gl-dock,#202024) 24%,transparent);
+  -webkit-backdrop-filter:blur(16px) saturate(1.85);backdrop-filter:blur(16px) saturate(1.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 28px -10px rgba(0,0,0,.22)}
+@media (prefers-reduced-transparency: reduce){html:root.glass.glass.glass .dock{background:var(--g-key,linear-gradient(transparent,transparent)),var(--gl-dock,#202024)}}
+html:root.glass.glass.glass:not([data-mode="dark"]) .dock button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 66%,transparent);text-shadow:none}

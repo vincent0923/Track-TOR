@@ -36,11 +36,9 @@
 :root[data-theme="aqua"] .opt .sw::after{top:2px;left:2px;width:20px;height:20px;background:radial-gradient(circle at 50% 30%,#fff,#E4E7EB 70%,#D4D8DE 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(20,30,50,.35),0 0 0 1px #8B909A}
 :root[data-theme="aqua"] .opt[aria-checked="true"] .sw::after{transform:translateX(20px)}
 /* dock: the translucent shelf; the chosen tab is a gel lozenge */
-:root[data-theme="aqua"] .dock{background:linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(235,238,243,.94) 100%);border:1px solid rgba(255,255,255,.9);border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px rgba(20,40,80,.08),0 16px 38px rgba(30,40,60,.18)}
-:root[data-theme="aqua"] .dock button{color:#5A6270}
-:root[data-theme="aqua"] .dock .pc{background:var(--gel);box-shadow:var(--gel-sh);overflow:hidden}
+:root[data-theme="aqua"] .dock{--dock-bg:linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(235,238,243,.94) 100%);--dock-border:1px solid rgba(255,255,255,.9);--dock-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px rgba(20,40,80,.08),0 16px 38px rgba(30,40,60,.18);--dock-ink:#5A6270;--dock-ink-on:#fff;--dock-on-filter:drop-shadow(0 -1px 1px rgba(10,40,90,.45));--dock-pc-bg:var(--gel);--dock-pc-shadow:var(--gel-sh);--dock-pc-clip:hidden}
+:root[data-theme="aqua"][data-mode="dark"] .dock{--dock-bg:linear-gradient(180deg,rgba(96,102,111,.9) 0%,rgba(62,67,74,.96) 100%);--dock-border:1px solid rgba(255,255,255,.18);--dock-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.4),0 16px 38px rgba(0,0,0,.45);--dock-ink:#C3C8CF}
 :root[data-theme="aqua"] .dock .pc::before{content:"";position:absolute;left:8%;right:8%;top:2px;height:45%;border-radius:999px;background:var(--shine)}
-:root[data-theme="aqua"] .dock button[aria-selected="true"]{color:#fff;filter:drop-shadow(0 -1px 1px rgba(10,40,90,.45))}
 :root[data-theme="aqua"] .cal .dd.trn b{background:color-mix(in srgb,var(--kc) 16%,#fff);color:color-mix(in srgb,var(--kc) 80%,#000);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) 35%,transparent)}
 :root[data-theme="aqua"] .cal .dd.today b{background:var(--gel);color:#fff;box-shadow:var(--gel-sh);text-shadow:0 -1px 1px rgba(10,40,90,.45)}
 :root[data-theme="aqua"] .fs-peek i,:root[data-theme="aqua"] .fstack[data-fs="hero"] .fs-peek i{background:#E4E7EC;border:0;box-shadow:0 0 0 1px rgba(40,45,55,.22)}
@@ -77,9 +75,6 @@
 :root[data-theme="aqua"][data-mode="dark"] .seg button:first-child,:root[data-theme="aqua"][data-mode="dark"] .mask .mode-tabs button:first-child{box-shadow:none}
 :root[data-theme="aqua"][data-mode="dark"] .opt:not([aria-checked="true"]) .sw{background:linear-gradient(180deg,#2C3036 0%,#383D44 60%,#434850 100%);box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 0 0 1px #23272C}
 :root[data-theme="aqua"][data-mode="dark"] .opt .sw::after{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(0,0,0,.5),0 0 0 1px #23272C}
-:root[data-theme="aqua"][data-mode="dark"] .dock{background:linear-gradient(180deg,rgba(96,102,111,.9) 0%,rgba(62,67,74,.96) 100%);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 1px rgba(0,0,0,.4),0 16px 38px rgba(0,0,0,.45)}
-:root[data-theme="aqua"][data-mode="dark"] .dock button{color:#C3C8CF}
-:root[data-theme="aqua"][data-mode="dark"] .dock button[aria-selected="true"]{color:#fff}
 :root[data-theme="aqua"][data-mode="dark"] .cal .dd.trn b{background:color-mix(in srgb,var(--kc) 26%,var(--card));color:color-mix(in srgb,var(--kc) 55%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) 45%,transparent)}
 :root[data-theme="aqua"][data-mode="dark"] .fs-peek i{background:#41464E;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
 :root[data-theme="aqua"][data-mode="dark"] .fstack[data-fs="hero"] .fs-peek i{background:#43474D}
@@ -90,8 +85,6 @@
 :root[data-theme="aqua"]{--sg-r:6px;--sg-bg:linear-gradient(180deg,#FDFDFE 0%,#ECEEF2 48%,#DFE2E7 52%,#F2F3F6 100%);--sg-line:#8B909A;--sg-ink:#22262C;--sg-sh:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(20,30,50,.18);
   --sg-on:var(--gel);--sg-on-ink:#fff;--sg-on-sh:inset 0 1px 2px rgba(10,40,90,.35);--sg-on-ts:0 -1px 1px rgba(10,40,90,.4);--sg-ts:0 1px 0 rgba(255,255,255,.8)}
 :root[data-theme="aqua"][data-mode="dark"]{--sg-bg:var(--capsule);--sg-line:#23272C;--sg-ink:#F2F4F7;--sg-ts:0 -1px 1px rgba(0,0,0,.5);--sg-sh:0 1px 2px rgba(0,0,0,.4)}
-:root[data-theme="aqua"] .dock.dock.dock{border-radius:999px}
-:root[data-theme="aqua"] .dock.dock .pc.pc{border-radius:999px}
 /* aqua's light / dark switch: a sunk groove, the knob a blue gel bead with its shine, like aqua's own switches */
 :root[data-theme="aqua"] .modesw.modesw{background:linear-gradient(180deg,#C9CCD1 0%,#DFE2E6 60%,#ECEEF2 100%);border:0;box-shadow:inset 0 2px 3px rgba(20,30,50,.25),0 0 0 1px #8B909A,0 1px 0 rgba(255,255,255,.8)}
 :root[data-theme="aqua"][data-mode="dark"] .modesw.modesw{background:linear-gradient(180deg,#2C3036 0%,#383D44 60%,#434850 100%);box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 0 0 1px #23272C,0 1px 0 rgba(255,255,255,.12)}
