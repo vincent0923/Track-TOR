@@ -5,8 +5,11 @@
    the files this app made); on the web, a small Apps Script the person deploys as their own web app (script copied
    from here, with a random key in it that only this phone knows). Either way one file a day in the Drive folder
    「薄g 备份」, the latest 30.
-   Firebase: a Realtime Database in locked mode, written through its REST API with the database secret; one copy a
-   day under /bg/<yyyymmdd>, the latest 30.
+   Firebase: the person's own Realtime Database, a six-digit code and a few lines of rules pasted once (FB_RULES). The
+   code, stretched slowly (PBKDF2), gives a 64-letter drawer name and the key that locks the archive on the phone
+   (AES-GCM), so the database only ever holds scrambled copies, and the same code finds and opens them on any phone;
+   the rules let anyone in only by a full drawer name, never list the drawers. One copy a day under /bg/<drawer>/<yyyymmdd>,
+   the latest 30. Set up before this, with the database secret: copies under /bg/<yyyymmdd>, as plain text.
    The address, key and secret stay on this phone (tracktor-cloud), never in the archive. A backup goes up a few
    seconds after the app opens, when it goes to the background and every 10 minutes while open, only when the
    records changed since the last one. A good backup counts as backing up (markBackedUp), so the 5-day reminder
@@ -34,8 +37,22 @@ function doGet(e){if(e.parameter.k!==KEY)return out("no");if(e.parameter.ping)re
 function doPost(e){if(e.parameter.k!==KEY)return out("no");const n="薄g-"+String(e.parameter.d||"").replace(/\\D/g,"").slice(0,8)+".csv",d=dir(),o=d.getFilesByName(n);
   while(o.hasNext())o.next().setTrashed(true);d.createFile(n,e.postData.contents,MimeType.CSV);files().slice(KEEP).forEach(f=>f.setTrashed(true));return out("bg-ok")}
 `;
-const fbBase=c=>c.url.replace(/\/+$/,"")+"/bg",fbAuth=c=>"auth="+encodeURIComponent(c.sec);
-async function fbKeys(c){const r=await http(fbBase(c)+".json?shallow=true&"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return Object.keys(JSON.parse(r.text)||{}).sort()}
+const FB_RULES=JSON.stringify({rules:{bg:{"$k":{".read":"$k.length === 64",".write":"$k.length === 64"}}}},null,2);
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),unb64=t=>Uint8Array.from(atob(t),ch=>ch.charCodeAt(0));
+const FBK=new Map();
+async function fbLock(c){const id=c.url+"|"+c.pin;if(FBK.has(id))return FBK.get(id);const enc=new TextEncoder();
+  const base=await crypto.subtle.importKey("raw",enc.encode(c.pin),"PBKDF2",false,["deriveBits"]);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode("bG backup|"+c.url.replace(/^https:\/\//,"").split("/")[0]),iterations:100000,hash:"SHA-256"},base,512));
+  const o={name:Array.from(bits.slice(0,32),x=>x.toString(16).padStart(2,"0")).join(""),key:await crypto.subtle.importKey("raw",bits.slice(32),"AES-GCM",false,["encrypt","decrypt"])};
+  FBK.set(id,o);return o}
+const fbRoot=c=>c.url.replace(/\/+$/,"")+"/bg";
+async function fbBaseOf(c){return c.pin?fbRoot(c)+"/"+(await fbLock(c)).name:fbRoot(c)}
+const fbAuth=c=>c.pin?"":"auth="+encodeURIComponent(c.sec);
+async function fbSeal(c,csv){if(!c.pin)return JSON.stringify(csv);const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},(await fbLock(c)).key,new TextEncoder().encode(csv));return JSON.stringify({v:1,iv:b64(iv),ct:b64(ct)})}
+async function fbOpen(c,v){if(!v)return "";if(typeof v==="string")return v;
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(v.iv)},(await fbLock(c)).key,unb64(v.ct));return new TextDecoder().decode(pt)}
+async function fbKeys(c){const r=await http((await fbBaseOf(c))+".json?shallow=true&"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return Object.keys(JSON.parse(r.text)||{}).sort()}
 /* Google Drive through the app's sign-in: the Drive API with a token the phone hands over (silent: no screen, for
    the backups that run by themselves) */
 const GDN=()=>IN_APP&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.GDrive;
@@ -72,12 +89,12 @@ const SV={
     get:async c=>{if(c.oauth)return GD_OAUTH.get(c);const r=await http(c.url+"?k="+c.key);if(r.status!==200||r.text.trim()==="no")throw new Error("HTTP "+r.status);return r.text}},
   fb:{to:"fbase",name:"Firebase",
     mark:()=>mark('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#fff"/><path d="M6 18.2 8.3 3.9c.08-.5.75-.62.99-.17l2.4 4.5z" fill="#ffa000"/><path d="m12.6 10.1-1.9-3.6L6 18.2z" fill="#f57c00"/><path d="m18 18.2-1.8-11.3c-.06-.42-.58-.58-.87-.27L6 18.2l5.4 3c.37.2.83.2 1.2 0z" fill="#ffca28"/></svg>'),
-    clean:{cbu:v=>(v.match(/https:\/\/[\w-]+(?:\.[\w-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)/)||[""])[0],cbs:v=>(v.match(/[A-Za-z0-9]{40}/)||[""])[0]},
-    ping:async c=>{let r;try{r=await http(fbBase(c)+".json?shallow=true&"+fbAuth(c))}catch(e){throw new Error(T("连不上，检查一下网络和数据库网址","Can't reach it; check the connection and the database address"))}
-      if(r.status===401||r.status===403)throw new Error(T("密钥不对，重新复制一次","The secret was refused; copy it again"));if(r.status!==200)throw new Error(T("数据库网址不对","That database address doesn't work")+" (HTTP "+r.status+")")},
-    put:async(c,csv)=>{const r=await http(fbBase(c)+"/"+ymd()+".json?"+fbAuth(c),"PUT",JSON.stringify(csv));if(r.status!==200)throw new Error("HTTP "+r.status);
-      const old=(await fbKeys(c)).reverse().slice(KEEP);for(const k of old)await http(fbBase(c)+"/"+k+".json?"+fbAuth(c),"DELETE")},
-    get:async c=>{const k=(await fbKeys(c)).pop();if(!k)return "";const r=await http(fbBase(c)+"/"+k+".json?"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return JSON.parse(r.text)||""}}};
+    clean:{cbu:v=>(v.match(/https:\/\/[\w-]+(?:\.[\w-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)/)||[""])[0],cbs:v=>(v.match(/[A-Za-z0-9]{40}/)||[""])[0],cbp:v=>String(v).replace(/\D/g,"").slice(0,6)},
+    ping:async c=>{let r;try{r=await http((await fbBaseOf(c))+".json?shallow=true&"+fbAuth(c))}catch(e){throw new Error(T("连不上，检查一下网络和数据库网址","Can't reach it; check the connection and the database address"))}
+      if(r.status===401||r.status===403)throw new Error(c.pin?T("规则还没贴好：复制规则，整段替换后点「发布」","The rules aren't in yet: copy them, paste over the old ones and tap Publish"):T("密钥不对，重新复制一次","The secret was refused; copy it again"));if(r.status!==200)throw new Error(T("数据库网址不对","That database address doesn't work")+" (HTTP "+r.status+")")},
+    put:async(c,csv)=>{const B=await fbBaseOf(c),r=await http(B+"/"+ymd()+".json?"+fbAuth(c),"PUT",await fbSeal(c,csv));if(r.status!==200)throw new Error("HTTP "+r.status);
+      const old=(await fbKeys(c)).reverse().slice(KEEP);for(const k of old)await http(B+"/"+k+".json?"+fbAuth(c),"DELETE")},
+    get:async c=>{const k=(await fbKeys(c)).pop();if(!k)return "";const r=await http((await fbBaseOf(c))+"/"+k+".json?"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return fbOpen(c,JSON.parse(r.text))}}};
 
 /* back up to each connected place whose last copy is older than the records (force: now, whatever changed) */
 let busy=null;
@@ -137,20 +154,23 @@ function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cf
       +'<li><b>'+T("打开 Firebase，用 Google 账号登录，新建一个项目（名字随便，Google Analytics 可以关掉）","Open Firebase, sign in with Google and create a project (any name; Google Analytics can be off)")+'</b><button class="btn wide" type="button" data-cbweb="https://console.firebase.google.com/">'+T("打开 Firebase","Open Firebase")+'</button></li>'
       +'<li><b>'+T("打开 Realtime Database，选刚建的项目，点「创建数据库」，位置随便，选「以锁定模式启动」","Open Realtime Database, pick the new project, tap Create database, any location, Start in locked mode")+'</b><button class="btn ghost wide" type="button" data-cbweb="https://console.firebase.google.com/project/_/database">'+T("打开 Realtime Database","Open Realtime Database")+'</button></li>'
       +'<li><b>'+T("复制页面上的数据库网址（https:// 开头），点粘贴键","Copy the database address on the page (starts with https://) and tap paste")+'</b>'+pf("cbu",'type="url" inputmode="url"',c.url)+'</li>'
-      +'<li><b>'+T("打开数据库密钥，点「显示」，复制，点粘贴键","Open the database secrets, tap Show, copy it and tap paste")+'</b><button class="btn ghost wide" type="button" data-cbsec>'+T("打开数据库密钥","Open the database secrets")+'</button>'+pf("cbs","",c.sec)+'</li></ol>';
-  const S=p1Sheet(s.name,body,'<span></span>',T("网址和密钥只存在这台手机上，不进存档。","The address and key stay on this phone and never go into the archive."));
+      +'<li><b>'+T("复制规则，打开规则页，整段替换后点「发布」","Copy the rules, open the rules page, paste over everything and tap Publish")+'</b><div class="cbpair"><button class="btn ghost" type="button" data-cbrules>'+T("复制规则","Copy the rules")+'</button><button class="btn ghost" type="button" data-cbrpage>'+T("打开规则页","Open the rules")+'</button></div></li>'
+      +'<li><b>'+T("想一个 6 位数字密码，换手机时输入同一个就能取回","Pick a 6-digit code; the same code gets it back on a new phone")+'</b><span class="pastef"><input id="cbp" data-sel type="text" inputmode="numeric" maxlength="6" autocomplete="off" value="'+esc(c.pin||"")+'"></span></li></ol>';
+  const S=p1Sheet(s.name,body,'<span></span>',k==="fb"?T("存档在手机上用这 6 位数字加密后才上传，数据库里只有乱码。网址和密码只存在这台手机上，不进存档；密码忘了就取不回，记在别处。","The archive is locked with the 6-digit code on the phone before it goes up; the database only holds scrambled copies. The address and code stay on this phone, never in the archive. A forgotten code can't be recovered: keep it somewhere."):T("网址和密钥只存在这台手机上，不进存档。","The address and key stay on this phone and never go into the archive."));
   const clean=id=>k==="gd"?s.clean:s.clean[id];
   S.m.querySelectorAll("[data-cbweb]").forEach(b=>b.addEventListener("click",()=>web(b.dataset.cbweb)));
   const code=S.q("[data-cbcode]");if(code)code.addEventListener("click",async()=>{buzz(8);const ok=await clipCopy(SCRIPT(cfg().gd.key));if(ok){SFX.tap();okTick()}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
-  const sec=S.q("[data-cbsec]");if(sec)sec.addEventListener("click",()=>{const u=SV.fb.clean.cbu(S.q("#cbu").value||""),h=u.replace(/^https:\/\//,"").split(".")[0].replace(/-default-rtdb$/,"");
-    web("https://console.firebase.google.com/project/"+(h||"_")+"/settings/serviceaccounts/databasesecrets")});
+  const fbProj=()=>{const h=SV.fb.clean.cbu(S.q("#cbu").value||"").replace(/^https:\/\//,"").split(".")[0];return {db:h,proj:h.replace(/-default-rtdb$/,"")}};
+  const rc=S.q("[data-cbrules]");if(rc)rc.addEventListener("click",async()=>{buzz(8);if(await clipCopy(FB_RULES)){SFX.tap();okTick()}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
+  const rp=S.q("[data-cbrpage]");if(rp)rp.addEventListener("click",()=>{const p=fbProj();web(p.db?"https://console.firebase.google.com/project/"+p.proj+"/database/"+p.db+"/rules":"https://console.firebase.google.com/project/_/database")});
   let trying=false;
-  const keep=()=>{const all=cfg(),c2=all[k]=all[k]||{};["cbu","cbs"].forEach(id=>{const i=S.q("#"+id);if(i){i.value=clean(id)(i.value||"");c2[id==="cbu"?"url":"sec"]=i.value||""}});save(all);return c2};
-  const tryIt=async()=>{const c2=keep();if(trying||!c2.url||(k==="fb"&&!c2.sec))return;trying=true;const f=S.q(k==="fb"?"#cbs":"#cbu").closest(".pastef");f.classList.add("ai-busy");
+  const keep=()=>{const all=cfg(),c2=all[k]=all[k]||{};["cbu","cbp"].forEach(id=>{const i=S.q("#"+id);if(i){i.value=clean(id)(i.value||"");c2[id==="cbu"?"url":"pin"]=i.value||""}});if(k==="fb")delete c2.sec;save(all);return c2};
+  const tryIt=async()=>{const c2=keep();if(trying||!c2.url||(k==="fb"&&(c2.pin||"").length!==6))return;trying=true;const f=S.q(k==="fb"?"#cbp":"#cbu").closest(".pastef");f.classList.add("ai-busy");
     try{await s.ping(c2);const all=cfg();all[k].ok=1;save(all);SFX.done();if(typeof celebrate==="function")celebrate(6,1);
       const fresh=empty();S.m.remove();connected(k,fresh);if(!fresh)cloudBackup(true)}
     catch(e){toast(e&&e.message||String(e));f.classList.remove("ai-busy")}trying=false};
-  ["cbu","cbs"].forEach(id=>{const i=S.q("#"+id);if(i)i.addEventListener("change",tryIt)});
+  ["cbu","cbp"].forEach(id=>{const i=S.q("#"+id);if(i)i.addEventListener("change",tryIt)});
+  const pin=S.q("#cbp");if(pin)pin.addEventListener("input",()=>{pin.value=clean("cbp")(pin.value);if(pin.value.length===6){pin.blur();tryIt()}});
   S.m.querySelectorAll("[data-paste]").forEach(b=>b.addEventListener("click",async()=>{const i=S.q("#"+b.dataset.paste);let v="";try{v=await clipRead()}catch(e){}
     v=clean(b.dataset.paste)(String(v||""));if(!v){toast(T("剪贴板里没找到，先到网页上复制","Nothing usable on the clipboard; copy it on the web page first"));i.focus();return}
     i.value=v;buzz(10);tryIt()}))}

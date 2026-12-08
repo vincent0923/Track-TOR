@@ -476,7 +476,8 @@
    "srchead",
    "steps",
    "cprow",
-   "shimg"
+   "shimg",
+   "cbpair"
   ],
   "screen": true
  },

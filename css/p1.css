@@ -457,6 +457,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .steps>li::before{content:counter(st);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--on-ac);display:grid;place-items:center;font:700 13px/1 var(--num)}
 .steps>li>b{font-weight:600;line-height:1.45}
 .steps .muted{font-size:13px;line-height:1.5}
+.steps .cbpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cprow{display:flex;align-items:center;gap:8px;background:var(--sub);border-radius:16px;padding:8px 8px 8px 12px}
 .cprow .sp{display:grid;gap:2px;min-width:0;font:600 15px/1.3 var(--num);word-break:break-all}
 .cprow i{font:600 11px/1.2 var(--body);color:var(--muted);font-style:normal}
