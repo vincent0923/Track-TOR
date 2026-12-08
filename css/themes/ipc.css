@@ -1,5 +1,5 @@
-/* Classic silver: the user's own photos of the iPod, a light and a dark studio; the body is cut from them and the empty
+/* Classic: the user's own photos, the silver iPod in a light studio (light) and the black one in a dark studio (dark); the body is cut from them and the empty
    studio is every page's background (js/ipod-art.js IP_GEO, css/themes/fam-ipclassic.css) */
 :root.glass[data-theme="ipc"][data-mode="light"]{--gl-dock:#F6F7F8;--gl-mp:#F6F7F8}
 :root[data-theme="ipc"]{--bg:#E4E5E8;--store:url(../../img/ipc-light.webp);--pw-ink:#5E6166}
-:root[data-theme="ipc"][data-mode="dark"]{--bg:#3A4044;--card:#1C1C1E;--ac:#3D8CF2;--on-ac:#fff;--ac-soft:rgba(61,140,242,.16);--ac-text:#6AA8FF;--st1:rgba(61,140,242,.24);--st2:rgba(61,140,242,.6);--push:#3D8CF2;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;--dark:linear-gradient(160deg,#3A3A3D 0%,#232325 100%);--dark-solid:#2C2C2E;--store:url(../../img/ipc-dark.webp)}
+:root[data-theme="ipc"][data-mode="dark"]{--bg:#1D1D1F;--card:#1C1C1E;--ac:#3D8CF2;--on-ac:#fff;--ac-soft:rgba(61,140,242,.16);--ac-text:#6AA8FF;--st1:rgba(61,140,242,.24);--st2:rgba(61,140,242,.6);--push:#3D8CF2;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;--dark:linear-gradient(160deg,#3A3A3D 0%,#232325 100%);--dark-solid:#2C2C2E;--store:url(../../img/ipc-dark.webp);--pw-ink:#E4E4E6}

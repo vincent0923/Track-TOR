@@ -1,11 +1,11 @@
 /* the photographed iPod bodies (960×1560 WebP in img/ipod, the screen window and the wheel recess at the same place
    on each); the wheel and centre button are drawn over them (css/ipod-hd.css). Loaded only when an iPod focus page
-   shows, then kept by the service worker. Classic silver (ipc) and classic black (ipk) each have a light and a dark photo. The classic photos had the ⏮ ⏭ on their wheel
+   shows, then kept by the service worker. Classic (ipc) is the silver one in a light studio in light mode and the black one in a dark studio in dark mode; the body stands still (no tilt). The classic photos had the ⏮ ⏭ on their wheel
    erased (the app's keys there are − and +). */
-window.IP_SHELL={"silver-l":"img/ipod/silver-l.webp","silver-d":"img/ipod/silver-d.webp","black-l":"img/ipod/black-l.webp","black-d":"img/ipod/black-d.webp",
+window.IP_SHELL={"silver-l":"img/ipod/silver-l.webp","black-d":"img/ipod/black-d.webp",
   ipclr:"img/ipod/ipclr.webp",ipsmk:"img/ipod/ipsmk.webp"};
 /* a full address: a relative one inside a CSS variable would be read against the stylesheet's folder */
-const ipKey=(th,md)=>({ipc:"silver",ipk:"black"}[th]?{ipc:"silver",ipk:"black"}[th]+(md==="dark"?"-d":"-l"):th);
+const ipKey=(th,md)=>th==="ipc"?(md==="dark"?"black-d":"silver-l"):th;
 window.ipShellOf=(th,md)=>{const u=IP_SHELL[ipKey(th,md)]||"";
   return u?new URL(u,document.baseURI).href:""};
 /* each photo's own measurements, in pixels of its picture (W × H, 960 × 1560 unless given): m the transparent margin
@@ -16,8 +16,6 @@ window.ipShellOf=(th,md)=>{const u=IP_SHELL[ipKey(th,md)]||"";
    stays), x y where the body's corner was: the focus page shows it behind the body, lined up (ipRoomFit). The classic
    ones are the user's own photos; their glass is dark, so the screen is lit inside it. A new picture needs its own numbers. */
 window.IP_GEO={"silver-l":{W:813,H:1352,c:72,k:1,w:[405.9,958.8,246.2,93.2],s:[77,76,733,577],room:{u:"img/ipod/silver-l-room.webp",W:2336,H:3752,x:762,y:1107}},
-  "silver-d":{W:813,H:1352,c:72,k:1,w:[405.9,958.8,246.2,93.2],s:[77,76,733,577],room:{u:"img/ipod/silver-d-room.webp",W:2336,H:3752,x:762,y:1107}},
-  "black-l":{W:809,H:1357,c:72,k:1,w:[405.2,961.7,249.6,88.1],s:[75,74,729,576],room:{u:"img/ipod/black-l-room.webp",W:2336,H:3752,x:761,y:1106}},
   "black-d":{W:846,H:1403,c:75,k:1,w:[423,993,259,91],s:[77,76,767,598],room:{u:"img/ipod/black-d-room.webp",W:2336,H:3752,x:745,y:1078}},
   ipclr:{m:3,c:116,w:[480.1,1105,293.5,104.5],s:[100,120,860,686]},ipsmk:{m:3,c:116,w:[480.3,1105.2,293,104.3],s:[100,120,860,686]}};
 window.ipGeoOf=(th,md)=>IP_GEO[ipKey(th,md)]||null;

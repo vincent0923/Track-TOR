@@ -3,9 +3,8 @@
   const i0=THEMES.findIndex(t=>t.id==="ipc"),i1=THEMES.findIndex(t=>t.id==="ipsmk");
   if(i0<0||i1<i0)return;
   THEMES.splice(i0,i1-i0+1,
-    {id:"ipc",ipod:1,zh:"经典 · 银",en:"Classic · Silver",price:120,sw:["#E4E5E8","#D9DBDE","#2E3337","#C9CBCE"],dz:"银色 iPod classic 的照片：亮是浅灰摄影棚，暗是深色摄影棚",de:"Photos of a silver iPod classic: a pale grey studio in light mode, a dark one in dark mode"},
-    {id:"ipk",ipod:1,zh:"经典 · 黑",en:"Classic · Black",price:120,sw:["#E6E7EA","#3D3D41","#1D1D1F","#2A2A2D"],dz:"黑色 iPod classic 的照片：亮是浅灰摄影棚，暗是深色摄影棚",de:"Photos of a black iPod classic: a pale grey studio in light mode, a dark one in dark mode"},
-    {id:"ipclr",ipod:1,zh:"磨砂深海蓝",en:"Frosted Deep Blue",price:120,sw:["#004B87","#02477A","#091018","#4396D9"],dz:"亮：薄磨砂深海蓝透明壳透出电路板、深蓝转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted deep-blue translucent shell over a circuit board; dark: balanced night mode"},
+    {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#E4E5E8","#D9DBDE","#1D1D1F","#3D3D41"],dz:"iPod classic 的照片：亮是浅灰摄影棚里的银色机身，暗是深色摄影棚里的黑色机身",de:"Photos of an iPod classic: the silver one in a pale grey studio in light mode, the black one in a dark studio in dark mode"},
+        {id:"ipclr",ipod:1,zh:"磨砂深海蓝",en:"Frosted Deep Blue",price:120,sw:["#004B87","#02477A","#091018","#4396D9"],dz:"亮：薄磨砂深海蓝透明壳透出电路板、深蓝转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted deep-blue translucent shell over a circuit board; dark: balanced night mode"},
     {id:"ipsmk",ipod:1,zh:"磨砂烟灰",en:"Frosted Smoke",price:120,sw:["#55585D","#75937A","#E7C42F","#EEF0F2"],dz:"亮：薄磨砂烟灰透明壳透出电路板、鼠尾草绿转盘、柠黄中键；暗：夜间护眼压暗平衡",de:"Light: Frosted smoke translucent shell over a circuit board, sage wheel and yellow centre button; dark: balanced night mode"});
   if(typeof state!=="undefined"&&state.settings&&state.settings.theme==="ipclr"&&typeof applyMode==="function")applyMode();
 })();
@@ -98,7 +97,7 @@ const IP_SIDES='<i class="ip-sd ip-sl" aria-hidden="true"></i><i class="ip-sd ip
 function ipTiltBind(){const w=$(".ip3d");if(!w||w.dataset.tilt)return;w.dataset.tilt=1;const ip=w.querySelector(".ipod");let st=null;
   w.style.setProperty("--T",(ip.offsetWidth*10.5/61.8).toFixed(1)+"px");
   const busy=e=>e.target.closest(".ip-wheel,.ip-scr [data-act],.ip-scr [role=button],.ip-scr .cf-mini,.feelbar,button");
-  w.addEventListener("pointerdown",e=>{if(busy(e)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;st={x:e.clientX,y:e.clientY,id:e.pointerId};try{w.setPointerCapture(e.pointerId)}catch(err){}w.classList.add("tilting")});
+  w.addEventListener("pointerdown",e=>{if(ip.classList.contains("ip-room")||busy(e)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;st={x:e.clientX,y:e.clientY,id:e.pointerId};try{w.setPointerCapture(e.pointerId)}catch(err){}w.classList.add("tilting")});
   w.addEventListener("pointermove",e=>{if(!st||e.pointerId!==st.id)return;const M=5,k=Math.max(60,ip.offsetWidth*.35),c=v=>Math.max(-M,Math.min(M,v));
     const ry=c((e.clientX-st.x)/k*M),rx=c(-(e.clientY-st.y)/k*M);w.style.transform="rotateX("+rx.toFixed(2)+"deg) rotateY("+ry.toFixed(2)+"deg)";
     w.style.setProperty("--sx",(ry*3).toFixed(1)+"%");w.style.setProperty("--sy",(-rx*3).toFixed(1)+"%")});
