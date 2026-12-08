@@ -31,7 +31,7 @@ document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matc
 const SAVE=SAVE_ICON;   /* save and close: a disk, everywhere in the app */
 function sheet(title,body,actions){const m=document.createElement("div");m.className="mask";
   m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span><button class="iconbtn" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
-    +'<div class="form-body">'+body+'</div><div class="row" style="justify-content:flex-end;gap:10px">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
+    +'<div class="form-body">'+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
   /* closing a panel opened from a settings menu goes back to that menu */
   document.body.appendChild(m);const close=()=>{m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask")){const f=P1_BACK;P1_BACK=null;f()}};
   m.querySelector("[data-x]").addEventListener("click",close);
@@ -58,9 +58,9 @@ function mainBody(){const m=mainEx(),moves=planMoves(),cust=!!m.custom;
     +'<option value="__c"'+(cust?' selected':'')+'>'+T("其他（自己写，手动记录）","Other (your own, logged by hand)")+'</option></select></label>'
     +'<div class="fgrid" id="gmc"'+(cust?'':' hidden')+'><label class="flabel">'+T("名字","Name")+'<input id="gmn" maxlength="20" value="'+esc(cust?m.zh:"")+'" placeholder="'+T("例如 跑步、游泳","e.g. Running, Swimming")+'"></label>'
     +'<label class="flabel">'+T("单位","Unit")+'<select id="gmu">'+MAIN_UNITS.map(([v,z,e])=>'<option value="'+v+'"'+(cust&&m.unit===v?' selected':'')+'>'+T(z,e)+'</option>').join("")+'</select></label></div>'
-    +'<p class="calc-msg" style="margin:0">'+T("按单组（或单次）最好的一次算。训练计划里的动作打勾就自动记，训练引擎也不会把它换成别的动作。","Counted by your best single set or effort. A move from your plan is recorded as you tick it, and the engine won't swap it for another move.")+'</p></div>'}
+    +'<p class="u-m0 calc-msg">'+T("按单组（或单次）最好的一次算。训练计划里的动作打勾就自动记，训练引擎也不会把它换成别的动作。","Counted by your best single set or effort. A move from your plan is recorded as you tick it, and the engine won't swap it for another move.")+'</p></div>'}
 function goalsBody(){const s=st(),m=mainEx();
-  return mainBody()+'<div class="fgrid">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" style="font-style:normal">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gf",T("目标减脂（kg）","Fat-loss goal (kg)"),s.fat,0.1)
+  return mainBody()+'<div class="fgrid">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" class="u-fsn">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gf",T("目标减脂（kg）","Fat-loss goal (kg)"),s.fat,0.1)
     +num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+'</div>'}
 function saveProfile(q){const s=st();s.sex=q("#sx").value||null;s.b=q("#bm").value||null;if(typeof cycSave==="function")cycSave(q);
   const h=numOrNull(q("#hh").value);if(h==null||h<100||h>230){s.h=s.hC||null;s.hSrc="coros"}else{s.h=h;s.hSrc="manual"}
@@ -79,7 +79,7 @@ function openProfile(){const S=sheet(T("个人资料","Profile"),profileBody()+'
 function openGoals(){const S=sheet(T("目标","Goals"),goalsBody()+'<p class="calc-msg">'+T("留空就是不设。","Leave blank for no goal.")+'</p>');bindMain(S.q);
   S.q("[data-ok]").addEventListener("click",()=>{saveGoals(S.q);lsSave();S.close();renderAll();toast(T("目标已保存","Goals saved"))})}
 /* first visit: everything can stay blank and be changed later from the avatar */
-function openWelcome(){const S=sheet(T("欢迎来到薄g","Welcome to bG"),'<p class="calc-msg" style="margin:0">'+T("填几项，热量和目标进度才算得准。都可以留空，以后点右上角头像改。","A few details make the calorie and goal maths right. All optional; change them later from the avatar.")+'</p>'+profileBody()+goalsBody());
+function openWelcome(){const S=sheet(T("欢迎来到薄g","Welcome to bG"),'<p class="u-m0 calc-msg">'+T("填几项，热量和目标进度才算得准。都可以留空，以后点右上角头像改。","A few details make the calorie and goal maths right. All optional; change them later from the avatar.")+'</p>'+profileBody()+goalsBody());
   bindMain(S.q);
   S.q("[data-ok]").addEventListener("click",()=>{saveProfile(S.q);saveGoals(S.q);lsSave();S.close();renderAll();setTimeout(()=>openPlan(true),350)})}
 function sheetStatusTxt(){let s=null;try{s=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"null")}catch(e){}
@@ -109,7 +109,7 @@ function openWatch(){const full=!!st().watchFull;
     +'<p class="calc-msg">'+T("只改估算的消耗、缺口和减脂，同步来的数字不变。打折：日常活动最多按步数估算的 1.5 倍加 120 kcal，运动记录 × 0.7，低强度运动 × 0.5，有功率计的骑行全算。全算：手表报多少算多少。","Changes only the estimated burn, gap and fat loss; synced numbers stay. Discounted: everyday movement up to 1.5 × what the steps allow plus 120 kcal, workouts × 0.7, low-intensity ones × 0.5, power-meter rides in full. In full: every kcal the watch reports.")+'</p>','<span></span>');
   S.m.addEventListener("click",e=>{const w=e.target.closest("[data-wf]");if(!w)return;const on=w.dataset.wf==="1";if(on)st().watchFull=true;else delete st().watchFull;S.m.querySelectorAll("[data-wf]").forEach(b=>b.classList.toggle("active",b===w));lsSave();renderAll();buzz(8)})}
 /* which of COROS's numbers to sync (inside the COROS panel) */
-function syncChipsHtml(){return '<p class="eyebrow" style="margin-top:14px">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
+function syncChipsHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
 function syncChipsBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-pressed",String(on));lsSave();renderAll();buzz(8)})}
 /* backup: the archive CSV (js/archive.js; older progress files still restore); iPhone home-screen apps save through the share sheet */
 async function saveBackup(){const name=archiveName(),file=new File([archiveCsv()],name,{type:"text/csv"});
@@ -131,12 +131,12 @@ const bkSum=j=>{const n=Object.values(j.sessions).filter(s=>s&&s.done).length,m=
 window.p1BkSum=bkSum;window.p1Import=j=>applyImport(j);
 /* closing a cloud backup's panel comes back here, and from here back to the menu it was opened from */
 function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBackupTs();
-  const S=sheet(T("备份进度","Backup"),'<p class="calc-msg" style="margin:0">'+T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone.")+'</p>'
+  const S=sheet(T("备份进度","Backup"),'<p class="u-m0 calc-msg">'+T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone.")+'</p>'
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
-    +'<button class="btn" type="button" data-bksave style="height:48px;font-size:15px;width:100%">'+T("导出存档","Export archive")+'</button>'
-    +'<button class="btn ghost" type="button" data-bkload style="height:48px;font-size:15px;width:100%">'+T("从存档恢复","Restore from archive")+'</button><input type="file" accept=".csv,.txt,text/csv,text/plain" data-bkfile hidden>'
-    +'<p class="calc-msg" id="bkm"></p><div class="row" id="bkc" hidden style="gap:8px"><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="btn recsave" type="button" data-bkyes data-hold style="width:auto;padding:0 18px">'+T("导入","Import")+'</button></div>'
-    +(typeof cloudRows==="function"?'<p class="eyebrow" style="margin:18px 0 8px">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
+    +'<button class="u-b48 btn" type="button" data-bksave>'+T("导出存档","Export archive")+'</button>'
+    +'<button class="u-b48 btn ghost" type="button" data-bkload>'+T("从存档恢复","Restore from archive")+'</button><input type="file" accept=".csv,.txt,text/csv,text/plain" data-bkfile hidden>'
+    +'<p class="calc-msg" id="bkm"></p><div class="u-g8 row" id="bkc" hidden><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="u-bauto btn recsave" type="button" data-bkyes data-hold>'+T("导入","Import")+'</button></div>'
+    +(typeof cloudRows==="function"?'<p class="u-mt16 u-mb8 eyebrow">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
     ,'<span></span>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;S.m.remove();P1_BACK=()=>openBackup(back);OPEN[b.dataset.cloud]()});
   let pending=null;
@@ -165,14 +165,14 @@ function planOwned(id){return id==="cyclist"||id==="free"||id==="custom"||(st().
 /* training plan: pick a preset (1–3 training days) and rename its days */
 function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(state.sessions).some(s=>s&&s.done)?"cyclist":"free");
   const names=(cur?cur.days:PRESETS[0].days).map(d=>'<label class="flabel">'+T("第 "+"ABC"[["push","pull","third"].indexOf(d.kind)]+" 天叫什么","Name of day "+"ABC"[["push","pull","third"].indexOf(d.kind)])+'<input data-dn="'+d.kind+'" value="'+esc(T(d.zh,d.en||d.zh))+'"></label>').join("");
-  const S=sheet(T("训练计划","Training plan"),(first?'<p class="calc-msg" style="margin:0">'+T("选一个开始，以后在设定 › 训练计划里换或改名。引擎会按你每次的表现调整次数和组数。","Pick one to start; change or rename it later in Settings › Training plan. The engine tunes reps and sets to how you do.")+'</p>':'')
+  const S=sheet(T("训练计划","Training plan"),(first?'<p class="u-m0 calc-msg">'+T("选一个开始，以后在设定 › 训练计划里换或改名。引擎会按你每次的表现调整次数和组数。","Pick one to start; change or rename it later in Settings › Training plan. The engine tunes reps and sets to how you do.")+'</p>':'')
     /* free training: no plan, the suggestion follows what you log */
     +'<button type="button" class="preset'+(curId==="free"?' on':'')+'"'+(first||curId==="free"?'':' data-hold')+' data-pre="free"><b>'+T("自由练：练什么都行","Free: train however you like")+'</b><span class="muted">'+T("不用选计划。按你最近 3 周练过的动作排，轮换部位，每个动作从上次接着加；每次至少 2 个动作、5 组。散步、骑车这类只记录，不排进去。","No plan needed. Built from the moves you've done in the last 3 weeks, rotating body parts, each move carrying on from last time; at least 2 moves and 5 sets. Walks, rides and the like are recorded, not planned.")+'</span></button>'
     +PRESETS.map(p=>'<button type="button" class="preset'+(p.id===curId?' on':'')+(planOwned(p.id)?'':' locked')+'"'+(p.id===curId||(first&&planOwned(p.id))?'':' data-hold')+' data-pre="'+p.id+'"><b>'+T(p.zh,p.en)+(planOwned(p.id)?'':'<span class="pill pprice'+(coinTotal()>=PLAN_G?' ac':'')+'">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="muted">'+T(p.dz,p.de)+'</span><span class="pdays">'+p.days.map(d=>'<i style="background:var(--k'+d.kind+')"></i>'+T(d.zh,d.en)).join("")+'</span></button>').join("")
     /* your own plan: pick how many training days, then put your moves on them */
     +'<div class="preset custom'+(curId==="custom"?' on':'')+'"><b>'+T("自定义：用你练过的动作","Your own: the moves you already do")+'</b><span class="muted">'+T("按你以前的组数、次数和时间接着练，一点点加难度，不加新动作。","Carries on from your own sets, reps and times and makes them a little harder each time; no new moves.")+'</span>'
       +'<span class="cdays">'+[1,2,3].map(n=>'<button type="button" class="chip" data-cust="'+n+'" aria-pressed="'+(curId==="custom"&&cur.days.length===n)+'">'+T(n+" 天",n+(n>1?" days":" day"))+'</button>').join("")+'</span></div>'
-    +(cur?'<p class="eyebrow" style="margin-top:6px">'+T("训练日的名字","Day names")+'</p><div class="fgrid">'+names+'</div>':''));
+    +(cur?'<p class="u-mt4 eyebrow">'+T("训练日的名字","Day names")+'</p><div class="fgrid">'+names+'</div>':''));
   S.m.addEventListener("click",e=>{const c=e.target.closest("[data-cust]");if(c){S.close();setTimeout(()=>openCustom(+c.dataset.cust,first),250);return}
     const b=e.target.closest("[data-pre]");if(!b)return;const id=b.dataset.pre;
     if(id===(st().plan&&st().plan.id)){return}
@@ -201,7 +201,7 @@ function openCustom(n,first,preset){const cur=st().plan,isC=cur&&cur.id==="custo
     +kinds.map((k,i)=>'<button type="button" data-mv="'+m.id+'" data-day="'+i+'" style="--kc:var(--k'+k+')" aria-pressed="'+(pick[m.id]===i)+'">'+"ABC"[i]+'</button>').join("")
     +'<button type="button" data-mv="'+m.id+'" data-day="-1" aria-pressed="'+(pick[m.id]===-1)+'" aria-label="'+T("不练","Leave out")+'">–</button></span></div>';
   const S=sheet(T("自定义 · ","Your own · ")+T(n+" 天",n+(n>1?" days":" day")),'<div class="fgrid cnames">'+kinds.map((k,i)=>'<label class="flabel"><span><i class="kd" style="background:var(--k'+k+');display:inline-block;margin-right:6px"></i>'+"ABC"[i]+'</span><input data-cn="'+i+'" value="'+esc(defN(i))+'" maxlength="12"></label>').join("")+'</div>'
-    +'<p class="calc-msg" style="margin:0">'+(fresh?T("还没有训练记录：挑几个动作放到每天，从常用的起点开始。","No training on record yet: put a few moves on each day; they start from usual numbers."):T("每个动作放到哪天；「–」是不练。拉伸自动加在每天最后。","Put each move on a day; – leaves it out. Stretching goes at the end of every day."))+'</p>'
+    +'<p class="u-m0 calc-msg">'+(fresh?T("还没有训练记录：挑几个动作放到每天，从常用的起点开始。","No training on record yet: put a few moves on each day; they start from usual numbers."):T("每个动作放到哪天；「–」是不练。拉伸自动加在每天最后。","Put each move on a day; – leaves it out. Stretching goes at the end of every day."))+'</p>'
     +'<div class="clist">'+moves.map(row).join("")+'</div>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;pick[b.dataset.mv]=+b.dataset.day;
     S.m.querySelectorAll('[data-mv="'+b.dataset.mv+'"]').forEach(x=>x.setAttribute("aria-pressed",x===b));if(typeof buzz==="function")buzz(6)});
@@ -227,14 +227,14 @@ const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里�
 6. For a note, use its own row with "Notes: …" in the Food column and the number cells empty.
 7. No total rows needed; if you add one, write "Total" in the Food column.
 8. Share the sheet so anyone with the link can view it.`);
-function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<p class="calc-msg">'+T("把下面这段发给帮你记饮食的 AI，它记出来的表格这里就能直接读。","Give this to the AI that logs your food; the sheet it keeps will read straight in here.")+'</p><textarea id="aif" readonly rows="12" style="font-size:13px;line-height:1.5">'+esc(AI_FMT())+'</textarea>',
+function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<p class="calc-msg">'+T("把下面这段发给帮你记饮食的 AI，它记出来的表格这里就能直接读。","Give this to the AI that logs your food; the sheet it keeps will read straight in here.")+'</p><textarea id="aif" readonly rows="12" class="u-f13 u-lh15">'+esc(AI_FMT())+'</textarea>',
     '<button class="btn wide" type="button" data-cp>'+T("复制","Copy")+'</button>');
   S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;toast(T("已复制","Copied"));buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
 /* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.
    Each row says whether it's connected and opens its own panel; closing that panel comes back here. */
 function openSources(prev){const back=prev||P1_BACK;P1_BACK=back;
   const hc=IN_APP&&OPEN.hc,hcOn=(()=>{try{return localStorage.getItem("tracktor-hc")==="1"}catch(e){return false}})();
-  const row=(k,ic,name,on)=>'<button class="opt" type="button" data-src="'+k+'">'+ic+'<span class="sp">'+name+'</span><span class="muted" style="font-size:12px;font-weight:600">'+(on?T("已连接","Connected"):T("未连接","Not connected"))+'</span>'+ICON.right+'</button>';
+  const row=(k,ic,name,on)=>'<button class="opt" type="button" data-src="'+k+'">'+ic+'<span class="sp">'+name+'</span><span class="u-f12 u-w6 muted">'+(on?T("已连接","Connected"):T("未连接","Not connected"))+'</span>'+ICON.right+'</button>';
   const S=sheet(T("数据来源","Data sources"),'<div class="setlist">'+row("coros",BRAND.co,T("高驰","COROS"),!!readCorosToken())+row("strava",BRAND.strava,"Strava",typeof stravaOn==="function"&&stravaOn())
     +(hc?row("hc",BRAND.hc,"Health Connect",hcOn):'')+'</div>','<span></span>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(!b)return;
@@ -263,7 +263,7 @@ window.p1Open=k=>{if(typeof closeSheet==="function")closeSheet(true);OPEN[k]()};
 /* first visit and the 5-day backup reminder */
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem("tracktor-p1-welcomed")==="1"}catch(e){}
   if(FRESH&&!seen){try{localStorage.setItem("tracktor-p1-welcomed","1")}catch(e){}openWelcome();return}
-  if(backupRemindDue()){const S=sheet(T("该备份进度了","Time to back up"),'<p class="calc-msg" style="margin:0">'+T("浏览器偶尔会清空本地数据，建议每 5 天导出一次存档。","Browsers sometimes clear local data; export an archive every 5 days or so.")+'</p>','<button class="btn ghost" type="button" data-later>'+T("以后","Later")+'</button><button class="btn recsave" type="button" data-now style="width:auto;padding:0 18px">'+T("现在导出","Export now")+'</button>');
+  if(backupRemindDue()){const S=sheet(T("该备份进度了","Time to back up"),'<p class="u-m0 calc-msg">'+T("浏览器偶尔会清空本地数据，建议每 5 天导出一次存档。","Browsers sometimes clear local data; export an archive every 5 days or so.")+'</p>','<button class="btn ghost" type="button" data-later>'+T("以后","Later")+'</button><button class="u-bauto btn recsave" type="button" data-now>'+T("现在导出","Export now")+'</button>');
     S.q("[data-later]").addEventListener("click",()=>{markBackedUp();S.close()});S.q("[data-now]").addEventListener("click",()=>{S.close();saveBackup()})}},900);
 /* drop-down lists open the app's own picker instead of the phone's: a panel titled with what is being picked, a close
    button, the options with a tick on the current one. The <select> stays in the page showing the value (taps pass

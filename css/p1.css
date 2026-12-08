@@ -1512,3 +1512,18 @@ html.vt-page main{view-transition-name:page}
 /* Settings › Share › Board: the picture itself, scrolled inside the panel */
 .bdwrap{max-height:58dvh;overflow:auto;border-radius:16px;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
 .bdimg{display:block;width:100%;height:auto}
+/* small helpers the pages' html uses in place of inline styles (on the size scale; !important so they hold over a
+   part's own rule, as the inline style did) */
+.u-m0{margin:0!important}.u-mt4{margin-top:4px!important}.u-mt8{margin-top:8px!important}.u-mt12{margin-top:12px!important}.u-mt16{margin-top:16px!important}
+.u-mb4{margin-bottom:4px!important}.u-mb8{margin-bottom:8px!important}.u-mb12{margin-bottom:12px!important}.u-mb16{margin-bottom:16px!important}
+.u-ml8{margin-left:8px!important}.u-mla{margin-left:auto!important}
+.u-f12{font-size:12px!important}.u-f13{font-size:13px!important}.u-f15{font-size:15px!important}.u-f17{font-size:17px!important}.u-f24{font-size:24px!important}.u-f28{font-size:28px!important}
+.u-w6{font-weight:600!important}.u-w8{font-weight:800!important}.u-lh15{line-height:1.5!important}.u-fsn{font-style:normal!important}.u-tc{text-align:center!important}
+.u-grow{flex:1!important}.u-g8{gap:8px!important}.u-ai-s{align-items:flex-start!important}.u-ai-e{align-items:flex-end!important}.u-ai-c{align-items:center!important}
+.u-jc-sb{justify-content:space-between!important}.u-jc-e{justify-content:flex-end!important}.u-span{grid-column:1 / -1!important}.u-gc1{grid-template-columns:1fr!important}
+.u-h18{height:18px!important}.u-mh34{min-height:34px!important}
+.u-bg-ink{background:var(--ink)!important}.u-bg-good{background:var(--good)!important}.u-bg-muted{background:var(--muted)!important}.u-bg-pull{background:var(--pull)!important}.u-o5{opacity:.5!important}
+.u-c-good{color:var(--good)!important}.u-c-bad{color:var(--bad)!important}
+.u-b48{height:48px!important;font-size:15px!important;width:100%!important}.u-bauto{width:auto!important;padding:0 16px!important}
+.u-bsm{padding:4px 8px!important;font-size:12px!important}.u-bdel{color:var(--push)!important;border-color:var(--push)!important;padding:8px 12px!important}
+.u-art-plans{background:linear-gradient(135deg,#22C55E,#0EA5E9)!important}

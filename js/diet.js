@@ -285,7 +285,7 @@ function openDietEntryModal(initDate){
           <div class="burn-box">
             <h4>
               <span>${T("合计","Total")} <b class="num">${f0Dec(t.kcal)}</b> kcal</span>
-              <button class="btn ghost" type="button" id="daddItemRowBtn" style="padding:3px 8px;font-size:12px">+ ${T("加一行","Add row")}</button>
+              <button class="u-bsm btn ghost" type="button" id="daddItemRowBtn">+ ${T("加一行","Add row")}</button>
             </h4>
             <div class="item-list" id="ditemListBox">
               ${(formState.items.length ? formState.items : [{name:"",kcal:"",p:"",f:"",c:"",veg:""}]).map((it,idx)=>`
@@ -310,18 +310,18 @@ function openDietEntryModal(initDate){
             <label class="flabel">${T("手表活动消耗 kcal","Watch active kcal")}
               <input type="number" inputmode="decimal" step="1" id="fdActive" value="${formState.active!==null ? formState.active : ""}">
             </label>
-            <label class="flabel" style="grid-column:1 / -1">${T("或直接填当日总消耗 kcal","Or enter total burn kcal")}
+            <label class="u-span flabel">${T("或直接填当日总消耗 kcal","Or enter total burn kcal")}
               <input type="number" inputmode="decimal" step="1" id="fdExpendOverride" placeholder="${T("留空自动计算","Blank = auto")}" value="${formState.expendOverride!==null ? formState.expendOverride : ""}">
             </label>
           </div>
-          <div class="burn-preview" id="dburnPreview" style="margin-bottom:8px">${burnPreviewHtml()}</div>
+          <div class="u-mb8 burn-preview" id="dburnPreview">${burnPreviewHtml()}</div>
           <label class="flabel">${T("备注","Note")}
             <input type="text" id="fdNote" placeholder="${T("例如：推拉训练 1.5 小时","e.g. push/pull session 1.5 h")}" value="${escHtml(formState.note)}">
           </label>
         </details>
       </div>
-      <div class="row" style="justify-content:space-between">
-        ${hasDay ? `<button class="btn ghost" type="button" id="ddelDayBtn" data-hold style="color:var(--push);border-color:var(--push);padding:8px 12px">${T("删除当日","Delete day")}</button>` : "<span></span>"}
+      <div class="u-jc-sb row">
+        ${hasDay ? `<button class="u-bdel btn ghost" type="button" id="ddelDayBtn" data-hold>${T("删除当日","Delete day")}</button>` : "<span></span>"}
         <button class="btn recsave" type="button" data-dsave aria-label="${T("保存并关闭","Save and close")}" title="${T("保存并关闭","Save and close")}">${SAVE_ICON}</button>
       </div>
     </div>`;

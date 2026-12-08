@@ -373,7 +373,7 @@ function drawTrain(t){const {out,xs}=finToday(t),K=shColors(),d=dateObj(t),W=108
 function finShare(t){t=t||today();const back=$("#sheet").classList.contains("on")&&$("#sheetBody").dataset.day===t;
   const name=T("训练","training")+"-"+t+".png",blobOf=()=>new Promise(res=>drawTrain(t).toBlob(res,"image/png"));
   openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div><img class="shimg" alt="">'
-    +'<div class="row" style="gap:10px;margin-top:14px"><button class="btn ghost" type="button" data-shsave style="flex:1">'+T('存到相册','Save to photos')+'</button><button class="btn" type="button" data-shgo style="flex:1">'+ICON.share+T('分享','Share')+'</button></div>');
+    +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
   if(back)SHEET_UP=()=>p1OpenDay(t);
   $("#sheet .shimg").src=drawTrain(t).toDataURL("image/jpeg",.85);shareImgBind(blobOf,name)}
 
@@ -382,9 +382,9 @@ function finShare(t){t=t||today();const back=$("#sheet").classList.contains("on"
 let dietGrp=0;
 function dietDays(){const t=today();return Object.keys(state.diet).filter(d=>d<t).sort().reverse()}
 function dietCard(g){const all=dietDays(),keys=all.slice(g*7,g*7+7);
-  if(!keys.length)return '<section class="card"><p class="eyebrow" style="margin-bottom:4px">'+T('归档','Archive')+'</p><p class="empty">'+T('还没有以前的饮食记录','No earlier food logs yet')+'</p></section>';
+  if(!keys.length)return '<section class="card"><p class="u-mb4 eyebrow">'+T('归档','Archive')+'</p><p class="empty">'+T('还没有以前的饮食记录','No earlier food logs yet')+'</p></section>';
   const md=d=>(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate();
-  return '<section class="card"><div class="row" style="margin-bottom:4px;min-height:34px"><p class="eyebrow sp">'+T('归档','Archive')+'</p><span class="muted" style="font-size:12px;font-weight:600">'+md(keys[keys.length-1])+' – '+md(keys[0])+'</span>'+(g?'<button class="fsreset" data-act="dietnow" style="margin-left:8px" aria-label="'+T('回到最近','Back to the latest')+'">'+ICON.reset+'</button>':'')+'</div><div class="dl">'+keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);
+  return '<section class="card"><div class="u-mb4 u-mh34 row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><span class="u-f12 u-w6 muted">'+md(keys[keys.length-1])+' – '+md(keys[0])+'</span>'+(g?'<button class="u-ml8 fsreset" data-act="dietnow" aria-label="'+T('回到最近','Back to the latest')+'">'+ICON.reset+'</button>':'')+'</div><div class="dl">'+keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);
       return '<button data-act="day" data-d="'+d+'"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>'}).join("")
     /* a card with fewer than seven days keeps the height of a full one (blank rows), so the panel doesn't jump */
     +'<span class="dlpad" aria-hidden="true">x</span>'.repeat(Math.max(0,7-keys.length))+'</div></section>'}
@@ -401,8 +401,8 @@ const DIET_FS={get:dir=>{const n=Math.ceil(dietDays().length/7),g=dietGrp+dir;re
 /* the protein target: blank follows the daily recommendation (shown grey), a number is the user's own */
 function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+state.settings.pg>0?+state.settings.pg:"";
   const kg=v=>(v/w).toFixed(1);
-  const S=p1Sheet(T("蛋白质目标","Protein target"),'<div class="row" style="align-items:flex-end;gap:10px"><label class="flabel sp">'+T("每天（g）","Per day (g)")+'<input id="pg" type="number" inputmode="numeric" step="1" min="0" value="'+own+'" placeholder="'+rec+'"></label>'
-    +'<button class="mini info" type="button" aria-expanded="false" aria-label="'+T("推荐范围","Recommended range")+'" style="margin-bottom:12px">i</button></div>'
+  const S=p1Sheet(T("蛋白质目标","Protein target"),'<div class="u-ai-e u-g8 row"><label class="flabel sp">'+T("每天（g）","Per day (g)")+'<input id="pg" type="number" inputmode="numeric" step="1" min="0" value="'+own+'" placeholder="'+rec+'"></label>'
+    +'<button class="u-mb12 mini info" type="button" aria-expanded="false" aria-label="'+T("推荐范围","Recommended range")+'">i</button></div>'
     +'<div class="theory" hidden><p><b>'+T("增肌同时减脂","Building muscle while losing fat")+'</b>'+T("每公斤体重每天 1.6–2.2 g。按你现在 "+w.toFixed(1)+" kg，是 "+Math.round(1.6*w)+"–"+Math.round(2.2*w)+" g。热量缺口越大、人越瘦，越该靠近上限。","1.6–2.2 g per kg of body weight a day. At "+w.toFixed(1)+" kg that is "+Math.round(1.6*w)+"–"+Math.round(2.2*w)+" g. The bigger the deficit and the leaner you are, the nearer the top.")+'</p>'
     +'<p><b>'+T("灰字怎么来的","Where the grey number comes from")+'</b>'+T("用性别、年龄、身高、体重估出去脂体重，每公斤去脂体重 2.2 g，再保持在上面的范围里；60 岁以上多 10%。今天是 "+rec+" g（每公斤 "+kg(rec)+" g），体重变了每天跟着变。","Lean mass estimated from sex, age, height and weight, 2.2 g per kg of it, kept inside the range above; 10% more from 60 on. Today that is "+rec+" g ("+kg(rec)+" g/kg); it moves with your weight.")+'</p>'
     +'<p><b>'+T("怎么吃","How to eat it")+'</b>'+T("分到 3–4 餐，每餐 20–40 g，练完那餐别落下。","Spread over 3–4 meals of 20–40 g each, including the one after training.")+'</p>'
@@ -418,14 +418,14 @@ function ringDef(k,t){if(k==="p")return proteinRec(t);if(k==="veg")return 400;if
 function ringGoal(k,t){if(k==="p")return proteinNeed(t);const v=+((state.settings.dg||{})[k]);return v>0?v:ringDef(k,t)}
 function ringVal(k,t){if(k==="p")return proteinOf(t);if(k==="kcal")return intakeOf(t);const d=state.diet[t];if(!d||!d.items||!d.items.length||!d.items.some(it=>numVal(it[k])!=null))return null;return dietTotals(d)[k]}
 function ringHtml(t){const m=RING.find(r=>r.k===ringK()),v=ringVal(m.k,t),g=ringGoal(m.k,t),pp=v!=null&&g?v/g:0;
-  return '<div class="ring dring" id="protRing" data-act="ringnext" role="button" tabindex="0" aria-label="'+T(m.zh,m.en)+'">'+ringSvg(76,8,pp,m.c,"var(--sub)")+'<span class="rl"><span class="rk">'+T(m.zh,m.en)+'</span><b class="n" style="font-size:17px;font-weight:800">'+(v!=null?fmt(Math.round(v)):"–")+'</b><br><span class="muted" style="font-size:12px;font-weight:600">/ '+(g?fmt(Math.round(g)):"–")+' '+m.u+'</span></span></div>'}
+  return '<div class="ring dring" id="protRing" data-act="ringnext" role="button" tabindex="0" aria-label="'+T(m.zh,m.en)+'">'+ringSvg(76,8,pp,m.c,"var(--sub)")+'<span class="rl"><span class="rk">'+T(m.zh,m.en)+'</span><b class="u-f17 u-w8 n">'+(v!=null?fmt(Math.round(v)):"–")+'</b><br><span class="u-f12 u-w6 muted">/ '+(g?fmt(Math.round(g)):"–")+' '+m.u+'</span></span></div>'}
 /* only the ring (and its word in the legend) changes; the rest of the page, the gap card's bricks among it, stays put */
 function ringSwap(){const r=$("#protRing");if(!r)return;const t=document.createElement("div");t.innerHTML=ringHtml(today());const n=t.firstElementChild;r.replaceWith(n);
   const m=RING.find(x=>x.k===ringK()),lg=$("#ringLeg");if(lg)lg.innerHTML='<i style="background:'+m.c+'"></i>'+T(m.zh,m.en);
   animateRings(n.parentNode);holdOpen(n,()=>{ringHeld=Date.now();openTarget(ringK())})}
 function openTarget(k){if(k==="p"){openProtein();return}const m=RING.find(r=>r.k===k),t=today(),def=ringDef(k,t),own=+((state.settings.dg||{})[k])>0?+state.settings.dg[k]:"";
   const S=p1Sheet(T(m.zh+"目标",m.en+" target"),'<label class="flabel">'+T("每天（"+m.u+"）","Per day ("+m.u+")")+'<input id="dgv" type="number" inputmode="numeric" step="1" min="0" value="'+own+'" placeholder="'+(def!=null?def:"")+'"></label>'
-    +(def!=null?'<p class="muted" style="font-size:12px;margin-top:8px">'+(k==="kcal"?T("留空就用当天的消耗。","Leave blank to use the day's burn."):T("留空就用推荐值。","Leave blank to follow the recommendation."))+'</p>':''));
+    +(def!=null?'<p class="u-f12 u-mt8 muted">'+(k==="kcal"?T("留空就用当天的消耗。","Leave blank to use the day's burn."):T("留空就用推荐值。","Leave blank to follow the recommendation."))+'</p>':''));
   S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#dgv").value),dg=Object.assign({},state.settings.dg||{});if(v>0)dg[k]=v;else delete dg[k];state.settings.dg=dg;lsSave();S.close();ringSwap();toast(T(m.zh+"目标已保存",m.en+" target saved"))})}
 /* arranging a page's cards, as on Stats: a hold puts the page into editing (cards wiggle): drag one up or down to move
    it, × hides it, + brings a hidden one back, ✓ ends. Each page keeps {order, hidden} in settings (dtiles for Diet,
@@ -456,13 +456,13 @@ function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;let tm=
 function renderDietView(){const v=$("#v-diet"),t=today();
   const tin=intakeOf(t),tb=burnOfDate(t),gap=tin!=null&&tb!=null?tb-tin:null;
   const y=ymdAdd(t,-1),yg=dietGapOf(y);
-  let hero='<section class="card"><div class="row" style="align-items:flex-start"><div class="sp dtoday" data-act="day" data-d="'+t+'" role="button" tabindex="0" aria-label="'+T('今天的饮食','Today\'s food')+'">';
-  if(gap!=null)hero+='<p class="eyebrow">'+T('今天 · ','Today · ')+(gap>=0?T("缺口","deficit"):T("盈余","surplus"))+'</p><div class="big" style="color:'+(gap>=0?"var(--good)":"var(--bad)")+'">'+fmt(Math.abs(gap))+'<small>kcal</small></div><p class="muted" style="font-size:12px;margin-top:4px">'+T('摄入 ','In ')+fmt(tin)+T(' · 消耗 ',' · burn ')+fmt(tb)+'</p>';
-  else if(tin!=null)hero+='<p class="eyebrow">'+T('今天 · 摄入','Today · intake')+'</p><div class="big">'+fmt(tin)+'<small>kcal</small></div><p class="muted" style="font-size:12px;margin-top:4px">'+T('消耗等手表同步','Burn waits for the watch')+(yg!=null?T(' · 昨天缺口 ',' · yesterday ')+fmt(yg):'')+'</p>';
-  else hero+='<p class="eyebrow">'+T('今天','Today')+'</p><div class="big" style="font-size:28px">'+T('还没记','Nothing yet')+'</div><p class="muted" style="font-size:12px;margin-top:4px">'+(yg!=null?T('昨天'+(yg>=0?'缺口 ':'盈余 '),'Yesterday '+(yg>=0?'deficit ':'surplus '))+fmt(Math.abs(yg))+' kcal':T('点这里记一笔','Tap here to log'))+'</p>';
+  let hero='<section class="card"><div class="u-ai-s row"><div class="sp dtoday" data-act="day" data-d="'+t+'" role="button" tabindex="0" aria-label="'+T('今天的饮食','Today\'s food')+'">';
+  if(gap!=null)hero+='<p class="eyebrow">'+T('今天 · ','Today · ')+(gap>=0?T("缺口","deficit"):T("盈余","surplus"))+'</p><div class="big" style="color:'+(gap>=0?"var(--good)":"var(--bad)")+'">'+fmt(Math.abs(gap))+'<small>kcal</small></div><p class="u-f12 u-mt4 muted">'+T('摄入 ','In ')+fmt(tin)+T(' · 消耗 ',' · burn ')+fmt(tb)+'</p>';
+  else if(tin!=null)hero+='<p class="eyebrow">'+T('今天 · 摄入','Today · intake')+'</p><div class="big">'+fmt(tin)+'<small>kcal</small></div><p class="u-f12 u-mt4 muted">'+T('消耗等手表同步','Burn waits for the watch')+(yg!=null?T(' · 昨天缺口 ',' · yesterday ')+fmt(yg):'')+'</p>';
+  else hero+='<p class="eyebrow">'+T('今天','Today')+'</p><div class="u-f28 big">'+T('还没记','Nothing yet')+'</div><p class="u-f12 u-mt4 muted">'+(yg!=null?T('昨天'+(yg>=0?'缺口 ':'盈余 '),'Yesterday '+(yg>=0?'deficit ':'surplus '))+fmt(Math.abs(yg))+' kcal':T('点这里记一笔','Tap here to log'))+'</p>';
   hero+='</div>'+ringHtml(t)+'</div>';
   if(tin!=null&&tb!=null){const mx=Math.max(tin,tb),m=RING.find(r=>r.k===ringK());hero+='<div class="ib"><i style="width:'+(tin/mx*100)+'%;background:var(--ink)"></i><i style="width:'+(Math.max(0,tb-tin)/mx*100)+'%;background:var(--good);opacity:.35"></i></div>'
-    +'<div class="legend"><span><i style="background:var(--ink)"></i>'+T('摄入','Intake')+'</span><span><i style="background:var(--good);opacity:.5"></i>'+T('缺口','Deficit')+'</span><span id="ringLeg" style="margin-left:auto"><i style="background:'+m.c+'"></i>'+T(m.zh,m.en)+'</span></div>'}
+    +'<div class="legend"><span><i class="u-bg-ink"></i>'+T('摄入','Intake')+'</span><span><i class="u-bg-good u-o5"></i>'+T('缺口','Deficit')+'</span><span id="ringLeg" class="u-mla"><i style="background:'+m.c+'"></i>'+T(m.zh,m.en)+'</span></div>'}
   /* today's food under it, as many as fit; the list fades out toward the bottom when there's more */
   const its=((state.diet[t]||{}).items||[]).filter(it=>it&&(it.name||it.kcal));
   if(its.length&&!(its.length===1&&String(its[0].name||"").includes("当日合计")))hero+='<div class="tfood" data-act="day" data-d="'+t+'" role="button" tabindex="0" aria-label="'+T('今天的饮食','Today\'s food')+'">'
@@ -540,10 +540,10 @@ function brickUnit(mx){return [1,2,5,10,20,25,50,100,200,500].find(u=>mx/u<=9)||
 function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],dec=M.dec,S=mainStats(R);
   const lab=R?T('过去 '+R+' 天','Last '+R+' days'):T('有史以来','All time'),f=v=>(+v).toFixed(dec);
   const rate=S.per!=null?(S.per<1.5?T('每天 +'+f(1/S.per)+' '+u,'+'+f(1/S.per)+' '+u+' a day'):T('平均 '+Math.round(S.per)+' 天 +1','+1 every '+Math.round(S.per)+' days')):S.dir<0?T('在下降','Going down'):S.days.length>=3?T('持平','Holding'):'';
-  const head='<span class="tl"><i style="background:var(--pull)"></i>'+mainName()+' · '+lab+gestHtml(1)+'</span>'
+  const head='<span class="tl"><i class="u-bg-pull"></i>'+mainName()+' · '+lab+gestHtml(1)+'</span>'
     +'<span class="tv">'+(S.top!=null?f(S.top)+'<small>'+u+'</small>':'–')+'</span>'
-    +'<span class="td'+(S.dir>0?'" style="color:var(--good)"':S.dir<0?'" style="color:var(--bad)"':' muted"')+'>'+[S.total!=null&&S.days.length?T('共 '+fmt(S.total)+' '+u,fmt(S.total)+' '+u+' in all'):'',rate].filter(Boolean).join(' · ')+(S.days.length?'':T('这段时间还没有记录','Nothing logged in this time'))+'</span>';
-  let body='';const foot=(a,unit,b)=>'<div class="row muted bkf"><span>'+a+'</span><span class="sp" style="text-align:center"><i class="kd" style="background:var(--pull)"></i>= '+unit+' '+u+'</span><span>'+b+'</span></div>';
+    +'<span class="td'+(S.dir>0?' u-c-good"':S.dir<0?' u-c-bad"':' muted"')+'>'+[S.total!=null&&S.days.length?T('共 '+fmt(S.total)+' '+u,fmt(S.total)+' '+u+' in all'):'',rate].filter(Boolean).join(' · ')+(S.days.length?'':T('这段时间还没有记录','Nothing logged in this time'))+'</span>';
+  let body='';const foot=(a,unit,b)=>'<div class="row muted bkf"><span>'+a+'</span><span class="u-tc sp"><i class="u-bg-pull kd"></i>= '+unit+' '+u+'</span><span>'+b+'</span></div>';
   if(S.days.length){let cols=S.days.map(d=>({d,v:S.best[d]}));
     /* many days: one column per week, its best */
     if(cols.length>30){const w={};cols.forEach(c=>{const k=wkMon(c.d);if(!w[k]||c.v>w[k].v)w[k]={d:k,v:c.v}});cols=Object.values(w).sort((a,b)=>a.d<b.d?-1:1)}
@@ -560,7 +560,7 @@ function gapCardHtml(){const {from,to,days,gaps}=gapData();
   const cm=Math.max(300,...cols.filter(c=>c.g!=null).map(c=>Math.abs(c.g)));
   return '<section class="card gapcard" id="gapCard">'+gapHeadHtml()
     +'<div class="gchart" data-act="intake" role="button" aria-label="'+T('摄入与消耗','Intake vs burn')+'">'+bricksHtml(cols.map(c=>({n:c.g==null?0:Math.max(1,Math.round(Math.abs(c.g)/cm*8)),c:c.g==null?"":(x=>c.pm?"color-mix(in srgb,"+x+" 50%,var(--card))":x)(c.g>=0?"var(--good)":"var(--bad)"),l:c.l})),true)+'</div>'
-    +(days.length?'<div class="row muted" style="font-size:12px;font-weight:600;margin-top:6px"><span>'+dayLabel(from)+'</span><span class="sp"></span><span>'+dayLabel(to)+'</span></div>':'')
+    +(days.length?'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(from)+'</span><span class="sp"></span><span>'+dayLabel(to)+'</span></div>':'')
     +'</section>'}
 /* the head of the gap card (and of the intake panel): the period, the total and its fat; tap it for the next period */
 function gapHeadHtml(inSheet){const {from,to,days,known,sum}=gapData(),R=gapR;
@@ -594,7 +594,7 @@ function openIntake(){const draw=()=>{const {days}=gapData(),ch=intakeSvg(days,3
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+T('摄入与消耗','Intake vs burn')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
       +gapHeadHtml(true)
       +'<div class="chart ichart" id="ichart">'+ch.svg+'<span class="tip" id="itip"></span></div>'
-      +'<div class="legend" style="margin-top:10px"><span><i style="background:var(--ink)"></i>'+T('摄入','Intake')+'</span><span><i style="background:var(--good)"></i>'+T('消耗','Burn')+'</span><span><i style="background:var(--muted)"></i>'+T('基础代谢','BMR')+'</span></div>';
+      +'<div class="u-mt8 legend"><span><i class="u-bg-ink"></i>'+T('摄入','Intake')+'</span><span><i class="u-bg-good"></i>'+T('消耗','Burn')+'</span><span><i class="u-bg-muted"></i>'+T('基础代谢','BMR')+'</span></div>';
     const el=$("#ichart"),tip=$("#itip"),xh=el.querySelector(".ixh");
     const show=e=>{const r=el.getBoundingClientRect(),sx=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*340,i=Math.max(0,Math.min(ch.pts.length-1,Math.round((sx-ch.L)/ch.step))),p=ch.pts[i];
       xh.setAttribute("x1",ch.x(i));xh.setAttribute("x2",ch.x(i));xh.setAttribute("visibility","visible");const gp=p.a!=null&&p.b!=null?p.b-p.a:null;
@@ -661,11 +661,11 @@ const pageTop=()=>scrollY;
 function daySheet(d){const day=state.diet[d]||{},items=day.items||[],tt=dietTotals(day),a=intakeOf(d),b=burnOfDate(d),g=dietGapOf(d);
   const f1=x=>x==null||x===""?"–":(+x).toFixed(0);
   openSheet('<div class="sh-h"><h3>'+dayLabel(d)+(/^\d/.test(dayLabel(d))?"":' · '+(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate())+'</h3>'+(items.length?'<button class="mini" data-act="dshare" data-d="'+d+'" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'<button class="mini" data-act="close">'+ICON.x+'</button></div>'
-    +'<div class="row" style="margin-bottom:16px"><div class="sp"><p class="eyebrow">'+T('摄入','Intake')+'</p><b class="n" style="font-size:24px;font-weight:800">'+fmt(a)+'</b></div><div class="sp"><p class="eyebrow">'+T('消耗','Burn')+'</p><b class="n" style="font-size:24px;font-weight:800">'+fmt(b)+'</b></div>'
+    +'<div class="u-mb16 row"><div class="sp"><p class="eyebrow">'+T('摄入','Intake')+'</p><b class="u-f24 u-w8 n">'+fmt(a)+'</b></div><div class="sp"><p class="eyebrow">'+T('消耗','Burn')+'</p><b class="u-f24 u-w8 n">'+fmt(b)+'</b></div>'
     +'<div class="sp"><p class="eyebrow">'+(g==null||g>=0?T("缺口","Deficit"):T("盈余","Surplus"))+'</p><b class="n" style="font-size:24px;font-weight:800;color:'+(g==null?"inherit":g>=0?"var(--good)":"var(--bad)")+'">'+(g==null?"–":fmt(Math.abs(g)))+'</b></div></div>'
     +(!items.length&&d===today()&&intakeOf(d)==null?'<p class="empty">'+T('今天还没记','Nothing logged today')+'</p>':items.length?'<table class="tbl"><tr><th>'+T('食物','Food')+'</th><th>'+T('蛋白','Prot.')+'</th><th>'+T('脂肪','Fat')+'</th><th>'+T('碳水','Carbs')+'</th><th>'+T('蔬菜','Veg')+'</th><th>kcal</th></tr>'+items.map(it=>'<tr><td>'+escHtml(it.name||"")+'</td><td>'+f1(it.p)+'</td><td>'+f1(it.f)+'</td><td>'+f1(it.c)+'</td><td>'+f1(it.veg)+'</td><td>'+f1(it.kcal)+'</td></tr>').join("")
       +(items.length>1?'<tr class="tot"><td>'+T('合计','Total')+'</td><td>'+f1(tt.p)+'</td><td>'+f1(tt.f)+'</td><td>'+f1(tt.c)+'</td><td>'+f1(tt.veg)+'</td><td>'+f1(tt.kcal)+'</td></tr>':'')+'</table>':'<p class="empty">'+T('这天只记了总数','Only a total that day')+'</p>')
-    +(day.note?'<p class="muted" style="font-size:12px;margin-top:12px">'+escHtml(day.note)+'</p>':'')
+    +(day.note?'<p class="u-f12 u-mt12 muted">'+escHtml(day.note)+'</p>':'')
     +dayKeys(d))}
 
 /* the day's keys, one row of the same key: the AI's settings, a photo taken or picked for the AI (read in the
@@ -708,8 +708,8 @@ async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!==
   const name=T("饮食","food")+"-"+d+".png",blobOf=()=>new Promise(res=>drawShare(d,burn).toBlob(res,"image/png"));
   openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<img class="shimg" alt="">'
-    +'<div class="setlist" style="margin-top:12px"><button class="opt" type="button" data-shb role="switch" aria-checked="'+burn+'"><span class="sp">'+T('带上消耗和缺口','Include burn and deficit')+'</span><span class="sw" aria-hidden="true"></span></button></div>'
-    +'<div class="row" style="gap:10px;margin-top:14px"><button class="btn ghost" type="button" data-shsave style="flex:1">'+T('存到相册','Save to photos')+'</button><button class="btn" type="button" data-shgo style="flex:1">'+ICON.share+T('分享','Share')+'</button></div>');
+    +'<div class="u-mt12 setlist"><button class="opt" type="button" data-shb role="switch" aria-checked="'+burn+'"><span class="sp">'+T('带上消耗和缺口','Include burn and deficit')+'</span><span class="sw" aria-hidden="true"></span></button></div>'
+    +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
   SHEET_UP=()=>daySheet(d);
   const im=$("#sheet .shimg"),paint=()=>{im.src=drawShare(d,burn).toDataURL("image/jpeg",.85)};paint();
   $("#sheet [data-shb]").addEventListener("click",e=>{burn=!burn;e.currentTarget.setAttribute("aria-checked",burn);try{localStorage.setItem(SHB_K,burn?"1":"0")}catch(err){}buzz(8);paint()});
@@ -777,10 +777,10 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
   if(goalPriv){G[1].n=T("腰高比","WHtR");G[1].show=G[1].cur!=null&&hm?(G[1].cur/(hm*100)).toFixed(2):"–";G[2].n="BMI";G[2].show=G[2].cur!=null&&hm?(G[2].cur/hm/hm).toFixed(1):"–"}
-  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="goals4" style="grid-template-columns:1fr"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
+  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
-    return '<button data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="n" style="font-size:15px;font-weight:800">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
+    return '<button data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
       +'<span><span class="gn">'+g.n+'</span><br><span class="gv n">'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span></span></button>'}).join("")+'</div></section>'}
 /* tiles: long-press one to edit (drag to reorder, × to hide; the floating + brings hidden ones back, ✓ finishes).
    settings.tiles = {order:[k…], hidden:[k…]}; a COROS item switched off in sync settings stays hidden too. */
@@ -845,7 +845,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
       +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(last?last.y.toFixed(m.dec):"–")+'<small>'+m.unit+'</small></div><div id="mDelta">'+(last?deltaOf(m,all,chartRange):'')+'</div></div>'
       +(pts.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+pts[0].y).toFixed(m.dec)+" → "+(+pts[pts.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
-        +'<div class="row muted" style="font-size:12px;font-weight:600;margin-top:6px"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'
+        +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'
         +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+lo.toFixed(m.dec)+'</span><span class="pill">'+T('最高 ','High ')+hi.toFixed(m.dec)+'</span><span class="pill">'+pts.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');
     /* the log and sync buttons are the size of the close button, whatever the skin makes that */
@@ -962,17 +962,17 @@ function coinSheet(shopFirst){const bs=coinBadges(),tot=coinTotal();
     return '<div class="badge'+(b.pts?" got":"")+'"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+BADGE_IC[b.ic]+'</svg></span>'
       +'<div class="sp"><div class="row"><b class="sp">'+b.name+'</b><span class="n bp">'+(b.pts?'+'+fmt(b.pts):'0')+'</span></div><p class="muted">'+b.what+'</p>'
       +'<div class="bar" style="--c:'+(b.pts?'var(--ac)':'var(--muted)')+';height:6px;margin-top:6px"><i style="width:'+(pct*100)+'%"></i></div>'
-      +'<p class="muted n" style="font-size:12px;margin-top:3px">'+(n==null?T('全部拿到','All earned'):T('现在 ','Now ')+b.have+' '+b.unit+T(' · 下一档 ',' · next at ')+n+' '+b.unit)+'</p></div></div>'}).join("");
-  const plans='<div class="shopc"><div class="shopart" style="background:linear-gradient(135deg,#22C55E,#0EA5E9)"></div><div class="sp"><b>'+T('大家写的训练计划','Plans by other users')+'</b><p class="muted">'+T('用户写的训练计划，审核后上架','Training plans written by users, reviewed before they go up')+'</p></div><span class="pill">'+T('即将上线','Coming soon')+'</span></div>';
+      +'<p class="u-f12 u-mt4 muted n">'+(n==null?T('全部拿到','All earned'):T('现在 ','Now ')+b.have+' '+b.unit+T(' · 下一档 ',' · next at ')+n+' '+b.unit)+'</p></div></div>'}).join("");
+  const plans='<div class="shopc"><div class="u-art-plans shopart"></div><div class="sp"><b>'+T('大家写的训练计划','Plans by other users')+'</b><p class="muted">'+T('用户写的训练计划，审核后上架','Training plans written by users, reviewed before they go up')+'</p></div><span class="pill">'+T('即将上线','Coming soon')+'</span></div>';
   openSheet('<div class="sh-h"><h3>G</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
-    +'<div class="row" style="margin-bottom:16px;align-items:center"><span class="coinbig">'+COIN+'</span><div class="sp"><div class="big">'+gShow(tot)+'</div></div>'
+    +'<div class="u-mb16 u-ai-c row"><span class="coinbig">'+COIN+'</span><div class="sp"><div class="big">'+gShow(tot)+'</div></div>'
     +boxBtnHtml()+'</div>'
-    +'<p class="eyebrow" id="shop" style="margin-bottom:8px">'+T('主题','Themes')+'</p><div class="setlist">'+THEMES.filter(th=>themeOwned(th.id)).map(th=>{const own=themeOwned(th.id),on=(themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME)===th.id;
+    +'<p class="u-mb8 eyebrow" id="shop">'+T('主题','Themes')+'</p><div class="setlist">'+THEMES.filter(th=>themeOwned(th.id)).map(th=>{const own=themeOwned(th.id),on=(themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME)===th.id;
       const look=th.fix||document.documentElement.dataset.mode||"light";
       return '<button class="thc'+(on?' on':'')+'" data-act="theme"'+(themeOwned(th.id)?'':' data-hold')+' data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.lamp?BULB:'')+(th.fix?'':SUNMOON)
-        +(on?'<span class="thok on" aria-label="'+T('使用中','In use')+'">'+ICON.check+'</span>':own?'<span class="thok" aria-hidden="true"></span>':'<span class="pill'+(tot>=th.price?' ac':'')+'">'+COIN+' '+th.price+'</span>')+'</button>'}).join("")+'</div><div style="height:18px"></div>'
-    +'<p class="eyebrow" style="margin-bottom:8px">'+T('训练计划','Training plans')+'</p><div class="setlist" style="margin-bottom:18px">'+plans+'</div>'
-    +'<p class="eyebrow" style="margin-bottom:8px">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>');
+        +(on?'<span class="thok on" aria-label="'+T('使用中','In use')+'">'+ICON.check+'</span>':own?'<span class="thok" aria-hidden="true"></span>':'<span class="pill'+(tot>=th.price?' ac':'')+'">'+COIN+' '+th.price+'</span>')+'</button>'}).join("")+'</div><div class="u-h18"></div>'
+    +'<p class="u-mb8 eyebrow">'+T('训练计划','Training plans')+'</p><div class="u-mb16 setlist">'+plans+'</div>'
+    +'<p class="u-mb8 eyebrow">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>');
   holdOpen($("#sheet .coinbig"),openCheat);
   if(shopFirst)setTimeout(()=>{const el=document.getElementById("shop");if(el)el.scrollIntoView({block:"start"})},50)}
 /* ---------- sheet ---------- */
@@ -1001,7 +1001,7 @@ function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+
     +sw("glass",glassOn(),ICON.spark,T('半透明玻璃','Translucent glass'))+sw("dust",dustOn(),ICON.dust,T('四天没练就落灰','Dust after four days off'))
     +sw("fx",fxOn(),ICON.spark,T('庆祝效果','Celebrations'))+'</div>'
     /* the light of the lamp themes: its colour temperature, or the colour of the song's cover; greyed out on other themes */
-    +'<p class="eyebrow" style="margin:14px 0 8px">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
+    +'<p class="u-mt12 u-mb8 eyebrow">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
     +'<span class="lampk" role="radiogroup">'+LAMP_STOPS.map(([k,c])=>'<button type="button" class="lk" data-k="'+k+'" role="radio" aria-checked="'+(lampK()===k)+'" style="--c:rgb('+c+')" aria-label="'+k+'"'+(lampTheme()?'':' disabled')+'></button>').join("")+'</span></div>'
 +sw("lampcov",lampCov(),ICON.covlamp,T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>');CUR_SHEET=fxSheet;
   const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("click",e=>{const b=e.target.closest(".lk");if(!b||!lampTheme())return;try{localStorage.setItem(PK+"lampk:"+lampTh(),b.dataset.k)}catch(err){}
@@ -1040,12 +1040,12 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     menu=(act,ic,t)=>'<button class="opt" data-act="'+act+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>',
     head=(t,first)=>'<p class="eyebrow" style="margin:'+(first?"0":"18px")+' 0 8px">'+t+'</p>';
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
-    +(typeof inboxCount==="function"&&inboxCount()?'<div class="setlist" style="margin-bottom:16px"><button class="opt" data-act="inbox">'+INBOX_ICON+'<span class="sp">'+T('信箱','Inbox')+'</span>'+(inboxUnread()?'<b class="ibadge in">'+inboxUnread()+'</b>':'')+ICON.right+'</button></div>':'')
+    +(typeof inboxCount==="function"&&inboxCount()?'<div class="u-mb16 setlist"><button class="opt" data-act="inbox">'+INBOX_ICON+'<span class="sp">'+T('信箱','Inbox')+'</span>'+(inboxUnread()?'<b class="ibadge in">'+inboxUnread()+'</b>':'')+ICON.right+'</button></div>':'')
     +head(T('外观','Appearance'),1)
-    +("fixed" in document.documentElement.dataset?'':'<div class="seg" style="margin-bottom:8px">'+[["auto",T("跟随手机","Phone")],["light",T("亮","Light")],["dark",T("暗","Dark")]].map(([k,l])=>'<button data-act="mode" data-m="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join("")+'</div>')
-    +'<div class="seg langseg" translate="no" style="margin-bottom:8px">'+[["zh","简中"],["zht","繁中"],["en","Eng"]].map(([k,l])=>'<button data-act="lang" data-l="'+k+'" aria-pressed="'+((HANT?"zht":LANG)===k)+'">'+l+'</button>').join("")+'</div>'
+    +("fixed" in document.documentElement.dataset?'':'<div class="u-mb8 seg">'+[["auto",T("跟随手机","Phone")],["light",T("亮","Light")],["dark",T("暗","Dark")]].map(([k,l])=>'<button data-act="mode" data-m="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join("")+'</div>')
+    +'<div class="u-mb8 seg langseg" translate="no">'+[["zh","简中"],["zht","繁中"],["en","Eng"]].map(([k,l])=>'<button data-act="lang" data-l="'+k+'" aria-pressed="'+((HANT?"zht":LANG)===k)+'">'+l+'</button>').join("")+'</div>'
     +'<div class="setlist">'+(IN_APP?'<button class="opt" data-act="full" role="switch" aria-checked="'+fullOn()+'">'+ICON.expand+'<span class="sp">'+T('全屏','Full screen')+'</span><span class="sw" aria-hidden="true"></span></button>':'')
-    +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('主题 · G 分商店','Themes · barGain store')+'</span><b class="n" style="font-size:15px">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button>'
+    +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('主题 · G 分商店','Themes · barGain store')+'</span><b class="u-f15 n">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button>'
     +'<button class="opt" data-act="iconmenu"><img class="opt-ic" src="'+iconSrc()+'" alt=""><span class="sp">'+T('App 图标','App icon')+'</span>'+ICON.right+'</button>'
     +menu("fxmenu",ICON.spark,T('特效','Effects'))+'</div>'
     +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.spark,T("训练计划","Training plan"))+'</div>'
@@ -1055,16 +1055,16 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     +head(T('音乐','Music'))+'<div class="setlist">'+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"))+'</div>'
     +head(T('分享','Share'))+'<div class="setlist">'+menu("board",ICON.share,T("看板","Board"))+'</div>'
     +head(T('备份','Backup'))+'<div class="setlist">'+row("p1:backup",ICON.cloud,T("备份进度","Backup"))+'</div>'
-    +'<p class="muted" data-fpsver style="font-size:12px;text-align:center;margin-top:18px">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'</p>');CUR_SHEET=meSheet}
+    +'<p class="u-f12 u-tc u-mt16 muted" data-fpsver>'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'</p>');CUR_SHEET=meSheet}
 /* Settings › Food log: everything about the food diary in one place */
 function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',t=today();
   const ai=typeof aiReady==="function"&&aiReady(),trip=!!(state.settings.trip&&state.settings.trip.on);
   openSheet('<div class="sh-h"><h3>'+T('饮食记账','Food log')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="setlist">'+row("p1:ai",ICON.spark,T("AI 拍照记账","AI photo logging"),ai?'<i class="dot-on" aria-label="'+T("已开启","On")+'"></i>':'')
     +row("p1:table",ICON.table,T("饮食表格","Food table"))+row("p1:aifmt",ICON.spark,T("给 AI 的记账格式","Format for your food-logging AI"))+'</div>'
-    +'<p class="eyebrow" style="margin:18px 0 8px">'+T('每日目标','Daily targets')+'</p><div class="setlist">'
-    +RING.map(r=>row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="n muted" style="font-size:13px">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
-    +'<p class="eyebrow" style="margin:18px 0 8px">'+T('消耗','Burn')+'</p><div class="setlist">'+row("p1:watch",ICON.pulse,T("手表热量","Watch calories"),'<b class="muted" style="font-size:13px">'+(state.settings.watchFull?T("全算","In full"):T("打折","Discounted"))+'</b>')
+    +'<p class="u-mt16 u-mb8 eyebrow">'+T('每日目标','Daily targets')+'</p><div class="setlist">'
+    +RING.map(r=>row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="u-f13 n muted">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
+    +'<p class="u-mt16 u-mb8 eyebrow">'+T('消耗','Burn')+'</p><div class="setlist">'+row("p1:watch",ICON.pulse,T("手表热量","Watch calories"),'<b class="u-f13 muted">'+(state.settings.watchFull?T("全算","In full"):T("打折","Discounted"))+'</b>')
     +row("p1:trip",ICON.cloud,T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>');CUR_SHEET=dietSheet}
 /* ---------- header, dock, routing ---------- */
 /* the page title shrinks to fit beside the header buttons (wide theme fonts, long English words) */
