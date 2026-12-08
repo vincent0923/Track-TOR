@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>薄g 隐私说明 · bG privacy</title>
+<style>
+:root{--bg:#F6F5F1;--ink:#22242A;--muted:#62656C;--line:rgba(0,0,0,.1)}
+@media (prefers-color-scheme:dark){:root{--bg:#16171A;--ink:#ECEDEF;--muted:#A3A6AD;--line:rgba(255,255,255,.12)}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Noto Sans SC",sans-serif}
+main{max-width:640px;margin:0 auto;padding:32px 16px 48px}
+h1{font-size:24px;margin:0 0 8px}h2{font-size:17px;margin:24px 0 4px}
+p,li{color:var(--ink)}small{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>薄g 隐私说明</h1>
+<small>2026-12-08</small>
+<h2>你的数据在哪里</h2>
+<p>训练、身体数据和饮食记录都只存在你手机上的薄g 里。薄g 没有自己的服务器，开发者看不到你的任何数据。</p>
+<h2>读哪些健康数据</h2>
+<p>连上高驰、Strava 或 Health Connect 后，薄g 只读取体重、步数、活动热量、运动记录、睡眠时长、静息心率和 HRV，用来算每天的热量消耗和缺口、画统计图，只读不写。</p>
+<h2>云备份</h2>
+<ul>
+<li><b>Google Drive</b>：你用自己的 Google 账号登录后，薄g 每天把一份存档表格存进你 Google Drive 的「薄g 备份」文件夹，留最近 30 天。薄g 只申请 <code>drive.file</code> 权限，只能看到它自己存的这些文件，看不到你 Drive 里的其他东西。</li>
+<li><b>Firebase</b>：存进你自己建的 Firebase 数据库，上传前在手机上用你设的密码加密。</li>
+</ul>
+<p>备份只用来让你自己恢复记录，不会分享给任何人。断开后不再上传；已存的文件可以在你的 Google Drive 或 Firebase 里自己删除。</p>
+<h2>联系</h2>
+<p>有问题请在 <a href="https://github.com/vincent0923/Track-TOR/issues">GitHub</a> 上留言。</p>
+<hr>
+<h1>bG privacy</h1>
+<h2>Where your data lives</h2>
+<p>Your workouts, body numbers and food logs stay in bG on your phone. bG has no server of its own, and the developer can't see any of your data.</p>
+<h2>Health data it reads</h2>
+<p>Once you connect COROS, Strava or Health Connect, bG reads only weight, steps, active calories, workouts, sleep time, resting heart rate and HRV. It uses them for each day's burn and calorie gap and for the charts, and never writes anything back.</p>
+<h2>Cloud backup</h2>
+<ul>
+<li><b>Google Drive</b>: once you sign in with your own Google account, bG saves one archive spreadsheet a day to the 「薄g 备份」 folder in your Google Drive and keeps the latest 30. It asks only for <code>drive.file</code> access, so it can see only the files it saved there and nothing else in your Drive.</li>
+<li><b>Firebase</b>: saved to a Firebase database you set up yourself, encrypted on the phone with a code you choose before it goes up.</li>
+</ul>
+<p>Backups are only for you to restore your records and are never shared. Disconnecting stops new uploads; you can delete saved copies yourself in your Google Drive or Firebase.</p>
+<h2>Contact</h2>
+<p>Questions: leave a note on <a href="https://github.com/vincent0923/Track-TOR/issues">GitHub</a>.</p>
+</main>
+</body>
+</html>
