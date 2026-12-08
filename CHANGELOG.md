@@ -6,6 +6,14 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.13a] — 2026-12-08
+
+### 改动 / Changed
+- 📅 **日历「今日」键像点了今天一样**：回到当月并选中今天，下面马上露出今天的训练记录，今天那一格放大、缩小、再回原样。
+  The calendar's Today key now acts like a tap on today: it goes back to this month, selects today so today's training shows underneath, and the day pulses bigger, smaller, then settles.
+- ✉️ **信箱不再占顶栏一个键**：有未读信时，只在右上角人像键的右上角出现数字角标；点进设定，最上面就是信箱。
+  The inbox no longer takes a key in the header: unread letters show as a number badge on the person key, and the inbox sits at the top of Settings.
+
 ## [v2.12a] — 2026-12-08
 
 ### 新增 / Added

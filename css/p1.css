@@ -39,6 +39,7 @@ h1,h2,h3,p{margin:0}
 /* the title is the page's dock icon, drawn large in the ink colour */
 .top h1 svg{display:block;width:40px;height:40px;margin-top:4px;stroke-width:2.2}
 .top .tr{display:flex;gap:8px;align-items:center}
+:root[data-theme="braun"] .top .tr{gap:16px}
 .circ{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow),var(--lit);transition:transform .25s var(--spring)}
 .circ:active{transform:scale(.9)}
 .circ svg{width:18px;height:18px}
@@ -542,8 +543,8 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 /* calendar, sized like the SplitFlow event calendar: small round days; a trained day is tinted in its day's colour */
 .cal .wk-h{margin-bottom:8px;min-height:34px}
 .cal .calnow{flex:none;width:auto;height:30px;padding:0 16px;font-size:13px}
-.cal .dd b.tpop{animation:tPop .7s var(--spring)}
-@keyframes tPop{0%{scale:1}35%{scale:1.45}100%{scale:1}}.cal .wk-h b{font-size:15px}
+.cal .dd b.tpop{animation:tPop .8s ease-out}
+@keyframes tPop{0%{scale:1}25%{scale:1.45}50%{scale:.88}75%{scale:1.12}100%{scale:1}}.cal .wk-h b{font-size:15px}
 .cal .days{row-gap:4px}
 .cal .dw{font-size:12px;padding-bottom:2px}
 .cal .dd{padding:0;gap:0}
@@ -1880,11 +1881,9 @@ html.vt-page main{view-transition-name:page}
 .mchart .cycband{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--cyc,var(--bad)) 10%,transparent);pointer-events:none}
 .mini.cyck[aria-pressed="true"]{color:var(--cyc,var(--bad))}
 .mini.cyck[aria-pressed="true"] svg path{fill:currentColor}
-/* the inbox (js/inbox.js): the header envelope with the number unread; letters that open in place */
-#inboxBtn{position:relative}
-#inboxBtn[hidden]{display:none}
-#inboxBtn svg{width:20px;height:20px}
-.ibadge{position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--ac);color:var(--on-ac);font-size:12px;font-weight:700;line-height:16px;text-align:center;font-style:normal}
+/* the inbox (js/inbox.js): the number unread on the person key; letters that open in place */
+#meBtn{position:relative;overflow:visible}
+.ibadge{position:absolute;top:-4px;right:-4px;z-index:1;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--ac);color:var(--on-ac);font-size:12px;font-weight:700;line-height:16px;text-align:center;font-style:normal}
 .ibadge.in{position:static;margin-right:4px}
 .inbox{display:flex;flex-direction:column;gap:8px}
 .letter{border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}

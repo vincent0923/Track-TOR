@@ -1,5 +1,5 @@
 /* The in-app inbox: small letters about something the app did on its own, for whoever wants to know why. Nothing pops
-   up: an envelope appears in the header with the number unread (gone once they're read), and Settings keeps the
+   up: the person key in the header wears the number unread (gone once they're read), and Settings keeps the
    letters to read again. Each letter is stored as data (its kind and figures, in tracktor-p1-inbox, this phone only,
    the newest 30 for 60 days) and written out when opened, so it follows the language.
    Kinds: "stale" — a session left half done was put away at 4 am (js/p1.js heroCloseStale). */
@@ -18,9 +18,11 @@ function body(m){if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.da
     +'<div class="setlist"><button class="opt" data-inday="'+m.d+'">'+(typeof ICON!=="undefined"?ICON.dumbbell:'')+'<span class="sp">'+md+'</span>'+(typeof ICON!=="undefined"?ICON.right:'')+'</button></div>'
     +'<p>'+(m.free?T('下次排练习时，这几组也会一起参考。','Your next sessions will build on these sets too.')
       :T('你可以重新再练一次'+name+'。','You can do '+name+' again whenever you like.'))+'</p>'}
-/* the header key: only while something is unread */
-function paint(){const b=document.getElementById("inboxBtn");if(!b)return;const n=unread();b.hidden=!n;
-  if(n)b.innerHTML=ENV+'<b class="ibadge">'+(n>9?"9+":n)+'</b>';b.setAttribute("aria-label",T("信箱","Inbox")+(n?" · "+n:""))}
+/* no key of its own: while something is unread, the person key (Settings, where the inbox is) wears the number */
+function paint(){const b=document.getElementById("meBtn");if(!b)return;const n=unread();let g=b.querySelector(".ibadge");
+  if(!n){if(g)g.remove();b.setAttribute("aria-label",T("设定","Settings"));return}
+  if(!g){g=document.createElement("b");g.className="ibadge";b.appendChild(g)}g.textContent=n>9?"9+":n;
+  b.setAttribute("aria-label",T("设定","Settings")+" · "+T("信箱","Inbox")+" "+n)}
 let openId=null;
 function render(){const l=list(),host=document.getElementById("sheetBody");if(!host)return;
   host.innerHTML='<div class="sh-h"><h3>'+T("信箱","Inbox")+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
@@ -30,8 +32,7 @@ function open(){openId=null;const l=list(),f=l.find(m=>!m.r);if(f){openId=f.id;r
 function read(id){const l=load(),m=l.find(x=>x.id===id);if(m&&!m.r){m.r=1;save(l);paint()}}
 window.inboxAdd=m=>{const l=load();if(l.some(x=>x.id===m.id))return;l.push(Object.assign({t:Date.now()},m));save(l.sort((a,b)=>b.t-a.t).slice(0,KEEP));paint()};
 window.inboxOpen=open;window.inboxCount=()=>list().length;window.inboxUnread=unread;window.INBOX_ICON=ENV;
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-letter],[data-inday],#inboxBtn");if(!t)return;
-  if(t.id==="inboxBtn"){if(typeof buzz==="function")buzz(8);if(typeof SFX!=="undefined")SFX.tap();open();return}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-letter],[data-inday]");if(!t)return;
   if(t.dataset.inday){const d=t.dataset.inday;closeSheet(true);p1OpenDay(d);return}
   const id=t.dataset.letter;openId=openId===id?null:id;if(openId)read(id);if(typeof SFX!=="undefined")SFX.tap();render()});
 document.addEventListener("DOMContentLoaded",paint);addEventListener("storage",e=>{if(e.key===KEY)paint()});

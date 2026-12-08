@@ -1109,9 +1109,9 @@ $("#syncBtn").addEventListener("click",()=>p1Sync(false));
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(arrEdit&&b.closest(".dtiles")&&a!=="arrhide")return;
   if(a==="month"){monthOpen=!monthOpen;monthOff=0;weekOff=0;fsRender("cal");miniSize()}
-  /* Today: back to this week or month; already there, it opens today */
-  else if(a==="caltoday"){const away=monthOff||weekOff;monthOff=0;weekOff=0;if(away)fsReset("cal");else SFX.tap();buzz(8);
-    /* back on this month, today swells and settles so the eye finds it */
+  /* Today: back to this week or month and pick today, as if its day were tapped: its strip of what was done shows */
+  else if(a==="caltoday"){const away=monthOff||weekOff;monthOff=0;weekOff=0;calSel=today();if(away)fsReset("cal");else{SFX.tap();fsRender("cal")}buzz(8);
+    /* today swells, dips and settles so the eye finds it */
     setTimeout(()=>{const t=document.querySelector('.fstack[data-fs="cal"] .fs-top .dd.today b')||document.querySelector('.cal .dd.today b');
       if(t){t.classList.remove("tpop");void t.offsetWidth;t.classList.add("tpop")}},away?280:0)}
   else if(a==="dietnow"){dietGrp=0;fsReset("diet")}
