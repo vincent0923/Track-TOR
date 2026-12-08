@@ -79,7 +79,8 @@
 /* the grain the dock shows, on every panel: a mid-grey version of the texture, so on the light enamel it reads as
    both darker and lighter specks the way the light specks read on the black dock */
 :root[data-theme="braun"]{--grain-c:url(../../img/tex-grain.webp)}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.card,.tile,.hero.dark,.sheet .panel,.mask .sheet,.mini-pl){background:var(--grain-c),var(--mat);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal;border:1px solid rgba(40,38,34,.1);box-shadow:none}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.card,.tile,.hero.dark,.sheet .panel,.mask .sheet,.mini-pl):where(:not(.mini-pl)){background:var(--grain-c),var(--mat);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal;border:1px solid rgba(40,38,34,.1);box-shadow:none}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.card,.tile,.hero.dark,.sheet .panel,.mask .sheet,.mini-pl):where(.mini-pl){--mp-bg:var(--grain-c),var(--mat);--mp-bg-size:200px 200px,100% 100%;--mp-bg-blend:soft-light,normal;--mp-border:1px solid rgba(40,38,34,.1);--mp-shadow:none}
 :root[data-theme="braun"][data-gloss][data-gloss] .tile:active{transform:none;box-shadow:none}
 :root[data-theme="braun"][data-gloss][data-gloss] .dark:not(.hero){background:var(--grain),#1C1B18;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;border:0;box-shadow:0 2px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85)}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.fs-peek i,.fstack[data-fs="hero"] .fs-peek i){background:#E4E1D6;border:1px solid rgba(40,38,34,.1);box-shadow:none}

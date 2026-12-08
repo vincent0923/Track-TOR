@@ -12,7 +12,8 @@
   --well:inset 0 1px 3px rgba(0,0,0,.25);
   --disp:"Lucida Grande","Lucida Sans Unicode","Helvetica Neue",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",Verdana,sans-serif;--num:var(--disp);--body:var(--disp);color-scheme:light}
 :root[data-theme="aqua"] body{background:var(--pin)}
-:root[data-theme="aqua"] .card,:root[data-theme="aqua"] .tile,:root[data-theme="aqua"] .sheet .panel,:root[data-theme="aqua"] .mask .sheet,:root[data-theme="aqua"] .mini-pl{background:var(--card);border:0;border-radius:12px;box-shadow:var(--win-sh);color:var(--ink)}
+:root[data-theme="aqua"] .card,:root[data-theme="aqua"] .tile,:root[data-theme="aqua"] .sheet .panel,:root[data-theme="aqua"] .mask .sheet{background:var(--card);border:0;border-radius:12px;box-shadow:var(--win-sh);color:var(--ink)}
+:root[data-theme="aqua"] .mini-pl{--mp-bg:var(--card);--mp-border:0;--mp-radius:12px;--mp-shadow:var(--win-sh);--mp-ink:var(--ink);--mp-bg-size:initial}
 :root[data-theme="aqua"] .hero.dark,:root[data-theme="aqua"] .dark:not(.hero){background:var(--metal);border:0;border-radius:12px;box-shadow:var(--win-sh);color:#33383F;--muted:#5A5F67;--track:rgba(51,56,63,.14);text-shadow:0 1px 0 rgba(255,255,255,.55)}
 :root[data-theme="aqua"] .glowring{display:none}
 :root[data-theme="aqua"] h1,:root[data-theme="aqua"] .hero h2,:root[data-theme="aqua"] .big,:root[data-theme="aqua"] .tile .tv,:root[data-theme="aqua"] .f-num b,:root[data-theme="aqua"] .stats b{font-weight:700;letter-spacing:-.01em}

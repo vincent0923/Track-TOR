@@ -1,0 +1,15 @@
+/* Part: the mini player (.mini-pl) — the capsule above the tab bar with the song's cover, its name and the play keys.
+   Its face comes only from the knobs below. A theme sets knobs on it, e.g.
+     :root[data-theme="x"] .mini-pl{--mp-bg:…;--mp-radius:…}
+   and never restyles .mini-pl itself. Places that change it (the focus page's thin bar, the big player) set the same
+   knobs. This file loads before p1.css, so those places keep the last word. Settings › Effects › see-through glass
+   still paints over all of it.
+
+   the capsule   --mp-bg (any background, layers too) · --mp-bg-size · --mp-bg-blend · --mp-ink (left unset: the
+                 colour of the page) · --mp-border · --mp-radius · --mp-shadow · --mp-rim (a hairline drawn inside the
+                 edge, so it shows on a page of the same colour) */
+.mini-pl{
+  --mp-bg:var(--card);--mp-bg-size:auto;--mp-bg-blend:normal;--mp-border:1px solid var(--line);--mp-radius:24px;
+  --mp-shadow:var(--shadow),var(--lit);--mp-rim:1px solid color-mix(in srgb,var(--ink) 13%,transparent);
+  background:var(--mp-bg);background-size:var(--mp-bg-size);background-blend-mode:var(--mp-bg-blend);color:var(--mp-ink);
+  border:var(--mp-border);border-radius:var(--mp-radius);box-shadow:var(--mp-shadow);outline:var(--mp-rim);outline-offset:-1px}

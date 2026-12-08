@@ -680,7 +680,7 @@ html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
 .bk.hot .bks i{filter:brightness(1.12)}
 /* mini player: a capsule above the tab bar (art, title, play/pause, next, a hairline of progress); tap for the full player */
 .mini-pl{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(calc(-50% + var(--sx,0px)));transition:transform .4s var(--spring);z-index:19;width:min(calc(100vw - 32px),448px);height:70px;
-  display:flex;align-items:center;gap:8px;padding:8px 8px 8px 8px;border-radius:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow),var(--lit);overflow:hidden;cursor:pointer;animation:mpIn .5s var(--spring)}
+  display:flex;align-items:center;gap:8px;padding:8px 8px 8px 8px;overflow:hidden;cursor:pointer;animation:mpIn .5s var(--spring)}
 @keyframes mpIn{from{opacity:0;transform:translate(-50%,16px) scale(.96)}}
 .has-mini .wrap{padding-bottom:calc(204px + env(safe-area-inset-bottom))}
 /* the song's cover in the player and the mini player: square, like a Cover Flow record (MD, CD and LP dress it their
@@ -757,8 +757,8 @@ html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
 .sp-ctl .sp-mode.on::after{content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ac)}
 /* during a session the same player becomes a slim bar under the progress dots: out of the way of the tick, and a sideways
    swipe on it changes the song rather than the exercise */
-.focus.on ~ .mini-pl{z-index:31;top:calc(66px + var(--sat));bottom:auto;height:50px;padding:8px 8px 8px 8px;border-radius:16px;
-  background:var(--card);box-shadow:0 6px 18px -10px rgba(0,0,0,.35);border-color:transparent}
+.focus.on ~ .mini-pl{z-index:31;top:calc(66px + var(--sat));bottom:auto;height:50px;padding:8px 8px 8px 8px;
+  --mp-radius:16px;--mp-bg:var(--card);--mp-shadow:0 6px 18px -10px rgba(0,0,0,.35);--mp-border:1px solid transparent;--mp-bg-size:initial}
 .focus.on ~ .mini-pl .mp-art{width:38px;height:38px;border-radius:0}
 .focus.on ~ .mini-pl .mp-t b{font-size:13px}
 .mini-pl.flick .mp-art{animation:mpFlick .45s var(--spring)}
@@ -837,7 +837,7 @@ html.groove .hero .hgo{animation:grooveKey calc(var(--beat,.52s) * 2) ease-in-ou
 /* the big player card (training page, calendar folded): cover on the left, title over previous / play / next */
 .mp-p{display:none}
 .mini-pl{transition:transform .4s var(--spring),height .45s var(--spring),border-radius .45s var(--spring),padding .45s var(--spring)}
-:not(.infocus.infocus) > body.mini-big .mini-pl{height:184px;display:grid;grid-template-columns:136px repeat(4,minmax(0,1fr));grid-template-rows:1fr auto;column-gap:8px;row-gap:4px;padding:16px 16px 16px 16px;border-radius:24px;align-items:center}
+:not(.infocus.infocus) > body.mini-big .mini-pl{height:184px;display:grid;grid-template-columns:136px repeat(4,minmax(0,1fr));grid-template-rows:1fr auto;column-gap:8px;row-gap:4px;padding:16px 16px 16px 16px;--mp-radius:24px;align-items:center}
 :not(.infocus.infocus) > body.mini-big .mini-pl .mp-art{grid-row:1/3;width:136px;height:136px;border-radius:0;box-shadow:0 10px 22px -10px rgba(0,0,0,.45)}
 :not(.infocus.infocus) > body.mini-big .mini-pl .mp-art svg{width:44px;height:44px}
 :not(.infocus.infocus) > body.mini-big .mini-pl .mp-t{grid-column:2/6;align-self:end;padding-left:8px}
@@ -1012,9 +1012,10 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 :root[data-gloss][data-gloss] :is(.card,.tile,.sheet .panel,.mask .sheet,.mini-pl){--gb:var(--card)}
 :root[data-gloss][data-gloss] .hero.hero.hero{--gb:var(--g-hero,var(--card))}
 :root[data-gloss][data-gloss] .dark:not(.hero){--gb:var(--g-dk,var(--dark-solid))}
-:root[data-gloss][data-gloss] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl){
+:root[data-gloss][data-gloss] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl):where(:not(.mini-pl)){
   background:var(--g-slab),linear-gradient(180deg,color-mix(in srgb,var(--gb) 80%,#fff) 0%,var(--gb) 42%,color-mix(in srgb,var(--gb) 86%,#000) 100%);
   border:1px solid var(--g-rim);box-shadow:inset 0 1px 0 var(--g-inset),inset 0 -1px 0 rgba(0,0,0,.14),0 2px 3px rgba(0,0,0,.22),0 12px 24px -12px rgba(0,0,0,.5)}
+:root[data-gloss][data-gloss] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl):where(.mini-pl){--mp-bg:var(--g-slab),linear-gradient(180deg,color-mix(in srgb,var(--gb) 80%,#fff) 0%,var(--gb) 42%,color-mix(in srgb,var(--gb) 86%,#000) 100%);--mp-border:1px solid var(--g-rim);--mp-shadow:inset 0 1px 0 var(--g-inset),inset 0 -1px 0 rgba(0,0,0,.14),0 2px 3px rgba(0,0,0,.22),0 12px 24px -12px rgba(0,0,0,.5);--mp-bg-size:initial}
 /* boards with light text (and the pocket screen) take the darker glass */
 :root[data-gloss][data-gloss] .dark:not(.hero){--g-slab:linear-gradient(180deg,rgba(255,255,255,.24) 0,rgba(255,255,255,.06) 58px,rgba(255,255,255,0) 59px);--g-inset:rgba(255,255,255,.3);--g-rim:rgba(0,0,0,.6)}
 
@@ -1278,7 +1279,6 @@ html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 /* blank rows that keep a short archive card as tall as a full one: same box as a day row, nothing shown */
 .dl .dlpad{display:block;visibility:hidden;padding:12px 2px;border-top:1px solid transparent;font-size:15px;font-weight:700;line-height:inherit}
 /* the mini player keeps a hairline rim in every theme, so its edge shows on a page of the same colour (the focus page, dark themes) */
-.mini-pl.mini-pl{outline:1px solid color-mix(in srgb,var(--ink) 13%,transparent);outline-offset:-1px}
 /* the training card's fold: a small chevron centred under the moves (the top of the card flips) */
 .hcard .hbot,.cal .hbot{display:grid;width:44px;height:22px;margin:2px auto -8px;color:var(--muted);background:none;border:0;padding:0}
 .hcard .hbot svg,.cal .hbot svg{width:16px;height:16px}

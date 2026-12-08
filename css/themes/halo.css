@@ -32,7 +32,8 @@
   --gl-dock:#2B241D;--gl-mp:#2C251E}
 :root[data-theme="halo"] body{background:var(--glow),var(--bg)}
 /* glass slabs: cards, tiles, the hero, sheets, the player */
-:root[data-theme="halo"] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl).hx,:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);box-shadow:var(--hx-cin),var(--hx-drop);color:var(--ink)}
+:root[data-theme="halo"] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl).hx:where(:not(.mini-pl)),:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl):where(:not(.mini-pl)){background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);box-shadow:var(--hx-cin),var(--hx-drop);color:var(--ink)}
+:root[data-theme="halo"] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl).hx:where(.mini-pl),:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl):where(.mini-pl){--mp-bg:var(--hx-fill),var(--card);--mp-border:1px solid var(--hx-rim);--mp-shadow:var(--hx-cin),var(--hx-drop);--mp-ink:var(--ink);--mp-bg-size:initial}
 :root[data-theme="halo"][data-theme] :is(.sheet .panel,.mask .sheet){background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);box-shadow:inset 0 1px 0 var(--hx-rim),0 -10px 40px -10px rgba(0,0,0,.35)}
 /* keys: the same glass, smaller; the primary ones glow warm on the wall below */
 :root[data-theme="halo"][data-theme] :is(.circ,.mini,.fsreset,.btn.ghost,.pill,.opt,.thc,.preset,.xitem,.shopc,.badge,.coinchip,.f-sets i:not(.cur):not(.dn)):where(:not(.circ,.mini,.btn)){background:var(--hx-fill);border:1px solid var(--hx-rim);color:var(--ink);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop)}
@@ -48,7 +49,8 @@
 /* corners: glass keys are soft rectangles, as in the photo */
 :root[data-theme="halo"][data-theme] :is(.btn,.hgo,.calnow):where(:not(.circ,.mini,.btn)){border-radius:16px}
 :root[data-theme="halo"][data-theme] :is(.btn,.hgo,.calnow):where(.btn){--btn-radius:16px}
-:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl){border-radius:24px}
+:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl):where(:not(.mini-pl)){border-radius:24px}
+:root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl):where(.mini-pl){--mp-radius:24px}
 /* the dock: a glass bar, the highlight a brighter pane with the glow under it; concentric (14 + 7) */
 :root[data-theme="halo"] .dock{--dock-bg:var(--hx-fill),var(--card);--dock-border:1px solid var(--hx-rim);--dock-radius:24px;--dock-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop);--dock-ink:var(--muted);--dock-ink-on:var(--ink);--dock-pc-bg:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));--dock-pc-border:1px solid var(--hx-rim);--dock-pc-radius:16px;--dock-pc-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
 :root[data-theme="halo"][data-mode="dark"] .dock{--dock-pc-bg:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent))}
