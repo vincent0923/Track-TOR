@@ -141,21 +141,30 @@ const bkSum=j=>{const n=Object.values(j.sessions).filter(s=>s&&s.done).length,m=
 window.p1BkSum=bkSum;window.p1Import=j=>applyImport(j);
 /* closing a cloud backup's panel comes back here, and from here back to the menu it was opened from */
 const BKF_K=LS+"-p1-expf",bkFmt=()=>{try{return localStorage.getItem(BKF_K)==="md"?"md":"csv"}catch(e){return "csv"}};
+const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+/* advanced export: pick the kinds and CSV or MD (js/archive.js); a file with only some kinds still imports, adding to what is there */
+function openExport(){
+  const S=sheet(T("高级导出","Advanced export"),archCatsHtml()+'<div class="seg u-mt12" data-bkf>'+[["csv","CSV"],["md","MD"]].map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===bkFmt())+'">'+l+'</button>').join("")+'</div>',
+    '<button class="btn recsave" type="button" data-exgo aria-label="'+T("导出","Export")+'">'+DL_ICON+'</button>',
+    T("这不只是一份存档，也是你自己的健康数据：训练、体重、睡眠、饮食，一天一天都在里面。可以发给你的 AI，和它讨论你的健身计划和饮食计划。MD 格式 AI 读起来最顺。只挑了几类的文件也能导回薄g，只补上文件里有的日子，别的不动。",
+      "This is more than a backup: it's your own health data, your workouts, weight, sleep and food, day by day. Send it to your AI to talk over your training and eating plans; MD reads best for an AI. A file with only some kinds imports back into bG too, adding just the days it holds and leaving the rest alone."));
+  archCatsBind(S.q("[data-expc]"));
+  S.q("[data-bkf]").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;try{localStorage.setItem(BKF_K,b.dataset.f)}catch(err){}
+    S.q("[data-bkf]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));buzz(8)});
+  S.q("[data-exgo]").addEventListener("click",()=>saveBackup({md:bkFmt()==="md"}))}
 function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBackupTs();
   const S=sheet(T("备份进度","Backup"),''
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
-    +archCatsHtml()+'<div class="seg u-mt12" data-bkf>'+[["csv","CSV"],["md","MD"]].map(([k,l],i)=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===bkFmt())+'">'+l+'</button>').join("")+'</div>'
-    +'<button class="u-b48 btn u-mt12" type="button" data-bksave>'+T("导出存档","Export archive")+'</button>'
+    +'<div class="u-g8 row"><button class="u-b48 u-grow btn" type="button" data-bksave aria-label="'+T("导出存档","Export archive")+'">'+DL_ICON+'</button>'
+    +'<button class="u-b48 u-grow btn ghost" type="button" data-bkadv aria-label="'+T("高级导出","Advanced export")+'">'+ICON.sliders+'</button></div>'
     +'<button class="u-b48 btn ghost" type="button" data-bkload>'+T("从存档恢复","Restore from archive")+'</button><input type="file" accept=".csv,.md,.txt,text/csv,text/markdown,text/plain" data-bkfile hidden>'
     +'<p class="calc-msg" id="bkm"></p><div class="u-g8 row" id="bkc" hidden><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="u-bauto btn recsave" type="button" data-bkyes data-hold>'+T("导入","Import")+'</button></div>'
     +(typeof cloudRows==="function"?'<p class="u-mt16 u-mb8 eyebrow">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
     ,'<span></span>',T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone."));
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;S.m.remove();P1_BACK=()=>openBackup(back);OPEN[b.dataset.cloud]()});
   let pending=null;
-  S.q("[data-bksave]").addEventListener("click",()=>saveBackup({md:bkFmt()==="md"}));
-  archCatsBind(S.q("[data-expc]"));
-  S.q("[data-bkf]").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;try{localStorage.setItem(BKF_K,b.dataset.f)}catch(err){}
-    S.q("[data-bkf]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));buzz(8)});
+  S.q("[data-bksave]").addEventListener("click",()=>saveBackup({cats:ARCH_CATS.map(c=>c[0])}));
+  S.q("[data-bkadv]").addEventListener("click",()=>{S.m.remove();P1_BACK=()=>openBackup(back);openExport()});
   S.q("[data-bkload]").addEventListener("click",()=>S.q("[data-bkfile]").click());
   S.q("[data-bkfile]").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value="";
     if(txt.trim().startsWith("PP2g:")){giftImport(txt.trim());return}
