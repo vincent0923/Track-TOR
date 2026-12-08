@@ -1,0 +1,5 @@
+/* Classic black: the user's own photos of the iPod, a light and a dark studio; the body is cut from them and the empty
+   studio is every page's background (js/ipod-art.js IP_GEO, css/themes/fam-ipclassic.css) */
+:root.glass[data-theme="ipk"][data-mode="light"]{--gl-dock:#F6F7F8;--gl-mp:#F6F7F8}
+:root[data-theme="ipk"]{--bg:#E6E7EA;--store:url(../../img/ipk-light.webp);--pw-ink:#E4E4E6}
+:root[data-theme="ipk"][data-mode="dark"]{--bg:#1D1D1F;--card:#1C1C1E;--ac:#3D8CF2;--on-ac:#fff;--ac-soft:rgba(61,140,242,.16);--ac-text:#6AA8FF;--st1:rgba(61,140,242,.24);--st2:rgba(61,140,242,.6);--push:#3D8CF2;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;--dark:linear-gradient(160deg,#3A3A3D 0%,#232325 100%);--dark-solid:#2C2C2E;--store:url(../../img/ipk-dark.webp)}

@@ -4,48 +4,48 @@
    loaded after css/p1.css. *//* ---------- iPod family (THEMES ipod:1 → html[data-ipod]): ipc classic white / black with a red wheel, ipice ice blue
    with rhinestones, iplav glittery lavender with stickers, ipclr a see-through cobalt shell over the circuit board.
    Each skin sets --ip-body (the shell), --ip-wheel, --ip-wl (wheel labels), --ip-center, --ip-bezel round the screen ---------- */
-:root[data-theme="ipc"]{--bg:#EEF0F3;--glow:none;--card:#FFFFFF;--line:rgba(0,0,0,.06);--sub:#F2F3F5;--seg:#E6E8EB;--dark:linear-gradient(160deg,#3A3B3F 0%,#232427 100%);--dark-solid:#2A2B2E;--dark-line:rgba(255,255,255,.1);--track:rgba(255,255,255,.18);--ink:#1C1C1E;--muted:#6B6C71;--ac:#2F7BEA;--on-ac:#fff;--ac-soft:rgba(47,123,234,.13);--ac-text:#1E63CC;--st1:rgba(47,123,234,.22);--st2:rgba(47,123,234,.58);--push:#2F7BEA;--pull:#E8572E;--third:#8A8D93;--good:#2E9B5E;--bad:#D93B30;--sleep:#7C6CD8;
+:root:is([data-theme="ipc"],[data-theme="ipk"]){--bg:#EEF0F3;--glow:none;--card:#FFFFFF;--line:rgba(0,0,0,.06);--sub:#F2F3F5;--seg:#E6E8EB;--dark:linear-gradient(160deg,#3A3B3F 0%,#232427 100%);--dark-solid:#2A2B2E;--dark-line:rgba(255,255,255,.1);--track:rgba(255,255,255,.18);--ink:#1C1C1E;--muted:#6B6C71;--ac:#2F7BEA;--on-ac:#fff;--ac-soft:rgba(47,123,234,.13);--ac-text:#1E63CC;--st1:rgba(47,123,234,.22);--st2:rgba(47,123,234,.58);--push:#2F7BEA;--pull:#E8572E;--third:#8A8D93;--good:#2E9B5E;--bad:#D93B30;--sleep:#7C6CD8;
   --ip-body:linear-gradient(180deg,#FCFCFB 0%,#F1F1EF 55%,#E6E6E4 100%);--ip-edge:inset 0 2px 0 #fff,inset 0 -3px 6px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.07),0 24px 40px -18px rgba(30,40,60,.35);--ip-wheel:radial-gradient(circle at 50% 30%,#DEDFE1 0%,#CFD0D3 100%);--ip-wl:#FFFFFF;--ip-center:linear-gradient(180deg,#FFFFFF 0%,#F0F0F0 100%);--ip-bezel:#4A4F56;
   --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
-:root[data-theme="ipc"][data-mode="dark"]{--bg:#0F0F11;--card:#1C1C1E;--line:rgba(255,255,255,.07);--sub:#242427;--seg:#242427;--dark:linear-gradient(160deg,#2E2E31 0%,#1A1A1C 100%);--dark-solid:#232325;--ink:#F2F2F3;--muted:#9A9AA0;--ac:#D8372E;--ac-soft:rgba(216,55,46,.16);--ac-text:#FF6A60;--st1:rgba(216,55,46,.24);--st2:rgba(216,55,46,.6);--push:#E0453B;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;
+:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"]{--bg:#0F0F11;--card:#1C1C1E;--line:rgba(255,255,255,.07);--sub:#242427;--seg:#242427;--dark:linear-gradient(160deg,#2E2E31 0%,#1A1A1C 100%);--dark-solid:#232325;--ink:#F2F2F3;--muted:#9A9AA0;--ac:#D8372E;--ac-soft:rgba(216,55,46,.16);--ac-text:#FF6A60;--st1:rgba(216,55,46,.24);--st2:rgba(216,55,46,.6);--push:#E0453B;--pull:#F2A33A;--third:#8E8E93;--good:#34C26E;--bad:#FF5A4F;
   --ip-body:linear-gradient(180deg,#2C2C2E 0%,#1E1E20 60%,#161617 100%);--ip-edge:inset 0 1px 0 rgba(255,255,255,.12),inset 0 -3px 6px rgba(0,0,0,.4),0 0 0 1px #000,0 24px 40px -18px rgba(0,0,0,.8);--ip-wheel:radial-gradient(circle at 50% 30%,#C42A22 0%,#A3221B 100%);--ip-wl:#F6E3E0;--ip-center:linear-gradient(180deg,#1A1A1B 0%,#0E0E0F 100%);--ip-bezel:#0A0A0B;color-scheme:dark}
-:root.glass[data-theme="ipc"][data-mode="dark"]{--gl-dock:#1E1E20;--gl-mp:#222224}
-:root[data-theme="ipc"][data-mode="dark"] .ip-ok{box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
-:root[data-theme="ipc"][data-mode="dark"]{--ips:linear-gradient(180deg,#55565A 0%,#3A3B3F 49%,#2C2D30 51%,#232426 100%);--ips-rim:#000;--ips-ink:#F2F2F3}
-html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(:not(.circ,.mini,.btn)){box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5)}
-html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.circ){--circ-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--circ-press-shadow:initial}
-html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.mini){--mini-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--mini-press-shadow:initial}
-html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.btn){--btn-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--btn-press-shadow:initial}
+:root.glass:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"]{--gl-dock:#1E1E20;--gl-mp:#222224}
+:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"] .ip-ok{box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"]{--ips:linear-gradient(180deg,#55565A 0%,#3A3B3F 49%,#2C2D30 51%,#232426 100%);--ips-rim:#000;--ips-ink:#F2F2F3}
+html:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(:not(.circ,.mini,.btn)){box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5)}
+html:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.circ){--circ-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--circ-press-shadow:initial}
+html:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.mini){--mini-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--mini-press-shadow:initial}
+html:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.btn){--btn-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--btn-press-shadow:initial}
 /* ---------- 经典：the silver one in a pale grey studio (light), the black one in a dark one (dark): the room of the
    iPod photo, the body taken out, is every page's background ---------- */
-:root[data-theme="ipc"]{--bg:#E4E5E8;--muted:#5D6066;--ip-wl:#B4B7BC;--ip-bezel:#0B0C0E;
+:root:is([data-theme="ipc"],[data-theme="ipk"]){--bg:#E4E5E8;--muted:#5D6066;--ip-wl:#B4B7BC;--ip-bezel:#0B0C0E;
   --ip-wheel:radial-gradient(120% 90% at 50% 18%,#FFFFFF 0%,#F6F6F5 45%,#E9E9E8 100%);
   --ip-center:radial-gradient(90% 90% at 50% 25%,#FFFFFF 0%,#F7F7F6 55%,#ECECEB 100%);
   --ip-face:linear-gradient(172deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 70%,rgba(0,0,0,.07) 100%),radial-gradient(140% 60% at 30% 0%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%),url(../../img/tex-6.webp) 0 0/90px 90px,linear-gradient(180deg,#E2E4E7 0%,#D3D6DA 55%,#C6C9CE 100%);
   --ip-rim:linear-gradient(135deg,#FBFBFC 0%,#A5A9AF 22%,#EEF0F2 45%,#8C9096 70%,#DADCDF 88%,#A0A4AA 100%);
   --ip-cast:0 .5px 1px rgba(40,25,10,.45),0 3px 6px -1px rgba(60,35,10,.35),0 18px 26px -8px rgba(70,40,10,.38),0 46px 60px -24px rgba(70,40,10,.35);
-  --store:url(../../img/ipc-light.webp)}
-:root[data-theme="ipc"][data-mode="dark"]{--bg:#1D1D1F;--muted:#B5B8BE;--ip-wl:#F4DCDA;--ip-bezel:#050506;
+}
+:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"]{--bg:#1D1D1F;--muted:#B5B8BE;--ip-wl:#F4DCDA;--ip-bezel:#050506;
   --ip-wheel:radial-gradient(120% 90% at 50% 18%,#D0302B 0%,#B8211D 55%,#9F1A17 100%);
   --ip-center:radial-gradient(90% 90% at 50% 20%,#2A2A2C 0%,#121213 60%,#070708 100%);
   --ip-face:linear-gradient(158deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 30%,rgba(255,255,255,0) 30.5%),radial-gradient(120% 50% at 70% 100%,rgba(255,255,255,.05),rgba(255,255,255,0) 60%),linear-gradient(180deg,#19191B 0%,#0D0D0E 60%,#08080A 100%);
   --ip-cast:0 .5px 1px rgba(0,0,0,.6),0 3px 6px -1px rgba(0,0,0,.45),0 18px 26px -8px rgba(0,0,0,.5),0 46px 60px -24px rgba(0,0,0,.5);
-  --store:url(../../img/ipc-dark.webp)}
-:root[data-theme="ipc"] body{background:none}
-:root[data-theme="ipc"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--store) center/cover no-repeat}
-:root[data-theme="ipc"] .focus{background:var(--store) center/cover no-repeat;background-color:var(--bg)}
-:root[data-theme="ipc"] .ip-top .mini{--mini-bg:var(--ips);--mini-bg-size:initial}
-:root[data-theme="ipc"] .ip-top .f-lab{color:var(--ink);opacity:.75}
+}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) body{background:none}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--store) center/cover no-repeat}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .focus{background:var(--store) center/cover no-repeat;background-color:var(--bg)}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .ip-top .mini{--mini-bg:var(--ips);--mini-bg-size:initial}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .ip-top .f-lab{color:var(--ink);opacity:.75}
 /* the body: a polished steel edge, the face inset 0.4 mm inside it, the shadow it casts on the table */
-:root[data-theme="ipc"] .ipod.ipod{background:var(--ip-rim);box-shadow:var(--ip-cast)}
-:root[data-theme="ipc"] .ipod.ipod::before{content:"";position:absolute;inset:.65cqw;border-radius:inherit;background:var(--ip-face);background-blend-mode:normal,normal,soft-light,normal;z-index:-1;box-shadow:inset 0 .4cqw .3cqw rgba(255,255,255,.55),inset 0 -.4cqw .6cqw rgba(0,0,0,.12)}
-:root[data-theme="ipc"][data-mode="dark"] .ipod.ipod::before{background-blend-mode:normal;box-shadow:inset 0 .3cqw .2cqw rgba(255,255,255,.12),inset 0 -.4cqw .6cqw rgba(0,0,0,.5)}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .ipod.ipod{background:var(--ip-rim);box-shadow:var(--ip-cast)}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .ipod.ipod::before{content:"";position:absolute;inset:.65cqw;border-radius:inherit;background:var(--ip-face);background-blend-mode:normal,normal,soft-light,normal;z-index:-1;box-shadow:inset 0 .4cqw .3cqw rgba(255,255,255,.55),inset 0 -.4cqw .6cqw rgba(0,0,0,.12)}
+:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"] .ipod.ipod::before{background-blend-mode:normal;box-shadow:inset 0 .3cqw .2cqw rgba(255,255,255,.12),inset 0 -.4cqw .6cqw rgba(0,0,0,.5)}
 /* the screen: an LCD under black glass, a sheen across the glass */
-:root[data-theme="ipc"] .ip-scr{border-color:var(--ip-bezel);box-shadow:0 0 0 .25cqw rgba(0,0,0,.35),inset 0 0 0 .2cqw rgba(0,0,0,.25)}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .ip-scr{border-color:var(--ip-bezel);box-shadow:0 0 0 .25cqw rgba(0,0,0,.35),inset 0 0 0 .2cqw rgba(0,0,0,.25)}
 /* the wheel: matte, sitting a hair below the face; the centre button a separate part with a fine gap round it */
-:root[data-theme="ipc"] .ip-wheel{background:var(--ip-wheel);box-shadow:inset 0 .35cqw .5cqw rgba(0,0,0,.16),inset 0 -.25cqw .3cqw rgba(255,255,255,.85),0 0 0 .2cqw rgba(0,0,0,.1),0 .25cqw .1cqw rgba(255,255,255,.55)}
-:root[data-theme="ipc"] .ip-ok{background:var(--ip-center);box-shadow:0 0 0 .22cqw rgba(0,0,0,.09),0 .3cqw .5cqw rgba(0,0,0,.08),inset 0 .25cqw .2cqw #fff,inset 0 -.3cqw .4cqw rgba(0,0,0,.05)}
-:root[data-theme="ipc"] .ip-k{text-shadow:none;font-weight:600;letter-spacing:.04em}
-:root[data-theme="ipc"][data-mode="dark"] .ip-wheel{box-shadow:inset 0 .35cqw .5cqw rgba(0,0,0,.35),inset 0 -.25cqw .3cqw rgba(255,255,255,.12),0 0 0 .2cqw rgba(0,0,0,.5)}
-:root[data-theme="ipc"][data-mode="dark"] .ip-ok{box-shadow:0 0 0 .22cqw rgba(0,0,0,.6),inset 0 .25cqw .2cqw rgba(255,255,255,.14),0 .3cqw .5cqw rgba(0,0,0,.3)}
-:root[data-theme="ipc"][data-mode="dark"]{--rl-rim:.18;--rl-edge:.26;--rl-side:.28;--rl-side2:.34;--rl-top:.12;--rl-bot:.4}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .ip-wheel{background:var(--ip-wheel);box-shadow:inset 0 .35cqw .5cqw rgba(0,0,0,.16),inset 0 -.25cqw .3cqw rgba(255,255,255,.85),0 0 0 .2cqw rgba(0,0,0,.1),0 .25cqw .1cqw rgba(255,255,255,.55)}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .ip-ok{background:var(--ip-center);box-shadow:0 0 0 .22cqw rgba(0,0,0,.09),0 .3cqw .5cqw rgba(0,0,0,.08),inset 0 .25cqw .2cqw #fff,inset 0 -.3cqw .4cqw rgba(0,0,0,.05)}
+:root:is([data-theme="ipc"],[data-theme="ipk"]) .ip-k{text-shadow:none;font-weight:600;letter-spacing:.04em}
+:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"] .ip-wheel{box-shadow:inset 0 .35cqw .5cqw rgba(0,0,0,.35),inset 0 -.25cqw .3cqw rgba(255,255,255,.12),0 0 0 .2cqw rgba(0,0,0,.5)}
+:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"] .ip-ok{box-shadow:0 0 0 .22cqw rgba(0,0,0,.6),inset 0 .25cqw .2cqw rgba(255,255,255,.14),0 .3cqw .5cqw rgba(0,0,0,.3)}
+:root:is([data-theme="ipc"],[data-theme="ipk"])[data-mode="dark"]{--rl-rim:.18;--rl-edge:.26;--rl-side:.28;--rl-side2:.34;--rl-top:.12;--rl-bot:.4}

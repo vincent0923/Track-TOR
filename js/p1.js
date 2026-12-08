@@ -67,9 +67,11 @@ const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,d
   /* single-look themes: fix is the one mode they come in; the header switch hides */
   {id:"tm4",gloss:1,lamp:1,lampK:90,zh:"钴蓝磨砂",en:"Frosted Cobalt",price:120,fix:"dark",sw:["#123A6B","#2D76C6","#FFFFFF","#FF6E30"],dz:"圆柱按键、点阵屏、发光指示灯",de:"Cylinder keys, a dot-matrix screen, glowing LEDs"},
   {id:"braun",gloss:1,zh:"米白烤漆",en:"Cream Enamel",price:90,fix:"light",sw:["#D8D5CA","#F6F5EF","#1C1B18","#FFAA6E"],dz:"平的和凹的面板，细边凹下去的圆键、橄榄绿打勾",de:"Flat and sunken panels, round keys pressed into the enamel, an olive tick"},
+  {id:"bike",base:"braun",gloss:1,zh:"单车 · 海军蓝",en:"Bicycle · Navy",price:0,fix:"light",sw:["#2F3F54","#E5E9E1","#192333","#D6C7AC"],dz:"米白烤漆的做法，换成一辆折叠车的颜色：海军蓝车架做底，白把带的浅灰面板，胎边的米棕按键",de:"The cream enamel build in the colours of a folding bike: the navy frame behind, panels like the white bar tape, keys like the tan sidewalls"},
   {id:"dyson",gloss:1,zh:"粉瓷 · 铜蓝",en:"Rose Ceramic · Copper Blue",price:120,lit:1,sw:["#EDDBD3","#C46F6C","#141936","#D49A5E"],dz:"亮：奶白陶瓷机身配玫瑰金属；暗：普鲁士蓝哑光配金铜；旋纹按钮、滤网纹样",de:"Light: cream ceramic with rose metal; dark: Prussian blue matte with rich copper; spun-ring buttons, filter grille"},
   /* iPod family (ipod:1): html[data-ipod]; the focus page becomes the player, a Now Playing screen over a click wheel (ipRender) */
-  {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#D3B386","#D9DBDE","#4E5155","#3D3D41"],dz:"iPod classic：亮是银色铝机身、白转盘，放在 Apple Store 的木桌上；暗是黑色铝机身、黑转盘，放在铝合金展示台上",de:"iPod classic: light is silver aluminium with a white wheel on an Apple Store wooden table; dark is black aluminium with a black wheel on an aluminium display stand"},
+  {id:"ipc",ipod:1,zh:"经典 · 银",en:"Classic · Silver",price:120,sw:["#E4E5E8","#D9DBDE","#2E3337","#C9CBCE"],dz:"银色 iPod classic 的照片：亮是浅灰摄影棚，暗是深色摄影棚",de:"Photos of a silver iPod classic: a pale grey studio in light mode, a dark one in dark mode"},
+  {id:"ipk",ipod:1,zh:"经典 · 黑",en:"Classic · Black",price:120,sw:["#E6E7EA","#3D3D41","#1D1D1F","#2A2A2D"],dz:"黑色 iPod classic 的照片：亮是浅灰摄影棚，暗是深色摄影棚",de:"Photos of a black iPod classic: a pale grey studio in light mode, a dark one in dark mode"},
   {id:"ipsmk",ipod:1,zh:"陶瓷烟灰",en:"Ceramic Smoke",price:120,sw:["#55585D","#7A9E73","#EFCB3F","#EEF0F2"],dz:"亮：烟灰亮面陶瓷机身、鼠尾草绿转盘、柠黄中键；暗：同色深釉",de:"Light: Glossy smoke-grey ceramic, a sage wheel, a lemon centre button; dark: the same in a deep glaze"},
   /* palette themes: the default theme's build in other colours (base:"aurora" → html[data-base]) */
   {id:"sunoc",base:"aurora",zh:"日落 · 海洋",en:"Sunset · Ocean",price:120,sw:["#FDDDD8","#C8402C","#12385E","#4FA8F2"],dz:"亮：日落桃粉、砖红强调；暗：深海蓝、天蓝强调",de:"Light: sunset peach with brick red; dark: deep ocean blue with sky blue"},
@@ -90,7 +92,9 @@ function iconApply(){const n=iconCur();try{localStorage.setItem("tracktor-icon",
   const set=(sel,href)=>{const l=document.querySelector(sel);if(l&&l.getAttribute("href")!==href)l.setAttribute("href",href)};
   set('link[rel="manifest"]',"icons/"+n+".json?v="+ICON_V);set('link[rel="icon"]',"icons/"+n+".webp?v="+ICON_V);set('link[rel="apple-touch-icon"]',"icons/"+n+"-a.png?v="+ICON_V);
   if(typeof appIcon==="function")appIcon(n)}
-function themeOwned(id){const t=THEMES.find(x=>x.id===id);return !!t&&(!t.price||(state.settings.buys||[]).some(b=>b.id===id))}
+/* the black classic iPod was the dark half of the silver one: whoever bought that has both */
+const THEME_WITH={ipk:"ipc"};
+function themeOwned(id){const t=THEMES.find(x=>x.id===id),b=state.settings.buys||[];return !!t&&(!t.price||b.some(x=>x.id===id||x.id===THEME_WITH[id]))}
 function applyMode(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
   const th=themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME,fix=(THEMES.find(x=>x.id===th)||{}).fix,
     dark=fix?fix==="dark":m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches),de=document.documentElement;

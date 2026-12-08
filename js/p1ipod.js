@@ -3,7 +3,8 @@
   const i0=THEMES.findIndex(t=>t.id==="ipc"),i1=THEMES.findIndex(t=>t.id==="ipsmk");
   if(i0<0||i1<i0)return;
   THEMES.splice(i0,i1-i0+1,
-    {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#D3B386","#F7F7F8","#4E5155","#3D3D41"],dz:"经典 iPod：亮是银色阳极铝机身、白转盘；暗是黑色阳极铝机身、黑转盘",de:"Classic iPod: silver anodised aluminium with a white wheel in light mode, black aluminium with a black wheel in dark mode"},
+    {id:"ipc",ipod:1,zh:"经典 · 银",en:"Classic · Silver",price:120,sw:["#E4E5E8","#D9DBDE","#2E3337","#C9CBCE"],dz:"银色 iPod classic 的照片：亮是浅灰摄影棚，暗是深色摄影棚",de:"Photos of a silver iPod classic: a pale grey studio in light mode, a dark one in dark mode"},
+    {id:"ipk",ipod:1,zh:"经典 · 黑",en:"Classic · Black",price:120,sw:["#E6E7EA","#3D3D41","#1D1D1F","#2A2A2D"],dz:"黑色 iPod classic 的照片：亮是浅灰摄影棚，暗是深色摄影棚",de:"Photos of a black iPod classic: a pale grey studio in light mode, a dark one in dark mode"},
     {id:"ipclr",ipod:1,zh:"磨砂深海蓝",en:"Frosted Deep Blue",price:120,sw:["#004B87","#02477A","#091018","#4396D9"],dz:"亮：薄磨砂深海蓝透明壳透出电路板、深蓝转盘；暗：夜间护眼压暗平衡",de:"Light: Frosted deep-blue translucent shell over a circuit board; dark: balanced night mode"},
     {id:"ipsmk",ipod:1,zh:"磨砂烟灰",en:"Frosted Smoke",price:120,sw:["#55585D","#75937A","#E7C42F","#EEF0F2"],dz:"亮：薄磨砂烟灰透明壳透出电路板、鼠尾草绿转盘、柠黄中键；暗：夜间护眼压暗平衡",de:"Light: Frosted smoke translucent shell over a circuit board, sage wheel and yellow centre button; dark: balanced night mode"});
   if(typeof state!=="undefined"&&state.settings&&state.settings.theme==="ipclr"&&typeof applyMode==="function")applyMode();
