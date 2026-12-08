@@ -3,7 +3,8 @@
    save it to photos, share it, or share it as a one-page PDF (the same picture inside). Sections with nothing to show
    are left out: training (sessions, days, sets, days a week), the training calendar, the main exercise, weight and
    waist, food (days logged, average intake, the deficit and the fat it's worth), and recovery (sleep, HRV, resting
-   heart rate). Nothing is stored but the range last picked (tracktor-p1-boardr). */
+   heart rate). The kinds picked (the export's chips, js/archive.js) choose the sections; MD exports those kinds over the
+   range as text. Nothing is stored but the range last picked (tracktor-p1-boardr). */
 (function(){
 const RK=LS+"-p1-boardr",RANGES=[[30,T("30 天","30 days")],[90,T("90 天","90 days")],[365,T("一年","A year")],[0,T("全部","All")]];
 const getR=()=>{try{const v=+localStorage.getItem(RK);return RANGES.some(r=>r[0]===v)?v:30}catch(e){return 30}};
@@ -29,7 +30,7 @@ function boardData(n){const to=today(),from=n?ymdAdd(to,-(n-1)):firstDay(),days=
   return {from,to,days,sess,sets,tdays:tdays.length,perWeek:tdays.length/Math.max(1,days/7),marks,main,wt,waist,
     food:{n:food.length,avg:avg(food),gap:gaps.length?gaps.reduce((s,v)=>s+v,0):null},sleep:rec("sleep"),hrv:rec("hrv"),rhr:rec("rhr")}}
 /* ---------- the picture ---------- */
-function drawBoard(n){const D=boardData(n),K=shColors(),W=1080,P=56,G=24,CW=W-2*P,cv=document.createElement("canvas"),c=cv.getContext("2d");
+function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K=shColors(),W=1080,P=56,G=24,CW=W-2*P,cv=document.createElement("canvas"),c=cv.getContext("2d");
   const pr=document.createElement("i");pr.style.display="none";document.body.appendChild(pr);const kc=k=>{pr.style.color="var(--"+k+")";return getComputedStyle(pr).color};
   const KC={push:kc("push"),pull:kc("pull"),third:kc("third"),sleep:kc("sleep")};pr.remove();
   const F=(getComputedStyle(document.documentElement).getPropertyValue("--disp").trim()||'"Geist"')+',-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
@@ -52,13 +53,13 @@ function drawBoard(n){const D=boardData(n),K=shColors(),W=1080,P=56,G=24,CW=W-2*
   const S=[];
   S.push({h:200,draw:y=>{tx(T("薄g","bG"),P,y+44,"800 34px "+F,K.ac);tx(T("我的训练看板","My training board"),P,y+124,"800 68px "+F,K.ink);tx(rangeTxt(),P,y+178,"600 30px "+F,K.muted)}});
   const tw=(CW-G)/2,th=176;
-  S.push({h:th*2+G,draw:y=>{[[T("训练","Sessions"),fmt(D.sess),T("次","")],[T("练了","Training days"),fmt(D.tdays),T("天","days")],
+  if(has("train"))S.push({h:th*2+G,draw:y=>{[[T("训练","Sessions"),fmt(D.sess),T("次","")],[T("练了","Training days"),fmt(D.tdays),T("天","days")],
       [T("完成","Sets done"),fmt(D.sets),T("组","sets")],[T("每周","A week"),(Math.round(D.perWeek*10)/10).toFixed(1),T("天","days")]].forEach(([l,v,u],i)=>{
       const x=P+(i%2)*(tw+G),yy=y+Math.floor(i/2)*(th+G);card(x,yy,tw,th);head(l,x+32,yy+56);big(v,u,x+32,yy+140,76)})}});
   /* the calendar: in a short range a month's page (a row a week, Monday first, the weekdays on top); in a longer one
      weeks as columns, Monday on top. A day in the colour of what was trained (two kinds split corner to corner),
      extra practice only as a ring */
-  {const mon=d=>{const o=dateObj(d),k=(o.getDay()+6)%7;return ymdAdd(d,-k)};let start=mon(D.from);let wks=Math.round((dnum(mon(D.to))-dnum(start))/7)+1;
+  if(has("train")){const mon=d=>{const o=dateObj(d),k=(o.getDay()+6)%7;return ymdAdd(d,-k)};let start=mon(D.from);let wks=Math.round((dnum(mon(D.to))-dnum(start))/7)+1;
     if(wks>104){start=ymdAdd(mon(D.to),-103*7);wks=104}
     const page=wks<=6,cols=page?7:wks,rows=page?wks:7,inner=CW-64,gap=page?12:cols>40?3:cols>20?5:8;
     const cs=Math.min(page?96:72,(inner-(cols-1)*gap)/cols),gw=cols*cs+(cols-1)*gap,gh=rows*cs+(rows-1)*gap,top=page?140:96;
@@ -75,20 +76,20 @@ function drawBoard(n){const D=boardData(n),K=shColors(),W=1080,P=56,G=24,CW=W-2*
         if(m&&m.has("x")&&!ks.length){const lw=Math.max(2,cs*.08);c.strokeStyle=K.ac;c.lineWidth=lw;c.beginPath();c.roundRect(x+lw/2,yy+lw/2,cs-lw,cs-lw,r);c.stroke()}}
       let lx=P+32;const ly=y0+gh+56;kinds.forEach(k=>{const nm=dayName(k),s=T(nm.zh,nm.en);c.fillStyle=KC[k]||K.ac;c.beginPath();c.roundRect(lx,ly-22,24,24,6);c.fill();tx(s,lx+36,ly,"600 28px "+F,K.ink);lx+=36+wd(s,"600 28px "+F)+36})}})}
   /* the main exercise: where it stands and how far it came */
-  if(D.main&&D.main.n){S.push({h:340,draw:y=>{card(P,y,CW,340);head(mainName(),P+32,y+60);big(dec(D.main.b),mainUnit(),P+32,y+150,84);
+  if(has("train")&&D.main&&D.main.n){S.push({h:340,draw:y=>{card(P,y,CW,340);head(mainName(),P+32,y+60);big(dec(D.main.b),mainUnit(),P+32,y+150,84);
     const dv=D.main.b-D.main.a;if(dv)tx(sgn(dv),W-P-32,y+150,"800 44px "+F,dv>0?K.good:K.muted,"right");line(D.main.pts,P+32,y+186,CW-64,124,KC.pull)}})}
   /* body: the 7-day average weight and the waist, start to end; down is good */
   const body=[D.wt&&D.wt.n?[T("体重","Weight"),D.wt,"kg",KC.push]:null,D.waist&&D.waist.n?[T("腰围","Waist"),D.waist,"cm",K.ac]:null].filter(Boolean);
-  if(body.length){const bw=body.length>1?(CW-G)/2:CW;S.push({h:320,draw:y=>body.forEach(([l,s,u,col],i)=>{const x=P+i*(bw+G);card(x,y,bw,320);head(l,x+32,y+60);
+  if(has("body")&&body.length){const bw=body.length>1?(CW-G)/2:CW;S.push({h:320,draw:y=>body.forEach(([l,s,u,col],i)=>{const x=P+i*(bw+G);card(x,y,bw,320);head(l,x+32,y+60);
     big(dec(s.b),u,x+32,y+140,64);const dv=s.b-s.a;tx(dv?sgn(dv)+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
   /* food: what was logged and the deficit it adds up to */
-  if(D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("天","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
+  if(has("food")&&D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("天","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
     if(D.food.gap!=null)cells.push([D.food.gap>=0?T("总缺口","Total deficit"):T("总盈余","Total surplus"),fmt(Math.abs(D.food.gap)),"kcal"],[D.food.gap>=0?T("约等于减脂","About this much fat"):T("约等于增重","About this much gained"),(Math.abs(D.food.gap)/7700).toFixed(1),"kg"]);
     const rows=Math.ceil(cells.length/2);S.push({h:96+rows*130,draw:y=>{card(P,y,CW,96+rows*130);head(T("饮食","Food"),P+32,y+60);
       cells.forEach(([l,v,u],i)=>{const x=P+32+(i%2)*(CW/2),yy=y+96+Math.floor(i/2)*130;tx(l,x,yy+30,"600 28px "+F,K.muted);big(v,u,x,yy+100,56,i===3&&D.food.gap>=0?K.good:K.ink)})}})}
   /* recovery: averages from the watch */
   const rc=[[T("睡眠","Sleep"),D.sleep,T("分","pts")],["HRV",D.hrv,"ms"],[T("静息心率","Resting HR"),D.rhr,"bpm"]].filter(r=>r[1]!=null);
-  if(rc.length){S.push({h:226,draw:y=>{card(P,y,CW,226);head(T("恢复 · 平均","Recovery · average"),P+32,y+60);const cw=(CW-64)/rc.length;
+  if(has("sleep")&&rc.length){S.push({h:226,draw:y=>{card(P,y,CW,226);head(T("恢复 · 平均","Recovery · average"),P+32,y+60);const cw=(CW-64)/rc.length;
     rc.forEach(([l,v,u],i)=>{const x=P+32+i*cw;tx(l,x,y+118,"600 28px "+F,K.muted);big(fmt(v),u,x,y+190,56)})}})}
   S.push({h:70,draw:y=>{const o=new Date();tx(T("薄g · ","bG · ")+o.getFullYear()+"."+(o.getMonth()+1)+"."+o.getDate(),W-P,y+44,"700 26px "+F,K.muted,"right")}});
   const H=P+S.reduce((h,s)=>h+s.h+G,0)+P-G;cv.width=W;cv.height=H;
@@ -118,14 +119,17 @@ async function send(blob,name,how){const mime=blob.type;
 function openBoard(){let n=getR(),cv=null;
   openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="seg" data-bdr style="margin-bottom:12px">'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
+    +archCatsHtml().replace('class="chips"','class="chips u-mb12"')
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
     +'<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" type="button" data-bd="save" style="flex:1" aria-label="'+T('存图','Save')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>'
-    +'<button class="btn ghost" type="button" data-bd="pdf" style="flex:1">PDF</button><button class="btn" type="button" data-bd="share" style="flex:1" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>');
-  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n);im.src=cv.toDataURL("image/jpeg",.85)};paint();
+    +'<button class="btn ghost" type="button" data-bd="pdf" style="flex:1">PDF</button><button class="btn ghost" type="button" data-bd="md" style="flex:1">MD</button><button class="btn" type="button" data-bd="share" style="flex:1" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>');
+  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,archCatsGet());im.src=cv.toDataURL("image/jpeg",.85)};paint();
+  archCatsBind($("#sheet [data-expc]"),paint);
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
   const stamp=()=>{const o=new Date();return o.getFullYear()+pad(o.getMonth()+1)+pad(o.getDate())};
   $("#sheet").querySelectorAll("[data-bd]").forEach(b=>b.addEventListener("click",async()=>{buzz(10);const how=b.dataset.bd,nm=T("薄g看板","bG-board")+"-"+stamp();
+    if(how==="md"){await p1SaveBackup({md:true,from:n?ymdAdd(today(),-(n-1)):""});return}
     if(how==="pdf"){await send(pdfOf(cv),nm+".pdf","share");return}
     const blob=await new Promise(res=>cv.toBlob(res,"image/png"));await send(blob,nm+".png",how)}))}
 window.openBoard=openBoard;

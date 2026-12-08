@@ -6,6 +6,14 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.17a] — 2026-12-08
+
+### 新增 / Added
+- 📤 **只输出你挑的记录**：备份进度里多了一排类别（训练、体重腰围、睡眠恢复、活动、饮食），可以只挑几类；格式可选 CSV 或 MD（MD 是一页能直接丢给 AI 看的表格，最后附上恢复用的数据）。只含部分类别的文件也能导回来：只补上、覆盖文件里有的日子，别的记录不动；完整存档照旧整份恢复。
+  **Export only what you pick**: Backup now has a row of kinds (training, weight & waist, sleep & recovery, activity, food); pick any of them, as CSV or MD (MD is a page of tables you can hand straight to an AI, with the restore data at the end). A file with only some kinds imports too: it adds and overwrites just the days it holds and leaves everything else alone; a full archive still restores the whole thing.
+- 🖼️ **看板也能挑类别**：看板上的同一排类别决定图里画哪几块；新的 MD 键把这段时间、这几类的记录输出成文字。
+  **Pick kinds on the board too**: the same row of kinds picks which sections the board picture shows, and a new MD key exports those kinds over that range as text.
+
 ## [v2.16a] — 2026-12-08
 
 ### 新增 / Added

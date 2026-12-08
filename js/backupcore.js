@@ -40,11 +40,12 @@ function unpack(j){
   const dayx=j.dx?Object.fromEntries(Object.entries(j.dx).map(([d,v])=>{
     const noted=Array.isArray(v)&&v.length===2&&typeof v[1]==="string"&&Array.isArray(v[0]);
     const doc={date:d,xs:noted?(v[0].length?v[0]:null):v};if(noted)doc.note=v[1];return [d,doc]})):null;
-  return {sessions,metrics,diet,settings:j.g?Object.assign({},GDEF,j.g):null,extras:j.x||null,dayx,su:typeof j.su==="string"?j.su:""};
+  return {sessions,metrics,diet,settings:j.g?Object.assign({},GDEF,j.g):null,extras:j.x||null,dayx,su:typeof j.su==="string"?j.su:"",part:Array.isArray(j.part)?j.part:null};
 }
 const b64d=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 /* the archive CSV (js/archive.js) or an older progress file ("PP2z:"/"PP2:"; still read, no longer written) */
 async function decodeBackup(text){
+  if(typeof archFromMd==="function"){const c=archFromMd(text);if(c)text=c}
   if(typeof isArchive==="function"&&isArchive(text))return unpack(csvToPack(text));
   text=text.trim().replace(/\s+/g,"");
   if(text.startsWith("PP2z:")){const st=new Blob([b64d(text.slice(5))]).stream().pipeThrough(new DecompressionStream("deflate-raw"));return unpack(JSON.parse(await new Response(st).text()))}

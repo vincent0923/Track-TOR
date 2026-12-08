@@ -110,35 +110,52 @@ function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 function syncChipsHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
 function syncChipsBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-pressed",String(on));lsSave();renderAll();buzz(8)})}
 /* backup: the archive CSV (js/archive.js; older progress files still restore); iPhone home-screen apps save through the share sheet */
-async function saveBackup(){const name=archiveName(),file=new File([archiveCsv()],name,{type:"text/csv"});
+/* o: {cats, from, md} (js/archive.js); only a full CSV counts as a backup */
+async function saveBackup(o){o=o||{};const cats=o.cats||archCatsGet(),full=!o.from&&cats.length===ARCH_CATS.length,md=!!o.md,mime=md?"text/markdown":"text/csv";
+  const name=archiveName(md?"md":"csv",!full),file=new File([md?archiveMd({cats,from:o.from}):archiveCsv({cats,from:o.from})],name,{type:mime}),done=()=>{if(full)markBackedUp()};
   if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(file);
-    try{await B.saveFile({data,name,mime:"text/csv"});markBackedUp();toast(T("已存到 下载/薄g："+name,"Saved to Download/薄g: "+name))}
-    catch(e){try{await B.share({data,name,mime:"text/csv"});markBackedUp()}catch(e2){toast(T("保存失败，请再试一次","Couldn't save; try again"))}}
+    try{await B.saveFile({data,name,mime});done();toast(T("已存到 下载/薄g："+name,"Saved to Download/薄g: "+name))}
+    catch(e){try{await B.share({data,name,mime});done()}catch(e2){toast(T("保存失败，请再试一次","Couldn't save; try again"))}}
     return}
   const ios=/iP(hone|ad|od)/.test(navigator.userAgent);
-  if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});markBackedUp();okTick()}catch(e){if(!e||e.name!=="AbortError")toast(T("保存失败，请再试一次","Couldn't save; try again"))}return}
+  if(ios&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});done();okTick()}catch(e){if(!e||e.name!=="AbortError")toast(T("保存失败，请再试一次","Couldn't save; try again"))}return}
   const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);
-  markBackedUp();okTick()}
-function applyImport(j){state.sessions=j.sessions;state.metrics=j.metrics;if(j.diet)state.diet=j.diet;if(j.settings)state.settings=j.settings;if(j.dayx)state.dayx=j.dayx;
+  done();okTick()}
+window.p1SaveBackup=saveBackup;
+/* a partial export (j.part) adds and overwrites only what it holds: its sessions, its days of the kinds it carries */
+function mergeImport(j){const P=new Set(j.part);
+  if(P.has("train")){Object.assign(state.sessions,j.sessions);if(j.dayx)state.dayx=Object.assign(state.dayx||{},j.dayx)}
+  Object.entries(j.metrics||{}).forEach(([d,m])=>{state.metrics[d]=Object.assign({},state.metrics[d]||{},m)});
+  if(P.has("food")&&j.diet)state.diet=Object.assign(state.diet||{},j.diet)}
+function applyImport(j){if(j.part){mergeImport(j);dropZeroSets();resetPlanned(state.sessions);if(j.su){try{localStorage.setItem(SHEET_URL_K,j.su)}catch(e){}}
+    lsSave();engPlanAll();renderAll();okTick();return}
+  state.sessions=j.sessions;state.metrics=j.metrics;if(j.diet)state.diet=j.diet;if(j.settings)state.settings=j.settings;if(j.dayx)state.dayx=j.dayx;
   if(j.extras)moveDatedExtras(j.extras);dropZeroSets();resetPlanned(state.sessions);
   if(j.su){try{localStorage.setItem(SHEET_URL_K,j.su)}catch(e){}}
   lsSave();engPlanAll();renderAll();okTick()}
 /* what a backup holds, in one line, before it replaces anything (also the cloud backups, js/cloudbk.js) */
 const bkSum=j=>{const n=Object.values(j.sessions).filter(s=>s&&s.done).length,m=Object.keys(j.metrics).length,d=j.diet?Object.keys(j.diet).length:0;
+  if(j.part){const nm=j.part.map(k=>{const c=ARCH_CATS.find(x=>x[0]===k);return c?T(c[1],c[2]):k}).join(T("、",", "));
+    return T("只含"+nm+"：导入只补上和覆盖文件里有的日子，别的不动。","Only "+nm+": importing adds and overwrites the days in the file and leaves everything else alone.")}
   return T("含 "+n+" 次完成训练、"+m+" 天身体数据"+(d?"、"+d+" 天饮食":"")+"，导入会覆盖当前进度。","Contains "+n+" finished sessions, "+m+" days of body data"+(d?", "+d+" days of food":"")+". Importing replaces current progress.")};
 window.p1BkSum=bkSum;window.p1Import=j=>applyImport(j);
 /* closing a cloud backup's panel comes back here, and from here back to the menu it was opened from */
+const BKF_K=LS+"-p1-expf",bkFmt=()=>{try{return localStorage.getItem(BKF_K)==="md"?"md":"csv"}catch(e){return "csv"}};
 function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBackupTs();
   const S=sheet(T("备份进度","Backup"),''
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
-    +'<button class="u-b48 btn" type="button" data-bksave>'+T("导出存档","Export archive")+'</button>'
-    +'<button class="u-b48 btn ghost" type="button" data-bkload>'+T("从存档恢复","Restore from archive")+'</button><input type="file" accept=".csv,.txt,text/csv,text/plain" data-bkfile hidden>'
+    +archCatsHtml()+'<div class="seg u-mt12" data-bkf>'+[["csv","CSV"],["md","MD"]].map(([k,l],i)=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===bkFmt())+'">'+l+'</button>').join("")+'</div>'
+    +'<button class="u-b48 btn u-mt12" type="button" data-bksave>'+T("导出存档","Export archive")+'</button>'
+    +'<button class="u-b48 btn ghost" type="button" data-bkload>'+T("从存档恢复","Restore from archive")+'</button><input type="file" accept=".csv,.md,.txt,text/csv,text/markdown,text/plain" data-bkfile hidden>'
     +'<p class="calc-msg" id="bkm"></p><div class="u-g8 row" id="bkc" hidden><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="u-bauto btn recsave" type="button" data-bkyes data-hold>'+T("导入","Import")+'</button></div>'
     +(typeof cloudRows==="function"?'<p class="u-mt16 u-mb8 eyebrow">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
     ,'<span></span>',T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone."));
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;S.m.remove();P1_BACK=()=>openBackup(back);OPEN[b.dataset.cloud]()});
   let pending=null;
-  S.q("[data-bksave]").addEventListener("click",saveBackup);
+  S.q("[data-bksave]").addEventListener("click",()=>saveBackup({md:bkFmt()==="md"}));
+  archCatsBind(S.q("[data-expc]"));
+  S.q("[data-bkf]").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;try{localStorage.setItem(BKF_K,b.dataset.f)}catch(err){}
+    S.q("[data-bkf]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));buzz(8)});
   S.q("[data-bkload]").addEventListener("click",()=>S.q("[data-bkfile]").click());
   S.q("[data-bkfile]").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value="";
     if(txt.trim().startsWith("PP2g:")){giftImport(txt.trim());return}
@@ -262,7 +279,7 @@ window.p1Open=k=>{if(typeof closeSheet==="function")closeSheet(true);OPEN[k]()};
 setTimeout(()=>{let seen=false;try{seen=localStorage.getItem("tracktor-p1-welcomed")==="1"}catch(e){}
   if(FRESH&&!seen){try{localStorage.setItem("tracktor-p1-welcomed","1")}catch(e){}openWelcome();return}
   if(backupRemindDue()){const S=sheet(T("该备份进度了","Time to back up"),'<p class="u-m0 calc-msg">'+T("浏览器偶尔会清空本地数据，建议每 5 天导出一次存档。","Browsers sometimes clear local data; export an archive every 5 days or so.")+'</p>','<button class="btn ghost" type="button" data-later>'+T("以后","Later")+'</button><button class="u-bauto btn recsave" type="button" data-now>'+T("现在导出","Export now")+'</button>');
-    S.q("[data-later]").addEventListener("click",()=>{markBackedUp();S.close()});S.q("[data-now]").addEventListener("click",()=>{S.close();saveBackup()})}},900);
+    S.q("[data-later]").addEventListener("click",()=>{markBackedUp();S.close()});S.q("[data-now]").addEventListener("click",()=>{S.close();saveBackup({cats:ARCH_CATS.map(c=>c[0])})})}},900);
 /* drop-down lists open the app's own picker instead of the phone's: a panel titled with what is being picked, a close
    button, the options with a tick on the current one. The <select> stays in the page showing the value (taps pass
    through it, CSS) and gets the choice with a change event, so the code around it is unchanged */
