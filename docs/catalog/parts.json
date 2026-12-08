@@ -59,7 +59,11 @@
  "optpick": {
   "zh": "单选行 / 菜单行",
   "own": [
-   "opt"
+   "opt",
+   "msp",
+   "apitag",
+   "mchev",
+   "msub"
   ]
  },
  "mode": {

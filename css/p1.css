@@ -1075,13 +1075,20 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .calc-msg:empty{display:none}
 .pill.soon{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%}
 .pill.soon svg{width:18px;height:18px}
-/* Settings › Music: the music sources as icons; Spotify's mark wears a small "API" tag in its corner */
-.mask .mode-tabs.msrc button{position:relative;min-height:44px;display:flex;align-items:center;justify-content:center}
-.mode-tabs.msrc svg{width:24px;height:24px}
+/* Settings › Music: the sources as one list, one on at a time; one with settings of its own has a small arrow (turned
+   down while it's on, its settings open under it); Spotify's mark wears a small "API" tag in its corner */
+.msrcl .msp{position:relative;display:grid;place-items:center;flex:none}
+.msrcl .msp img.brand{width:22px;height:22px;border-radius:50%}
+.msrcl .apitag{position:absolute;left:12px;top:12px;padding:0 2px;border-radius:2px;background:var(--ink);color:var(--card);font:800 6px/8px var(--num);font-style:normal;letter-spacing:.02em}
+.msrcl .mchev{display:grid;place-items:center;flex:none;color:var(--muted);transition:transform .3s var(--spring)}
+.msrcl .mchev svg{width:15px;height:15px}
+.msrcl [aria-checked="true"] .mchev{transform:rotate(90deg)}
+.msrcl .sp .dot-on{display:inline-block;vertical-align:middle;margin-left:8px}
+.msub{padding:0 0 8px 16px}
+.msub .srckeys{padding:12px 0 4px}
+.srckey:disabled{opacity:.35}
 .seg .segic svg,.mask .mode-tabs [data-fmode] svg{width:22px;height:22px;display:block;margin:auto}
 #wxn.busy{animation:busyGlow .9s ease-in-out infinite alternate}
-.mode-tabs.msrc img.brand{width:24px;height:24px;border-radius:50%}
-.mode-tabs.msrc .apitag{position:absolute;left:calc(50% + 7px);top:calc(50% + 6px);padding:0 2px;border-radius:2px;background:var(--ink);color:var(--card);font:800 6px/8px var(--num);font-style:normal;letter-spacing:.02em}
 /* skins: iOS 6 gloss, Aqua (Snow Leopard's segmented control: the pale button gradient, grey hairlines, the chosen part blue gel), */
 :root[data-gloss]{--sg-bg:var(--g-key),var(--card);--sg-line:var(--g-edge);--sg-on:var(--g-key),var(--g-btn);--sg-on-sh:inset 0 1px 2px rgba(0,0,0,.3);--sg-on-ts:var(--emb);--sg-ts:var(--g-emb,none)}
 
@@ -1413,6 +1420,7 @@ html.vt-page main{view-transition-name:page}
 #lysub .ls-gone{pointer-events:none;justify-self:center;margin:0}
 /* AI photo logging keys in the food log's title row */
 .mask .sheet>h3 .ai-keys{display:flex;gap:4px;margin-left:auto}
+.mask .sheet>h3 [data-shi]{margin-left:auto}
 @keyframes aiBusy{from{opacity:1}to{opacity:.35}}
 #aiMsg.ok{color:var(--good)}
 /* where a food row came from: the food table or an AI photo (typed rows have no mark) */

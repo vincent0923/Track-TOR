@@ -30,12 +30,14 @@ window.PASTE_ICON=PASTE_ICON;window.clipRead=clipRead;window.clipCopy=clipCopy;
 /* a box for a key or a link (data-sel) selects all it holds when tapped, so whatever is pasted replaces it */
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches("input[data-sel],textarea[data-sel]"))setTimeout(()=>{try{t.select()}catch(err){}},0)});
 const SAVE=SAVE_ICON;   /* save and close: a disk, everywhere in the app */
-function sheet(title,body,actions){const m=document.createElement("div");m.className="mask";
-  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span><button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
-    +'<div class="form-body">'+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
+/* about: the panel's explanation, if it has one; it waits behind an "i" next to the close key */
+function sheet(title,body,actions,about){const m=document.createElement("div");m.className="mask";
+  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span>'+(about?'<button class="mini info" type="button" data-shi aria-expanded="false" aria-label="'+T("说明","About")+'">i</button>':'')+'<button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
+    +'<div class="form-body">'+(about?'<div class="calc-msg theory" data-shabout hidden>'+about+'</div>':'')+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
   /* closing a panel opened from a settings menu goes back to that menu */
   document.body.appendChild(m);const close=()=>{m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask")){const f=P1_BACK;P1_BACK=null;f()}};
   m.querySelector("[data-x]").addEventListener("click",close);
+  const ib=m.querySelector("[data-shi]");if(ib)ib.addEventListener("click",()=>{const a=m.querySelector("[data-shabout]");a.hidden=!a.hidden;ib.setAttribute("aria-expanded",String(!a.hidden));buzz(6)});
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});m.addEventListener("click",e=>{if(e.target===m&&armed)close()});
   return {m,close,q:s=>m.querySelector(s)}}
 const num=(id,label,val,step,ph)=>'<label class="flabel">'+label+'<input id="'+id+'" type="number" inputmode="decimal" step="'+(step||0.1)+'" value="'+(val??"")+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></label>';
@@ -87,9 +89,8 @@ function sheetStatusTxt(){let s=null;try{s=JSON.parse(localStorage.getItem(SHEET
   if(!s)return "";return s.ok?T("上次同步 ","Last synced ")+s.at+T(" · "+s.rows+" 条 / "+s.days+" 天"," · "+s.rows+" rows / "+s.days+" days"):s.msg}
 function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}catch(e){}
   const S=sheet(T("饮食表格","Food table"),'<label class="flabel">'+T("表格的分享链接","The table's share link")+'<span class="pastef"><input id="tu" data-sel type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="'+T("粘贴表格的分享链接","Paste your sheet's share link")+'" value="'+esc(url)+'"><button type="button" class="pastebtn" data-paste aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span></label>'
-    +'<p class="calc-msg">'+T("不要告诉别人这个链接哦，不然别人会知道你每天吃什么。","Keep this link to yourself, or others can see what you eat every day.")+'</p>'
-    +'<p class="calc-msg" id="ts">'+esc(sheetStatusTxt())+'</p><p class="calc-msg">'+T("表格设成知道链接的人都能查看，要有「日期」和「食物」两列，一行一种食物。打开饮食页会自动拉，往下拉饮食页立刻拉。","Share the table so anyone with the link can view; it needs Date and Food columns, one food per row. Opening Diet pulls it; pull the Diet page down to pull now.")+'</p>',
-    '<button class="btn ghost" type="button" data-pull>'+T("保存并拉取","Save and pull")+'</button>');
+    +'<p class="calc-msg" id="ts">'+esc(sheetStatusTxt())+'</p>',
+    '<button class="btn ghost" type="button" data-pull>'+T("保存并拉取","Save and pull")+'</button>','<p>'+T("表格设成知道链接的人都能查看，要有「日期」和「食物」两列，一行一种食物。打开饮食页会自动拉，往下拉饮食页立刻拉。","Share the table so anyone with the link can view; it needs Date and Food columns, one food per row. Opening Diet pulls it; pull the Diet page down to pull now.")+'</p><p>'+T("不要告诉别人这个链接哦，不然别人会知道你每天吃什么。","Keep this link to yourself, or others can see what you eat every day.")+'</p>');
   const tu=S.q("#tu"),save=()=>{const v=extractUrl(tu.value);tu.value=v;try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}};
   /* tapping the box selects the link that's there, so pasting replaces it */
   tu.addEventListener("focus",()=>setTimeout(()=>tu.select(),0));
@@ -107,7 +108,7 @@ function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 /* Settings › Food log › Watch calories: whether the watch's calories count in full or discounted */
 function openWatch(){const full=!!st().watchFull;
   const S=sheet(T("手表热量","Watch calories"),'<div class="mode-tabs" role="group"><button type="button" data-wf="0" class="'+(full?"":"active")+'">'+T("打折","Discounted")+'</button><button type="button" data-wf="1" class="'+(full?"active":"")+'">'+T("全算","In full")+'</button></div>'
-    +'<p class="calc-msg">'+T("只改估算的消耗、缺口和减脂，同步来的数字不变。打折：日常活动最多按步数估算的 1.5 倍加 120 kcal，运动记录 × 0.7，低强度运动 × 0.5，有功率计的骑行全算。全算：手表报多少算多少。","Changes only the estimated burn, gap and fat loss; synced numbers stay. Discounted: everyday movement up to 1.5 × what the steps allow plus 120 kcal, workouts × 0.7, low-intensity ones × 0.5, power-meter rides in full. In full: every kcal the watch reports.")+'</p>','<span></span>');
+    ,'<span></span>',T("只改估算的消耗、缺口和减脂，同步来的数字不变。打折：日常活动最多按步数估算的 1.5 倍加 120 kcal，运动记录 × 0.7，低强度运动 × 0.5，有功率计的骑行全算。全算：手表报多少算多少。","Changes only the estimated burn, gap and fat loss; synced numbers stay. Discounted: everyday movement up to 1.5 × what the steps allow plus 120 kcal, workouts × 0.7, low-intensity ones × 0.5, power-meter rides in full. In full: every kcal the watch reports."));
   S.m.addEventListener("click",e=>{const w=e.target.closest("[data-wf]");if(!w)return;const on=w.dataset.wf==="1";if(on)st().watchFull=true;else delete st().watchFull;S.m.querySelectorAll("[data-wf]").forEach(b=>b.classList.toggle("active",b===w));lsSave();renderAll();buzz(8)})}
 /* which of COROS's numbers to sync (inside the COROS panel) */
 function syncChipsHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
@@ -132,13 +133,13 @@ const bkSum=j=>{const n=Object.values(j.sessions).filter(s=>s&&s.done).length,m=
 window.p1BkSum=bkSum;window.p1Import=j=>applyImport(j);
 /* closing a cloud backup's panel comes back here, and from here back to the menu it was opened from */
 function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBackupTs();
-  const S=sheet(T("备份进度","Backup"),'<p class="u-m0 calc-msg">'+T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone.")+'</p>'
+  const S=sheet(T("备份进度","Backup"),''
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
     +'<button class="u-b48 btn" type="button" data-bksave>'+T("导出存档","Export archive")+'</button>'
     +'<button class="u-b48 btn ghost" type="button" data-bkload>'+T("从存档恢复","Restore from archive")+'</button><input type="file" accept=".csv,.txt,text/csv,text/plain" data-bkfile hidden>'
     +'<p class="calc-msg" id="bkm"></p><div class="u-g8 row" id="bkc" hidden><button class="btn ghost" type="button" data-bkno>'+T("取消","Cancel")+'</button><button class="u-bauto btn recsave" type="button" data-bkyes data-hold>'+T("导入","Import")+'</button></div>'
     +(typeof cloudRows==="function"?'<p class="u-mt16 u-mb8 eyebrow">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
-    ,'<span></span>');
+    ,'<span></span>',T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone."));
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;S.m.remove();P1_BACK=()=>openBackup(back);OPEN[b.dataset.cloud]()});
   let pending=null;
   S.q("[data-bksave]").addEventListener("click",saveBackup);
@@ -228,8 +229,8 @@ const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里�
 6. For a note, use its own row with "Notes: …" in the Food column and the number cells empty.
 7. No total rows needed; if you add one, write "Total" in the Food column.
 8. Share the sheet so anyone with the link can view it.`);
-function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<p class="calc-msg">'+T("把下面这段发给帮你记饮食的 AI，它记出来的表格这里就能直接读。","Give this to the AI that logs your food; the sheet it keeps will read straight in here.")+'</p><textarea id="aif" readonly rows="12" class="u-f13 u-lh15">'+esc(AI_FMT())+'</textarea>',
-    '<button class="btn wide" type="button" data-cp>'+T("复制","Copy")+'</button>');
+function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<textarea id="aif" readonly rows="12" class="u-f13 u-lh15">'+esc(AI_FMT())+'</textarea>',
+    '<button class="btn wide" type="button" data-cp>'+T("复制","Copy")+'</button>',T("把下面这段发给帮你记饮食的 AI，它记出来的表格这里就能直接读。","Give this to the AI that logs your food; the sheet it keeps will read straight in here."));
   S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;okTick();buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
 /* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.
    Each row says whether it's connected and opens its own panel; closing that panel comes back here. */

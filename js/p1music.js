@@ -582,32 +582,37 @@ async function spPlayList(p,back){buzz(10);spwWake();if(typeof SFX!=="undefined"
 /* ---------- Settings › Advanced › Spotify ---------- */
 const SP_PASTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8"/></svg>';
 function openMusic(){const mode=spMode(),con=!!SP.tok,cid=spCid();let tab=mode==="demo"?"on":mode;
-  /* where the music comes from, as pictures: off, the phone's own player, free radio, Spotify (through its API) */
-  const src='<div class="mode-tabs msrc" role="group" style="margin-bottom:14px">'+[["",ICON.nomusic,T("不放音乐","No music")]].concat(IN_APP?[["sys",ICON.phonemusic,T("手机播放器","Phone player")]]:[]).concat([["free",SRC_I.radio,T("免费电台","Free radio")],["on",BRAND.sp+'<i class="apitag">API</i>',"Spotify API"]]).map(([v,ic,l])=>'<button type="button" data-msrc="'+v+'" aria-label="'+l+'">'+ic+'</button>').join("")+'</div>';
-  const freeP='<div data-pane="free"><button class="btn wide" type="button" data-frpick>'+T("选台","Pick a channel")+'</button></div>';
-  /* connected: the mark, a lit tick and the disconnect key (held); not yet: the Client ID and the connect key */
-  const spP='<div data-pane="on">'+(con?'<div class="srchead">'+BRAND.sp+'<span class="sp"><b>Spotify</b></span><span class="thok on" style="margin-left:auto">'+ICON.check+'</span></div>'+srcKeys([["data-spx data-hold",ICON.unlink,T("断开","Disconnect")]])
-    :'<label class="flabel">Client ID<span class="pastef"><input id="spcid" data-sel autocomplete="off" spellcheck="false" value="'+esc(cid)+'"><button type="button" class="pastebtn" data-sppaste aria-label="'+T("粘贴","Paste")+'">'+SP_PASTE+'</button></span></label>'
-    +'<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn wide" type="button" data-spc>'+T('连接 Spotify','Connect Spotify')+'</button></div>')+'</div>';
-  const sysP=IN_APP?'<div data-pane="sys"><button class="btn wide" type="button" data-sysgrant>'+T("允许读取正在播放","Allow seeing what's playing")+'</button></div>':'';
-  /* everything else about music, under the source: favourite players (app), lyrics, records with song covers, beat */
-  const go=(to,ic,t)=>'<button class="opt" type="button" data-mgo="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>',
-    sw=(act,on,ic,t)=>'<button class="opt" type="button" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
-  const more='<div class="setlist" style="margin-top:16px">'+(IN_APP?go("players",ICON.music,T("常用播放器","Favourite players")):'')+go("lyrics",LY_ICON,T("歌词来源","Lyric sources"))
+  /* where the music comes from: one list, one on at a time, like Effects › Cover style. A source with settings of its
+     own has a small arrow; its settings open under it while it is on */
+  const sub=(v,h)=>'<div class="msub" data-pane="'+v+'" hidden>'+h+'</div>';
+  const go=(to,ic,t,a)=>'<button class="opt" type="button" '+(a||'data-mgo="'+to+'"')+'>'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>';
+  const row=(v,ic,name,more)=>'<button class="opt" type="button" data-msrc="'+v+'" role="radio" aria-checked="false">'+ic+'<span class="sp">'+name+'</span>'+(more?'<span class="mchev">'+ICON.right+'</span>':'')+'<span class="sw" aria-hidden="true"></span></button>';
+  /* Spotify: the Client ID, then two keys: connect (lit while there's something to connect) and disconnect (held) */
+  const spP=(con?'':'<label class="flabel">Client ID<span class="pastef"><input id="spcid" data-sel autocomplete="off" spellcheck="false" value="'+esc(cid)+'"><button type="button" class="pastebtn" data-sppaste aria-label="'+T("粘贴","Paste")+'">'+SP_PASTE+'</button></span></label>')
+    +srcKeys([["data-spc"+(con?" disabled":""),ICON.link,T("连接","Connect"),!con],["data-spx data-hold"+(con?"":" disabled"),ICON.unlink,T("断开","Disconnect")]]);
+  const list='<div class="setlist msrcl" role="radiogroup" aria-label="'+T("音乐来源","Music source")+'">'
+    +row("",ICON.nomusic,T("不放音乐","No music"))
+    +(IN_APP?row("sys",ICON.phonemusic,T("手机播放器","Phone player"),1)+sub("sys",'<div class="setlist"><span data-sysgrantw hidden>'+go("",ICON.phone,T("允许读取正在播放","Allow seeing what's playing"),"data-sysgrant")+'</span>'+go("players",ICON.music,T("常用播放器","Favourite players"))+'</div>'):'')
+    +row("free",SRC_I.radio,T("免费电台","Free radio"),1)+sub("free",'<div class="setlist">'+go("",ICON.list,T("选台","Pick a channel"),"data-frpick")+'</div>')
+    +row("on",'<span class="msp">'+BRAND.sp+'<i class="apitag">API</i></span>','Spotify'+(con?SRC_ON():''),1)+sub("on",spP)+'</div>';
+  /* everything else about music: lyrics, records with song covers, beat */
+  const sw=(act,on,ic,t)=>'<button class="opt" type="button" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
+  const more='<div class="setlist" style="margin-top:16px">'+go("lyrics",LY_ICON,T("歌词来源","Lyric sources"))
     +sw("cfart",typeof cfMusicOn==="function"&&cfMusicOn(),ICON.covtrain,T("动作卡片跟随歌曲封面","Exercise cards follow the song cover"))+sw("groove",typeof grooveOn==="function"&&grooveOn(),ICON.music,T("音乐律动","Move with the music"))+'</div>';
-  const S=p1Sheet(T("音乐","Music"),src+sysP+freeP+spP+more,' ');
+  const S=p1Sheet(T("音乐","Music"),list+more,' ');
   S.m.addEventListener("click",e=>{const g=e.target.closest("[data-mgo]");if(!g)return;const k=g.dataset.mgo;S.m.remove();P1_BACK=()=>openMusic();p1Open(k)});
-  const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.classList.toggle("active",x.dataset.msrc===tab));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
+  const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.setAttribute("aria-checked",String(x.dataset.msrc===tab)));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
   const inp=S.q("#spcid")||document.createElement("input"),save=()=>{const v=inp.value.replace(/[^A-Za-z0-9]/g,"").slice(0,64);inp.value=v;try{v?localStorage.setItem(SPC_K,v):localStorage.removeItem(SPC_K)}catch(e){}};
   inp.addEventListener("change",save);inp.addEventListener("focus",()=>setTimeout(()=>inp.select(),0));
   if(S.q("[data-sppaste]"))S.q("[data-sppaste]").addEventListener("click",async()=>{try{inp.value=await clipRead();save();buzz(10)}catch(e){inp.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"))}});
   const c=S.q("[data-spc]");if(c)c.addEventListener("click",()=>{save();if(!spCid()){toast(T("先填 Client ID","Fill in the Client ID first"));inp.focus();return}if(spMode()==="demo"){spSetMode("");spStop()}spConnect()});
-  const x=S.q("[data-spx]");if(x)holdBind(x,()=>{SP.tok=null;spSave();spSetMode("");spStop();spwStop();buzz(18);S.close()});
+  const x=S.q("[data-spx]");if(x)holdBind(x,()=>{if(!SP.tok)return;SP.tok=null;spSave();spSetMode("");spStop();spwStop();buzz(18);S.close()});
   S.q("[data-frpick]").addEventListener("click",()=>{S.close();setTimeout(()=>{spOpen();spPlView()},300)});
-  const sg=S.q("[data-sysgrant]");if(sg){if(typeof sysBM==="function"&&sysBM())sysBM().status().then(r=>{if(r.granted){sg.textContent=T("打开播放器","Open the player");sg.dataset.ok="1"}}).catch(()=>{});
-    sg.addEventListener("click",()=>{if(sg.dataset.ok){S.close();setTimeout(spOpen,300);return}sysBM().grant()})}
-  /* off and free radio take effect at once; Spotify only once it is connected */
-  S.m.querySelectorAll("[data-msrc]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.msrc;buzz(6);show();
+  /* the phone player: the permission row shows only while it's missing */
+  const sg=S.q("[data-sysgrant]");if(sg&&typeof sysBM==="function"&&sysBM()){sysBM().status().then(r=>{const w=S.q("[data-sysgrantw]");if(w)w.hidden=!!r.granted}).catch(()=>{});
+    sg.addEventListener("click",()=>sysBM().grant())}
+  /* off, the phone player and free radio take effect at once; Spotify only once it is connected */
+  S.m.querySelectorAll("[data-msrc]").forEach(b=>b.addEventListener("click",()=>{if(tab===b.dataset.msrc)return;tab=b.dataset.msrc;buzz(6);if(typeof SFX!=="undefined")SFX.tap();show();
     if(tab==="on"){if(SP.tok&&spMode()!=="on"){spSetMode("on");spStart()}return}
     if(spMode()!==tab){spSetMode(tab);spStart()}}));
 }

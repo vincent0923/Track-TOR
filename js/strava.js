@@ -106,7 +106,7 @@ function panel(){const t=tok(),last=+get(LAST)||0;
         +'<label class="flabel">Client Secret'+pf("svsec",'spellcheck="false"',get(SEC))+'</label></li>'
       +'<li><b>'+T("点连接，在 Strava 里点「授权」","Tap Connect, then Authorize in Strava")+'</b>'
         +'<button class="btn wide" type="button" data-svgo>'+T("连接 Strava","Connect Strava")+'</button></li></ol>'
-      +'<p class="calc-msg">'+T("Client ID 和 Secret 只存在这台手机上，不进进度文件。","The Client ID and Secret stay on this phone and never go into a progress file.")+'</p>','<span></span>');
+      ,'<span></span>',T("Client ID 和 Secret 只存在这台手机上，不进进度文件。","The Client ID and Secret stay on this phone and never go into a progress file."));
   const on=(sel,f)=>{const b=S.q(sel);if(b)b.addEventListener("click",f)};if(t)srcBind(S);
   const keep=()=>{["svid","svsec"].forEach(id=>{const i=S.q("#"+id);if(i){i.value=clean[id](i.value||"");put(id==="svid"?CID:SEC,i.value||null)}})};
   ["svid","svsec"].forEach(id=>{const i=S.q("#"+id);if(i)i.addEventListener("change",keep)});

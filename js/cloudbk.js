@@ -104,7 +104,7 @@ function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cf
       +'<li><b>'+T("打开 Realtime Database，选刚建的项目，点「创建数据库」，位置随便，选「以锁定模式启动」","Open Realtime Database, pick the new project, tap Create database, any location, Start in locked mode")+'</b><button class="btn ghost wide" type="button" data-cbweb="https://console.firebase.google.com/project/_/database">'+T("打开 Realtime Database","Open Realtime Database")+'</button></li>'
       +'<li><b>'+T("复制页面上的数据库网址（https:// 开头），点粘贴键","Copy the database address on the page (starts with https://) and tap paste")+'</b>'+pf("cbu",'type="url" inputmode="url"',c.url)+'</li>'
       +'<li><b>'+T("打开数据库密钥，点「显示」，复制，点粘贴键","Open the database secrets, tap Show, copy it and tap paste")+'</b><button class="btn ghost wide" type="button" data-cbsec>'+T("打开数据库密钥","Open the database secrets")+'</button>'+pf("cbs","",c.sec)+'</li></ol>';
-  const S=p1Sheet(s.name,body+'<p class="calc-msg">'+T("网址和密钥只存在这台手机上，不进存档。","The address and key stay on this phone and never go into the archive.")+'</p>','<span></span>');
+  const S=p1Sheet(s.name,body,'<span></span>',T("网址和密钥只存在这台手机上，不进存档。","The address and key stay on this phone and never go into the archive."));
   const clean=id=>k==="gd"?s.clean:s.clean[id];
   S.m.querySelectorAll("[data-cbweb]").forEach(b=>b.addEventListener("click",()=>web(b.dataset.cbweb)));
   const code=S.q("[data-cbcode]");if(code)code.addEventListener("click",async()=>{buzz(8);const ok=await clipCopy(SCRIPT(cfg().gd.key));if(ok){SFX.tap();okTick()}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
