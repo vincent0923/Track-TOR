@@ -477,7 +477,8 @@
    "steps",
    "cprow",
    "shimg",
-   "cbpair"
+   "cbpair",
+   "cbdates"
   ],
   "screen": true
  },

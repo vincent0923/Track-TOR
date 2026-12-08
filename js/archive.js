@@ -7,7 +7,9 @@
    a weight, a food's calories) are taken as edited.
    Keys: bg (archive version) · s:<session> {n} (done, date, note) · s:<session>:<move>:<set> · p:<session> [moves,
    feel] · x:<session>:<i> (extra practice item) · dx:<date> · m:<column> · f (a food) · fd (the rest of a food day)
-   · g (settings) · su (food table link) · k:<name> (anything newer, kept whole) */
+   · g (settings) · su (food table link) · k:<name> (anything newer, kept whole)
+   Rows with an empty key are only for reading (a person, or the AI they hand the file to): what the columns mean, the
+   profile and goals, and each day's intake, protein, estimated burn and calorie gap. Restoring skips them. */
 const ARCH_V=1;
 const ARCH_METRIC={pullups:["引体向上","Pull-ups","个","reps"],weight:["体重","Weight","kg","kg"],waist:["腰围","Waist","cm","cm"],
   sleep:["睡眠评分","Sleep score","分","pts"],sleepH:["睡眠时长","Sleep","小时","h"],weightC:["体重（同步）","Weight (synced)","kg","kg"],
@@ -20,8 +22,17 @@ const archSid=k=>KEY_KIND[k[0]]+"-"+pad(+k.slice(1));
 function archiveCsv(){const j=pack(),rows=[],put=(d,ty,it,v,u,n,k)=>rows.push([d,ty,it,v,u,n,k]);
   const TR=T("训练","Training"),EX=T("加练","Extra"),BD=T("身体","Body"),FD=T("饮食","Food"),ST=T("设定","Settings");
   put(today(),"薄g",T("存档","Archive"),ARCH_V,"","","bg");
+  /* for reading: what the columns mean, who this is, what they aim for */
+  const AB=T("说明","About"),PF=T("个人资料","Profile"),GL=T("目标","Goals"),s0=state.settings||{},me=x=>put("",PF,x[0],x[1],x[2]||"","","");
+  put("",AB,T("这份文件","This file"),"","",T("薄g 的训练、身体数据和饮食记录，一行一样东西。日期、类别、项目、数值、单位、备注给人和 AI 看；最后一列「键」是给薄g 恢复用的，分析时可以忽略。训练：每组一行，数值是次数（或秒、公斤），备注 ✓ 是做完了；每次训练的第一行是这次训练本身。饮食：每样食物一行，数值是热量，备注里是蛋白质、碳水、脂肪克数。「每日汇总」是薄g 算出的当天摄入、蛋白质、估算的总消耗（基础代谢 + 手表活动热量 + 消化耗能）和热量缺口（消耗 − 摄入，正数是亏空）。",
+    "bG's workouts, body numbers and food, one thing per row. Date, Type, Item, Value, Unit and Note are for people and AI; the last column, Key, is for bG to restore from and can be ignored. Training: one row per set, the value is reps (or seconds, kg), ✓ in Note means done; each session's first row is the session itself. Food: one row per food, the value is its calories, Note has protein, carbs and fat in grams. Daily summary rows are bG's own sums for the day: intake, protein, estimated total burn (resting metabolism + the watch's active calories + digestion) and the calorie gap (burn − intake; positive means a deficit)."),"");
+  if(s0.sex)me([T("性别","Sex"),s0.sex==="m"?T("男","male"):s0.sex==="f"?T("女","female"):s0.sex]);
+  if(s0.b)me([T("出生","Born"),s0.b]);
+  if(s0.h)me([T("身高","Height"),s0.h,"cm"]);
+  try{const mx=mainEx();if(mx)put("",GL,T("主项","Main lift"),T(mx.zh,mx.en||mx.zh),mx.unit?U(mx.unit):"","","")}catch(e){}
+  [["p",T("主项目标","Main lift goal"),""],["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"],["fat",T("目标体脂","Goal body fat"),"%"]].forEach(([k,l,u])=>{if(s0[k]!=null)put("",GL,l,s0[k],u,"","")});
   Object.entries(j.s||{}).forEach(([k,v])=>{const sid=archSid(k),p=BYID[sid],pe=j.pe&&j.pe[k],ex=(pe?pe[0]:baseEx(sid))||[],d=archD6(v[1]);
-    put(d,TR,p?LAB(p):k,v[0],"",v[2]||"","s:"+k+" "+JSON.stringify({n:(v[3]||[]).length}));
+    put(d,TR,p?LAB(p):k,v[0],v[0]?T("完成","done"):T("没练完","unfinished"),v[2]||"","s:"+k+" "+JSON.stringify({n:(v[3]||[]).length}));
     if(pe)put(d,T("训练计划","Plan"),ex.map(e=>N(e)).join(" · "),"","","","p:"+k+" "+JSON.stringify(pe));
     (v[3]||[]).forEach((a,ei)=>{if(!Array.isArray(a))return;const e=ex[ei]||{};
       a.forEach((n,si)=>put(d,TR,e.name?N(e):"#"+(ei+1),n<0?-n-1:n,e.unit?U(e.unit):"",n<0?"":"✓","s:"+k+":"+ei+":"+si))});
@@ -34,6 +45,11 @@ function archiveCsv(){const j=pack(),rows=[],put=(d,ty,it,v,u,n,k)=>rows.push([d
   Object.entries(j.d||{}).forEach(([d,day])=>{if(!day||typeof day!=="object")return;const rest=Object.assign({},day);delete rest.items;
     (day.items||[]).forEach(f=>put(d,FD,f.name||"",f.kcal,"kcal",[["蛋白质","Protein",f.p],["碳水","Carbs",f.c],["脂肪","Fat",f.f]].filter(x=>x[2]!=null&&x[2]!=="").map(x=>T(x[0],x[1])+" "+x[2]+"g").join(" · "),"f "+JSON.stringify(f)));
     put(d,FD,T("当天","The day"),"","",rest.note||"","fd "+JSON.stringify(rest))});
+  /* for reading: each day's sums, as the app shows them */
+  if(typeof intakeOf==="function"){const SM=T("每日汇总","Daily summary"),days=new Set(Object.keys(state.diet||{}).concat(Object.keys(state.metrics||{})));
+    [...days].sort().forEach(d=>{let i=null,b=null,pr=null;try{i=intakeOf(d);b=burnOfDate(d);const dd=state.diet[d];if(dd&&dd.items&&dd.items.length)pr=dietTotals(dd).p}catch(e){}
+      if(i!=null)put(d,SM,T("摄入","Intake"),Math.round(i),"kcal","","");if(pr)put(d,SM,T("蛋白质","Protein"),Math.round(pr),"g","","");
+      if(b!=null)put(d,SM,T("估算消耗","Estimated burn"),Math.round(b),"kcal","","");if(i!=null&&b!=null)put(d,SM,T("热量缺口","Calorie gap"),Math.round(b-i),"kcal","","")})}
   put("",ST,T("设定","Settings"),"","","","g "+JSON.stringify(j.g||{}));
   if(j.su)put("",ST,T("饮食表格","Food table"),j.su,"","","su");
   Object.keys(j).forEach(k=>{if(!["v","s","m","g","d","dx","pe","su"].includes(k))put("","",k,"","","","k:"+k+" "+JSON.stringify(j[k]))});

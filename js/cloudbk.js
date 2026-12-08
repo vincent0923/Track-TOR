@@ -21,6 +21,7 @@ const save=c=>{try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}};
 const on=k=>{const c=cfg()[k];return !!(c&&c.ok)};
 window.cloudOn=()=>on("gd")||on("fb");
 const ymd=()=>today().replace(/-/g,"");
+const d10=d=>d.slice(0,4)+"-"+d.slice(4,6)+"-"+d.slice(6,8);
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return (h>>>0).toString(36)+"."+s.length.toString(36)};
 const rand=()=>{const a=new Uint8Array(18);crypto.getRandomValues(a);return Array.from(a,b=>"abcdefghijklmnopqrstuvwxyz0123456789"[b%36]).join("")};
 async function http(url,method,body){const r=await fetch(url,{method:method||"GET",body,cache:"no-store",redirect:"follow"});return {status:r.status,text:await r.text()}}
@@ -78,7 +79,9 @@ const GD_OAUTH={
       await gApi(UAPI+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},
         body:"--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+"\r\n--"+b+"\r\nContent-Type: text/csv\r\n\r\n"+csv+"\r\n--"+b+"--"},true)}
     const old=(await gFiles(c,true)).slice(KEEP);for(const f of old)await gApi(DAPI+"/"+f.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})},true)},
-  get:async c=>{const f=(await gFiles(c,false))[0];if(!f)return "";return (await gApi(DAPI+"/"+f.id+"?alt=media",null,false)).text()}};
+  get:async c=>{const f=(await gFiles(c,false))[0];if(!f)return "";return (await gApi(DAPI+"/"+f.id+"?alt=media",null,false)).text()},
+  list:async c=>(await gFiles(c,false)).map(f=>({id:f.id,d:f.name.replace(/\D/g,"").slice(0,8)})).filter(x=>x.d.length===8),
+  one:async(c,id)=>(await gApi(DAPI+"/"+id+"?alt=media",null,false)).text()};
 const SV={
   gd:{to:"gdrive",name:"Google Drive",
     mark:()=>mark('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#fff"/><g transform="translate(3.6 4.6) scale(.1925)"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></g></svg>'),
@@ -86,6 +89,7 @@ const SV={
     ping:async c=>{if(c.oauth)return GD_OAUTH.ping(c);let r;try{r=await http(c.url+"?k="+c.key+"&ping=1")}catch(e){throw new Error(T("连不上，检查一下网络","Can't reach it; check the connection"))}
       if(r.text.trim()!=="bg-ok")throw new Error(T("连不上脚本：部署时「谁有权访问」要选「任何人」，脚本要整段换成复制的那份","The script didn't answer: deploy with access for Anyone, and replace the whole script with the copied one"))},
     put:async(c,csv)=>{if(c.oauth)return GD_OAUTH.put(c,csv);const r=await http(c.url+"?k="+c.key+"&d="+ymd(),"POST",csv);if(r.text.trim()!=="bg-ok")throw new Error("HTTP "+r.status)},
+    list:c=>c.oauth?GD_OAUTH.list(c):null,one:(c,id)=>GD_OAUTH.one(c,id),
     get:async c=>{if(c.oauth)return GD_OAUTH.get(c);const r=await http(c.url+"?k="+c.key);if(r.status!==200||r.text.trim()==="no")throw new Error("HTTP "+r.status);return r.text}},
   fb:{to:"fbase",name:"Firebase",
     mark:()=>mark('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#fff"/><path d="M6 18.2 8.3 3.9c.08-.5.75-.62.99-.17l2.4 4.5z" fill="#ffa000"/><path d="m12.6 10.1-1.9-3.6L6 18.2z" fill="#f57c00"/><path d="m18 18.2-1.8-11.3c-.06-.42-.58-.58-.87-.27L6 18.2l5.4 3c.37.2.83.2 1.2 0z" fill="#ffca28"/></svg>'),
@@ -94,6 +98,8 @@ const SV={
       if(r.status===401||r.status===403)throw new Error(c.pin?T("规则还没贴好：复制规则，整段替换后点「发布」","The rules aren't in yet: copy them, paste over the old ones and tap Publish"):T("密钥不对，重新复制一次","The secret was refused; copy it again"));if(r.status!==200)throw new Error(T("数据库网址不对","That database address doesn't work")+" (HTTP "+r.status+")")},
     put:async(c,csv)=>{const B=await fbBaseOf(c),r=await http(B+"/"+ymd()+".json?"+fbAuth(c),"PUT",await fbSeal(c,csv));if(r.status!==200)throw new Error("HTTP "+r.status);
       const old=(await fbKeys(c)).reverse().slice(KEEP);for(const k of old)await http(B+"/"+k+".json?"+fbAuth(c),"DELETE")},
+    list:async c=>(await fbKeys(c)).reverse().map(k=>({id:k,d:k})),
+    one:async(c,id)=>{const r=await http((await fbBaseOf(c))+"/"+id+".json?"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return fbOpen(c,JSON.parse(r.text))},
     get:async c=>{const k=(await fbKeys(c)).pop();if(!k)return "";const r=await http((await fbBaseOf(c))+"/"+k+".json?"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return fbOpen(c,JSON.parse(r.text))}}};
 
 /* back up to each connected place whose last copy is older than the records (force: now, whatever changed) */
@@ -123,14 +129,24 @@ function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
       k==="gd"?T("记录一有变化就自动存一份到你 Google Drive 的「薄g 备份」文件夹，一天一份，留最近 30 天。文件是存档表格，Google 表格能直接打开。断开（链条）不会删掉已经存的文件。","Whenever your records change, a copy goes to the 「薄g 备份」 folder in your Google Drive: one a day, the latest 30 kept. Each is the archive spreadsheet; Google Sheets opens it. Disconnecting (the chain) leaves the saved files alone.")
         :T("记录一有变化就自动存一份到你自己的 Firebase 数据库，一天一份，留最近 30 天。数据库网址和密钥只存在这台手机上。断开（链条）不会删掉已经存的备份。","Whenever your records change, a copy goes to your own Firebase database: one a day, the latest 30 kept. The address and secret stay on this phone. Disconnecting (the chain) leaves the saved copies alone."))
     +srcKeys([["data-cbup",ICON.cloud,T("现在备份","Back up now"),1],["data-cbget",DOWN,T("从云端恢复","Restore from the cloud")],["data-cboff data-hold",ICON.unlink,T("断开","Disconnect")]])
-    +'<p class="calc-msg" data-cbm hidden></p><button class="btn wide" type="button" data-cbyes data-hold hidden>'+T("导入","Import")+'</button>','<span></span>');srcBind(S);
+    +'<div class="cbdates" data-cbdates hidden></div><p class="calc-msg" data-cbm hidden></p><button class="btn wide" type="button" data-cbyes data-hold hidden>'+T("导入","Import")+'</button>','<span></span>');srcBind(S);
   const redraw=()=>{if(S.m.isConnected){S.m.remove();connected(k)}};
   S.q("[data-cbup]").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("spin");const ok=await cloudBackup(true);
     if(ok){SFX.done();if(typeof celebrate==="function")celebrate(4,0)}else{const c2=cfg()[k];toast(c2&&c2.err?T("备份没成功：","Backup failed: ")+c2.err:T("备份没成功","Backup failed"))}redraw()});
-  const get=async()=>{const b=S.q("[data-cbget]");b.disabled=true;b.classList.add("spin");let j=null;
-    try{const txt=await s.get(cfg()[k]);if(txt&&txt.trim())j=await decodeBackup(txt)}catch(e){toast(T("读不到云端的备份：","Couldn't read the cloud backup: ")+(e&&e.message||e))}
-    b.disabled=false;b.classList.remove("spin");if(!j){if(!autoGet)toast(T("云端还没有备份","No backup in the cloud yet"));return}
-    pending=j;const m=S.q("[data-cbm]");m.textContent=p1BkSum(j);m.hidden=false;S.q("[data-cbyes]").hidden=false};
+  /* restore: the days kept in the cloud as a row of dates, newest first and already picked; picking one reads it and
+     says what's in it, the held Import brings it in */
+  const show=j=>{pending=j;const m=S.q("[data-cbm]");m.textContent=p1BkSum(j);m.hidden=false;S.q("[data-cbyes]").hidden=false};
+  const fail=e=>toast(T("读不到云端的备份：","Couldn't read the cloud backup: ")+(e&&e.message||e));
+  const pick=async(it,btn)=>{const row=S.q("[data-cbdates]");row.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===btn));btn.classList.add("busy");
+    S.q("[data-cbyes]").hidden=true;S.q("[data-cbm]").hidden=true;pending=null;
+    try{const txt=await s.one(cfg()[k],it.id);if(txt&&txt.trim()&&btn.classList.contains("on"))show(await decodeBackup(txt))}catch(e){fail(e)}btn.classList.remove("busy")};
+  const get=async()=>{const b=S.q("[data-cbget]");b.disabled=true;b.classList.add("spin");let j=null,list=null;
+    try{list=s.list?await s.list(cfg()[k]):null;if(!list){const txt=await s.get(cfg()[k]);if(txt&&txt.trim())j=await decodeBackup(txt)}}catch(e){fail(e)}
+    b.disabled=false;b.classList.remove("spin");
+    if(list&&list.length){const row=S.q("[data-cbdates]"),fmt=d=>LANG==="en"?(+d.slice(4,6))+"/"+(+d.slice(6)):(+d.slice(4,6))+"月"+(+d.slice(6))+"日";
+      row.innerHTML=list.map((it,i)=>'<button type="button" data-i="'+i+'" aria-label="'+d10(it.d)+'">'+fmt(it.d)+'</button>').join("");row.hidden=false;
+      row.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{buzz(6);pick(list[+x.dataset.i],x)}));pick(list[0],row.querySelector("button"));return}
+    if(!j){if(!autoGet)toast(T("云端还没有备份","No backup in the cloud yet"));return}show(j)};
   S.q("[data-cbget]").addEventListener("click",()=>{buzz(8);get()});
   S.q("[data-cbyes]").addEventListener("click",()=>{if(!pending)return;p1Import(pending);const c2=cfg();if(c2[k]){c2[k].sig="";save(c2)}S.close()});
   S.q("[data-cboff]").addEventListener("click",()=>{const c2=cfg();delete c2[k];save(c2);toast(T("已断开 ","Disconnected from ")+s.name);S.close()});
