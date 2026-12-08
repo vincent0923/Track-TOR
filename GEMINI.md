@@ -30,7 +30,9 @@
 - App 的每个零件（按键、开关、卡片、播放器、专注页……）都在 `docs/catalog/`，用的是 App 真正的类名和样式表，可以单个主题看，也可以一个零件看全部主题。打磨主题、改零件之前先在这里看，改完再看一遍。
 - 在线看：https://vincent0923.github.io/Track-TOR/docs/catalog/ （`main` 更新后几分钟生效；PR 分支上的改动在本地开服务器、从仓库根目录打开看）。
 - `board.html` 里一个零件是一个 `.spec`：`data-c` 是零件的 id，`.lab` 写名字、用在哪、类名，下面放示例。示例只是摆出来看，零件的样子改 App 的 css（主题的改 `css/themes/<id>.css`），不要在 `board.html` 里写样式去盖。
-- 在 App 里加了新零件或改了零件的结构，同一个 PR 里在 `board.html` 加上或改好它的 `.spec`；新主题在 `index.html` 的 `THEMES`/`FIXED` 登记。
+- 零件登记表是 `docs/catalog/parts.json`：每个零件（id 和 `board.html` 的 `data-c` 一样）拥有哪些类名，`"sp-*"` 表示这个开头的都归它；`screen` 的是只长在某个页面或面板里的，不进零件库，靠标准照看。`python3 tools/parts.py` 列出每个零件的样式散在哪些文件、多少条，`python3 tools/parts.py btn` 列出这个零件的全部规则。
+- 在 App 里加了新零件或改了零件的结构，同一个 PR 里在 `parts.json` 登记它的类名、在 `board.html` 加上或改好它的 `.spec`（`check.mjs` 会查：样式里有哪条规则不属于任何零件，或登记表和零件库对不上，就不通过）；新主题在 `index.html` 的 `THEMES`/`FIXED` 登记。
+- 标准照：`node tools/shots.mjs <文件夹> [主题,…]` 把每套主题的明暗、各个页面和零件库里的每个零件拍下来（同一份假数据、时间固定，每次拍出来一模一样）；改之前拍一次、改之后拍一次，`python3 tools/shotdiff.py <之前> <之后> [对比图文件夹]` 列出变了的。只想改一套主题时，其他主题的照片必须一张不变。
 
 ## 交图片素材（照片质感的光碟、唱片、机身这类）
 - 你的 GitHub 连接器推不了二进制文件，所以图片不要推、不要转成文字（base64）塞进 js：打成一个 zip 交给用户，由用户转给 Claude 入库。

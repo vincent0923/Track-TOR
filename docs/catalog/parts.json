@@ -9,7 +9,12 @@
   "zh": "盲盒 · 刮刮卡",
   "own": [
    "boxbtn",
-   "ovs-*"
+   "ovs-*",
+   "ovs",
+   "boxfx",
+   "g-bow",
+   "boxn",
+   "gcode"
   ]
  },
  "hgo": {
@@ -78,7 +83,9 @@
    "cf-card",
    "cf-mini",
    "cf-rail",
-   "cf-*"
+   "cf-*",
+   "cfmove",
+   "infocus"
   ]
  },
  "stepper": {
@@ -107,7 +114,8 @@
    "thstk",
    "sunmoon",
    "thok",
-   "thv-*"
+   "thv-*",
+   "thv"
   ]
  },
  "preset": {
@@ -116,7 +124,12 @@
    "preset",
    "pprice",
    "pn-*",
-   "plannote"
+   "plannote",
+   "pdays",
+   "cdays",
+   "clist",
+   "cpick",
+   "crow"
   ]
  },
  "cal": {
@@ -125,7 +138,12 @@
    "cal",
    "dd",
    "calpill",
-   "calnow"
+   "calnow",
+   "wk-h",
+   "days",
+   "dw",
+   "month",
+   "cycband"
   ]
  },
  "plgrid": {
@@ -145,14 +163,16 @@
   "zh": "顶栏圆钮",
   "own": [
    "circ",
-   "top"
+   "top",
+   "syncdot"
   ]
  },
  "small": {
   "zh": "小圆钮",
   "own": [
    "mini",
-   "fsreset"
+   "fsreset",
+   "addrow"
   ]
  },
  "brand": {
@@ -178,7 +198,18 @@
    "htop",
    "fstack",
    "fs-peek",
-   "fs-top"
+   "fs-top",
+   "exl",
+   "glowring",
+   "kd",
+   "hchev",
+   "hwhy",
+   "lockline",
+   "planlead",
+   "info",
+   "theory",
+   "exwrap",
+   "freehint"
   ]
  },
  "goals": {
@@ -201,7 +232,9 @@
    "bricks",
    "bks",
    "bk",
-   "mcard"
+   "mcard",
+   "bkread",
+   "bkf"
   ]
  },
  "pill": {
@@ -247,7 +280,8 @@
    "ip3d",
    "ipod",
    "ip-scr",
-   "ip-*"
+   "ip-*",
+   "webp"
   ]
  },
  "mdflow": {
@@ -281,8 +315,11 @@
    "mask",
    "sheet",
    "panel",
-   "sh-*"
-  ]
+   "sh-*",
+   "setlist",
+   "grab"
+  ],
+  "screen": true
  },
  "card": {
   "zh": "卡片",
@@ -295,14 +332,20 @@
    "chart",
    "legend",
    "tilebar",
-   "dtile"
+   "dtile",
+   "sp",
+   "chev",
+   "row",
+   "empty",
+   "bento"
   ]
  },
  "tabs": {
   "zh": "页签",
   "own": [
    "mode-tabs"
-  ]
+  ],
+  "screen": true
  },
  "form": {
   "zh": "表单 · 记账",
@@ -315,8 +358,10 @@
    "burn-*",
    "iconbtn",
    "tbl",
-   "tfood"
-  ]
+   "tfood",
+   "field"
+  ],
+  "screen": true
  },
  "aiphoto": {
   "zh": "AI 看图",
@@ -325,7 +370,8 @@
    "aibadge",
    "aicard",
    "ac-*"
-  ]
+  ],
+  "screen": true
  },
  "player": {
   "zh": "完整播放器",
@@ -333,8 +379,12 @@
    "sp-*",
    "ly-*",
    "fr-*",
-   "seek"
-  ]
+   "seek",
+   "ls-*",
+   "favn",
+   "favo"
+  ],
+  "screen": true
  },
  "focus": {
   "zh": "专注页 · 结算",
@@ -347,26 +397,234 @@
    "medal",
    "feelbar",
    "fl-*"
-  ]
+  ],
+  "screen": true
  },
  "setmenu": {
   "zh": "组菜单",
   "own": [
    "smenu",
    "smenu-*"
-  ]
+  ],
+  "screen": true
  },
  "glass": {
   "zh": "半透明玻璃",
   "own": [
    "glass"
-  ]
+  ],
+  "screen": true
  },
  "dev": {
   "zh": "开发者帧率表",
   "own": [
    "fpsm",
    "fps-*"
+  ],
+  "screen": true
+ },
+ "metric": {
+  "zh": "数据大图",
+  "own": [
+   "mhead",
+   "mtick",
+   "mcur",
+   "mdot",
+   "mfoot",
+   "mchart",
+   "mraw",
+   "gchart",
+   "bl",
+   "slow",
+   "spark"
+  ],
+  "screen": true
+ },
+ "page": {
+  "zh": "页面框架",
+  "own": [
+   "view",
+   "vt-page",
+   "selectable",
+   "muted"
+  ],
+  "screen": true
+ },
+ "iconpick": {
+  "zh": "App 图标挑选",
+  "own": [
+   "icopt",
+   "icgrid"
+  ],
+  "screen": true
+ },
+ "source": {
+  "zh": "数据来源",
+  "own": [
+   "srckey",
+   "srckeys",
+   "srchead",
+   "steps",
+   "cprow",
+   "shimg"
+  ],
+  "screen": true
+ },
+ "hold": {
+  "zh": "长按描满",
+  "own": [
+   "hfill",
+   "hnudge",
+   "hpress"
   ]
+ },
+ "gest": {
+  "zh": "翻面标志",
+  "own": [
+   "gst"
+  ]
+ },
+ "diet": {
+  "zh": "饮食卡",
+  "own": [
+   "dl",
+   "ib",
+   "go",
+   "dt",
+   "di",
+   "dtoday",
+   "dring",
+   "rk",
+   "gaphead",
+   "ichart",
+   "isvg",
+   "ihead",
+   "gapcard",
+   "flap",
+   "dr",
+   "archc",
+   "archsh",
+   "dlpad",
+   "tripb",
+   "ptr",
+   "spin",
+   "dreset"
+  ],
+  "screen": true
+ },
+ "extras": {
+  "zh": "加练 · 某天训练",
+  "own": [
+   "xnew",
+   "xlog",
+   "xhead",
+   "xitem",
+   "xsets",
+   "xstep",
+   "xadds",
+   "xpick",
+   "sed",
+   "pex",
+   "srow",
+   "sx"
+  ],
+  "screen": true
+ },
+ "shop": {
+  "zh": "G 分商店",
+  "own": [
+   "badge",
+   "bi",
+   "shopc",
+   "bp",
+   "shopart",
+   "coinchip"
+  ],
+  "screen": true
+ },
+ "weather": {
+  "zh": "天气标志",
+  "own": [
+   "wxbadge"
+  ],
+  "screen": true
+ },
+ "lamp": {
+  "zh": "灯光",
+  "own": [
+   "lk",
+   "lampk",
+   "lamprow"
+  ],
+  "screen": true
+ },
+ "inbox": {
+  "zh": "信箱",
+  "own": [
+   "lic",
+   "ibadge",
+   "ldot",
+   "lbody",
+   "inbox",
+   "letter"
+  ],
+  "screen": true
+ },
+ "fx": {
+  "zh": "庆祝 · 落灰",
+  "own": [
+   "fw",
+   "wipe"
+  ],
+  "screen": true
+ },
+ "share": {
+  "zh": "分享成图",
+  "own": [
+   "bdwrap",
+   "bdimg"
+  ],
+  "screen": true
+ },
+ "_state": {
+  "zh": "状态（不是零件，跟着所在的零件走）",
+  "own": [
+   "on",
+   "ok",
+   "open",
+   "active",
+   "cur",
+   "dn",
+   "locked",
+   "full",
+   "ready",
+   "no",
+   "n",
+   "in",
+   "v",
+   "x",
+   "ed",
+   "plain",
+   "wrap",
+   "bar",
+   "ac",
+   "push",
+   "pull",
+   "third",
+   "fin",
+   "done",
+   "sel",
+   "trn",
+   "today",
+   "priv",
+   "hot",
+   "still",
+   "lit",
+   "off"
+  ]
+ },
+ "row": {
+  "zh": "菜单行",
+  "own": []
  }
 }

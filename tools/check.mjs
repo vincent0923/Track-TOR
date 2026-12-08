@@ -36,6 +36,10 @@ if(!bad)ok(js.length+" js files parse");
   const bad=linked.filter(m=>m[1]!==m[3]||man.th[m[1]]!==m[2]).map(m=>m[1]);
   if(man.ver!==ver||bad.length||linked.length!==Object.keys(man.th).length)fail("css/themes: manifest out of step (run python3 tools/stamp.py)"+(bad.length?": "+bad.join(", "):""));else ok("theme files and manifest in step")}
 
+/* 2d. parts: every style rule belongs to a part registered in docs/catalog/parts.json, and the parts library has them */
+try{ok(execFileSync("python3",[path.join(ROOT,"tools/parts.py"),"--check"],{cwd:ROOT,stdio:"pipe"}).toString().trim())}
+catch(e){fail("tools/parts.py --check: "+((e.stdout||"")+(e.stderr||"")).toString().trim())}
+
 /* 3. browser */
 let pw=null;try{pw=require("playwright")}catch(e){}
 if(!pw){console.warn("! Playwright not found: browser test skipped (mention it in the PR)");process.exit(bad?1:0)}

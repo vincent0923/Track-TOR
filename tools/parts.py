@@ -4,7 +4,9 @@ The parts and the class names each one owns are listed in docs/catalog/parts.jso
 to the part whose class is the rule's subject (the last thing the selector points at: `.dock .pc` belongs to the part
 that owns `pc`). For each part it prints how many rules it has in which files, and the glue in them (!important,
 doubled selectors such as [data-gloss][data-gloss] or .seg.seg.seg). With a part name, the rules themselves.
---unclaimed lists the subject classes no part owns yet, most used first (the parts still to register)."""
+--unclaimed lists the subject classes no part owns yet, most used first (the parts still to register).
+--check (run by tools/check.mjs) fails when a class belongs to no part, or parts.json and the parts library disagree:
+every part not marked "screen" (those are covered by tools/shots.mjs) has a .spec in docs/catalog/board.html."""
 import json, pathlib, re, sys
 from collections import defaultdict
 
@@ -107,6 +109,15 @@ def main():
                     else: owners = ["(unclaimed)"]
                 for o in owners:
                     by[o].append((rel, sel.strip(), body, media, body.count("!important"), bool(GLUE.search(sel))))
+    if "--check" in sys.argv:
+        board = set(re.findall(r'class="spec" data-c="([\w-]+)"', (ROOT / "docs/catalog/board.html").read_text(encoding="utf8")))
+        need = {k for k, p in PARTS.items() if not k.startswith("_") and not p.get("screen")}
+        bad = []
+        if unclaimed: bad.append("classes no part owns (add them to docs/catalog/parts.json): " + " ".join(sorted(unclaimed)[:12]))
+        if need - board: bad.append("parts missing from docs/catalog/board.html: " + " ".join(sorted(need - board)))
+        if board - set(PARTS): bad.append("board.html parts not in parts.json: " + " ".join(sorted(board - set(PARTS))))
+        print("\n".join(bad) if bad else "parts in step: %d parts, %d in the library" % (len(PARTS) - 1, len(board)))
+        sys.exit(1 if bad else 0)
     if "--unclaimed" in sys.argv:
         print("\n".join("%d %s" % (k, c) for c, k in sorted(unclaimed.items(), key=lambda x: -x[1])))
         return

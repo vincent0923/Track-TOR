@@ -1,6 +1,6 @@
 /* Standard photos, to see that a tidy-up changed nothing: node tools/shots.mjs <folder> [theme,theme…]
    Every theme in each of its light and dark (themes with one look: that one) is photographed the same way every time:
-   the three pages, a day's food, the settings, the profile, the focus page, the full music player, and every part in
+   the three pages, a day's food, the settings, the profile, the food log, the focus page, the full music player, and every part in
    the parts library (docs/catalog/board.html). Same made-up data (tools/demo.cjs), the clock moved by hand,
    chance made repeatable, motion off. Then compare two runs: python3 tools/shotdiff.py <before> <after>.
    Photos go outside the repo (never commit them). Takes a few minutes for every theme. */
@@ -32,7 +32,8 @@ const BASE="http://127.0.0.1:"+server.address().port+"/";
 
 const pw=require("playwright");const b=await pw.chromium.launch();
 /* repeatable chance, no motion, no blinking caret */
-const STILL=`*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;caret-color:transparent!important}`;
+const STILL=`*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important;caret-color:transparent!important}
+  #fTime{visibility:hidden!important}`;  /* the focus page's running clock depends on how busy the machine is */
 async function page(w,h){const ctx=await b.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,hasTouch:true,isMobile:true,reducedMotion:"reduce",serviceWorkers:"block"});
   await ctx.clock.install({time:FIX});
   await ctx.route(u=>!u.href.startsWith(BASE),r=>r.abort());  /* nothing from the internet: covers and fonts from outside differ run to run */
@@ -60,13 +61,17 @@ for(const t of THS)for(const mode of t.fix?[t.fix]:["light","dark"]){const tag=t
   await pg.evaluate(()=>meSheet());await pg.wait(400);await shot("5settings");await pg.evaluate(()=>closeSheet(true));
   await pg.evaluate(()=>p1Open("profile"));await pg.wait(400);await shot("6profile");await pg.evaluate(()=>{closeSheet(true);document.querySelectorAll("body>.mask").forEach(m=>m.remove())});
   await pg.evaluate(()=>{const d=heroDeck()[0];startRun(d.sid||d.p.sid)});await pg.wait(2500);await shot("7focus");await pg.evaluate(()=>closeRun());await pg.wait(300);
+  await pg.evaluate(()=>openDietEntryModal(ymdAdd(today(),-1)));await pg.wait(400);await shot("9dietlog");await pg.evaluate(()=>document.querySelectorAll("body>.mask").forEach(m=>m.remove()));
   await pg.evaluate(()=>spOpen());await pg.wait(400);await shot("8player");await pg.evaluate(()=>closeSheet(true));
   if(pg.errs.length)problems.push(tag+": "+pg.errs.join("; "));
   await pg.context().close();
   /* the parts library, this theme and look, every part */
   const cp=await page(430,900);await cp.goto(BASE+"docs/catalog/board.html?t="+t.id+"&m="+mode);await cp.wait(1200);await settle(cp);
   const ids=await cp.$$eval(".spec[data-c]",a=>a.map(e=>e.dataset.c));
-  for(const id of ids){const el=await cp.$('.spec[data-c="'+id+'"]');if(!el)continue;try{await el.screenshot({path:path.join(OUT,tag+"-part-"+id+".png")});n++}catch(e){problems.push(tag+" part "+id+": "+e.message)}}
+  /* each part alone at the top of the page, so adding or moving another part never shifts its photo */
+  for(const id of ids){await cp.evaluate(id=>{document.querySelectorAll(".spec[data-c]").forEach(e=>e.style.display=e.dataset.c===id?"":"none");
+      document.querySelectorAll(".grp").forEach(g=>g.style.display=g.querySelector('.spec[data-c="'+id+'"]')?"":"none");scrollTo(0,0)},id);await cp.wait(80);
+    const el=await cp.$('.spec[data-c="'+id+'"]');if(!el)continue;try{await el.screenshot({path:path.join(OUT,tag+"-part-"+id+".png")});n++}catch(e){problems.push(tag+" part "+id+": "+e.message)}}
   if(cp.errs.length)problems.push(tag+" parts: "+cp.errs.join("; "));
   await cp.context().close();
   console.log(tag+" ✓")}
