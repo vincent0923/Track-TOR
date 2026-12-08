@@ -150,9 +150,12 @@ function calPill(days){const d=calSel;if(!d||!days.includes(d))return "";const t
   ss.forEach(p=>p.ex.forEach(e=>{const a=state.sessions[p.sid].sets[e.id];if(e.unit!=="分钟"&&a&&a.some(x=>x.d))add(NS(e))}));
   const xs=[].concat(...ss.map(p=>state.sessions[p.sid].xs||[]),(state.dayx[d]&&state.dayx[d].xs)||[]);
   xs.forEach(it=>{if(it.sets&&it.sets.some(x=>x.d))add(typeof xName==="function"?xName(it):it.name)});
+  /* the day's kinds of training (push, pull…): --kc is the first, --kc2 the second when there were two, data-k lists them,
+     so a theme can tint the pill with them */
+  const ks=[...new Set(ss.map(p=>p.kind))];
   const kc=ss.length?'var(--'+ss[0].kind+')':names.length?'var(--muted)':'color-mix(in srgb,var(--muted) 55%,transparent)';
   const txt=names.length?names.join(T("、",", ")):d===t?T("今天还没练","Nothing yet today"):T("休息日","Rest day");
-  return '<div class="calpill" style="--kc:'+kc+'"><i class="ci">'+(ss.length||names.length?ICON.dumbbell:ICON.moon)+'</i><span'+(names.length?'':' class="muted"')+'>'+esc(txt)+'</span>'
+  return '<div class="calpill"'+(ks.length?' data-k="'+ks.join(" ")+'"':'')+' style="--kc:'+kc+(ks[1]?';--kc2:var(--'+ks[1]+')':'')+'"><i class="ci">'+(ss.length||names.length?ICON.dumbbell:ICON.moon)+'</i><span'+(names.length?'':' class="muted"')+'>'+esc(txt)+'</span>'
     +'<button class="fsreset" data-act="cal" data-d="'+d+'" aria-label="'+T('打开这天','Open this day')+'">'+ICON.pen+'</button></div>'}
 /* the hero is a deck: one card per training day that's ready, the least recently trained on top. Swipe the top card
    away (or tap the edges peeking below) and the next comes up; tap a card to show its moves; ✨ opens the plan. */
