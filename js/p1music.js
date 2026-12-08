@@ -346,7 +346,7 @@ async function lyrText(url,headers){try{if(IN_APP&&window.Capacitor&&window.Capa
     if(!r||r.status>=400){if(!r||r.status!==404)LY.net=r?r.status:"net";return ""}return r.text||""}
   const r=await fetch(url);if(!r.ok){if(r.status!==404)LY.net=r.status;return ""}return r.text()}catch(e){LY.net="net";return ""}}
 /* credits (作词 : …, Producer: …) aren't lyrics: dropped */
-const LY_CRED=/^(作词|作曲|编曲|制作人|监制|混音|母带|混音\/母带|企划|宣发|封面|艺人|统筹|录音|和声|吉他|贝斯|鼓|弦乐|钢琴|出品|发行|OP|SP|ISRC|Lyrics|Lyricist|Composer|Arranger|Producer|Mixing|Mastering)[^:：]{0,12}[:：]/i;
+const LY_CRED=/^(作词|作曲|编曲|改编词|改编|合声|歌手名|制作人|监制|混音|母带|混音\/母带|企划|宣发|封面|艺人|统筹|录音|和声|吉他|贝斯|鼓|弦乐|钢琴|出品|发行|OP|SP|ISRC|Lyrics|Lyricist|Composer|Arranger|Producer|Mixing|Mastering)[^:：]{0,12}[:：]/i;
 function lyrLrc(t){const out=[];String(t||"").split(/\r?\n/).forEach(l=>{const ts=[...l.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)],w=l.replace(/\[[^\]]*\]/g,"").trim();
     if(LY_CRED.test(w)||/^[^:：]{1,16}\s[:：]/.test(w))return;ts.forEach(m=>out.push({t:(+m[1]*60+ +String(m[2]).replace(":","."))*1000,w}))});
   out.sort((a,b)=>a.t-b.t);while(out.length&&!out[0].w)out.shift();return out.length>2?{sync:1,lines:out}:null}
@@ -393,6 +393,11 @@ async function lyrKugou(title,artist,dur){if(!IN_APP)return null;
   try{const d=JSON.parse(await lyrText("https://lyrics.kugou.com/search?ver=1&man=yes&client=pc&keyword="+encodeURIComponent((artist?artist+" - ":"")+title)+(dur>0?"&duration="+Math.round(dur):""))||"{}"),c=(d.candidates||[])[0];if(!c)return null;
     const l=JSON.parse(await lyrText("https://lyrics.kugou.com/download?ver=1&client=pc&id="+c.id+"&accesskey="+c.accesskey+"&fmt=lrc&charset=utf8")||"{}");if(!l.content)return null;
     const bin=atob(l.content),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return lyrLrc(new TextDecoder().decode(u8))}catch(e){return null}}
+/* Migu Music (app only): its search hands back each song's timed lyric file */
+async function lyrMigu(title,artist,dur){if(!IN_APP)return null;
+  try{const d=JSON.parse(await lyrText("https://pd.musicapp.migu.cn/MIGUM3.0/v1.0/content/search_all.do?text="+encodeURIComponent((title+" "+(artist||"")).trim())+"&pageNo=1&pageSize=10&searchSwitch="+encodeURIComponent('{"song":1}'))||"{}");
+    const list=(((d.songResultData||{}).result)||[]).filter(x=>x.lyricUrl).map(x=>({id:x.lyricUrl,name:x.name,artists:(x.singers||[]).map(a=>({name:a.name}))}));
+    const best=lyrPickSong(list,title,artist,dur);return best?lyrLrc(await lyrText(best.id)):null}catch(e){return null}}
 /* lyrics.ovh: words only (no timing), songs in English */
 async function lyrOvh(title,artist){if(!artist)return null;try{const j=JSON.parse(await lyrText("https://api.lyrics.ovh/v1/"+encodeURIComponent(artist)+"/"+encodeURIComponent(title))||"{}");
   return j.lyrics?{sync:0,lines:j.lyrics.split(/\r?\n/).map(w=>({t:0,w:w.trim()}))}:null}catch(e){return null}}
@@ -400,14 +405,18 @@ async function lyrOvh(title,artist){if(!artist)return null;try{const j=JSON.pars
    songs in Chinese, since every server more is one more wait when a song isn't found. cov: what it covers best; app:
    reachable only from the app */
 const LY_SRC=[{id:"lrclib",n:["LRCLIB","LRCLIB"],cov:"en",def:1,f:lyrLrclib},{id:"netease",n:["网易云音乐","NetEase Cloud Music"],cov:"zh",def:1,app:1,f:lyrNetease},
-  {id:"qq",n:["QQ 音乐","QQ Music"],cov:"zh",app:1,f:lyrQQ},{id:"kugou",n:["酷狗","Kugou"],cov:"zh",app:1,f:lyrKugou},{id:"ovh",n:["lyrics.ovh","lyrics.ovh"],cov:"en",f:lyrOvh}];
+  {id:"qq",n:["QQ 音乐","QQ Music"],cov:"zh",app:1,f:lyrQQ},{id:"kugou",n:["酷狗","Kugou"],cov:"zh",app:1,f:lyrKugou},{id:"migu",n:["咪咕音乐","Migu Music"],cov:"zh",app:1,f:lyrMigu},{id:"ovh",n:["lyrics.ovh","lyrics.ovh"],cov:"en",f:lyrOvh}];
 const LY_SRC_K=PK+"lysrc";
+/* the order the user dragged the servers into (none yet: songs in Chinese ask the Chinese servers first, songs in
+   English the English ones) */
+const LY_ORD_K=PK+"lyord";
+function lySrcOrd(){try{const a=JSON.parse(localStorage.getItem(LY_ORD_K));if(Array.isArray(a)){const ids=LY_SRC.map(x=>x.id);return a.filter(id=>ids.includes(id)).concat(ids.filter(id=>!a.includes(id)))}}catch(e){}return null}
 function lySrcOn(){try{const a=JSON.parse(localStorage.getItem(LY_SRC_K));if(Array.isArray(a))return a}catch(e){}return LY_SRC.filter(x=>x.def).map(x=>x.id)}
 /* the name as a lyric server knows it: no "(Live)", "(feat. …)", "- Remastered 2011"; the first of several artists */
 const lyrClean=t=>String(t||"").replace(/\s*[(（\[【][^)）\]】]*[)）\]】]\s*/g," ").replace(/\s+-\s+.*(remaster|live|version|edit|mix|版).*$/i,"").trim()||String(t||"");
 const lyrArtist=a=>String(a||"").split(/\s*(?:,|，|、|&|\/|;| feat\.? | ft\.? | x )\s*/i)[0].trim();
 async function lyrFetch(title0,artist0,dur){const title=lyrClean(title0),artist=lyrArtist(artist0),cjk=/[぀-ヿ㐀-鿿가-힯]/.test(title+artist),on=lySrcOn();
-  const ord=(a,b)=>((a.cov==="zh")===cjk?0:1)-((b.cov==="zh")===cjk?0:1),ok=x=>!x.app||IN_APP;
+  const uo=lySrcOrd(),ord=uo?(a,b)=>uo.indexOf(a.id)-uo.indexOf(b.id):(a,b)=>((a.cov==="zh")===cjk?0:1)-((b.cov==="zh")===cjk?0:1),ok=x=>!x.app||IN_APP;
   /* the servers that are on first; only when none of them has the song are the others asked too, so a song counts as
      not found after every server has been tried */
   const list=LY_SRC.filter(x=>on.includes(x.id)&&ok(x)).sort(ord).concat(LY_SRC.filter(x=>!on.includes(x.id)&&ok(x)).sort(ord));
@@ -619,19 +628,35 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(S
 addEventListener("storage",e=>{if(e.key===SP_K){spLoad();if(SP.tok&&spMode()==="on"&&!SP.poll)spStart()}});
 spLoad();spCallback().finally(spStart);
 
-/* Settings › Advanced › Lyrics (also: hold either lyrics key): which lyric servers to ask, in the order songs need them;
-   below, what happened to the last song looked up, and a key to look it up again */
+/* Settings › Advanced › Lyrics (also: hold either lyrics key): which lyric servers to ask and in what order (drag a
+   row by its grip); below, what happened to the last song looked up, and a key to look it up again (it spins while
+   looking; the line above it changes when found, it shakes when there's still nothing) */
+const LY_GRIP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","English songs"),zh:T("中文歌","Chinese songs")};
-  const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'>'+LY_ICON+'<span class="sp">'+T(x.n[0],x.n[1])+'<small class="muted" style="display:block;font-size:12px;font-weight:500">'+cov[x.cov]+'</small></span><span class="sw" aria-hidden="true"></span></button>';
+  const ord=lySrcOrd()||LY_SRC.map(x=>x.id),srcs=ord.map(id=>LY_SRC.find(x=>x.id===id));
+  const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'><span class="lygrip" aria-label="'+T("拖动排序","Drag to reorder")+'">'+LY_GRIP+'</span><span class="sp">'+T(x.n[0],x.n[1])+'<small class="muted lycov">'+cov[x.cov]+'</small></span><span class="sw" aria-hidden="true"></span></button>';
   const L=LY.last,nm=id=>{const x=LY_SRC.find(y=>y.id===id);return x?T(x.n[0],x.n[1]):id};
-  const last=L?'<p class="calc-msg" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?"（连不上 "+L.fail[id]+"）":"")).join("、")+"，都没有",": not on "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?" (unreachable, "+L.fail[id]+")":"")).join(", ")))+'</p>':'';
-  const S=p1Sheet(T("歌词来源","Lyric sources"),'<p class="calc-msg" style="margin:0">'+T("开着的先找，一般够用；都没有时再问其他的，全部找过才算没有。繁体、简体的歌名都会试。","The ones that are on are asked first; when none has the song, the others are asked too, and only then is it not found. Traditional and Simplified titles are both tried.")+'</p><div class="setlist">'+LY_SRC.map(row).join("")+'</div>'+last
-    +(SP.st&&SP.st.title?'<button class="btn ghost wide" type="button" data-lyagain>'+T("重新找这首的歌词","Look this song up again")+'</button>':''),'<span></span>');
-  S.m.addEventListener("click",e=>{const b=e.target.closest("[data-lys]");
+  const last=L?'<p class="calc-msg sp" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?"（连不上 "+L.fail[id]+"）":"")).join("、")+"，都没有",": not on "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?" (unreachable, "+L.fail[id]+")":"")).join(", ")))+'</p>':'<span class="sp"></span>';
+  const again=SP.st&&SP.st.title?'<button class="mini" type="button" data-lyagain aria-label="'+T("重新找这首的歌词","Look this song up again")+'">'+ICON.reset+'</button>':'';
+  const S=p1Sheet(T("歌词来源","Lyric sources"),'<p class="calc-msg u-m0">'+T("开着的按顺序先找，一般够用；都没有时再问其他的，全部找过才算没有。拖左边的把手排顺序。繁体、简体的歌名都会试。","The ones that are on are asked first, top to bottom; when none has the song, the others are asked too, and only then is it not found. Drag a row by its handle to reorder. Traditional and Simplified titles are both tried.")+'</p><div class="setlist lylist">'+srcs.map(row).join("")+'</div>'
+    +(last||again?'<div class="row lyfoot">'+last+again+'</div>':''),'<span></span>');
+  const list=S.m.querySelector(".lylist");lyDrag(list);
+  S.m.addEventListener("click",e=>{if(e.target.closest(".lygrip"))return;const b=e.target.closest("[data-lys]");
     if(b){const id=b.dataset.lys;if(on.has(id))on.delete(id);else on.add(id);if(!on.size){on.add(id);toast(T("至少留一个","Keep at least one"));buzz([20,30,20]);return}
       try{localStorage.setItem(LY_SRC_K,JSON.stringify([...on]))}catch(err){}b.setAttribute("aria-checked",on.has(id));buzz(8);[...LY.cache.keys()].forEach(k=>{if(LY.cache.get(k)===null)LY.cache.delete(k)});return}
-    if(e.target.closest("[data-lyagain]")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();buzz(8);toast(T("在找…","Looking…"));
-      lyrLoad(s,key);const wait=setInterval(()=>{const r=LY.cache.get(key);if(r===undefined)return;clearInterval(wait);toast(r?T("找到了","Found"):T("还是没有","Still nothing"));
-        if(S.m.isConnected){S.close();lyrSrcPanel()}},300)}})}
+    const ag=e.target.closest("[data-lyagain]");
+    if(ag&&!ag.classList.contains("busy")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();buzz(8);ag.classList.add("busy");
+      lyrLoad(s,key);const wait=setInterval(()=>{const r=LY.cache.get(key);if(r===undefined)return;clearInterval(wait);ag.classList.remove("busy");
+        if(!S.m.isConnected)return;if(r){buzz(12);S.close();lyrSrcPanel()}else{buzz([20,30,20]);ag.classList.remove("hnudge");void ag.offsetWidth;ag.classList.add("hnudge")}},300)}})}
+/* drag a lyric server row up or down by its grip: the others make room, the order is kept on letting go */
+function lyDrag(list){let d=null;
+  list.addEventListener("pointerdown",e=>{const g=e.target.closest(".lygrip");if(!g)return;e.preventDefault();const row=g.closest("[data-lys]"),rows=[...list.children],i=rows.indexOf(row);
+    d={row,rows,i,to:i,y:e.clientY,step:rows.length>1?rows[1].offsetTop-rows[0].offsetTop:row.offsetHeight};try{g.setPointerCapture(e.pointerId)}catch(err){}row.classList.add("lydrag");buzz(6)});
+  list.addEventListener("pointermove",e=>{if(!d)return;const dy=e.clientY-d.y,to=Math.max(0,Math.min(d.rows.length-1,Math.round(d.i+dy/d.step)));d.row.style.transform="translateY("+dy+"px)";
+    if(to!==d.to){d.to=to;buzz(4)}d.rows.forEach((r,k)=>{if(r===d.row)return;r.style.transform=d.i<k&&k<=to?"translateY("+(-d.step)+"px)":to<=k&&k<d.i?"translateY("+d.step+"px)":""})});
+  const end=()=>{if(!d)return;const {row,rows,i,to}=d;d=null;const ids=rows.map(r=>r.dataset.lys);ids.splice(to,0,ids.splice(i,1)[0]);
+    rows.forEach(r=>{r.style.transform="";r.classList.remove("lydrag")});ids.forEach(id=>list.appendChild(list.querySelector('[data-lys="'+id+'"]')));
+    if(to!==i){try{localStorage.setItem(LY_ORD_K,JSON.stringify(ids))}catch(err){}LY.cache.forEach((v,k)=>{if(v===null)LY.cache.delete(k)})}};
+  list.addEventListener("pointerup",end);list.addEventListener("pointercancel",end)}
 function lyrSrcOpen(){const open=!!document.querySelector("#sheet.on");if(open&&typeof closeSheet==="function")closeSheet(true);setTimeout(()=>{if(typeof bridge==="function")bridge("p1:lyrics");else lyrSrcPanel()},open?250:0)}
 if(window.p1Reg)p1Reg("lyrics",lyrSrcPanel);

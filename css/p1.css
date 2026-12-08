@@ -270,8 +270,6 @@ h1,h2,h3,p{margin:0}
   border-radius:24px;padding:16px 16px 16px;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3);animation:sUp .45s var(--ease)}
 @keyframes sUp{from{transform:translateY(calc(100% + 20px))}}
 .mask .sheet>h3,.mask .sheet>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-size:20px;font-weight:800;letter-spacing:-.03em}
-.mask .iconbtn{width:30px;height:30px;border-radius:50%;border:0;background:var(--sub);color:var(--muted);display:grid;place-items:center;padding:0;cursor:pointer;flex:none}
-.mask .iconbtn svg{width:15px;height:15px}
 .mask .form-body{overflow-y:auto;display:grid;gap:12px;align-content:start}
 .mask .flabel{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 .mask input,.mask select,.mask textarea,.xnew input{font:inherit;font-size:17px;color:var(--ink);background:var(--sub);border:1.5px solid transparent;border-radius:16px;padding:12px 12px;width:100%;min-width:0;letter-spacing:0}
@@ -1399,7 +1397,6 @@ html.vt-page main{view-transition-name:page}
 #lysub .ls-gone{pointer-events:none;justify-self:center;margin:0}
 /* AI photo logging keys in the food log's title row */
 .mask .sheet>h3 .ai-keys{display:flex;gap:4px;margin-left:auto}
-.ai-keys .iconbtn.busy{animation:aiBusy 1s ease-in-out infinite alternate}
 @keyframes aiBusy{from{opacity:1}to{opacity:.35}}
 #aiMsg.ok{color:var(--good)}
 /* where a food row came from: the food table or an AI photo (typed rows have no mark) */
@@ -1509,3 +1506,11 @@ html.vt-page main{view-transition-name:page}
 .u-b48{height:48px!important;font-size:15px!important;width:100%!important}.u-bauto{width:auto!important;padding:0 16px!important}
 .u-bsm{padding:4px 8px!important;font-size:12px!important}.u-bdel{color:var(--push)!important;border-color:var(--push)!important;padding:8px 12px!important}
 .u-art-plans{background:linear-gradient(135deg,#22C55E,#0EA5E9)!important}
+/* Lyric sources: a grip on each server's row to drag it into order; the last song's line and the look-again key */
+.lylist .opt{transition:transform .2s var(--ease)}
+.lylist .opt.lydrag{transition:none;position:relative;z-index:2;box-shadow:0 12px 24px -10px rgba(0,0,0,.35)}
+.lygrip{display:grid;place-items:center;width:44px;height:44px;margin:-12px 0 -12px -12px;color:var(--muted);touch-action:none;cursor:grab;flex:none}
+.lygrip svg{width:20px;height:20px}
+.lycov{display:block;font-size:12px;font-weight:500}
+.lyfoot{gap:12px;margin-top:12px;align-items:center}
+.lyfoot .calc-msg{margin:0}

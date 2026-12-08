@@ -382,7 +382,12 @@
    "seek",
    "ls-*",
    "favn",
-   "favo"
+   "favo",
+   "lylist",
+   "lygrip",
+   "lydrag",
+   "lycov",
+   "lyfoot"
   ],
   "screen": true
  },

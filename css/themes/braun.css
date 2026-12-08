@@ -17,7 +17,7 @@
 :root[data-theme="braun"] .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#F7F5EE 0%,#E2DFD2 100%);color:var(--ink);border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.3),inset 0 1.5px 1px #fff}
 :root[data-theme="braun"] .seg{border-radius:12px}
 :root[data-theme="braun"] .opt[aria-checked="true"] .sw{background:#FFAA6E}
-:root[data-theme="braun"] .dock{--dock-bg:var(--grain),#1C1B18;--dock-bg-size:200px 200px,auto;--dock-bg-blend:soft-light,normal;--dock-border:0;--dock-radius:24px;--dock-shadow:0 3px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85);--dock-ink:#9C988C;--dock-ink-on:#282622;--dock-ink-on-icon:var(--on-ac);--dock-emb:none;--dock-key-radius:12px;--dock-pc-bg:radial-gradient(120% 90% at 50% 82%,color-mix(in srgb,var(--g-btn) 60%,#fff) 0%,var(--g-btn) 50%,color-mix(in srgb,var(--g-btn) 80%,#000) 100%);--dock-pc-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);--dock-pc-radius:16px;--dock-pc-shadow:inset 0 3px 5px rgba(120,50,10,.42),inset 0 -2px 3px rgba(255,236,220,.6),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="braun"] .dock{--dock-bg:var(--grain),#1C1B18;--dock-bg-size:200px 200px,auto;--dock-bg-blend:soft-light,normal;--dock-border:0;--dock-radius:24px;--dock-shadow:0 3px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(0,0,0,.85);--dock-ink:#9C988C;--dock-ink-on:#282622;--dock-ink-on-icon:var(--on-ac);--dock-emb:none;--dock-key-radius:12px;--dock-pc-bg:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);--dock-pc-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);--dock-pc-radius:16px;--dock-pc-shadow:inset 0 2px 4px rgba(120,50,10,.28),inset 0 -2px 3px rgba(255,236,220,.35),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
 :root[data-theme="braun"] .cal .dd b{border-radius:8px}
 :root[data-theme="braun"] .cal .dd.trn b{background:linear-gradient(180deg,#F7F5EE 0%,#E2DFD2 100%);color:var(--kc);box-shadow:0 2px 3px rgba(0,0,0,.28),inset 0 1px 1px #fff,inset 0 -2px 0 var(--kc)}
 :root[data-theme="braun"] .cal .dd.today b{background:var(--dot);color:var(--on-ac);border-radius:50%;box-shadow:0 2px 4px rgba(180,60,10,.45),inset 0 1px 1px rgba(255,255,255,.45)}
@@ -58,10 +58,10 @@
 /* Cream Enamel: the accent keys are set into the enamel like its round keys, a dish rather than a dome: the top lip
    casts a shadow inside, the far wall catches the light, and a pale lip runs along the bottom edge */
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b){
-  background:radial-gradient(120% 90% at 50% 82%,color-mix(in srgb,var(--g-btn) 60%,#fff) 0%,var(--g-btn) 50%,color-mix(in srgb,var(--g-btn) 80%,#000) 100%);
+  background:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);
   border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);color:var(--on-ac);text-shadow:0 1px 0 rgba(255,236,220,.45);
-  box-shadow:inset 0 3px 5px rgba(120,50,10,.42),inset 0 -2px 3px rgba(255,236,220,.6),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur):active{transform:scale(.97);box-shadow:inset 0 4px 8px rgba(120,50,10,.55),0 1px 0 rgba(255,255,255,.8)}
+  box-shadow:inset 0 2px 4px rgba(120,50,10,.28),inset 0 -2px 3px rgba(255,236,220,.35),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur):active{transform:scale(.97);box-shadow:inset 0 4px 8px rgba(120,50,10,.55),0 1px 0 rgba(255,255,255,.4)}
 :root[data-theme="braun"] .f-sets i.dn svg{color:var(--ac-text)}
 /* Cream Enamel, panels and keys: only two kinds of panel, flat (cards, sheets, the player) and sunk (the dark board,
    wells, the dock's slot), with no glass sheen; no glossy or square keys: every key is a round or pill-shaped dish
@@ -77,9 +77,9 @@
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.fstack>.fs-top,.fstack[data-fs="hero"]>.fs-top){box-shadow:none}
 /* sunk panels: the food today card, the small stat tiles and the music player sit in the enamel like the calendar's day strip */
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.btn,.hgo,.pill,.f-sets i){border-radius:999px}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)){background:radial-gradient(120% 90% at 50% 82%,#FBFAF5 0%,#E7E4D9 50%,#D2CEC1 100%);color:var(--ink);border:1px solid #A9A598;text-shadow:none;box-shadow:inset 0 3px 5px rgba(60,52,38,.32),inset 0 -2px 3px rgba(255,255,255,.75),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
-:root[data-theme="braun"][data-gloss][data-gloss] #meBtn{background:radial-gradient(120% 90% at 50% 82%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;border:1px solid #34442B;box-shadow:inset 0 3px 5px rgba(10,20,5,.55),inset 0 -2px 3px rgba(200,225,180,.45),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active{transform:scale(.96);box-shadow:inset 0 4px 8px rgba(60,52,38,.45),0 1px 0 rgba(255,255,255,.8)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)){background:radial-gradient(120% 90% at 50% 62%,#F8F7F1 0%,#E9E6DC 55%,#DCD8CC 100%);color:var(--ink);border:1px solid #A9A598;text-shadow:none;box-shadow:inset 0 2px 4px rgba(60,52,38,.22),inset 0 -2px 3px rgba(255,255,255,.4),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="braun"][data-gloss][data-gloss] #meBtn{background:radial-gradient(120% 90% at 50% 62%,#7F9470 0%,#5A6F4C 55%,#46583A 100%);color:#EEF2E8;border:1px solid #34442B;box-shadow:inset 0 3px 5px rgba(10,20,5,.55),inset 0 -2px 3px rgba(200,225,180,.45),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active{transform:scale(.96);box-shadow:inset 0 4px 8px rgba(60,52,38,.45),0 1px 0 rgba(255,255,255,.4)}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.shopc,.badge){background:var(--bowl);border:0;box-shadow:var(--well-sh)}
 :root[data-theme="braun"][data-gloss][data-gloss] .opt{border-radius:999px}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:var(--bowl);box-shadow:var(--well-sh),inset 0 0 0 2px #F08F4C}
@@ -88,11 +88,11 @@
 :root[data-theme="braun"][data-gloss][data-gloss] .seg{--sg-r:999px;--sg-bg:var(--bowl);--sg-line:transparent;--sg-sh:var(--well-sh);--sg-ts:none;--sg-on-ts:none}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.seg.seg.seg,.mask .mode-tabs.mode-tabs.mode-tabs){padding:4px;gap:4px}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.seg.seg.seg button,.mask .mode-tabs.mode-tabs.mode-tabs button){border-radius:999px;border-left:0}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.seg.seg.seg button[aria-pressed="true"],.mask .mode-tabs.mode-tabs.mode-tabs button.active){background:radial-gradient(120% 90% at 50% 82%,color-mix(in srgb,var(--g-btn) 60%,#fff) 0%,var(--g-btn) 50%,color-mix(in srgb,var(--g-btn) 80%,#000) 100%);color:var(--on-ac);box-shadow:inset 0 3px 5px rgba(120,50,10,.42),inset 0 -2px 3px rgba(255,236,220,.6)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.seg.seg.seg button[aria-pressed="true"],.mask .mode-tabs.mode-tabs.mode-tabs button.active){background:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);color:var(--on-ac);box-shadow:inset 0 2px 4px rgba(120,50,10,.28),inset 0 -2px 3px rgba(255,236,220,.35)}
 /* the switch: a sunk track and a round enamel knob */
 :root[data-theme="braun"][data-gloss][data-gloss] .opt .sw{width:52px;height:30px;border-radius:999px;padding:0;border:0;background:var(--bowl);box-shadow:var(--well-sh)}
-:root[data-theme="braun"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw{background:radial-gradient(120% 90% at 50% 82%,#FFC294 0%,#F08F4C 50%,#C8692A 100%);box-shadow:inset 0 3px 5px rgba(120,50,10,.42),inset 0 -2px 3px rgba(255,236,220,.6)}
-:root[data-theme="braun"][data-gloss][data-gloss] .opt .sw::after{top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(120% 90% at 50% 82%,#FBFAF5 0%,#E7E4D9 50%,#D2CEC1 100%);border:1px solid #A9A598;box-shadow:inset 0 2px 4px rgba(60,52,38,.3),inset 0 -2px 3px rgba(255,255,255,.75)}
+:root[data-theme="braun"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw{background:radial-gradient(120% 90% at 50% 62%,#FBAE78 0%,#F08F4C 55%,#D97935 100%);box-shadow:inset 0 2px 4px rgba(120,50,10,.28),inset 0 -2px 3px rgba(255,236,220,.35)}
+:root[data-theme="braun"][data-gloss][data-gloss] .opt .sw::after{top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(120% 90% at 50% 62%,#F8F7F1 0%,#E9E6DC 55%,#DCD8CC 100%);border:1px solid #A9A598;box-shadow:inset 0 2px 4px rgba(60,52,38,.3),inset 0 -2px 3px rgba(255,255,255,.4)}
 :root[data-theme="braun"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw::after{transform:translateX(22px)}
 :root[data-theme="braun"][data-gloss][data-gloss] .opt .sw::before{content:none}
 :root[data-theme="braun"] .tickb{background:radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:#282622;box-shadow:0 16px 24px rgba(0,0,0,.32),0 4px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.7);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
@@ -101,9 +101,9 @@
 :root[data-theme="braun"] .tickb{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.85),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
 :root[data-theme="braun"] .tickb.done{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
 /* Cream Enamel: the tick is a wide green dish set into the enamel, the colour of its portrait key */
-:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done){--ac:#5A6F4C;--ac-soft:rgba(90,111,76,.22);--on-ac:#EEF2E8;border:1px solid #34442B;background:radial-gradient(120% 90% at 50% 80%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;
-  box-shadow:inset 0 6px 12px rgba(10,20,5,.55),inset 0 -4px 8px rgba(200,225,180,.45),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
-:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done):active{transform:scale(.96);box-shadow:inset 0 9px 16px rgba(10,20,5,.7),0 1px 0 rgba(255,255,255,.8)}
+:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done){--ac:#5A6F4C;--ac-soft:rgba(90,111,76,.22);--on-ac:#EEF2E8;border:1px solid #34442B;background:radial-gradient(120% 90% at 50% 62%,#7F9470 0%,#5A6F4C 55%,#46583A 100%);color:#EEF2E8;
+  box-shadow:inset 0 4px 8px rgba(10,20,5,.35),inset 0 -3px 6px rgba(200,225,180,.2),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done):active{transform:scale(.96);box-shadow:inset 0 9px 16px rgba(10,20,5,.7),0 1px 0 rgba(255,255,255,.4)}
 /* Cream Enamel is matte: the records cast no reflection */
 :root[data-theme="braun"] .cflow .cf-card.cf-card{-webkit-box-reflect:none}
 :root[data-theme="braun"] .cflow .cf-rw{display:none}

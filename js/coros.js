@@ -353,7 +353,7 @@ function promptCorosToken(){
   mask.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${T("连接高驰","Connect COROS")}" style="max-width:480px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <b style="font-size:17px">${T("连接高驰","Connect COROS")}</b>
-      <button type="button" data-close class="iconbtn" aria-label="${T("关闭","Close")}">${CLOSE_ICON}</button>
+      <button type="button" data-close class="mini" aria-label="${T("关闭","Close")}">${CLOSE_ICON}</button>
     </div>
     <p class="sub" style="margin:0 0 12px">${T(
       "同步健康数据需要先连接你的高驰账号。",

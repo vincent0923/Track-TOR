@@ -251,11 +251,11 @@ function openDietEntryModal(initDate){
       <h3>
         <span>${T("记录饮食","Log food")}</span>
         <span class="ai-keys">
-          <button class="iconbtn aibadge${typeof aiReady==="function"&&aiReady()?" on":""}" type="button" data-aiset aria-label="${T("AI 看图设置","AI photo settings")}">${AI_BADGE}</button>
-          <button class="iconbtn" type="button" data-aishot="1" aria-label="${T("拍照让 AI 记","Photograph it for the AI")}">${AI_CAM}</button>
-          <button class="iconbtn" type="button" data-aishot="0" aria-label="${T("从相册选照片让 AI 记","Pick a photo for the AI")}">${AI_PIC}</button>
+          <button class="mini aibadge${typeof aiReady==="function"&&aiReady()?" on":""}" type="button" data-aiset aria-label="${T("AI 看图设置","AI photo settings")}">${AI_BADGE}</button>
+          <button class="mini" type="button" data-aishot="1" aria-label="${T("拍照让 AI 记","Photograph it for the AI")}">${AI_CAM}</button>
+          <button class="mini" type="button" data-aishot="0" aria-label="${T("从相册选照片让 AI 记","Pick a photo for the AI")}">${AI_PIC}</button>
         </span>
-        <button class="iconbtn" type="button" data-close aria-label="${T("关闭","Close")}" title="${T("关闭","Close")}">${CLOSE_ICON}</button>
+        <button class="mini" type="button" data-close aria-label="${T("关闭","Close")}" title="${T("关闭","Close")}">${CLOSE_ICON}</button>
       </h3>
       <div class="form-body">
         <label class="flabel">${T("日期","Date")}

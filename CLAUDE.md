@@ -16,7 +16,7 @@
 - 给别的 AI 派任务时：一件事一个，写清楚要改哪些文件、不许碰哪些、怎么算做完。Gemini 自动审 PR 的补充规则在 `.gemini/review-rules.md`。
 
 ## 发版
-- 现在的版本号是 v2.15a。只有加了新功能才升版本号；只改视觉或音效的不升、不写 CHANGELOG。
+- 现在的版本号是 v2.16a。只有加了新功能才升版本号；只改视觉或音效的不升、不写 CHANGELOG。
 - 只改了 `css/themes/` 的主题外观（Gemini 打磨主题多半是这样）：推到 `main` 就行，App 会自己更新那套主题，不用出包、不升版本号。升了版本号以后，旧版本的 App 不再收主题更新，要装新包。
 - 版本号三处同步：`index.html` 里的 `#ver`，`README.md` 中英文各一处。`CHANGELOG.md` 加一条，中英双语。产品有变化时同步 `docs/PRODUCT.md`。
 - 出包：`npm run sync`，再 `cd android && /opt/gradle/bin/gradle assembleRelease`（给用户的一律是 release 包），装包发给用户。安装包的版本名取 `index.html` 的 `#ver`，版本号取提交总数，不手改；新会话的仓库常是浅克隆（只有最近几十个提交），先 `git fetch --unshallow origin`，不然版本号变小、手机装不上（`build.gradle` 遇到浅克隆会直接报错）。

@@ -6,6 +6,20 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.16a] — 2026-12-08
+
+### 新增 / Added
+- 🎤 **歌词来源能排顺序，多了咪咕音乐**：设定 › 音乐 › 歌词来源，按住每行左边的把手上下拖，开着的服务器就照这个顺序找歌词。新加咪咕音乐（中文歌，App 里能查），默认关着，打开就会一起找。
+  **Order your lyric sources, and Migu Music joins them**: in Settings › Music › Lyric sources, drag a row by the handle on its left; the servers that are on are asked in that order. Migu Music is new (songs in Chinese, in the app); it starts off, turn it on to have it asked too.
+
+### 改动 / Changed
+- 🔁 **重新找歌词换成圆键**：歌词来源面板下面原来的长条字键换成一个圆的重新找键，找的时候转、没找到晃一下。
+  **Look a song up again with a round key**: the long text key under Lyric sources is now a round key that spins while looking and shakes when there's still nothing.
+- ✕ **面板的关闭键统一**：所有面板右上角的 × 现在都是同一种键，跟着主题变（米白烤漆里是凹下去的圆键）。
+  **One close key everywhere**: every panel's × is now the same key and follows the theme.
+- 🟢 **米白烤漆的光改成偏顶光**：按键、开关、打勾键的高光移到更靠上，明暗过渡更柔，按键下沿的白边轻一些。
+  **Cream Enamel lit more from above**: keys, switches and the tick key have their light higher up, softer shading and a lighter white lip.
+
 ## [v2.15a] — 2026-12-08
 
 ### 改动 / Changed
