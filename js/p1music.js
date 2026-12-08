@@ -440,7 +440,7 @@ function lySubToggle(){LS_SUB.on=!LS_SUB.on;try{localStorage.setItem(PK+"lysub",
 function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini");clearInterval(LS_SUB.t);
   if(!want){if(LS_SUB.el){LS_SUB.el.remove();LS_SUB.el=null}return}
   if(!LS_SUB.el){const el=LS_SUB.el=document.createElement("div");el.id="lysub";el.setAttribute("aria-live","off");
-    el.innerHTML='<i class="ls-grip" role="slider" aria-label="'+T('拖动字幕位置','Drag the subtitles')+'"><svg viewBox="0 0 14 34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M4.5 13.5h5M4.5 17h5M4.5 20.5h5"/></svg></i><p class="ls-cur"></p><p class="ls-nx"></p>';document.body.appendChild(el);
+    el.innerHTML='<i class="ls-grip" role="slider" aria-label="'+T('拖动字幕位置','Drag the subtitles')+'">'+ICON.grip+'</i><p class="ls-cur"></p><p class="ls-nx"></p>';document.body.appendChild(el);
     el.style.top=(LS_SUB.y*100)+"dvh";LS_SUB.at=-2;LS_SUB.key="";
     const g=el.querySelector(".ls-grip");let dy=0;
     g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);dy=e.clientY-el.getBoundingClientRect().top-el.offsetHeight/2;el.classList.add("drag");buzz(6)});
@@ -463,7 +463,10 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
   if(!s.title||SP.demo){put("","",-3);return}
   lyrLoad(s,key);const r=LY.cache.get(key);
   if(r===undefined){put("…","",-4);return}
-  if(!r||!r.lines.length){put(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics for this song'),"",-5);return}
+  /* no words for this song: a picture, not a sentence (a music note when it is instrumental, the lyrics mark struck out
+     when nothing was found) */
+  if(!r||!r.lines.length){const k=r&&r.inst?-8:-5;if(LS_SUB.at===k&&LS_SUB.key===key)return;put("","",k);el.classList.remove("quiet");
+    cur.innerHTML='<span class="ls-none" role="img" aria-label="'+(k===-8?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics for this song'))+'">'+(k===-8?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>'))+'</span>';return}
   if(LS_SUB.srcK!==key){LS_SUB.srcK=key;LS_SUB.srcAt=Date.now()}const from=lyrFrom(r),fresh=from&&Date.now()-LS_SUB.srcAt<3000;
   if(!r.sync){const w=r.lines.find(l=>l.w)?.w||"";put(fresh?from:w,fresh?w:"",fresh?-7:-6);return}
   const now=(spNow()||0)+300;let i=-1;for(let k=0;k<r.lines.length&&r.lines[k].t<=now;k++)i=k;
@@ -476,7 +479,7 @@ function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)r
   if(!box._seek){box._seek=1;box.addEventListener("click",e=>{const p=e.target.closest(".ly-in p:not(.ly-src)");if(!p)return;const r=LY.cache.get(LY.key);if(!r||!r.sync)return;
     const i=[...box.querySelectorAll(".ly-in p:not(.ly-src)")].indexOf(p),l=r.lines[i];if(l&&spSeek(l.t)){SFX.tap();buzz(6)}})}
   const show=r=>{if(LY.key===key&&box.dataset.k===key)return;LY.key=key;LY.at=-1;box.dataset.k=key;box.classList.toggle("sync",!!(r&&r.sync));
-    box.innerHTML=r===undefined?'<p class="ly-msg muted">…</p>':!r||!r.lines.length?'<p class="ly-msg muted">'+(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics found for this song'))+'</p>'
+    box.innerHTML=r===undefined?'<p class="ly-msg muted">…</p>':!r||!r.lines.length?'<p class="ly-msg muted"><span class="ls-none" role="img" aria-label="'+(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics found for this song'))+'">'+(r&&r.inst?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>'))+'</span></p>'
       :'<div class="ly-in">'+(lyrFrom(r)?'<p class="ly-src">'+esc(lyrFrom(r))+'</p>':'')+r.lines.map(l=>l.w?'<p>'+esc(l.w)+'</p>':'<p class="gap"></p>').join("")+'</div>';box.scrollTop=0};
   if(!s.title||SP.demo){LY.key="";box.dataset.k="";box.innerHTML='<p class="ly-msg muted">'+T('没有在放的歌','Nothing playing')+'</p>';return}
   lyrLoad(s,key);show(LY.cache.get(key));
@@ -632,14 +635,13 @@ spLoad();spCallback().finally(spStart);
 /* Settings › Advanced › Lyrics (also: hold either lyrics key): which lyric servers to ask and in what order (drag a
    row by its grip); below, what happened to the last song looked up, and a key to look it up again (it spins while
    looking; the line above it changes when found, it shakes when there's still nothing) */
-const LY_GRIP='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","English songs"),zh:T("中文歌","Chinese songs")};
   const ord=lySrcOrd()||LY_SRC.map(x=>x.id),srcs=ord.map(id=>LY_SRC.find(x=>x.id===id));
-  const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'><span class="lygrip" aria-label="'+T("拖动排序","Drag to reorder")+'">'+LY_GRIP+'</span><span class="sp">'+T(x.n[0],x.n[1])+'<small class="muted lycov">'+cov[x.cov]+'</small></span><span class="sw" aria-hidden="true"></span></button>';
+  const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'><span class="lygrip" aria-label="'+T("拖动排序","Drag to reorder")+'">'+ICON.grip+'</span><span class="sp">'+T(x.n[0],x.n[1])+'<small class="muted lycov">'+cov[x.cov]+'</small></span><span class="sw" aria-hidden="true"></span></button>';
   const L=LY.last,nm=id=>{const x=LY_SRC.find(y=>y.id===id);return x?T(x.n[0],x.n[1]):id};
   const last=L?'<p class="calc-msg sp" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?"（连不上 "+L.fail[id]+"）":"")).join("、")+"，都没有",": not on "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?" (unreachable, "+L.fail[id]+")":"")).join(", ")))+'</p>':'<span class="sp"></span>';
   const again=SP.st&&SP.st.title?'<button class="mini" type="button" data-lyagain aria-label="'+T("重新找这首的歌词","Look this song up again")+'">'+ICON.reset+'</button>':'';
-  const S=p1Sheet(T("歌词来源","Lyric sources"),'<p class="calc-msg u-m0">'+T("开着的按顺序先找，一般够用；都没有时再问其他的，全部找过才算没有。拖左边的把手排顺序。繁体、简体的歌名都会试。","The ones that are on are asked first, top to bottom; when none has the song, the others are asked too, and only then is it not found. Drag a row by its handle to reorder. Traditional and Simplified titles are both tried.")+'</p><div class="setlist lylist">'+srcs.map(row).join("")+'</div>'
+  const S=p1Sheet(T("歌词来源","Lyric sources"),'<div class="setlist lylist">'+srcs.map(row).join("")+'</div>'
     +(last||again?'<div class="row lyfoot">'+last+again+'</div>':''),'<span></span>');
   const list=S.m.querySelector(".lylist");lyDrag(list);
   S.m.addEventListener("click",e=>{if(e.target.closest(".lygrip"))return;const b=e.target.closest("[data-lys]");
