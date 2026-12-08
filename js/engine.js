@@ -104,23 +104,28 @@ function engHist(h){return h.got.length?h.got.join("·"):"没做"}
 /* plan one exercise from its history (oldest first); returns the new definition and why */
 function engPlanEx(e,H,inSession){
   const n=Object.assign({},e),[lo,hi]=engRange(e),last=H[H.length-1],V=H.map(h=>engVerdict(h,lo,hi)),lv=V[V.length-1];
-  const say=(zh,en)=>{n.why=zh;n.whyEn=en;return n};
+  /* the second session ahead is planned as if the one before goes to plan: say so, it is not a real record */
+  const LZ=last&&last.sim?"如果上一次照计划练完：":"上次 ",LE=last&&last.sim?"If the session before goes to plan: ":"Last time ";
+  const say=(zh,en)=>{n.why=zh.replace(/^上次 /,LZ);n.whyEn=en.replace(/^Last time /,LE);return n};
   if(e.unit==="分钟")return say("保持","Kept");
   if(!last)return say("还没有记录，先按这个练","No record yet; start here");
-  const tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length,hist=engHist(last);
+  /* the numbers carry on from the last record: a plan just picked starts its moves at the preset's numbers, which
+     must not pull a move back below where its own history already is */
+  if(last.target!=null&&+last.target>e.target){e=Object.assign({},e,{target:+last.target});n.target=e.target}
+  const tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length,hist=engHist(last),histE=hist;
   /* at the top: first slow the lowering (3-1-1), then one more set, and only then a harder move, so a new move
      (decline push-ups, say) never turns up while the easier one still has room */
   const levelUp=()=>{const st=engCustom()?null:ENG_STEP[e.id];
-    if(e.unit!=="秒"&&!e.tempo&&e.id!=="pullup"){n.tempo="3-1-1";n.target=Math.max(lo,6);return say("上次 "+hist+"，到顶了，改成慢速 3-1-1","Last time "+hist+", at the top: slow 3-1-1 tempo")}
-    if(e.sets<ENG_SETS_MAX){n.sets=e.sets+1;n.addSet=e.sets;n.target=e.unit==="秒"?hi:Math.max(lo,hi-3);return say("上次 "+hist+"，到顶了，加一组","Last time "+hist+", at the top: one more set")}
+    if(e.unit!=="秒"&&!e.tempo&&e.id!=="pullup"){n.tempo="3-1-1";n.target=Math.max(lo,6);return say("上次 "+hist+"，到顶了，改成慢速 3-1-1","Last time "+histE+", at the top: slow 3-1-1 tempo")}
+    if(e.sets<ENG_SETS_MAX){n.sets=e.sets+1;n.addSet=e.sets;n.target=e.unit==="秒"?hi:Math.max(lo,hi-3);return say("上次 "+hist+"，到顶了，加一组","Last time "+histE+", at the top: one more set")}
     if(e.unit!=="秒"&&st){const next=ENG_LADDERS[st.li][st.i+1];
       if(next&&!inSession.has(next.id)){n.id=next.id;n.name=next.name;n.en=next.en;n.tempo=null;n.note=null;n.noteEn=null;n.sets=Math.max(ENG_SETS_MIN,e.sets-1);n.target=engRange(n)[0]+1;
-        return say("上次 "+hist+"，到顶了，换 "+next.name,"Last time "+hist+", at the top: moving to "+next.en)}}
+        return say("上次 "+hist+"，到顶了，换 "+next.name,"Last time "+histE+", at the top: moving to "+next.en)}}
     n.target=hi;return say("已经是最高档，保持","Already at the top; kept")};
   const levelDown=()=>{const st=engCustom()?null:ENG_STEP[e.id];
     if(e.unit!=="秒"&&st&&st.i>0&&e.id!=="pullup"&&!isMain(e)){const prev=ENG_LADDERS[st.li][st.i-1];
       if(!inSession.has(prev.id)){n.id=prev.id;n.name=prev.name;n.en=prev.en;n.tempo=null;n.note=null;n.noteEn=null;n.target=Math.min(8,engRange(n)[1]);
-        return say("最近几次没达标（"+hist+"），先退到 "+prev.name,"Missed recently ("+hist+"): back to "+prev.en)}}
+        return say("最近几次没达标（"+hist+"），先退到 "+prev.name,"Missed recently ("+histE+"): back to "+prev.en)}}
     if(e.tempo){n.tempo=null;n.target=Math.min(8,hi);return say("最近几次没达标，先去掉慢速","Missed recently: normal tempo again")}
     if(e.sets>ENG_SETS_MIN){n.sets=e.sets-1;n.target=lo;return say("最近几次没达标，少一组","Missed recently: one set fewer")}
     n.target=lo;return say("最近几次没达标，回到 "+lo,"Missed recently: back to "+lo)};
@@ -131,11 +136,11 @@ function engPlanEx(e,H,inSession){
     /* fast progress: start from the fewest reps actually done, not the old target */
     const t=Math.max(e.target,engMin(last.got))+step*(last.feel==="easy"?2:1);
     if(t>hi)return levelUp();
-    n.target=t;const u=e.unit==="秒"?" 秒":" 个";return say("上次 "+hist+(last.feel?"（"+ENG_FEEL[last.feel]+"）":"")+"，下次每组 "+t+u,"Last time "+hist+": "+t+(e.unit==="秒"?" s":"")+" per set next")}
-  if(misses>=2||(lv.miss&&last.feel==="hard")){const t=e.target-step;if(t<lo)return levelDown();n.target=t;return say("最近几次没达标（"+hist+"），下次每组 "+t+(e.unit==="秒"?" 秒":" 个"),"Missed recently ("+hist+"): "+t+" per set next")}
+    n.target=t;const u=e.unit==="秒"?" 秒":" 个";return say("上次 "+hist+(last.feel?"（"+ENG_FEEL[last.feel]+"）":"")+"，下次每组 "+t+u,"Last time "+histE+": "+t+(e.unit==="秒"?" s":"")+" per set next")}
+  if(misses>=2||(lv.miss&&last.feel==="hard")){const t=e.target-step;if(t<lo)return levelDown();n.target=t;return say("最近几次没达标（"+hist+"），下次每组 "+t+(e.unit==="秒"?" 秒":" 个"),"Missed recently ("+histE+"): "+t+" per set next")}
   const keep=()=>{if(lv.ok)n.target=Math.min(hi,Math.max(e.target,engMin(last.got)))};
-  if(lv.drop){keep();return say("上次后面几组掉得多（"+hist+"），先保持","Reps fell off last time ("+hist+"); kept")}
-  keep();return say("上次 "+hist+(heavy?"（"+ENG_FEEL[last.feel]+"）":"")+"，保持","Last time "+hist+"; kept")}
+  if(lv.drop){keep();return say("上次后面几组掉得多（"+hist+"），先保持","Reps fell off last time ("+histE+"); kept")}
+  keep();const u0=e.unit==="秒"?" 秒":" 个";return say("上次 "+hist+(heavy?"（"+ENG_FEEL[last.feel]+"）":"")+"，保持每组 "+n.target+u0,"Last time "+histE+"; kept at "+n.target+(e.unit==="秒"?" s":""))}
 /* the session cap: 5–12 working sets (stretching doesn't count) */
 const ENG_CORE=new Set(["situp","kneeraise","legraise","bridge","slbridge"]);
 function engTrimRank(e){return isMain(e)?4:e.unit==="秒"?0:ENG_CORE.has(e.id)?1:e.id==="pullup"?3:2}
@@ -250,12 +255,15 @@ function engPlanAll(){const pid=()=>{const p=state.settings.plan;return typeof p
     Object.keys(b).forEach(sid=>{const A=a[sid],B=b[sid];if(!A)return;const ch=[],key=e=>[e.s,e.t,e.tp].join("|");
       B.ex.forEach((e,i)=>{const o=A.ex.find(x=>x.id===e.id)||(A.ex[i]&&!B.ex.some(y=>y.id===A.ex[i].id)?A.ex[i]:null);
         if(!o)ch.push({z:e.z,e:e.e,to:e});else if(o.id!==e.id||key(o)!==key(e))ch.push({z:o.id!==e.id?o.z+" → "+e.z:e.z,e:o.id!==e.id?o.e+" → "+e.e:e.e,from:o,to:e})});
-      A.ex.forEach(o=>{if(!B.ex.some(e=>e.id===o.id)&&!B.ex.some((e,i)=>A.ex[i]===o))ch.push({z:o.z,e:o.e,from:o})});
+      A.ex.forEach(o=>{if(B.ex.some(e=>e.id===o.id)||B.ex.some((e,i)=>A.ex[i]===o))return;const sk=engSkipped(engDone(B.kind),o.id);
+        ch.push({z:o.z,e:o.e,from:o,wz:sk?"最近两次都没做，先拿掉":"",we:sk?"Skipped the last two times; left out for now":""})});
       if(ch.length)L.push({kind:B.kind,day:B.day,ch})});
     if(L.length)inboxAdd({id:"plan:"+Date.now(),k:"plan",L})}
   return r}
 /* the days not yet started, as the letter needs them: names and reasons in both languages, the figures bare */
-function engAhead(){const o={};PROGRAM.forEach(p=>{const s=state.sessions[p.sid];if(s&&(s.done||engStarted(s)))return;
+/* only days the engine planned itself (doc.ex): a day without it still shows the fixed programme's old numbers (after
+   restoring a file or picking a plan), which were never the user's plan and would make a letter of nothing */
+function engAhead(){const o={};PROGRAM.forEach(p=>{const s=state.sessions[p.sid];if(!s||!s.ex||s.done||engStarted(s))return;
   o[p.sid]={kind:p.kind,day:p.day,ex:p.ex.map(e=>({id:e.id,z:(e.name||"").replace(/（.*）/,""),e:(e.en||e.name||"").replace(/\s*\(.*\)/,""),s:e.sets,t:e.target,tp:e.tempo?1:0,u:e.unit==="秒"?1:0,wz:e.why||"",we:e.whyEn||e.why||""}))}});return o}
 function engPlanCore(){let changed=false;
   /* a new user who never picked a plan trains free */
@@ -265,17 +273,17 @@ function engPlanCore(){let changed=false;
       if(engStarted(doc)){BYID[sid].ex.forEach(e=>virtual[e.id]=when);continue}
       const ex=engPlanSession(kind,hist,sim,freeBase(virtual));
       const before=doc&&doc.ex?JSON.stringify(doc.ex):"";if(JSON.stringify(ex)!==before){engWrite(sid,kind,ex);changed=true}
-      ex.forEach(e=>virtual[e.id]=when);sim={};ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null})}
+      ex.forEach(e=>virtual[e.id]=when);sim={};ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null,sim:1})}
     if(changed)lsSave();return changed}
   planKinds().forEach(kind=>{
     const hist=engDone(kind),lastDay=hist.length?Math.max(...hist.map(p=>p.day)):0;
     let d=lastDay,sim=null,base=null;
     for(let k=0;k<ENG_AHEAD;k++){d++;const sid=kind+"-"+pad(d),doc=state.sessions[sid];
       if(engStarted(doc)){/* in progress: leave it, and plan the next one as if it goes to plan */
-        const p=BYID[sid];base=p.ex;sim={};p.ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null});continue}
+        const p=BYID[sid];base=p.ex;sim={};p.ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null,sim:1});continue}
       const ex=engPlanSession(kind,hist,sim,base);base=ex;
       const before=doc&&doc.ex?JSON.stringify(doc.ex):"";if(JSON.stringify(ex)!==before){engWrite(sid,kind,ex);changed=true}
-      sim={};ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null});
+      sim={};ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null,sim:1});
       }
   });
   if(changed)lsSave();

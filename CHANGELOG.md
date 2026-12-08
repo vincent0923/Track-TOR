@@ -15,6 +15,10 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ### 修正 / Fixed
 - 🎯 导出的目标减脂写明是「减掉几公斤脂肪」（附现在减了多少），不再写成「目标体脂 3 %」让 AI 误以为是体脂率。
 - 🎯 The fat goal in exports now reads as kilograms of fat to lose (with progress so far), not "goal body fat 3 %", which AIs took for a body-fat percentage.
+- 🏋️ 换计划或恢复存档后，训练引擎会从计划的起始数字重新排，以前会把动作拉回到比你实际成绩还低的数（例如引体上次 7·6·5，却排成每组 3 个），现在至少接着上次的目标排；「保持」也写出保持每组几个。
+- ✉️ 「训练调整了」的信不再把没排过的固定课表当成原来的计划来比较（以前会冒出 5×12 这类你从没见过的数）；往后第二次的说明写成「如果上一次照计划练完：…」，不再写得像真练过；被拿掉的动作写出原因（最近两次都没做）。
+- 🏋️ After a plan change or a restore, the engine no longer drops a move below your own record (pull-ups planned at 3 a set after 7·6·5): it carries on from the last target at least, and "kept" now says at how many.
+- ✉️ The "sessions ahead adjusted" letter no longer compares against the fixed starter programme as if it had been your plan (numbers like 5×12 you never saw); the second session ahead now reads "if the session before goes to plan: …" rather than like a real record; a dropped move says why (skipped the last two times).
 
 ---
 
