@@ -82,19 +82,35 @@ function archiveRows(o){o=o||{};const j=pack(),rows=[],cats=new Set(o.cats||ARCH
   const head=[T("日期","Date"),T("类别","Type"),T("项目","Item"),T("数值","Value"),T("单位","Unit"),T("备注","Note"),T("键","Key")];
   return {head,rows,part}}
 function archiveCsv(o){const {head,rows}=archiveRows(o);return "﻿"+[head].concat(rows).map(r=>r.map(archCell).join(",")).join("\r\n")+"\r\n"}
-/* Markdown: a report to hand to an AI, not a backup (the CSV is). Built from the app's state, oldest day first:
-   who and what for (with the resting metabolism the app counts with), the finished sessions one move to a row (the
-   sets done, joined with ·, and how it felt), the extra practice, one row a day for the body, activity and food sums
-   (only the columns that have something), then each food. Sessions not finished are left out. Older Markdown exports
-   carried the CSV in a ```csv block; those still restore (archFromMd). */
+/* Markdown: a report to hand to an AI that is also a backup. Built from the app's state, oldest day first: a word to
+   the AI (what to look at, and to skip the last part), who and what for (with the resting metabolism the app counts
+   with), the finished sessions one move to a row (the sets done, joined with ·, and how it felt), the extra practice,
+   one row a day for the body, activity and food sums (only the columns that have something), then each food. Sessions
+   not finished are left out. Last comes the backup itself, small: pack() deflated and in base64 ("PP2z:", the old
+   progress-file form) in a ```bg block; a partial export carries only its kinds and days, with {part}. Restoring reads
+   only that block (archFromMd), so the words above it never matter. Older Markdown exports carried the CSV in a
+   ```csv block; those still restore. */
+/* pack() cut down to some kinds and days from a date, the way archiveRows cuts the CSV */
+function archPack(o){const j=pack(),cats=new Set(o.cats||ARCH_CATS.map(c=>c[0])),from=o.from||"",part=!!from||ARCH_CATS.some(c=>!cats.has(c[0]));if(!part)return j;
+  const f6=from?from.replace(/-/g,"").slice(2):"",ok6=t=>!f6||(t&&t>=f6),okD=d=>!from||d>=from;
+  if(!cats.has("train")){delete j.s;delete j.pe;delete j.dx}else{
+    Object.keys(j.s||{}).forEach(k=>{if(!ok6(j.s[k][1])){delete j.s[k];if(j.pe)delete j.pe[k]}});Object.keys(j.dx||{}).forEach(d=>{if(!okD(d))delete j.dx[d]})}
+  j.m=(j.m||[]).filter(r=>ok6(r[0])).map(r=>{const o2=[r[0]].concat(MK.map((c,i)=>cats.has(ARCH_COL[c]||"act")?r[i+1]??null:null));while(o2.length>1&&o2[o2.length-1]==null)o2.pop();return o2}).filter(r=>r.length>1);
+  if(!cats.has("food")){delete j.d;delete j.su}else Object.keys(j.d||{}).forEach(d=>{if(!okD(d))delete j.d[d]});
+  Object.keys(j).forEach(k=>{if(!["v","s","m","d","dx","pe","su"].includes(k))delete j[k]});j.part=[...cats];return j}
+async function archPackText(o){const s=JSON.stringify(archPack(o||{}));
+  if(typeof CompressionStream==="undefined")return "PP2:"+s;
+  const st=new Blob([s]).stream().pipeThrough(new CompressionStream("deflate-raw")),u=new Uint8Array(await new Response(st).arrayBuffer());
+  let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return "PP2z:"+btoa(b).replace(/(.{100})/g,"$1\n")}
 const ARCH_FEEL={easy:["轻松","easy"],ok:["正好","about right"],tough:["有点难","a bit hard"],hard:["难","hard"]};
-function archiveMd(o){o=o||{};const cats=new Set(o.cats||ARCH_CATS.map(c=>c[0])),from=o.from||"",has=k=>cats.has(k),inD=d=>!!d&&(!from||d>=from);
+async function archiveMd(o){o=o||{};const cats=new Set(o.cats||ARCH_CATS.map(c=>c[0])),from=o.from||"",has=k=>cats.has(k),inD=d=>!!d&&(!from||d>=from);
   const cl=v=>String(v==null?"":v).replace(/\|/g,"\\|").replace(/\r?\n/g," "),r0=v=>v==null||v===""||!isFinite(+v)?"":Math.round(+v*10)/10;
   const tbl=(h,rows)=>rows.length?"| "+h.join(" | ")+" |\n|"+" --- |".repeat(h.length)+"\n"+rows.map(r=>"| "+r.map(cl).join(" | ")+" |").join("\n")+"\n\n":"";
   const XN=it=>typeof p1XName==="function"?p1XName(it):it.name||it.id,s0=state.settings||{},td=today();
   let md="# "+T("薄g 记录","bG records")+" · "+td+(from?" · "+T("从 ","from ")+from:"")+"\n\n";
-  md+="## "+T("说明","About")+"\n\n"+T("薄g 导出给人和 AI 读的记录，每张表都按日期从早到晚。这份文件只用来看，不能拿来恢复；备份请导出 CSV。",
-    "bG's records for people and AI to read; every table runs from the oldest day to the newest. It is for reading only and can't be restored from; back up with the CSV export.")+"\n\n";
+  md+="## "+T("给 AI 的话","To the AI")+"\n\n"+T("这是我在健身 App「薄g」里的记录。请你当我的教练，读完下面的表格后告诉我：\n\n1. 这段时间做得好的地方（坚持、进步、饮食、恢复），说出具体是哪几天、哪些数。\n2. 可以加强的地方：训练量和进步的节奏、主项离目标还有多远、热量缺口和蛋白质够不够、睡眠和恢复。\n3. 接下来两周最值得做的三件事，要具体到能照着做。\n\n文件最后「恢复用数据」那一段是 App 自己读的编码，请忽略。",
+    "These are my records from the fitness app bG. Please act as my coach; after reading the tables below, tell me:\n\n1. What went well in this period (consistency, progress, food, recovery), naming the days and numbers.\n2. What could be stronger: training volume and the pace of progress, how far the main lift is from its goal, whether the calorie gap and protein are right, sleep and recovery.\n3. The three most worthwhile things to do in the next two weeks, concrete enough to follow.\n\nThe last part, Restore data, is code the app reads for itself; please ignore it.")+"\n\n";
+  md+="## "+T("说明","About")+"\n\n"+T("每张表都按日期从早到晚。","Every table runs from the oldest day to the newest.")+"\n\n";
   const L=[],li=(a,b)=>L.push("- "+a+"："+b);
   if(s0.sex)li(T("性别","Sex"),s0.sex==="m"?T("男","male"):s0.sex==="f"?T("女","female"):s0.sex);
   if(s0.b)li(T("出生","Born"),s0.b);if(s0.h)li(T("身高","Height"),s0.h+" cm");
@@ -130,9 +146,9 @@ function archiveMd(o){o=o||{};const cats=new Set(o.cats||ARCH_CATS.map(c=>c[0]))
       (day.items||[]).forEach(f=>{const n=k=>f[k]==null||f[k]===""?"":f[k];if(!(+f.kcal)&&n("p")===""&&n("c")===""&&n("f")==="")return;fr.push([d,f.name||"",n("kcal"),n("p"),n("c"),n("f"),n("veg"),f.note||""])});
       if(String(day.note||"").trim())fr.push([d,T("（当天备注）","(day note)"),"","","","","",day.note])});
     if(fr.length)md+="## "+T("饮食","Food")+"\n\n"+tbl([T("日期","Date"),T("食物","Food"),"kcal",T("蛋白质 (g)","Protein (g)"),T("碳水 (g)","Carbs (g)"),T("脂肪 (g)","Fat (g)"),T("蔬菜 (g)","Veg (g)"),T("备注","Note")],fr)}
-  return md}
+  return md+"## "+T("恢复用数据（薄g 读这一段，AI 请忽略）","Restore data (bG reads this part; AI, please skip it)")+"\n\n```bg\n"+await archPackText(o)+"\n```\n"}
 /* the CSV inside a Markdown export */
-function archFromMd(text){const m=/```csv\r?\n([\s\S]*?)```/.exec(text);return m&&isArchive(m[1])?m[1]:null}
+function archFromMd(text){const b=/```bg\r?\n([\s\S]*?)```/.exec(text);if(b&&/^\s*PP2z?:/.test(b[1]))return b[1];const m=/```csv\r?\n([\s\S]*?)```/.exec(text);return m&&isArchive(m[1])?m[1]:null}
 /* RFC 4180: quoted cells may hold commas, quotes ("") and line breaks */
 function archRows(text){const out=[];let row=[],cell="",q=false;text=text.replace(/^﻿/,"");
   for(let i=0;i<text.length;i++){const c=text[i];

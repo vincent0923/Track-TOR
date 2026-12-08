@@ -110,9 +110,9 @@ function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 function syncChipsHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
 function syncChipsBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-pressed",String(on));lsSave();renderAll();buzz(8)})}
 /* backup: the archive CSV (js/archive.js; older progress files still restore); iPhone home-screen apps save through the share sheet */
-/* o: {cats, from, md} (js/archive.js); only a full CSV counts as a backup (the Markdown is a report to read) */
+/* o: {cats, from, md} (js/archive.js); a full export of either kind counts as a backup */
 async function saveBackup(o){o=o||{};const cats=o.cats||archCatsGet(),full=!o.from&&cats.length===ARCH_CATS.length,md=!!o.md,mime=md?"text/markdown":"text/csv";
-  const name=archiveName(md?"md":"csv",!full),file=new File([md?archiveMd({cats,from:o.from}):archiveCsv({cats,from:o.from})],name,{type:mime}),done=()=>{if(full&&!md)markBackedUp()};
+  const name=archiveName(md?"md":"csv",!full),file=new File([md?await archiveMd({cats,from:o.from}):archiveCsv({cats,from:o.from})],name,{type:mime}),done=()=>{if(full)markBackedUp()};
   if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(file);
     try{await B.saveFile({data,name,mime});done();toast(T("已存到 下载/薄g："+name,"Saved to Download/薄g: "+name))}
     catch(e){try{await B.share({data,name,mime});done()}catch(e2){toast(T("保存失败，请再试一次","Couldn't save; try again"))}}
@@ -147,11 +147,15 @@ const DLX_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
 /* advanced export: pick the kinds and CSV or MD (js/archive.js); a file with only some kinds still imports, adding to what is there */
 function openExport(){
-  const S=sheet(T("高级导出","Advanced export"),archSwHtml(archCatsGet())+'<div class="seg u-mt12" data-bkf>'+[["csv","CSV"],["md","MD"]].map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===bkFmt())+'">'+l+'</button>').join("")+'</div>',
+  const S=sheet(T("高级导出","Advanced export"),archSwHtml(archCatsGet())+'<div class="bkfrow u-mt12"><div class="seg" data-bkf>'+[["csv","CSV",""],["md","MD",T("MD：可以直接发给 AI","MD: ready to send to an AI")]].map(([k,l,a])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===bkFmt())+'"'+(a?' aria-label="'+a+'"':'')+'>'+l+(k==="md"?'<i class="aitag" aria-hidden="true">'+ICON.spark+'AI</i>':'')+'</button>').join("")+'</div>'
+    +'<button class="mini info" type="button" data-mdi aria-expanded="false" aria-label="'+T("MD 能做什么","What MD is for")+'">i</button></div>'
+    +'<div class="calc-msg theory" data-mdabout hidden>'+T("MD 文件可以直接发给你自己的 AI 聊天机器人（ChatGPT、Claude、Gemini、豆包……）：文件开头已经写好了请它当教练、评价你的训练记录，说出做得好的和可以加强的地方，并给接下来两周的建议，发过去就行，不用另外打字。同一个文件也是存档，可以导回薄g。",
+      "An MD file can go straight to your own AI chatbot (ChatGPT, Claude, Gemini…): its first lines already ask it to act as your coach, review your training records, say what went well and what could be stronger, and suggest the next two weeks, so just send it, nothing to type. The same file is a backup too and imports back into bG.")+'</div>',
     '<button class="btn recsave" type="button" data-exgo aria-label="'+T("导出","Export")+'">'+DL_ICON+'</button>',
-    T("这不只是一份存档，也是你自己的健康数据：训练、体重、睡眠、饮食，一天一天都在里面。可以发给你的 AI，和它讨论你的健身计划和饮食计划。MD 格式 AI 读起来最顺。只挑了几类的文件也能导回薄g，只补上文件里有的日子，别的不动。",
-      "This is more than a backup: it's your own health data, your workouts, weight, sleep and food, day by day. Send it to your AI to talk over your training and eating plans; MD reads best for an AI. A file with only some kinds imports back into bG too, adding just the days it holds and leaving the rest alone."));
+    T("这不只是一份存档，也是你自己的健康数据：训练、体重、睡眠、饮食，一天一天都在里面。可以发给你的 AI，和它讨论你的健身计划和饮食计划。MD 格式 AI 读起来最顺，开头还写好了请 AI 评价的话。只挑了几类的文件也能导回薄g，只补上文件里有的日子，别的不动。",
+      "This is more than a backup: it's your own health data, your workouts, weight, sleep and food, day by day. Send it to your AI to talk over your training and eating plans; MD reads best for an AI and already opens with the request for a review. A file with only some kinds imports back into bG too, adding just the days it holds and leaving the rest alone."));
   archSwBind(S.q("[data-expc]"),null,true);
+  S.q("[data-mdi]").addEventListener("click",e=>{const a=S.q("[data-mdabout]");a.hidden=!a.hidden;e.currentTarget.setAttribute("aria-expanded",String(!a.hidden));buzz(6)});
   S.q("[data-bkf]").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;try{localStorage.setItem(BKF_K,b.dataset.f)}catch(err){}
     S.q("[data-bkf]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));buzz(8)});
   S.q("[data-exgo]").addEventListener("click",()=>saveBackup({md:bkFmt()==="md"}))}

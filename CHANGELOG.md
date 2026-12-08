@@ -6,6 +6,14 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.20a] — 2026-12-08
+
+### 新增 / Added
+- 🤖 **MD 可以直接发给自己的 AI，也能拿来恢复**：MD 开头写好了「给 AI 的话」，请 AI 看完记录说说哪里做得好、哪里要加强、接下来怎么练；末尾又带上一段压缩的恢复数据（只给薄g 读，已告诉 AI 忽略），所以同一个文件既能发给 ChatGPT、Claude、Gemini、豆包，也能导回薄g，完整导出也重新算备份过。高级导出里 MD 键上有 AI 标记，旁边的 i 说明这件事。
+- 🤖 **Send the MD straight to your own AI, and restore from it too**: the MD now opens with a note asking the AI to review the records — what's going well, what to strengthen, what to do next — and ends with a compact restore block (for 薄g only; the AI is told to skip it). The same file goes to ChatGPT, Claude, Gemini or Doubao and back into 薄g, and a full MD export counts as a backup again. In Advanced export the MD key carries an AI mark, and the i beside it explains this.
+
+---
+
 ## [v2.19a] — 2026-12-08
 
 ### 新增 / Added
