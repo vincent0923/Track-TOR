@@ -106,10 +106,6 @@ function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}ca
 const SYNCS=[["sleep","睡眠","Sleep"],["hrv","HRV","HRV"],["rhr","静息心率","Resting HR"],["weight","体重","Weight"]];
 function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 /* Settings › Food log › Watch calories: whether the watch's calories count in full or discounted */
-function openWatch(){const full=!!st().watchFull;
-  const S=sheet(T("手表热量","Watch calories"),'<div class="mode-tabs" role="group"><button type="button" data-wf="0" class="'+(full?"":"active")+'">'+T("打折","Discounted")+'</button><button type="button" data-wf="1" class="'+(full?"active":"")+'">'+T("全算","In full")+'</button></div>'
-    ,'<span></span>',T("只改估算的消耗、缺口和减脂，同步来的数字不变。打折：日常活动最多按步数估算的 1.5 倍加 120 kcal，运动记录 × 0.7，低强度运动 × 0.5，有功率计的骑行全算。全算：手表报多少算多少。","Changes only the estimated burn, gap and fat loss; synced numbers stay. Discounted: everyday movement up to 1.5 × what the steps allow plus 120 kcal, workouts × 0.7, low-intensity ones × 0.5, power-meter rides in full. In full: every kcal the watch reports."));
-  S.m.addEventListener("click",e=>{const w=e.target.closest("[data-wf]");if(!w)return;const on=w.dataset.wf==="1";if(on)st().watchFull=true;else delete st().watchFull;S.m.querySelectorAll("[data-wf]").forEach(b=>b.classList.toggle("active",b===w));lsSave();renderAll();buzz(8)})}
 /* which of COROS's numbers to sync (inside the COROS panel) */
 function syncChipsHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
 function syncChipsBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-pressed",String(on));lsSave();renderAll();buzz(8)})}
@@ -250,7 +246,7 @@ function openCoros(){if(!readCorosToken()){const back=P1_BACK;P1_BACK=null;promp
   S.m.querySelectorAll("[data-co]").forEach(c=>c.addEventListener("click",()=>{const wipe=c.dataset.co==="wipe";
     holdDone(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},
       wipe?T("再点一次登出并清除同步来的数据，手动记录的不动","Tap again to sign out and delete what COROS synced; manual records stay"):T("再点一次登出高驰，数据都保留","Tap again to sign out of COROS; all data stays"))}))}
-const OPEN={sources:()=>openSources(),coros:openCoros,plan:()=>openPlan(false),profile:openProfile,goals:openGoals,table:openTable,watch:openWatch,backup:()=>openBackup(),aifmt:openAiFmt};
+const OPEN={sources:()=>openSources(),coros:openCoros,plan:()=>openPlan(false),profile:openProfile,goals:openGoals,table:openTable,backup:()=>openBackup(),aifmt:openAiFmt};
 /* Settings › Food log › each daily target opens the same panel as holding that ring */
 ["p","c","f","veg","kcal"].forEach(k=>{OPEN["dg_"+k]=()=>openTarget(k)});
 /* travel mode: on or off, and how many calories an empty day gets at 22:30 (js/diet.js tripFill) */

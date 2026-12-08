@@ -1067,8 +1067,7 @@ function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" d
     +row("p1:table",ICON.table,T("饮食表格","Food table"))+row("p1:aifmt",ICON.spark,T("给 AI 的记账格式","Format for your food-logging AI"))+'</div>'
     +'<p class="u-mt16 u-mb8 eyebrow">'+T('每日目标','Daily targets')+'</p><div class="setlist">'
     +RING.map(r=>row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="u-f13 n muted">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
-    +'<p class="u-mt16 u-mb8 eyebrow">'+T('消耗','Burn')+'</p><div class="setlist">'+row("p1:watch",ICON.pulse,T("手表热量","Watch calories"),'<b class="u-f13 muted">'+(state.settings.watchFull?T("全算","In full"):T("打折","Discounted"))+'</b>')
-    +row("p1:trip",ICON.cloud,T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>');CUR_SHEET=dietSheet}
+    +'<p class="u-mt16 u-mb8 eyebrow">'+T('消耗','Burn')+'</p><div class="setlist">'+row("p1:trip",ICON.cloud,T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>');CUR_SHEET=dietSheet}
 /* ---------- header, dock, routing ---------- */
 /* the page title shrinks to fit beside the header buttons (wide theme fonts, long English words) */
 function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]+", "+MON_EN[d.getMonth()]+" "+d.getDate():(d.getMonth()+1)+"月"+d.getDate()+"日 周"+WD[d.getDay()];
