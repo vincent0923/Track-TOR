@@ -642,20 +642,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 /* display type: page titles, card headlines and the big numbers take --disp (a theme's voice); small numbers keep --num */
 :root{--disp:var(--num)}
 h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
-/* clay */
-
-/* aurora */
-:root:is([data-theme="aurora"],[data-base="aurora"]){--disp:"Geist",-apple-system,BlinkMacSystemFont,sans-serif;--shadow:0 0 0 .5px rgba(20,30,24,.06),0 1px 2px rgba(20,30,24,.03),0 10px 30px -14px rgba(20,30,24,.14);--lit:inset 0 1px 0 rgba(255,255,255,.9)}
-/* aurora:dark */
-/* readable on the default light look: muted text and text on the green accent reach 4.5:1 */
-:root:is([data-theme="aurora"],[data-base="aurora"]):not([data-mode="dark"]){--muted:#6B6C71;--on-ac:#0E2A17}
-:root:is([data-theme="aurora"],[data-base="aurora"])[data-mode="dark"]{--shadow:0 0 0 .5px rgba(148,163,184,.09),0 1px 0 rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.8);--lit:inset 0 1px 0 rgba(255,255,255,.05)}
-/* aurora */
-:root:is([data-theme="aurora"],[data-base="aurora"]) h1,:root:is([data-theme="aurora"],[data-base="aurora"]) .hero h2{font-weight:600;letter-spacing:-.045em}
-:root:is([data-theme="aurora"],[data-base="aurora"]) .big,:root:is([data-theme="aurora"],[data-base="aurora"]) .tile .tv,:root:is([data-theme="aurora"],[data-base="aurora"]) .f-num b,:root:is([data-theme="aurora"],[data-base="aurora"]) .stats b{font-weight:500;letter-spacing:-.05em}
-:root:is([data-theme="aurora"],[data-base="aurora"]) .f-num b{font-weight:300}
-:root:is([data-theme="aurora"],[data-base="aurora"]) .card,:root:is([data-theme="aurora"],[data-base="aurora"]) .tile{border-color:transparent}
-:root:is([data-theme="aurora"],[data-base="aurora"]) .eyebrow{letter-spacing:.06em;text-transform:uppercase;font-size:12px}
 /* ember */
 
 /* ember:dark */
