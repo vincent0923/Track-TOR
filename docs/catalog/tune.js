@@ -8,18 +8,18 @@ const RIVET="rivet",RIVET_IMG="url(../../img/rivet.webp)";
 const PAL=["#2F3F54","#192333","#747A78","#E5E9E1","#D6C7AC","#8EB8CB","#D9B26C","#FFFFFF","#F4F5F4","#17191C"];
 /* each knob: its name, the screen it shows on, the part to flash, the starting colour, and whether a rivet can go there */
 const K=[
-  {id:"page",zh:"页面底色",v:"#747A78",scr:"train",at:"body"},
-  {id:"panel",zh:"面板",v:"#2F3F54",scr:"train",at:".cal,.card:not(.hero)"},
-  {id:"well",zh:"凹面板",v:"#D6C7AC",scr:"train",at:".hero.dark"},
+  {id:"page",zh:"页面底色",v:"#2F3F54",scr:"train",at:"body"},
+  {id:"panel",zh:"面板",v:"#192333",scr:"train",at:".cal,.card:not(.hero)"},
+  {id:"well",zh:"凹面板",v:"#F4F5F4",scr:"train",at:".hero.dark"},
   {id:"dock",zh:"底栏",v:"#17191C",scr:"train",at:".dock"},
   {id:"mini",zh:"迷你播放器",v:"#17191C",scr:"train",at:".mini-pl"},
   {id:"focus",zh:"专注页背景",v:"#2F3F54",scr:"focus",at:".focus"},
-  {id:"key",zh:"胶囊按键",v:"#F4F5F4",scr:"train",at:".hgo,.btn"},
+  {id:"key",zh:"胶囊按键",v:"#D6C7AC",scr:"train",at:".hgo,.btn"},
   {id:"round",zh:"圆按键",v:RIVET,scr:"train",at:".top .circ,.top button",rivet:1},
   {id:"knob",zh:"开关圆钮",v:RIVET,scr:"set",at:".opt .sw",rivet:1},
   {id:"tick",zh:"打勾键",v:RIVET,scr:"focus",at:".tickb",rivet:1},
-  {id:"push",zh:"推练点缀",v:"#8EB8CB",scr:"train",at:".dd.trn"},
-  {id:"pull",zh:"拉练点缀",v:"#D9B26C",scr:"train",at:".dd.trn"}];
+  {id:"push",zh:"推练点缀",v:"#D9B26C",scr:"train",at:".dd.trn"},
+  {id:"pull",zh:"拉练点缀",v:"#8EB8CB",scr:"train",at:".dd.trn"}];
 const SCR=[["train","训练"],["diet","饮食"],["prog","统计"],["set","设定"],["focus","专注"]];
 const KEY="bgtune-bike";
 let pick={};try{pick=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
@@ -45,7 +45,7 @@ function css(){const v={};K.forEach(k=>v[k.id]=val(k));const o=[];const X=":not(
   o.push(`${P} body::before{background:radial-gradient(90% 45% at 30% -5%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%),linear-gradient(180deg,${mix(v.page,"#FFFFFF",.05)} 0%,${v.page} 50%,${mix(v.page,"#000000",.08)} 100%)!important}`);
   o.push(`${P} :is(.top,.top *){--ink:${pg.ink};--muted:${pg.muted}}`);
   o.push(`${P} :is(.fs-peek i,.fstack[data-fs="hero"] .fs-peek i)${X}{background:${mix(v.panel,"#000000",.15)}}`);
-  o.push(`${P} :is(.hero.dark,.card .bricks)${X}{background:var(--grain),${v.well};background-size:200px 200px,auto;background-blend-mode:soft-light,normal}`);
+  o.push(`${P} :is(.dark,.card .bricks)${X}{background:var(--grain),${v.well};background-size:200px 200px,auto;background-blend-mode:soft-light,normal}`);
   o.push(`${P} .dark${X}{${inkVars(v.well)}}`);
   o.push(`${P} .dock.dock.dock{--dock-bg:var(--grain),${v.dock};--dock-bg-size:200px 200px,auto;--dock-bg-blend:soft-light,normal;--dock-ink:${dk.muted};--dock-ink-on:${ky.ink}}`);
   o.push(`${P} .mini-pl.mini-pl.mini-pl{--mp-bg:var(--grain),${v.mini};--mp-bg-size:200px 200px,auto;--mp-bg-blend:soft-light,normal;--mp-ink:${mp.ink};${inkVars(v.mini)}}`);
