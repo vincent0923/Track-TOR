@@ -15,6 +15,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - ✉️ **A letter when the plan changes**: whenever the engine re-plans the sessions ahead and something changes (a move, sets, reps, tempo), the inbox gets a letter listing each change by day with the reason. Moving a record's date makes the engine re-plan from the new order.
 
 ### 改动 / Changed
+- 📄 **MD 导出改成给 AI 读的报告**：不再在末尾附一份完整的恢复数据（文件小一半多，AI 不会读到一半被截断），备份请用 CSV，导出 MD 也不再算备份过。所有表按日期从早到晚；训练一个动作一行，各组连起来写，带体感和没做完的组数；加练写出各组数值；身体、睡眠、活动和饮食合计并成「每天」一张表，一天一行，补上碳水、脂肪、蔬菜；饮食去掉没有热量的标题行，当天备注有字才列；开头写出基础代谢，主项目标写明是单组；没练完的训练不列。以前导出的 MD 仍能恢复。
+- 📄 **The MD export is now a report for AI to read**: no full restore copy at the end any more (well under half the size, so an AI won't cut off halfway); back up with the CSV, and exporting MD no longer counts as a backup. Every table runs oldest first; training is one row per move with its sets joined and how it felt; extras show their sets; body, sleep, activity and food sums are one Daily table, one row a day, now with carbs, fat and veg; food leaves out header rows without calories, and day notes only when there are words; the top states the resting metabolism and that the main-lift goal is one set; unfinished sessions are left out. MD files exported before still restore.
 - 🧠 **没练完的不算数**：开练了却跨日没练完、被收成那天加练的那几组，不再算进训练引擎的参考（记录照样留着、照样显示）。以前收起来的，第一次打开新版时也会补上标记。
 - 🧠 **Unfinished sessions don't count**: sets from a session left unfinished overnight and kept as that day's extras no longer feed the engine (they stay in the records). Ones put away before this are marked the first time the new version opens.
 - 🧠 **引擎看前 2 次**：每种训练日按前 2 次（原来 3 次）的表现排下一次，连着 2 次到顶就加、连着 2 次没达标就减，调整更快。

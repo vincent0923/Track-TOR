@@ -110,9 +110,9 @@ function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 function syncChipsHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
 function syncChipsBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-pressed",String(on));lsSave();renderAll();buzz(8)})}
 /* backup: the archive CSV (js/archive.js; older progress files still restore); iPhone home-screen apps save through the share sheet */
-/* o: {cats, from, md} (js/archive.js); only a full CSV counts as a backup */
+/* o: {cats, from, md} (js/archive.js); only a full CSV counts as a backup (the Markdown is a report to read) */
 async function saveBackup(o){o=o||{};const cats=o.cats||archCatsGet(),full=!o.from&&cats.length===ARCH_CATS.length,md=!!o.md,mime=md?"text/markdown":"text/csv";
-  const name=archiveName(md?"md":"csv",!full),file=new File([md?archiveMd({cats,from:o.from}):archiveCsv({cats,from:o.from})],name,{type:mime}),done=()=>{if(full)markBackedUp()};
+  const name=archiveName(md?"md":"csv",!full),file=new File([md?archiveMd({cats,from:o.from}):archiveCsv({cats,from:o.from})],name,{type:mime}),done=()=>{if(full&&!md)markBackedUp()};
   if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(file);
     try{await B.saveFile({data,name,mime});done();toast(T("已存到 下载/薄g："+name,"Saved to Download/薄g: "+name))}
     catch(e){try{await B.share({data,name,mime});done()}catch(e2){toast(T("保存失败，请再试一次","Couldn't save; try again"))}}

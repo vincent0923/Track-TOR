@@ -12,7 +12,7 @@
    profile and goals, and each day's intake, protein, estimated burn and calorie gap. Restoring skips them. */
 /* An export can hold only some kinds (ARCH_CATS) and only days from a date on: its bg row then carries {part, from}, and
    importing it adds and overwrites just what is in it, leaving everything else alone (applyImport). The same rows also
-   come as Markdown (archiveMd): tables for reading, then the CSV itself in a ```csv block that restores the same way. */
+   come as a Markdown report for reading (archiveMd), which is not a backup. */
 const ARCH_CATS=[["train","训练","Training"],["body","体重腰围","Weight & waist"],["sleep","睡眠恢复","Sleep & recovery"],["act","活动","Activity"],["food","饮食","Food"]];
 const ARCH_COL={pullups:"train",gm:"train",weight:"body",waist:"body",weightC:"body",sleep:"sleep",sleepH:"sleep",hrv:"sleep",rhr:"sleep",active:"act",steps:"act",ex:"act",exP:"act",exL:"act",sv:"act"};
 const ARCH_CK=LS+"-p1-expc";
@@ -82,16 +82,55 @@ function archiveRows(o){o=o||{};const j=pack(),rows=[],cats=new Set(o.cats||ARCH
   const head=[T("日期","Date"),T("类别","Type"),T("项目","Item"),T("数值","Value"),T("单位","Unit"),T("备注","Note"),T("键","Key")];
   return {head,rows,part}}
 function archiveCsv(o){const {head,rows}=archiveRows(o);return "﻿"+[head].concat(rows).map(r=>r.map(archCell).join(",")).join("\r\n")+"\r\n"}
-/* Markdown: a table per kind for reading (without the key column), then the CSV for restoring */
-function archiveMd(o){const {head,rows}=archiveRows(o),cell=v=>String(v==null?"":v).replace(/\|/g,"\\|").replace(/\r?\n/g," "),G=new Map();
-  const skip=new Set(["薄g",T("设定","Settings"),T("训练计划","Plan"),""]);
-  rows.forEach(r=>{if(skip.has(r[1]))return;if(!G.has(r[1]))G.set(r[1],[]);G.get(r[1]).push(r)});
-  let md="# "+T("薄g 记录","bG records")+" · "+today()+"\n\n";
-  G.forEach((rs,ty)=>{const about=rs[0][0]==="";md+="## "+ty+"\n\n";
-    if(about){rs.forEach(r=>md+=(r[5]?cell(r[5]):"- "+cell(r[2])+(r[3]!==""?"："+cell(r[3])+(r[4]?" "+cell(r[4]):""):""))+"\n");md+="\n";return}
-    md+="| "+head.slice(0,6).filter((x,i)=>i!==1).join(" | ")+" |\n|"+" --- |".repeat(5)+"\n";
-    rs.forEach(r=>md+="| "+[r[0],r[2],r[3],r[4],r[5]].map(cell).join(" | ")+" |\n");md+="\n"});
-  return md+"## "+T("恢复用数据（薄g 读这一段）","Restore data (bG reads this part)")+"\n\n```csv\n"+archiveCsv(o).replace(/^﻿/,"").replace(/\r\n/g,"\n")+"```\n"}
+/* Markdown: a report to hand to an AI, not a backup (the CSV is). Built from the app's state, oldest day first:
+   who and what for (with the resting metabolism the app counts with), the finished sessions one move to a row (the
+   sets done, joined with ·, and how it felt), the extra practice, one row a day for the body, activity and food sums
+   (only the columns that have something), then each food. Sessions not finished are left out. Older Markdown exports
+   carried the CSV in a ```csv block; those still restore (archFromMd). */
+const ARCH_FEEL={easy:["轻松","easy"],ok:["正好","about right"],tough:["有点难","a bit hard"],hard:["难","hard"]};
+function archiveMd(o){o=o||{};const cats=new Set(o.cats||ARCH_CATS.map(c=>c[0])),from=o.from||"",has=k=>cats.has(k),inD=d=>!!d&&(!from||d>=from);
+  const cl=v=>String(v==null?"":v).replace(/\|/g,"\\|").replace(/\r?\n/g," "),r0=v=>v==null||v===""||!isFinite(+v)?"":Math.round(+v*10)/10;
+  const tbl=(h,rows)=>rows.length?"| "+h.join(" | ")+" |\n|"+" --- |".repeat(h.length)+"\n"+rows.map(r=>"| "+r.map(cl).join(" | ")+" |").join("\n")+"\n\n":"";
+  const XN=it=>typeof p1XName==="function"?p1XName(it):it.name||it.id,s0=state.settings||{},td=today();
+  let md="# "+T("薄g 记录","bG records")+" · "+td+(from?" · "+T("从 ","from ")+from:"")+"\n\n";
+  md+="## "+T("说明","About")+"\n\n"+T("薄g 导出给人和 AI 读的记录，每张表都按日期从早到晚。这份文件只用来看，不能拿来恢复；备份请导出 CSV。",
+    "bG's records for people and AI to read; every table runs from the oldest day to the newest. It is for reading only and can't be restored from; back up with the CSV export.")+"\n\n";
+  const L=[],li=(a,b)=>L.push("- "+a+"："+b);
+  if(s0.sex)li(T("性别","Sex"),s0.sex==="m"?T("男","male"):s0.sex==="f"?T("女","female"):s0.sex);
+  if(s0.b)li(T("出生","Born"),s0.b);if(s0.h)li(T("身高","Height"),s0.h+" cm");
+  try{if(typeof bmrOfDate==="function")li(T("基础代谢","Resting metabolism (BMR)"),Math.round(bmrOfDate(td))+" kcal "+T("（Mifflin-St Jeor，按最近的体重；「估算消耗」用它，每天按当天体重算）","(Mifflin-St Jeor at the latest weight; Estimated burn uses it, at each day's weight)"))}catch(e){}
+  try{const mx=mainEx(),mn=T(mx.zh,mx.en||mx.zh),u=mx.unit?U(mx.unit):"";li(T("主项","Main lift"),mn);if(s0.p!=null)li(T("主项目标","Main lift goal"),T("单组 "+s0.p+" "+u,s0.p+" "+u+" in one set"))}catch(e){}
+  [["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"],["fat",T("目标体脂","Goal body fat"),"%"]].forEach(([k,l,u])=>{if(s0[k]!=null)li(l,s0[k]+" "+u)});
+  if(L.length)md+="## "+T("个人资料和目标","Profile and goals")+"\n\n"+L.join("\n")+"\n\n";
+  if(has("train")){const tr=[],xr=[];
+    PROGRAM.map(p=>[p,state.sessions[p.sid]]).filter(([p,d])=>d&&d.done&&inD(d.date)).sort((a,b)=>a[1].date<b[1].date?-1:a[1].date>b[1].date?1:0).forEach(([p,doc])=>{let first=true;
+      (doc.ex||p.ex).forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>x.v);if(!got.length)return;
+        const f=doc.feel&&ARCH_FEEL[doc.feel[e.id]],nt=[f?T(f[0],f[1]):"",got.length<a.length?T("计划 "+a.length+" 组",a.length+" sets planned"):"",first&&doc.note?doc.note:""].filter(Boolean).join(" · ");
+        tr.push([doc.date,LAB(p),N(e),got.join("·"),e.unit?U(e.unit):"",nt]);first=false});
+      (doc.xs||[]).forEach(it=>xr.push([doc.date,it,""]))});
+    Object.values(state.dayx||{}).forEach(x=>{if(!x||!inD(x.date))return;(x.xs||[]).forEach((it,i)=>xr.push([x.date,it,i===0?x.note||"":""]));if(!(x.xs||[]).length&&x.note)xr.push([x.date,null,x.note])});
+    md+="## "+T("训练","Training")+"\n\n"+(tbl([T("日期","Date"),T("训练","Session"),T("动作","Move"),T("各组","Sets"),T("单位","Unit"),T("备注","Note")],tr)||T("（这段时间没有练完的训练）","(No finished sessions in this period)")+"\n\n");
+    const xrows=xr.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([d,it,n])=>{if(!it)return [d,"","","",n];const got=(it.sets||[]).filter(x=>x.d);if(!got.length&&!n)return null;
+      return [d,XN(it),got.map(x=>x.v).join("·"),it.unit?U(it.unit):"",[got.some(x=>x.st)?T("没练完、收作加练（训练引擎不参考）","an unfinished session's sets, kept as extra (the engine ignores them)"):"",n].filter(Boolean).join(" · ")]}).filter(Boolean);
+    if(xrows.length)md+="## "+T("加练","Extra practice")+"\n\n"+tbl([T("日期","Date"),T("动作","Move"),T("各组","Sets"),T("单位","Unit"),T("备注","Note")],xrows)}
+  /* one row a day: body, sleep, activity, then the food sums, burn and gap */
+  const MC=["weight","weightC","waist","sleep","sleepH","hrv","rhr","steps","active","ex","exP","exL","sv","pullups"].filter(c=>has(ARCH_COL[c]));
+  const days=[...new Set(Object.keys(state.metrics||{}).concat(has("food")?Object.keys(state.diet||{}):[]))].filter(inD).sort();
+  const cols=MC.map(c=>{const L=ARCH_METRIC[c];return [T(L[0],L[1])+(L[2]?" ("+T(L[2],L[3])+")":""),d=>{const m=state.metrics[d],v=m&&m[c];return c==="sv"?(v&&typeof v==="object"?r0(v.k):""):typeof v==="number"?r0(v):""}]});
+  if(has("food")||has("act")){const tot=d=>{const dd=state.diet&&state.diet[d];return dd&&dd.items&&dd.items.length&&typeof dietTotals==="function"?dietTotals(dd):null};
+    if(has("food")){cols.push([T("摄入 (kcal)","Intake (kcal)"),d=>{try{return r0(intakeOf(d))}catch(e){return ""}}]);
+      [["p","蛋白质","Protein"],["c","碳水","Carbs"],["f","脂肪","Fat"],["veg","蔬菜","Veg"]].forEach(([k,z,e])=>cols.push([T(z,e)+" (g)",d=>{const t=tot(d);return t&&t[k]?Math.round(t[k]):""}]))}
+    cols.push([T("估算消耗 (kcal)","Estimated burn (kcal)"),d=>{try{return r0(burnOfDate(d))}catch(e){return ""}}]);
+    if(has("food"))cols.push([T("缺口 (kcal)","Gap (kcal)"),d=>{try{const i=intakeOf(d),b=burnOfDate(d);return i!=null&&b!=null?Math.round(b-i):""}catch(e){return ""}}])}
+  const grid=days.map(d=>[d].concat(cols.map(c=>{const v=c[1](d);return v==null?"":v}))),live=cols.map((c,i)=>grid.some(r=>r[i+1]!==""));
+  const dense=grid.filter(r=>r.slice(1).some((v,i)=>v!==""&&cols[i][0].indexOf(T("估算消耗","Estimated burn"))<0)).map(r=>[r[0]].concat(r.slice(1).filter((v,i)=>live[i])));
+  if(dense.length)md+="## "+T("每天","Daily")+"\n\n"+T("估算消耗 = 基础代谢 + 手表的活动热量（按设定打折）+ 消化；缺口 = 估算消耗 − 摄入，正数是吃得比消耗少。","Estimated burn = resting metabolism + the watch's active calories (discounted as set) + digestion; Gap = burn − intake, positive means eating under it.")+"\n\n"
+    +tbl([T("日期","Date")].concat(cols.filter((c,i)=>live[i]).map(c=>c[0])),dense);
+  if(has("food")){const fr=[];Object.keys(state.diet||{}).filter(inD).sort().forEach(d=>{const day=state.diet[d];if(!day)return;
+      (day.items||[]).forEach(f=>{const n=k=>f[k]==null||f[k]===""?"":f[k];if(!(+f.kcal)&&n("p")===""&&n("c")===""&&n("f")==="")return;fr.push([d,f.name||"",n("kcal"),n("p"),n("c"),n("f"),n("veg"),f.note||""])});
+      if(String(day.note||"").trim())fr.push([d,T("（当天备注）","(day note)"),"","","","","",day.note])});
+    if(fr.length)md+="## "+T("饮食","Food")+"\n\n"+tbl([T("日期","Date"),T("食物","Food"),"kcal",T("蛋白质 (g)","Protein (g)"),T("碳水 (g)","Carbs (g)"),T("脂肪 (g)","Fat (g)"),T("蔬菜 (g)","Veg (g)"),T("备注","Note")],fr)}
+  return md}
 /* the CSV inside a Markdown export */
 function archFromMd(text){const m=/```csv\r?\n([\s\S]*?)```/.exec(text);return m&&isArchive(m[1])?m[1]:null}
 /* RFC 4180: quoted cells may hold commas, quotes ("") and line breaks */
