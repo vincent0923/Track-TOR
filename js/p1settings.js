@@ -142,6 +142,8 @@ window.p1BkSum=bkSum;window.p1Import=j=>applyImport(j);
 /* closing a cloud backup's panel comes back here, and from here back to the menu it was opened from */
 const BKF_K=LS+"-p1-expf",bkFmt=()=>{try{return localStorage.getItem(BKF_K)==="md"?"md":"csv"}catch(e){return "csv"}};
 const UP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg>';
+/* advanced export: the download arrow with a small set of sliders beside it */
+const DLX_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v10M5 9l4 4 4-4M3 19h8"/><path d="M15 13h7M15 17.5h7M15 22h7" stroke-width="1.6"/><g fill="currentColor" stroke="none"><circle cx="19.5" cy="13" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/><circle cx="20" cy="22" r="1.8"/></g></svg>';
 const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
 /* advanced export: pick the kinds and CSV or MD (js/archive.js); a file with only some kinds still imports, adding to what is there */
 function openExport(){
@@ -157,7 +159,7 @@ function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBack
   const S=sheet(T("备份进度","Backup"),''
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
     +'<div class="u-g8" style="display:grid;grid-template-columns:repeat(3,1fr)"><button class="u-b48 btn" type="button" data-bksave aria-label="'+T("导出存档","Export archive")+'">'+DL_ICON+'</button>'
-    +'<button class="u-b48 btn ghost" type="button" data-bkadv aria-label="'+T("高级导出","Advanced export")+'">'+ICON.sliders+'</button>'
+    +'<button class="u-b48 btn ghost" type="button" data-bkadv aria-label="'+T("高级导出","Advanced export")+'">'+DLX_ICON+'</button>'
     +'<button class="u-b48 btn ghost" type="button" data-bkload aria-label="'+T("从存档恢复","Restore from archive")+'">'+UP_ICON+'</button></div>'
     +'<input type="file" accept=".csv,.md,.txt,text/csv,text/markdown,text/plain" data-bkfile hidden>'
     +(typeof cloudRows==="function"?'<p class="u-mt16 u-mb8 eyebrow">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
