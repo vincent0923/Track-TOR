@@ -44,4 +44,5 @@ Claude、Gemini、Codex 等所有在这个仓库写代码的 AI 都照这份做�
 - 改界面、按键、动效 → `docs/DEV.md`「界面约定」和 `docs/PRODUCT.md`「设计取向」「界面」。
 - 改原生功能、App 才有的东西 → `docs/DEV.md`「App 薄gc」。
 - 找某个功能在哪个文件 → `docs/DEV.md`「代码结构」。
+- 看某个零件在所有主题上的样子、加了新零件要登记 → 零件库 `docs/catalog/`（在线版 https://vincent0923.github.io/Track-TOR/docs/catalog/ ，规矩见 `GEMINI.md`「零件库」）。
 - 训练引擎、G、热量算法、备份格式 → 先读对应的 js 文件开头的注释，再改。这几块改错会坏用户数据，不确定就在 PR 里提出来，让整合者决定。
