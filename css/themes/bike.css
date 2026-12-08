@@ -183,3 +183,16 @@
 :root[data-theme="bike"][data-gloss][data-gloss] .btn.ghost:not(#x){--btn-ink:#1E2735}
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.circ,.mini):not(#x){--circ-ink:#1E2735;--mini-ink:#1E2735}
 :root[data-theme="bike"][data-gloss][data-gloss] #meBtn#meBtn{--circ-bg:radial-gradient(circle at 45% 40%,#FFFFFF 0%,#EEF0EF 65%,#CDD1CF 100%);--circ-bg-size:100% 100%;--circ-ink:#1E2735;--circ-shadow:0 0 0 1px rgba(36,40,44,.35),0 2px 4px rgba(16,20,26,.35),inset 0 1px 1px #fff}
+/* the Cambium rivet: a machined aluminium cap (img/rivet.webp) on every round key (the three keys on the page, the
+   sheets' round keys, the focus page's keys), the switches' knobs and the big tick; the dock and the mini player are
+   black; the focus page is the navy enamel */
+:root[data-theme="bike"][data-gloss][data-gloss]{--rivet:url(../../img/rivet.webp) center/100% 100% no-repeat;--rivet-sh:0 8px 16px -5px rgba(15,23,42,.4),0 2px 5px rgba(15,23,42,.25)}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.circ,.mini,#meBtn#meBtn,#themeBtn,#syncBtn,.msyncb):not(#x){--circ-bg:var(--rivet);--circ-bg-size:100% 100%;--circ-border:0;--circ-emb:none;--circ-ink:#262930;--circ-shadow:var(--rivet-sh);--circ-press-shadow:0 2px 5px -1px rgba(15,23,42,.45);--mini-bg:var(--rivet);--mini-bg-size:100% 100%;--mini-border:0;--mini-emb:none;--mini-ink:#262930;--mini-shadow:var(--rivet-sh);--mini-press-shadow:0 2px 5px -1px rgba(15,23,42,.45)}
+:root[data-theme="bike"][data-gloss][data-gloss] .opt .sw::after{background:var(--rivet);box-shadow:0 2px 4px rgba(10,16,26,.45);border:0}
+:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb,:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb.done{background:var(--rivet);border:0;color:#262930;box-shadow:0 12px 22px -6px rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.4)}
+:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb.done{box-shadow:0 0 0 5px rgba(142,184,203,.8),0 12px 22px -6px rgba(0,0,0,.6)}
+:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb:active{transform:translateY(2px) scale(.94);box-shadow:0 2px 5px -1px rgba(0,0,0,.5)}
+:root[data-theme="bike"][data-gloss][data-gloss] .focus.focus{background:var(--navy);background-size:100% 100%;--ink:#EEF1F4;--muted:#AEB8C4;color:var(--ink)}
+:root[data-theme="bike"][data-gloss][data-gloss] .dock.dock{--dock-bg:var(--grain),#17191C;--dock-bg-size:200px 200px,auto;--dock-bg-blend:soft-light,normal;--dock-shadow:0 2px 0 rgba(255,255,255,.14),inset 0 3px 6px rgba(0,0,0,.6);--dock-ink:#9AA0A6}
+:root[data-theme="bike"][data-gloss][data-gloss] .mini-pl.mini-pl{--mp-bg:var(--grain),#17191C;--mp-bg-size:200px 200px,auto;--mp-bg-blend:soft-light,normal;--mp-ink:#EEF1F4;--mp-border:0;--mp-rim:1px solid rgba(255,255,255,.08);--ink:#EEF1F4;--muted:#9AA0A6}
+:root.glass[data-theme="bike"][data-mode="light"]{--gl-dock:#17191C;--gl-mp:#17191C}
