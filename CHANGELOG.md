@@ -6,6 +6,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.18a] — 2026-12-08
+
+### 新增 / Added
+- 📅 **把练过的记录挪到别的日子**：日历上点某天，训练旁点「修改」，日期旁边多出 ‹ › 两个键，点一下就把这次训练挪到前一天或后一天（不能挪到明天以后），面板跟着去那一天。练完过了几天才记的，可以放回真正练的那天；里面记的加练跟着走，那天原来单独记的加练并进来。
+- 📅 **Move a finished session to another day**: tap a day on the calendar, then Edit beside the session; ‹ › appear beside the date and move the session a day earlier or later (never past today), and the sheet follows it. A session logged days late can go back to the day it was done; extras logged with it go along, and extras already on that day join it.
+
 ## [v2.17a] — 2026-12-08
 
 ### 新增 / Added

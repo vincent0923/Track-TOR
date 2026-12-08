@@ -91,6 +91,12 @@ function resetSession(sid){const doc=state.sessions[sid];if(!doc)return false;
   const p=BYID[sid],d=doc.date;if(doc.xs&&doc.xs.length&&d){const dx=state.dayx[d]=state.dayx[d]||{date:d,xs:[]};dx.xs=(dx.xs||[]).concat(doc.xs)}
   delete doc.xs;delete doc.feel;delete doc.edited;doc.done=false;doc.date=null;doc.sets={};p.ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});
   editSid=null;planWatch(engPlanAll);toast(LAB(p)+T(' 回到可练',' is ready again'));return true}
+/* a finished session moved to another day (logged late): its extras go with it; extras already on the new day, kept
+   apart there for want of a session, join it; the sheet follows it to that day */
+function moveSession(sid,dv){const doc=state.sessions[sid];if(!doc||!doc.done||!doc.date)return false;const t=dateObj(doc.date);t.setDate(t.getDate()+dv);
+  const nd=t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate());if(nd>today())return false;
+  const dx=state.dayx[nd];if(dx&&!sessionsOn(nd).length){if(dx.xs&&dx.xs.length)doc.xs=(doc.xs||[]).concat(dx.xs);dx.xs=null;if(Object.keys(dx).every(k=>k==="date"||k==="xs"))delete state.dayx[nd]}
+  doc.date=nd;curDay=nd;$("#sheetBody").dataset.day=nd;return true}
 function dropSet(doc,id,i){const arr=doc.sets[id],x=arr[i];if(!x)return;arr.splice(i,1);if(x.d&&x.o)Object.values(doc.sets).forEach(r=>r.forEach(y=>{if(y.o>x.o)y.o--}));if(typeof buzz==="function")buzz(10)}
 function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=new Set(items.map(i=>i.id));
   const rows=items.map((it,k)=>{const unit=it.unit==="秒"?T(" 秒"," s"):"",v=pending[it.id]!=null?pending[it.id]:(lastVal(it.id)??(it.id==="pullup"?1:10));pending[it.id]=v;
@@ -107,7 +113,8 @@ function xChips(){document.querySelectorAll("#sheetBody .xchip").forEach(ch=>{ho
 function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
   const head=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dt.getDay()]+", "+MON_EN[dt.getMonth()]+" "+dt.getDate():(dt.getMonth()+1)+"月"+dt.getDate()+"日 周"+WD[dt.getDay()];
   const any=ss.length||(xDocFor(d,false)&&(xDocFor(d,false).xs||[]).some(it=>it.sets.some(x=>x.d)));
-  const html='<div class="sh-h"><h3>'+(d===today()?T('今天','Today'):head)+'</h3>'+(typeof cycOn==="function"&&cycOn()&&d<=today()?'<button class="mini cyck" data-act="cyc" aria-pressed="'+cycPeriod(d)+'" aria-label="'+T('经期','Period')+'">'+CYC_ICON+'</button>':'')+(any?'<button class="mini" data-act="tshare" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>':'')+'</div>'
+  const mv=editSid&&ss.some(p=>p.sid===editSid)?'<button class="mini dmove" data-act="dmove" data-dv="-1" aria-label="'+T('挪到前一天','Move to the day before')+'">'+ICON.right+'</button><button class="mini dmove" data-act="dmove" data-dv="1"'+(d>=today()?' disabled':'')+' aria-label="'+T('挪到后一天','Move to the day after')+'">'+ICON.right+'</button>':'';
+  const html='<div class="sh-h"><h3>'+(d===today()?T('今天','Today'):head)+'</h3>'+mv+(typeof cycOn==="function"&&cycOn()&&d<=today()?'<button class="mini cyck" data-act="cyc" aria-pressed="'+cycPeriod(d)+'" aria-label="'+T('经期','Period')+'">'+CYC_ICON+'</button>':'')+(any?'<button class="mini" data-act="tshare" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>':'')+'</div>'
     +(d===today()?'<p class="muted" style="font-size:12px;margin:-8px 0 12px">'+head+'</p>':'')
     +(ss.length?ss.map(sessHtml).join(''):'<p class="muted" style="font-size:13px">'+T('这天没有完成的训练','No finished session this day')+'</p>')
     +extrasHtml(d)+(editSid?'':'<div class="sh-foot"><button class="mini" data-act="close" aria-label="'+T('保存并关闭','Save and close')+'">'+SAVE_ICON+'</button></div>');
@@ -125,6 +132,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="dreset"){const sid=b.dataset.sid,p=BYID[sid];if(!p)return;
     holdDone(b,()=>{resetSession(sid);lsSave();changed()},T('再点一次，「'+LAB(p)+'」退回没练的样子（加练会留下）','Tap again to put '+LAB(p)+' back as not done (extra practice stays)'));return}
   if(a==="dedit"){const was=editSid;editSid=was===b.dataset.sid?null:b.dataset.sid;if(was&&!editSid){planWatch(engPlanAll);changed();okTick()}else render();return}
+  if(a==="dmove"){if(editSid&&moveSession(editSid,+b.dataset.dv)){if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(8);lsSave();if(typeof renderAll==="function")renderAll();render()}return}
   if(a==="dsv"||a==="dst"||a==="ddel"||a==="dadd"){const sid=b.dataset.sid,doc=state.sessions[sid],id=b.dataset.e,arr=doc.sets[id]=doc.sets[id]||[],i=+b.dataset.i,x=arr[i],e=BYID[sid].ex.find(y=>y.id===id);
     if(a==="dadd"){const l=arr[arr.length-1];arr.push({v:l?l.v:(e?e.target:1),d:true,o:maxOrdOf(doc)+1});if(typeof SFX!=="undefined")SFX.tap()}
     else if(a==="ddel")dropSet(doc,id,i);
