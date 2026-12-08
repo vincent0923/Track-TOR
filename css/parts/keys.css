@@ -1,0 +1,51 @@
+/* Part: the keys — .btn (the wide key: accent, or .ghost for the plain one), .circ (the round header key) and .mini
+   (the small round key: close, info, add…). Their looks come only from the knobs below. A theme sets knobs on the key,
+   e.g.  :root[data-theme="x"] .btn{--btn-bg:…;--btn-ink:…}  :root[data-theme="x"] .btn:active{--btn-press:…}
+   and never restyles the key itself (a ::before/::after decoration of its own is fine). Places in the app that need a
+   key to look different (a panel, a row) set the same knobs. This file loads before p1.css, so those places, which
+   also size the keys, keep the last word.
+
+   each family (btn · circ · mini) has
+     the face     --F-bg (any background, layers too) · --F-bg-size · --F-bg-blend · --F-ink · --F-border · --F-radius
+                  · --F-shadow · --F-emb (text-shadow) · --F-clip (overflow, for a shine drawn inside) · --F-pos (position)
+     pressed      --F-press (transform) · --F-press-shadow (defaults to --F-shadow) · --F-press-filter
+     motion       --F-move (its transition)
+   .btn also      --btn-weight · --btn-ic (its icon's colour) · --btn-ic-filter
+   Left unset, .circ's --circ-ink falls back to the colour of what the key sits in. */
+.btn{
+  --btn-bg:var(--ac);--btn-bg-size:auto;--btn-bg-blend:normal;--btn-ink:var(--on-ac);--btn-border:0;--btn-radius:999px;
+  --btn-shadow:0 10px 24px -10px var(--ac);--btn-clip:visible;--btn-pos:static;--btn-weight:800;
+  --btn-press:scale(.97);--btn-press-filter:none;--btn-move:transform .25s var(--spring);--btn-ic:currentColor;--btn-ic-filter:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;font-size:17px;letter-spacing:-.01em;
+  position:var(--btn-pos);overflow:var(--btn-clip);
+  background:var(--btn-bg);background-size:var(--btn-bg-size);background-blend-mode:var(--btn-bg-blend);color:var(--btn-ink);
+  border:var(--btn-border);border-radius:var(--btn-radius);box-shadow:var(--btn-shadow);text-shadow:var(--btn-emb);
+  font-weight:var(--btn-weight);transition:var(--btn-move)}
+/* a key that is not a <button> takes its text-shadow from what it sits in */
+:where(button).btn{--btn-emb:none}
+.btn:active{transform:var(--btn-press);box-shadow:var(--btn-press-shadow,var(--btn-shadow));filter:var(--btn-press-filter)}
+.btn svg{width:18px;height:18px;color:var(--btn-ic);filter:var(--btn-ic-filter)}
+.btn.ghost{--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-shadow:none;--btn-press-shadow:initial}
+.btn.ghost svg{width:17px;height:17px}
+
+.circ{
+  --circ-bg:var(--card);--circ-bg-size:auto;--circ-bg-blend:normal;--circ-border:1px solid var(--line);--circ-radius:50%;
+  --circ-shadow:var(--shadow),var(--lit);--circ-clip:visible;--circ-pos:static;
+  --circ-press:scale(.9);--circ-press-filter:none;--circ-move:transform .25s var(--spring);
+  width:38px;height:38px;display:grid;place-items:center;position:var(--circ-pos);overflow:var(--circ-clip);
+  background:var(--circ-bg);background-size:var(--circ-bg-size);background-blend-mode:var(--circ-bg-blend);color:var(--circ-ink);
+  border:var(--circ-border);border-radius:var(--circ-radius);box-shadow:var(--circ-shadow);text-shadow:var(--circ-emb);transition:var(--circ-move)}
+:where(button).circ{--circ-emb:none}
+.circ:active{transform:var(--circ-press);box-shadow:var(--circ-press-shadow,var(--circ-shadow));filter:var(--circ-press-filter)}
+.circ svg{width:18px;height:18px}
+
+.mini{
+  --mini-bg:var(--sub);--mini-bg-size:auto;--mini-bg-blend:normal;--mini-ink:var(--muted);--mini-border:0;--mini-radius:50%;
+  --mini-shadow:none;--mini-clip:visible;--mini-pos:relative;
+  --mini-press:scale(.88);--mini-press-filter:none;--mini-move:transform .25s var(--spring),background .2s;
+  width:30px;height:30px;display:grid;place-items:center;flex:none;position:var(--mini-pos);overflow:var(--mini-clip);
+  background:var(--mini-bg);background-size:var(--mini-bg-size);background-blend-mode:var(--mini-bg-blend);color:var(--mini-ink);
+  border:var(--mini-border);border-radius:var(--mini-radius);box-shadow:var(--mini-shadow);text-shadow:var(--mini-emb);transition:var(--mini-move)}
+:where(button).mini{--mini-emb:none}
+.mini:active{transform:var(--mini-press);box-shadow:var(--mini-press-shadow,var(--mini-shadow));filter:var(--mini-press-filter)}
+.mini svg{width:15px;height:15px}

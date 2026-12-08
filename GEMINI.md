@@ -28,7 +28,7 @@
 
 ## 零件库（组件目录）
 - App 的每个零件（按键、开关、卡片、播放器、专注页……）都在 `docs/catalog/`，用的是 App 真正的类名和样式表，可以单个主题看，也可以一个零件看全部主题。打磨主题、改零件之前先在这里看，改完再看一遍。
-- 有自己文件的零件（`css/parts/`，现在是底栏 `dock.css`）只认旋钮：改某套主题的底栏，在主题文件里设 `--dock-*` 变量（文件开头有清单），不要写 `.dock{…}`、`.dock .pc{…}` 规则；旋钮不够用就在 PR 里提，由整合者加。
+- 有自己文件的零件（`css/parts/`，现在是底栏 `dock.css` 和按键 `keys.css`）只认旋钮：改某套主题的底栏或按键，在主题文件里设 `--dock-*`、`--btn-*`、`--circ-*`、`--mini-*` 变量（文件开头有清单），不要写 `.dock{…}`、`.dock .pc{…}`、`.btn{background:…}` 这类规则；旋钮不够用就在 PR 里提，由整合者加。
 - 在线看：https://vincent0923.github.io/Track-TOR/docs/catalog/ （`main` 更新后几分钟生效；PR 分支上的改动在本地开服务器、从仓库根目录打开看）。
 - `board.html` 里一个零件是一个 `.spec`：`data-c` 是零件的 id，`.lab` 写名字、用在哪、类名，下面放示例。示例只是摆出来看，零件的样子改 App 的 css（主题的改 `css/themes/<id>.css`），不要在 `board.html` 里写样式去盖。
 - 零件登记表是 `docs/catalog/parts.json`：每个零件（id 和 `board.html` 的 `data-c` 一样）拥有哪些类名，`"sp-*"` 表示这个开头的都归它；`screen` 的是只长在某个页面或面板里的，不进零件库，靠标准照看。`python3 tools/parts.py` 列出每个零件的样式散在哪些文件、多少条，`python3 tools/parts.py btn` 列出这个零件的全部规则。

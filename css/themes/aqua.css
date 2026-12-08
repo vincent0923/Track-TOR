@@ -16,13 +16,20 @@
 :root[data-theme="aqua"] .hero.dark,:root[data-theme="aqua"] .dark:not(.hero){background:var(--metal);border:0;border-radius:12px;box-shadow:var(--win-sh);color:#33383F;--muted:#5A5F67;--track:rgba(51,56,63,.14);text-shadow:0 1px 0 rgba(255,255,255,.55)}
 :root[data-theme="aqua"] .glowring{display:none}
 :root[data-theme="aqua"] h1,:root[data-theme="aqua"] .hero h2,:root[data-theme="aqua"] .big,:root[data-theme="aqua"] .tile .tv,:root[data-theme="aqua"] .f-num b,:root[data-theme="aqua"] .stats b{font-weight:700;letter-spacing:-.01em}
-:root[data-theme="aqua"] .btn,:root[data-theme="aqua"] .hgo,:root[data-theme="aqua"] .pill.ac{position:relative;overflow:hidden;background:var(--gel);color:#fff;border:0;border-radius:999px;box-shadow:var(--gel-sh);text-shadow:0 -1px 1px rgba(10,40,90,.45)}
+:root[data-theme="aqua"] .hgo,:root[data-theme="aqua"] .pill.ac{position:relative;overflow:hidden;background:var(--gel);color:#fff;border:0;border-radius:999px;box-shadow:var(--gel-sh);text-shadow:0 -1px 1px rgba(10,40,90,.45)}
+:root[data-theme="aqua"] .btn{--btn-pos:relative;--btn-clip:hidden;--btn-bg:var(--gel);--btn-bg-size:initial;--btn-ink:#fff;--btn-border:0;--btn-radius:999px;--btn-shadow:var(--gel-sh);--btn-press-shadow:initial;--btn-emb:0 -1px 1px rgba(10,40,90,.45)}
 :root[data-theme="aqua"] .btn::before,:root[data-theme="aqua"] .hgo::before{content:"";position:absolute;left:7%;right:7%;top:2px;height:46%;border-radius:999px;background:var(--shine);pointer-events:none}
 :root[data-theme="aqua"] .btn>*,:root[data-theme="aqua"] .hgo>*{position:relative}
-:root[data-theme="aqua"] .btn:active,:root[data-theme="aqua"] .hgo:active{transform:translateY(1px);filter:brightness(.95)}
-:root[data-theme="aqua"] .btn.ghost,:root[data-theme="aqua"] .circ,:root[data-theme="aqua"] .fsreset,:root[data-theme="aqua"] .mini{background:var(--capsule);color:#3A3F47;border:0;box-shadow:var(--capsule-sh);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+:root[data-theme="aqua"] .hgo:active{transform:translateY(1px);filter:brightness(.95)}
+:root[data-theme="aqua"] .btn:active{--btn-press:translateY(1px);--btn-press-filter:brightness(.95)}
+:root[data-theme="aqua"] .fsreset{background:var(--capsule);color:#3A3F47;border:0;box-shadow:var(--capsule-sh);text-shadow:0 1px 0 rgba(255,255,255,.8)}
+:root[data-theme="aqua"] .btn.ghost{--btn-bg:var(--capsule);--btn-bg-size:initial;--btn-ink:#3A3F47;--btn-border:0;--btn-shadow:var(--capsule-sh);--btn-press-shadow:initial;--btn-emb:0 1px 0 rgba(255,255,255,.8)}
+:root[data-theme="aqua"] .circ{--circ-bg:var(--capsule);--circ-bg-size:initial;--circ-ink:#3A3F47;--circ-border:0;--circ-shadow:var(--capsule-sh);--circ-press-shadow:initial;--circ-emb:0 1px 0 rgba(255,255,255,.8)}
+:root[data-theme="aqua"] .mini{--mini-bg:var(--capsule);--mini-bg-size:initial;--mini-ink:#3A3F47;--mini-border:0;--mini-shadow:var(--capsule-sh);--mini-press-shadow:initial;--mini-emb:0 1px 0 rgba(255,255,255,.8)}
 :root[data-theme="aqua"] .btn.ghost::before{opacity:.6}
-:root[data-theme="aqua"] .circ:active,:root[data-theme="aqua"] .fsreset:active,:root[data-theme="aqua"] .mini:active{filter:brightness(.95)}
+:root[data-theme="aqua"] .fsreset:active{filter:brightness(.95)}
+:root[data-theme="aqua"] .circ:active{--circ-press-filter:brightness(.95)}
+:root[data-theme="aqua"] .mini:active{--mini-press-filter:brightness(.95)}
 :root[data-theme="aqua"] .opt,:root[data-theme="aqua"] .calpill,:root[data-theme="aqua"] .thc,:root[data-theme="aqua"] .preset,:root[data-theme="aqua"] .mask input,:root[data-theme="aqua"] .mask select,:root[data-theme="aqua"] .mask textarea{background:#fff;border-color:transparent;box-shadow:inset 0 1px 2px rgba(20,30,50,.18),0 0 0 1px #AEB3BC}
 :root[data-theme="aqua"] .opt[aria-pressed="true"],:root[data-theme="aqua"] .preset.on,:root[data-theme="aqua"] .thc.on{background:linear-gradient(180deg,#EAF3FE,#D5E6FB);color:#1C5FB8;box-shadow:inset 0 1px 0 #fff,0 0 0 1px var(--gel-edge),0 0 0 4px rgba(108,176,247,.45)}
 /* tabs: capsule segments, the chosen one is gel */
@@ -65,7 +72,10 @@
   --metal:repeating-linear-gradient(180deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.05) 1px 2px),linear-gradient(180deg,#6A6F76 0%,#4E5259 100%);
   --win-sh:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(0,0,0,.45),0 14px 30px -10px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.3);color-scheme:dark}
 :root[data-theme="aqua"][data-mode="dark"] .hero.dark,:root[data-theme="aqua"][data-mode="dark"] .dark:not(.hero){color:#F4F5F7;--muted:#CDD1D7;--track:rgba(0,0,0,.25);text-shadow:0 -1px 0 rgba(0,0,0,.45)}
-:root[data-theme="aqua"][data-mode="dark"] .btn.ghost,:root[data-theme="aqua"][data-mode="dark"] .circ,:root[data-theme="aqua"][data-mode="dark"] .fsreset,:root[data-theme="aqua"][data-mode="dark"] .mini,:root[data-theme="aqua"][data-mode="dark"] .tickb,:root[data-theme="aqua"][data-mode="dark"] .f-sets i{color:#F2F4F7;text-shadow:0 -1px 1px rgba(0,0,0,.5)}
+:root[data-theme="aqua"][data-mode="dark"] .fsreset,:root[data-theme="aqua"][data-mode="dark"] .tickb,:root[data-theme="aqua"][data-mode="dark"] .f-sets i{color:#F2F4F7;text-shadow:0 -1px 1px rgba(0,0,0,.5)}
+:root[data-theme="aqua"][data-mode="dark"] .btn.ghost{--btn-ink:#F2F4F7;--btn-emb:0 -1px 1px rgba(0,0,0,.5)}
+:root[data-theme="aqua"][data-mode="dark"] .circ{--circ-ink:#F2F4F7;--circ-emb:0 -1px 1px rgba(0,0,0,.5)}
+:root[data-theme="aqua"][data-mode="dark"] .mini{--mini-ink:#F2F4F7;--mini-emb:0 -1px 1px rgba(0,0,0,.5)}
 :root[data-theme="aqua"][data-mode="dark"] .btn.ghost::before{opacity:.35}
 :root[data-theme="aqua"][data-mode="dark"] .opt,:root[data-theme="aqua"][data-mode="dark"] .calpill,:root[data-theme="aqua"][data-mode="dark"] .thc,:root[data-theme="aqua"][data-mode="dark"] .preset,:root[data-theme="aqua"][data-mode="dark"] .mask input,:root[data-theme="aqua"][data-mode="dark"] .mask select,:root[data-theme="aqua"][data-mode="dark"] .mask textarea{background:#3F444C;box-shadow:inset 0 1px 2px rgba(0,0,0,.4),0 0 0 1px #2A2E34}
 :root[data-theme="aqua"][data-mode="dark"] .opt[aria-pressed="true"],:root[data-theme="aqua"][data-mode="dark"] .preset.on,:root[data-theme="aqua"][data-mode="dark"] .thc.on,:root[data-theme="aqua"][data-mode="dark"] .f-sets i.dn{background:linear-gradient(180deg,#405C80,#334A68);color:#D5E8FD;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 0 0 1px #1C3A66,0 0 0 4px rgba(90,162,245,.3)}

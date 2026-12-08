@@ -12,7 +12,10 @@
 :root.glass:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"]{--gl-dock:#1E1E20;--gl-mp:#222224}
 :root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] .ip-ok{box-shadow:0 0 0 1px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
 :root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"]{--ips:linear-gradient(180deg,#55565A 0%,#3A3B3F 49%,#2C2D30 51%,#232426 100%);--ips-rim:#000;--ips-ink:#F2F2F3}
-html:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw){box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5)}
+html:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(:not(.circ,.mini,.btn)){box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5)}
+html:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.circ){--circ-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--circ-press-shadow:initial}
+html:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.mini){--mini-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--mini-press-shadow:initial}
+html:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.btn){--btn-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(0,0,0,.5);--btn-press-shadow:initial}
 /* ---------- 经典：the silver one is the last click-wheel iPod, anodised aluminium with a white wheel, on an Apple
    Store maple table; the U2 one is glossy black with a red wheel on a brushed aluminium display stand. The table and
    the stand are the page itself, on every page ---------- */
@@ -30,7 +33,7 @@ html:root:is([data-theme="ipc"],[data-theme="ipu2"])[data-mode="dark"] :is(.circ
   --ip-cast:0 .5px 1px rgba(0,0,0,.6),0 3px 6px -1px rgba(0,0,0,.45),0 18px 26px -8px rgba(0,0,0,.5),0 46px 60px -24px rgba(0,0,0,.5);
   --store:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%) no-repeat,linear-gradient(180deg,rgba(18,19,22,.42) 0%,rgba(18,19,22,.6) 100%) no-repeat,url(../../img/tex-alu.webp) 0 0/600px 600px repeat}
 :root:is([data-theme="ipc"],[data-theme="ipu2"]) body,:root:is([data-theme="ipc"],[data-theme="ipu2"]) .focus{background:var(--store);background-color:var(--bg)}
-:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-top .mini{background:var(--ips)}
+:root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-top .mini{--mini-bg:var(--ips);--mini-bg-size:initial}
 :root:is([data-theme="ipc"],[data-theme="ipu2"]) .ip-top .f-lab{color:var(--ink);opacity:.75}
 /* the body: a polished steel edge, the face inset 0.4 mm inside it, the shadow it casts on the table */
 :root:is([data-theme="ipc"],[data-theme="ipu2"]) .ipod.ipod{background:var(--ip-rim);box-shadow:var(--ip-cast)}

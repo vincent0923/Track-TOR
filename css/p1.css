@@ -39,9 +39,6 @@ h1,h2,h3,p{margin:0}
 /* the title is the page's dock icon, drawn large in the ink colour */
 .top h1 svg{display:block;width:40px;height:40px;margin-top:4px;stroke-width:2.2}
 .top .tr{display:flex;gap:8px;align-items:center}
-.circ{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow),var(--lit);transition:transform .25s var(--spring)}
-.circ:active{transform:scale(.9)}
-.circ svg{width:18px;height:18px}
 .syncdot{width:9px;height:9px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 3px color-mix(in srgb,var(--muted) 20%,transparent)}
 .syncdot.ok{background:var(--ac);box-shadow:0 0 0 3px var(--ac-soft)}
 
@@ -53,21 +50,12 @@ h1,h2,h3,p{margin:0}
 .pill.ac{background:var(--ac-soft);color:var(--ac-text)}
 .pill.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
 .pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
-.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sub);color:var(--muted);flex:none;transition:transform .25s var(--spring),background .2s}
-.mini:active{transform:scale(.88)}
-.mini svg{width:15px;height:15px}
 .chev svg{transition:transform .35s var(--ease)}
 .chev[aria-expanded="true"] svg{transform:rotate(180deg)}
 .row{display:flex;align-items:center;gap:8px}
 .sp{flex:1;min-width:0}
 .big{font-family:var(--num);font-weight:800;font-size:34px;letter-spacing:-.045em;line-height:1.05;font-variant-numeric:tabular-nums}
 .big small{font-size:15px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:2px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:999px;background:var(--ac);color:var(--on-ac);font-size:17px;font-weight:800;letter-spacing:-.01em;
-  box-shadow:0 10px 24px -10px var(--ac);transition:transform .25s var(--spring)}
-.btn:active{transform:scale(.97)}
-.btn svg{width:18px;height:18px}
-.btn.ghost svg{width:17px;height:17px}
-.btn.ghost{background:var(--sub);color:var(--ink);box-shadow:none}
 .empty{padding:16px 4px;text-align:center;color:var(--muted);font-size:13px}
 
 /* views */
@@ -213,7 +201,7 @@ h1,h2,h3,p{margin:0}
 .f-num b>span.pop{animation:pop .4s var(--spring)}
 .f-num b small{font-size:.33em;letter-spacing:0;margin-left:.12em}
 @keyframes pop{40%{transform:scale(1.12)}}
-.f-num .mini{width:46px;height:46px;font-size:24px;font-weight:600;color:var(--ink);background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--line)}
+.f-num .mini{width:46px;height:46px;font-size:24px;font-weight:600;--mini-ink:var(--ink);--mini-bg:var(--card);--mini-bg-size:initial;--mini-shadow:var(--shadow),0 0 0 1px var(--line);--mini-press-shadow:initial}
 .f-bottom{display:grid;justify-items:center;gap:12px;max-width:480px;width:100%;margin:0 auto;min-height:150px;align-content:end}
 .f-hint{font-size:12px;color:var(--muted);font-weight:600}
 .feelbar{display:grid;grid-template-columns:4.6em auto;align-items:center;gap:12px;padding:8px 4px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
@@ -309,16 +297,16 @@ h1,h2,h3,p{margin:0}
 .mask .fd-more summary{font-size:13px;font-weight:700;cursor:pointer}
 .mask .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mask .row{display:flex;align-items:center;gap:8px}
-.mask .btn{width:auto;height:auto;box-shadow:none;font-size:13px}
-.mask .btn.ghost{background:var(--sub);color:var(--ink);border:0!important;border-radius:999px;padding:8px 12px}
-.mask .btn.recsave{width:56px;height:48px;padding:0;border-radius:999px;background:var(--ac);color:var(--on-ac);box-shadow:0 8px 20px -10px var(--ac)}
+.mask .btn{width:auto;height:auto;--btn-shadow:none;--btn-press-shadow:initial;font-size:13px}
+.mask .btn.ghost{--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-border:0!important;--btn-radius:999px;padding:8px 12px}
+.mask .btn.recsave{width:56px;height:48px;padding:0;--btn-radius:999px;--btn-bg:var(--ac);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-shadow:0 8px 20px -10px var(--ac);--btn-press-shadow:initial}
 .mask .btn.recsave:disabled{opacity:.35}
 .mask .btn.recsave svg{width:20px;height:20px}
 /* a second round key beside save (disconnect): same size and shape, the theme's quiet key instead of the accent */
-.mask .btn.recsave.ghost{background:var(--sub);color:var(--ink);box-shadow:none}
+.mask .btn.recsave.ghost{--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-shadow:none;--btn-press-shadow:initial}
 
 /* G (points) */
-.coin.circ{--cs:18px;width:var(--cs);height:var(--cs);flex:none;position:relative;display:inline-grid;place-items:center;vertical-align:middle;border-radius:50%;padding:0}
+.coin.circ{--cs:18px;width:var(--cs);height:var(--cs);flex:none;--circ-pos:relative;display:inline-grid;place-items:center;vertical-align:middle;--circ-radius:50%;padding:0}
 .coin b{position:relative;z-index:1;font:800 calc(var(--cs)*.58)/1 var(--num);color:#E9A514;letter-spacing:0;text-shadow:0 0 calc(var(--cs)*.18) rgba(255,190,40,.9)}
 .coin::after{content:"";position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,197,61,.6),rgba(255,197,61,0));animation:gBreath 2.6s ease-in-out infinite;pointer-events:none}
 @keyframes gBreath{0%,100%{opacity:.25}50%{opacity:1}}
@@ -365,7 +353,7 @@ h1,h2,h3,p{margin:0}
 .mask .chip[aria-pressed="true"]{background:var(--ac-soft);color:var(--ac-text);border-color:transparent}
 .mask .eyebrow{margin:0}
 .mask .btn{display:flex;align-items:center;justify-content:center;gap:8px}
-.mask :where(.btn:not(.ghost):not(.recsave)){background:var(--ac);color:var(--on-ac);border:0;border-radius:999px;font-weight:800}
+.mask :where(.btn:not(.ghost):not(.recsave)){--btn-bg:var(--ac);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-border:0;--btn-radius:999px;--btn-weight:800}
 .mask #corosAuthBtn{background:var(--ac)!important;color:var(--on-ac)!important;border:0!important;border-radius:999px!important;height:48px;font-weight:800}
 
 /* one day: tap a calendar day */
@@ -387,7 +375,7 @@ button.dd:active b{transform:scale(.9)}
 .xsets{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
 .xsets:empty{display:none}
 .xstep{gap:12px;margin-top:4px}.xstep>b{font-size:24px;font-weight:800;min-width:40px;text-align:center}
-.xstep .mini{background:var(--card)}
+.xstep .mini{--mini-bg:var(--card);--mini-bg-size:initial}
 .xlog{height:36px;padding:0 16px;font-size:13px}
 .xadds{display:flex;flex-wrap:wrap;gap:8px}
 .xadds .pill{height:32px;padding:0 12px;font-size:12px}
@@ -732,8 +720,8 @@ html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
 .langseg button{flex:1;font-size:15px}
 .mask .btn.wide{height:46px;padding:0 24px;font-size:15px}
 /* playlists inside the full player: a big pill under the controls opens a grid of covers */
-.sp-plbtn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 16px;border-radius:999px;background:var(--sub);color:var(--ink);font-size:15px;font-weight:700;box-shadow:inset 0 0 0 1px var(--line);transition:transform .2s var(--spring)}
-.sp-plbtn:active{transform:scale(.95)}
+.sp-plbtn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 16px;--btn-radius:999px;--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);font-size:15px;--btn-weight:700;--btn-shadow:inset 0 0 0 1px var(--line);--btn-press-shadow:initial;--btn-move:transform .2s var(--spring)}
+.sp-plbtn:active{--btn-press:scale(.95)}
 .sp-plbtn svg{width:20px;height:20px}.sp-plbtn svg:last-child{width:16px;height:16px;color:var(--muted)}
 .sp-plf{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 4px}
 #sheetBody:has(.sp-grid) .sh-h>.mini{visibility:hidden}
@@ -827,8 +815,8 @@ html.groove .bricks .bks i:not(.ghost)::after{content:"";position:absolute;inset
 html.groove[data-amp="lo"] .bricks .bks{animation-name:grooveBeatLo}
 html.groove[data-amp="hi"] .bricks .bks{animation-name:grooveBeatHi}
 /* the playlist button and the round × take the skin's ghost button and round key; only their shape is fixed */
-.sp-plbtn.btn{width:auto!important;height:48px!important;padding:0 16px 0 16px!important;border-radius:999px!important;font-size:15px}
-.sp-x.circ{width:48px!important;height:48px!important;border-radius:50%!important}
+.sp-plbtn.btn{width:auto!important;height:48px!important;padding:0 16px 0 16px!important;--btn-radius:999px!important;font-size:15px}
+.sp-x.circ{width:48px!important;height:48px!important;--circ-radius:50%!important}
 .sp-x.circ svg{width:20px;height:20px}
 /* the same easter egg on the calendar: only the days trained and today keep the beat; rest days stay still */
 html.groove .cal .dd.trn b,html.groove .cal .dd.xo b,html.groove .cal .dd.today b{animation:grooveDay var(--beat,.52s) cubic-bezier(.2,.7,.3,1) infinite;animation-delay:var(--bd,0s);will-change:transform}
@@ -1033,11 +1021,16 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 :root[data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.shopc,.badge){background:var(--g-soft),var(--sub);border:1px solid var(--g-edge);box-shadow:inset 0 1px 0 var(--g-inset),0 1px 1px rgba(0,0,0,.08)}
 :root[data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){border-color:color-mix(in srgb,var(--g-btn) 70%,#000);box-shadow:inset 0 1px 0 var(--g-inset),0 0 0 2px color-mix(in srgb,var(--g-btn) 45%,transparent)}
 /* accent keys: the classic two-tone glossy button */
-:root[data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.cal .dd.today b,.dd.today b){background:var(--g-key),var(--g-btn);color:var(--on-ac);border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);
+:root[data-gloss][data-gloss] :is(.hgo,.pill.ac,.cal .dd.today b,.dd.today b){background:var(--g-key),var(--g-btn);color:var(--on-ac);border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.35),0 6px 12px -6px color-mix(in srgb,var(--g-btn) 70%,#000);text-shadow:var(--emb)}
+:root[data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.cal .dd.today b,.dd.today b):where(.btn){--btn-bg:var(--g-key),var(--g-btn);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);
+  --btn-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.35),0 6px 12px -6px color-mix(in srgb,var(--g-btn) 70%,#000);--btn-press-shadow:initial;--btn-emb:var(--emb)}
 /* neutral keys: glassy orbs and capsules */
-:root[data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)){background:var(--g-key),var(--card);color:var(--ink);border:1px solid var(--g-edge);
+:root[data-gloss][data-gloss] :is(.fsreset,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)){background:var(--g-key),var(--card);color:var(--ink);border:1px solid var(--g-edge);
   box-shadow:inset 0 1px 0 var(--g-inset),0 1px 2px rgba(0,0,0,.3)}
+:root[data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)):where(.circ){--circ-bg:var(--g-key),var(--card);--circ-bg-size:initial;--circ-ink:var(--ink);--circ-border:1px solid var(--g-edge);--circ-shadow:inset 0 1px 0 var(--g-inset),0 1px 2px rgba(0,0,0,.3);--circ-press-shadow:initial}
+:root[data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)):where(.mini){--mini-bg:var(--g-key),var(--card);--mini-bg-size:initial;--mini-ink:var(--ink);--mini-border:1px solid var(--g-edge);--mini-shadow:inset 0 1px 0 var(--g-inset),0 1px 2px rgba(0,0,0,.3);--mini-press-shadow:initial}
+:root[data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)):where(.btn){--btn-bg:var(--g-key),var(--card);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-border:1px solid var(--g-edge);--btn-shadow:inset 0 1px 0 var(--g-inset),0 1px 2px rgba(0,0,0,.3);--btn-press-shadow:initial}
 :root[data-gloss][data-gloss] .modesw .kn{background:var(--g-key),var(--g-btn);border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.4)}
 :root[data-gloss][data-gloss] .f-sets i.cur{background:var(--g-key),var(--g-btn);color:var(--on-ac);border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);text-shadow:var(--emb)}
 /* the dock: a glossy tab bar */
@@ -1362,7 +1355,7 @@ html.vt-page main{view-transition-name:page}
 @keyframes finRise{0%{transform:translate(-50%,92vh) scale(.9);opacity:0}18%{opacity:1}45%{transform:translate(-50%,30vh) scale(1.08);opacity:1}70%{transform:translate(-50%,24vh) scale(1);opacity:1}100%{transform:translate(-50%,6vh) scale(.96);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fin-rise{animation:finRiseRm 2s both}@keyframes finRiseRm{0%,70%{opacity:1;transform:translate(-50%,30vh)}100%{opacity:0;transform:translate(-50%,30vh)}}}
 /* lyrics in the full player: in place of the cover, the line being sung bright in the middle */
-.sp-lyb.on{background:var(--ac);color:var(--on-ac)}
+.sp-lyb.on{--mini-bg:var(--ac);--mini-bg-size:initial;--mini-ink:var(--on-ac)}
 .sp-wrap{display:grid}
 .sp-lyr{display:none}
 .sp-wrap.lyr .sp-lyr{display:block;height:min(42dvh,320px);overflow-y:auto;scrollbar-width:none;padding:0 8px;text-align:center;
@@ -1439,9 +1432,9 @@ html.vt-page main{view-transition-name:page}
 .dkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
 .dkeys .btn{height:52px;width:auto;margin:0;padding:0}
 .dkeys .btn svg{width:24px;height:24px;margin:0}
-.dkeys .btn svg{color:var(--ink)}
-.dkeys .btn.off svg{color:var(--muted)}
-.ai-keys .aibadge{color:var(--muted)}
+.dkeys .btn{--btn-ic:var(--ink)}
+.dkeys .btn.off{--btn-ic:var(--muted)}
+.ai-keys .aibadge{--mini-ink:var(--muted)}
 .ai-keys .aibadge.on{color:var(--ac);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ac) 60%,transparent))}
 .ai-keys .aibadge.lit svg{animation:aiLit .9s var(--spring)}
 @keyframes aiLit{0%{transform:scale(.6) rotate(-30deg)}60%{transform:scale(1.35) rotate(10deg)}100%{transform:none}}
@@ -1488,7 +1481,7 @@ html.vt-page main{view-transition-name:page}
 .cal .dd .cycm{position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:999px;background:var(--cyc,var(--bad));pointer-events:none}
 .cal .dd .cycm.fut{background:none;box-shadow:inset 0 0 0 1px var(--cyc,var(--bad))}
 .mchart .cycband{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--cyc,var(--bad)) 10%,transparent);pointer-events:none}
-.mini.cyck[aria-pressed="true"]{color:var(--cyc,var(--bad))}
+.mini.cyck[aria-pressed="true"]{--mini-ink:var(--cyc,var(--bad))}
 .mini.cyck[aria-pressed="true"] svg path{fill:currentColor}
 /* the inbox (js/inbox.js): the number unread on the person key; letters that open in place */
 #meBtn{position:relative;overflow:visible}

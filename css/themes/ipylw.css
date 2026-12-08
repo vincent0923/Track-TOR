@@ -5,11 +5,14 @@
   --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
 :root.glass[data-theme="ipylw"]{--gl-dock:#F7F5EC;--gl-mp:#F7F5EC}
 :root[data-theme="ipylw"] .ip-k{text-shadow:0 .15cqw .3cqw rgba(150,110,0,.35)}
-html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on){color:#3A2E00;text-shadow:0 1px 0 rgba(255,255,255,.45)}
-html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo) svg{filter:none}
+html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on):where(:not(.circ,.mini,.btn)){color:#3A2E00;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on):where(.btn){--btn-ink:#3A2E00;--btn-emb:0 1px 0 rgba(255,255,255,.45)}
+html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo):where(:not(.circ,.mini,.btn)) svg{filter:none}
+html:root[data-theme="ipylw"] :is(.btn:not(.ghost),.hgo):where(.btn){--btn-ic-filter:none}
 :root[data-theme="ipylw"][data-mode="dark"]{--mt:#9D7B1D;--mt2:#5C450D;--bg:#13110B;--card:#1E1B12;--sub:#28241A;--seg:#28241A;--ac:#F0C53A;--on-ac:#2A2208;--ac-soft:rgba(240,197,58,.16);--ac-text:#F4D66E;--push:#F0C53A;--pull:#7FA8E8;--cl-wheel:radial-gradient(120% 90% at 50% 15%,#D6A526 0%,#C2931E 55%,#AC8016 100%);--cl-center:radial-gradient(100% 100% at 50% 25%,#B58A1A 0%,#C4961E 60%,#D1A224 100%);--cl-sh:0,0,0}
 :root.glass[data-theme="ipylw"][data-mode="dark"]{--gl-dock:#1E1B12;--gl-mp:#221F15}
-html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on){color:#2A2208}
+html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on):where(:not(.circ,.mini,.btn)){color:#2A2208}
+html:root[data-theme="ipylw"][data-mode="dark"] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on):where(.btn){--btn-ink:#2A2208}
 :root[data-theme="ipylw"] .dock{--dock-ink-on:#3A2E00;--dock-emb-on:0 1px 0 rgba(255,255,255,.45)}
 :root[data-theme="ipylw"][data-mode="dark"] .dock{--dock-ink-on:#2A2208}
 :root[data-theme="ipylw"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#F2C61B 0%,#EABB0F 55%,#DFAC02 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F0C114 0%,#E8B600 60%,#D8A600 100%);--pw-ink:#FFFFFF}
