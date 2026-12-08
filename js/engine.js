@@ -1,10 +1,10 @@
-/* ---------- training engine: plans the next two sessions of each kind from the last two ----------
+/* ---------- training engine: plans the next session of each kind from the last two ----------
    No AI, just rules from proven methods: double progression (add reps up to the top of the range, then make the
    exercise harder and drop back), autoregulation from how each exercise felt (easy / right / hard) and how much the
    reps fell from the first set to the last, bodyweight progression ladders, a session cap of 5–12 working sets, and a
    lighter session after two rough ones in a row. Sessions already started (a tick or an edited number) are left alone.
    Planned sessions keep their exercises in doc.ex and the reasons in doc.why (see registerPlanned in js/core.js). */
-const ENG_SETS_MIN=2,ENG_SETS_MAX=4,ENG_SESSION_MIN=5,ENG_SESSION_MAX=12,ENG_LOOK=2,ENG_AHEAD=2;
+const ENG_SETS_MIN=2,ENG_SETS_MAX=4,ENG_SESSION_MIN=5,ENG_SESSION_MAX=12,ENG_LOOK=2,ENG_AHEAD=1;
 /* easier → harder; each step keeps its own id, so history follows the exercise actually done */
 const ENG_LADDERS=[
   [{id:"incline",name:"斜板俯卧撑",en:"Incline push-ups"},{id:"std",name:"标准俯卧撑",en:"Push-ups"},{id:"decline",name:"下斜俯卧撑",en:"Decline push-ups"},
@@ -188,7 +188,8 @@ function engWrite(sid,kind,ex){const m=/-(\d+)$/.exec(sid),day=+m[1];
   let doc=state.sessions[sid];if(!doc){doc=state.sessions[sid]={sid,done:false,date:null,sets:{},mig:1}}
   doc.ex=ex;doc.sets={};ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});
   registerPlanned({[sid]:doc})}
-/* plan the next two of each kind; returns true when anything changed */
+/* plan the next one of each kind; returns true when anything changed. Only the next: what comes after depends on how
+   that one goes, so it isn't guessed (planning ahead on the guess read like a real record and changed under the user) */
 /* ---------- free training: no plan picked ----------
    The suggestion grows out of whatever the user logs (sessions and extra practice alike): every strength move of the
    last 3 weeks is in a pool (walking, cycling and the like are kept as records but never suggested); a session takes
@@ -265,6 +266,9 @@ function engPlanAll(){const pid=()=>{const p=state.settings.plan;return typeof p
    restoring a file or picking a plan), which were never the user's plan and would make a letter of nothing */
 function engAhead(){const o={};PROGRAM.forEach(p=>{const s=state.sessions[p.sid];if(!s||!s.ex||s.done||engStarted(s))return;
   o[p.sid]={kind:p.kind,day:p.day,ex:p.ex.map(e=>({id:e.id,z:(e.name||"").replace(/（.*）/,""),e:(e.en||e.name||"").replace(/\s*\(.*\)/,""),s:e.sets,t:e.target,tp:e.tempo?1:0,u:e.unit==="秒"?1:0,wz:e.why||"",we:e.whyEn||e.why||""}))}});return o}
+/* days of a kind past the one just planned, not started: an older version planned two ahead; drop those guesses */
+function engDropBeyond(kind,d){let n=0;PROGRAM.filter(q=>q.kind===kind&&q.day>d).forEach(q=>{const doc=state.sessions[q.sid];if(!doc||doc.done||engStarted(doc))return;
+  delete state.sessions[q.sid];n++;const b=baseEx(q.sid);if(b)q.ex=b;else{PROGRAM.splice(PROGRAM.indexOf(q),1);delete BYID[q.sid]}});return n}
 function engPlanCore(){let changed=false;
   /* a new user who never picked a plan trains free */
   if(!state.settings.plan&&!Object.values(state.sessions).some(s=>s&&s.done))state.settings.plan=freePlanDoc();
@@ -274,6 +278,7 @@ function engPlanCore(){let changed=false;
       const ex=engPlanSession(kind,hist,sim,freeBase(virtual));
       const before=doc&&doc.ex?JSON.stringify(doc.ex):"";if(JSON.stringify(ex)!==before){engWrite(sid,kind,ex);changed=true}
       ex.forEach(e=>virtual[e.id]=when);sim={};ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null,sim:1})}
+    if(engDropBeyond(kind,d))changed=true;
     if(changed)lsSave();return changed}
   planKinds().forEach(kind=>{
     const hist=engDone(kind),lastDay=hist.length?Math.max(...hist.map(p=>p.day)):0;
@@ -285,6 +290,7 @@ function engPlanCore(){let changed=false;
       const before=doc&&doc.ex?JSON.stringify(doc.ex):"";if(JSON.stringify(ex)!==before){engWrite(sid,kind,ex);changed=true}
       sim={};ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null,sim:1});
       }
+    if(engDropBeyond(kind,d))changed=true;
   });
   if(changed)lsSave();
   return changed}

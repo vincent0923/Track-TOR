@@ -12,6 +12,10 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🤖 **输出分成两种：备份和报告**：备份只用 CSV（设定 › 备份进度：导出、恢复、云备份）。新的「报告与分享」里有「给 AI 的报告」和看板：报告是一份 MD，挑好类别导出，直接发给自己的 AI（ChatGPT、Claude、Gemini、豆包……）就行，开头写好了请它当教练评价记录：做得好的、要加强的、接下来两周做什么。报告不带恢复数据，所以短小，AI 读起来不浪费；导出报告不算备份。导出键上有 AI 标记，i 里说明怎么用。原来备份页里的「高级导出」去掉了；以前导出的文件（含只挑几类的 CSV、旧的 MD）照样能恢复。
 - 🤖 **Two kinds of output: backup and report**: backups are CSV only (Settings › Backup: export, restore, cloud). The new Reports & sharing holds Report for your AI and the Board: the report is an MD file for the kinds you pick, to send straight to your own AI (ChatGPT, Claude, Gemini, Doubao…); it opens by asking the AI to act as your coach and review the records — what went well, what to strengthen, what to do in the next two weeks. It carries no restore data, so it's short and spends no tokens on code; exporting it isn't a backup. The export key carries an AI mark, and the i explains it. Advanced export is gone from the Backup panel; files exported before (partial CSVs and old MDs too) still restore.
 
+### 改动 / Changed
+- 🏋️ **训练引擎只排下一次**：每种训练只排下一次，之后的等这次练完、按真实成绩再排，不再先假设你照计划练完去排后一次；训练卡里也不再有「待解锁」的预告，✨ 为什么这样练 移到还没开练的卡上。
+- 🏋️ **The engine plans only the next session**: one per kind; what follows is planned from how that one actually goes, not from assuming it goes to plan. The training deck has no locked previews any more, and ✨ Why this plan sits on a card not yet started.
+
 ### 修正 / Fixed
 - 🎯 导出的目标减脂写明是「减掉几公斤脂肪」（附现在减了多少），不再写成「目标体脂 3 %」让 AI 误以为是体脂率。
 - 🎯 The fat goal in exports now reads as kilograms of fat to lose (with progress so far), not "goal body fat 3 %", which AIs took for a body-fat percentage.

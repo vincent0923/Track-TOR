@@ -194,11 +194,10 @@ let hintId=null,hintAt=0;
 function holdHint(el){const id=el.dataset.act||el.className,now=Date.now();
   if(id===hintId&&now-hintAt<1500){hintId=null;toast(T("长按","Hold"));return}hintId=id;hintAt=now}
 let heroRot=0,heroOpen=false;
+/* the next session of each kind, least recently trained first; what comes after isn't planned until one is done */
 function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)})).filter(x=>x.n);
   ks.sort((a,b)=>a.l.date<b.l.date?-1:a.l.date>b.l.date?1:a.l.day-b.l.day);
-  /* ready ones first, then the session after each: it can be read but not started until the one before is done */
-  const later=ks.map(x=>{const nx=PROGRAM.filter(q=>q.kind===x.k&&q.day>x.n.day&&!(state.sessions[q.sid]&&state.sessions[q.sid].done)).sort((a,b)=>a.day-b.day)[0];return nx?{p:nx,lock:x.n}:null}).filter(Boolean);
-  return ks.map(x=>({p:x.n,lock:null})).concat(later)}
+  return ks.map(x=>({p:x.n,lock:null}))}
 /* gesture marks beside a head that can be tapped to flip (turn to the next view) or swiped to slide (a stack) */
 /* two "follows the song's cover" switches: a dumbbell or a lit bulb, each with a small note */
 const ICON_NOTE='<path d="M16.6 21.2v-7.4l5-1.2v6.2"/><circle cx="14.8" cy="21.2" r="1.8"/><circle cx="19.8" cy="18.8" r="1.8"/>';
@@ -246,8 +245,8 @@ const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i class="gflip" title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
 function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
   return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'" style="--kc:var(--'+p.kind+')"><i class="glowring"></i>'
-    /* top right: start this one (ready cards), or in the same spot the ✨ explanation (previews only) */
-    +'<div class="htop">'+(lock?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.spark+'</button>'
+    /* top right: the ✨ explanation (before it is started, or on a locked one) and the start key */
+    +'<div class="htop">'+(lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.spark+'</button>':'')+(lock?''
       :(dn?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
       +'<button class="hgo" data-act="start" data-sid="'+p.sid+'">'+ICON.play+'<span>'+(dn?dn+'/'+tot:T('开练','Grind'))+'</span></button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
@@ -262,8 +261,7 @@ function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=
 function freeHintHtml(){const f=typeof freePattern==="function"&&freePattern();if(!f)return "";const n=f.groups.length,gn=g=>FREE_GROUP_NAME[g]?T(FREE_GROUP_NAME[g][0],FREE_GROUP_NAME[g][1]):g;
   return '<div class="freehint"><span class="sp">'+T('看起来你在练 '+["","一","二","三"][n]+' 分：','Looks like a '+n+'-day split: ')+'<b>'+f.groups.map(gs=>gs.map(gn).join(T("+","+"))).join(' · ')+'</b></span>'
     +'<button class="pill ac" data-act="freekeep">'+T('存成计划','Keep it')+'</button><button class="fsreset" data-act="freeoff" aria-label="'+T('不用','No thanks')+'">'+ICON.x+'</button></div>'}
-/* the hero is one stack of every training day: the ready ones (least recently trained first), then the session after
-   each, readable but locked until the one before is done. No swiping: a tap on the head (or on the cards peeking
+/* the hero is one stack: the next session of each kind, least recently trained first. No swiping: a tap on the head (or on the cards peeking
    below) flips the top card over to the next, round and round; dots show where you are. A session started but not
    finished is where the stack rests: flipped away from it, the stack turns back to it after 15 s without a touch. */
 let heroI=null;
@@ -336,7 +334,7 @@ const calOff=()=>monthOpen?monthOff:weekOff;
 function calHtml(){return fsWrap("cal",calCard(calOff()),2)}
 const CAL_FS={get:dir=>{const o=calOff()-dir;return o>0?null:calCard(o)},commit:dir=>{if(monthOpen)monthOff-=dir;else weekOff-=dir},render:calHtml,peekDir:1};
 function renderTrainView(){heroCloseStale();const v=$("#v-train");v.innerHTML=freeHintHtml()+arrHtml("train",{hero:heroHtml,cal:calHtml});animateRings(v);{const h=$('.fstack[data-fs="hero"]');if(h&&h.firstElementChild)h.firstElementChild.classList.add("fs-top")}if($('.fstack[data-fs="cal"]'))fsBind("cal",CAL_FS);arrBind("train")}
-/* what the engine planned: the next two sessions of a kind (or both kinds), each exercise with its reason */
+/* what the engine planned: the next session of a kind (or of each kind), each exercise with its reason */
 /* ✨ on the card: one line on where the suggestion comes from, and the reasoning behind "i" (the sessions themselves are the deck) */
 function planSheet(){
   const th=[[T('渐进超负荷','Progressive overload'),T('肌肉要一直面对比上次稍高一点的负担才会继续长。','Muscles keep growing only when the load keeps creeping above last time.')],
