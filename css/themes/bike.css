@@ -1,8 +1,8 @@
 :root[data-theme="bike"] .top .tr{gap:16px}
 /* the bike: the cream enamel build in the colours of a navy folding bike */
-:root[data-theme="bike"]{--bg:#2F3F54;--glow:none;--card:#EAECE7;--line:rgba(25,35,51,.08);--lit:inset 0 2px 1px #fff;--sub:#DADFD6;--seg:#DADFD6;--dark:#E5E9E1;--dark-solid:#E5E9E1;--dark-line:transparent;--on-dark:#1E2735;--track:#C8CEC1;--ink:#1E2735;--muted:#5C6361;--ac:#D6C7AC;--on-ac:#2A2418;--ac-soft:rgba(214,199,172,.13);--ac-text:#7A6236;--st1:rgba(214,199,172,.22);--st2:rgba(214,199,172,.58);--push:#D6C7AC;--pull:#2F3F54;--third:#747A78;--kpush:var(--push);--kpull:var(--pull);--kthird:var(--third);--good:#2F3F54;--bad:#B4463A;--sleep:#7D8784;--chassis:linear-gradient(170deg,#F2F4F1 0%,#E3E6E0 65%,#D6DBD2 100%);--bowl:linear-gradient(180deg,#C8CEC1 0%,#DEE2D9 48%,#F8F9F7 100%);--well-sh:inset 0 4px 7px rgba(0,0,0,.15),inset 0 -3px 6px rgba(255,255,255,.9),0 1px 0 #fff;--dot:radial-gradient(circle at 35% 35%,#E6DAC4 0%,#C9B690 75%,#9C8760 100%);--shadow:0 6px 0 #ACB6A2,0 20px 36px rgba(25,35,51,.22),inset 0 2px 1px #fff,inset 0 -3px 6px rgba(0,0,0,.08);color-scheme:light}
+:root[data-theme="bike"]{--bg:#2F3F54;--glow:none;--card:#EAECE7;--line:rgba(25,35,51,.08);--lit:inset 0 2px 1px #fff;--sub:#DADFD6;--seg:#DADFD6;--dark:#D6C7AC;--dark-solid:#D6C7AC;--dark-line:transparent;--on-dark:#1E2735;--track:#C8CEC1;--ink:#1E2735;--muted:#5C6361;--ac:#D6C7AC;--on-ac:#2A2418;--ac-soft:rgba(214,199,172,.13);--ac-text:#7A6236;--st1:rgba(214,199,172,.22);--st2:rgba(214,199,172,.58);--push:#D6C7AC;--pull:#2F3F54;--third:#747A78;--kpush:var(--push);--kpull:var(--pull);--kthird:var(--third);--good:#2F3F54;--bad:#B4463A;--sleep:#7D8784;--chassis:linear-gradient(170deg,#F2F4F1 0%,#E3E6E0 65%,#D6DBD2 100%);--bowl:linear-gradient(180deg,#C8CEC1 0%,#DEE2D9 48%,#F8F9F7 100%);--well-sh:inset 0 4px 7px rgba(0,0,0,.15),inset 0 -3px 6px rgba(255,255,255,.9),0 1px 0 #fff;--dot:radial-gradient(circle at 35% 35%,#E6DAC4 0%,#C9B690 75%,#9C8760 100%);--shadow:0 6px 0 #ACB6A2,0 20px 36px rgba(25,35,51,.22),inset 0 2px 1px #fff,inset 0 -3px 6px rgba(0,0,0,.08);color-scheme:light}
 :root[data-theme="bike"] .card,:root[data-theme="bike"] .tile,:root[data-theme="bike"] .hero.dark{background:var(--chassis);border:0;border-radius:24px;box-shadow:var(--shadow);color:var(--ink)}
-:root[data-theme="bike"] .dark:not(.hero){background:#E5E9E1;border:0;box-shadow:0 2px 0 rgba(255,255,255,.14),inset 0 3px 6px rgba(8,14,24,.3)}
+:root[data-theme="bike"] .dark:not(.hero){background:#D6C7AC;border:0;box-shadow:0 2px 0 rgba(255,255,255,.14),inset 0 3px 6px rgba(8,14,24,.3)}
 :root[data-theme="bike"] .tile:active{transform:translateY(4px);box-shadow:0 2px 0 #ACB6A2,inset 0 2px 1px #fff}
 :root[data-theme="bike"] .hgo{background:var(--dot);color:var(--on-ac);border-radius:12px;box-shadow:0 3px 0 #9C8760,0 8px 14px rgba(120,95,45,.3),inset 0 1px 1px rgba(255,255,255,.45);transition:transform .1s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
 :root[data-theme="bike"] .btn{--btn-bg:var(--dot);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-radius:12px;--btn-shadow:0 3px 0 #9C8760,0 8px 14px rgba(120,95,45,.3),inset 0 1px 1px rgba(255,255,255,.45);--btn-press-shadow:initial;--btn-move:transform .1s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
@@ -23,7 +23,7 @@
 :root[data-theme="bike"] .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#F2F4F1 0%,#DADED6 100%);color:var(--ink);border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.3),inset 0 1.5px 1px #fff}
 :root[data-theme="bike"] .seg{border-radius:12px}
 :root[data-theme="bike"] .opt[aria-checked="true"] .sw{background:#D6C7AC}
-:root[data-theme="bike"] .dock{--dock-bg:var(--grain),#E5E9E1;--dock-bg-size:200px 200px,auto;--dock-bg-blend:soft-light,normal;--dock-border:0;--dock-radius:24px;--dock-shadow:0 2px 0 rgba(255,255,255,.14),inset 0 3px 6px rgba(8,14,24,.3);--dock-ink:#5C6361;--dock-ink-on:#1E2735;--dock-ink-on-icon:var(--on-ac);--dock-emb:none;--dock-key-radius:12px;--dock-pc-bg:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);--dock-pc-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);--dock-pc-radius:16px;--dock-pc-shadow:inset 0 2px 4px rgba(95,75,35,.28),inset 0 -2px 3px rgba(250,246,236,.35),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="bike"] .dock{--dock-bg:var(--grain),#D6C7AC;--dock-bg-size:200px 200px,auto;--dock-bg-blend:soft-light,normal;--dock-border:0;--dock-radius:24px;--dock-shadow:0 2px 0 rgba(255,255,255,.14),inset 0 3px 6px rgba(8,14,24,.3);--dock-ink:#5C6361;--dock-ink-on:#1E2735;--dock-ink-on-icon:var(--on-ac);--dock-emb:none;--dock-key-radius:12px;--dock-pc-bg:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);--dock-pc-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);--dock-pc-radius:16px;--dock-pc-shadow:inset 0 2px 4px rgba(95,75,35,.28),inset 0 -2px 3px rgba(250,246,236,.35),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
 :root[data-theme="bike"] .cal .dd b{border-radius:8px}
 :root[data-theme="bike"] .cal .dd.trn b{background:linear-gradient(180deg,#F2F4F1 0%,#DADED6 100%);color:var(--kc);box-shadow:0 2px 3px rgba(0,0,0,.28),inset 0 1px 1px #fff,inset 0 -2px 0 var(--kc)}
 :root[data-theme="bike"] .cal .dd.today b{background:var(--dot);color:var(--on-ac);border-radius:50%;box-shadow:0 2px 4px rgba(120,95,45,.45),inset 0 1px 1px rgba(255,255,255,.45)}
@@ -31,7 +31,7 @@
 :root[data-theme="bike"] .mask input,:root[data-theme="bike"] .mask select,:root[data-theme="bike"] .mask textarea{background:var(--bowl);box-shadow:var(--well-sh)}
 :root[data-theme="bike"] .fs-peek i,:root[data-theme="bike"] .fstack[data-fs="hero"] .fs-peek i{background:#D6DBD2;border:0;box-shadow:0 6px 0 #ACB6A2}
 :root[data-theme="bike"] .fstack>.fs-top,:root[data-theme="bike"] .fstack[data-fs="hero"]>.fs-top{box-shadow:var(--shadow)}
-:root[data-theme="bike"] .toast{background:#E5E9E1;color:#1E2735;border:0;border-radius:12px;box-shadow:0 3px 0 rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.3)}
+:root[data-theme="bike"] .toast{background:#D6C7AC;color:#1E2735;border:0;border-radius:12px;box-shadow:0 3px 0 rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.3)}
 :root[data-theme="bike"] .pill.ac{background:#1E2735;color:#F2F4F1}
 :root[data-theme="bike"] :is(.top .circ,.msyncb){width:40px;height:40px}
 :root[data-theme="bike"] #meBtn{--circ-bg:radial-gradient(circle at 45% 65%,#4E6079 0%,#2F3F54 65%,#1F2B3B 100%);--circ-bg-size:initial;--circ-ink:#E8EDF3;--circ-shadow:0 0 0 3px #1E2734,0 0 0 4px rgba(255,255,255,.7),0 8px 14px rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.35),inset 0 -3px 5px rgba(180,196,218,.45);--circ-press-shadow:initial}
@@ -41,7 +41,7 @@
 :root[data-theme="bike"]{--grain:url(../../img/tex-0.webp);--spec:radial-gradient(130% 85% at var(--lx) var(--ly),rgba(255,255,255,calc(.75*var(--rt))),rgba(255,255,255,calc(.18*var(--rt))) 40%,rgba(255,255,255,calc(0*var(--rt))) 64%);--mat:linear-gradient(172deg,#F0F2EE 0%,#E2E5DF 62%,#D4DACF 100%);--shadow:0 6px 0 #B0B9A7,0 7px 2px -1px rgba(14,22,34,.35),0 16px 22px -8px rgba(14,22,34,.28),0 36px 48px -22px rgba(14,22,34,.35),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06),inset 0 -14px 22px -14px rgba(40,52,68,.16)}
 :root[data-theme="bike"] body{background-image:radial-gradient(100% 55% at 40% -8%,rgba(255,255,255,.12),rgba(255,255,255,0) 65%),radial-gradient(140% 90% at 50% 118%,rgba(10,18,30,.4),rgba(10,18,30,0) 60%),var(--grain);background-size:100% 100%,100% 100%,200px 200px;background-blend-mode:normal,normal,soft-light;background-attachment:scroll}
 :root[data-theme="bike"] .card,:root[data-theme="bike"] .tile,:root[data-theme="bike"] .hero.dark,:root[data-theme="bike"] .sheet .panel,:root[data-theme="bike"] .mask .sheet{background:var(--spec),var(--grain),var(--mat);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal}
-:root[data-theme="bike"] .dark:not(.hero){background:radial-gradient(120% 80% at var(--lx) var(--ly),rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--grain),#E5E9E1;background-size:100% 100%,200px 200px,auto;background-blend-mode:normal,soft-light,normal}
+:root[data-theme="bike"] .dark:not(.hero){background:radial-gradient(120% 80% at var(--lx) var(--ly),rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--grain),#D6C7AC;background-size:100% 100%,200px 200px,auto;background-blend-mode:normal,soft-light,normal}
 :root[data-theme="bike"] .hgo{background:radial-gradient(80% 70% at calc(var(--lx) - 10%) 20%,rgba(255,255,255,.4),rgba(255,255,255,0) 60%),var(--dot)}
 :root[data-theme="bike"] .btn{--btn-bg:radial-gradient(80% 70% at calc(var(--lx) - 10%) 20%,rgba(255,255,255,.4),rgba(255,255,255,0) 60%),var(--dot);--btn-bg-size:initial}
 :root[data-theme="bike"] .glowring{display:none}
@@ -53,13 +53,13 @@
 :root[data-theme="bike"] .opt[aria-checked="true"] .sw{background:linear-gradient(#0000 10px,#2F3F54 10px,#2F3F54 18px,#0000 18px);box-shadow:none}
 :root[data-theme="bike"] .opt[aria-checked="true"] .sw::after{transform:translateX(30px);background:linear-gradient(90deg,#F6F8F5 0%,#E3E6E0 46%,#B4BDAC 54%,#929A97 100%),#fff;box-shadow:0 6px 9px rgba(0,0,0,.35),inset 0 1px 1px #fff,inset 0 0 0 0 #0000}
 :root[data-theme="bike"] .opt[aria-checked="true"] .sw::before{content:"";position:absolute;top:-6px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--dot);box-shadow:0 1px 2px rgba(120,95,45,.45)}
-:root[data-theme="bike"] .seg,:root[data-theme="bike"] .mask .mode-tabs{background:#E5E9E1;border-radius:8px;padding:4px;gap:4px;box-shadow:0 2px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(8,14,24,.3)}
+:root[data-theme="bike"] .seg,:root[data-theme="bike"] .mask .mode-tabs{background:#D6C7AC;border-radius:8px;padding:4px;gap:4px;box-shadow:0 2px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(8,14,24,.3)}
 :root[data-theme="bike"] .seg button,:root[data-theme="bike"] .mask .mode-tabs button{border-radius:4px;background:linear-gradient(180deg,#F2F4F1 0%,#DADED6 100%);color:var(--ink);box-shadow:0 2px 3px rgba(0,0,0,.45),inset 0 1.5px 1px #fff}
 :root[data-theme="bike"] .seg button[aria-pressed="true"],:root[data-theme="bike"] .mask .mode-tabs button.active{background:radial-gradient(4px 4px at 50% 78%,#D6C7AC 0 3px,rgba(0,0,0,0) 3.5px),linear-gradient(180deg,#E2E5DF 0%,#D8DCD3 100%);color:var(--ink);transform:translateY(1px);box-shadow:inset 0 2px 3px rgba(0,0,0,.2)}
 :root[data-theme="bike"] .knobw .knob{background:radial-gradient(circle closest-side,#EFF1ED 0%,#CED3C8 64%,#B0B9A7 72%,rgba(0,0,0,0) 74%),repeating-conic-gradient(from var(--a),#666E6B 0deg 3deg,#CCD2C6 3deg 6deg,#324258 6deg 9deg);box-shadow:0 12px 18px rgba(0,0,0,.3),0 3px 5px rgba(0,0,0,.25)}
 :root[data-theme="bike"] .knobw .knob i{background:#C9B690;top:11px;height:11px;transform-origin:50% 19px}
 :root[data-theme="bike"] .bks i{border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.25)}
-:root.glass[data-theme="bike"][data-mode="light"]{--gl-dock:#E5E9E1;--gl-mp:#E5E8E2}
+:root.glass[data-theme="bike"][data-mode="light"]{--gl-dock:#D6C7AC;--gl-mp:#E5E8E2}
 :root[data-theme="bike"]{--sg-on-ink:#221D14;--sg-on-ts:var(--emb)}
 /* Cream Enamel: the accent keys are set into the enamel like its round keys, a dish rather than a dome: the top lip
    casts a shadow inside, the far wall catches the light, and a pale lip runs along the bottom edge */
@@ -81,7 +81,7 @@
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.card,.tile,.hero.dark,.sheet .panel,.mask .sheet,.mini-pl):where(:not(.mini-pl)){background:var(--grain-c),var(--mat);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal;border:1px solid rgba(25,35,51,.1);box-shadow:none}
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.card,.tile,.hero.dark,.sheet .panel,.mask .sheet,.mini-pl):where(.mini-pl){--mp-bg:var(--grain-c),var(--mat);--mp-bg-size:200px 200px,100% 100%;--mp-bg-blend:soft-light,normal;--mp-border:1px solid rgba(25,35,51,.1);--mp-shadow:none}
 :root[data-theme="bike"][data-gloss][data-gloss] .tile:active{transform:none;box-shadow:none}
-:root[data-theme="bike"][data-gloss][data-gloss] .dark:not(.hero){background:var(--grain),#E5E9E1;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;border:0;box-shadow:0 2px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(8,14,24,.3)}
+:root[data-theme="bike"][data-gloss][data-gloss] .dark:not(.hero){background:var(--grain),#D6C7AC;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;border:0;box-shadow:0 2px 0 rgba(255,255,255,.75),inset 0 3px 6px rgba(8,14,24,.3)}
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.fs-peek i,.fstack[data-fs="hero"] .fs-peek i){background:#DDE1D9;border:1px solid rgba(25,35,51,.1);box-shadow:none}
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.fstack>.fs-top,.fstack[data-fs="hero"]>.fs-top){box-shadow:none}
 /* sunk panels: the food today card, the small stat tiles and the music player sit in the enamel like the calendar's day strip */
@@ -127,16 +127,16 @@
 /* the page: the navy of the frame, grained; the words straight on it pale, worked out from the navy */
 :root[data-theme="bike"][data-gloss][data-gloss]{--bg:#2F3F54}
 :root[data-theme="bike"][data-gloss][data-gloss] body{background-color:#2F3F54}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.top,.top *){--ink:#E5E9E1;--muted:#B4BDC6}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.top,.top *){--ink:#D6C7AC;--muted:#B4BDC6}
 :root[data-theme="bike"][data-gloss][data-gloss] .top{color:var(--ink)}
 :root[data-theme="bike"][data-gloss][data-gloss] .top :is(button,.circ,.mini,.modesw),:root[data-theme="bike"][data-gloss][data-gloss] .top :is(button,.circ,.mini,.modesw) *{--ink:#1E2735;--muted:#5C6361}
 /* the black sunken panels, all in the dock's grained black with light words: the training card, the goal card (above),
    the calorie bricks' well and the whole focus page */
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.hero.dark,.card .bricks,.focus){background:var(--grain),#E5E9E1;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;
-  --ink:#1E2735;--muted:#5C6361;--line:rgba(25,35,51,.1);--sub:rgba(25,35,51,.06);--track:rgba(25,35,51,.14);--bowl:rgba(25,35,51,.05);color:var(--ink)}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.hero.dark,.card .bricks,.focus){background:var(--grain),#D6C7AC;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;
+  --ink:#1E2735;--muted:#4F4A3E;--line:rgba(25,35,51,.1);--sub:rgba(25,35,51,.06);--track:rgba(25,35,51,.14);--bowl:rgba(25,35,51,.05);color:var(--ink)}
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.hero.dark,.card .bricks){border:0;box-shadow:0 2px 0 rgba(255,255,255,.14),inset 0 3px 6px rgba(8,14,24,.3)}
 :root[data-theme="bike"][data-gloss][data-gloss] .hero.dark{border-radius:24px}
-:root[data-theme="bike"][data-gloss][data-gloss] .card .bricks{--good:#3B4C64;--bad:#A99268}
+:root[data-theme="bike"][data-gloss][data-gloss] .card .bricks{--good:#2F3F54;--bad:#8A5A2B}
 /* the cream keys on the black focus page keep their dark words */
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.focus button:not(.tickb),.focus .fs-track i:not(.cur):not(.add)){--ink:#1E2735;--muted:#626A67;color:var(--ink)}
 /* the only sunken panels are the black ones (and the day's training pill below); rows, fields and the segmented track lie flat */
@@ -146,33 +146,40 @@
 /* the day's training pill stays sunken, tinted with that day's training colour (two kinds: one into the other) */
 :root[data-theme="bike"][data-gloss][data-gloss] .calpill:not([style*="muted"]){background:var(--grain-c),linear-gradient(90deg,color-mix(in srgb,var(--kc) 30%,#DADFD6),color-mix(in srgb,var(--kc2,var(--kc)) 30%,#DADFD6));background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal}
 
-/* the bike's own materials: the navy of the frame is gloss paint, everything else matte; the tan keys are the
-   saddle's woven fabric (a Brooks C17 in natural), a fine diamond weave over the tan */
-:root[data-theme="bike"]{--weave:url(../../img/tex-weave.webp)}
-:root[data-theme="bike"] .dark{--muted:#5C6361;--sub:rgba(25,35,51,.06)}
+/* the bike's palette and materials: the page is titanium grey, the panels the frame's gloss navy (a clear-coat sheen
+   across the top), the sunken panels wheat; keys are white, and the few round metal ones (theme, sync, switches, the
+   big tick) are the saddle's polished rivets; the two training days are the light blue of the strap and the gum
+   yellow of the tyre walls */
+:root[data-theme="bike"][data-gloss][data-gloss]{--bg:#727876;--card:#2F3F54;--ink:#EEF1F4;--muted:#AEB8C4;--line:rgba(255,255,255,.1);--sub:rgba(255,255,255,.08);--seg:rgba(0,0,0,.18);--track:rgba(255,255,255,.16);--bowl:rgba(0,0,0,.2);
+  --ac:#8EB8CB;--ac-text:#A9CCDB;--on-ac:#1E2735;--ac-soft:rgba(142,184,203,.16);--st1:rgba(142,184,203,.24);--st2:rgba(142,184,203,.6);
+  --push:#8EB8CB;--pull:#D9B26C;--kpush:#8EB8CB;--kpull:#D9B26C;--g-btn:#F4F5F4;--dot:radial-gradient(circle at 40% 35%,#FFFFFF 0%,#EEF0EF 70%,#CFD3D1 100%);
+  --dark:#D6C7AC;--dark-solid:#D6C7AC;--on-dark:#1E2735;
+  --rivet:radial-gradient(farthest-side at 38% 32%,rgba(255,255,255,.9) 0%,rgba(255,255,255,.35) 22%,rgba(255,255,255,0) 48%),radial-gradient(farthest-side,#D5D9DC 0%,#CBD0D3 68%,#E6E9EB 79%,#F8F9FA 86%,#B2B7BB 93%,#6C7277 100%);--rivet-sh:0 0 0 1px rgba(36,40,44,.5),0 1px 2px rgba(16,20,26,.5),0 3px 6px -2px rgba(16,20,26,.4);--navy:linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 38.5%),linear-gradient(172deg,#384A62 0%,#2F3F54 58%,#28374A 100%);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 4px rgba(14,20,30,.3),0 14px 26px -12px rgba(14,20,30,.55)}
+:root[data-theme="bike"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 45% at 30% -5%,rgba(255,255,255,.16),rgba(255,255,255,0) 70%),linear-gradient(180deg,#7A807E 0%,#727876 50%,#686E6C 100%)}
 :root[data-theme="bike"][data-gloss][data-gloss] body{background:none}
-:root[data-theme="bike"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(158deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.07) 30%,rgba(255,255,255,.02) 41%,rgba(255,255,255,0) 41.5%),
-    radial-gradient(80% 38% at 26% -4%,rgba(255,255,255,.26),rgba(255,255,255,.06) 45%,rgba(255,255,255,0) 72%),
-    radial-gradient(150% 75% at 50% 118%,rgba(4,9,18,.55),rgba(4,9,18,0) 62%),
-    linear-gradient(180deg,#34465D 0%,#2F3F54 45%,#26354A 100%)}
-:root[data-theme="bike"] #meBtn{--circ-bg:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.1) 46%,rgba(255,255,255,0) 47%),radial-gradient(circle at 45% 65%,#4E6079 0%,#2F3F54 65%,#1F2B3B 100%)}
-:root[data-theme="bike"][data-gloss][data-gloss] .tickb:not(.done){background:linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(255,255,255,.08) 46%,rgba(255,255,255,0) 47%),radial-gradient(120% 90% at 50% 62%,#5D7089 0%,#3B4C64 55%,#283749 100%)}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b):where(:not(.circ,.mini,.btn)){background-image:var(--weave),radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);background-size:5px 5px,100% 100%;background-blend-mode:soft-light,normal}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b):where(.btn){--btn-bg:var(--weave),radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);--btn-bg-size:5px 5px,100% 100%;--btn-bg-blend:soft-light,normal}
-:root[data-theme="bike"] .dock.dock{--dock-pc-bg:var(--weave),radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);--dock-pc-bg-size:5px 5px,100% 100%;--dock-pc-bg-blend:soft-light,normal}
-/* the panels are the saddle itself: the natural woven fabric, lighter where the light falls, a shade deeper at the
-   edges; the keys on it are its polished rivets */
-:root[data-theme="bike"]{--card:#D6C7AC;--sub:#CDBD9F;--seg:#CDBD9F;--track:#BEAD8C;--saddle:radial-gradient(120% 90% at 50% 30%,#DCD1BB 0%,#D6C7AC 45%,#C9B898 100%);--rivet:radial-gradient(farthest-side at 36% 30%,rgba(255,255,255,.95) 0%,rgba(255,255,255,.55) 16%,rgba(255,255,255,0) 42%),radial-gradient(farthest-side at 62% 72%,rgba(70,76,82,.22) 0%,rgba(70,76,82,0) 60%),radial-gradient(farthest-side,#E3E6E8 0%,#D5D9DC 62%,#C3C8CC 80%,#F4F5F6 88%,#A9AEB3 95%,#7D8388 100%);--rivet-sh:0 0 0 1.5px rgba(96,74,40,.3),0 0 0 3px rgba(245,236,214,.35),0 1px 1px rgba(50,36,14,.55),0 3px 5px -1px rgba(50,36,14,.35)}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.card:not(.hero),.tile,.sheet .panel,.mask .sheet){background:var(--weave),var(--saddle);background-size:5px 5px,100% 100%;background-blend-mode:soft-light,normal;--muted:#4F5553;--sub:#CDBD9F;--bowl:rgba(90,70,40,.08)}
-:root[data-theme="bike"][data-gloss][data-gloss] .mini-pl.mini-pl{--mp-bg:var(--weave),var(--saddle);--mp-bg-size:5px 5px,100% 100%;--mp-bg-blend:soft-light,normal}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.card:not(.hero),.tile,.sheet .panel,.mask .sheet) :is(.hgo,.pill.ac,.cal .dd.today b,.fsreset){background:var(--rivet);border:0;color:#1E2735;text-shadow:0 1px 0 rgba(255,255,255,.7);box-shadow:var(--rivet-sh)}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.card:not(.hero),.tile,.sheet .panel,.mask .sheet) :is(.hgo,.pill.ac,.fsreset):active{transform:scale(.96);box-shadow:0 0 0 1.5px rgba(96,74,40,.3),inset 0 2px 4px rgba(60,66,72,.4)}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.card:not(.hero),.tile,.sheet .panel,.mask .sheet) .btn{--btn-bg:var(--rivet);--btn-bg-size:100% 100%;--btn-bg-blend:normal;--btn-border:0;--btn-ink:#1E2735;--btn-emb:0 1px 0 rgba(255,255,255,.7);--btn-shadow:var(--rivet-sh)}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.card:not(.hero),.tile,.sheet .panel,.mask .sheet) .btn:active{--btn-press:scale(.97);--btn-press-shadow:0 0 0 1.5px rgba(96,74,40,.3),inset 0 2px 4px rgba(60,66,72,.4)}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.card:not(.hero),.tile,.sheet .panel,.mask .sheet) .circ{--circ-bg:var(--rivet);--circ-bg-size:100% 100%;--circ-border:0;--circ-ink:#1E2735;--circ-shadow:var(--rivet-sh)}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.card:not(.hero),.tile,.sheet .panel,.mask .sheet) .mini{--mini-bg:var(--rivet);--mini-bg-size:100% 100%;--mini-border:0;--mini-ink:#1E2735;--mini-shadow:var(--rivet-sh)}
-/* on the saddle the training colours are the frame's navy and a deep saddle tan, so lines and dots read on it */
-:root[data-theme="bike"][data-gloss][data-gloss]{--push:#2F3F54;--pull:#8C7448;--g-btn:#D6C7AC;--kpush:#D6C7AC;--kpull:#BFAB85}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.fs-peek i,.fstack[data-fs="hero"] .fs-peek i):not(#x){background:var(--weave),#CDBD9F;background-size:5px 5px,auto;background-blend-mode:soft-light,normal}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.top,.top *){--ink:#FFFFFF;--muted:#ECEFF0}
+:root[data-theme="bike"][data-gloss][data-gloss] .top :is(button,.circ,.mini,.modesw),:root[data-theme="bike"][data-gloss][data-gloss] .top :is(button,.circ,.mini,.modesw) *{--ink:#1E2735;--muted:#5C6361}
+/* the gloss navy panels */
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.card:not(.hero),.tile,.sheet .panel,.mask .sheet){background:var(--navy);box-shadow:var(--shadow);color:var(--ink)}
+:root[data-theme="bike"][data-gloss][data-gloss] .mini-pl.mini-pl{--mp-bg:var(--navy);--mp-bg-size:100% 100%;--mp-bg-blend:normal}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.fs-peek i,.fstack[data-fs="hero"] .fs-peek i):not(#x){background:#28374A;border:0;box-shadow:0 4px 8px -4px rgba(14,20,30,.5)}
+:root[data-theme="bike"] .dark{--muted:#4F4A3E;--sub:rgba(25,35,51,.06);--ink:#1E2735;--line:rgba(25,35,51,.1);--track:rgba(25,35,51,.14)}
 :root[data-theme="bike"] .hcard .hgo::after{display:none}
+/* white keys: the person key too */
+:root[data-theme="bike"] #meBtn{--circ-bg:radial-gradient(circle at 45% 40%,#FFFFFF 0%,#EEF0EF 65%,#CDD1CF 100%);--circ-ink:#1E2735;--circ-shadow:0 0 0 1px rgba(36,40,44,.35),0 2px 4px rgba(16,20,26,.35),inset 0 1px 1px #fff}
+/* the rivets: the theme and sync keys on the page, the switches' knobs, the big tick */
+:root[data-theme="bike"] :is(#themeBtn,#syncBtn,.msyncb){--circ-bg:var(--rivet);--circ-bg-size:100% 100%;--circ-border:0;--circ-ink:#2A3036;--circ-shadow:var(--rivet-sh);--circ-press-shadow:0 0 0 1px rgba(36,40,44,.5),inset 0 2px 4px rgba(40,46,52,.45);--mini-bg:var(--rivet);--mini-bg-size:100% 100%;--mini-border:0;--mini-ink:#2A3036;--mini-shadow:var(--rivet-sh);--mini-press-shadow:0 0 0 1px rgba(36,40,44,.5),inset 0 2px 4px rgba(40,46,52,.45)}
+:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot{background:#D2402F;box-shadow:0 0 5px rgba(210,64,47,.65),inset 0 1px 1px rgba(255,255,255,.4)}
+:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot.ok{background:#34C26E;box-shadow:0 0 6px rgba(52,194,110,.7),inset 0 1px 1px rgba(255,255,255,.4)}
+:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot.spin{border:0;background:#D2402F;animation:toyBlink .5s ease-in-out infinite alternate}
+:root[data-theme="bike"][data-gloss][data-gloss] .opt .sw{background:var(--bowl);box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+:root[data-theme="bike"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw{background:var(--push);box-shadow:inset 0 2px 4px rgba(0,0,0,.3)}
+:root[data-theme="bike"][data-gloss][data-gloss] .opt .sw::after{background:var(--rivet);box-shadow:var(--rivet-sh);border:0}
+:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb,:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb.done{background:var(--rivet);border:0;color:#2A3036;box-shadow:0 0 0 1.5px rgba(36,40,44,.5),0 3px 6px rgba(16,20,26,.45),0 10px 18px -8px rgba(16,20,26,.5)}
+:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb.done{box-shadow:0 0 0 1.5px rgba(36,40,44,.5),0 0 0 6px rgba(142,184,203,.75),0 3px 6px rgba(16,20,26,.45)}
+:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb:active{transform:scale(.96);box-shadow:0 0 0 1.5px rgba(36,40,44,.5),inset 0 4px 8px rgba(40,46,52,.45)}
+:root[data-theme="bike"][data-gloss][data-gloss]{--good:#8FD3A8;--bad:#F2907F}
+:root[data-theme="bike"][data-gloss][data-gloss] .btn.ghost:not(#x){--btn-ink:#1E2735}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.circ,.mini):not(#x){--circ-ink:#1E2735;--mini-ink:#1E2735}
+:root[data-theme="bike"][data-gloss][data-gloss] #meBtn#meBtn{--circ-bg:radial-gradient(circle at 45% 40%,#FFFFFF 0%,#EEF0EF 65%,#CDD1CF 100%);--circ-bg-size:100% 100%;--circ-ink:#1E2735;--circ-shadow:0 0 0 1px rgba(36,40,44,.35),0 2px 4px rgba(16,20,26,.35),inset 0 1px 1px #fff}

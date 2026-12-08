@@ -80,7 +80,6 @@ const ASSETS = [
   "./img/tex-1.webp",
   "./img/tex-3.webp",
   "./img/tex-6.webp",
-  "./img/tex-weave.webp",
   "./img/ipc-light.webp",
   "./img/ipc-dark.webp",
   "./img/grunge-1.webp",

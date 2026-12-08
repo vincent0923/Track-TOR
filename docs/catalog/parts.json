@@ -168,7 +168,8 @@
   "own": [
    "circ",
    "top",
-   "syncdot"
+   "syncdot",
+   "msyncb"
   ]
  },
  "small": {
