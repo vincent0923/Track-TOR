@@ -191,31 +191,57 @@ function giftImport(txt){let o=null;try{o=JSON.parse(txt.slice(5))}catch(e){}
 const PLAN_G=200;
 function planOwned(id){return id==="cyclist"||id==="free"||id==="custom"||(st().plan&&st().plan.id===id)||(st().buys||[]).some(b=>b.id==="plan:"+id)}
 /* training plan: pick a preset (1–3 training days) and rename its days */
-function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(state.sessions).some(s=>s&&s.done)?"cyclist":"free");let pick=curId;
+/* what the user actually trains now: each kind's next session (or the plan's day when none), the moves only */
+const planWork=ex=>(ex||[]).filter(e=>e.unit!=="分钟");
+function planNow(){const pl=st().plan;return planKinds().map(k=>{const n=nextOf(k),d=pl&&pl.days&&pl.days.find(x=>x.kind===k),nm=d||dayName(k);
+  return {kind:k,zh:nm.zh,en:nm.en||nm.zh,ex:planWork((n&&n.ex)||(d&&d.ex))}})}
+const planIds=ex=>planWork(ex).map(e=>e.id).sort().join();
+/* the training has moved away from the plan picked once (moves added, dropped or swapped along the way): it is the
+   user's own version now, and picking that plan again would start it over */
+function planChanged(){const pl=st().plan;if(!pl||!pl.days||pl.id==="free"||!Object.values(state.sessions).some(s=>s&&s.done))return false;
+  return planNow().some(n=>{const d=pl.days.find(x=>x.kind===n.kind);return !d||planIds(d.ex)!==planIds(n.ex)})}
+const planMvName=e=>{const z=(e.name||"").replace(/（.*）/,"");return T(z,(e.en||z).replace(/\s*\(.*\)/,""))};
+/* before a plan replaces the training: what each day has now against what it would have (+ added, − gone) */
+function planDiffHtml(nd){const now=planNow(),kinds=[...new Set(now.map(d=>d.kind).concat(nd.map(d=>d.kind)))];
+  return kinds.map(k=>{const a=now.find(d=>d.kind===k),b=nd.find(d=>d.kind===k),A=a?a.ex:[],B=b?planWork(b.ex):[],ids=new Set(A.map(e=>e.id));
+    const rows=B.map(e=>'<li class="'+(ids.has(e.id)?'':'add')+'"><i>'+(ids.has(e.id)?'':'+')+'</i>'+esc(planMvName(e))+'</li>').concat(A.filter(e=>!B.some(x=>x.id===e.id)).map(e=>'<li class="del"><i>−</i>'+esc(planMvName(e))+'</li>'));
+    const h=b||a;return '<div class="pdiff"><p class="eyebrow">'+esc(T(h.zh,h.en||h.zh))+'</p><ul>'+rows.join("")+'</ul></div>'}).join("")}
+function planAsk(id,go){const p=PRESETS.find(x=>x.id===id),nd=id==="free"?[{kind:"push",zh:"自由练",en:"Free training",ex:freeBase({})}]:p.days;
+  const S=sheet(T("换成「"+(p?p.zh:"自由练")+"」？","Switch to “"+(p?p.en:"Free training")+"”?"),planDiffHtml(nd),
+    '<button class="btn recsave ghost" type="button" data-keep aria-label="'+T("保持现在的练法","Keep training as you do")+'">'+CLOSE_ICON+'</button>'
+    +'<button class="btn recsave" type="button" data-hold data-go aria-label="'+T("换成这个计划","Switch to this plan")+'">'+ICON.check+'</button>',
+    T("换了以后，还没开始的训练按新计划的动作重排，你现在练的动作和顺序不再保留；已经练过的记录都不动，同一个动作的次数接着你上次的练。","After switching, sessions not started are planned again from the new plan's moves, and the moves you train now aren't kept; finished records stay as they are, and a move you've done carries on from your last numbers."));
+  S.q("[data-keep]").addEventListener("click",()=>S.m.remove());S.q("[data-go]").addEventListener("click",()=>{S.m.remove();go()})}
+function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(state.sessions).some(s=>s&&s.done)?"cyclist":"free"),mine=!first&&planChanged(),now=mine?"_now":curId;let pick=now;
+  const src=mine?PRESETS.find(x=>x.id===curId):null;
   const names=(cur?cur.days:PRESETS[0].days).map(d=>'<label class="flabel">'+T("第 "+"ABC"[["push","pull","third"].indexOf(d.kind)]+" 天叫什么","Name of day "+"ABC"[["push","pull","third"].indexOf(d.kind)])+'<input data-dn="'+d.kind+'" value="'+esc(T(d.zh,d.en||d.zh))+'"></label>').join("");
   const S=sheet(T("训练计划","Training plan"),(first?'<p class="u-m0 calc-msg">'+T("选一个开始，以后在设定 › 训练计划里换或改名。引擎会按你每次的表现调整次数和组数。","Pick one to start; change or rename it later in Settings › Training plan. The engine tunes reps and sets to how you do.")+'</p>':'')
+    /* the training as it is now, when it has grown away from the plan it came from: picked unless something else is */
+    +(mine?'<button type="button" class="preset on" aria-pressed="true" data-pre="_now"><b>'+T("现在的练法","How you train now")+'</b><span class="muted">'+(src?T("源自「"+src.zh+"」，练的过程中动作变了","Grew out of “"+src.en+"”; its moves have changed as you trained"):T("练的过程中动作变了","Its moves have changed as you trained"))+'</span>'
+      +planNow().map(d=>'<span class="muted"><b class="pdk"><i style="background:var(--k'+d.kind+')"></i>'+esc(T(d.zh,d.en))+'</b>'+d.ex.map(e=>esc(planMvName(e))).join(T("、",", "))+'</span>').join("")+'</button>':'')
     /* free training: no plan, the suggestion follows what you log */
-    +'<button type="button" class="preset'+(curId==="free"?' on':'')+'" aria-pressed="'+(curId==="free")+'" data-pre="free"><b>'+T("自由练：练什么都行","Free: train however you like")+'</b><span class="muted">'+T("不用选计划。按你最近 3 周练过的动作排，轮换部位，每个动作从上次接着加；每次至少 2 个动作、5 组。散步、骑车这类只记录，不排进去。","No plan needed. Built from the moves you've done in the last 3 weeks, rotating body parts, each move carrying on from last time; at least 2 moves and 5 sets. Walks, rides and the like are recorded, not planned.")+'</span></button>'
-    +PRESETS.map(p=>'<button type="button" class="preset'+(p.id===curId?' on':'')+(planOwned(p.id)?'':' locked')+'" aria-pressed="'+(p.id===curId)+'" data-pre="'+p.id+'"><b>'+T(p.zh,p.en)+(planOwned(p.id)?'':'<span class="pill pprice'+(coinTotal()>=PLAN_G?' ac':'')+'">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="muted">'+T(p.dz,p.de)+'</span><span class="pdays">'+p.days.map(d=>'<i style="background:var(--k'+d.kind+')"></i>'+T(d.zh,d.en)).join("")+'</span></button>').join("")
+    +'<button type="button" class="preset'+(now==="free"?' on':'')+'" aria-pressed="'+(now==="free")+'" data-pre="free"><b>'+T("自由练：练什么都行","Free: train however you like")+'</b><span class="muted">'+T("不用选计划。按你最近 3 周练过的动作排，轮换部位，每个动作从上次接着加；每次至少 2 个动作、5 组。散步、骑车这类只记录，不排进去。","No plan needed. Built from the moves you've done in the last 3 weeks, rotating body parts, each move carrying on from last time; at least 2 moves and 5 sets. Walks, rides and the like are recorded, not planned.")+'</span></button>'
+    +PRESETS.map(p=>'<button type="button" class="preset'+(p.id===now?' on':'')+(planOwned(p.id)?'':' locked')+'" aria-pressed="'+(p.id===now)+'" data-pre="'+p.id+'"><b>'+T(p.zh,p.en)+(planOwned(p.id)?'':'<span class="pill pprice'+(coinTotal()>=PLAN_G?' ac':'')+'">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="muted">'+T(p.dz,p.de)+'</span><span class="pdays">'+p.days.map(d=>'<i style="background:var(--k'+d.kind+')"></i>'+T(d.zh,d.en)).join("")+'</span></button>').join("")
     /* your own plan: pick how many training days, then put your moves on them */
-    +'<div class="preset custom'+(curId==="custom"?' on':'')+'"><b>'+T("自定义：用你练过的动作","Your own: the moves you already do")+'</b><span class="muted">'+T("按你以前的组数、次数和时间接着练，一点点加难度，不加新动作。","Carries on from your own sets, reps and times and makes them a little harder each time; no new moves.")+'</span>'
+    +'<div class="preset custom'+(curId==="custom"&&!mine?' on':'')+'"><b>'+T("自定义：用你练过的动作","Your own: the moves you already do")+'</b><span class="muted">'+T("按你以前的组数、次数和时间接着练，一点点加难度，不加新动作。","Carries on from your own sets, reps and times and makes them a little harder each time; no new moves.")+'</span>'
       +'<span class="cdays">'+[1,2,3].map(n=>'<button type="button" class="chip" data-cust="'+n+'" aria-pressed="'+(curId==="custom"&&cur.days.length===n)+'">'+T(n+" 天",n+(n>1?" days":" day"))+'</button>').join("")+'</span></div>'
     +(cur?'<p class="u-mt4 eyebrow">'+T("训练日的名字","Day names")+'</p><div class="fgrid">'+names+'</div>':''));
+  /* with records, a different plan is shown against the training now before it replaces it (planAsk); a first pick,
+     with nothing trained yet, just applies, held when it spends G */
+  const trained=!first&&Object.values(state.sessions).some(s=>s&&s.done);
   S.m.addEventListener("click",e=>{const c=e.target.closest("[data-cust]");if(c){S.close();setTimeout(()=>openCustom(+c.dataset.cust,first),250);return}
-    /* a tap only marks the pick; nothing changes until the save key (held, since it starts the plan over or spends G).
-       Closing with × keeps the plan as it was, and picking the plan already running changes nothing, even when its
-       moves have since been changed by what was actually trained */
+    /* a tap only marks the pick; nothing changes until the save key, and closing with × keeps everything as it was */
     const b=e.target.closest("[data-pre]");if(!b)return;const id=b.dataset.pre;
-    if(id!==curId&&id!=="free"&&!planOwned(id)&&coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
+    if(id!==curId&&id!=="free"&&id!=="_now"&&!planOwned(id)&&coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
     pick=id;S.m.querySelectorAll("[data-pre]").forEach(x=>{const on=x.dataset.pre===pick;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
-    const ok=S.q("[data-ok]");if(ok){if(pick!==curId&&!first)ok.setAttribute("data-hold","");else ok.removeAttribute("data-hold")}buzz(8)});
+    const ok=S.q("[data-ok]");if(ok){if(pick!==now&&!trained&&!first)ok.setAttribute("data-hold","");else ok.removeAttribute("data-hold")}buzz(8)});
+  const apply=()=>{if(pick==="free"){setFreePlan();S.close();renderAll();toast(T("训练计划：自由练","Plan: free training"));return}
+    const p=PRESETS.find(x=>x.id===pick);
+    if(!planOwned(pick)){if(coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
+      st().buys=(st().buys||[]).concat([{id:"plan:"+pick,g:PLAN_G,d:today()}]);if(typeof celebrate==="function")celebrate(6,1)}
+    setPlan(pick);S.close();renderAll();toast(T("训练计划：","Plan: ")+T(p.zh,p.en))};
   if(S.q("[data-ok]"))S.q("[data-ok]").addEventListener("click",()=>{
-    if(pick!==curId&&(pick!=="free"||cur)){
-      if(pick==="free"){setFreePlan();S.close();renderAll();toast(T("训练计划：自由练","Plan: free training"));return}
-      const p=PRESETS.find(x=>x.id===pick);
-      if(!planOwned(pick)){if(coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
-        st().buys=(st().buys||[]).concat([{id:"plan:"+pick,g:PLAN_G,d:today()}]);if(typeof celebrate==="function")celebrate(6,1)}
-      setPlan(pick);S.close();renderAll();toast(T("训练计划：","Plan: ")+T(p.zh,p.en));return}
+    if(pick!==now&&(pick!=="free"||cur)){if(trained)planAsk(pick,apply);else apply();return}
     const pl=st().plan;if(pl)S.m.querySelectorAll("[data-dn]").forEach(i=>{const d=pl.days.find(x=>x.kind===i.dataset.dn),v=i.value.trim();if(d&&v){if(LANG==="en")d.en=v;else d.zh=v}});
     if(!pl&&!first)setPlan("cyclist");lsSave();S.close();renderAll();okTick()})}
 /* your own plan: each move you've done is a row with a little day picker (A / B / C / –); moves start where they

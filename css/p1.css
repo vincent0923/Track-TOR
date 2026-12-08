@@ -395,6 +395,16 @@ button.dd:active b{transform:scale(.9)}
 .preset.on{border-color:var(--ac);background:var(--ac-soft)}
 .pdays{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700;margin-top:4px}
 .pdays i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.preset .pdk{font-size:12px;margin-right:4px}
+.pdk i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.pdiff+.pdiff{margin-top:12px}
+.pdiff .eyebrow{margin:0 0 4px}
+.pdiff ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pdiff li{font-size:15px;color:var(--ink)}
+.pdiff li i{display:inline-block;width:16px;font-style:normal;font-weight:800}
+.pdiff li.add{font-weight:700}
+.pdiff li.add i{color:var(--ac)}
+.pdiff li.del{color:var(--muted);text-decoration:line-through}
 /* weather layer: under the sheets, never takes taps */
 #wx,#wxs{position:fixed;inset:0;width:100vw;height:100dvh;z-index:35;pointer-events:none;transition:opacity .35s}
 /* the cover flow is moving: no rain to composite over it */

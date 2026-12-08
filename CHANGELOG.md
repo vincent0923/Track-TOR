@@ -19,8 +19,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ### 修正 / Fixed
 - 🎯 导出的目标减脂写明是「减掉几公斤脂肪」（附现在减了多少），不再写成「目标体脂 3 %」让 AI 误以为是体脂率。
 - 🎯 The fat goal in exports now reads as kilograms of fat to lose (with progress so far), not "goal body fat 3 %", which AIs took for a body-fat percentage.
-- 📋 训练计划面板里点一个计划只是选中，要长按保存键才换；直接关掉面板什么都不变。选回现在正在练的计划也什么都不变，你一路加减过的动作照旧接着练，不会从头开始。
-- 📋 In the Training plan panel a tap only marks a plan; it changes when you hold the save key, and closing the panel changes nothing. Picking the plan you're already on changes nothing either: moves you added or dropped along the way carry on rather than starting over.
+- 📋 **换计划前先看清楚**：训练计划面板里点一个计划只是选中，直接关掉什么都不变。练过以后按保存，会先列出每个训练日现在练的动作和换了以后的动作（+ 新加、划掉的是会去掉的），长按打勾才换，点 × 保持现在的练法。练的过程中动作变过的，面板最上面多一张「现在的练法」（写着源自哪个计划、每天练什么），默认选中；再点原来那个计划，等于从头开始它，也会先给你看差别。
+- 📋 **See what changes before switching plans**: in the Training plan panel a tap only marks a plan, and closing changes nothing. Once you've trained, saving first lists each day's moves now against after the switch (+ added, struck-through ones go); hold the tick to switch, or × to keep training as you do. When your moves have changed along the way, the panel opens on a "How you train now" card (which plan it grew from, each day's moves); picking the original plan again means starting it over, and shows the difference first too.
 - 🏋️ 换计划或恢复存档后，训练引擎会从计划的起始数字重新排，以前会把动作拉回到比你实际成绩还低的数（例如引体上次 7·6·5，却排成每组 3 个），现在至少接着上次的目标排；「保持」也写出保持每组几个。
 - ✉️ 「训练调整了」的信不再把没排过的固定课表当成原来的计划来比较（以前会冒出 5×12 这类你从没见过的数）；往后第二次的说明写成「如果上一次照计划练完：…」，不再写得像真练过；被拿掉的动作写出原因（最近两次都没做）。
 - 🏋️ After a plan change or a restore, the engine no longer drops a move below your own record (pull-ups planned at 3 a set after 7·6·5): it carries on from the last target at least, and "kept" now says at how many.
