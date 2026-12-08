@@ -1,8 +1,10 @@
 /* 薄g · cloud backup: the archive (js/archive.js) kept in the person's own Google Drive or Firebase, never on a
    server of ours. Settings › Backup lists both; each panel walks through setting it up with links and copy / paste
    keys, then backs up by itself and restores the latest copy.
-   Google Drive: a small Apps Script the person deploys as their own web app (script copied from here, with a random
-   key in it that only this phone knows); it keeps one file a day in the Drive folder 「薄g 备份」, the latest 30.
+   Google Drive: in the app, the phone's own Google sign-in (GDrivePlugin.kt hands over a token for drive.file: only
+   the files this app made); on the web, a small Apps Script the person deploys as their own web app (script copied
+   from here, with a random key in it that only this phone knows). Either way one file a day in the Drive folder
+   「薄g 备份」, the latest 30.
    Firebase: a Realtime Database in locked mode, written through its REST API with the database secret; one copy a
    day under /bg/<yyyymmdd>, the latest 30.
    The address, key and secret stay on this phone (tracktor-cloud), never in the archive. A backup goes up a few
@@ -34,14 +36,40 @@ function doPost(e){if(e.parameter.k!==KEY)return out("no");const n="薄g-"+Strin
 `;
 const fbBase=c=>c.url.replace(/\/+$/,"")+"/bg",fbAuth=c=>"auth="+encodeURIComponent(c.sec);
 async function fbKeys(c){const r=await http(fbBase(c)+".json?shallow=true&"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return Object.keys(JSON.parse(r.text)||{}).sort()}
+/* Google Drive through the app's sign-in: the Drive API with a token the phone hands over (silent: no screen, for
+   the backups that run by themselves) */
+const GDN=()=>IN_APP&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.GDrive;
+const DIR="薄g 备份",DAPI="https://www.googleapis.com/drive/v3/files",UAPI="https://www.googleapis.com/upload/drive/v3/files";
+let gtok=null;
+async function gToken(silent){if(gtok&&gtok.exp>Date.now())return gtok.t;let r;
+  try{r=await GDN().token({silent:!!silent})}catch(e){const m=String(e&&e.message||e);throw new Error(/consent/.test(m)?T("要重新登录一次 Google","Sign in to Google again"):/cancel/.test(m)?T("没有登录","Not signed in"):m)}
+  gtok={t:r.token,exp:Date.now()+50*60e3};return gtok.t}
+async function gApi(url,opt,silent){const t=await gToken(silent);const o=Object.assign({cache:"no-store"},opt||{});o.headers=Object.assign({Authorization:"Bearer "+t},o.headers||{});
+  const r=await fetch(url,o);if(r.status===401){gtok=null}if(!r.ok)throw new Error("HTTP "+r.status);return r}
+const gq=q=>DAPI+"?q="+encodeURIComponent(q)+"&spaces=drive&fields=files(id,name)&pageSize=100";
+async function gDir(c,silent){if(c.dir)return c.dir;let f=(await (await gApi(gq("name='"+DIR+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"),null,silent)).json()).files[0];
+  if(!f)f=await (await gApi(DAPI+"?fields=id",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:DIR,mimeType:"application/vnd.google-apps.folder"})},silent)).json();
+  const all=cfg();if(all.gd){all.gd.dir=f.id;save(all)}c.dir=f.id;return f.id}
+/* the folder was deleted in Drive: forget it, the next backup makes a new one */
+async function gFiles(c,silent){const d=await gDir(c,silent);let r;try{r=await (await gApi(gq("'"+d+"' in parents and trashed=false")+"&orderBy=name desc",null,silent)).json()}
+  catch(e){if(/404/.test(e.message)){const all=cfg();if(all.gd){delete all.gd.dir;save(all)}delete c.dir}throw e}return r.files||[]}
+const GD_OAUTH={
+  ping:async c=>{await gToken(false);await gDir(c,false)},
+  put:async(c,csv)=>{const n="薄g-"+ymd()+".csv",fs=await gFiles(c,true),same=fs.find(f=>f.name===n);
+    if(same)await gApi(UAPI+"/"+same.id+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"text/csv"},body:csv},true);
+    else{const b="bg"+rand(),meta=JSON.stringify({name:n,parents:[await gDir(c,true)],mimeType:"text/csv"});
+      await gApi(UAPI+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},
+        body:"--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+"\r\n--"+b+"\r\nContent-Type: text/csv\r\n\r\n"+csv+"\r\n--"+b+"--"},true)}
+    const old=(await gFiles(c,true)).slice(KEEP);for(const f of old)await gApi(DAPI+"/"+f.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})},true)},
+  get:async c=>{const f=(await gFiles(c,false))[0];if(!f)return "";return (await gApi(DAPI+"/"+f.id+"?alt=media",null,false)).text()}};
 const SV={
   gd:{to:"gdrive",name:"Google Drive",
     mark:()=>mark('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#fff"/><g transform="translate(3.6 4.6) scale(.1925)"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/></g></svg>'),
     clean:v=>(v.match(/https:\/\/script\.google\.com\/(?:a\/[^/\s]+\/)?macros\/s\/[\w-]+\/exec/)||[""])[0],
-    ping:async c=>{let r;try{r=await http(c.url+"?k="+c.key+"&ping=1")}catch(e){throw new Error(T("连不上，检查一下网络","Can't reach it; check the connection"))}
+    ping:async c=>{if(c.oauth)return GD_OAUTH.ping(c);let r;try{r=await http(c.url+"?k="+c.key+"&ping=1")}catch(e){throw new Error(T("连不上，检查一下网络","Can't reach it; check the connection"))}
       if(r.text.trim()!=="bg-ok")throw new Error(T("连不上脚本：部署时「谁有权访问」要选「任何人」，脚本要整段换成复制的那份","The script didn't answer: deploy with access for Anyone, and replace the whole script with the copied one"))},
-    put:async(c,csv)=>{const r=await http(c.url+"?k="+c.key+"&d="+ymd(),"POST",csv);if(r.text.trim()!=="bg-ok")throw new Error("HTTP "+r.status)},
-    get:async c=>{const r=await http(c.url+"?k="+c.key);if(r.status!==200||r.text.trim()==="no")throw new Error("HTTP "+r.status);return r.text}},
+    put:async(c,csv)=>{if(c.oauth)return GD_OAUTH.put(c,csv);const r=await http(c.url+"?k="+c.key+"&d="+ymd(),"POST",csv);if(r.text.trim()!=="bg-ok")throw new Error("HTTP "+r.status)},
+    get:async c=>{if(c.oauth)return GD_OAUTH.get(c);const r=await http(c.url+"?k="+c.key);if(r.status!==200||r.text.trim()==="no")throw new Error("HTTP "+r.status);return r.text}},
   fb:{to:"fbase",name:"Firebase",
     mark:()=>mark('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="#fff"/><path d="M6 18.2 8.3 3.9c.08-.5.75-.62.99-.17l2.4 4.5z" fill="#ffa000"/><path d="m12.6 10.1-1.9-3.6L6 18.2z" fill="#f57c00"/><path d="m18 18.2-1.8-11.3c-.06-.42-.58-.58-.87-.27L6 18.2l5.4 3c.37.2.83.2 1.2 0z" fill="#ffca28"/></svg>'),
     clean:{cbu:v=>(v.match(/https:\/\/[\w-]+(?:\.[\w-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)/)||[""])[0],cbs:v=>(v.match(/[A-Za-z0-9]{40}/)||[""])[0]},
@@ -72,7 +100,7 @@ const pf=(id,attrs,v)=>'<span class="pastef"><input id="'+id+'" data-sel autocom
 const when=t=>new Date(t).toLocaleString(LANG==="en"?"en":"zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 const empty=()=>!Object.values(state.sessions||{}).some(s=>s&&s.done)&&!Object.keys(state.metrics||{}).length&&!Object.keys(state.diet||{}).length;
 
-function panel(k){return on(k)?connected(k):setup(k,cfg()[k]||{})}
+function panel(k){return on(k)?connected(k):k==="gd"&&GDN()?gSetup():setup(k,cfg()[k]||{})}
 function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
   const S=p1Sheet(s.name,srcHead(s.mark(),s.name,c.err?esc(T("上次备份没成功：","The last backup failed: ")+c.err):c.at?T("上次备份 ","Last backup ")+when(c.at):"",
       k==="gd"?T("记录一有变化就自动存一份到你 Google Drive 的「薄g 备份」文件夹，一天一份，留最近 30 天。文件是存档表格，Google 表格能直接打开。断开（链条）不会删掉已经存的文件。","Whenever your records change, a copy goes to the 「薄g 备份」 folder in your Google Drive: one a day, the latest 30 kept. Each is the archive spreadsheet; Google Sheets opens it. Disconnecting (the chain) leaves the saved files alone.")
@@ -92,6 +120,12 @@ function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
   if(autoGet)get()}
 /* not connected: step by step, links that open the right page, copy and paste keys, and a check as soon as
    everything is pasted */
+/* in the app, Google Drive is one key: the phone's Google sign-in */
+function gSetup(){const s=SV.gd;const S=p1Sheet(s.name,'<div class="srchead">'+s.mark()+'<span class="sp"><b>'+s.name+'</b></span></div>'+srcKeys([["data-gsign",ICON.link,T("用 Google 登录","Sign in with Google"),1]]),'<span></span>',
+    T("每天一份存档存进你 Google Drive 的「薄g 备份」文件夹，留最近 30 天。薄g 只能看到它自己存的这些文件。","One archive a day goes to the 「薄g 备份」 folder in your Google Drive, the latest 30 kept. bG can only see the files it saved there."));
+  const b=S.q("[data-gsign]");b.addEventListener("click",async()=>{if(b.classList.contains("spin"))return;buzz(8);b.classList.add("spin");const all=cfg();all.gd={oauth:1};save(all);
+    try{await GD_OAUTH.ping(cfg().gd);const a2=cfg();a2.gd.ok=1;save(a2);SFX.done();if(typeof celebrate==="function")celebrate(6,1);const fresh=empty();S.m.remove();connected("gd",fresh);if(!fresh)cloudBackup(true)}
+    catch(e){const a2=cfg();delete a2.gd;save(a2);b.classList.remove("spin");toast(e&&e.message||String(e))}})}
 function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cfg();all.gd=c;save(all)}
   const body=k==="gd"?'<ol class="steps">'
       +'<li><b>'+T("打开 Google Apps Script，用你的 Google 账号登录","Open Google Apps Script and sign in with your Google account")+'</b><button class="btn wide" type="button" data-cbweb="https://script.new">'+T("打开 Apps Script","Open Apps Script")+'</button></li>'

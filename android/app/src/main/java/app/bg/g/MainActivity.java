@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BgNativePlugin.class);
         registerPlugin(HealthPlugin.class);
         registerPlugin(MediaPlugin.class);
+        registerPlugin(GDrivePlugin.class);
         super.onCreate(savedInstanceState);
         /* the page keeps clear of the status bar, the navigation bar, a camera cut-out and the keyboard: the window
            draws edge to edge (Android 15 insists on it), and the web view is inset by whichever of them takes the
