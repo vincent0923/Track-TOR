@@ -3,9 +3,10 @@
 
 let toastT=0;
 /* something went fine (saved, copied, connected): a tick pops up where a message would, no words */
-function okTick(){const el=document.getElementById("toast");if(!el)return;el.classList.remove("on");el.innerHTML=typeof ICON!=="undefined"?ICON.check:"✓";el.classList.add("ok");void el.offsetWidth;el.classList.add("on");
-  if(typeof buzz==="function")buzz(10);clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1300)}
-function toast(t){const el=document.getElementById("toast");if(!el)return;el.classList.remove("ok");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2200)}
+function iconPop(svg,ms,cls){const el=document.getElementById("toast");if(!el)return;el.classList.remove("on","leave");el.innerHTML=svg;el.classList.add("ok");if(cls)el.classList.add(cls);void el.offsetWidth;el.classList.add("on");
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),ms||1300)}
+function okTick(){iconPop(typeof ICON!=="undefined"?ICON.check:"✓");if(typeof buzz==="function")buzz(10)}
+function toast(t){const el=document.getElementById("toast");if(!el)return;el.classList.remove("ok","leave");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2200)}
 /* v1.02a kept extras by date: move each day into the session done that day, else the latest one before it, else the
    next one (the same as js/train.js, so data opened here first is migrated, not dropped) */
 function moveDatedExtras(byDate){

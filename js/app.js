@@ -29,7 +29,8 @@ window.hap=k=>{if(!HP)return false;try{
   HP.impact({style:ms<=8?"LIGHT":ms<20?"MEDIUM":"HEAVY"});return true}catch(e){return false}};
 /* Android's back key and back gesture: close what's on top first (the set menu, then the topmost panel, then the main
    panel), then leave the focus page (everything ticked is saved), then go back to the training page; on the
-   training page the app goes into the background rather than closing */
+   training page a second back within a second sends the app to the background */
+let backAt=0;const LEAVE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14"/><path d="M10 12h10M16.5 8.5 20 12l-3.5 3.5"/></svg>';
 try{const A=window.Capacitor.Plugins.App;A.addListener("backButton",()=>{
   const sm=document.querySelector(".smenu-mask");if(sm){sm.click();return}
   const masks=[...document.querySelectorAll("body>.mask")],m=masks[masks.length-1];
@@ -37,7 +38,9 @@ try{const A=window.Capacitor.Plugins.App;A.addListener("backButton",()=>{
   if(document.querySelector("#sheet.on")){closeSheet();return}
   if(document.querySelector(".focus.on")){if(typeof run!=="undefined"&&run&&!run.finished&&typeof focusLeave==="function")focusLeave();else if(typeof closeRun==="function")closeRun();return}
   if(typeof cur!=="undefined"&&cur!=="train"){show("train",true);return}
-  A.minimizeApp()})}catch(e){}
+  /* nothing left to go back to: a second back within a second leaves; the first only shows the leave mark */
+  const now=Date.now();if(now-backAt<1000){backAt=0;A.minimizeApp();return}backAt=now;buzz(8);
+  if(typeof iconPop==="function")iconPop(LEAVE_SVG,1000,"leave")})}catch(e){}
 /* full screen as it was left (Settings › Look) */
 /* in full screen the page runs up to the top edge; its content keeps clear of the camera cut-out (MainActivity) */
 function cutSync(){try{const P=window.Capacitor.Plugins.BgNative;if(P&&P.cut)P.cut().then(r=>document.documentElement.style.setProperty("--cut-top",((r&&+r.top)||0)+"px")).catch(()=>{})}catch(e){}}
