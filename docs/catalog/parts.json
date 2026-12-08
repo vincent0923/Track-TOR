@@ -171,6 +171,7 @@
   "zh": "小圆钮",
   "own": [
    "mini",
+   "busy",
    "fsreset",
    "addrow"
   ]

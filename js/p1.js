@@ -47,6 +47,8 @@ const ICON={palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
   dumbbell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
   lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>'};
+/* pictures for choices that used to be words (Settings › Music, Look, Weather, the food log) */
+Object.assign(ICON,{nomusic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg>',power:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.4 7.1a8 8 0 1 0 11.2 0"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>',sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg>',flame:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-4-3-6.5-4-9.5-1.5 2-2 3.5-2 5-1.5-1-2.5-3-2.5-5.5C7 7 5 10.5 5 15a7 7 0 0 0 7 7z"/></svg>'});
 function dateObj(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
 function dayLabel(s){const t=today();if(s===t)return T("今天","Today");if(s===ymdAdd(t,-1))return T("昨天","Yesterday");const d=dateObj(s);return (d.getMonth()+1)+"."+d.getDate()}
 function ringSvg(size,stroke,pct,color,track){const r=(size-stroke)/2,c=2*Math.PI*r,off=c*(1-Math.max(0,Math.min(1,pct)));
@@ -408,7 +410,7 @@ function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+
     +'<p><b>'+T("怎么吃","How to eat it")+'</b>'+T("分到 3–4 餐，每餐 20–40 g，练完那餐别落下。","Spread over 3–4 meals of 20–40 g each, including the one after training.")+'</p>'
     +'<p class="muted">'+T("留空就用推荐值。","Leave blank to follow the recommendation.")+'</p></div>');
   const ib=S.q(".info"),th=S.q(".theory");ib.addEventListener("click",()=>{th.hidden=!th.hidden;ib.setAttribute("aria-expanded",!th.hidden);buzz(6)});
-  S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#pg").value);if(v>0)state.settings.pg=v;else delete state.settings.pg;lsSave();S.close();renderAll();toast(T("蛋白质目标已保存","Protein target saved"))})}
+  S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#pg").value);if(v>0)state.settings.pg=v;else delete state.settings.pg;lsSave();S.close();renderAll();okTick()})}
 /* the ring on the Today card: a short tap steps protein → carbs → fat → veg → calories (remembered), a hold sets that
    one's daily target (settings.pg for protein, settings.dg[k] for the rest; blank follows the default where there is one) */
 const RING=[{k:"p",zh:"蛋白质",en:"Protein",u:"g",c:"var(--sleep)"},{k:"c",zh:"碳水",en:"Carbs",u:"g",c:"var(--third)"},{k:"f",zh:"总脂肪",en:"Fat",u:"g",c:"var(--pull)"},{k:"veg",zh:"蔬菜",en:"Veg",u:"g",c:"var(--good)"},{k:"kcal",zh:"总热量",en:"Calories",u:"kcal",c:"var(--ink)"}];
@@ -426,7 +428,7 @@ function ringSwap(){const r=$("#protRing");if(!r)return;const t=document.createE
 function openTarget(k){if(k==="p"){openProtein();return}const m=RING.find(r=>r.k===k),t=today(),def=ringDef(k,t),own=+((state.settings.dg||{})[k])>0?+state.settings.dg[k]:"";
   const S=p1Sheet(T(m.zh+"目标",m.en+" target"),'<label class="flabel">'+T("每天（"+m.u+"）","Per day ("+m.u+")")+'<input id="dgv" type="number" inputmode="numeric" step="1" min="0" value="'+own+'" placeholder="'+(def!=null?def:"")+'"></label>'
     +(def!=null?'<p class="u-f12 u-mt8 muted">'+(k==="kcal"?T("留空就用当天的消耗。","Leave blank to use the day's burn."):T("留空就用推荐值。","Leave blank to follow the recommendation."))+'</p>':''));
-  S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#dgv").value),dg=Object.assign({},state.settings.dg||{});if(v>0)dg[k]=v;else delete dg[k];state.settings.dg=dg;lsSave();S.close();ringSwap();toast(T(m.zh+"目标已保存",m.en+" target saved"))})}
+  S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#dgv").value),dg=Object.assign({},state.settings.dg||{});if(v>0)dg[k]=v;else delete dg[k];state.settings.dg=dg;lsSave();S.close();ringSwap();okTick()})}
 /* arranging a page's cards, as on Stats: a hold puts the page into editing (cards wiggle): drag one up or down to move
    it, × hides it, + brings a hidden one back, ✓ ends. Each page keeps {order, hidden} in settings (dtiles for Diet,
    ttiles for Training) */
@@ -720,12 +722,12 @@ function shareImgBind(blobOf,name){
   /* in the app the web view can neither download nor share files: the native plugin does both */
   if(IN_APP){const B=window.Capacitor.Plugins.BgNative;
     $("#sheet [data-shsave]").addEventListener("click",async()=>{buzz(10);const data=await blobB64(await blobOf());
-      try{await B.saveFile({data,name,mime:"image/png"});toast(T("图片已存到相册（薄g 文件夹）","Saved to photos (the 薄g album)"))}catch(e){try{await B.share({data,name,mime:"image/png"})}catch(e2){toast(T("存不了，请再试一次","Couldn't save; try again"))}}});
+      try{await B.saveFile({data,name,mime:"image/png"});okTick()}catch(e){try{await B.share({data,name,mime:"image/png"})}catch(e2){toast(T("存不了，请再试一次","Couldn't save; try again"))}}});
     $("#sheet [data-shgo]").addEventListener("click",async()=>{buzz(10);try{await B.share({data:await blobB64(await blobOf()),name,mime:"image/png"})}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}});
     return}
   $("#sheet [data-shsave]").addEventListener("click",async()=>{const blob=await blobOf(),file=new File([blob],name,{type:"image/png"});buzz(10);
     if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
-    const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);toast(T("图片已存到相册","Saved to photos"))});
+    const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);okTick()});
   $("#sheet [data-shgo]").addEventListener("click",async()=>{const blob=await blobOf(),file=new File([blob],name,{type:"image/png"});buzz(10);
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
     toast(T("这个浏览器不能直接分享，先存到相册再发","This browser can't share directly; save it first"))})}
@@ -963,7 +965,7 @@ function coinSheet(shopFirst){const bs=coinBadges(),tot=coinTotal();
       +'<div class="sp"><div class="row"><b class="sp">'+b.name+'</b><span class="n bp">'+(b.pts?'+'+fmt(b.pts):'0')+'</span></div><p class="muted">'+b.what+'</p>'
       +'<div class="bar" style="--c:'+(b.pts?'var(--ac)':'var(--muted)')+';height:6px;margin-top:6px"><i style="width:'+(pct*100)+'%"></i></div>'
       +'<p class="u-f12 u-mt4 muted n">'+(n==null?T('全部拿到','All earned'):T('现在 ','Now ')+b.have+' '+b.unit+T(' · 下一档 ',' · next at ')+n+' '+b.unit)+'</p></div></div>'}).join("");
-  const plans='<div class="shopc"><div class="u-art-plans shopart"></div><div class="sp"><b>'+T('大家写的训练计划','Plans by other users')+'</b><p class="muted">'+T('用户写的训练计划，审核后上架','Training plans written by users, reviewed before they go up')+'</p></div><span class="pill">'+T('即将上线','Coming soon')+'</span></div>';
+  const plans='<div class="shopc"><div class="u-art-plans shopart"></div><div class="sp"><b>'+T('大家写的训练计划','Plans by other users')+'</b><p class="muted">'+T('用户写的训练计划，审核后上架','Training plans written by users, reviewed before they go up')+'</p></div><span class="pill soon" aria-label="'+T('即将上线','Coming soon')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg></span></div>';
   openSheet('<div class="sh-h"><h3>G</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="u-mb16 u-ai-c row"><span class="coinbig">'+COIN+'</span><div class="sp"><div class="big">'+gShow(tot)+'</div></div>'
     +boxBtnHtml()+'</div>'
@@ -1042,7 +1044,7 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +(typeof inboxCount==="function"&&inboxCount()?'<div class="u-mb16 setlist"><button class="opt" data-act="inbox">'+INBOX_ICON+'<span class="sp">'+T('信箱','Inbox')+'</span>'+(inboxUnread()?'<b class="ibadge in">'+inboxUnread()+'</b>':'')+ICON.right+'</button></div>':'')
     +head(T('外观','Appearance'),1)
-    +("fixed" in document.documentElement.dataset?'':'<div class="u-mb8 seg">'+[["auto",T("跟随手机","Phone")],["light",T("亮","Light")],["dark",T("暗","Dark")]].map(([k,l])=>'<button data-act="mode" data-m="'+k+'" aria-pressed="'+(m===k)+'">'+l+'</button>').join("")+'</div>')
+    +("fixed" in document.documentElement.dataset?'':'<div class="u-mb8 seg">'+[["auto",ICON.phone,T("跟随手机","Follow the phone")],["light",ICON.sun,T("亮","Light")],["dark",ICON.moon,T("暗","Dark")]].map(([k,ic,l])=>'<button class="segic" data-act="mode" data-m="'+k+'" aria-pressed="'+(m===k)+'" aria-label="'+l+'">'+ic+'</button>').join("")+'</div>')
     +'<div class="u-mb8 seg langseg" translate="no">'+[["zh","简中"],["zht","繁中"],["en","Eng"]].map(([k,l])=>'<button data-act="lang" data-l="'+k+'" aria-pressed="'+((HANT?"zht":LANG)===k)+'">'+l+'</button>').join("")+'</div>'
     +'<div class="setlist">'+(IN_APP?'<button class="opt" data-act="full" role="switch" aria-checked="'+fullOn()+'">'+ICON.expand+'<span class="sp">'+T('全屏','Full screen')+'</span><span class="sw" aria-hidden="true"></span></button>':'')
     +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('主题 · G 分商店','Themes · barGain store')+'</span><b class="u-f15 n">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button>'
@@ -1114,7 +1116,7 @@ let p1Syncing=false;
 function p1SyncUI(){const d=$("#syncDot");if(!d)return;const on=typeof syncing!=="undefined"&&syncing;d.classList.toggle("spin",on||p1Syncing);
   let ls="";try{ls=localStorage.getItem("tracktor-lastsync")||""}catch(e){}d.classList.toggle("ok",ls.startsWith(today()))}
 async function p1Sync(quiet){if(typeof syncing!=="undefined"&&syncing)return;const sv=typeof stravaOn==="function"&&stravaOn();if(!mcp&&!sv){if(!quiet)promptCorosToken();return}
-  window.P1Quiet=!!quiet;p1Syncing=true;p1SyncUI();try{if(mcp)await doSync();if(sv){const m=await stravaSync();if(m)syncMsg(m)}}finally{p1Syncing=false;window.P1Quiet=false;p1SyncUI();renderAll()}}
+  window.P1Quiet=!!quiet;p1Syncing=true;p1SyncUI();try{if(mcp)await doSync();if(sv){const m=await stravaSync();if(m&&/没同步成|didn't sync/.test(m))syncMsg(m)}}finally{p1Syncing=false;window.P1Quiet=false;p1SyncUI();renderAll()}}
 window.p1Sync=p1Sync;
 /* panel copies of the sync button (.msyncb) show exactly what the header's shows: its light, its turning or breathing */
 function syncMirror(){const d=$("#syncDot"),b=$("#syncBtn");if(!d)return;document.querySelectorAll(".msyncb").forEach(m=>{const x=m.querySelector(".syncdot");if(x)x.className=d.className;m.classList.toggle("ready",!!(b&&b.classList.contains("ready")))})}

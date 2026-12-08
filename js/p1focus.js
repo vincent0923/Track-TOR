@@ -270,7 +270,7 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
 }
 /* save and leave (the door key on every kind of focus page, a held key like any other: data-hold); everything ticked
    is already saved */
-function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y=>y.d)))toast(T("打过的勾都已保存，下次接着练","Your ticks are saved; carry on next time"));closeRun()}
+function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y=>y.d)))okTick();closeRun()}
 /* a move added in the middle of a session (+ at the bottom right; on the iPod next to the door): the moves practised
    before first, then the common ones, then one of the user's own. It joins this session for good (doc.ex, edited), so a
    plan can grow out of what is actually done (free training and a plan of one's own read it back) */

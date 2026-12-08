@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    static volatile float cutTop = 0;
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BgNativePlugin.class);
@@ -32,8 +33,14 @@ public class MainActivity extends BridgeActivity {
             Insets ime = wi.getInsets(WindowInsetsCompat.Type.ime());
             MarginLayoutParams m = (MarginLayoutParams) v.getLayoutParams();
             int bottom = Math.max(bars.bottom, ime.bottom);
-            if (m.leftMargin != bars.left || m.topMargin != bars.top || m.rightMargin != bars.right || m.bottomMargin != bottom) {
-                m.leftMargin = bars.left; m.topMargin = bars.top; m.rightMargin = bars.right; m.bottomMargin = bottom;
+            /* full screen: the status bar is gone but the camera cut-out stays. The page then runs up to the top edge
+               (its own background, not a flat strip) and keeps its content clear of the cut-out itself (--cut-top,
+               BgNativePlugin.cut) */
+            boolean full = !wi.isVisible(WindowInsetsCompat.Type.statusBars());
+            int top = full ? 0 : bars.top;
+            cutTop = full ? bars.top / v.getResources().getDisplayMetrics().density : 0;
+            if (m.leftMargin != bars.left || m.topMargin != top || m.rightMargin != bars.right || m.bottomMargin != bottom) {
+                m.leftMargin = bars.left; m.topMargin = top; m.rightMargin = bars.right; m.bottomMargin = bottom;
                 v.setLayoutParams(m);
             }
             return WindowInsetsCompat.CONSUMED;

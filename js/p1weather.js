@@ -27,7 +27,7 @@ async function wxFetch(force){const w=wxSet();if(!w||w.lat==null)return null;con
     let pm=null;try{const a=await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+w.lat+"&longitude="+w.lon+"&current=pm2_5");if(a.ok){const q=await a.json();pm=q.current&&q.current.pm2_5}}catch(e){}
     const v={at:Date.now(),lat:w.lat,lon:w.lon,code:cur.weather_code,temp:cur.temperature_2m,day:cur.is_day!==0,pm};
     try{localStorage.setItem(WX_K,JSON.stringify(v))}catch(e){}return v}catch(e){return c}}
-function wxLine(c){const w=wxSet();if(!w)return T("还没选城市","No city yet");if(!c||c.code==null)return w.name;
+function wxLine(c){const w=wxSet();if(!w)return "";if(!c||c.code==null)return w.name;
   const i=wxNow(c);return w.name+" · "+T(i.zh,i.en)+(c.temp!=null?" · "+Math.round(c.temp)+"°":"")}
 
 /* ---------- the effect layer ----------
@@ -252,9 +252,9 @@ function openWeather(){const w=wxSet(),on=!!(w&&w.lat!=null);
   const S=p1Sheet(T("天气","Weather"),'<p class="wxnow" id="wxn">'+(wxIcon(wxKind(wxCache()))||wxIcon("sunc"))+'<span>'+esc(wxLine(wxCache()))+'</span></p>'
     +'<button type="button" class="btn ghost wxhere" data-here>'+T("用我现在的位置","Use where I am")+'</button>'
     +'<label class="flabel">'+T("或者搜一个城市","Or search any city")+'<input id="wxq" type="search" autocomplete="off" placeholder="'+T("例如 上海、Tokyo、London","e.g. Shanghai, Tokyo, London")+'"></label><div class="wxres" id="wxr"></div>'
-    +'<p class="eyebrow" style="margin-top:6px">'+T("屏幕效果","Screen effect")+'</p><div class="mode-tabs wxmode" role="group">'+opt("off",T("关","Off"))+opt("auto",T("自动","Auto"))+opt("rain",wxIcon("rain"),T("一直下雨","Always rain"))+opt("snow",wxIcon("snow"),T("一直下雪","Always snow"))+'</div>',
+    +'<p class="eyebrow" style="margin-top:6px">'+T("屏幕效果","Screen effect")+'</p><div class="mode-tabs wxmode" role="group">'+opt("off",ICON.power,T("关","Off"))+opt("auto",ICON.pin,T("跟着城市的天气","Follow the city's weather"))+opt("rain",wxIcon("rain"),T("一直下雨","Always rain"))+opt("snow",wxIcon("snow"),T("一直下雪","Always snow"))+'</div>',
     '<span></span>');
-  const line=async(force)=>{S.q("#wxn span").textContent=T("读取天气…","Getting the weather…");const c=await wxRefresh(force);S.q("#wxn span").textContent=wxLine(c||wxCache())};
+  const line=async(force)=>{const n=S.q("#wxn");n.classList.add("busy");const c=await wxRefresh(force);n.classList.remove("busy");S.q("#wxn span").textContent=wxLine(c||wxCache())};
   S.q("[data-here]").addEventListener("click",()=>{if(!navigator.geolocation){toast(T("这台设备不能定位","This device can't locate"));return}
     S.q("#wxn span").textContent=T("定位中…","Locating…");
     navigator.geolocation.getCurrentPosition(async p=>{const lat=p.coords.latitude,lon=p.coords.longitude;let name=T("我的位置","Where I am");

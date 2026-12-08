@@ -581,7 +581,8 @@ async function spPlayList(p,back){buzz(10);spwWake();if(typeof SFX!=="undefined"
 /* ---------- Settings › Advanced › Spotify ---------- */
 const SP_PASTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8"/></svg>';
 function openMusic(){const mode=spMode(),con=!!SP.tok,cid=spCid();let tab=mode==="demo"?"on":mode;
-  const src='<div class="mode-tabs" role="group" style="margin-bottom:14px">'+[["",T("关","Off")]].concat(IN_APP?[["sys",T("手机播放器","Phone player")],["free",T("免费电台","Free radio")],["on","Spotify"]]:[["free",T("免费电台","Free radio")],["on","Spotify"]]).map(([v,l])=>'<button type="button" data-msrc="'+v+'">'+l+'</button>').join("")+'</div>';
+  /* where the music comes from, as pictures: off, the phone's own player, free radio, Spotify (through its API) */
+  const src='<div class="mode-tabs msrc" role="group" style="margin-bottom:14px">'+[["",ICON.nomusic,T("不放音乐","No music")]].concat(IN_APP?[["sys",ICON.music,T("手机播放器","Phone player")]]:[]).concat([["free",SRC_I.radio,T("免费电台","Free radio")],["on",BRAND.sp+'<i class="apitag">API</i>',"Spotify API"]]).map(([v,ic,l])=>'<button type="button" data-msrc="'+v+'" aria-label="'+l+'">'+ic+'</button>').join("")+'</div>';
   const freeP='<div data-pane="free"><button class="btn wide" type="button" data-frpick>'+T("选台","Pick a channel")+'</button></div>';
   /* connected: the mark, a lit tick and the disconnect key (held); not yet: the Client ID and the connect key */
   const spP='<div data-pane="on">'+(con?'<div class="srchead">'+BRAND.sp+'<span class="sp"><b>Spotify</b></span><span class="thok on" style="margin-left:auto">'+ICON.check+'</span></div>'+srcKeys([["data-spx data-hold",ICON.unlink,T("断开","Disconnect")]])
@@ -602,7 +603,7 @@ function openMusic(){const mode=spMode(),con=!!SP.tok,cid=spCid();let tab=mode==
   const c=S.q("[data-spc]");if(c)c.addEventListener("click",()=>{save();if(!spCid()){toast(T("先填 Client ID","Fill in the Client ID first"));inp.focus();return}if(spMode()==="demo"){spSetMode("");spStop()}spConnect()});
   const x=S.q("[data-spx]");if(x)holdBind(x,()=>{SP.tok=null;spSave();spSetMode("");spStop();spwStop();buzz(18);S.close()});
   S.q("[data-frpick]").addEventListener("click",()=>{S.close();setTimeout(()=>{spOpen();spPlView()},300)});
-  const sg=S.q("[data-sysgrant]");if(sg){if(typeof sysBM==="function"&&sysBM())sysBM().status().then(r=>{if(r.granted){sg.textContent=T("已允许 · 打开播放器","Allowed · open the player");sg.dataset.ok="1"}}).catch(()=>{});
+  const sg=S.q("[data-sysgrant]");if(sg){if(typeof sysBM==="function"&&sysBM())sysBM().status().then(r=>{if(r.granted){sg.textContent=T("打开播放器","Open the player");sg.dataset.ok="1"}}).catch(()=>{});
     sg.addEventListener("click",()=>{if(sg.dataset.ok){S.close();setTimeout(spOpen,300);return}sysBM().grant()})}
   /* off and free radio take effect at once; Spotify only once it is connected */
   S.m.querySelectorAll("[data-msrc]").forEach(b=>b.addEventListener("click",()=>{tab=b.dataset.msrc;buzz(6);show();

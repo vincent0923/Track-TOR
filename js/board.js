@@ -110,7 +110,7 @@ window.drawBoard=drawBoard;window.boardPdf=pdfOf;
 /* ---------- the panel ---------- */
 async function send(blob,name,how){const mime=blob.type;
   if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(blob);
-    if(how==="save"){try{await B.saveFile({data,name,mime});toast(T("图片已存到相册（薄g 文件夹）","Saved to photos (the 薄g album)"));return}catch(e){}}
+    if(how==="save"){try{await B.saveFile({data,name,mime});okTick();return}catch(e){}}
     try{await B.share({data,name,mime})}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
   const file=new File([blob],name,{type:mime});
   if((how!=="save"||/iP(hone|ad|od)/.test(navigator.userAgent))&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
@@ -119,8 +119,8 @@ function openBoard(){let n=getR(),cv=null;
   openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
     +'<div class="seg" data-bdr style="margin-bottom:12px">'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
-    +'<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" type="button" data-bd="save" style="flex:1">'+T('存图','Save')+'</button>'
-    +'<button class="btn ghost" type="button" data-bd="pdf" style="flex:1">PDF</button><button class="btn" type="button" data-bd="share" style="flex:1">'+ICON.share+T('分享','Share')+'</button></div>');
+    +'<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" type="button" data-bd="save" style="flex:1" aria-label="'+T('存图','Save')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>'
+    +'<button class="btn ghost" type="button" data-bd="pdf" style="flex:1">PDF</button><button class="btn" type="button" data-bd="share" style="flex:1" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>');
   const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n);im.src=cv.toDataURL("image/jpeg",.85)};paint();
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});

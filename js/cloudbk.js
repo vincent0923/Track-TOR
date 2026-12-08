@@ -107,7 +107,7 @@ function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cf
   const S=p1Sheet(s.name,body+'<p class="calc-msg">'+T("网址和密钥只存在这台手机上，不进存档。","The address and key stay on this phone and never go into the archive.")+'</p>','<span></span>');
   const clean=id=>k==="gd"?s.clean:s.clean[id];
   S.m.querySelectorAll("[data-cbweb]").forEach(b=>b.addEventListener("click",()=>web(b.dataset.cbweb)));
-  const code=S.q("[data-cbcode]");if(code)code.addEventListener("click",async()=>{buzz(8);const ok=await clipCopy(SCRIPT(cfg().gd.key));if(ok){SFX.tap();toast(T("脚本已复制","Script copied"))}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
+  const code=S.q("[data-cbcode]");if(code)code.addEventListener("click",async()=>{buzz(8);const ok=await clipCopy(SCRIPT(cfg().gd.key));if(ok){SFX.tap();okTick()}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
   const sec=S.q("[data-cbsec]");if(sec)sec.addEventListener("click",()=>{const u=SV.fb.clean.cbu(S.q("#cbu").value||""),h=u.replace(/^https:\/\//,"").split(".")[0].replace(/-default-rtdb$/,"");
     web("https://console.firebase.google.com/project/"+(h||"_")+"/settings/serviceaccounts/databasesecrets")});
   let trying=false;

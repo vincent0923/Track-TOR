@@ -7,7 +7,7 @@
 /* the reset key slot: no room taken while it is empty */
 .ip-rs{display:contents}
 .ip-body{align-content:center;touch-action:none}
-.ipod{position:relative;width:min(100%,372px);height:min(calc(100dvh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),640px);grid-template-rows:auto auto minmax(0,1fr);align-items:center;border-radius:40px;padding:18px 18px 22px;display:grid;justify-items:center;gap:10px;background:var(--ip-body);box-shadow:var(--ip-edge);isolation:isolate}
+.ipod{position:relative;width:min(100%,372px);height:min(calc(100dvh - 110px - var(--sat) - env(safe-area-inset-bottom)),640px);grid-template-rows:auto auto minmax(0,1fr);align-items:center;border-radius:40px;padding:18px 18px 22px;display:grid;justify-items:center;gap:10px;background:var(--ip-body);box-shadow:var(--ip-edge);isolation:isolate}
 .ip-jack{position:absolute;left:13.8cqw;top:-1.05cqw;width:7.2cqw;height:1.2cqw;border-radius:.6cqw .6cqw 0 0;background:linear-gradient(90deg,#8C929A 0%,#EBEEF2 38%,#FFFFFF 52%,#7D838B 100%);box-shadow:inset 0 -.2cqw .2cqw rgba(0,0,0,.25);pointer-events:none;z-index:-2}
 .ip-deco{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--ip-deco,none) 0 0/100% 100% no-repeat;z-index:0}
 .ip-scr{width:100%;border-radius:10px;overflow:hidden;background:#FFFFFF;color:#1B1B1C;border:3px solid var(--ip-bezel);box-shadow:0 1px 0 rgba(255,255,255,.35),inset 0 1px 3px rgba(0,0,0,.12);text-align:left;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Noto Sans SC",sans-serif;color-scheme:light}
@@ -95,7 +95,7 @@ html:root[data-ipod] :is(.btn,.hgo):active{filter:brightness(.92)}
    window 7.6 mm from the top, a 38 mm click wheel centred 75 mm down, its centre button 36% across). Everything inside
    is sized in cqw of the body, 1 mm = 1.618cqw ---------- */
 .ipod.ipod{container-type:inline-size;display:block;padding:0;gap:0;height:auto;aspect-ratio:61.8/103.5;
-  width:min(100%,380px,calc((100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.597));border-radius:9.2%/5.5%}
+  width:min(100%,380px,calc((100dvh - 96px - var(--sat) - env(safe-area-inset-bottom))*.597));border-radius:9.2%/5.5%}
 .ipod .ip-scr{position:absolute;left:7.6cqw;top:12.3cqw;width:84.8cqw;height:64.4cqw;border-width:1.6cqw;border-radius:2.2cqw;display:flex;flex-direction:column}
 .ipod .ip-wheel{position:absolute;left:19.25cqw;top:90.65cqw;width:61.5cqw;margin:0}
 .ipod .ip-ok{inset:32%}
@@ -134,7 +134,7 @@ html:root[data-ipod] :is(.btn,.hgo):active{filter:brightness(.92)}
 /* ---------- the iPod in 3D: a holder with perspective, the face, and four side faces behind its outline ---------- */
 .ip-body{perspective:1500px}
 .ip3d{position:relative;transform-style:preserve-3d;transition:transform .55s var(--spring);will-change:transform;
-  width:min(100%,380px,calc((100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.597));aspect-ratio:61.8/103.5;--T:56px}
+  width:min(100%,380px,calc((100dvh - 96px - var(--sat) - env(safe-area-inset-bottom))*.597));aspect-ratio:61.8/103.5;--T:56px}
 .ip3d.tilting{transition:none}
 .ip3d>.ipod.ipod{width:100%;position:absolute;inset:0;transform:translateZ(0)}
 .ip3d>.ip-sd{position:absolute;display:block;pointer-events:none;backface-visibility:hidden;

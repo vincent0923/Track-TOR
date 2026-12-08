@@ -2,7 +2,10 @@
    calorie maths and the food editor; this file the rest: series for charts, next sessions, records, G, sounds. */
 
 let toastT=0;
-function toast(t){const el=document.getElementById("toast");if(!el)return;el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2200)}
+/* something went fine (saved, copied, connected): a tick pops up where a message would, no words */
+function okTick(){const el=document.getElementById("toast");if(!el)return;el.classList.remove("on");el.innerHTML=typeof ICON!=="undefined"?ICON.check:"✓";el.classList.add("ok");void el.offsetWidth;el.classList.add("on");
+  if(typeof buzz==="function")buzz(10);clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),1300)}
+function toast(t){const el=document.getElementById("toast");if(!el)return;el.classList.remove("ok");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2200)}
 /* v1.02a kept extras by date: move each day into the session done that day, else the latest one before it, else the
    next one (the same as js/train.js, so data opened here first is migrated, not dropped) */
 function moveDatedExtras(byDate){
@@ -144,7 +147,7 @@ function openRecord(key,date,done){
       else if(r&&r.gm&&r.gm[gm]!=null){delete r.gm[gm];if(!Object.keys(r.gm).length)delete r.gm;if(Object.keys(r).every(k=>k==="date"))delete state.metrics[date];lsSave()}}
     else if(v!=null)saveMetric(date,{[key]:v});
     else if(r&&r[key]!=null){delete r[key];if(Object.keys(r).every(k=>k==="date"))delete state.metrics[date];lsSave()}
-    m.remove();renderAll();if(done)done();toast(md(date)+T(" 的记录已保存"," saved"))});
+    m.remove();renderAll();if(done)done();okTick()});
   check();valEl.focus();
 }
 

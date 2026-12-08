@@ -263,8 +263,8 @@ function openDietEntryModal(initDate){
         </label>
 
         <div class="mode-tabs" role="tablist">
-          <button type="button" class="${mode==="total" ? "active" : ""}" data-fmode="total">${T("总热量","Total")}</button>
-          <button type="button" class="${mode==="items" ? "active" : ""}" data-fmode="items">📋 ${T("当日明细","Day details")}</button>
+          <button type="button" class="${mode==="total" ? "active" : ""}" data-fmode="total" aria-label="${T("总热量","Total")}">${ICON.flame}</button>
+          <button type="button" class="${mode==="items" ? "active" : ""}" data-fmode="items" aria-label="${T("当日明细","Day details")}">${ICON.list}</button>
         </div>
 
         ${mode==="total" ? `
@@ -503,7 +503,7 @@ function openDietEntryModal(initDate){
       syncFormFromDOM();
       if(mode === "total" && !applyTotal(true)) return;
       commitDay();
-      toast(T("饮食记录已保存","Diet log saved"));
+      okTick();
       closeIt();
     });
   }

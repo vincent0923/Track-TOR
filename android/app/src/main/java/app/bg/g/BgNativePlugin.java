@@ -26,6 +26,11 @@ public class BgNativePlugin extends Plugin {
             call.resolve();
         });
     }
+    /* how far the camera cut-out reaches into the page while in full screen (CSS px; 0 otherwise), see MainActivity */
+    @PluginMethod
+    public void cut(PluginCall call) {
+        com.getcapacitor.JSObject r = new com.getcapacitor.JSObject(); r.put("top", MainActivity.cutTop); call.resolve(r);
+    }
     /* the system bars wear the page's own colour (theme-color, which follows the theme), with dark or light icons */
     @PluginMethod
     public void bars(PluginCall call) {

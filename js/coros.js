@@ -39,7 +39,6 @@ async function backfill(flag,first,fetchRange,saveRow,has,what){
   let added=0,earliest=null;
   for(let k=0;k<24;k++){
     const start=new Date(end);start.setDate(start.getDate()-59);
-    syncMsg(T("正在回填更早的"+what+"："+ymdOf(start).slice(0,6)+"…","Backfilling older "+what+": "+ymdOf(start).slice(0,6)+"…"));
     let rows;try{rows=await fetchRange(ymdOf(start),ymdOf(end))}catch(e){break}
     if(!rows.length){try{localStorage.setItem(LS+flag,"done")}catch(e){}break}
     for(const x of rows){if(!has(x)){saveRow(x);added++}}
@@ -171,7 +170,7 @@ document.addEventListener("click",e=>{
     try{
       const msg=(await CHART_SYNC[b.dataset.csync]()).replace(/^[；;]\s*/,"");
       const bad=/失败|未识别|没有读到|failed|unrecognised|no sleep/i.test(msg);
-      lsSave();renderAll();syncMsg(msg);sfx(bad?"syncfail":"syncok");return !bad;
+      lsSave();renderAll();if(bad)syncMsg(msg);sfx(bad?"syncfail":"syncok");return !bad;
     }catch(err){
       sfx("syncfail");
       if(err&&err.code==="needs_reauth"){syncMsg(T("高驰授权已失效，请重新授权。","COROS authorization expired — please authorize again."));promptCorosToken()}
@@ -214,7 +213,7 @@ async function doSync(){
       const r = await pullSheetQuiet({ silent:true });
       msg += r.ok ? T("；饮食 "+r.rows+" 条 / "+r.days+" 天", "; diet "+r.rows+" rows / "+r.days+" days") : T("；饮食表读取失败", "; diet table couldn't be read");
     }
-    lsSave();renderAll();syncMsg(msg);sfx("syncok");
+    lsSave();renderAll();if(/失败|couldn't/.test(msg))syncMsg(msg);sfx("syncok");
     try{const d=new Date();localStorage.setItem(SYNC_K,today()+" "+pad(d.getHours())+":"+pad(d.getMinutes()))}catch(e){}
   }catch(e){
     sfx("syncfail");
@@ -389,7 +388,7 @@ function promptCorosToken(){
     const msgEl = mask.querySelector("#corosAuthMsg");
     btn.disabled = true;
     regionSel.disabled = true;
-    btn.textContent = T("正在准备登录…","Preparing login…");
+    btn.classList.add("busy");
     msgEl.textContent = "";
     try{
       /* 整个授权过程固定用这个区域 */
@@ -410,7 +409,7 @@ function promptCorosToken(){
       }catch(e){}
 
       /* 2. 打开登录链接 */
-      btn.textContent = IN_APP?T("请在浏览器里登录高驰…","Log in to COROS in the browser…"):T("请在新窗口登录高驰…","Log in to COROS in the new window…");
+      
       msgEl.textContent = IN_APP?T("登录并授权后回到薄g，会自动连接。","Log in and authorize, then come back to bG; it connects by itself."):T("新窗口已打开，请登录并授权。完成后会自动连接。","A new window opened — log in and authorize. It will auto-connect.");
       const loginWin = window.open(loginUrl, "_blank");
 
@@ -455,7 +454,7 @@ function promptCorosToken(){
     }catch(e){
       btn.disabled = false;
       regionSel.disabled = false;
-      btn.textContent = T("授权登录高驰账号","Authorize COROS account");
+      btn.classList.remove("busy");
       msgEl.textContent = T("授权失败：","Authorization failed: ") + (e.message || e) + T("。稍等一分钟再试，或换个区域。",". Wait a minute and retry, or try another region.");
       syncMsg(T("授权失败。稍等一分钟再试，或换个区域。","Authorization failed. Wait a minute and retry, or try another region."));
     }
@@ -482,7 +481,7 @@ async function handleCorosCallback(){
     if(!pend || !pend.verifier || !pend.clientId) return false;
     if(pend.state && st && st !== pend.state) return false;
     /* 换 token */
-    syncMsg(T("授权成功，正在获取令牌…","Authorized — fetching token…"));
+    
     const issuer = pend.issuer || corosIssuer();
     const tkResp = await corosExchangeCode(issuer, pend.clientId, code, pend.verifier);
     const tk = {
@@ -504,7 +503,7 @@ async function handleCorosCallback(){
     }
     await connectMcp();
     if(mcpReady){
-      syncMsg(T("高驰已连接，正在同步…","COROS connected — syncing…"));
+      okTick();
       p1Sync();
     }
     return true;

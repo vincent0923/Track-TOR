@@ -39,7 +39,10 @@ try{const A=window.Capacitor.Plugins.App;A.addListener("backButton",()=>{
   if(typeof cur!=="undefined"&&cur!=="train"){show("train",true);return}
   A.minimizeApp()})}catch(e){}
 /* full screen as it was left (Settings › Look) */
-addEventListener("load",()=>{if(typeof fullApply==="function")fullApply()});
+/* in full screen the page runs up to the top edge; its content keeps clear of the camera cut-out (MainActivity) */
+function cutSync(){try{const P=window.Capacitor.Plugins.BgNative;if(P&&P.cut)P.cut().then(r=>document.documentElement.style.setProperty("--cut-top",((r&&+r.top)||0)+"px")).catch(()=>{})}catch(e){}}
+addEventListener("resize",()=>{cutSync();setTimeout(cutSync,400)});
+addEventListener("load",()=>{if(typeof fullApply==="function")fullApply();setTimeout(cutSync,300)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof fullApply==="function"&&fullOn())fullApply()});
 /* a text box tapped in a panel: once the keyboard is up (the page has shrunk above it, MainActivity), bring the
    box into the middle of what's left */
@@ -60,7 +63,7 @@ window.appIcon=id=>{try{window.Capacitor.Plugins.BgNative.icon({id})}catch(e){}}
 if(window.p1Reg)p1Reg("hc",()=>{const S=p1Sheet("Health Connect","",'<span></span>'),box=document.createElement("div");S.q(".form-body").appendChild(box);
   const draw=async()=>{let s={available:false,granted:0};try{s=await HC.status()}catch(e){}
     const on=hcOn()&&s.granted,about=T("同步时读最近 30 天的体重、步数、活动热量、睡眠时长、静息心率和 HRV，只补高驰和手动没记的天。断开后读进来的数据都保留。","Each sync reads the last 30 days of weight, steps, active calories, sleep, resting HR and HRV, filling only days COROS and you left empty. Disconnecting keeps what it brought in.");
-    if(on){box.innerHTML=srcHead(BRAND.hc,"Health Connect",T("已连接","Connected"),about)+srcKeys([["data-hcsync",ICON.sync,T("现在读一次","Read now"),1],["data-hc data-hold",ICON.unlink,T("断开","Disconnect")]]);srcBind({q:x=>box.querySelector(x)});
+    if(on){box.innerHTML=srcHead(BRAND.hc,"Health Connect",SRC_ON(),about)+srcKeys([["data-hcsync",ICON.sync,T("现在读一次","Read now"),1],["data-hc data-hold",ICON.unlink,T("断开","Disconnect")]]);srcBind({q:x=>box.querySelector(x)});
       box.querySelector("[data-hcsync]").addEventListener("click",async()=>{buzz(8);toast(await hcFill(true)||T("没有要补的数据","Nothing to fill in"))})}
     else box.innerHTML='<p class="calc-msg">'
       +(!s.available?T("这台手机还没有 Health Connect（安卓 14 起是系统自带的，更早的要从应用商店装）。","This phone doesn't have Health Connect yet (built in from Android 14; install it from the store on older phones).")
