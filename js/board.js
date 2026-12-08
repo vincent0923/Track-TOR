@@ -20,14 +20,15 @@ function boardData(n){const to=today(),from=n?ymdAdd(to,-(n-1)):firstDay(),days=
   Object.entries(state.sessions||{}).forEach(([sid,s])=>{if(!s||!BYID[sid]||!inR(s.date,from,to))return;
     const tick=a=>(a||[]).forEach(x=>{if(x&&x.d)sets++});if(s.done)sess++;Object.values(s.sets||{}).forEach(tick);(s.xs||[]).forEach(it=>tick(it.sets))});
   Object.values(state.dayx||{}).forEach(x=>{if(x&&inR(x.date,from,to))(x.xs||[]).forEach(it=>(it.sets||[]).forEach(z=>{if(z&&z.d)sets++}))});
-  const marks=dayMarks(),tdays=Object.keys(marks).filter(d=>inR(d,from,to));
+  /* training counts from the first day trained inside the range, not from the first record of any kind */
+  const marks=dayMarks(),tdays=Object.keys(marks).filter(d=>inR(d,from,to)),tFrom=tdays.length?tdays.reduce((a,b)=>a<b?a:b):from,tSpan=Math.round(dnum(to)-dnum(tFrom))+1;
   /* a line over the range, starting from the last value before it when there is one */
   const span=pts=>{const before=pts.filter(p=>p.date<from).pop(),inside=pts.filter(p=>inR(p.date,from,to));
     const all=(before?[before]:[]).concat(inside);return all.length?{pts:all,a:all[0].y,b:all[all.length-1].y,n:inside.length}:null};
   const main=span(mainSeries()),wt=span(avg7(wtMerged())),waist=span(series("waist"));
   const last=ymdAdd(to,-1),food=[],gaps=[];for(let d=from;d<=to;d=ymdAdd(d,1)){const a=intakeOf(d);if(a!=null&&a>0)food.push(a);if(d<=last){const g=dietGapOf(d);if(g!=null)gaps.push(g)}}
   const rec=k=>{const v=series(k).filter(p=>inR(p.date,from,to)).map(p=>p.y);return v.length?avg(v):null};
-  return {from,to,days,sess,sets,tdays:tdays.length,perWeek:tdays.length/Math.max(1,days/7),marks,main,wt,waist,
+  return {from,to,days,sess,sets,tdays:tdays.length,perWeek:tdays.length/Math.max(1,tSpan/7),tFrom,marks,main,wt,waist,
     food:{n:food.length,avg:avg(food),gap:gaps.length?gaps.reduce((s,v)=>s+v,0):null},sleep:rec("sleep"),hrv:rec("hrv"),rhr:rec("rhr")}}
 /* ---------- the picture ---------- */
 function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K=shColors(),W=1080,P=56,G=24,CW=W-2*P,cv=document.createElement("canvas"),c=cv.getContext("2d");
@@ -54,21 +55,21 @@ function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K
   S.push({h:200,draw:y=>{tx(T("薄g","bG"),P,y+44,"800 34px "+F,K.ac);tx(T("我的训练看板","My training board"),P,y+124,"800 68px "+F,K.ink);tx(rangeTxt(),P,y+178,"600 30px "+F,K.muted)}});
   const tw=(CW-G)/2,th=176;
   if(has("train"))S.push({h:th*2+G,draw:y=>{[[T("训练","Sessions"),fmt(D.sess),T("次","")],[T("练了","Training days"),fmt(D.tdays),T("天","days")],
-      [T("完成","Sets done"),fmt(D.sets),T("组","sets")],[T("每周","A week"),(Math.round(D.perWeek*10)/10).toFixed(1),T("天","days")]].forEach(([l,v,u],i)=>{
+      [T("完成","Sets done"),fmt(D.sets),T("组","sets")],[T("每周","A week"),(Math.round(D.perWeek*10)/10).toFixed(1),T("练","sessions")]].forEach(([l,v,u],i)=>{
       const x=P+(i%2)*(tw+G),yy=y+Math.floor(i/2)*(th+G);card(x,yy,tw,th);head(l,x+32,yy+56);big(v,u,x+32,yy+140,76)})}});
   /* the calendar: in a short range a month's page (a row a week, Monday first, the weekdays on top); in a longer one
      weeks as columns, Monday on top. A day in the colour of what was trained (two kinds split corner to corner),
      extra practice only as a ring */
-  if(has("train")){const mon=d=>{const o=dateObj(d),k=(o.getDay()+6)%7;return ymdAdd(d,-k)};let start=mon(D.from);let wks=Math.round((dnum(mon(D.to))-dnum(start))/7)+1;
+  if(has("train")){const mon=d=>{const o=dateObj(d),k=(o.getDay()+6)%7;return ymdAdd(d,-k)};let start=mon(D.tFrom);let wks=Math.round((dnum(mon(D.to))-dnum(start))/7)+1;
     if(wks>104){start=ymdAdd(mon(D.to),-103*7);wks=104}
     const page=wks<=6,cols=page?7:wks,rows=page?wks:7,inner=CW-64,gap=page?12:cols>40?3:cols>20?5:8;
     const cs=Math.min(page?96:72,(inner-(cols-1)*gap)/cols),gw=cols*cs+(cols-1)*gap,gh=rows*cs+(rows-1)*gap,top=page?140:96;
-    const kinds=[...new Set(Object.entries(D.marks).filter(([d])=>inR(d,D.from,D.to)).flatMap(([,s])=>[...s]).filter(k=>k!=="x"))].sort((a,b)=>planKinds().indexOf(a)-planKinds().indexOf(b));
+    const kinds=[...new Set(Object.entries(D.marks).filter(([d])=>inR(d,D.tFrom,D.to)).flatMap(([,s])=>[...s]).filter(k=>k!=="x"))].sort((a,b)=>planKinds().indexOf(a)-planKinds().indexOf(b));
     const ch=top+gh+(kinds.length?76:32);
     S.push({h:ch,draw:y=>{card(P,y,CW,ch);head(T("训练日历","Training calendar"),P+32,y+60);
       const x0=P+32+(inner-gw)/2,y0=y+top,r=Math.min(cs*.28,16);
       if(page)(LANG==="en"?["M","T","W","T","F","S","S"]:["一","二","三","四","五","六","日"]).forEach((w,i)=>tx(w,x0+i*(cs+gap)+cs/2,y0-20,"600 26px "+F,K.muted,"center"));
-      for(let w=0;w<wks;w++)for(let k=0;k<7;k++){const d=ymdAdd(start,w*7+k);if(d>D.to||!inR(d,D.from,D.to))continue;
+      for(let w=0;w<wks;w++)for(let k=0;k<7;k++){const d=ymdAdd(start,w*7+k);if(d>D.to||!inR(d,D.tFrom,D.to))continue;
         const x=x0+(page?k:w)*(cs+gap),yy=y0+(page?w:k)*(cs+gap),m=D.marks[d],ks=m?[...m].filter(z=>z!=="x"):[];
         c.save();c.beginPath();c.roundRect(x,yy,cs,cs,r);c.clip();
         if(ks.length){c.fillStyle=KC[ks[0]]||K.ac;c.fillRect(x,yy,cs,cs);if(ks[1]){c.fillStyle=KC[ks[1]]||K.ac;c.beginPath();c.moveTo(x+cs,yy);c.lineTo(x+cs,yy+cs);c.lineTo(x,yy+cs);c.fill()}}
