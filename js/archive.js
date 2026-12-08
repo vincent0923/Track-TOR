@@ -55,7 +55,7 @@ function archiveRows(o){o=o||{};const j=pack(),rows=[],cats=new Set(o.cats||ARCH
   if(s0.b)me([T("出生","Born"),s0.b]);
   if(s0.h)me([T("身高","Height"),s0.h,"cm"]);
   try{const mx=mainEx();if(mx)put("",GL,T("主项","Main lift"),T(mx.zh,mx.en||mx.zh),mx.unit?U(mx.unit):"","","")}catch(e){}
-  [["p",T("主项目标","Main lift goal"),""],["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"],["fat",T("目标体脂","Goal body fat"),"%"]].forEach(([k,l,u])=>{if(s0[k]!=null)put("",GL,l,s0[k],u,"","")});
+  [["p",T("主项目标","Main lift goal"),""],["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"],["fat",T("目标减脂","Fat-loss goal"),"kg"]].forEach(([k,l,u])=>{if(s0[k]!=null)put("",GL,l,s0[k],u,k==="fat"?T("要减掉的脂肪公斤数，不是体脂率","kg of fat to lose, not a body-fat percentage"):"","")});
   if(has("train")){Object.entries(j.s||{}).forEach(([k,v])=>{if(from&&!v[1])return;const sid=archSid(k),p=BYID[sid],pe=j.pe&&j.pe[k],ex=(pe?pe[0]:baseEx(sid))||[],d=archD6(v[1]);
     put(d,TR,p?LAB(p):k,v[0],v[0]?T("完成","done"):T("没练完","unfinished"),v[2]||"","s:"+k+" "+JSON.stringify({n:(v[3]||[]).length}));
     if(pe)put(d,T("训练计划","Plan"),ex.map(e=>N(e)).join(" · "),"","","","p:"+k+" "+JSON.stringify(pe));
@@ -116,7 +116,11 @@ async function archiveMd(o){o=o||{};const cats=new Set(o.cats||ARCH_CATS.map(c=>
   if(s0.b)li(T("出生","Born"),s0.b);if(s0.h)li(T("身高","Height"),s0.h+" cm");
   try{if(typeof bmrOfDate==="function")li(T("基础代谢","Resting metabolism (BMR)"),Math.round(bmrOfDate(td))+" kcal "+T("（Mifflin-St Jeor，按最近的体重；「估算消耗」用它，每天按当天体重算）","(Mifflin-St Jeor at the latest weight; Estimated burn uses it, at each day's weight)"))}catch(e){}
   try{const mx=mainEx(),mn=T(mx.zh,mx.en||mx.zh),u=mx.unit?U(mx.unit):"";li(T("主项","Main lift"),mn);if(s0.p!=null)li(T("主项目标","Main lift goal"),T("单组 "+s0.p+" "+u,s0.p+" "+u+" in one set"))}catch(e){}
-  [["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"],["fat",T("目标体脂","Goal body fat"),"%"]].forEach(([k,l,u])=>{if(s0[k]!=null)li(l,s0[k]+" "+u)});
+  [["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"]].forEach(([k,l,u])=>{if(s0[k]!=null)li(l,s0[k]+" "+u)});
+  /* the fat goal is kilograms of fat to lose (the calorie gap since the first food log, 7700 kcal a kg), not a body-fat percentage */
+  if(s0.fat!=null){let g=null;try{g=gapAllTime()}catch(e){}const now=g?(g.s/7700).toFixed(1):null;
+    li(T("目标减脂","Fat-loss goal"),T("减掉 "+s0.fat+" kg 脂肪（不是体脂率；按记饮食以来累计的热量缺口算，7700 千卡约 1 kg"+(now!=null?"，现在约 "+now+" kg":"")+"）",
+      "lose "+s0.fat+" kg of fat (not a body-fat percentage; counted from the calorie gap since food logging began, 7700 kcal ≈ 1 kg"+(now!=null?"; about "+now+" kg so far":"")+")"))}
   if(L.length)md+="## "+T("个人资料和目标","Profile and goals")+"\n\n"+L.join("\n")+"\n\n";
   if(has("train")){const tr=[],xr=[];
     PROGRAM.map(p=>[p,state.sessions[p.sid]]).filter(([p,d])=>d&&d.done&&inD(d.date)).sort((a,b)=>a[1].date<b[1].date?-1:a[1].date>b[1].date?1:0).forEach(([p,doc])=>{let first=true;
