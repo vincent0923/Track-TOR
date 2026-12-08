@@ -1409,7 +1409,6 @@ html.vt-page main{view-transition-name:page}
 #lysub.drag .ls-grip{opacity:.9;color:var(--ac)}
 
 .pill.dsave svg{width:16px;height:16px}
-.ly-in p.ly-src{font-size:12px;font-weight:600;color:var(--muted);padding-bottom:12px}
 /* the progress bar can be dragged to a point in the song (when the player allows it); a timed lyric line can be tapped */
 .sp-prog.seek{position:relative;height:6px;cursor:pointer;touch-action:none;overflow:visible}
 .sp-prog.seek::after{content:"";position:absolute;inset:-14px 0}
@@ -1417,7 +1416,7 @@ html.vt-page main{view-transition-name:page}
 .sp-prog.seek i::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:var(--ac);transform:scale(0);transition:transform .2s var(--spring)}
 .sp-prog.seek.drag i::after,.sp-prog.seek:active i::after{transform:scale(1)}
 .sp-prog.drag{height:9px}
-.sp-lyr.sync .ly-in p:not(.ly-src):not(.gap){cursor:pointer}
+.sp-lyr.sync .ly-in p:not(.gap){cursor:pointer}
 #lysub .ls-gone{pointer-events:none;justify-self:center;margin:0}
 /* AI photo logging keys in the food log's title row */
 .mask .sheet>h3 .ai-keys{display:flex;gap:4px;margin-left:auto}

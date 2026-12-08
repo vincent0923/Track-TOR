@@ -429,7 +429,6 @@ async function lyrFetch(title0,artist0,dur){const title=lyrClean(title0),artist=
   LY.last={t:title0,from:plain?plain[1]:"",tried,fail:LY.fail};return plain?plain[0]:null}
 /* the lyrics of the song playing, once per song: the player's own, else looked up; both views read LY.cache */
 /* "from NetEase": where a song's lyrics came from, shown where the lyrics start */
-function lyrFrom(r){if(!r||!r.src)return "";if(r.src==="player")return T("来自播放器","From the player");const x=LY_SRC.find(y=>y.id===r.src);return x?T("来自"+(/^[A-Za-z]/.test(x.n[0])?" ":"")+x.n[0],"From "+x.n[1]):""}
 function lyrLoad(s,key){if(s.lyr&&!LY.cache.get(key)){const r=lyrLrc(s.lyr);if(r){r.src="player";LY.cache.set(key,r);return}}if(LY.cache.has(key)&&!(LY.cache.get(key)===null&&Date.now()-(LY.missAt[key]||0)>180000))return;LY.cache.set(key,undefined);
   lyrFetch(s.title,s.artist,s.dur).then(r=>{LY.cache.set(key,r);if(!r)LY.missAt[key]=Date.now();LY.key="";if(SP.st&&(SP.st.title+"|"+SP.st.artist)===key)lyrPaint()})}
 /* ---------- lyrics as subtitles: the key on the mini player puts the line being sung (and the next, faint) over the
@@ -467,26 +466,25 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
      when nothing was found) */
   if(!r||!r.lines.length){const k=r&&r.inst?-8:-5;if(LS_SUB.at===k&&LS_SUB.key===key)return;put("","",k);el.classList.remove("quiet");
     cur.innerHTML='<span class="ls-none" role="img" aria-label="'+(k===-8?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics for this song'))+'">'+(k===-8?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>'))+'</span>';return}
-  if(LS_SUB.srcK!==key){LS_SUB.srcK=key;LS_SUB.srcAt=Date.now()}const from=lyrFrom(r),fresh=from&&Date.now()-LS_SUB.srcAt<3000;
-  if(!r.sync){const w=r.lines.find(l=>l.w)?.w||"";put(fresh?from:w,fresh?w:"",fresh?-7:-6);return}
+  if(!r.sync){const w=r.lines.find(l=>l.w)?.w||"";put(w,"",-6);return}
   const now=(spNow()||0)+300;let i=-1;for(let k=0;k<r.lines.length&&r.lines[k].t<=now;k++)i=k;
   const nxt=r.lines.slice(i+1).find(l=>l.w);
-  if(i<0||fresh){put(from||(i>=0?r.lines[i].w:""),i>=0?r.lines[i].w:(nxt?nxt.w:""),fresh?-8-i:-8);return}
+  if(i<0){put("",nxt?nxt.w:"",-9);return}
   put(r.lines[i].w,nxt?nxt.w:"",i)}
 function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)return;w.classList.toggle("lyr",LY.on);clearInterval(LY.t);if(!LY.on)return;
   const box=w.querySelector(".sp-lyr"),s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");
   /* a tap on a timed line jumps the song there */
-  if(!box._seek){box._seek=1;box.addEventListener("click",e=>{const p=e.target.closest(".ly-in p:not(.ly-src)");if(!p)return;const r=LY.cache.get(LY.key);if(!r||!r.sync)return;
-    const i=[...box.querySelectorAll(".ly-in p:not(.ly-src)")].indexOf(p),l=r.lines[i];if(l&&spSeek(l.t)){SFX.tap();buzz(6)}})}
+  if(!box._seek){box._seek=1;box.addEventListener("click",e=>{const p=e.target.closest(".ly-in p");if(!p)return;const r=LY.cache.get(LY.key);if(!r||!r.sync)return;
+    const i=[...box.querySelectorAll(".ly-in p")].indexOf(p),l=r.lines[i];if(l&&spSeek(l.t)){SFX.tap();buzz(6)}})}
   const show=r=>{if(LY.key===key&&box.dataset.k===key)return;LY.key=key;LY.at=-1;box.dataset.k=key;box.classList.toggle("sync",!!(r&&r.sync));
     box.innerHTML=r===undefined?'<p class="ly-msg muted">…</p>':!r||!r.lines.length?'<p class="ly-msg muted"><span class="ls-none" role="img" aria-label="'+(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics found for this song'))+'">'+(r&&r.inst?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>'))+'</span></p>'
-      :'<div class="ly-in">'+(lyrFrom(r)?'<p class="ly-src">'+esc(lyrFrom(r))+'</p>':'')+r.lines.map(l=>l.w?'<p>'+esc(l.w)+'</p>':'<p class="gap"></p>').join("")+'</div>';box.scrollTop=0};
+      :'<div class="ly-in">'+r.lines.map(l=>l.w?'<p>'+esc(l.w)+'</p>':'<p class="gap"></p>').join("")+'</div>';box.scrollTop=0};
   if(!s.title||SP.demo){LY.key="";box.dataset.k="";box.innerHTML='<p class="ly-msg muted">'+T('没有在放的歌','Nothing playing')+'</p>';return}
   lyrLoad(s,key);show(LY.cache.get(key));
   LY.t=setInterval(lyrSync,250);lyrSync()}
 function lyrSync(){const box=document.querySelector(".sheet.on .sp-lyr.sync");if(!box){if(!document.querySelector(".sheet.on .sp-lyr"))clearInterval(LY.t);return}
   const r=LY.cache.get(LY.key);if(!r||!r.sync)return;const now=(spNow()||0)+300;let i=-1;for(let k=0;k<r.lines.length&&r.lines[k].t<=now;k++)i=k;if(i===LY.at)return;LY.at=i;
-  const ps=box.querySelectorAll(".ly-in p:not(.ly-src)");ps.forEach((p,k)=>p.classList.toggle("on",k===i));const p=ps[Math.max(0,i)];
+  const ps=box.querySelectorAll(".ly-in p");ps.forEach((p,k)=>p.classList.toggle("on",k===i));const p=ps[Math.max(0,i)];
   if(p)box.scrollTo({top:p.offsetTop-box.clientHeight/2+p.offsetHeight/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
 function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(!f)return;if(LY.on)lyrPaint();SP.view="player";f.classList.toggle("sys",!!SP.sys);const s=SP.st||{};
   f.innerHTML=spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||T("Spotify 没在播放","Nothing playing"))+'</b><span class="muted">'+esc(s.artist||"")+'</span><button class="mini sp-lyb'+(LY.on?' on':'')+'" data-lyr aria-pressed="'+LY.on+'" aria-label="'+T('歌词','Lyrics')+'">'+LY_ICON+'</button></div>'
