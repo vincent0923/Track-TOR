@@ -3,8 +3,12 @@
 
 Hashes every css/js file and writes the first 8 hex digits into the ?v= part of the
 <link>/<script> URLs in index.html, so a new page can never load old scripts or styles
-from a browser, phone or CDN cache."""
-import hashlib, pathlib, re, sys
+from a browser, phone or CDN cache.
+
+Each theme file (css/themes/<id>.css) gets its own hash instead, and css/themes/manifest.json lists
+them with the page's version (#ver): the app compares these to update themes over the air
+(js/themeota.js)."""
+import hashlib, json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
 files = sorted(list((root / "css").glob("*.css")) + list((root / "js").glob("*.js")))
@@ -13,11 +17,20 @@ for f in files:
     h.update(f.name.encode()); h.update(f.read_bytes())
 stamp = h.hexdigest()[:8]
 
+tdir = root / "css" / "themes"
+th = {f.stem: hashlib.sha1(f.read_bytes()).hexdigest()[:8] for f in sorted(tdir.glob("*.css"))}
+
 changed = False
 for name in ("index.html",):
     page = root / name
     html = page.read_text(encoding="utf-8")
     new = re.sub(r'((?:href|src)="(?:css|js)/[\w.-]+\.(?:css|js))(?:\?v=[0-9a-f]+)?"', r'\1?v=' + stamp + '"', html)
+    new = re.sub(r'(href="css/themes/([\w-]+)\.css)(?:\?v=[0-9a-f]+)?"', lambda m: m.group(1) + '?v=' + th[m.group(2)] + '"', new)
     if new != html:
         page.write_text(new, encoding="utf-8"); changed = True
 print("stamp", stamp, "(updated)" if changed else "(unchanged)")
+ver = re.search(r'<span id="ver"[^>]*>([^<]+)<', (root / "index.html").read_text(encoding="utf-8")).group(1).strip()
+man = tdir / "manifest.json"
+txt = json.dumps({"ver": ver, "th": th}, separators=(",", ":"), sort_keys=True) + "\n"
+if not man.exists() or man.read_text(encoding="utf-8") != txt:
+    man.write_text(txt, encoding="utf-8"); print("themes manifest updated")

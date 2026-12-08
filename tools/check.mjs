@@ -27,8 +27,14 @@ for(const f of js){try{new vm.Script(fs.readFileSync(path.join(ROOT,"js",f),"utf
 if(!bad)ok(js.length+" js files parse");
 
 /* 2b. size scale: font sizes, radii and spacing in css/p1.css stay on the steps in tools/scale.mjs */
-{const {scan}=await import("./scale.mjs");const r=scan(fs.readFileSync(path.join(ROOT,"css/p1.css"),"utf8"));
-  if(r.bad.length)fail("css/p1.css: "+r.bad.length+" size(s) off the scale (node tools/scale.mjs lists them, --snap fixes them): "+r.bad.slice(0,5).join(", "));else ok("sizes on the scale")}
+{const {scan}=await import("./scale.mjs");const files=["css/p1.css",...fs.readdirSync(path.join(ROOT,"css/themes")).filter(f=>f.endsWith(".css")).map(f=>"css/themes/"+f)];let bad=0;
+  for(const f of files){const r=scan(fs.readFileSync(path.join(ROOT,f),"utf8"));if(r.bad.length){bad++;fail(f+": "+r.bad.length+" size(s) off the scale (node tools/scale.mjs lists them, --snap fixes them): "+r.bad.slice(0,5).join(", "))}}
+  if(!bad)ok("sizes on the scale")}
+/* 2c. themes over the air: every theme has its file, its <link data-th> and a manifest entry with the page version */
+{const man=JSON.parse(fs.readFileSync(path.join(ROOT,"css/themes/manifest.json"),"utf8")),html=fs.readFileSync(path.join(ROOT,"index.html"),"utf8"),ver=(/<span id="ver"[^>]*>([^<]+)</.exec(html)||[])[1];
+  const linked=[...html.matchAll(/href="css\/themes\/([\w-]+)\.css\?v=([0-9a-f]+)" data-th="([\w-]+)"/g)];
+  const bad=linked.filter(m=>m[1]!==m[3]||man.th[m[1]]!==m[2]).map(m=>m[1]);
+  if(man.ver!==ver||bad.length||linked.length!==Object.keys(man.th).length)fail("css/themes: manifest out of step (run python3 tools/stamp.py)"+(bad.length?": "+bad.join(", "):""));else ok("theme files and manifest in step")}
 
 /* 3. browser */
 let pw=null;try{pw=require("playwright")}catch(e){}

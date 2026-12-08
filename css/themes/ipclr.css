@@ -1,0 +1,23 @@
+/* clear cobalt (63292) */
+:root[data-theme="ipclr"]{--mt:#4576CB;--mt2:#21468E;--bg:#EDF1F7;--glow:none;--card:#FFFFFF;--line:rgba(20,45,95,.08);--sub:#F0F4FA;--seg:#E1E8F3;--dark:linear-gradient(160deg,#2D56A6 0%,#1B3874 100%);--dark-solid:#22458C;--dark-line:rgba(255,255,255,.15);--track:rgba(255,255,255,.24);--ink:#142038;--muted:#4C5E7E;--ac:#2858B8;--on-ac:#fff;--ac-soft:rgba(40,88,184,.14);--ac-text:#1D489E;--st1:rgba(40,88,184,.24);--st2:rgba(40,88,184,.6);--push:#2858B8;--pull:#E68A2E;--third:#7E8EA8;--good:#2E9B5E;--bad:#D93B30;--sleep:#7C6CD8;
+  --cl-sh:14,34,78;
+  --cl-wheel:radial-gradient(120% 90% at 45% 18%,#315FB6 0%,#234B98 55%,#1A3A78 100%);
+  --cl-center:radial-gradient(100% 100% at 48% 28%,#2D58A8 0%,#22468A 60%,#19366E 100%);--ip-wl:#FFFFFF;
+  --disp:-apple-system,BlinkMacSystemFont,"Inter Tight","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;color-scheme:light}
+:root.glass[data-theme="ipclr"]{--gl-dock:#F1F4F9;--gl-mp:#F1F4F9}
+:root[data-theme="ipclr"][data-mode="dark"]{--mt:#234484;--mt2:#102248;--bg:#0B101A;--card:#141C2B;--sub:#1B2538;--seg:#1B2538;--ac:#669DF2;--on-ac:#091529;--ac-soft:rgba(102,157,242,.18);--ac-text:#8FB8F8;--push:#669DF2;--pull:#E8A04A;--cl-wheel:radial-gradient(120% 90% at 45% 18%,#264B92 0%,#1C3A74 55%,#142B58 100%);--cl-center:radial-gradient(100% 100% at 48% 28%,#224484 0%,#183468 60%,#11264E 100%);--cl-sh:0,0,0}
+:root.glass[data-theme="ipclr"][data-mode="dark"]{--gl-dock:#141C2B;--gl-mp:#172030}
+/* Hybrid high-DPI iPod shells (.ip-photo) & #004B87 frosted deep-blue theme overrides */
+:root[data-theme="ipclr"]{
+  --mt:#1663A1;--mt2:#004B87;--bg:#EBF1F7;--glow:none;--card:#FFFFFF;--line:rgba(0,75,135,.09);
+  --sub:#EFF4F9;--seg:#DFEAF3;--dark:linear-gradient(160deg,#0A5B9C 0%,#003A6B 100%);
+  --dark-solid:#004B87;--dark-line:rgba(255,255,255,.15);--track:rgba(255,255,255,.24);
+  --ink:#0E1E2E;--muted:#486178;--ac:#004B87;--on-ac:#fff;--ac-soft:rgba(0,75,135,.14);
+  --ac-text:#004B87;--st1:rgba(0,75,135,.24);--st2:rgba(0,75,135,.6);
+  --push:#004B87;--pull:#E08A38;--third:#7A8FA3;--good:#2E9B5E;--bad:#D93B30;--sleep:#7C6CD8}
+:root[data-theme="ipclr"][data-mode="dark"]{
+  --mt:#0A4B80;--mt2:#032D52;--bg:#091018;--card:#111B26;--sub:#182534;--seg:#182534;
+  --ac:#4396D9;--on-ac:#061626;--ac-soft:rgba(67,150,217,.18);--ac-text:#7BB8EB;
+  --push:#4396D9;--pull:#E8A04A;--cl-sh:0,0,0}
+:root[data-theme="ipclr"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#09568F 0%,#02477A 55%,#013B66 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#0A5B98 0%,#014D85 60%,#013F6E 100%);--pw-ink:#FFFFFF}
+:root[data-theme="ipclr"]{--t-top:rgba(45,140,225,.28);--t-bot:rgba(18,86,155,.22);--t-edge:rgba(96,178,248,.34);--t-stroke:rgba(8,34,62,.9)}

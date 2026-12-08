@@ -1,0 +1,5 @@
+/* ---------- translucent glass (Effects › Translucent glass, html.glass): the dock and the music player keep their
+   theme's rim, shadows, sheen and selected tab, but their fill turns see-through (the theme's own colour, sampled
+   per look below, at about 60%) over a blur of the page. Costs some GPU (backdrop-filter): a switch, off by default ---------- */
+:root.glass[data-theme="aurora"][data-mode="light"]{--gl-dock:#16161A;--gl-mp:#FFFFFF}
+:root.glass[data-theme="aurora"][data-mode="dark"]{--gl-dock:#101B29;--gl-mp:#101520}

@@ -6,6 +6,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.14a] — 2026-12-08
+
+### 新增 / Added
+- 🎨 **主题自己更新**：主题的样子不用等新安装包了。App 打开后会去网上看一眼，哪套主题打磨过，就只下载那一套，下次打开直接是新样子；没网或者下载出错，就用 App 自带的那份。版本号不同的 App 不收（主题按版本配套）。
+  Themes update themselves: when a theme's looks are polished, the App fetches just that theme the next time it opens, with no new install needed. Offline or on a bad download it keeps the built-in look, and it only takes themes made for its own version.
+
+### 改动 / Changed
+- 米白烤漆的所有面板都有了和底栏一样的细颗粒。
+  Every Cream Enamel panel now has the same fine grain as its dock.
+
 ## [v2.13a] — 2026-12-08
 
 ### 改动 / Changed

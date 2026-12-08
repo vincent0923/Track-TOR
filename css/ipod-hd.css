@@ -1,16 +1,4 @@
-/* Hybrid high-DPI iPod shells (.ip-photo) & #004B87 frosted deep-blue theme overrides */
 
-:root[data-theme="ipclr"]{
-  --mt:#1663A1;--mt2:#004B87;--bg:#EBF1F7;--glow:none;--card:#FFFFFF;--line:rgba(0,75,135,.09);
-  --sub:#EFF4F9;--seg:#DFEAF3;--dark:linear-gradient(160deg,#0A5B9C 0%,#003A6B 100%);
-  --dark-solid:#004B87;--dark-line:rgba(255,255,255,.15);--track:rgba(255,255,255,.24);
-  --ink:#0E1E2E;--muted:#486178;--ac:#004B87;--on-ac:#fff;--ac-soft:rgba(0,75,135,.14);
-  --ac-text:#004B87;--st1:rgba(0,75,135,.24);--st2:rgba(0,75,135,.6);
-  --push:#004B87;--pull:#E08A38;--third:#7A8FA3;--good:#2E9B5E;--bad:#D93B30;--sleep:#7C6CD8}
-:root[data-theme="ipclr"][data-mode="dark"]{
-  --mt:#0A4B80;--mt2:#032D52;--bg:#091018;--card:#111B26;--sub:#182534;--seg:#182534;
-  --ac:#4396D9;--on-ac:#061626;--ac-soft:rgba(67,150,217,.18);--ac-text:#7BB8EB;
-  --push:#4396D9;--pull:#E8A04A;--cl-sh:0,0,0}
 
 .ip3d.ip-photo3d{aspect-ratio:620/1008;width:min(100%,380px,calc((100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.615))}
 .ipod.ip-photo,.ipod.ipod.ip-photo{aspect-ratio:620/1008;border-radius:12.2%/7.5%;background:var(--ip-shell) center/100% 100% no-repeat!important;
@@ -44,23 +32,8 @@
   box-shadow:0 0 0 .22cqw rgba(0,0,0,.28),inset 0 .28cqw .45cqw rgba(255,255,255,.2),inset 0 -.28cqw .45cqw rgba(0,0,0,.18)!important;transition:filter .12s}
 .ipod.ip-photo .ip-wheel .ip-ok:active{filter:brightness(.88)}
 
-/* Colour-matched vector wheel & center button palettes */
-:root[data-theme="ipc"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#F2F2F2 0%,#E6E6E6 55%,#DADADA 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F4F4F5 0%,#DCDDDF 60%,#C6C7CA 100%);--pw-ink:#5E6166}
-:root[data-theme="ipc"][data-mode="dark"]{--pw-bg:radial-gradient(115% 95% at 42% 18%,#2A2A2D 0%,#1F1F21 55%,#161618 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#38383C 0%,#2A2A2D 60%,#1E1E20 100%);--pw-ink:#E4E4E6}
-:root[data-theme="ipu2"]{--pw-bg:radial-gradient(120% 95% at 42% 18%,#B82420 0%,#A61C18 55%,#931410 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#252629 0%,#18191B 65%,#101112 100%);--pw-ink:#FFFFFF}
-/* U2 in light mode is the white plastic iPod: its own pale grey wheel and white centre button, not U2's red */
-:root[data-theme="ipu2"]:not([data-mode="dark"]){--pw-bg:radial-gradient(115% 95% at 42% 18%,#D3DAE1 0%,#CBD3DA 55%,#C1C8D0 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#FFFFFF 0%,#F8F9FA 62%,#ECEEF0 100%);--pw-ink:#565C63}
-:root[data-theme="ipclr"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#09568F 0%,#02477A 55%,#013B66 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#0A5B98 0%,#014D85 60%,#013F6E 100%);--pw-ink:#FFFFFF}
-:root[data-theme="ipsmk"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#809F85 0%,#75937A 55%,#6A866D 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F2D13E 0%,#E7C42F 60%,#D6B222 100%);--pw-ink:#FFFFFF}
-:root[data-theme="ipylw"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#F2C61B 0%,#EABB0F 55%,#DFAC02 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#F0C114 0%,#E8B600 60%,#D8A600 100%);--pw-ink:#FFFFFF}
-:root[data-theme="ipgrn"]{--pw-bg:radial-gradient(120% 95% at 44% 18%,#87A089 0%,#7B947D 55%,#6E8670 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#829983 0%,#778E78 60%,#6B816C 100%);--pw-ink:#FFFFFF}
-
 /* Balanced dark-mode Option B: Self-Tinted Ambient (absorbs white studio rim + theme-colored translucent edge glow) */
 .ip-dim,.ip-rim{display:none}
-:root[data-theme="ipclr"]{--t-top:rgba(45,140,225,.28);--t-bot:rgba(18,86,155,.22);--t-edge:rgba(96,178,248,.34);--t-stroke:rgba(8,34,62,.9)}
-:root[data-theme="ipsmk"]{--t-top:rgba(155,185,160,.24);--t-bot:rgba(120,140,125,.18);--t-edge:rgba(182,208,186,.30);--t-stroke:rgba(20,24,22,.9)}
-:root[data-theme="ipgrn"]{--t-top:rgba(126,192,122,.26);--t-bot:rgba(85,145,82,.20);--t-edge:rgba(156,214,152,.32);--t-stroke:rgba(14,28,16,.9)}
-:root[data-theme="ipylw"]{--t-top:rgba(242,198,64,.26);--t-bot:rgba(185,142,28,.18);--t-edge:rgba(255,216,102,.34);--t-stroke:rgba(36,28,10,.9)}
 
 :root[data-mode="dark"]:not([data-theme="ipu2"],[data-theme="ipc"]) .ipod.ip-photo .ip-dim{
   display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;

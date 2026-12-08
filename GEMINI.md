@@ -12,10 +12,15 @@
 4. **自己对照**：跑 `node tools/check.mjs`；用无头浏览器截训练、饮食、统计三页和专注页，亮暗两版都截，跟参考图并排比，不像就接着改，直到你自己满意。
 5. **交出去**：开 PR，PR 里附上截图和参考图的对比。给用户的回复只说做好了什么、截图在哪，一两句，不讲技术细节。
 
+## 改主题只改它自己的文件
+- 每套主题的样子都在 `css/themes/<id>.css`，只写这套主题的规则（选择器都以 `:root[data-theme="<id>"]` 开头）。打磨已有主题时只改这个文件，不碰 `css/p1.css` 等共用样式，也不改 `js/`：这样合并进 `main` 后，手机上的薄gc 下次打开就自己换上新样子，不用出安装包。
+- 改完照样跑 `python3 tools/stamp.py`（它会更新 `index.html` 里每套主题的 `?v=` 和 `css/themes/manifest.json`）和 `node tools/check.mjs`。
+- 要用新图片可以放进 `img/`，App 会从网上那份读；要动共用样式、按键行为或 `js/` 的，在 PR 里说明，那部分要等下一个安装包。
+
 ## 做一套新主题要做全（漏了 Claude 会打回）
 照 `docs/DEV.md` 里关于主题的几条做；清单：
 - `js/p1.js` 的 `THEMES` 登记（名字中英双语、价格、只有一种明暗的写 `fix`、发光的写 `lamp:1`、建在默认主题上的写 `base:"aurora"`）。
-- `css/p1.css` 里 `:root[data-theme="<id>"]` 的亮、暗两版变量；按键、卡片、开关、底栏、分段按钮（`--sg-*`）、半透明玻璃的 `--gl-dock`/`--gl-mp`；底栏圆角 = 高亮块圆角 + 7px。
+- 新文件 `css/themes/<id>.css`（在 `index.html` 里照其他主题加一行 `<link … data-th="<id>">`），写 `:root[data-theme="<id>"]` 的亮、暗两版变量；按键、卡片、开关、底栏、分段按钮（`--sg-*`）、半透明玻璃的 `--gl-dock`/`--gl-mp`；底栏圆角 = 高亮块圆角 + 7px。
 - 庆祝效果 `THEME_FX`、音效 `SFX_TH`（没有自己的就沿用 base 的）。
 - 主题缩略图：`node tools/thumbs.js <id>`，再把 `js/p1.js` 的 `TH_V` 加一。
 - 组件目录 `docs/catalog/index.html` 的 `THEMES`/`FIXED` 登记。

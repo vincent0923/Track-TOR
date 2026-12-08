@@ -1,0 +1,18 @@
+/* U2 in light mode: the white body keeps U2's red */
+:root[data-theme="ipu2"]:not([data-mode="dark"]){--ac:#C8261F;--on-ac:#fff;--ac-soft:rgba(200,38,31,.12);--ac-text:#B01E18;--st1:rgba(200,38,31,.22);--st2:rgba(200,38,31,.58);--push:#C8261F;--pull:#E07B22}
+:root[data-theme="ipu2"][data-mode="dark"] .ipod.ipod{background:#191A1D;box-shadow:0 .5px 1px rgba(0,0,0,.7),0 3px 6px -1px rgba(0,0,0,.5),0 18px 26px -8px rgba(0,0,0,.55),0 46px 60px -24px rgba(0,0,0,.55)}
+:root[data-theme="ipu2"][data-mode="dark"] .ipod.ipod::before{inset:0;background:radial-gradient(110% 65% at 28% 12%,#383A3E 0%,#26272A 46%,#1A1B1D 100%);
+  box-shadow:inset 0 0 0 .25cqw rgba(255,255,255,.08),inset 0 1.4cqw 2cqw -1cqw rgba(255,255,255,.22),inset 2.8cqw 0 3.2cqw -1.8cqw rgba(255,255,255,.08),inset -2.8cqw 0 3.2cqw -1.8cqw rgba(0,0,0,.35),inset 0 -2.6cqw 3cqw -1.5cqw rgba(0,0,0,.45)}
+:root[data-theme="ipu2"][data-mode="dark"] .ipod::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:linear-gradient(162deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,0) 42%)}
+:root[data-theme="ipu2"][data-mode="dark"]{--ip-wl:#FFFFFF;--ip-bezel:#141517;
+  --ip-wheel:radial-gradient(120% 95% at 42% 18%,#DC2721 0%,#C51D17 55%,#AA1511 100%);
+  --ip-center:radial-gradient(95% 95% at 45% 28%,#26272A 0%,#17181A 65%,#0E0F11 100%)}
+:root[data-theme="ipu2"][data-mode="dark"] .ip-wheel{box-shadow:inset 0 .3cqw .55cqw rgba(255,160,160,.16),inset 0 -.35cqw .6cqw rgba(0,0,0,.28),0 0 0 .25cqw rgba(0,0,0,.55),0 .25cqw .4cqw rgba(255,255,255,.06)}
+:root[data-theme="ipu2"][data-mode="dark"] .ip-k{font-weight:700;letter-spacing:.05em}
+:root[data-theme="ipu2"][data-mode="dark"] .ip-ok{box-shadow:0 0 0 .28cqw rgba(0,0,0,.78),inset 0 .35cqw .5cqw rgba(0,0,0,.55),inset 0 -.2cqw .3cqw rgba(255,255,255,.09)}
+:root[data-theme="ipu2"][data-mode="dark"] .ip-scr{border-color:#141517;box-shadow:0 0 0 .22cqw rgba(255,255,255,.08),inset 0 .25cqw .5cqw rgba(0,0,0,.35)}
+:root[data-theme="ipu2"][data-mode="dark"]{--ip-side:linear-gradient(90deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%);--ip-side-h:linear-gradient(180deg,#3A3B3E 0%,#2A2B2E 25%,#7A7D82 46%,#2E2F32 62%,#1C1D1F 100%)}
+:root[data-theme="ipu2"]{--pw-bg:radial-gradient(120% 95% at 42% 18%,#B82420 0%,#A61C18 55%,#931410 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#252629 0%,#18191B 65%,#101112 100%);--pw-ink:#FFFFFF}
+/* U2 in light mode is the white plastic iPod: its own pale grey wheel and white centre button, not U2's red */
+:root[data-theme="ipu2"]:not([data-mode="dark"]){--pw-bg:radial-gradient(115% 95% at 42% 18%,#D3DAE1 0%,#CBD3DA 55%,#C1C8D0 100%);--pw-ok:radial-gradient(95% 95% at 44% 26%,#FFFFFF 0%,#F8F9FA 62%,#ECEEF0 100%);--pw-ink:#565C63}

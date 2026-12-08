@@ -5,25 +5,6 @@
 .tickb:active{transform:scale(.92)}
 .tickb svg{width:40px;height:40px}
 .tickb.done{background:var(--sub);color:var(--muted);box-shadow:none}
-/* bars are stacked bricks */
-/* the tick: a big round arcade button */
-
-:root[data-theme="tm4"] .tickb{background:radial-gradient(circle at 30% 25%,#4C98EA 0%,#2767B0 55%,#16437A 100%);color:#F0F7FF;box-shadow:0 5px 0 #0D2F59,0 6px 3px -1px rgba(2,10,24,.5),0 16px 22px -8px rgba(2,10,24,.55),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -12px 18px -12px rgba(4,18,40,.5);transition:transform .12s cubic-bezier(.34,1.56,.64,1),box-shadow .12s}
-:root[data-theme="tm4"] .tickb:active{transform:translate(1px,4px);box-shadow:1px 2px 4px rgba(4,15,32,.75),0 1px 0 #0F3460,inset 1px 1px 3px rgba(0,0,0,.5)}
-:root[data-theme="tm4"] .tickb.done{background:var(--sub);color:#fff;box-shadow:var(--well-sh),0 0 18px color-mix(in srgb,var(--lamp) 45%,transparent)}
-:root[data-theme="tm4"] .tickb.done svg{filter:drop-shadow(0 0 6px var(--lamp))}
-
-:root[data-theme="braun"] .tickb{background:radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:#282622;box-shadow:0 16px 24px rgba(0,0,0,.32),0 4px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.7);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-:root[data-theme="braun"] .tickb:active{transform:rotate(30deg) scale(.96)}
-:root[data-theme="braun"] .tickb.done{background:radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#6E6C66 0deg 3deg,#C8C5BA 3deg 6deg,#484642 6deg 9deg);color:var(--on-ac)}
-:root[data-theme="tm4"] .tickb{--cap:linear-gradient(150deg,#3683D6 0%,#2A6DBC 50%,#2261AA 100%)}
-:root[data-theme="tm4"] .tickb.done{background:var(--sub)}
-
-:root[data-theme="braun"] .tickb{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.85),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#F4F2EA 0%,#D5D2C6 66%,#B8B5A8 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
-:root[data-theme="braun"] .tickb.done{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#FFC294 0%,#F08F4C 66%,#C8692A 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#6E6C66 0deg 3deg,#D3D0C5 3deg 6deg,#484642 6deg 9deg)}
-/* the tick: the head seen end-on, a dark throat and the clear ring around it */
-:root[data-theme="dyson"] .tickb{background:radial-gradient(circle,var(--throat) 0 33%,rgba(0,0,0,.6) 34.5%,rgba(255,255,255,.35) 36%,rgba(255,255,255,.08) 38% 41%,rgba(0,0,0,.25) 42%,rgba(0,0,0,0) 44%),var(--fine),var(--metal);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal;color:#fff;box-shadow:0 0 0 1.5px var(--metal-edge),0 0 0 7px color-mix(in srgb,var(--bg) 80%,transparent),0 0 0 8px var(--line),0 18px 28px -8px var(--metal-sh),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -6px 12px rgba(60,20,0,.3)}
-:root[data-theme="dyson"] .tickb.done{background:var(--disc);color:var(--disc-ink);box-shadow:0 0 0 1.5px var(--rim),0 3px 0 1.5px var(--disc-edge)}
 
 /* the move records: a cover flow (js: cfBind). A record is kept light for the GPU: no reflection, no clipping, one plain
    shadow and none of the skins' card dressing (each of those cost an extra off-screen pass per record per frame) */
@@ -87,15 +68,6 @@ html:not([data-ipod]) .cflow{margin-top:52px;--cf:min(260px,48vw);--slot:calc(va
 /* the big tick: a domed glass button with a bright crescent on top */
 :root[data-gloss][data-gloss] .tickb:not(.done){background:radial-gradient(ellipse 72% 42% at 50% 20%,rgba(255,255,255,.8),rgba(255,255,255,.12) 70%,rgba(255,255,255,0) 72%),radial-gradient(circle at 50% 80%,color-mix(in srgb,var(--g-btn) 75%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 70%,#000) 100%);
   color:var(--on-ac);border:1px solid color-mix(in srgb,var(--g-btn) 55%,#000);box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 2px 3px rgba(0,0,0,.35),0 16px 28px -12px color-mix(in srgb,var(--g-btn) 70%,#000)}
-
-/* the big tick: a round gel button (dock icon), the done one green like the traffic light */
-:root[data-theme="aqua"] .tickb{overflow:hidden;background:var(--capsule);color:#3A3F47;box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 0 0 1px #8B909A,0 10px 20px -8px rgba(20,30,50,.35)}
-:root[data-theme="aqua"] .tickb::before{content:"";position:absolute;left:12%;right:12%;top:3%;height:45%;border-radius:999px;background:var(--shine);opacity:.7;pointer-events:none}
-:root[data-theme="aqua"] .tickb svg{position:relative}
-:root[data-theme="aqua"] .tickb:active{transform:scale(.96);filter:brightness(.95)}
-:root[data-theme="aqua"] .tickb.done{background:var(--gel);color:#fff;box-shadow:var(--gel-sh),0 10px 20px -8px rgba(20,60,130,.45)}
-:root[data-theme="aqua"][data-mode="dark"] .tickb::before{opacity:.4}
-:root[data-theme="aqua"][data-mode="dark"] .tickb{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 0 1px #23272C,0 10px 20px -8px rgba(0,0,0,.6)}
 /* the records' rounded edge: a soft bright lip along the top and left, a falling shade along the bottom and right, a
    fine dark outline where the edge turns away; static, so the GPU keeps it with the record */
 /* square records (no rounded corners); the rim keeps the machined-aluminium edge: lit along the top and left, shaded
@@ -120,17 +92,10 @@ html:not([data-ipod]) .cflow{margin-top:52px;--cf:min(260px,48vw);--slot:calc(va
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 30%,transparent);opacity:.8;touch-action:none;transition:transform .3s var(--spring),box-shadow .1s}
 .f-rs svg{width:14px;height:14px}
 .f-rs::after{content:"";position:absolute;inset:-7px}
-/* 暖光玻璃: the tick key is clear glass, so its check is drawn in the warm accent and lights up as it fills */
-:root[data-theme="halo"] .tickb .tk :is(.bg,.fg){stroke:var(--ac)}
-:root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px var(--lamp))}
 /* add a move: a held key at the left edge of the records */
 /* the add-a-move key sits under the records, at the left end of the row of sets, clear of every record */
 .cflow .f-add{position:absolute;left:-2px;top:-47px;bottom:auto;z-index:3;width:44px;height:44px}
 .cflow .f-add svg{width:22px;height:22px}
-/* Cream Enamel: the tick is a wide green dish set into the enamel, the colour of its portrait key */
-:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done){--ac:#5A6F4C;--ac-soft:rgba(90,111,76,.22);--on-ac:#EEF2E8;border:1px solid #34442B;background:radial-gradient(120% 90% at 50% 80%,#8DA17E 0%,#5A6F4C 50%,#34442B 100%);color:#EEF2E8;
-  box-shadow:inset 0 6px 12px rgba(10,20,5,.55),inset 0 -4px 8px rgba(200,225,180,.45),0 1px 0 rgba(255,255,255,.8),0 -1px 0 rgba(0,0,0,.12)}
-:root[data-theme="braun"][data-gloss][data-gloss] .tickb:not(.done):active{transform:scale(.96);box-shadow:inset 0 9px 16px rgba(10,20,5,.7),0 1px 0 rgba(255,255,255,.8)}
 /* the other stack drawn as small records (cfMini): the record itself at --mcs of its size, still, with no reflection */
 .cf-mini .mc.mcc{background:none;box-shadow:none;border-radius:0;overflow:visible}
 .cflow .cf-mini .mcc>.cf-card.cf-card{position:absolute;left:0;top:0;margin:0;transform:scale(var(--mcs,.17));transform-origin:0 0;animation:none!important;opacity:1;
@@ -138,6 +103,3 @@ html:not([data-ipod]) .cflow{margin-top:52px;--cf:min(260px,48vw);--slot:calc(va
 .cflow .cf-mini .mcc .df-spin{animation:none!important}
 @supports (animation-timeline:view()){html:not([data-ipod]) .cflow .cf-slot>.cf-card.cf-card,html:not([data-ipod]) .cflow .cf-rw{animation:cfTurn linear both,cfNear linear both;animation-timeline:--cfv,--cfv}}
 @keyframes cfNear{0%,26%{opacity:0}33%,67%{opacity:1}74%,100%{opacity:0}}
-/* Cream Enamel is matte: the records cast no reflection */
-:root[data-theme="braun"] .cflow .cf-card.cf-card{-webkit-box-reflect:none}
-:root[data-theme="braun"] .cflow .cf-rw{display:none}
