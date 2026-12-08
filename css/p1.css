@@ -348,9 +348,9 @@ h1,h2,h3,p{margin:0}
 .exl .slow{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);margin-left:4px;vertical-align:2px}
 
 /* settings editors */
-:is(.mask,#sheet) .chips{display:flex;flex-wrap:wrap;gap:8px}
-:is(.mask,#sheet) .chip{height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-:is(.mask,#sheet) .chip[aria-pressed="true"]{background:var(--ac-soft);color:var(--ac-text);border-color:transparent}
+.mask .chips{display:flex;flex-wrap:wrap;gap:8px}
+.mask .chip{height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mask .chip[aria-pressed="true"]{background:var(--ac-soft);color:var(--ac-text);border-color:transparent}
 .mask .eyebrow{margin:0}
 .mask .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .mask :where(.btn:not(.ghost):not(.recsave)){--btn-bg:var(--ac);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-border:0;--btn-radius:999px;--btn-weight:800}
@@ -1519,7 +1519,11 @@ html.vt-page main{view-transition-name:page}
 .mini-pl .mp-art{width:44px;height:44px;margin-left:8px}
 .focus.on ~ .mini-pl .mp-art{width:32px;height:32px;margin-left:4px}
 /* Settings › Share › Board: the picture itself, scrolled inside the panel */
-.bdwrap{max-height:58dvh;overflow:auto;border-radius:16px;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
+.bdwrap{width:100%;aspect-ratio:1;max-height:50dvh;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;border-radius:16px;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
+.bdseg{display:flex;width:100%;margin-top:12px}
+.bdseg button{flex:1;min-height:44px;display:grid;place-items:center}
+.bdkinds button svg{width:20px;height:20px}
+.bdkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .bdimg{display:block;width:100%;height:auto}
 /* small helpers the pages' html uses in place of inline styles (on the size scale; !important so they hold over a
    part's own rule, as the inline style did) */

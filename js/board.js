@@ -3,8 +3,8 @@
    save it to photos, share it, or share it as a one-page PDF (the same picture inside). Sections with nothing to show
    are left out: training (sessions, days, sets, days a week), the training calendar, the main exercise, weight and
    waist, food (days logged, average intake, the deficit and the fat it's worth), and recovery (sleep, HRV, resting
-   heart rate). The kinds picked (the export's chips, js/archive.js) choose the sections; MD exports those kinds over the
-   range as text. Nothing is stored but the range last picked (tracktor-p1-boardr). */
+   heart rate). The kinds switched on (icon toggles) choose the sections. Nothing is stored but the range and the kinds
+   last picked (tracktor-p1-boardr, tracktor-p1-boardk). */
 (function(){
 const RK=LS+"-p1-boardr",RANGES=[[30,T("30 天","30 days")],[90,T("90 天","90 days")],[365,T("一年","A year")],[0,T("全部","All")]];
 const getR=()=>{try{const v=+localStorage.getItem(RK);return RANGES.some(r=>r[0]===v)?v:30}catch(e){return 30}};
@@ -117,20 +117,27 @@ async function send(blob,name,how){const mime=blob.type;
   const file=new File([blob],name,{type:mime});
   if((how!=="save"||/iP(hone|ad|od)/.test(navigator.userAgent))&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4)}
-function openBoard(){let n=getR(),cv=null;
+/* the board's kinds (the export's, js/archive.js, without activity: it has no section here); kept in tracktor-p1-boardk */
+const BK=LS+"-p1-boardk",KINDS=["train","body","sleep","food"];
+const getK=()=>{try{const a=JSON.parse(localStorage.getItem(BK));if(Array.isArray(a)&&a.length)return a.filter(k=>KINDS.includes(k))}catch(e){}return KINDS.slice()};
+/* the panel: the picture in a square window that scrolls, then the range, the kinds as icon toggles, and the keys */
+function openBoard(){let n=getR(),ks=getK(),cv=null;
+  const nm=k=>{const c=ARCH_CATS.find(x=>x[0]===k);return T(c[1],c[2])};
   openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
-    +'<div class="seg" data-bdr style="margin-bottom:12px">'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
-    +archCatsHtml().replace('class="chips"','class="chips u-mb12"')
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
-    +'<div class="row" style="gap:8px;margin-top:14px"><button class="btn ghost" type="button" data-bd="save" style="flex:1" aria-label="'+T('存图','Save')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>'
-    +'<button class="btn ghost" type="button" data-bd="pdf" style="flex:1">PDF</button><button class="btn ghost" type="button" data-bd="md" style="flex:1">MD</button><button class="btn" type="button" data-bd="share" style="flex:1" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>');
-  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,archCatsGet());im.src=cv.toDataURL("image/jpeg",.85)};paint();
-  archCatsBind($("#sheet [data-expc]"),paint);
+    +'<div class="seg bdseg" data-bdr>'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
+    +'<div class="seg bdseg bdkinds" data-bdk>'+KINDS.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+ks.includes(k)+'" aria-label="'+nm(k)+'">'+ARCH_IC[k]()+'</button>').join("")+'</div>'
+    +'<div class="bdkeys"><button class="btn ghost" type="button" data-bd="save" aria-label="'+T('存图','Save')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>'
+    +'<button class="btn ghost" type="button" data-bd="pdf">PDF</button><button class="btn" type="button" data-bd="share" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>');
+  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks);im.src=cv.toDataURL("image/jpeg",.85)};paint();
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
+  /* at least one kind stays on */
+  $("#sheet [data-bdk]").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const on=b.getAttribute("aria-pressed")!=="true";
+    if(!on&&ks.length<2){buzz(20);return}b.setAttribute("aria-pressed",String(on));ks=KINDS.filter(k=>$('#sheet [data-k="'+k+'"]').getAttribute("aria-pressed")==="true");
+    try{localStorage.setItem(BK,JSON.stringify(ks))}catch(err){}buzz(8);paint()});
   const stamp=()=>{const o=new Date();return o.getFullYear()+pad(o.getMonth()+1)+pad(o.getDate())};
   $("#sheet").querySelectorAll("[data-bd]").forEach(b=>b.addEventListener("click",async()=>{buzz(10);const how=b.dataset.bd,nm=T("薄g看板","bG-board")+"-"+stamp();
-    if(how==="md"){await p1SaveBackup({md:true,from:n?ymdAdd(today(),-(n-1)):""});return}
     if(how==="pdf"){await send(pdfOf(cv),nm+".pdf","share");return}
     const blob=await new Promise(res=>cv.toBlob(res,"image/png"));await send(blob,nm+".png",how)}))}
 window.openBoard=openBoard;
