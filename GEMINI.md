@@ -27,7 +27,7 @@
 - 减少动态效果下不出错；字够清楚（灰字和强调色上的字对比度 4.5 以上）。
 
 ## 在仓库外做主题（Gemini App、Canvas、出概念稿）
-用户常在仓库外让你「做一个 XX 风的主题」。这时不要自己另起一套页面和类名（`.paper-card`、`.kpi-card` 这类）：那样的稿子 Claude 只能照着重写，做不出一模一样的。你要交的是 App 能直接用的主题文件。
+用户常在仓库外让你「做一个 XX 风的主题」。这时也照样把成果交到 GitHub（见下面「交到哪里」）；不要自己另起一套页面和类名（`.paper-card`、`.kpi-card` 这类）：那样的稿子 Claude 只能照着重写，做不出一模一样的。你要交的是 App 能直接用的主题文件。
 
 **先读这些（GitHub 原文，`https://raw.githubusercontent.com/vincent0923/Track-TOR/main/` 加路径）**
 - `AGENTS.md`、`GEMINI.md`（规矩）、`docs/DEV.md` 开头「尺寸阶梯」那条。
@@ -36,11 +36,15 @@
 - 范例：`css/themes/dyson.css`（一套完整的材质主题）、`css/themes/paper.css`（从一份概念稿翻译过来的，最接近你要交的东西）。
 - 看零件在 App 里长什么样：https://vincent0923.github.io/Track-TOR/docs/catalog/
 
-**交什么**
-1. 一个文件 `css/themes/<id>.css` 的完整内容（`<id>` 小写英文，不和现有主题重名），放在一个代码块里，文件名写在代码块上方。
-2. 一行 `THEMES` 登记，照 `js/p1.js` 里现有的写：`{id:"<id>",zh:"中文名",en:"English name",price:120,sw:[亮底,亮强调,暗底,暗强调],dz:"中文一句话",de:"English sentence"}`；只有一种明暗的加 `fix:"light"` 或 `fix:"dark"`。
-3. 要用的贴图（纸纹、颗粒、拉丝……）照下面「交图片素材」打 zip：路径 `img/tex-<id>.webp`，在 css 里写 `url(../../img/tex-<id>.webp)`。不要把 base64 图片塞进 css；几百字节的 SVG 小图形（波浪、花纹）可以写成 `url("data:image/svg+xml,…")`。
-4. 想给用户看效果，可以另做一张预览页，但预览页的样式必须就是第 1 项那个文件的原文，页面用 App 的真实类名（下表），不再写别的样式。
+**交到哪里：一律交到 GitHub，不经过用户**
+不在聊天里贴代码，不把 zip 交给用户。Claude 会自己去 GitHub 找你的分支和 PR，用户只需要告诉 Claude「Gemini 做好了」。
+1. 从最新的 `main` 开分支 `gemini/<任务名>`（例：`gemini/theme-paper`）。
+2. 在这个分支上提交：
+   - 主题文件 `css/themes/<id>.css`（新主题的 `<id>` 小写英文、不和现有主题重名；改现有主题就改它原来的文件，不另起新 id）。
+   - 要用的贴图（纸纹、颗粒、拉丝……）照下面「交图片素材」放进 `inbox/`；css 里写它入库后的位置 `url(../../img/tex-<id>.webp)`。几百字节的 SVG 小图形（波浪、花纹）可以直接写成 `url("data:image/svg+xml,…")`。
+3. 开一个 PR 到 `main`，照 `.github/pull_request_template.md` 填，里面写：新主题的那行 `THEMES` 登记（照 `js/p1.js` 现有的写：`{id:"<id>",zh:"中文名",en:"English name",price:120,sw:[亮底,亮强调,暗底,暗强调],dz:"中文一句话",de:"English sentence"}`，只有一种明暗的加 `fix:"light"` 或 `fix:"dark"`），改了什么，参考图或效果图。
+4. 不改 `js/`、`index.html`、`sw.js`、`docs/catalog/`：登记、缓存、缩略图、`stamp.py` 和 `check.mjs` 都由 Claude 合并时做。你跑不了检查也没关系。
+5. 给用户的回复只说一句：做好了，分支名是什么。
 
 **概念里的东西写到哪里**（每条选择器前面都加 `:root[data-theme="<id>"] `）
 
@@ -78,12 +82,12 @@
 - 在 App 里加了新零件或改了零件的结构，同一个 PR 里在 `parts.json` 登记它的类名、在 `board.html` 加上或改好它的 `.spec`（`check.mjs` 会查：样式里有哪条规则不属于任何零件，或登记表和零件库对不上，就不通过）；新主题在 `index.html` 的 `THEMES`/`FIXED` 登记。
 - 标准照：`node tools/shots.mjs <文件夹> [主题,…]` 把每套主题的明暗、各个页面和零件库里的每个零件拍下来（同一份假数据、时间固定，每次拍出来一模一样）；改之前拍一次、改之后拍一次，`python3 tools/shotdiff.py <之前> <之后> [对比图文件夹]` 列出变了的。只想改一套主题时，其他主题的照片必须一张不变。
 
-## 交图片素材（照片质感的光碟、唱片、机身这类）
-- 你的 GitHub 连接器推不了二进制文件，所以图片不要推、不要转成文字（base64）塞进 js：打成一个 zip 交给用户，由用户转给 Claude 入库。
-- zip 解压到仓库根目录就是最终位置：`img/<功能名>/<英文小写键名>.webp`；同一个功能的图同尺寸、同边距、同角度。
-- 格式：透明背景 WebP（RGBA，sRGB，质量 85），正方形 768×768，物体居中、四周留同样的透明边。
-- zip 里附一份 `manifest.json`（每张图的键名、中英文名字、主色 `h`/`l`/`s`、是不是无彩色 `neu`、是不是浅色 `light`，以及放歌曲封面和写字的区域，像素坐标）和一张把所有图排在一起的预览图 `preview.png`。
-- 不要真实品牌的商标和字样；不改 `js/`、`css/`、`index.html`、`sw.js`，读图的代码由 Claude 写。
+## 交图片素材（贴图、照片质感的光碟、唱片、机身这类）
+- 你的 GitHub 连接器只能提交文字，所以图片转成 base64 文字提交到 `inbox/<任务名>/` 里，一张图一个文件：`inbox/<任务名>/<入库后的路径>.b64`（例：`inbox/theme-paper/img/tex-paper.webp.b64`），内容只有那张图的 base64，不带 `data:` 开头。Claude 合并时解码放进最终位置，再删掉 `inbox/`。不要把 base64 塞进 `js/` 或 `css/`，不要交 zip 给用户。
+- 入库后的位置：贴图 `img/tex-<id>.webp`；一个功能的一组图 `img/<功能名>/<英文小写键名>.webp`，同尺寸、同边距、同角度。
+- 格式：WebP（sRGB）。贴图：灰色、能无缝平铺，256 或 512 见方，单张最好不超过 60 KB。物体图：透明背景（RGBA，质量 85），正方形 768×768，物体居中、四周留同样的透明边。
+- 同一个文件夹里附一份 `manifest.json`：每张图入库后的路径、中英文名字；物体图另写主色 `h`/`l`/`s`、是不是无彩色 `neu`、是不是浅色 `light`，以及放歌曲封面和写字的区域（像素坐标）。
+- 贴图要自己做，不要把参考图或概念稿里现成的图换个名字交上来。不要真实品牌的商标和字样；读图的代码由 Claude 写。
 
 - 不推 `main`、不升版本号、不改 `CHANGELOG.md`、不出安装包，这些是 Claude 的。
 - 不用 `backdrop-filter`（例外：特效里默认关着、用户自己开的效果，比如「半透明玻璃」`html.glass`），动画只动 `transform`/`opacity`（参考图里的毛玻璃、模糊，用别的办法模拟）。
