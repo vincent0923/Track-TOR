@@ -1254,8 +1254,9 @@ html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 .mp-artw .mp-src{z-index:2}
 
 /* Diet: today's food listed on the Today card, fading toward the bottom when it runs long */
-.tfood{margin-top:12px;max-height:min(44dvh,340px);overflow:hidden;display:grid;align-content:start;cursor:pointer}
-.tfood.long{-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.tfood{margin-top:12px;max-height:144px;overflow:hidden;display:grid;align-content:start;cursor:pointer}
+/* the first food stays clear; from the second one down the list fades away (the whole day is one tap away) */
+.tfood.long{-webkit-mask-image:linear-gradient(#000 48px,transparent);mask-image:linear-gradient(#000 48px,transparent)}
 .tfood .tf{display:flex;align-items:baseline;gap:8px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}
 .tfood .tf span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tfood .tf small{font-size:12px;color:var(--muted);font-weight:600}

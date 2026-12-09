@@ -471,13 +471,13 @@ function renderDietView(){const v=$("#v-diet"),t=today();
   hero+='</div>'+ringHtml(t)+'</div>';
   if(tin!=null&&tb!=null){const mx=Math.max(tin,tb),m=RING.find(r=>r.k===ringK());hero+='<div class="ib"><i style="width:'+(tin/mx*100)+'%;background:var(--ink)"></i><i style="width:'+(Math.max(0,tb-tin)/mx*100)+'%;background:var(--good);opacity:.35"></i></div>'
     +'<div class="legend"><span><i class="u-bg-ink"></i>'+T('摄入','Intake')+'</span><span><i class="u-bg-good u-o5"></i>'+T('缺口','Deficit')+'</span><span id="ringLeg" class="u-mla"><i style="background:'+m.c+'"></i>'+T(m.zh,m.en)+'</span></div>'}
-  /* today's food under it, as many as fit; the list fades out toward the bottom when there's more */
+  /* today's food under it: the first clear, then fading out from the second (CSS .tfood.long) */
   const its=((state.diet[t]||{}).items||[]).filter(it=>it&&(it.name||it.kcal));
   if(its.length&&!(its.length===1&&String(its[0].name||"").includes("当日合计")))hero+='<div class="tfood" data-act="day" data-d="'+t+'" role="button" tabindex="0" aria-label="'+T('今天的饮食','Today\'s food')+'">'
     +its.map(it=>'<div class="tf"><span>'+escHtml(it.name||"")+'</span>'+(numVal(it.p)!=null?'<small>'+Math.round(numVal(it.p))+' g</small>':'')+'<b class="n">'+(numVal(it.kcal)!=null?fmt(Math.round(numVal(it.kcal))):'–')+'</b></div>').join("")+'</div>';
   hero+='</section>';
   v.innerHTML='<div class="ptr" id="ptr" aria-hidden="true"><i></i></div>'+arrHtml("diet",{today:()=>hero,gap:gapCardHtml,arch:archCardHtml});
-  const tf=v.querySelector(".tfood");if(tf)tf.classList.toggle("long",tf.scrollHeight>tf.clientHeight+2);
+  const tf=v.querySelector(".tfood");if(tf)tf.classList.toggle("long",tf.children.length>1);
   animateRings(v);if($('#v-diet .fstack[data-fs="diet"]'))fsBind("diet",DIET_FS);holdOpen($("#protRing"),()=>{ringHeld=Date.now();openTarget(ringK())});arrBind("diet")}
 /* the gap card: swipe it sideways (or tap a dot) to step through 7, 14, 30 days and since the first log; the
    big figure turns over like a split-flap board. Only finished days count (the window ends yesterday). */
