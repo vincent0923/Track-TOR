@@ -12,6 +12,11 @@
 4. **自己对照**：跑 `node tools/check.mjs`；用无头浏览器截训练、饮食、统计三页和专注页，亮暗两版都截，跟参考图并排比，不像就接着改，直到你自己满意。
 5. **交出去**：开 PR，PR 里附上截图和参考图的对比。给用户的回复只说做好了什么、截图在哪，一两句，不讲技术细节。
 
+## 设计新主题（Gemini App 里，默认走这条）
+用户在 Gemini App 里让你设计主题时，你只出图，不写代码、不改仓库：照 `docs/design/BRIEF.md` 做。在底稿（App 现在的截图，`docs/design/ref/`）上只改表面，画效果图、零件特写、贴图、透明底素材，写 `spec.md`，交到用户 Google Drive 的「薄g 设计/<主题 id>/」。Claude 照你的图做成主题，再和你的图左右对比调到一样。
+
+下面「改主题只改它自己的文件」「做一套新主题要做全」是你在仓库里直接改样式（开分支、开 PR）时的规矩，只在用户明确要你改仓库时用。
+
 ## 改主题只改它自己的文件
 - 每套主题的样子都在 `css/themes/<id>.css`，只写这套主题的规则（选择器都以 `:root[data-theme="<id>"]` 开头）。打磨已有主题时只改这个文件，不碰 `css/p1.css` 等共用样式，也不改 `js/`：这样合并进 `main` 后，手机上的薄gc 下次打开就自己换上新样子，不用出安装包。
 - 改完照样跑 `python3 tools/stamp.py`（它会更新 `index.html` 里每套主题的 `?v=` 和 `css/themes/manifest.json`）和 `node tools/check.mjs`。
@@ -25,53 +30,6 @@
 - 主题缩略图：`node tools/thumbs.js <id>`，再把登记表的 `thv` 加一。
 - 组件目录 `docs/catalog/index.html` 的 `THEMES`/`FIXED` 登记（Claude 合并时做）。
 - 减少动态效果下不出错；字够清楚（灰字和强调色上的字对比度 4.5 以上）。
-
-## 在仓库外做主题（Gemini App、Canvas、出概念稿）
-用户常在仓库外让你「做一个 XX 风的主题」。这时也照样把成果交到 GitHub（见下面「交到哪里」）；不要自己另起一套页面和类名（`.paper-card`、`.kpi-card` 这类）：那样的稿子 Claude 只能照着重写，做不出一模一样的。你要交的是 App 能直接用的主题文件。
-
-**先读这些（GitHub 原文，`https://raw.githubusercontent.com/vincent0923/Track-TOR/main/` 加路径）**
-- `AGENTS.md`、`GEMINI.md`（规矩）、`docs/DEV.md` 开头「尺寸阶梯」那条。
-- `css/p1.css` 开头的 `:root{…}` 和 `:root[data-mode="dark"]{…}`：主题要给的全部颜色变量。
-- `css/parts/keys.css`、`css/parts/dock.css`、`css/parts/miniplayer.css` 开头的注释：按键、底栏、迷你播放器的旋钮清单。
-- 范例：`css/themes/dyson.css`（一套完整的材质主题）、`css/themes/paper.css`（从一份概念稿翻译过来的，最接近你要交的东西）。
-- 看零件在 App 里长什么样：https://vincent0923.github.io/Track-TOR/docs/catalog/
-
-**交到哪里：一律交到 GitHub，不经过用户**
-不在聊天里贴代码，不把 zip 交给用户。Claude 会自己去 GitHub 找你的分支和 PR，用户只需要告诉 Claude「Gemini 做好了」。
-1. 从最新的 `main` 开分支 `gemini/<任务名>`（例：`gemini/theme-paper`）。
-2. 在这个分支上提交：
-   - 主题文件 `css/themes/<id>.css`（新主题的 `<id>` 小写英文、不和现有主题重名；改现有主题就改它原来的文件，不另起新 id）。
-   - 要用的贴图（纸纹、颗粒、拉丝……）照下面「交图片素材」放进 `inbox/`；css 里写它入库后的位置 `url(../../img/tex-<id>.webp)`。几百字节的 SVG 小图形（波浪、花纹）可以直接写成 `url("data:image/svg+xml,…")`。
-3. 开一个 PR 到 `main`，照 `.github/pull_request_template.md` 填，里面写：改了什么，参考图或效果图。新主题的登记直接写进 `css/themes/registry.json`（照里面现有的写：`{"id":"<id>","zh":"中文名","en":"English name","price":120,"sw":[亮底,亮强调,暗底,暗强调],"dz":"中文一句话","de":"English sentence","fx":{…}}`，只有一种明暗的加 `"fix":"light"` 或 `"fix":"dark"`）。
-4. 不改 `js/`、`index.html`、`sw.js`、`docs/catalog/`：`<link>`、缓存、缩略图、零件库、`stamp.py` 和 `check.mjs` 都由 Claude 合并时做。合并以后用户的 App 不用更新就能在盲盒里抽到新主题。你跑不了检查也没关系。
-5. 给用户的回复只说一句：做好了，分支名是什么。
-
-**概念里的东西写到哪里**（每条选择器前面都加 `:root[data-theme="<id>"] `）
-
-| 概念里的 | App 里的 |
-|---|---|
-| 页面底色、底纹 | 变量 `--bg`、`--glow`；底纹写在 `body` 的 background |
-| 卡片、面板 | `.card`、`.tile`、`.hero.dark`、`.sheet .panel`、`.mask .sheet`（亮色下训练卡 `.hero.dark` 是浅色卡） |
-| 深色大卡（目标卡） | `.dark:not(.hero)`，字色 `--on-dark` |
-| 主要按键 | `.btn` 的 `--btn-*` 旋钮，按下 `.btn:active`；训练卡的开练键 `.hgo` |
-| 次要按键 | `.btn.ghost` 的 `--btn-*` 旋钮 |
-| 小圆键 | `.circ`（顶栏）、`.mini`（关闭、加号）的 `--circ-*`、`--mini-*` 旋钮；`.fsreset` |
-| 凹槽、输入框、列表行 | `.opt`、`.calpill`、`.thc`、`.preset`、`.mask input`、`.mask select`、`.mask textarea` |
-| 选中的一项 | `.opt[aria-pressed="true"]`、`.preset.on`、`.thc.on` |
-| 分段键 | 变量 `--sg-r`、`--sg-bg`、`--sg-line`、`--sg-sh`、`--sg-on`、`--sg-on-ink`、`--sg-on-sh` |
-| 开关 | `.opt[aria-checked="true"] .sw`（打开时的槽）；圆钮颜色 `--knob` |
-| 底栏 | `.dock` 的 `--dock-*` 旋钮（底栏圆角 = 高亮块圆角 + 7px 左右） |
-| 迷你播放器 | `.mini-pl` 的 `--mp-*` 旋钮 |
-| 柱状图的槽 | `.bricks`；柱子颜色跟 `--good`、`--bad` |
-| 日历 | 练过的日子 `.cal .dd.trn b`（颜色用 `--kc`）、今天 `.cal .dd.today b` |
-| 卡堆后面露出的牌 | `.fs-peek i` |
-| 专注页 | 底 `.focus`；打勾大圆键 `.tickb`，打完 `.tickb.done` |
-| 强调色、三种训练日 | `--ac`（上面的字 `--on-ac`）、`--push`、`--pull`、`--third` |
-| 字体 | `--num`（数字）、`--disp`（标题）、`--body`（正文）；只用系统字，或仓库 `fonts/` 里已有的 |
-
-亮、暗两版：变量写两遍，`:root[data-theme="<id>"]{…}` 和 `:root[data-theme="<id>"][data-mode="dark"]{…}`；只有一种明暗的写一遍。最后补两行半透明玻璃的颜色：`:root.glass[data-theme="<id>"][data-mode="light"]{--gl-dock:…;--gl-mp:…}`，暗色同样。
-
-**不能用**（用了 Claude 也只能删掉）：SVG 滤镜（`filter:url(#…)`，例如剪刀毛边、置换）、`backdrop-filter`、`mix-blend-mode` 盖整页的层、`position:fixed` 的装饰层、给卡片加旋转、写 HTML 或 JS、自己起的新类名、尺寸阶梯以外的圆角和字号（圆角只有 2、4、8、12、16、24、999、50%）、写死的颜色（颜色先定成变量再用；纸边、投影这类主题自己的颜色也定成 `--xxx` 变量）。概念里靠这些做出来的效果，换成渐变、多层 `box-shadow`、贴图加 `background-blend-mode` 来模拟。
 
 ## 零件库（组件目录）
 - App 的每个零件（按键、开关、卡片、播放器、专注页……）都在 `docs/catalog/`，用的是 App 真正的类名和样式表，可以单个主题看，也可以一个零件看全部主题。打磨主题、改零件之前先在这里看，改完再看一遍。

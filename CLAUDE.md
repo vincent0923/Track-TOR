@@ -14,6 +14,7 @@
 - 没问题就合并（squash），再在 `main` 上补版本号、`CHANGELOG.md`、`docs/PRODUCT.md`、`docs/DEV.md`，跑一遍检查，出安装包。有问题就在 PR 里写清楚哪里要改，不替它大段重写。
 - Gemini 的图片以 base64 交在 PR 的 `inbox/<任务>/<入库路径>.b64`（`GEMINI.md`「交图片素材」）：合并时解码放到入库路径、删掉 `inbox/`；新主题由我补齐（`index.html` 的 `<link>`、`sw.js`、零件库、缩略图和登记表的 `thv`；登记本身在 `css/themes/registry.json`）。
 - 用户说「Gemini 做好了」或「审一下」时，自己去 GitHub 找最新的 PR 来审，不要让用户报编号。
+- Gemini 设计主题走 `docs/design/BRIEF.md`：它只出图，交到用户 Google Drive「薄g 设计/<id>/」；用户说「做好了」我就去拿，照图写主题，用 `node tools/design-kit.mjs <id> <输出> <效果图文件夹>` 出左右对比图调到接近，对比图发给用户看。App 界面改了以后重跑 `node tools/design-kit.mjs` 更新底稿。
 - 给别的 AI 派任务时：一件事一个，写清楚要改哪些文件、不许碰哪些、怎么算做完。Gemini 自动审 PR 的补充规则在 `.gemini/review-rules.md`。
 
 ## 发版
