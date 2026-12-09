@@ -1,0 +1,15 @@
+{
+  "theme": "paper",
+  "items": [
+    {
+      "path": "img/tex-paper.webp",
+      "zh": "海岸纸雕浅色棉纸纤维纹理",
+      "en": "Coastal Paper-Cut Light Cotton Fiber Texture"
+    },
+    {
+      "path": "img/tex-paper-d.webp",
+      "zh": "海岸纸雕深色棉纸纤维纹理",
+      "en": "Coastal Paper-Cut Dark Cotton Fiber Texture"
+    }
+  ]
+}
