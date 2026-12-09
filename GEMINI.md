@@ -26,6 +26,49 @@
 - 组件目录 `docs/catalog/index.html` 的 `THEMES`/`FIXED` 登记。
 - 减少动态效果下不出错；字够清楚（灰字和强调色上的字对比度 4.5 以上）。
 
+## 在仓库外做主题（Gemini App、Canvas、出概念稿）
+用户常在仓库外让你「做一个 XX 风的主题」。这时不要自己另起一套页面和类名（`.paper-card`、`.kpi-card` 这类）：那样的稿子 Claude 只能照着重写，做不出一模一样的。你要交的是 App 能直接用的主题文件。
+
+**先读这些（GitHub 原文，`https://raw.githubusercontent.com/vincent0923/Track-TOR/main/` 加路径）**
+- `AGENTS.md`、`GEMINI.md`（规矩）、`docs/DEV.md` 开头「尺寸阶梯」那条。
+- `css/p1.css` 开头的 `:root{…}` 和 `:root[data-mode="dark"]{…}`：主题要给的全部颜色变量。
+- `css/parts/keys.css`、`css/parts/dock.css`、`css/parts/miniplayer.css` 开头的注释：按键、底栏、迷你播放器的旋钮清单。
+- 范例：`css/themes/dyson.css`（一套完整的材质主题）、`css/themes/paper.css`（从一份概念稿翻译过来的，最接近你要交的东西）。
+- 看零件在 App 里长什么样：https://vincent0923.github.io/Track-TOR/docs/catalog/
+
+**交什么**
+1. 一个文件 `css/themes/<id>.css` 的完整内容（`<id>` 小写英文，不和现有主题重名），放在一个代码块里，文件名写在代码块上方。
+2. 一行 `THEMES` 登记，照 `js/p1.js` 里现有的写：`{id:"<id>",zh:"中文名",en:"English name",price:120,sw:[亮底,亮强调,暗底,暗强调],dz:"中文一句话",de:"English sentence"}`；只有一种明暗的加 `fix:"light"` 或 `fix:"dark"`。
+3. 要用的贴图（纸纹、颗粒、拉丝……）照下面「交图片素材」打 zip：路径 `img/tex-<id>.webp`，在 css 里写 `url(../../img/tex-<id>.webp)`。不要把 base64 图片塞进 css；几百字节的 SVG 小图形（波浪、花纹）可以写成 `url("data:image/svg+xml,…")`。
+4. 想给用户看效果，可以另做一张预览页，但预览页的样式必须就是第 1 项那个文件的原文，页面用 App 的真实类名（下表），不再写别的样式。
+
+**概念里的东西写到哪里**（每条选择器前面都加 `:root[data-theme="<id>"] `）
+
+| 概念里的 | App 里的 |
+|---|---|
+| 页面底色、底纹 | 变量 `--bg`、`--glow`；底纹写在 `body` 的 background |
+| 卡片、面板 | `.card`、`.tile`、`.hero.dark`、`.sheet .panel`、`.mask .sheet`（亮色下训练卡 `.hero.dark` 是浅色卡） |
+| 深色大卡（目标卡） | `.dark:not(.hero)`，字色 `--on-dark` |
+| 主要按键 | `.btn` 的 `--btn-*` 旋钮，按下 `.btn:active`；训练卡的开练键 `.hgo` |
+| 次要按键 | `.btn.ghost` 的 `--btn-*` 旋钮 |
+| 小圆键 | `.circ`（顶栏）、`.mini`（关闭、加号）的 `--circ-*`、`--mini-*` 旋钮；`.fsreset` |
+| 凹槽、输入框、列表行 | `.opt`、`.calpill`、`.thc`、`.preset`、`.mask input`、`.mask select`、`.mask textarea` |
+| 选中的一项 | `.opt[aria-pressed="true"]`、`.preset.on`、`.thc.on` |
+| 分段键 | 变量 `--sg-r`、`--sg-bg`、`--sg-line`、`--sg-sh`、`--sg-on`、`--sg-on-ink`、`--sg-on-sh` |
+| 开关 | `.opt[aria-checked="true"] .sw`（打开时的槽）；圆钮颜色 `--knob` |
+| 底栏 | `.dock` 的 `--dock-*` 旋钮（底栏圆角 = 高亮块圆角 + 7px 左右） |
+| 迷你播放器 | `.mini-pl` 的 `--mp-*` 旋钮 |
+| 柱状图的槽 | `.bricks`；柱子颜色跟 `--good`、`--bad` |
+| 日历 | 练过的日子 `.cal .dd.trn b`（颜色用 `--kc`）、今天 `.cal .dd.today b` |
+| 卡堆后面露出的牌 | `.fs-peek i` |
+| 专注页 | 底 `.focus`；打勾大圆键 `.tickb`，打完 `.tickb.done` |
+| 强调色、三种训练日 | `--ac`（上面的字 `--on-ac`）、`--push`、`--pull`、`--third` |
+| 字体 | `--num`（数字）、`--disp`（标题）、`--body`（正文）；只用系统字，或仓库 `fonts/` 里已有的 |
+
+亮、暗两版：变量写两遍，`:root[data-theme="<id>"]{…}` 和 `:root[data-theme="<id>"][data-mode="dark"]{…}`；只有一种明暗的写一遍。最后补两行半透明玻璃的颜色：`:root.glass[data-theme="<id>"][data-mode="light"]{--gl-dock:…;--gl-mp:…}`，暗色同样。
+
+**不能用**（用了 Claude 也只能删掉）：SVG 滤镜（`filter:url(#…)`，例如剪刀毛边、置换）、`backdrop-filter`、`mix-blend-mode` 盖整页的层、`position:fixed` 的装饰层、给卡片加旋转、写 HTML 或 JS、自己起的新类名、尺寸阶梯以外的圆角和字号（圆角只有 2、4、8、12、16、24、999、50%）、写死的颜色（颜色先定成变量再用；纸边、投影这类主题自己的颜色也定成 `--xxx` 变量）。概念里靠这些做出来的效果，换成渐变、多层 `box-shadow`、贴图加 `background-blend-mode` 来模拟。
+
 ## 零件库（组件目录）
 - App 的每个零件（按键、开关、卡片、播放器、专注页……）都在 `docs/catalog/`，用的是 App 真正的类名和样式表，可以单个主题看，也可以一个零件看全部主题。打磨主题、改零件之前先在这里看，改完再看一遍。
 - 有自己文件的零件（`css/parts/`，现在是底栏 `dock.css`、按键 `keys.css`、迷你播放器 `miniplayer.css`）只认旋钮：改某套主题的底栏、按键或迷你播放器，在主题文件里设 `--dock-*`、`--btn-*`、`--circ-*`、`--mini-*`、`--mp-*` 变量（文件开头有清单），不要写 `.dock{…}`、`.dock .pc{…}`、`.btn{background:…}` 这类规则；旋钮不够用就在 PR 里提，由整合者加。
