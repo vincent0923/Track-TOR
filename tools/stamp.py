@@ -7,18 +7,28 @@ from a browser, phone or CDN cache.
 
 Style files get their own hash instead: each theme (css/themes/<id>.css, <link data-th>) and each shared
 style file (css/*.css, css/parts/*.css, <link data-css>). css/themes/manifest.json lists them with the page's
-version (#ver): the app compares these to update its looks over the air (js/themeota.js). Scripts keep the one
-shared stamp and change only with the App."""
+version (#ver): the app compares these to update its looks over the air (js/themeota.js). The theme registry
+(css/themes/registry.json) is copied into js/themereg.js and into the manifest. Scripts keep the one shared stamp
+and change only with the App."""
 import hashlib, json, pathlib, re, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
+tdir = root / "css" / "themes"
+# the theme registry (css/themes/registry.json: every theme's name, price, swatches, flags and celebration, the
+# removed ids, the thumbnail version) goes into the page as js/themereg.js and into the manifest, so the App can
+# take a new list over the air
+reg = json.loads((tdir / "registry.json").read_text(encoding="utf-8"))
+regjs = root / "js" / "themereg.js"
+regtxt = ("/* made by tools/stamp.py from css/themes/registry.json: do not edit */\nconst THEME_REG="
+          + json.dumps(reg, ensure_ascii=False, separators=(",", ":")) + ";\n")
+if not regjs.exists() or regjs.read_text(encoding="utf-8") != regtxt:
+    regjs.write_text(regtxt, encoding="utf-8"); print("js/themereg.js updated")
 files = sorted(list((root / "css").glob("*.css")) + list((root / "css" / "parts").glob("*.css")) + list((root / "js").glob("*.js")))
 h = hashlib.sha1()
 for f in files:
     h.update(f.name.encode()); h.update(f.read_bytes())
 stamp = h.hexdigest()[:8]
 
-tdir = root / "css" / "themes"
 th = {f.stem: hashlib.sha1(f.read_bytes()).hexdigest()[:8] for f in sorted(tdir.glob("*.css"))}
 cdir = root / "css"
 cs = {f.relative_to(cdir).with_suffix("").as_posix(): hashlib.sha1(f.read_bytes()).hexdigest()[:8]
@@ -36,6 +46,6 @@ for name in ("index.html",):
 print("stamp", stamp, "(updated)" if changed else "(unchanged)")
 ver = re.search(r'<span id="ver"[^>]*>([^<]+)<', (root / "index.html").read_text(encoding="utf-8")).group(1).strip()
 man = tdir / "manifest.json"
-txt = json.dumps({"ver": ver, "th": th, "css": cs}, separators=(",", ":"), sort_keys=True) + "\n"
+txt = json.dumps({"ver": ver, "th": th, "css": cs, "reg": reg}, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
 if not man.exists() or man.read_text(encoding="utf-8") != txt:
     man.write_text(txt, encoding="utf-8"); print("themes manifest updated")

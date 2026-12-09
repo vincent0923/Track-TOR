@@ -19,11 +19,11 @@
 
 ## 做一套新主题要做全（漏了 Claude 会打回）
 照 `docs/DEV.md` 里关于主题的几条做；清单：
-- `js/p1.js` 的 `THEMES` 登记（名字中英双语、价格、只有一种明暗的写 `fix`、发光的写 `lamp:1`、建在默认主题上的写 `base:"aurora"`）。
+- 主题登记表 `css/themes/registry.json` 里加一行（名字中英双语、价格、四个色块 `sw`、一句话 `dz`/`de`；只有一种明暗的写 `fix`、发光的写 `lamp:1`、建在默认主题上的写 `base:"aurora"`）。删主题：把那一行拿掉、id 加进 `gone`（买过的 G 自动退回），不要只删不登记。
 - 新文件 `css/themes/<id>.css`（在 `index.html` 里照其他主题加一行 `<link … data-th="<id>">`），写 `:root[data-theme="<id>"]` 的亮、暗两版变量；按键、卡片、开关、底栏、分段按钮（`--sg-*`）、半透明玻璃的 `--gl-dock`/`--gl-mp`；底栏圆角 = 高亮块圆角 + 7px。
-- 庆祝效果 `THEME_FX`、音效 `SFX_TH`（没有自己的就沿用 base 的）。
-- 主题缩略图：`node tools/thumbs.js <id>`，再把 `js/p1.js` 的 `TH_V` 加一。
-- 组件目录 `docs/catalog/index.html` 的 `THEMES`/`FIXED` 登记。
+- 庆祝效果和音效写在登记那一行的 `fx` 里（数据，不写代码；格式见 `js/p1fx.js` 的 `specFx` 上面的说明，例子是 `paper`）：碎片形状（circle/rect/leaf/star/heart 或一段 SVG 路径）、颜色（亮暗各一组，`"ac"` 是强调色）、大小、重力、飘动、翻转、切边；声音是音符列表 `["bell",频率,开始秒,音量]`，能用的只有 tone、bell、ding、chip、click、whoosh。不写 `fx` 的沿用 base 的，或借现成的：`"fx":{"use":"aurora"}`。
+- 主题缩略图：`node tools/thumbs.js <id>`，再把登记表的 `thv` 加一。
+- 组件目录 `docs/catalog/index.html` 的 `THEMES`/`FIXED` 登记（Claude 合并时做）。
 - 减少动态效果下不出错；字够清楚（灰字和强调色上的字对比度 4.5 以上）。
 
 ## 在仓库外做主题（Gemini App、Canvas、出概念稿）
@@ -42,8 +42,8 @@
 2. 在这个分支上提交：
    - 主题文件 `css/themes/<id>.css`（新主题的 `<id>` 小写英文、不和现有主题重名；改现有主题就改它原来的文件，不另起新 id）。
    - 要用的贴图（纸纹、颗粒、拉丝……）照下面「交图片素材」放进 `inbox/`；css 里写它入库后的位置 `url(../../img/tex-<id>.webp)`。几百字节的 SVG 小图形（波浪、花纹）可以直接写成 `url("data:image/svg+xml,…")`。
-3. 开一个 PR 到 `main`，照 `.github/pull_request_template.md` 填，里面写：新主题的那行 `THEMES` 登记（照 `js/p1.js` 现有的写：`{id:"<id>",zh:"中文名",en:"English name",price:120,sw:[亮底,亮强调,暗底,暗强调],dz:"中文一句话",de:"English sentence"}`，只有一种明暗的加 `fix:"light"` 或 `fix:"dark"`），改了什么，参考图或效果图。
-4. 不改 `js/`、`index.html`、`sw.js`、`docs/catalog/`：登记、缓存、缩略图、`stamp.py` 和 `check.mjs` 都由 Claude 合并时做。你跑不了检查也没关系。
+3. 开一个 PR 到 `main`，照 `.github/pull_request_template.md` 填，里面写：改了什么，参考图或效果图。新主题的登记直接写进 `css/themes/registry.json`（照里面现有的写：`{"id":"<id>","zh":"中文名","en":"English name","price":120,"sw":[亮底,亮强调,暗底,暗强调],"dz":"中文一句话","de":"English sentence","fx":{…}}`，只有一种明暗的加 `"fix":"light"` 或 `"fix":"dark"`）。
+4. 不改 `js/`、`index.html`、`sw.js`、`docs/catalog/`：`<link>`、缓存、缩略图、零件库、`stamp.py` 和 `check.mjs` 都由 Claude 合并时做。合并以后用户的 App 不用更新就能在盲盒里抽到新主题。你跑不了检查也没关系。
 5. 给用户的回复只说一句：做好了，分支名是什么。
 
 **概念里的东西写到哪里**（每条选择器前面都加 `:root[data-theme="<id>"] `）

@@ -61,22 +61,11 @@ function animateRings(root){requestAnimationFrame(()=>requestAnimationFrame(()=>
 /* themes: each has a light and a dark version. The default (Meadow · Aurora) is free; others are bought with G
    (settings.buys, settings.theme) */
 const DEF_THEME="aurora";
-const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,dz:"默认主题：亮是石膏灰配绿，暗是夜空配青色极光",de:"The default: plaster grey with green; dark night sky with cyan aurora",sw:["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
-  {id:"aqua",zh:"水晶胶",en:"Aqua",price:120,sw:["#EEF0F3","#2F7DE0","#3B4048","#3A8AF0"],dz:"亮：蓝色水晶胶按钮、细条纹底、拉丝金属窗、半透明程序坞；暗：石墨灰的同一套",de:"Light: blue gel buttons, pinstripes, brushed-metal windows, a translucent dock; dark: the same in slate graphite"},
-  {id:"halo",base:"aurora",lamp:1,lampK:30,zh:"暖光玻璃",en:"Warm Glass",price:120,sw:["#B9AEA2","#F5D9B0","#221C16","#E9A35C"],dz:"磨砂玻璃按键、底下透出暖光；亮是麦色墙面，暗是关了灯的麦色桌面",de:"Frosted glass keys with warm light glowing through; light is a wheat wall, dark a wheat desk with the lights off"},
-  /* single-look themes: fix is the one mode they come in; the header switch hides */
-  {id:"tm4",gloss:1,lamp:1,lampK:90,zh:"钴蓝磨砂",en:"Frosted Cobalt",price:120,fix:"dark",sw:["#123A6B","#2D76C6","#FFFFFF","#FF6E30"],dz:"圆柱按键、点阵屏、发光指示灯",de:"Cylinder keys, a dot-matrix screen, glowing LEDs"},
-  {id:"braun",gloss:1,zh:"米白烤漆",en:"Cream Enamel",price:90,fix:"light",sw:["#D8D5CA","#F6F5EF","#1C1B18","#FFAA6E"],dz:"平的和凹的面板，细边凹下去的圆键、橄榄绿打勾",de:"Flat and sunken panels, round keys pressed into the enamel, an olive tick"},
-  {id:"bike",base:"braun",gloss:1,zh:"单车 · 海军蓝",en:"Bicycle · Navy",price:0,fix:"light",sw:["#2F3F54","#192333","#F4F5F4","#D9B26C"],dz:"米白烤漆的做法，换成一辆折叠车的颜色：海军蓝做底，深海军蓝光面漆的面板，白色凹面板，麦色按键，铝铆钉的圆钮",de:"The cream enamel build in the colours of a folding bike: navy behind, deep navy gloss panels, white wells, wheat keys and aluminium rivet knobs"},
-  {id:"dyson",gloss:1,zh:"粉瓷 · 铜蓝",en:"Rose Ceramic · Copper Blue",price:120,lit:1,sw:["#EDDBD3","#C46F6C","#141936","#D49A5E"],dz:"亮：奶白陶瓷机身配玫瑰金属；暗：普鲁士蓝哑光配金铜；旋纹按钮、滤网纹样",de:"Light: cream ceramic with rose metal; dark: Prussian blue matte with rich copper; spun-ring buttons, filter grille"},
-  {id:"paper",zh:"纸雕 · 海岸",en:"Paper Cut · Coast",price:120,sw:["#EFECE6","#2E5372","#1C2430","#6F7E56"],dz:"层叠的哑光卡纸：暖白底纸、深海青蓝、苔藓绿和雾蓝，按键按下去贴平在纸上；暗是夜里的同一套纸",de:"Layered matte cardstock: warm white board, deep-sea blue, moss and fog blue; keys press flat onto the paper. Dark is the same papers at night"},
-  /* iPod family (ipod:1): html[data-ipod]; the focus page becomes the player, a Now Playing screen over a click wheel (ipRender) */
-  {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#E4E5E8","#D9DBDE","#1D1D1F","#3D3D41"],dz:"iPod classic 的照片：亮是浅灰摄影棚里的银色机身，暗是深色摄影棚里的黑色机身",de:"Photos of an iPod classic: the silver one in a pale grey studio in light mode, the black one in a dark studio in dark mode"},
-    {id:"ipsmk",ipod:1,zh:"陶瓷烟灰",en:"Ceramic Smoke",price:120,sw:["#55585D","#7A9E73","#EFCB3F","#EEF0F2"],dz:"亮：烟灰亮面陶瓷机身、鼠尾草绿转盘、柠黄中键；暗：同色深釉",de:"Light: Glossy smoke-grey ceramic, a sage wheel, a lemon centre button; dark: the same in a deep glaze"},
-  /* palette themes: the default theme's build in other colours (base:"aurora" → html[data-base]) */
-  {id:"sunoc",base:"aurora",zh:"日落 · 海洋",en:"Sunset · Ocean",price:120,sw:["#FDDDD8","#C8402C","#12385E","#4FA8F2"],dz:"亮：日落桃粉、砖红强调；暗：深海蓝、天蓝强调",de:"Light: sunset peach with brick red; dark: deep ocean blue with sky blue"},
-  {id:"blobe",base:"aurora",zh:"花开 · 莓果",en:"Blossom · Berry",price:120,sw:["#FFE0F5","#C556B6","#3A3466","#8F87F0"],dz:"亮：花瓣粉、紫红强调；暗：莓果紫、薰衣草强调",de:"Light: petal pink with magenta; dark: berry purple with lavender"},
-  {id:"forest",base:"aurora",zh:"森林",en:"Forest",price:120,fix:"dark",sw:["#1A4934","#2E9068","#1A4934","#2E9068"],dz:"深林绿底、薄荷字、翠绿强调",de:"Deep forest green, mint text, emerald accent"}];
+/* the list lives in css/themes/registry.json (built in as js/themereg.js, updated over the air by js/themeota.js):
+   id, zh/en, price, sw (four swatches), dz/de (description), fix ("light"|"dark" for single-look themes), base (shares
+   another theme's build: html[data-base]), ipod:1 (the iPod family: html[data-ipod], the focus page becomes the
+   player), gloss:1, lit:1, lamp:1 + lampK, focus:"<kind>", fx (its celebration as data, js/p1fx.js specFx) */
+const THEMES=(typeof themeRegNow==="function"?themeRegNow():THEME_REG).themes.slice();
 /* ---------- the app icon: the thin g in seven finishes, the same as the Android app (tools/gicons.py). It doesn't
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
    app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. ICON_V: bump when
@@ -889,9 +878,11 @@ const BULB='<svg class="bulb" viewBox="0 0 24 24" aria-label="'+T('灯光','Ligh
 const SUNMOON='<svg class="sunmoon" viewBox="0 0 34 18" aria-label="'+T('亮暗两版','Light and dark')+'"><g stroke="#F6B312" stroke-width="1.6" stroke-linecap="round"><path d="M8 1.2v2M8 14.8v2M.8 9h2M13.2 9h2M2.9 3.9l1.4 1.4M11.7 12.7l1.4 1.4M2.9 14.1l1.4-1.4M11.7 5.3l1.4-1.4"/></g><circle cx="8" cy="9" r="3.6" fill="#F6B312"/><path d="M17 2.5v13" stroke="#9A9AA2" stroke-width="1.2" stroke-linecap="round"/><path d="M30.5 13.6A6.4 6.4 0 0 1 24.6 3a6.6 6.6 0 1 0 5.9 10.6z" fill="#4A3F8F"/></svg>';
 const thModes=th=>th.fix?[th.fix]:["light","dark"];
 function thPages(th,mode){return [].concat(...(mode?[mode]:thModes(th)).map(m=>[0,1,2].map(i=>({m,i}))))}
-/* TH_V: bump when tools/thumbs.js remakes the pictures (the service worker keeps images until their address changes) */
-const TH_V=19;
-const thPage=(th,p)=>'background-image:url(img/th/'+th.id+'-'+p.m+'.webp?v='+TH_V+');background-position:'+["0%","50%","100%"][p.i]+' 0';
+/* the pictures' version is thv in the registry: bump it when tools/thumbs.js remakes them (the service worker keeps
+   images until their address changes). A theme this App wasn't built with, or newer pictures, come from the web copy */
+let TH_V=(typeof themeRegNow==="function"?themeRegNow():THEME_REG).thv;
+const thSrc=(id,m)=>(TH_V===THEME_REG.thv&&THEME_REG.themes.some(t=>t.id===id)?"":"https://vincent0923.github.io/Track-TOR/")+'img/th/'+id+'-'+m+'.webp?v='+TH_V;
+const thPage=(th,p)=>'background-image:url('+thSrc(th.id,p.m)+');background-position:'+["0%","50%","100%"][p.i]+' 0';
 /* the stack: the first page on top, the rest stepped right and down behind it */
 function thStack(th,big,mode){const ps=thPages(th,mode);
   return '<span class="thstk'+(big?' big':'')+'" style="--n:'+ps.length+'"'+(big?' role="button" tabindex="0" data-thv="'+th.id+'" aria-label="'+T('看看这个主题','Look at this theme')+'"':' aria-hidden="true"')+'>'
@@ -924,7 +915,7 @@ const GIFT_SVG='<svg class="gift" viewBox="0 0 64 64" aria-hidden="true"><path d
 function boxBtnHtml(){const n=boxLeft().length,can=n&&coinTotal()>=BOX_G;return '<button class="boxbtn'+(can?' can':'')+'" type="button" data-act="box" aria-label="'+T('盲盒','Blind box')+'">'+GIFT_SVG+(can?'<i class="boxn n">'+(n>99?"99+":n)+'</i>':'')+'</button>'}
 /* a tap opens the card at once; taps after it do nothing until the card is up */
 let boxBusy=0;
-function openBox(btn){btn=btn||$(".boxbtn");if(boxBusy)return;const left=boxLeft();
+function openBox(btn){btn=btn||$(".boxbtn");if(boxBusy)return;if(window.themeOta)themeOta.check(true);const left=boxLeft();
   if(!left.length||coinTotal()<BOX_G){if(btn){btn.classList.remove("no");void btn.offsetWidth;btn.classList.add("no")}buzz([25,40,25]);return}
   boxBusy=1;SFX.tap();buzz(15);if(btn){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}
   setTimeout(boxReveal,matchMedia("(prefers-reduced-motion: reduce)").matches?0:160)}
@@ -965,7 +956,7 @@ function openCheat(){const S=p1Sheet("G",'<input id="gcode" class="gcode" type="
       themeFade(()=>{applyMode();coinSheet(false)});SFX.tap();buzz([20,40,20]);toast(T("已全部锁上","All locked"));return}
     if(h===G_CODE){state.settings.buys=(state.settings.buys||[]).concat([{id:"code:"+Date.now(),g:-50000,d:today()}]);lsSave();S.close();toast("+50,000 G");celebrate(10,1);SFX.done();coinSheet(false)}
     else{inp.classList.remove("no");void inp.offsetWidth;inp.classList.add("no");buzz([30,40,30]);setTimeout(()=>{inp.value=""},350)}})}
-function coinSheet(shopFirst){const bs=coinBadges(),tot=coinTotal();
+function coinSheet(shopFirst){if(window.themeOta)themeOta.check(true);const bs=coinBadges(),tot=coinTotal();
   const nextOf=b=>{if(b.tiers){const n=b.tiers.find(t=>t>b.have);return n==null?null:n}const n=(Math.floor(b.have/b.step+1e-9)+1)*b.step;return +n.toFixed(2)};
   const rows=bs.map(b=>{const n=nextOf(b),prev=b.tiers?([0].concat(b.tiers).filter(t=>t<=b.have).pop()):Math.floor(b.have/b.step+1e-9)*b.step,pct=n==null?1:Math.max(0,Math.min(1,(b.have-prev)/(n-prev)));
     return '<div class="badge'+(b.pts?" got":"")+'"><span class="bi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+BADGE_IC[b.ic]+'</svg></span>'
@@ -984,6 +975,11 @@ function coinSheet(shopFirst){const bs=coinBadges(),tot=coinTotal();
     +'<p class="u-mb8 eyebrow">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>');
   holdOpen($("#sheet .coinbig"),openCheat);
   if(shopFirst)setTimeout(()=>{const el=document.getElementById("shop");if(el)el.scrollIntoView({block:"start"})},50)}
+/* a new theme list arrived over the air (js/themeota.js): swap it in, put the theme back on, and redraw the shop if
+   it is open (a theme that was taken away falls back to the default, its G handed back by coinSpent) */
+window.themeRegLive=reg=>{THEMES.splice(0,THEMES.length,...reg.themes);TH_V=reg.thv;
+  if(typeof GONE_THEMES!=="undefined"){GONE_THEMES.clear();(reg.gone||[]).forEach(id=>GONE_THEMES.add(id))}
+  applyMode();const sh=$("#sheet");if(sh.classList.contains("on")&&document.getElementById("shop")){const pnl=$("#sheet .panel"),y=pnl.scrollTop;coinSheet();pnl.scrollTop=y}};
 /* ---------- sheet ---------- */
 function openSheet(html){$("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null}
 /* closing goes back up a level when the panel came from a menu; hard=true just closes (opening a separate panel) */

@@ -110,15 +110,6 @@ function discP(x,y,ang,sp){const r=rnd(5,9),col=pick(["#FFAA6E","#FFAA6E","#F6F5
 function gelP(x,y,ang,sp){const r=rnd(5,10),col=pick(["#2F7DE0","#2F7DE0","#6CB0F7","#EC4C3C","#F5B731","#56C93F","#C3C8CF"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.2,drag:.985,decay:.005,
   draw:(c,p)=>{c.translate(p.x,p.y);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=1;c.stroke();
     c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.arc(0,r*.35,r*.6,0,7);c.fill();c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.ellipse(0,-r*.45,r*.62,r*.36,0,0,7);c.fill()}}}
-/* paper cut: scraps of coloured card (a wave, a cloud, a leaf) tumbling down, each with its warm cut edge */
-function paperP(x,y,ang,sp){const dark=document.documentElement.dataset.mode==="dark",col=pick(dark?["#2E5372","#93A2AC","#B5C1C9","#6F7E56","#F3F0E9"]:["#2E5372","#93A2AC","#6F7E56","#25303F","#F8F6F1"]),
-    k=Math.floor(Math.random()*3),s=rnd(7,12);
-  return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.08,drag:.982,sway:.06,decay:.005,va:rnd(-.07,.07),fl:rnd(0,6),
-    draw:(c,p)=>{p.fl+=.07;c.translate(p.x,p.y);c.rotate(p.a);c.scale(Math.max(.2,Math.abs(Math.cos(p.fl))),1);c.beginPath();
-      if(k===0){c.moveTo(-s*1.3,s*.4);c.bezierCurveTo(-s*.6,-s*.5,s*.2,s*.6,s*1.3,-s*.2);c.lineTo(s*1.3,s*.5);c.bezierCurveTo(s*.2,s*1.1,-s*.6,0,-s*1.3,s)}
-      else if(k===1){c.arc(-s*.45,s*.1,s*.45,Math.PI*.5,Math.PI*1.5);c.arc(0,-s*.25,s*.55,Math.PI,0);c.arc(s*.5,s*.1,s*.42,Math.PI*1.5,Math.PI*.5);c.lineTo(-s*.45,s*.55)}
-      else{c.moveTo(0,-s);c.bezierCurveTo(s*.6,-s*.4,s*.5,s*.5,0,s);c.bezierCurveTo(-s*.5,s*.5,-s*.6,-s*.4,0,-s)}
-      c.closePath();c.fillStyle="#C6B49A";c.save();c.translate(0,1.2);c.fill();c.restore();c.fillStyle=col;c.fill()}}}
 /* how each theme celebrates: make = one piece; snd = burst sound (big or not) */
 /* the quieter skins: petals, leaf, glints, LCD bits and a shutter, each with a soft sound */
 const bell=(f,at,v)=>{v=v||.07;tone(f,at,1.2,"sine",v);tone(f*2.01,at,.5,"sine",v*.3);tone(f*3.02,at,.18,"sine",v*.12)};
@@ -195,9 +186,37 @@ const THEME_FX={
   ipclr:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   ipsmk:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   tm4:{led:true,snd:big=>{(big?[523,659,784,1047,1319,1568,2093]:[784,1047,1568]).forEach((f,i)=>{chip(f,i*.045,.08,.05);tone(f/2,i*.045,.1,"sawtooth",.025)});if(big)tone(220,0,1,"sawtooth",.03,1760)}},
-  paper:{make:paperP,snd:big=>{whoosh(0,big?.06:.035);(big?[659,880,1047,1319]:[880,1175]).forEach((f,i)=>bell(f,.05+i*.1,.04))}},
   braun:{make:discP,snd:big=>{ding(big?1047:1319,0);if(big)ding(784,.22);tone(3000,0,.01,"square",.03)}}};
-const themeFx=()=>{const de=document.documentElement;return THEME_FX[de.dataset.theme]||THEME_FX[de.dataset.base]};
+/* a celebration written as data: the theme's fx in css/themes/registry.json, so a theme can bring its own (or change
+   it) over the air. fx.p: the pieces {shapes: "circle" | "rect" | "leaf" | "star" | "heart" | an SVG path in a box
+   about -1..1, cols: [..] or {light:[..], dark:[..]} ("ac" is the accent), size: [min, max] px, g, drag, sway, decay,
+   spin: [min, max], flip (tumbles like card), edge (a cut edge just below), shine (0..1, a soft highlight)};
+   fx.use: borrow a built-in theme's pieces instead (THEME_FX id); fx.snd: {burst, big}; fx.sfx: {tick, ex, rest,
+   done, tap, detent, land}. A sound is a list of notes [name, ...arguments] played by one of FX_SND */
+const FX_SND={tone:(...a)=>tone(...a),bell:(...a)=>bell(...a),ding:(...a)=>ding(...a),chip:(...a)=>chip(...a),click:(...a)=>click(...a),whoosh:(...a)=>whoosh(...a)};
+const sndOf=list=>Array.isArray(list)&&list.length?()=>list.forEach(n=>{const f=Array.isArray(n)&&FX_SND[n[0]];if(f)try{f(...n.slice(1).map(Number))}catch(e){}}):null;
+const FX_SHAPE={circle:"M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z",rect:"M-1-.6H1V.6H-1Z",leaf:"M0-1C.6-.4 .5 .5 0 1C-.5 .5-.6-.4 0-1Z",
+  star:"M0-1L.24-.32L.95-.31L.38 .12L.59 .81L0 .4L-.59 .81L-.38 .12L-.95-.31L-.24-.32Z",heart:"M0 .9C-1.2 0-1.1-.9-.5-.95C-.2-.97 0-.75 0-.55C0-.75 .2-.97 .5-.95C1.1-.9 1.2 0 0 .9Z"};
+const fxPaths={};const fxPath=d=>{d=FX_SHAPE[d]||d;if(!(d in fxPaths)){try{fxPaths[d]=new Path2D(d)}catch(e){fxPaths[d]=null}}return fxPaths[d]};
+const num=(v,d)=>typeof v==="number"&&isFinite(v)?v:d,span=(v,a,b)=>Array.isArray(v)?rnd(num(v[0],a),num(v[1],b)):rnd(a,b);
+function specP(P){const shapes=(Array.isArray(P.shapes)&&P.shapes.length?P.shapes:["circle"]).map(fxPath).filter(Boolean);if(!shapes.length)shapes.push(fxPath("circle"));
+  return (x,y,ang,sp)=>{const dark=document.documentElement.dataset.mode==="dark";let cs=P.cols;if(cs&&!Array.isArray(cs))cs=cs[dark?"dark":"light"]||cs.light||cs.dark;
+    const col=String(pick(Array.isArray(cs)&&cs.length?cs:["ac"])).replace(/^ac$/,fxTone()),sh=pick(shapes),s=span(P.size,6,11),shine=num(P.shine,0);
+    return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:num(P.g,.15),drag:num(P.drag,.985),sway:num(P.sway,0),decay:num(P.decay,.005),va:span(P.spin,-.1,.1),fl:rnd(0,6),
+      draw:(c,p)=>{c.translate(p.x,p.y);c.rotate(p.a||0);if(P.flip){p.fl+=.07;c.scale(Math.max(.2,Math.abs(Math.cos(p.fl))),1)}c.scale(s,s);
+        if(P.edge){c.save();c.translate(0,1.2/s);c.fillStyle=P.edge;c.fill(sh);c.restore()}c.fillStyle=col;c.fill(sh);
+        if(shine){c.fillStyle="rgba(255,255,255,"+shine+")";c.beginPath();c.ellipse(-.25,-.35,.45,.25,-.5,0,7);c.fill()}}}}}
+const fxSpecs=new WeakMap();
+function specFx(th){const f=th&&th.fx;if(!f||typeof f!=="object")return null;if(fxSpecs.has(f))return fxSpecs.get(f);let t=null;
+  try{const b=f.use&&THEME_FX[f.use],burst=f.snd&&sndOf(f.snd.burst),big=f.snd&&sndOf(f.snd.big);
+    if(b||f.p){t=Object.assign({},b||{},{snd:burst||big?(x=>((x&&big)||burst||big)()):(b?b.snd:()=>{})});if(!b)t.make=specP(f.p)}}catch(e){t=null}
+  fxSpecs.set(f,t);return t}
+const thEntry=id=>typeof THEMES!=="undefined"?THEMES.find(t=>t.id===id):null;
+const themeFx=()=>{const de=document.documentElement;return specFx(thEntry(de.dataset.theme))||THEME_FX[de.dataset.theme]||specFx(thEntry(de.dataset.base))||THEME_FX[de.dataset.base]};
+/* the theme's own sounds written as data (fx.sfx), looked up by SFX in js/p1data.js before SFX_TH */
+const sfxSpecs=new WeakMap();
+function specSfx(id){const th=thEntry(id),f=th&&th.fx&&th.fx.sfx;if(!f||typeof f!=="object")return null;
+  if(!sfxSpecs.has(f)){const o={};Object.keys(f).forEach(k=>{const g=sndOf(f[k]);if(g)o[k]=g});sfxSpecs.set(f,o)}return sfxSpecs.get(f)}
 /* one burst: pieces fly from (x,y) in a cone around ang */
 function pxBurst(t,x,y,n,ang,spread,s0,s1,big){if(t.led){PX.wave(x,y,big);return}
   if(t.shutter){PX.flash(big?.55:.3);PX.add([shutterP(x,Math.min(y,PX.size()[1]*.55),big)])}

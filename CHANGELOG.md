@@ -15,6 +15,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🎨 **New theme Paper Cut · Coast**: layered matte cardstock in warm white, deep-sea blue, moss and fog blue; cards and keys float on the board and press flat, the goals card has two cut-paper waves at its foot; light and dark, and the celebration is falling paper scraps.
 - 📲 **App 里的样式也能空中更新**：以前只有主题能不装新包就更新，现在所有样式（按键、卡片、封面样式、专注页……）都一样，App 打开时自己换上新的；只有功能和脚本的改动才要装新包。
 - 📲 **All of the App's looks update over the air**: before, only themes could change without a new install; now every style file does (keys, cards, cover styles, the focus page…), picked up when the App opens. Only new features and scripts still need a new install.
+- 🎁 **主题不装新包就能加、能删**：新主题、删掉的主题、主题的名字价格和庆祝效果都跟着网上的主题表走，App 打开时、点开 G 商店或盲盒时自己去查，有新的当场出现在盲盒里；删掉的主题花的 G 退回。
+- 🎁 **Themes come and go without a new install**: new themes, removed ones, names, prices and celebrations follow the theme list online; the App checks when it opens and when you open the G shop or the blind box, and a new theme shows up in the box at once. G spent on a removed theme comes back.
 ### 改动 / Changed
 - 🏋️ **训练引擎只排下一次**：每种训练只排下一次，之后的等这次练完、按真实成绩再排，不再先假设你照计划练完去排后一次；训练卡里也不再有「待解锁」的预告，✨ 为什么这样练 移到还没开练的卡上。
 - 🏋️ **The engine plans only the next session**: one per kind; what follows is planned from how that one actually goes, not from assuming it goes to plan. The training deck has no locked previews any more, and ✨ Why this plan sits on a card not yet started.

@@ -35,6 +35,20 @@ if(!bad)ok(js.length+" js files parse");
   const linked=[...html.matchAll(/href="css\/themes\/([\w-]+)\.css\?v=([0-9a-f]+)" data-th="([\w-]+)"/g)];
   const bad=linked.filter(m=>m[1]!==m[3]||man.th[m[1]]!==m[2]).map(m=>m[1]);
   if(man.ver!==ver||bad.length||linked.length!==Object.keys(man.th).length)fail("css/themes: manifest out of step (run python3 tools/stamp.py)"+(bad.length?": "+bad.join(", "):""));else ok("theme files and manifest in step")
+  /* the theme registry: every theme has its look file and both thumbnails, ids are unique, removed ids stay removed,
+     and every celebration written as data uses only known sounds and shapes that draw */
+  {const reg=JSON.parse(fs.readFileSync(path.join(ROOT,"css/themes/registry.json"),"utf8")),rb=[],seen=new Set(),SND=new Set(["tone","bell","ding","chip","click","whoosh"]),SH=new Set(["circle","rect","leaf","star","heart"]);
+    if(!Array.isArray(reg.themes)||!Array.isArray(reg.gone)||typeof reg.thv!=="number")rb.push("needs themes, gone and thv");
+    (reg.themes||[]).forEach(t=>{const id=t&&t.id;if(!/^[a-z0-9]+$/.test(id||"")){rb.push("bad id "+id);return}
+      if(seen.has(id))rb.push(id+" twice");seen.add(id);if((reg.gone||[]).includes(id))rb.push(id+" is also in gone");
+      if(!t.zh||!t.en||typeof t.price!=="number"||!Array.isArray(t.sw)||t.sw.length!==4)rb.push(id+": needs zh, en, price, sw[4]");
+      if(!fs.existsSync(path.join(ROOT,"css/themes/"+id+".css")))rb.push(id+": no css/themes/"+id+".css");
+      (t.fix?[t.fix]:["light","dark"]).forEach(m=>{if(!fs.existsSync(path.join(ROOT,"img/th/"+id+"-"+m+".webp")))rb.push(id+": no img/th/"+id+"-"+m+".webp")});
+      if(!html.includes('data-th="'+id+'"'))rb.push(id+": no <link data-th> in index.html");
+      const f=t.fx;if(f){const snds=[].concat(...["burst","big"].map(k=>(f.snd||{})[k]||[]),...Object.values(f.sfx||{}));
+        snds.forEach(n=>{if(!Array.isArray(n)||!SND.has(n[0])||n.slice(1).some(x=>typeof x!=="number"))rb.push(id+": bad sound "+JSON.stringify(n))});
+        ((f.p||{}).shapes||[]).forEach(d=>{if(!SH.has(d)&&!/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/.test(d))rb.push(id+": bad shape "+d)})}});
+    if(rb.length)fail("css/themes/registry.json: "+rb.join("; "));else ok("theme registry ("+seen.size+" themes)")}
   /* every shared style file in the page is linked with data-css="<name>" and its manifest hash, so it updates over the air too */
   const sl=[...html.matchAll(/<link rel="stylesheet" href="css\/((?:parts\/)?[\w.-]+)\.css\?v=([0-9a-f]+)"([^>]*)>/g)],
     sbad=sl.filter(m=>!(man.css||{})[m[1]]||man.css[m[1]]!==m[2]||!m[3].includes('data-css="'+m[1]+'"')).map(m=>m[1]);
