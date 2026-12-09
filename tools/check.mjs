@@ -34,7 +34,11 @@ if(!bad)ok(js.length+" js files parse");
 {const man=JSON.parse(fs.readFileSync(path.join(ROOT,"css/themes/manifest.json"),"utf8")),html=fs.readFileSync(path.join(ROOT,"index.html"),"utf8"),ver=(/<span id="ver"[^>]*>([^<]+)</.exec(html)||[])[1];
   const linked=[...html.matchAll(/href="css\/themes\/([\w-]+)\.css\?v=([0-9a-f]+)" data-th="([\w-]+)"/g)];
   const bad=linked.filter(m=>m[1]!==m[3]||man.th[m[1]]!==m[2]).map(m=>m[1]);
-  if(man.ver!==ver||bad.length||linked.length!==Object.keys(man.th).length)fail("css/themes: manifest out of step (run python3 tools/stamp.py)"+(bad.length?": "+bad.join(", "):""));else ok("theme files and manifest in step")}
+  if(man.ver!==ver||bad.length||linked.length!==Object.keys(man.th).length)fail("css/themes: manifest out of step (run python3 tools/stamp.py)"+(bad.length?": "+bad.join(", "):""));else ok("theme files and manifest in step")
+  /* every shared style file in the page is linked with data-css="<name>" and its manifest hash, so it updates over the air too */
+  const sl=[...html.matchAll(/<link rel="stylesheet" href="css\/((?:parts\/)?[\w.-]+)\.css\?v=([0-9a-f]+)"([^>]*)>/g)],
+    sbad=sl.filter(m=>!(man.css||{})[m[1]]||man.css[m[1]]!==m[2]||!m[3].includes('data-css="'+m[1]+'"')).map(m=>m[1]);
+  if(sbad.length)fail("css: shared style files out of step with the manifest or missing data-css (run python3 tools/stamp.py): "+sbad.join(", "));else ok("shared style files and manifest in step")}
 
 /* 2d. parts: every style rule belongs to a part registered in docs/catalog/parts.json, and the parts library has them */
 try{ok(execFileSync("python3",[path.join(ROOT,"tools/parts.py"),"--check"],{cwd:ROOT,stdio:"pipe"}).toString().trim())}
