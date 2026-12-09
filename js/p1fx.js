@@ -110,6 +110,15 @@ function discP(x,y,ang,sp){const r=rnd(5,9),col=pick(["#FFAA6E","#FFAA6E","#F6F5
 function gelP(x,y,ang,sp){const r=rnd(5,10),col=pick(["#2F7DE0","#2F7DE0","#6CB0F7","#EC4C3C","#F5B731","#56C93F","#C3C8CF"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.2,drag:.985,decay:.005,
   draw:(c,p)=>{c.translate(p.x,p.y);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=1;c.stroke();
     c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.arc(0,r*.35,r*.6,0,7);c.fill();c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.ellipse(0,-r*.45,r*.62,r*.36,0,0,7);c.fill()}}}
+/* paper cut: scraps of coloured card (a wave, a cloud, a leaf) tumbling down, each with its warm cut edge */
+function paperP(x,y,ang,sp){const dark=document.documentElement.dataset.mode==="dark",col=pick(dark?["#2E5372","#93A2AC","#B5C1C9","#6F7E56","#F3F0E9"]:["#2E5372","#93A2AC","#6F7E56","#25303F","#F8F6F1"]),
+    k=Math.floor(Math.random()*3),s=rnd(7,12);
+  return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.08,drag:.982,sway:.06,decay:.005,va:rnd(-.07,.07),fl:rnd(0,6),
+    draw:(c,p)=>{p.fl+=.07;c.translate(p.x,p.y);c.rotate(p.a);c.scale(Math.max(.2,Math.abs(Math.cos(p.fl))),1);c.beginPath();
+      if(k===0){c.moveTo(-s*1.3,s*.4);c.bezierCurveTo(-s*.6,-s*.5,s*.2,s*.6,s*1.3,-s*.2);c.lineTo(s*1.3,s*.5);c.bezierCurveTo(s*.2,s*1.1,-s*.6,0,-s*1.3,s)}
+      else if(k===1){c.arc(-s*.45,s*.1,s*.45,Math.PI*.5,Math.PI*1.5);c.arc(0,-s*.25,s*.55,Math.PI,0);c.arc(s*.5,s*.1,s*.42,Math.PI*1.5,Math.PI*.5);c.lineTo(-s*.45,s*.55)}
+      else{c.moveTo(0,-s);c.bezierCurveTo(s*.6,-s*.4,s*.5,s*.5,0,s);c.bezierCurveTo(-s*.5,s*.5,-s*.6,-s*.4,0,-s)}
+      c.closePath();c.fillStyle="#C6B49A";c.save();c.translate(0,1.2);c.fill();c.restore();c.fillStyle=col;c.fill()}}}
 /* how each theme celebrates: make = one piece; snd = burst sound (big or not) */
 /* the quieter skins: petals, leaf, glints, LCD bits and a shutter, each with a soft sound */
 const bell=(f,at,v)=>{v=v||.07;tone(f,at,1.2,"sine",v);tone(f*2.01,at,.5,"sine",v*.3);tone(f*3.02,at,.18,"sine",v*.12)};
@@ -186,6 +195,7 @@ const THEME_FX={
   ipclr:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   ipsmk:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
   tm4:{led:true,snd:big=>{(big?[523,659,784,1047,1319,1568,2093]:[784,1047,1568]).forEach((f,i)=>{chip(f,i*.045,.08,.05);tone(f/2,i*.045,.1,"sawtooth",.025)});if(big)tone(220,0,1,"sawtooth",.03,1760)}},
+  paper:{make:paperP,snd:big=>{whoosh(0,big?.06:.035);(big?[659,880,1047,1319]:[880,1175]).forEach((f,i)=>bell(f,.05+i*.1,.04))}},
   braun:{make:discP,snd:big=>{ding(big?1047:1319,0);if(big)ding(784,.22);tone(3000,0,.01,"square",.03)}}};
 const themeFx=()=>{const de=document.documentElement;return THEME_FX[de.dataset.theme]||THEME_FX[de.dataset.base]};
 /* one burst: pieces fly from (x,y) in a cone around ang */

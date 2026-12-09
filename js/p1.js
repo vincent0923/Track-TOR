@@ -69,6 +69,7 @@ const THEMES=[{id:"aurora",zh:"草木 · 极光",en:"Meadow · Aurora",price:0,d
   {id:"braun",gloss:1,zh:"米白烤漆",en:"Cream Enamel",price:90,fix:"light",sw:["#D8D5CA","#F6F5EF","#1C1B18","#FFAA6E"],dz:"平的和凹的面板，细边凹下去的圆键、橄榄绿打勾",de:"Flat and sunken panels, round keys pressed into the enamel, an olive tick"},
   {id:"bike",base:"braun",gloss:1,zh:"单车 · 海军蓝",en:"Bicycle · Navy",price:0,fix:"light",sw:["#2F3F54","#192333","#F4F5F4","#D9B26C"],dz:"米白烤漆的做法，换成一辆折叠车的颜色：海军蓝做底，深海军蓝光面漆的面板，白色凹面板，麦色按键，铝铆钉的圆钮",de:"The cream enamel build in the colours of a folding bike: navy behind, deep navy gloss panels, white wells, wheat keys and aluminium rivet knobs"},
   {id:"dyson",gloss:1,zh:"粉瓷 · 铜蓝",en:"Rose Ceramic · Copper Blue",price:120,lit:1,sw:["#EDDBD3","#C46F6C","#141936","#D49A5E"],dz:"亮：奶白陶瓷机身配玫瑰金属；暗：普鲁士蓝哑光配金铜；旋纹按钮、滤网纹样",de:"Light: cream ceramic with rose metal; dark: Prussian blue matte with rich copper; spun-ring buttons, filter grille"},
+  {id:"paper",zh:"纸雕 · 海岸",en:"Paper Cut · Coast",price:120,sw:["#EFECE6","#2E5372","#1C2430","#6F7E56"],dz:"层叠的哑光卡纸：暖白底纸、深海青蓝、苔藓绿和雾蓝，按键按下去贴平在纸上；暗是夜里的同一套纸",de:"Layered matte cardstock: warm white board, deep-sea blue, moss and fog blue; keys press flat onto the paper. Dark is the same papers at night"},
   /* iPod family (ipod:1): html[data-ipod]; the focus page becomes the player, a Now Playing screen over a click wheel (ipRender) */
   {id:"ipc",ipod:1,zh:"经典 · 银与黑",en:"Classic · Silver & Black",price:120,sw:["#E4E5E8","#D9DBDE","#1D1D1F","#3D3D41"],dz:"iPod classic 的照片：亮是浅灰摄影棚里的银色机身，暗是深色摄影棚里的黑色机身",de:"Photos of an iPod classic: the silver one in a pale grey studio in light mode, the black one in a dark studio in dark mode"},
     {id:"ipsmk",ipod:1,zh:"陶瓷烟灰",en:"Ceramic Smoke",price:120,sw:["#55585D","#7A9E73","#EFCB3F","#EEF0F2"],dz:"亮：烟灰亮面陶瓷机身、鼠尾草绿转盘、柠黄中键；暗：同色深釉",de:"Light: Glossy smoke-grey ceramic, a sage wheel, a lemon centre button; dark: the same in a deep glaze"},
@@ -889,7 +890,7 @@ const SUNMOON='<svg class="sunmoon" viewBox="0 0 34 18" aria-label="'+T('亮暗�
 const thModes=th=>th.fix?[th.fix]:["light","dark"];
 function thPages(th,mode){return [].concat(...(mode?[mode]:thModes(th)).map(m=>[0,1,2].map(i=>({m,i}))))}
 /* TH_V: bump when tools/thumbs.js remakes the pictures (the service worker keeps images until their address changes) */
-const TH_V=18;
+const TH_V=19;
 const thPage=(th,p)=>'background-image:url(img/th/'+th.id+'-'+p.m+'.webp?v='+TH_V+');background-position:'+["0%","50%","100%"][p.i]+' 0';
 /* the stack: the first page on top, the rest stepped right and down behind it */
 function thStack(th,big,mode){const ps=thPages(th,mode);
