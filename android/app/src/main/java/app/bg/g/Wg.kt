@@ -36,9 +36,9 @@ object Wg {
     fun setMd(ctx: Context, key: String, id: String?): Boolean { val s = p(ctx); if (s.getString("mdKey", "") == key && s.getString("md", null) == id) return false
         s.edit().putString("mdKey", key).putString("md", id).apply(); return true }
 
-    /* a like just made from the widget, shown until the player confirms it (some take a moment) */
+    /* a like just made from the widget: shown at once, then what Spotify or the player answered, for a while (players report it late or not at all) */
     private var likeKey = ""; private var likeOn = false; private var likeAt = 0L
-    fun liked(key: String, fromPlayer: Boolean?): Boolean? = if (key == likeKey && System.currentTimeMillis() - likeAt < 6000) likeOn else fromPlayer
+    fun liked(key: String, fromPlayer: Boolean?): Boolean? = if (key == likeKey && System.currentTimeMillis() - likeAt < 20000) likeOn else fromPlayer
     fun liking(key: String, on: Boolean) { likeKey = key; likeOn = on; likeAt = System.currentTimeMillis() }
 
     /* lyrics over other apps: on or off (null: never set), and the height they sit at, a share of the screen */

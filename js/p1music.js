@@ -292,7 +292,7 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
   if(!el){el=document.createElement("div");el.id="mini";el.className="mini-pl";document.body.appendChild(el);
     el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(b.dataset.sp==="lysub"){if(Date.now()-(LS_SUB.held||0)<700)return;lySubToggle();return}if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}
       /* the cover: a double tap likes the song (or takes the like back), one tap opens the player a moment later */
-      if(e.target.closest(".mp-artw")&&spLikeable()){if(el._tap){clearTimeout(el._tap);el._tap=0;spLike();spLikeBurst();return}el._tap=setTimeout(()=>{el._tap=0;spOpen()},300);return}
+      if(e.target.closest(".mp-artw")&&(spLikeable()||SP.sys&&SP.st&&SP.st.title)){if(el._tap){clearTimeout(el._tap);el._tap=0;if(!spLikeable()){const t=SP.st;spFavFail({pkg:t.ctx,app:t.app,acts:t.acts||[],sp:t.ctx==="com.spotify.music"});return}spLike();spLikeBurst();return}el._tap=setTimeout(()=>{el._tap=0;spOpen()},300);return}
       spOpen()});
     /* free radio: hold the next button to change channel; a see-through fill sweeps across the cover from the left,
        and when it covers it the channel changes; let go before that and it's an ordinary skip */
@@ -319,7 +319,7 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
     +'<button class="mp-b" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s&&s.playing?SPI.pause:SPI.play)+'</button>'
     +'<button class="mp-b mp-n" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button><i class="mp-bar"></i>';
   if(el._h!==h){el._h=h;el.innerHTML=h;const ly=el.querySelector(".mp-ly");if(ly&&typeof holdBind==="function")holdBind(ly,()=>{LS_SUB.held=Date.now();lyrSrcOpen()})}
-  if(s&&!SP.sys&&spLikeable()&&!(s.id in SP_LIKE))spLikeLoad(s.id);
+  spLikeSync();
   el.classList.toggle("playing",!!(s&&s.playing));if(window.LS_SUB&&LS_SUB.on&&!LS_SUB.el)lySub();spTick();if(spSheetOpen()&&SP.view!=="pl")spPaintSheet();else if(SP.view==="pl")spMarkPl()}
 function spTick(){const s=SP.st,el=document.getElementById("mini");if(!el||!s)return;const p=s.dur?spNow()/s.dur:0;el.style.setProperty("--p",p);
   const f=document.querySelector(".sp-full");if(f&&!f.querySelector(".sp-prog.drag")){f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):SP.sys?"":T("直播","Live")}}}
@@ -335,16 +335,34 @@ function spSeek(ms){const s=SP.st;if(!spCanSeek())return false;ms=Math.max(0,Mat
    in its media session (js/sysmusic.js passes it on as st.fav: a custom action or a rating); free music has none */
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>',
   HEART_ON=HEART.replace('fill="none"','fill="currentColor"');
-const SP_LIKE={};
-function spLikeable(){const s=SP.st;if(!s||!s.title||SP.demo||SP.free)return false;if(SP.sys)return !!s.fav;return !!s.id&&!s.idle&&!s.ep}
-function spLiked(){const s=SP.st||{};if(SP.sys)return !!(s.fav&&s.fav.on);return !!SP_LIKE[s.id]}
-async function spLikeLoad(id){SP_LIKE[id]=false;try{const a=await spApi("/me/tracks/contains?ids="+id);SP_LIKE[id]=!!(a&&a[0]);if(SP.st&&SP.st.id===id)spLikePaint()}catch(e){delete SP_LIKE[id]}}
+const SP_LIKE={},SP_SYSID={};
+/* the phone's Spotify app while bG is logged in to Spotify: likes go through Spotify's Web API (the app doesn't take them
+   from other apps); the song is Spotify's "currently playing", matched by title */
+function spSysSp(){if(!SP.sys||!SP.st||SP.st.ctx!=="com.spotify.music"||!spCid())return false;if(!SP.tok)spLoad();return !!SP.tok}
+const spNorm=t=>String(t||"").toLowerCase().replace(/[\s\p{P}]/gu,"");
+const spSysK=()=>{const s=SP.st||{};return (s.title||"")+"|"+(s.artist||"")};
+async function spSysId(){const s=SP.st;if(!s||!s.title)return null;const k=spSysK();if(k in SP_SYSID)return SP_SYSID[k];SP_SYSID[k]=null;
+  try{const j=await spApi("/me/player/currently-playing"),it=j&&j.item;if(it&&it.id){const a=spNorm(it.name),b=spNorm(s.title);if(!a||!b||a.includes(b)||b.includes(a))SP_SYSID[k]=it.id}}catch(e){delete SP_SYSID[k];return null}
+  return SP_SYSID[k]}
+function spLikeable(){const s=SP.st;if(!s||!s.title||SP.demo||SP.free)return false;if(SP.sys)return spSysSp()||!!s.fav;return !!s.id&&!s.idle&&!s.ep}
+function spLiked(){const s=SP.st||{};if(spSysSp()){const id=SP_SYSID[spSysK()];return !!(id&&SP_LIKE[id])}if(SP.sys)return !!(s.fav&&s.fav.on);return !!SP_LIKE[s.id]}
+async function spLikeLoad(id){SP_LIKE[id]=false;try{const a=await spApi("/me/tracks/contains?ids="+id);SP_LIKE[id]=!!(a&&a[0]);spLikePaint()}catch(e){delete SP_LIKE[id]}}
+/* the song's like, read once per song: Spotify's (inside bG, or its app on the phone) */
+function spLikeSync(){const s=SP.st;if(!s||!spLikeable())return;
+  if(spSysSp()){const k=spSysK();if(!(k in SP_SYSID))spSysId().then(id=>{if(id&&!(id in SP_LIKE))spLikeLoad(id)});return}
+  if(!SP.sys&&!(s.id in SP_LIKE))spLikeLoad(s.id)}
 function spLikePaint(pop){const m=document.getElementById("mini");if(m){m._h="";spPaint()}const b=document.querySelector(".sheet.on .sp-like");if(!b)return;const on=spLiked();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.innerHTML=on?HEART_ON:HEART;
   if(pop&&on){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
 /* a heart pops over the mini player's cover when a double tap likes the song */
 function spLikeBurst(){const w=document.querySelector("#mini .mp-artw");if(!w||!spLiked())return;const h=document.createElement("i");h.className="mp-burst";h.setAttribute("aria-hidden","true");h.innerHTML=HEART_ON;w.appendChild(h);setTimeout(()=>h.remove(),700)}
+/* a like the player didn't take: the heart goes back, and a letter says why (js/inbox.js "fav"), once a day per player */
+function spFavFail(o){buzz([20,30,20]);if(typeof inboxAdd==="function")inboxAdd(Object.assign({id:"fav:"+o.pkg+":"+today(),k:"fav",login:!!spCid()&&!!(SP.tok||(spLoad(),SP.tok))},o))}
 async function spLike(){const s=SP.st;if(!spLikeable())return;const on=!spLiked();SFX.tap();buzz(on?12:6);
-  if(SP.sys){const f=s.fav;f.on=on;spLikePaint(1);try{await sysBM().control({pkg:SYS.pkg||undefined,action:f.id?"custom":"rate",id:f.id||undefined,on})}catch(e){f.on=!on;spLikePaint()}return}
+  if(spSysSp()){const id=await spSysId();if(!id){buzz([20,30,20]);return}SP_LIKE[id]=on;spLikePaint(1);
+    try{await spApi("/me/tracks?ids="+id,on?"PUT":"DELETE")}catch(e){SP_LIKE[id]=!on;spLikePaint();toast(e.status===403||e.status===401?T("重新连一次 Spotify 才能点喜欢","Reconnect Spotify to like songs"):T("没加上，稍后再试","Couldn't save it, try again later"))}return}
+  if(SP.sys){const f=s.fav,key=s.title;f.on=on;spLikePaint(1);try{await sysBM().control({pkg:SYS.pkg||undefined,action:f.id?"custom":"rate",id:f.id||undefined,on})}catch(e){f.on=!on;spLikePaint();return}
+    /* the player says a moment later whether it took it */
+    setTimeout(()=>{const t=SP.st;if(!t||t.title!==key)return;if(!t.fav||t.fav.on!==on){if(t.fav)t.fav.on=!on;spLikePaint();spFavFail({pkg:t.ctx,app:t.app,acts:t.acts||[],sp:t.ctx==="com.spotify.music"})}},1600);return}
   const id=s.id;SP_LIKE[id]=on;spLikePaint(1);
   try{await spApi("/me/tracks?ids="+id,on?"PUT":"DELETE")}catch(e){SP_LIKE[id]=!on;spLikePaint();
     toast(e.status===403||e.status===401?T("重新连一次 Spotify 才能点喜欢","Reconnect Spotify to like songs"):T("没加上，稍后再试","Couldn't save it, try again later"))}}
@@ -536,7 +554,7 @@ function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(
     +'<button class="btn ghost sp-plbtn" type="button" data-sppl>'+SPI.list+'<span>'+T('歌单','Playlists')+'</span>'+SPI.down+'</button>'
     ;
   f.querySelectorAll("[data-sp]").forEach(b=>b.addEventListener("click",()=>spCmd(b.dataset.sp)));
-  {const lk=f.querySelector(".sp-like");if(lk)lk.addEventListener("click",spLike);if(!SP.sys&&spLikeable()&&!(s.id in SP_LIKE))spLikeLoad(s.id)}
+  {const lk=f.querySelector(".sp-like");if(lk)lk.addEventListener("click",spLike);spLikeSync()}
   {const lb0=f.querySelector("[data-lyr]");if(typeof holdBind==="function")holdBind(lb0,()=>{LY.held=Date.now();lyrSrcOpen()})}
   {const pr=f.querySelector(".sp-prog");if(pr&&spCanSeek()){pr.classList.add("seek");let drag=0;
     const at=x=>{const r=pr.getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/r.width))},show=v=>{f.style.setProperty("--p",v);const t=f.querySelectorAll(".sp-time span");if(t.length===2){const ms=v*SP.st.dur;t[0].textContent=spFmt(ms);t[1].textContent="-"+spFmt(SP.st.dur-ms)}};

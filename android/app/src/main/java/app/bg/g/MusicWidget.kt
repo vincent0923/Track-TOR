@@ -72,7 +72,7 @@ class MusicWidget : AppWidgetProvider() {
             val title = title(m); val artist = artist(m)
             val art = m?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) }
             val on = c != null && playing(c); val sk = songKey(c)
-            val liked = c?.let { Wg.liked(sk, Fav.of(it)?.on) } == true
+            val liked = c?.let { Wg.liked(sk, Likes.liked(ctx, it)) } == true
             val k = listOf(ok, c?.packageName, title, artist, on, liked, art?.let { System.identityHashCode(it) }, Wg.style(ctx), Wg.md(ctx, sk),
                 Wg.lysub(ctx), ctx.getSharedPreferences("bgw", 0).all.hashCode(), Wg.snapFile(ctx, "mini").lastModified(), Wg.snapFile(ctx, "big").lastModified()).joinToString("|")
             if (!force && k == lastKey) return; lastKey = k

@@ -61,6 +61,8 @@ class MediaPlugin : Plugin() {
            (the name or its id says whether the song is liked already: "remove", "unlike", 取消…), or else a heart or
            thumbs-up rating. favId / favRate tell the page which, favOn whether it's on */
         Fav.of(c)?.let { f -> if (f.id != null) o.put("favId", f.id) else o.put("favRate", f.rate); o.put("favOn", f.on) }
+        /* the names of the player's own extra buttons, for the letter when a like doesn't take */
+        o.put("acts", JSArray().apply { st?.customActions?.forEach { put(it.name.toString()) } })
         if (m != null) {
             val title = m.getString(MediaMetadata.METADATA_KEY_TITLE) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) ?: ""
             val artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""

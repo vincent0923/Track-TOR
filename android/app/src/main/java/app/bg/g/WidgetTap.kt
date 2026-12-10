@@ -36,13 +36,12 @@ class WidgetTap : Activity() {
 
     private fun like() {
         pending?.let { h.removeCallbacks(it) }; pending = null
-        val c = MusicWidget.controller(this); val f = c?.let { Fav.of(it) }
-        if (c != null && f != null) { val key = MusicWidget.songKey(c); val on = !(Wg.liked(key, f.on) ?: false)
-            runCatching { Fav.set(c, f, on) }; Wg.liking(key, on)
-            window.decorView.performHapticFeedback(if (on) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK)
-            MusicWidget.render(this, true)
-            /* the player says what it did a moment later: drawn again then */
-            h.postDelayed({ MusicWidget.render(applicationContext, true) }, 1500) }
+        val c = MusicWidget.controller(this)
+        if (c != null) { val key = MusicWidget.songKey(c); val was = Wg.liked(key, Likes.liked(this, c)) == true; val app = applicationContext
+            Wg.liking(key, !was); MusicWidget.render(this, true)
+            window.decorView.performHapticFeedback(if (!was) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK)
+            /* the heart shows at once; if the player or Spotify didn't take it, it goes back */
+            Likes.toggle(this, c) { ok, on -> Wg.liking(key, if (ok) on else was); MusicWidget.render(app, true) } }
         done() }
     private fun done() { if (!isFinishing) { finish(); overridePendingTransition(0, 0) } }
 }
