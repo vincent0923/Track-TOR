@@ -3,12 +3,13 @@
    the widget's own colours are the phone's, set in its settings). For the song playing it sends the MD disc it gave the song and its timed lyrics
    (song), so the widget's MD and the lyrics over other apps are the same as in the page. The lyrics key is one switch
    for both: the page's subtitles while the App is on screen, the native ones over other apps once it isn't; the
-   widget's lyrics key and a long press on those subtitles turn it too ("lysub" events). The first time it is turned on
+   widget's lyrics key and a long press on those subtitles turn it too ("lysub" events). The lyric servers (which
+   are on, their order) are kept the same here and in the widget's settings, the side that changed them last winning. The first time it is turned on
    here, Android's "display over other apps" page opens once */
 (function(){
   if(typeof IN_APP === "undefined" || !IN_APP) return;
   const W = () => window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.BgWidget;
-  let info = null, lookK = "", songK = "", lyK = "";
+  let info = null, lookK = "", songK = "", lyK = "", srcK = "";
   const de = document.documentElement;
   const cx = document.createElement("canvas").getContext("2d");
   /* any CSS colour as Android's 0xAARRGGBB (a signed 32-bit number) */
@@ -82,18 +83,41 @@
     lyK = LS_SUB.on + "|" + (+LS_SUB.y).toFixed(3);
   }
 
+  /* the lyric servers, both ways: whichever side changed them last wins (t, kept here in tracktor-p1-lyt) */
+  const srcT = () => { try{ return +localStorage.getItem(PK + "lyt") || 0; }catch(e){ return 0; } };
+  const srcNow = () => JSON.stringify([lySrcOn(), lySrcOrd()]);
+  function srcAdopt(o){
+    if(!o || !Array.isArray(o.on) || typeof lySrcOn !== "function" || !(o.t > srcT())) return;
+    try{
+      localStorage.setItem(LY_SRC_K, JSON.stringify(o.on));
+      if(Array.isArray(o.ord)) localStorage.setItem(LY_ORD_K, JSON.stringify(o.ord)); else localStorage.removeItem(LY_ORD_K);
+      localStorage.setItem(PK + "lyt", String(o.t));
+    }catch(e){}
+    if(typeof LY !== "undefined") [...LY.cache.keys()].forEach(k => { if(LY.cache.get(k) === null) LY.cache.delete(k); });
+    srcK = srcNow();
+  }
+  function srcPush(){
+    const w = W(); if(!w || !info || typeof lySrcOn !== "function") return;
+    const k = srcNow(); if(k === srcK) return; srcK = k;
+    const t = Date.now(); try{ localStorage.setItem(PK + "lyt", String(t)); }catch(e){}
+    const o = { on: lySrcOn(), t }; const ord = lySrcOrd(); if(ord) o.ord = ord;
+    w.lysrc(o).catch(() => { srcK = ""; });
+  }
+
   async function refresh(){
     const w = W(); if(!w) return;
     try{ info = await w.state(); }catch(e){ info = null; return; }
     if(info.lysub == null) lyPush(); else lyApply(info.lysub, info.y);
+    srcAdopt(info.lysrc); if(!srcK && info.lysrc && info.lysrc.t && !(info.lysrc.t > srcT())) srcK = JSON.stringify([info.lysrc.on, info.lysrc.ord || null]);
     lookK = ""; songK = "";
     tick();
   }
-  function tick(){ if(!info) return; lyPush(); look(); song(); }
+  function tick(){ if(!info) return; lyPush(); look(); song(); srcPush(); }
 
   window.addEventListener("load", () => {
     const w = W(); if(!w) return;
     try{ w.addListener("lysub", e => lyApply(e && e.on, null)); }catch(e){}
+    try{ w.addListener("lysrc", e => srcAdopt(e)); }catch(e){}
     setTimeout(refresh, 1500);
     setInterval(tick, 1500);
     document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });

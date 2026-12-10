@@ -57,6 +57,17 @@ object Wg {
     fun setLy(ctx: Context, what: String, i: Int) { p(ctx).edit().putInt(what, i).apply() }
     fun lyColor(ctx: Context, i: Int = lyCol(ctx)): Int = if (i == 1) (if (android.os.Build.VERSION.SDK_INT >= 31) ctx.getColor(android.R.color.system_accent1_100) else 0xFFB8D4FF.toInt()) else LY_COL[i]
 
+    /* the lyric servers (the page's LY_SRC, js/p1music.js): which are on and the order they're asked in (null: the
+       page's own, by the song's language), the same as the page's "lysrc" / "lyord", with when they last changed (t),
+       so the newer side wins (WidgetPlugin.lysrc, js/widget.js) */
+    val LY_SRCS = listOf("lrclib", "netease", "qq", "kugou", "migu", "ovh")
+    class Src(val on: List<String>, val ord: List<String>?, val t: Long)
+    private fun ids(j: String?): List<String>? = runCatching { val a = org.json.JSONArray(j ?: return null); (0 until a.length()).map { a.getString(it) }.filter { it in LY_SRCS } }.getOrNull()
+    fun lySrc(ctx: Context): Src { val s = p(ctx); return Src(ids(s.getString("lysrc", null)) ?: listOf("lrclib", "netease"), ids(s.getString("lyord", null)), s.getLong("lyt", 0)) }
+    fun setLySrc(ctx: Context, on: List<String>, ord: List<String>?, t: Long) {
+        p(ctx).edit().putString("lysrc", org.json.JSONArray(on).toString()).putString("lyord", ord?.let { org.json.JSONArray(it).toString() }).putLong("lyt", t).apply() }
+    fun lyOrder(ctx: Context): List<String> { val o = lySrc(ctx).ord ?: LY_SRCS; return o + LY_SRCS.filter { it !in o } }
+
     fun alpha(c: Int, a: Float) = Color.argb((Color.alpha(c) * a).toInt(), Color.red(c), Color.green(c), Color.blue(c))
 }
 

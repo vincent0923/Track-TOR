@@ -14,13 +14,18 @@ import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 
 /* The page's side of the home-screen music widget and the lyrics over other apps (js/widget.js): it sends the theme's
-   accent and the cover styles owned (look), the song's MD disc and lyrics (song), and the lyrics key (lysub). state() says how many widgets there are, whether
+   accent and the cover styles owned (look), the song's MD disc and lyrics (song), the lyrics key (lysub) and the lyric
+   servers (lysrc; "lysrc" events when the widget's settings change them). state() says how many widgets there are, whether
    lyrics may go over other apps and the key as the widget left it; "lysub" events say when the widget or the
    subtitles themselves turned it on or off */
 @CapacitorPlugin(name = "BgWidget")
 class WidgetPlugin : Plugin() {
     companion object {
         private var self: WidgetPlugin? = null
+        /* the lyric servers changed in the widget's settings: the page takes them */
+        fun lysrcChanged() { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("lysrc", srcJs(p.context)) } } }
+        private fun srcJs(ctx: android.content.Context): JSObject { val s = Wg.lySrc(ctx)
+            return JSObject().put("on", org.json.JSONArray(s.on)).put("ord", s.ord?.let { org.json.JSONArray(it) } ?: org.json.JSONObject.NULL).put("t", s.t) }
         fun lysubChanged(on: Boolean) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("lysub", JSObject().put("on", on)) } } }
     }
     override fun load() { self = this
@@ -32,6 +37,7 @@ class WidgetPlugin : Plugin() {
         val n = mgr.getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetMini::class.java)).size
         val o = JSObject().put("widgets", n).put("overlay", Settings.canDrawOverlays(context)).put("y", Wg.lyY(context).toDouble())
         Wg.lysub(context)?.let { o.put("lysub", it) }
+        o.put("lysrc", srcJs(context))
         call.resolve(o) }
     @PluginMethod fun look(call: PluginCall) {
         val owned = mutableSetOf<String>(); call.getArray("owned")?.toList<String>()?.forEach { owned += it }
@@ -48,6 +54,13 @@ class WidgetPlugin : Plugin() {
         if (call.data.has("md") && Wg.setMd(context, key, call.getString("md"))) MusicWidget.render(context, true)
         call.resolve() }
 
+    /* the page's lyric servers: on (ids), ord (ids, or none for the page's own order), t (when they changed) */
+    @PluginMethod fun lysrc(call: PluginCall) {
+        val on = call.getArray("on")?.toList<String>() ?: return call.reject("on")
+        val ord = if (call.data.has("ord") && !call.data.isNull("ord")) call.getArray("ord")?.toList<String>() else null
+        val t = call.getDouble("t")?.toLong() ?: System.currentTimeMillis()
+        if (t >= Wg.lySrc(context).t) Wg.setLySrc(context, on, ord, t)
+        call.resolve() }
     @PluginMethod fun lysub(call: PluginCall) {
         call.getBoolean("on")?.let { Wg.setLysub(context, it) }
         call.getDouble("y")?.let { Wg.setLyY(context, it.toFloat()) }

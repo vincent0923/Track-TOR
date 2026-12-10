@@ -23,7 +23,8 @@ import android.widget.TextView
    long-press the widget › settings, or when it's added). Over the phone's own wallpaper (theme
    WidgetSetup), a card from the bottom in the widget's own colours: a bar to pull it down by and a gear; the widget's
    colours (the wallpaper's or plain light / dark), its cover style (the song playing drawn in each one owned); a
-   preview of the lyrics through a window in the card onto the wallpaper, and their colour, backing and size. What's
+   preview of the lyrics through a window in the card onto the wallpaper, and their colour, backing and size; the
+   lyric servers, on or off and dragged into order, kept the same as the app's (Wg.lySrc, WidgetPlugin). What's
    chosen is marked by a short bar in the accent; a tap applies it at once. Pulled down or a tap outside closes it */
 class WidgetSetup : Activity() {
     private var d = 1f
@@ -40,6 +41,25 @@ class WidgetSetup : Activity() {
     }
 
     private fun px(v: Float) = (v * d).toInt()
+    /* a row of list dragged by its grip: it follows the finger above the others, which slide out of its way; let go,
+       the new order (the rows' tags) goes to done */
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun dragBy(grip: View, row: View, list: LinearLayout, h: Int, done: (List<String>) -> Unit) {
+        var y0 = 0f; var from = 0; var to = 0
+        grip.setOnTouchListener { v, e -> when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { v.parent.requestDisallowInterceptTouchEvent(true); y0 = e.rawY; from = list.indexOfChild(row); to = from
+                row.translationZ = 8 * d; row.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) }
+            android.view.MotionEvent.ACTION_MOVE -> { val dy = e.rawY - y0; row.translationY = dy
+                val t = (from + Math.round(dy / h)).coerceIn(0, list.childCount - 1)
+                if (t != to) { to = t; row.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    for (i in 0 until list.childCount) { val c = list.getChildAt(i); if (c === row) continue
+                        val shift = if (from < to && i in (from + 1)..to) -h else if (from > to && i in to until from) h else 0
+                        c.animate().translationY(shift.toFloat()).setDuration(150).start() } } }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { row.translationZ = 0f
+                val ids = (0 until list.childCount).map { list.getChildAt(it).tag as String }.toMutableList()
+                val id = ids.removeAt(from); ids.add(to, id)
+                if (to == from) { row.animate().translationY(0f).setDuration(150).start() } else done(ids) } }
+            true } }
     /* pulled down by its top far enough (or fast enough) the card slides away and the settings close; else it springs back */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun pullDown(handle: View, card: View) {
@@ -148,6 +168,34 @@ class WidgetSetup : Activity() {
                 c.drawText("A", w / 2, w / 2 + p.textSize * .36f, p) }
             add(rs, choice(pic, 40f, i == Wg.lySize(this), getString(R.string.w_ly_size)) { Wg.setLy(this, "lys", i); changed() }) }
         card.addView(rs)
+
+        /* the lyric servers, as in the app (Settings › Lyrics): a grip to drag them into the order they're asked in, the
+           name and what songs it knows best, a switch; at least one stays on */
+        val src = Wg.lySrc(this); val on = src.on.toMutableList()
+        val names = mapOf("lrclib" to R.string.w_src_lrclib, "netease" to R.string.w_src_netease, "qq" to R.string.w_src_qq,
+            "kugou" to R.string.w_src_kugou, "migu" to R.string.w_src_migu, "ovh" to R.string.w_src_ovh)
+        val zh = setOf("netease", "qq", "kugou", "migu")
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, px(12f), 0, 0) }
+        val rowH = px(52f)
+        fun save(o: List<String>?) { Wg.setLySrc(this, on.toList(), o, System.currentTimeMillis()); WidgetPlugin.lysrcChanged() }
+        for (id in Wg.lyOrder(this)) {
+            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; tag = id }
+            val grip = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = muted; val rr = 1.6f * d
+                for (i in -1..1) { c.drawCircle(w / 2 - 2.6f * d, w / 2 + i * 5f * d, rr, p); c.drawCircle(w / 2 + 2.6f * d, w / 2 + i * 5f * d, rr, p) } }
+            grip.contentDescription = getString(R.string.w_drag)
+            r.addView(grip, LinearLayout.LayoutParams(px(36f), px(44f)))
+            r.addView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
+                addView(TextView(context).apply { text = getString(names[id] ?: R.string.w_src_lrclib); setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); maxLines = 1 })
+                addView(TextView(context).apply { text = getString(if (id in zh) R.string.w_cov_zh else R.string.w_cov_en); setTextColor(muted); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); maxLines = 1 }) },
+                LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(Toggle(this, id in on, ac, well, d) { v ->
+                if (v) { if (id !in on) on += id } else on.remove(id)
+                if (on.isEmpty()) { on += id; window.decorView.performHapticFeedback(HapticFeedbackConstants.REJECT); draw(); return@Toggle }
+                save(src.ord); draw() }, LinearLayout.LayoutParams(px(56f), px(44f)))
+            list.addView(r, LinearLayout.LayoutParams(-1, rowH))
+            dragBy(grip, r, list, rowH) { order -> save(order); draw() }
+        }
+        card.addView(list)
 
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(card) }
         val y = (root.getChildAt(0) as? ScrollView)?.scrollY ?: 0

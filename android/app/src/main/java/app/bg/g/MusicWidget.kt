@@ -104,11 +104,10 @@ open class MusicWidget : AppWidgetProvider() {
             if (big) v.setOnClickPendingIntent(R.id.w_prev, key(ctx, "prev"))
             v.setOnClickPendingIntent(R.id.w_next, key(ctx, "next"))
             v.setOnClickPendingIntent(R.id.w_toggle, key(ctx, "toggle")); v.setOnClickPendingIntent(R.id.w_lyric, tap(ctx, "lyric"))
-            /* the gear: the settings; a tap anywhere else off the keys does nothing (without this some launchers open the app) */
+            /* the gear: the settings. Nothing else on the widget is a key, so a press shows only on the key pressed */
             col(ctx, v, R.id.w_app, "setColorFilter", pl.muted)
             v.setOnClickPendingIntent(R.id.w_app, PendingIntent.getActivity(ctx, 8, Intent(ctx, WidgetSetup::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-            v.setOnClickPendingIntent(android.R.id.background, key(ctx, "noop"))
             if (!s.ok) { val ask = tap(ctx, "allow"); v.setOnClickPendingIntent(R.id.w_body, ask); v.setOnClickPendingIntent(R.id.w_art, ask) }
             return v
         }

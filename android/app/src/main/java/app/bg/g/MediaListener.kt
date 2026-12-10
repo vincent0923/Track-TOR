@@ -25,6 +25,8 @@ class MediaListener : NotificationListenerService() {
     override fun onListenerConnected() {
         runCatching { val m = getSystemService(MediaSessionManager::class.java); msm = m; val me = ComponentName(this, MediaListener::class.java)
             m.addOnActiveSessionsChangedListener(sessions, me, main); hook(m.getActiveSessions(me)) }
+        /* access given (or the app updated): the widget drawn again at once, no longer asking for it */
+        runCatching { MusicWidget.render(this, true) }
     }
     override fun onListenerDisconnected() { runCatching { msm?.removeOnActiveSessionsChangedListener(sessions) }; hook(null) }
 
