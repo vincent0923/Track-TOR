@@ -28,8 +28,8 @@ import java.net.URLEncoder
    (in the app or on the widget), 薄g itself isn't on screen (the page shows its own) and something is playing. They
    follow whatever the phone plays. The lines come from the page (it finds them, js/widget.js), else from the player's
    own metadata, else LRCLIB. The words let touches through to the app below; a small grip at the screen's left edge,
-   level with them, moves them up or down (the same height as in the app), a tap on it opens the settings
-   (WidgetSetup) and holding it half a second turns the lyrics off */
+   level with them, moves them up or down (the same height as in the app) and holding it half a second opens the
+   settings (WidgetSetup); the lyrics key (in the app or on the widget) turns them off */
 @SuppressLint("StaticFieldLeak")
 object LyricOverlay {
     private val main = Handler(Looper.getMainLooper())
@@ -94,15 +94,14 @@ object LyricOverlay {
         q.gravity = Gravity.TOP or Gravity.START; q.x = 0; q.y = p.y + dp(c, 30f).toInt() - gh / 2
         val place = { val bh = if (b.height > 0) b.height else dp(c, 60f).toInt(); q.y = p.y + bh / 2 - gh / 2; runCatching { wm(c).updateViewLayout(g, q) }; Unit }
         var y0 = 0f; var py = 0; var moved = false; var held = false
-        val off = Runnable { held = true; g.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); Wg.setLysub(c, false); WidgetPlugin.lysubChanged(false); MusicWidget.render(c, true) }
+        val off = Runnable { held = true; g.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+            runCatching { c.startActivity(android.content.Intent(c, WidgetSetup::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
         g.setOnTouchListener { _, e -> when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> { y0 = e.rawY; py = p.y; moved = false; held = false; main.postDelayed(off, 500) }
             MotionEvent.ACTION_MOVE -> { val dy = e.rawY - y0; if (!held && Math.abs(dy) > dp(c, 6f)) { moved = true; main.removeCallbacks(off) }
                 if (moved) { p.y = (py + dy).toInt().coerceIn(0, H - b.height); runCatching { wm(c).updateViewLayout(b, p) }; place() } }
             MotionEvent.ACTION_UP -> { main.removeCallbacks(off)
-                if (moved) Wg.setLyY(c, ((p.y + b.height / 2f) / H).coerceIn(.08f, .95f))
-                else if (!held) { g.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    runCatching { c.startActivity(android.content.Intent(c, WidgetSetup::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
+                if (moved) Wg.setLyY(c, ((p.y + b.height / 2f) / H).coerceIn(.08f, .95f)) }
             MotionEvent.ACTION_CANCEL -> main.removeCallbacks(off) }
             true }
         runCatching { wm(c).addView(g, q) }
