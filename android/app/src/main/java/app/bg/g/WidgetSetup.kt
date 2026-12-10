@@ -21,15 +21,14 @@ import android.widget.TextView
 
 /* The music widget's settings, also those of the lyrics over other apps (the widget's gear,
    long-press the widget › settings, or when it's added). Over the phone's own wallpaper (theme
-   WidgetSetup), a card from the bottom in the widget's own colours: a bar to pull it down by and a gear; the widget's
-   colours (the wallpaper's or plain light / dark), its cover style (the song playing drawn in each one owned); a
+   WidgetSetup), a card from the bottom in the widget's own colours, as see-through as it: a bar to pull it down by,
+   two tabs. The widget: how see-through (a slider of four stops, the card following it as it moves), its cover style (the song playing drawn in each one owned); a
    preview of the lyrics through a window in the card onto the wallpaper, and their colour, backing and size; the
    lyric servers, on or off and dragged into order, kept the same as the app's (Wg.lySrc, WidgetPlugin). What's
    chosen is marked by a short bar in the accent; a tap applies it at once. Pulled down or a tap outside closes it */
 class WidgetSetup : Activity() {
     private var d = 1f
     private lateinit var root: FrameLayout
-    private var toggle: Toggle? = null
     /* the tab open (0 the widget, 1 the lyrics), kept while the app runs */
     companion object { private var tab = 0 }
 
@@ -81,7 +80,10 @@ class WidgetSetup : Activity() {
         /* the card, drawn here with a window cut in it where the lyrics' preview is, onto the wallpaper */
         var hole: View? = null
         val card = object : LinearLayout(this) {
-            val pt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg }
+            val pt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg; alpha = Wg.BG_ALPHA[Wg.bgA(this@WidgetSetup)] }
+            /* as see-through as the slider at f (0 … the last stop, between stops too) */
+            fun see(f: Float) { val a = Wg.BG_ALPHA; val i = f.toInt().coerceIn(0, a.size - 1); val j = minOf(i + 1, a.size - 1)
+                pt.alpha = (a[i] + (a[j] - a[i]) * (f - i)).toInt().coerceIn(0, 255); invalidate() }
             var last: RectF? = null
             /* where the preview is in the card now, positions and slides included (null: not on show) */
             fun holeAt(): RectF? { val h = hole?.takeIf { it.isShown && it.width > 0 } ?: return null; var x = 0f; var y = 0f; var v: View = h
@@ -101,8 +103,6 @@ class WidgetSetup : Activity() {
         val top = FrameLayout(this)
         top.addView(View(this).apply { background = GradientDrawable().apply { setColor(Wg.alpha(ink, .3f)); cornerRadius = 2 * d } },
             FrameLayout.LayoutParams(px(36f), px(4f), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = px(10f) })
-        top.addView(ImageView(this).apply { setImageResource(R.drawable.w_gear); setColorFilter(muted); contentDescription = getString(R.string.w_settings) },
-            FrameLayout.LayoutParams(px(22f), px(22f), Gravity.START or Gravity.BOTTOM).apply { marginStart = px(4f); bottomMargin = px(11f) })
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
             background = GradientDrawable().apply { setColor(well); cornerRadius = 22 * d }; setPadding(px(3f), px(3f), px(3f), px(3f)) }
         val paneW = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -137,31 +137,11 @@ class WidgetSetup : Activity() {
         fun add(r: LinearLayout, v: View) = r.addView(v, LinearLayout.LayoutParams(0, -2, 1f))
         fun paint(f: (Canvas, Float) -> Unit) = object : View(this) { override fun onDraw(c: Canvas) { f(c, width.toFloat()) } }
 
-        /* the widget's colours: a switch, the app theme's on the left, the wallpaper's on the right; then how see-through,
-           then the cover style */
-        val cols = row().apply { gravity = Gravity.CENTER; setPadding(0, px(4f), 0, px(4f)) }
-        val dyn = if (android.os.Build.VERSION.SDK_INT >= 31) intArrayOf(getColor(android.R.color.system_accent2_100), getColor(android.R.color.system_accent2_700))
-            else intArrayOf(getColor(R.color.wp_bg), 0xFF1C1C1E.toInt())
-        val th = Wg.look(this); val thm = intArrayOf(th.bg or 0xFF000000.toInt(), th.ac)
-        fun side(on: Boolean, txt: Int) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
-            minimumWidth = px(48f); contentDescription = getString(txt)
-            addView(paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); val r = RectF(w * .06f, w * .06f, w * .94f, w * .94f)
-                p.color = if (on) dyn[0] else thm[0]; c.drawArc(r, 90f, 180f, true, p)
-                p.color = if (on) dyn[1] else thm[1]; c.drawArc(r, 270f, 180f, true, p)
-                p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = Wg.alpha(ink, .25f); c.drawOval(r, p) }, LinearLayout.LayoutParams(px(32f), px(32f)))
-            addView(TextView(context).apply { text = getString(txt); setTextColor(if (Wg.dev(this@WidgetSetup) == on) ink else muted); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-                gravity = Gravity.CENTER; maxLines = 1; setPadding(0, px(4f), 0, 0) })
-            setOnClickListener { if (Wg.dev(this@WidgetSetup) != on) toggle?.flip() } }
-        cols.addView(side(false, R.string.w_plain), LinearLayout.LayoutParams(0, -2, 1f))
-        val tg = Toggle(this, Wg.dev(this), ac, well, d) { on -> Wg.setDev(this, on); changed() }; toggle = tg
-        cols.addView(tg, LinearLayout.LayoutParams(px(56f), px(48f)))
-        cols.addView(side(true, R.string.w_dev), LinearLayout.LayoutParams(0, -2, 1f))
-        paneW.addView(cols)
-        /* how see-through the widget is: a slider of three stops */
-        val sb = row().apply { setPadding(px(4f), px(10f), 0, px(2f)) }
-        sb.addView(TextView(this).apply { text = getString(R.string.w_bgcol); setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); maxLines = 1 },
-            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(14f) })
-        sb.addView(Steps(this, 3, Wg.bgA(this), ac, well, d) { i -> Wg.setBgA(this, i); MusicWidget.render(this, true) }, LinearLayout.LayoutParams(0, px(44f), 1f))
+        /* how see-through the widget is: a slider of four stops; while it moves the card here turns as see-through, then
+           the cover style */
+        val sb = row().apply { setPadding(px(4f), px(8f), px(4f), px(2f)) }
+        sb.addView(Steps(this, Wg.BG_ALPHA.size, Wg.bgA(this), ac, well, d, { f -> card.see(f) }) { i -> Wg.setBgA(this, i); MusicWidget.render(this, true) },
+            LinearLayout.LayoutParams(0, px(44f), 1f))
         paneW.addView(sb)
         val owned = Wg.owned(this)
         if (owned.size > 1) {
@@ -280,7 +260,7 @@ class Toggle(ctx: android.content.Context, private var on: Boolean, private val 
    nearest, and that stop goes to done */
 @android.annotation.SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class Steps(ctx: android.content.Context, private val n: Int, private var at: Int, private val ac: Int, private val well: Int, private val d: Float,
-            private val done: (Int) -> Unit) : View(ctx) {
+            private val slide: (Float) -> Unit = {}, private val done: (Int) -> Unit) : View(ctx) {
     private var pos = at.toFloat()
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     init { isClickable = true; contentDescription = ctx.getString(R.string.w_bgcol) }
@@ -293,10 +273,10 @@ class Steps(ctx: android.content.Context, private val n: Int, private var at: In
         p.color = 0xFFFFFFFF.toInt(); p.setShadowLayer(2 * d, 0f, d, 0x40000000); c.drawCircle(xOf(pos), y, 12 * d, p); p.clearShadowLayer() }
     private fun fOf(x: Float) = ((x - paddingL) / (width - 2 * paddingL) * (n - 1)).coerceIn(0f, (n - 1).toFloat())
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean { when (e.actionMasked) {
-        android.view.MotionEvent.ACTION_DOWN -> { parent?.requestDisallowInterceptTouchEvent(true); pos = fOf(e.x); invalidate() }
-        android.view.MotionEvent.ACTION_MOVE -> { val f = fOf(e.x); if (Math.round(f) != Math.round(pos)) performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); pos = f; invalidate() }
+        android.view.MotionEvent.ACTION_DOWN -> { parent?.requestDisallowInterceptTouchEvent(true); pos = fOf(e.x); slide(pos); invalidate() }
+        android.view.MotionEvent.ACTION_MOVE -> { val f = fOf(e.x); if (Math.round(f) != Math.round(pos)) performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); pos = f; slide(pos); invalidate() }
         android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { val to = Math.round(pos)
-            android.animation.ValueAnimator.ofFloat(pos, to.toFloat()).apply { duration = 140; addUpdateListener { pos = it.animatedValue as Float; invalidate() }; start() }
+            android.animation.ValueAnimator.ofFloat(pos, to.toFloat()).apply { duration = 140; addUpdateListener { pos = it.animatedValue as Float; slide(pos); invalidate() }; start() }
             if (to != at) { at = to; done(to) } } }
         return true }
 }

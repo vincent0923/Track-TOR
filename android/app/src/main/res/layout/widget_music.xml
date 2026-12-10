@@ -9,7 +9,7 @@
         android:importantForAccessibility="no" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="64dp" android:layout_gravity="center_vertical">
         <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:scaleType="fitXY" android:src="@drawable/w_bg" android:tint="@color/w_bg" android:importantForAccessibility="no" />
+            android:scaleType="fitXY" android:src="@drawable/w_bg" android:tint="@color/wp_bg" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
             android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="2dp">
             <ImageView android:id="@+id/w_art" android:layout_width="wrap_content" android:layout_height="58dp"
@@ -20,18 +20,18 @@
                 android:paddingStart="6dp" android:paddingEnd="2dp">
                 <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:singleLine="true" android:ellipsize="end" android:textSize="14sp" android:textStyle="bold"
-                    android:text="@string/w_sample_t" android:textColor="@color/w_ink" />
+                    android:text="@string/w_sample_t" android:textColor="@color/wp_ink" />
                 <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:singleLine="true" android:ellipsize="end" android:textSize="12sp" android:text="@string/w_sample_a" android:textColor="@color/w_muted" />
+                    android:singleLine="true" android:ellipsize="end" android:textSize="12sp" android:text="@string/w_sample_a" android:textColor="@color/wp_muted" />
             </LinearLayout>
             <ImageView android:id="@+id/w_toggle" android:layout_width="38dp" android:layout_height="44dp" android:padding="10dp"
-                android:src="@drawable/w_play" android:tint="@color/w_ink" android:contentDescription="@string/w_play" android:background="@drawable/w_key" />
+                android:src="@drawable/w_play" android:tint="@color/wp_ink" android:contentDescription="@string/w_play" android:background="@drawable/w_key" />
             <ImageView android:id="@+id/w_next" android:layout_width="38dp" android:layout_height="44dp" android:padding="11dp"
-                android:src="@drawable/w_next" android:tint="@color/w_ink" android:contentDescription="@string/w_next" android:background="@drawable/w_key" />
+                android:src="@drawable/w_next" android:tint="@color/wp_ink" android:contentDescription="@string/w_next" android:background="@drawable/w_key" />
             <ImageView android:id="@+id/w_lyric" android:layout_width="38dp" android:layout_height="44dp" android:padding="11dp"
-                android:src="@drawable/w_lyric" android:tint="@color/w_ink" android:contentDescription="@string/w_lyric" android:background="@drawable/w_key" />
-            <ImageView android:id="@+id/w_app" android:layout_width="48dp" android:layout_height="48dp" android:padding="13dp" android:layout_marginStart="6dp"
-                android:src="@drawable/w_set" android:tint="@color/w_muted" android:contentDescription="@string/w_settings" android:background="@drawable/w_key" />
+                android:src="@drawable/w_lyric" android:tint="@color/wp_ink" android:contentDescription="@string/w_lyric" android:background="@drawable/w_key" />
+            <ImageView android:id="@+id/w_app" android:layout_width="40dp" android:layout_height="44dp" android:padding="11dp" android:layout_marginStart="6dp" android:layout_marginEnd="6dp"
+                android:src="@drawable/w_set" android:tint="@color/wp_muted" android:contentDescription="@string/w_settings" android:background="@drawable/w_key" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

@@ -37,26 +37,18 @@ object Wg {
     fun lyY(ctx: Context) = p(ctx).getFloat("lyy", .935f)
     fun setLyY(ctx: Context, y: Float) { p(ctx).edit().putFloat("lyy", y).apply() }
 
-    /* the widget's colours: the device's, from the wallpaper (true, the default), or the app theme's; the device's as resources */
-    fun dev(ctx: Context) = p(ctx).getBoolean("dev", true)
-    fun setDev(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("dev", on).apply() }
-    /* how see-through the widget's card is: 0 solid, 1 half, 2 mostly (BG_ALPHA, of 255) */
-    val BG_ALPHA = intArrayOf(255, 170, 90)
+    /* the widget's colours: plain, following the phone's light or dark (resources wp_*, the launcher switches them itself) */
+    class Pal(val bg: Int, val well: Int, val ink: Int, val muted: Int)
+    val PAL = Pal(R.color.wp_bg, R.color.wp_well, R.color.wp_ink, R.color.wp_muted)
+    class Cols(val bg: Int, val well: Int, val ink: Int, val muted: Int, val ac: Int)
+    fun cols(ctx: Context) = Cols(ctx.getColor(R.color.wp_bg), ctx.getColor(R.color.wp_well), ctx.getColor(R.color.wp_ink), ctx.getColor(R.color.wp_muted), ctx.getColor(R.color.w_ac))
+    /* how see-through the widget's card is: 0 solid … 3 mostly (BG_ALPHA, of 255) */
+    val BG_ALPHA = intArrayOf(255, 200, 140, 80)
     fun bgA(ctx: Context) = p(ctx).getInt("bga", 0).coerceIn(0, BG_ALPHA.size - 1)
     fun setBgA(ctx: Context, i: Int) { p(ctx).edit().putInt("bga", i).apply() }
-    class Pal(val bg: Int, val well: Int, val ink: Int, val muted: Int)
-    fun pal(ctx: Context): Pal? = if (dev(ctx)) Pal(R.color.w_bg, R.color.w_well, R.color.w_ink, R.color.w_muted)
-        else null
-    /* the widget's colours as numbers: the device's, or (not dev) the app theme's player colours the page sent (look),
-       the band under the keys a little toward the ink */
-    class Cols(val bg: Int, val well: Int, val ink: Int, val muted: Int, val ac: Int)
-    fun cols(ctx: Context): Cols { if (dev(ctx)) return Cols(ctx.getColor(R.color.w_bg), ctx.getColor(R.color.w_well), ctx.getColor(R.color.w_ink), ctx.getColor(R.color.w_muted), ctx.getColor(R.color.w_ac))
-        val l = look(ctx); val bg = l.bg or 0xFF000000.toInt()
-        val mix = { a: Int, b: Int, t: Float -> Color.rgb((Color.red(a) * (1 - t) + Color.red(b) * t).toInt(), (Color.green(a) * (1 - t) + Color.green(b) * t).toInt(), (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt()) }
-        return Cols(bg, mix(bg, l.ink, .08f), l.ink, l.muted, l.ac) }
     /* what the covers are drawn with: the device's accent (or the theme's) and the phone's light or dark */
     fun coverLook(ctx: Context): Look { val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val c = cols(ctx); return Look(c.ink, c.muted, c.ink, c.ac, c.bg, if (dev(ctx)) night else look(ctx).dark) }
+        val c = cols(ctx); return Look(c.ink, c.muted, c.ink, c.ac, c.bg, night) }
 
     /* the lyrics' look: colour (LY_COL; 1 is the wallpaper's), backing (LY_BG, how dark behind the words) and size (LY_SIZE, sp) */
     val LY_COL = intArrayOf(0xFFFFFFFF.toInt(), 0, 0xFFFFE45C.toInt(), 0xFF8CF5C8.toInt(), 0xFFFFA8CF.toInt())

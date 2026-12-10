@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- the cover's place before there is one (and in the widget picker's preview): a rounded square with a note -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp">
-    <item><shape android:shape="rectangle"><solid android:color="@color/w_well" /><corners android:radius="8dp" /></shape></item>
+    <item><shape android:shape="rectangle"><solid android:color="@color/wp_well" /><corners android:radius="8dp" /></shape></item>
     <item android:drawable="@drawable/w_note" android:left="12dp" android:top="12dp" android:right="12dp" android:bottom="12dp" />
 </layer-list>

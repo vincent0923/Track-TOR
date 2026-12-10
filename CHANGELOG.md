@@ -21,8 +21,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🎤 **Pick the right lyrics by hand**: hold the lyrics key, tap the song playing in Lyric sources, and choose the right one among the same-name songs the servers found; it sticks for that song.
 - 📱 **桌面音乐小组件**（安卓）：在桌面放一个「正在放的歌」，看封面和歌名，切歌、暂停，控制手机上任何音乐 App，不用打开薄g；点封面打开完整播放器。
 - 📱 **Home-screen music widget** (Android): a Now playing widget with the cover and title, previous / play-pause / next for whatever music app is playing, without opening bG; tap the cover for the full player.
-- 🎛️ **小组件照 Apple Music 的排版**：4×2 和迷你 4×1 两种，大小固定；颜色跟随壁纸或主题，背景透明度三档；封面浮起来；多了歌词键；点挂件不会跳进 App，右上角的齿轮打开设置，选颜色、封面样式（普通、CD、MD、黑胶），还有浮动歌词的颜色、底色深浅、字号。
-- 🎛️ **The widget is laid out like Apple Music's**: 4×2 and a 4×1 mini, fixed sizes; colours from the wallpaper or the theme, background see-through in three stops; floating covers; plus a lyrics key; taps never jump into the App, and the gear in the corner opens the settings: the colours, the cover style (plain, CD, MD, vinyl) and the floating lyrics' colour, backing and size.
+- 🎛️ **小组件照 Apple Music 的排版**：4×2 和迷你 4×1 两种，大小固定；颜色跟随手机明暗，背景透明度四档；封面浮起来；多了歌词键；点挂件不会跳进 App，右上角的齿轮打开设置，选透明度、封面样式（普通、CD、MD、黑胶），还有浮动歌词的颜色、底色深浅、字号。
+- 🎛️ **The widget is laid out like Apple Music's**: 4×2 and a 4×1 mini, fixed sizes; colours follow light or dark, background see-through in four stops; floating covers; plus a lyrics key; taps never jump into the App, and the gear in the corner opens the settings: how see-through, the cover style (plain, CD, MD, vinyl) and the floating lyrics' colour, backing and size.
 - 🎤 **歌词浮在其他 App 上**（安卓）：歌词键开着时，离开薄g 歌词也浮在其他 App 上，暂停时藏起来，不挡点按；左边的小把手拖动换位置、按住关掉。
 - 🎤 **Lyrics over other apps** (Android): with the lyrics key on, the lyrics stay over other apps after you leave bG, hidden while paused and never in the way of taps; the small grip on the left moves them, and holding it turns them off.
 ### 改动 / Changed

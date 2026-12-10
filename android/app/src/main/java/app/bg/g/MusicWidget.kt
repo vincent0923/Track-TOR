@@ -20,8 +20,8 @@ import androidx.core.app.NotificationManagerCompat
 /* The music widget on the home screen, laid out like Apple Music's, two fixed sizes: 4 × 2 (this) and 4 × 1
    (MusicWidgetMini). What the phone is playing (any app's media session, 薄g's own included), its cover in the widget's
    cover style, floating (Covers), previous / play-pause / next and the lyrics key, which puts the lyrics over other apps
-   (LyricOverlay). Its colours are the device's (the wallpaper's, Android 12 and later) or plain light / dark, chosen in
-   its settings (the thin gear in the corner: WidgetSetup), and follow the phone's light or dark by themselves. Nothing
+   (LyricOverlay). Its colours follow the phone's light or dark by themselves; how see-through it is is set in its
+   settings (the thin gear in the corner: WidgetSetup). Nothing
    on it opens the app; until 薄g may see what's playing, a tap on the cover or the words asks for it. It runs without the
    app: the notification listener (MediaListener) redraws it when a session changes */
 open class MusicWidget : AppWidgetProvider() {
@@ -83,15 +83,15 @@ open class MusicWidget : AppWidgetProvider() {
         }
         private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String)
 
-        /* a colour from the resources, kept as a reference on Android 12 and later so the launcher follows the wallpaper and light / dark itself */
+        /* a colour from the resources, kept as a reference on Android 12 and later so the launcher follows light / dark itself */
         private fun col(ctx: Context, v: RemoteViews, id: Int, method: String, res: Int) {
             if (Build.VERSION.SDK_INT >= 31) v.setColor(id, method, res) else v.setInt(id, method, ctx.getColor(res)) }
 
         private fun build(ctx: Context, s: Song, big: Boolean): RemoteViews {
-            val d = ctx.resources.displayMetrics.density; val pl = Wg.pal(ctx); val cs = Wg.cols(ctx)
+            val d = ctx.resources.displayMetrics.density; val pl = Wg.PAL; val cs = Wg.cols(ctx)
             val v = RemoteViews(ctx.packageName, if (big) R.layout.widget_music_big else R.layout.widget_music)
-            /* a colour: the device's as a resource (the launcher follows the wallpaper itself), the theme's as a number */
-            fun set(id: Int, m: String, res: (Wg.Pal) -> Int, n: Int) { if (pl != null) col(ctx, v, id, m, res(pl)) else v.setInt(id, m, n) }
+            /* a colour, kept as a resource so the launcher follows light / dark itself */
+            @Suppress("UNUSED_PARAMETER") fun set(id: Int, m: String, res: (Wg.Pal) -> Int, n: Int) = col(ctx, v, id, m, res(pl))
             set(R.id.w_bgimg, "setColorFilter", { it.bg }, cs.bg); if (big) set(R.id.w_band, "setColorFilter", { it.well }, cs.well)
             val ba = Wg.BG_ALPHA[Wg.bgA(ctx)]; v.setInt(R.id.w_bgimg, "setImageAlpha", ba); if (big) v.setInt(R.id.w_band, "setImageAlpha", maxOf(ba, 110))
             v.setTextViewText(R.id.w_title, s.title?.takeIf { it.isNotBlank() } ?: ctx.getString(if (s.ok) R.string.w_none else R.string.app_name))
