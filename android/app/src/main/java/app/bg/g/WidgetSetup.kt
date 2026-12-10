@@ -167,7 +167,7 @@ class WidgetSetup : Activity() {
             paneW.addView(r)
         }
 
-        /* the lyrics: a preview, then colour, backing, size */
+        /* on the first page too, under the covers: the lyrics' preview, then colour, backing, size */
         val lyc = Wg.lyColor(this); val lyA = Wg.LY_BG[Wg.lyBg(this)]; val lyS = Wg.LY_SIZE[Wg.lySize(this)]
         val prev = FrameLayout(this).apply { setPadding(px(8f), px(10f), px(8f), px(10f)) }
         prev.addView(TextView(this).apply { text = getString(R.string.w_ly_sample); setTextColor(lyc); setTextSize(TypedValue.COMPLEX_UNIT_SP, lyS); paint.isFakeBoldText = true
@@ -176,7 +176,7 @@ class WidgetSetup : Activity() {
             setPadding(px(16f), px(2f), px(16f), px(2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         /* as tall as the biggest size's line, so changing the size never moves the card */
         val fm = Paint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE.last(), resources.displayMetrics) }.fontMetrics
-        paneL.addView(prev, LinearLayout.LayoutParams(-1, (fm.descent - fm.ascent).toInt() + px(26f))); hole = prev
+        paneW.addView(prev, LinearLayout.LayoutParams(-1, (fm.descent - fm.ascent).toInt() + px(26f)).apply { topMargin = px(10f) }); hole = prev
         /* colour, backing, size: four stops each; the preview follows the thumb, the lyrics take it when it settles */
         val prevT = prev.getChildAt(0) as TextView
         val face = { col: Int, bgI: Int, sz: Int -> prevT.setTextColor(Wg.lyColor(this, col))
@@ -184,7 +184,7 @@ class WidgetSetup : Activity() {
             prevT.setTextSize(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE[sz]) }
         var col = Wg.lyCol(this); var bgI = Wg.lyBg(this); var sz = Wg.lySize(this)
         val colIco = paint { c, w -> Ico.colour(c, w, Wg.lyColor(this, col), muted, d) }
-        fun ly(key: String, n: Int, at: Int, ico: View, desc: Int, set: (Int) -> Unit) = paneL.addView(slider(ico,
+        fun ly(key: String, n: Int, at: Int, ico: View, desc: Int, set: (Int) -> Unit) = paneW.addView(slider(ico,
             Steps(this, n, at, ac, well, d, getString(desc), { f -> set(Math.round(f)); face(col, bgI, sz); ico.invalidate() }) { i ->
                 set(i); Wg.setLy(this, key, i); MusicWidget.render(this, true); LyricOverlay.restyle(this) }))
         ly("lyc", Wg.LY_COL.size, col, colIco, R.string.w_ly_col) { col = it }
@@ -376,10 +376,10 @@ object Ico {
         c.drawCircle(w / 2, w / 2, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
         c.drawCircle(w / 2, w / 2, r, pen(Wg.alpha(ink, .5f), d)) }
     /* the see-through circle with Aa at its foot: how dark behind the words */
-    fun backing(c: Canvas, w: Float, ink: Int, d: Float) { half(c, w * .36f, w * .36f, w * .27f, ink, d)
-        aa(c, w * .3f, w * .66f, w * .98f, w * .4f, ink) }
+    fun backing(c: Canvas, w: Float, ink: Int, d: Float) { half(c, w / 2, w * .3f, w * .22f, ink, d)
+        aa(c, w / 2, 0f, w * 1.02f, w * .4f, ink) }
     /* Aa: the words' size */
     fun size(c: Canvas, w: Float, ink: Int) = aa(c, w * .5f, w * .5f, w * .72f, w * .5f, ink)
-    private fun aa(c: Canvas, cx: Float, cy: Float, base: Float, sz: Float, ink: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = sz; textAlign = Paint.Align.CENTER }
+    private fun aa(c: Canvas, cx: Float, @Suppress("UNUSED_PARAMETER") cy: Float, base: Float, sz: Float, ink: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = sz; textAlign = Paint.Align.CENTER }
         c.drawText("Aa", cx, base, p) }
 }
