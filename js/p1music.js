@@ -283,14 +283,17 @@ function spGroove(){const de=document.documentElement,s=SP.st,on=!!(s&&s.playing
 const SPO={k:"",bound:0};
 function spOwn(){const bm=IN_APP&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.BgMedia;if(!bm||!bm.own)return;const s=SP.st;
   const on=!!s&&!SP.sys&&!SP.demo&&(SP.free||(spMode()==="on"&&!!SPW.dev&&s.did===SPW.dev));
-  const k=on?[s.playing,s.title,s.artist].join("|"):"";if(k===SPO.k)return;SPO.k=k;
+  const fav=on&&spLikeable()?spLiked():null,k=on?[s.playing,s.title,s.artist,fav].join("|"):"";if(k===SPO.k)return;SPO.k=k;
   if(on&&!SPO.bound){SPO.bound=1;bm.addListener("key",e=>{const c=e&&e.cmd,p=!!(SP.st&&SP.st.playing);
-    if(c==="next"||c==="prev")spCmd(c);else if(c==="play"&&!p||c==="pause"&&p)spCmd("toggle")})}
-  try{bm.own(on?{on:true,playing:!!s.playing,title:s.title||"",artist:s.artist||""}:{on:false})}catch(e){}}
+    if(c==="like"){spLike();return}if(c==="next"||c==="prev")spCmd(c);else if(c==="play"&&!p||c==="pause"&&p)spCmd("toggle")})}
+  try{bm.own(on?Object.assign({on:true,playing:!!s.playing,title:s.title||"",artist:s.artist||""},fav==null?{}:{fav}):{on:false})}catch(e){}}
 function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync();let el=document.getElementById("mini");const on=SP.demo||SP.free||SP.sys||(spMode()==="on"&&SP.tok);
   document.body.classList.toggle("has-mini",!!on);if(!on){if(el)el.remove();if(window.LS_SUB&&LS_SUB.el)lySub();return}
   if(!el){el=document.createElement("div");el.id="mini";el.className="mini-pl";document.body.appendChild(el);
-    el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(b.dataset.sp==="lysub"){if(Date.now()-(LS_SUB.held||0)<700)return;lySubToggle();return}if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}spOpen()});
+    el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(b.dataset.sp==="lysub"){if(Date.now()-(LS_SUB.held||0)<700)return;lySubToggle();return}if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}
+      /* the cover: a double tap likes the song (or takes the like back), one tap opens the player a moment later */
+      if(e.target.closest(".mp-artw")&&spLikeable()){if(el._tap){clearTimeout(el._tap);el._tap=0;spLike();spLikeBurst();return}el._tap=setTimeout(()=>{el._tap=0;spOpen()},300);return}
+      spOpen()});
     /* free radio: hold the next button to change channel; a see-through fill sweeps across the cover from the left,
        and when it covers it the channel changes; let go before that and it's an ordinary skip */
     let hT=0;const hEnd=()=>{clearTimeout(hT);hT=0;const f=el.querySelector(".mp-hold>i");if(f){f.style.transition="transform .2s ease-out";f.style.transform="translateX(-101%)"}};
@@ -310,12 +313,13 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
      restarts the cover's loading, so on a phone the drawn card underneath could stay showing; a new cover is
      fetched first and the bar drawn again once it has arrived */
   if(s&&/^https:/.test(s.art||"")&&spPaint.art!==s.art){spPaint.art=s.art;const im=new Image(),u=s.art;im.onload=()=>{if(SP.st&&SP.st.art===u){el._h="";spPaint()}};im.src=u}
-  const h='<span class="mp-artw">'+spArt(s,"mp-art")+'<i class="mp-hold" aria-hidden="true"><i></i></i></span>'+'<span class="mp-t"><b>'+esc(s&&s.title||(SP.free?frLast().name:last?T("继续放「"+last.name+"」","Play "+last.name):T("Spotify 没在播放","Nothing playing")))+'</b><small>'+srcMark()+esc(s&&s.title?s.artist:last?T("上次的歌单","Your last playlist"):(s&&s.device)||"")+'</small></span>'
+  const h='<span class="mp-artw">'+spArt(s,"mp-art")+'<i class="mp-hold" aria-hidden="true"><i></i></i>'+(spLikeable()&&spLiked()?'<i class="mp-heart" aria-label="'+T("已喜欢","Liked")+'">'+HEART_ON+'</i>':'')+'</span>'+'<span class="mp-t"><b>'+esc(s&&s.title||(SP.free?frLast().name:last?T("继续放「"+last.name+"」","Play "+last.name):T("Spotify 没在播放","Nothing playing")))+'</b><small>'+srcMark()+esc(s&&s.title?s.artist:last?T("上次的歌单","Your last playlist"):(s&&s.device)||"")+'</small></span>'
     +'<button class="mp-b mp-p" data-sp="prev" aria-label="'+T("上一首","Previous")+'">'+SPI.prev+'</button>'
     +'<button class="mp-b mp-ly'+(window.LS_SUB&&LS_SUB.on?' on':'')+'" data-sp="lysub" aria-pressed="'+!!(window.LS_SUB&&LS_SUB.on)+'" aria-label="'+T("歌词字幕","Lyrics subtitles")+'">'+LY_ICON+'</button>'
     +'<button class="mp-b" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s&&s.playing?SPI.pause:SPI.play)+'</button>'
     +'<button class="mp-b mp-n" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button><i class="mp-bar"></i>';
   if(el._h!==h){el._h=h;el.innerHTML=h;const ly=el.querySelector(".mp-ly");if(ly&&typeof holdBind==="function")holdBind(ly,()=>{LS_SUB.held=Date.now();lyrSrcOpen()})}
+  if(s&&!SP.sys&&spLikeable()&&!(s.id in SP_LIKE))spLikeLoad(s.id);
   el.classList.toggle("playing",!!(s&&s.playing));if(window.LS_SUB&&LS_SUB.on&&!LS_SUB.el)lySub();spTick();if(spSheetOpen()&&SP.view!=="pl")spPaintSheet();else if(SP.view==="pl")spMarkPl()}
 function spTick(){const s=SP.st,el=document.getElementById("mini");if(!el||!s)return;const p=s.dur?spNow()/s.dur:0;el.style.setProperty("--p",p);
   const f=document.querySelector(".sp-full");if(f&&!f.querySelector(".sp-prog.drag")){f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):SP.sys?"":T("直播","Live")}}}
@@ -335,8 +339,10 @@ const SP_LIKE={};
 function spLikeable(){const s=SP.st;if(!s||!s.title||SP.demo||SP.free)return false;if(SP.sys)return !!s.fav;return !!s.id&&!s.idle&&!s.ep}
 function spLiked(){const s=SP.st||{};if(SP.sys)return !!(s.fav&&s.fav.on);return !!SP_LIKE[s.id]}
 async function spLikeLoad(id){SP_LIKE[id]=false;try{const a=await spApi("/me/tracks/contains?ids="+id);SP_LIKE[id]=!!(a&&a[0]);if(SP.st&&SP.st.id===id)spLikePaint()}catch(e){delete SP_LIKE[id]}}
-function spLikePaint(pop){const b=document.querySelector(".sheet.on .sp-like");if(!b)return;const on=spLiked();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.innerHTML=on?HEART_ON:HEART;
+function spLikePaint(pop){const m=document.getElementById("mini");if(m){m._h="";spPaint()}const b=document.querySelector(".sheet.on .sp-like");if(!b)return;const on=spLiked();b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.innerHTML=on?HEART_ON:HEART;
   if(pop&&on){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}}
+/* a heart pops over the mini player's cover when a double tap likes the song */
+function spLikeBurst(){const w=document.querySelector("#mini .mp-artw");if(!w||!spLiked())return;const h=document.createElement("i");h.className="mp-burst";h.setAttribute("aria-hidden","true");h.innerHTML=HEART_ON;w.appendChild(h);setTimeout(()=>h.remove(),700)}
 async function spLike(){const s=SP.st;if(!spLikeable())return;const on=!spLiked();SFX.tap();buzz(on?12:6);
   if(SP.sys){const f=s.fav;f.on=on;spLikePaint(1);try{await sysBM().control({pkg:SYS.pkg||undefined,action:f.id?"custom":"rate",id:f.id||undefined,on})}catch(e){f.on=!on;spLikePaint()}return}
   const id=s.id;SP_LIKE[id]=on;spLikePaint(1);
@@ -682,21 +688,26 @@ function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","Englis
   const last=L?'<p class="calc-msg sp" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?"（连不上 "+L.fail[id]+"）":"")).join("、")+"，都没有",": not on "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?" (unreachable, "+L.fail[id]+")":"")).join(", ")))+'</p>':'<span class="sp"></span>';
   /* the song playing: its line opens the list of what the servers have for it, to choose the right one by hand */
   const key=SP.st&&SP.st.title?SP.st.title+"|"+(SP.st.artist||""):"",cur=key&&LY.cache.get(key);
-  const lastP=key&&last.startsWith('<p')?last.replace('<p class="calc-msg sp" data-lylast>','<p class="calc-msg sp lypick" data-lylast data-lycand role="button" tabindex="0" aria-expanded="false" aria-label="'+T("选别的歌词","Choose other lyrics")+'">').replace(/<\/p>$/,'<span class="lychev" aria-hidden="true">'+ICON.chev+'</span></p>'):last;
+  /* the song as found: its artist too, so it's clear which song the lyrics are from */
+  const lastA=cur&&cur.ar&&L&&L.from?last.replace('」','」<span class="muted"> · '+esc(cur.ar)+'</span>'):last;
+  const lastP=key&&lastA.startsWith('<p')?lastA.replace('<p class="calc-msg sp" data-lylast>','<p class="calc-msg sp lypick" data-lylast data-lycand role="button" tabindex="0" aria-expanded="false" aria-label="'+T("选别的歌词","Choose other lyrics")+'">').replace(/<\/p>$/,'<span class="lychev" aria-hidden="true">'+ICON.chev+'</span></p>'):lastA;
   const again=SP.st&&SP.st.title?'<button class="mini" type="button" data-lyagain aria-label="'+T("重新找这首的歌词","Look this song up again")+'">'+ICON.reset+'</button>':'';
   const S=p1Sheet(T("歌词来源","Lyric sources"),'<div class="setlist lylist">'+srcs.map(row).join("")+'</div>'
     +(last||again?'<div class="row lyfoot">'+lastP+again+'</div><div class="setlist lycands" hidden></div>':''),'<span></span>');
   let cands=[];const none='<p class="ly-msg muted"><span class="ls-none" role="img" aria-label="'+T('没找到这首歌的歌词','No lyrics for this song')+'">'+LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>')+'</span></p>';
   const crow=(c,i)=>{const on=cur&&cur.src===c.src&&cur.cid===String(c.id);return '<button class="opt lyc'+(on?' on':'')+'" type="button" data-lyc="'+i+'"><span class="sp">'+esc(c.name)+'<small class="muted lycov">'
-    +esc((c.artists||[]).map(a=>a.name).filter(Boolean).join(" / "))+(c.duration?' · '+spFmt(c.duration):'')+' · '+esc(nm(c.src))+'</small></span>'+(on?'<span class="lyok" aria-label="'+T("在用","In use")+'">'+ICON.check+'</span>':'')+'</button>'};
+    +esc([(c.artists||[]).map(a=>a.name).filter(Boolean).join(" / ")||T("歌手不详","Unknown artist"),c.duration?spFmt(c.duration):"",nm(c.src)].filter(Boolean).join(" · "))+'</small></span>'+(on?'<span class="lyok" aria-label="'+T("在用","In use")+'">'+ICON.check+'</span>':'')+'</button>'};
   const list=S.m.querySelector(".lylist");lyDrag(list);
   S.m.addEventListener("click",e=>{if(e.target.closest(".lygrip"))return;const b=e.target.closest("[data-lys]");
     if(b){const id=b.dataset.lys;if(on.has(id))on.delete(id);else on.add(id);if(!on.size){on.add(id);toast(T("至少留一个","Keep at least one"));buzz([20,30,20]);return}
       try{localStorage.setItem(LY_SRC_K,JSON.stringify([...on]))}catch(err){}b.setAttribute("aria-checked",on.has(id));buzz(8);[...LY.cache.keys()].forEach(k=>{if(LY.cache.get(k)===null)LY.cache.delete(k)});return}
     const lc=e.target.closest("[data-lycand]");
-    if(lc){const box=S.m.querySelector(".lycands"),open=lc.getAttribute("aria-expanded")!=="true";lc.setAttribute("aria-expanded",open);box.hidden=!open;SFX.tap();buzz(6);
-      if(open&&!box.dataset.done){box.dataset.done="1";box.innerHTML='<p class="ly-msg muted">…</p>';
-        lyrCands(SP.st||{}).then(cs=>{cands=cs;if(S.m.isConnected)box.innerHTML=cs.length?cs.map(crow).join(""):none})}return}
+    if(lc){const box=S.m.querySelector(".lycands"),open=lc.getAttribute("aria-expanded")!=="true";lc.setAttribute("aria-expanded",open);SFX.tap();buzz(6);
+      /* the list opens and closes by growing and shrinking, and the rows waiting for the servers are blocks the size of a
+         row, so nothing on screen jumps */
+      lyGrow(box,()=>{box.hidden=!open;if(open&&!box.dataset.done){box.dataset.done="1";box.innerHTML='<i class="lyc-skel"></i><i class="lyc-skel"></i><i class="lyc-skel"></i>';
+        lyrCands(SP.st||{}).then(cs=>{cands=cs;if(S.m.isConnected)lyGrow(box,()=>{box.innerHTML=cs.length?cs.map(crow).join(""):none})})}});
+      if(open)setTimeout(()=>{if(box.isConnected)box.scrollIntoView({block:"nearest",behavior:"smooth"})},300);return}
     const pc=e.target.closest("[data-lyc]");
     if(pc){if(pc.classList.contains("busy"))return;const c=cands[+pc.dataset.lyc];if(!c)return;pc.classList.add("busy");SFX.tap();buzz(6);
       c.get().then(r=>{pc.classList.remove("busy");if(!S.m.isConnected)return;
@@ -707,15 +718,22 @@ function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","Englis
     if(ag&&!ag.classList.contains("busy")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");lyPickSet(key,null);LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();buzz(8);ag.classList.add("busy");
       lyrLoad(s,key);const wait=setInterval(()=>{const r=LY.cache.get(key);if(r===undefined)return;clearInterval(wait);ag.classList.remove("busy");
         if(!S.m.isConnected)return;if(r){buzz(12);S.close();lyrSrcPanel()}else{buzz([20,30,20]);ag.classList.remove("hnudge");void ag.offsetWidth;ag.classList.add("hnudge")}},300)}})}
-/* drag a lyric server row up or down by its grip: the others make room, the order is kept on letting go */
-function lyDrag(list){let d=null;
-  list.addEventListener("pointerdown",e=>{const g=e.target.closest(".lygrip");if(!g)return;e.preventDefault();const row=g.closest("[data-lys]"),rows=[...list.children],i=rows.indexOf(row);
+/* change what a box holds (or whether it shows) and let its height follow in 0.28 s instead of jumping */
+function lyGrow(box,fn){const h0=box.hidden?0:box.offsetHeight;fn();const shut=box.hidden;box.hidden=false;const h1=shut?0:box.offsetHeight;
+  if(Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches){box.hidden=shut;return}
+  const mt=parseFloat(getComputedStyle(box).marginTop)||0;
+  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});
+  a.onfinish=a.oncancel=()=>{box.style.overflow="";box.hidden=shut}}
+/* drag a row up or down by its grip (.lygrip): the others make room; done(ids) gets the new order of the rows' attr on letting go */
+function gripSort(list,attr,done){let d=null;
+  list.addEventListener("pointerdown",e=>{const g=e.target.closest(".lygrip");if(!g)return;e.preventDefault();const row=g.closest("["+attr+"]"),rows=[...list.children].filter(r=>r.hasAttribute(attr)),i=rows.indexOf(row);if(i<0)return;
     d={row,rows,i,to:i,y:e.clientY,step:rows.length>1?rows[1].offsetTop-rows[0].offsetTop:row.offsetHeight};try{g.setPointerCapture(e.pointerId)}catch(err){}row.classList.add("lydrag");buzz(6)});
   list.addEventListener("pointermove",e=>{if(!d)return;const dy=e.clientY-d.y,to=Math.max(0,Math.min(d.rows.length-1,Math.round(d.i+dy/d.step)));d.row.style.transform="translateY("+dy+"px)";
     if(to!==d.to){d.to=to;buzz(4)}d.rows.forEach((r,k)=>{if(r===d.row)return;r.style.transform=d.i<k&&k<=to?"translateY("+(-d.step)+"px)":to<=k&&k<d.i?"translateY("+d.step+"px)":""})});
-  const end=()=>{if(!d)return;const {row,rows,i,to}=d;d=null;const ids=rows.map(r=>r.dataset.lys);ids.splice(to,0,ids.splice(i,1)[0]);
-    rows.forEach(r=>{r.style.transform="";r.classList.remove("lydrag")});ids.forEach(id=>list.appendChild(list.querySelector('[data-lys="'+id+'"]')));
-    if(to!==i){try{localStorage.setItem(LY_ORD_K,JSON.stringify(ids))}catch(err){}LY.cache.forEach((v,k)=>{if(v===null)LY.cache.delete(k)})}};
+  const end=()=>{if(!d)return;const {row,rows,i,to}=d;d=null;row._dragged=Date.now();const ids=rows.map(r=>r.getAttribute(attr));ids.splice(to,0,ids.splice(i,1)[0]);
+    rows.forEach(r=>{r.style.transform="";r.classList.remove("lydrag")});ids.forEach(id=>list.appendChild(list.querySelector("["+attr+'="'+id+'"]')));
+    if(to!==i)done(ids)};
   list.addEventListener("pointerup",end);list.addEventListener("pointercancel",end)}
+function lyDrag(list){gripSort(list,"data-lys",ids=>{try{localStorage.setItem(LY_ORD_K,JSON.stringify(ids))}catch(err){}LY.cache.forEach((v,k)=>{if(v===null)LY.cache.delete(k)})})}
 function lyrSrcOpen(){const open=!!document.querySelector("#sheet.on");if(open&&typeof closeSheet==="function")closeSheet(true);setTimeout(()=>{if(typeof bridge==="function")bridge("p1:lyrics");else lyrSrcPanel()},open?250:0)}
 if(window.p1Reg)p1Reg("lyrics",lyrSrcPanel);

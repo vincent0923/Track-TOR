@@ -10,4 +10,6 @@
     <string name="w_allow">点一下，允许薄g 看到正在放的歌</string>
     <string name="w_play">播放</string><string name="w_pause">暂停</string>
     <string name="w_prev">上一首</string><string name="w_next">下一首</string>
+    <string name="w_open">打开播放器</string><string name="w_lyric">歌词</string>
+    <string name="w_st_plain">封面</string><string name="w_st_cd">CD</string><string name="w_st_md">MD</string><string name="w_st_vinyl">黑胶</string>
 </resources>

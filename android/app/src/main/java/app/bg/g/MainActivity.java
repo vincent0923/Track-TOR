@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(HealthPlugin.class);
         registerPlugin(MediaPlugin.class);
         registerPlugin(GDrivePlugin.class);
+        registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         /* the page keeps clear of the status bar, the navigation bar, a camera cut-out and the keyboard: the window
            draws edge to edge (Android 15 insists on it), and the web view is inset by whichever of them takes the
@@ -79,11 +80,14 @@ public class MainActivity extends BridgeActivity {
     public void onResume() {
         super.onResume();
         fastest();
+        /* the page shows its own lyrics subtitles while it's on screen; the ones over other apps wait */
+        LyricOverlay.INSTANCE.front(this, true);
     }
     /* the app icon picked inside the app takes over the home screen once the app is out of sight (BgNativePlugin.icon) */
     @Override
     public void onStop() {
         super.onStop();
+        LyricOverlay.INSTANCE.front(this, false);
         BgNativePlugin.settleIcon(getApplicationContext());
     }
 }

@@ -1252,6 +1252,16 @@ html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 .focus.on ~ .mini-pl .mp-hold{border-radius:12px}
 :not(.infocus.infocus) > body.mini-big .mini-pl .mp-hold{border-radius:24px}
 .mp-artw .mp-src{z-index:2}
+/* a liked song: a small heart on the cover's corner (the accent, its ink), and a heart that pops over the cover when a double tap likes it */
+.mp-artw .mp-heart{position:absolute;right:-5px;bottom:-5px;z-index:3;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--on-ac);box-shadow:0 0 0 2px var(--card);pointer-events:none}
+.mp-artw .mp-heart svg{width:11px;height:11px}
+:not(.infocus.infocus) > body.mini-big .mini-pl .mp-artw .mp-heart{width:28px;height:28px;right:-6px;bottom:-6px}
+:not(.infocus.infocus) > body.mini-big .mini-pl .mp-artw .mp-heart svg{width:16px;height:16px}
+.mp-artw .mp-burst{position:absolute;left:50%;top:50%;z-index:4;width:60%;height:60%;margin:-30% 0 0 -30%;color:#fff;pointer-events:none;animation:mpBurst .7s cubic-bezier(.2,.8,.2,1) both}
+.mp-artw .mp-burst svg{width:100%;height:100%}
+@keyframes mpBurst{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.1);opacity:1}60%{transform:scale(.95);opacity:1}100%{transform:scale(1.2);opacity:0}}
+/* the moment the App takes a picture of the bar's own background for the home-screen widget (js/widget.js) */
+.mini-pl.wsnap > *{visibility:hidden}
 
 /* Diet: today's food listed on the Today card, fading toward the bottom when it runs long */
 .tfood{margin-top:12px;max-height:144px;overflow:hidden;display:grid;align-content:start;cursor:pointer}
@@ -1564,8 +1574,8 @@ html.vt-page main{view-transition-name:page}
 .u-bsm{padding:4px 8px!important;font-size:12px!important}.u-bdel{color:var(--push)!important;border-color:var(--push)!important;padding:8px 12px!important}
 .u-art-plans{background:linear-gradient(135deg,#22C55E,#0EA5E9)!important}
 /* Lyric sources: a grip on each server's row to drag it into order; the last song's line and the look-again key */
-.lylist .opt{transition:transform .2s var(--ease)}
-.lylist .opt.lydrag{transition:none;position:relative;z-index:2;box-shadow:0 12px 24px -10px rgba(0,0,0,.35)}
+.lylist .opt,[data-favtop] .opt{transition:transform .2s var(--ease)}
+.lylist .opt.lydrag,[data-favtop] .opt.lydrag{transition:none;position:relative;z-index:2;box-shadow:0 12px 24px -10px rgba(0,0,0,.35)}
 .lygrip{display:grid;place-items:center;width:44px;height:44px;margin:-12px 0 -12px -12px;color:var(--muted);touch-action:none;cursor:grab;flex:none}
 .lygrip svg{width:20px;height:20px}
 .lycov{display:block;font-size:12px;font-weight:500}
@@ -1576,6 +1586,12 @@ html.vt-page main{view-transition-name:page}
 .lychev svg{width:16px;height:16px}
 .lypick[aria-expanded="true"] .lychev{transform:rotate(180deg)}
 .lycands{margin-top:8px}
+/* Favourite players: the chevron under the three opens the rest */
+.favmore{display:grid;place-items:center;width:100%;min-height:44px;margin:4px 0;padding:0;background:none;border:0;color:var(--muted)}
+.favmore[aria-expanded="true"] .lychev{transform:rotate(180deg)}
+[data-favlist] .lyc-skel,[data-allbox] .lyc-skel{display:block;height:64px;border-radius:16px;background:var(--sub);animation:aiPulse 1s ease-in-out infinite alternate}
+.lycands .lyc-skel{display:block;height:64px;border-radius:16px;background:var(--sub);animation:aiPulse 1s ease-in-out infinite alternate}
+.lycands .lyc-skel:nth-child(2){animation-delay:.15s}.lycands .lyc-skel:nth-child(3){animation-delay:.3s}
 .lycands .opt.busy{animation:busyGlow .9s ease-in-out infinite alternate}
 .lyok{display:grid;place-items:center;flex:none;color:var(--ac)}
 .lyok svg{width:20px;height:20px}
