@@ -5,12 +5,12 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent"
-        android:scaleType="fitXY" android:src="@drawable/w_bg" android:importantForAccessibility="no" />
+        android:scaleType="fitXY" android:src="@drawable/w_bg" android:tint="@color/w_bg" android:importantForAccessibility="no" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="horizontal" android:padding="12dp">
         <ImageView android:id="@+id/w_art" android:layout_width="wrap_content" android:layout_height="match_parent"
             android:maxWidth="180dp" android:adjustViewBounds="true" android:scaleType="fitCenter"
-            android:src="@drawable/w_note" android:importantForAccessibility="no" />
+            android:src="@drawable/w_cover" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
             android:orientation="vertical" android:layout_marginStart="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
@@ -20,26 +20,26 @@
                     android:paddingEnd="6dp">
                     <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:singleLine="true" android:ellipsize="end" android:textSize="16sp" android:textStyle="bold"
-                        android:textColor="@color/w_ink" />
+                        android:text="@string/w_sample_t" android:textColor="@color/w_ink" />
                     <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:singleLine="true" android:ellipsize="end" android:textSize="14sp" android:textColor="@color/w_muted" />
+                        android:singleLine="true" android:ellipsize="end" android:textSize="14sp" android:text="@string/w_sample_a" android:textColor="@color/w_muted" />
                 </LinearLayout>
                 <ImageView android:id="@+id/w_app" android:layout_width="44dp" android:layout_height="44dp"
                     android:layout_marginTop="-8dp" android:layout_marginEnd="-8dp" android:padding="9dp"
-                    android:scaleType="fitCenter" android:contentDescription="@string/w_open" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                    android:scaleType="fitCenter" android:src="@mipmap/ic_g1" android:contentDescription="@string/w_open" android:background="?android:attr/selectableItemBackgroundBorderless" />
             </LinearLayout>
             <FrameLayout android:layout_width="match_parent" android:layout_height="48dp">
                 <ImageView android:id="@+id/w_band" android:layout_width="match_parent" android:layout_height="match_parent"
-                    android:scaleType="fitXY" android:src="@drawable/w_well" android:importantForAccessibility="no" />
+                    android:scaleType="fitXY" android:src="@drawable/w_well" android:tint="@color/w_well" android:importantForAccessibility="no" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
                     <ImageView android:id="@+id/w_prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                        android:padding="12dp" android:src="@drawable/w_prev" android:contentDescription="@string/w_prev" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                        android:padding="12dp" android:src="@drawable/w_prev" android:tint="@color/w_ink" android:contentDescription="@string/w_prev" android:background="?android:attr/selectableItemBackgroundBorderless" />
                     <ImageView android:id="@+id/w_toggle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                        android:padding="10dp" android:src="@drawable/w_play" android:contentDescription="@string/w_play" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                        android:padding="10dp" android:src="@drawable/w_play" android:tint="@color/w_ink" android:contentDescription="@string/w_play" android:background="?android:attr/selectableItemBackgroundBorderless" />
                     <ImageView android:id="@+id/w_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                        android:padding="12dp" android:src="@drawable/w_next" android:contentDescription="@string/w_next" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                        android:padding="12dp" android:src="@drawable/w_next" android:tint="@color/w_ink" android:contentDescription="@string/w_next" android:background="?android:attr/selectableItemBackgroundBorderless" />
                     <ImageView android:id="@+id/w_lyric" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
-                        android:padding="12dp" android:src="@drawable/w_lyric" android:contentDescription="@string/w_lyric" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                        android:padding="12dp" android:src="@drawable/w_lyric" android:tint="@color/w_ink" android:contentDescription="@string/w_lyric" android:background="?android:attr/selectableItemBackgroundBorderless" />
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>

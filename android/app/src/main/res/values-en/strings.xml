@@ -7,6 +7,6 @@
     <string name="w_allow">Tap to let bG see what\'s playing</string>
     <string name="w_play">Play</string><string name="w_pause">Pause</string>
     <string name="w_prev">Previous</string><string name="w_next">Next</string>
-    <string name="w_open">Open the player</string><string name="w_lyric">Lyrics</string>
+    <string name="w_open">Open the player</string><string name="w_lyric">Lyrics</string><string name="w_sample_t">Now playing</string><string name="w_sample_a">bG</string>
     <string name="w_st_plain">Cover</string><string name="w_st_cd">CD</string><string name="w_st_md">MD</string><string name="w_st_vinyl">Vinyl</string>
 </resources>
