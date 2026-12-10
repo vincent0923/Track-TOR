@@ -51,8 +51,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof fu
    box into the middle of what's left */
 document.addEventListener("focusin",e=>{const t=e.target;if(!t.matches||!t.matches("input,textarea,select")||t.type==="checkbox")return;
   setTimeout(()=>{try{t.scrollIntoView({block:"center",behavior:"smooth"})}catch(err){}},350)});
-/* addresses opened into the app (bgc://localhost/…): Strava's sign-in coming back */
-try{const A=window.Capacitor.Plugins.App;const back=u=>{if(!u)return;if(/^bgc:\/\/localhost\/spotify/.test(u)){if(typeof spCallback==="function")spCallback(u)}else if(typeof stravaCallback==="function")stravaCallback(u)};
+/* addresses opened into the app (bgc://localhost/…): Strava's and Spotify's sign-in coming back; the music widget's
+   cover or words (…/player) open the full player */
+try{const A=window.Capacitor.Plugins.App;const back=u=>{if(!u)return;if(/^bgc:\/\/localhost\/player/.test(u)){setTimeout(()=>{if(typeof spOpen==="function"&&!spSheetOpen())spOpen()},300);return}if(/^bgc:\/\/localhost\/spotify/.test(u)){if(typeof spCallback==="function")spCallback(u)}else if(typeof stravaCallback==="function")stravaCallback(u)};
   A.addListener("appUrlOpen",e=>back(e&&e.url));if(typeof A.getLaunchUrl!=="function")throw 0;
   /* the app was closed while Strava asked: it starts again with that address */
   addEventListener("load",()=>A.getLaunchUrl().then(r=>back(r&&r.url)).catch(()=>{}))}catch(e){}

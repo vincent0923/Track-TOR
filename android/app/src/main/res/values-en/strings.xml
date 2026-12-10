@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="w_name">Now playing</string>
+    <string name="w_none">Nothing playing</string>
+    <string name="w_allow">Tap to let bG see what\'s playing</string>
+    <string name="w_play">Play</string><string name="w_pause">Pause</string>
+    <string name="w_prev">Previous</string><string name="w_next">Next</string>
+</resources>

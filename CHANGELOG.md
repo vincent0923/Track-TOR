@@ -21,6 +21,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🎤 **Pick the right lyrics by hand**: hold the lyrics key, tap the song playing in Lyric sources, and choose the right one among the same-name songs the servers found; it sticks for that song.
 - ❤️ **喜欢键**：完整播放器里点心形，把正在放的歌加进 Spotify 的「已点赞的歌曲」，或手机音乐 App 自己的喜欢、收藏。
 - ❤️ **Like key**: the heart in the full player adds the song to Spotify's Liked Songs, or to the phone music app's own likes or favourites.
+- 📱 **桌面音乐小组件**（安卓）：在桌面放一个「正在放的歌」，看封面和歌名，切歌、暂停，控制手机上任何音乐 App，不用打开薄g；点封面打开完整播放器。
+- 📱 **Home-screen music widget** (Android): a Now playing widget with the cover and title, previous / play-pause / next for whatever music app is playing, without opening bG; tap the cover for the full player.
 ### 改动 / Changed
 - 🏋️ **训练引擎只排下一次**：每种训练只排下一次，之后的等这次练完、按真实成绩再排，不再先假设你照计划练完去排后一次；训练卡里也不再有「待解锁」的预告，✨ 为什么这样练 移到还没开练的卡上。
 - 🏋️ **The engine plans only the next session**: one per kind; what follows is planned from how that one actually goes, not from assuming it goes to plan. The training deck has no locked previews any more, and ✨ Why this plan sits on a card not yet started.

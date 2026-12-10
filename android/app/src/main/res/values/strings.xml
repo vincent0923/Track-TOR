@@ -4,4 +4,10 @@
     <string name="title_activity_main">薄gc</string>
     <string name="package_name">app.bg.g</string>
     <string name="custom_url_scheme">app.bg.g</string>
+    <!-- the music widget (MusicWidget); English in values-en -->
+    <string name="w_name">正在放的歌</string>
+    <string name="w_none">没有在放的歌</string>
+    <string name="w_allow">点一下，允许薄g 看到正在放的歌</string>
+    <string name="w_play">播放</string><string name="w_pause">暂停</string>
+    <string name="w_prev">上一首</string><string name="w_next">下一首</string>
 </resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the music widget (MusicWidget): cover, title and artist, previous / play-pause / next -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:padding="10dp" android:background="@drawable/w_bg">
+    <ImageView android:id="@+id/w_art" android:layout_width="52dp" android:layout_height="52dp"
+        android:scaleType="centerCrop" android:background="@drawable/w_art_bg" android:clipToOutline="true"
+        android:importantForAccessibility="no" />
+    <LinearLayout android:id="@+id/w_body" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical"
+        android:paddingStart="12dp" android:paddingEnd="4dp">
+        <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="end" android:textSize="15sp" android:textStyle="bold"
+            android:textColor="@color/w_ink" />
+        <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:textColor="@color/w_muted" />
+    </LinearLayout>
+    <ImageView android:id="@+id/w_prev" android:layout_width="44dp" android:layout_height="44dp" android:padding="10dp"
+        android:src="@drawable/w_prev" android:tint="@color/w_ink" android:contentDescription="@string/w_prev"
+        android:background="?android:attr/selectableItemBackgroundBorderless" />
+    <ImageView android:id="@+id/w_toggle" android:layout_width="44dp" android:layout_height="44dp" android:padding="11dp"
+        android:src="@drawable/w_play" android:tint="@color/w_on_ac" android:contentDescription="@string/w_play"
+        android:background="@drawable/w_key" />
+    <ImageView android:id="@+id/w_next" android:layout_width="44dp" android:layout_height="44dp" android:padding="10dp"
+        android:src="@drawable/w_next" android:tint="@color/w_ink" android:contentDescription="@string/w_next"
+        android:background="?android:attr/selectableItemBackgroundBorderless" />
+</LinearLayout>
