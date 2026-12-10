@@ -104,7 +104,9 @@ open class MusicWidget : AppWidgetProvider() {
             if (big) v.setOnClickPendingIntent(R.id.w_prev, key(ctx, "prev"))
             v.setOnClickPendingIntent(R.id.w_next, key(ctx, "next"))
             v.setOnClickPendingIntent(R.id.w_toggle, key(ctx, "toggle")); v.setOnClickPendingIntent(R.id.w_lyric, tap(ctx, "lyric"))
-            /* the gear: the settings. Nothing else on the widget is a key, so a press shows only on the key pressed */
+            /* the gear: the settings. Taps off the keys land on w_catch, under everything, and do nothing (the widget itself
+               isn't made a key, which some launchers press down whole) */
+            v.setOnClickPendingIntent(R.id.w_catch, key(ctx, "noop"))
             col(ctx, v, R.id.w_app, "setColorFilter", pl.muted)
             v.setOnClickPendingIntent(R.id.w_app, PendingIntent.getActivity(ctx, 8, Intent(ctx, WidgetSetup::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))

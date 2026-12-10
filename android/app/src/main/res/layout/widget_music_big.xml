@@ -5,6 +5,10 @@
      device's or plain (w_bgimg and w_band tinted) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+    <!-- under everything: catches taps off the keys (the blank card, the cover, the cell around it) and does nothing, so
+         the launcher neither opens the app nor presses the whole widget down -->
+    <FrameLayout android:id="@+id/w_catch" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
     <FrameLayout android:layout_width="match_parent" android:layout_height="128dp" android:layout_gravity="center_vertical">
         <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="fitXY" android:src="@drawable/w_bg" android:tint="@color/w_bg" android:importantForAccessibility="no" />

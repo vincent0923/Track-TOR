@@ -30,6 +30,8 @@ class WidgetSetup : Activity() {
     private var d = 1f
     private lateinit var root: FrameLayout
     private var toggle: Toggle? = null
+    /* the tab open (0 the widget, 1 the lyrics), kept while the app runs */
+    companion object { private var tab = 0 }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
@@ -83,18 +85,41 @@ class WidgetSetup : Activity() {
             val pt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg }
             override fun onDraw(c: Canvas) { val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD
                     addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), 24 * d, 24 * d, android.graphics.Path.Direction.CW)
-                    hole?.let { h -> addRoundRect(RectF(h.left.toFloat(), h.top.toFloat(), h.right.toFloat(), h.bottom.toFloat()), 16 * d, 16 * d, android.graphics.Path.Direction.CW) } }
+                    hole?.takeIf { it.isShown }?.let { h -> var x = 0f; var y = 0f; var v: View = h
+                        while (v !== this) { x += v.left; y += v.top; v = v.parent as? View ?: break }
+                        addRoundRect(RectF(x, y, x + h.width, y + h.height), 16 * d, 16 * d, android.graphics.Path.Direction.CW) } }
                 c.drawPath(path, pt) }
         }.apply { orientation = LinearLayout.VERTICAL; setWillNotDraw(false)
             setPadding(px(16f), 0, px(16f), px(16f)); isClickable = true }
-        /* the top: the bar to pull the card down by, and the gear */
+        /* the top: the bar to pull the card down by, the gear, and two tabs: the widget, the lyrics. Changing tab shows
+           the other pane and the card's height glides to it (LayoutTransition), nothing jumps */
         val top = FrameLayout(this)
         top.addView(View(this).apply { background = GradientDrawable().apply { setColor(Wg.alpha(ink, .3f)); cornerRadius = 2 * d } },
             FrameLayout.LayoutParams(px(36f), px(4f), Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = px(10f) })
         top.addView(ImageView(this).apply { setImageResource(R.drawable.w_gear); setColorFilter(muted); contentDescription = getString(R.string.w_settings) },
-            FrameLayout.LayoutParams(px(22f), px(22f), Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = px(4f); topMargin = px(6f) })
-        card.addView(top, LinearLayout.LayoutParams(-1, px(44f)))
+            FrameLayout.LayoutParams(px(22f), px(22f), Gravity.START or Gravity.BOTTOM).apply { marginStart = px(4f); bottomMargin = px(11f) })
+        val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
+            background = GradientDrawable().apply { setColor(well); cornerRadius = 22 * d }; setPadding(px(3f), px(3f), px(3f), px(3f)) }
+        val paneW = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val paneL = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val keys = mutableListOf<ImageView>()
+        val show = { for ((i, k) in keys.withIndex()) { k.setColorFilter(if (tab == i) ink else muted)
+                k.background = if (tab == i) GradientDrawable().apply { setColor(bg); cornerRadius = 19 * d } else null }
+            paneW.visibility = if (tab == 0) View.VISIBLE else View.GONE; paneL.visibility = if (tab == 1) View.VISIBLE else View.GONE; card.invalidate() }
+        for ((i, ic) in listOf(R.drawable.w_tab_widget, R.drawable.w_lyric).withIndex()) {
+            val k = ImageView(this).apply { setImageResource(ic); setPadding(px(10f), px(8f), px(10f), px(8f))
+                contentDescription = getString(if (i == 0) R.string.w_s_widget else R.string.w_s_lyric)
+                setOnClickListener { if (tab != i) { it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); tab = i; show() } } }
+            keys += k; tabs.addView(k, LinearLayout.LayoutParams(px(56f), px(38f)))
+        }
+        top.addView(tabs, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM))
+        card.addView(top, LinearLayout.LayoutParams(-1, px(72f)))
         pullDown(top, card)
+        val panes = FrameLayout(this).apply { addView(paneW, FrameLayout.LayoutParams(-1, -2)); addView(paneL, FrameLayout.LayoutParams(-1, -2)) }
+        show()
+        val glide = { g: android.view.ViewGroup -> g.layoutTransition = android.animation.LayoutTransition().apply { enableTransitionType(android.animation.LayoutTransition.CHANGING); setDuration(220) } }
+        glide(panes); glide(card)
+        card.addView(panes, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8f) })
         /* one choice: its picture over a bar in the accent when it's the one chosen */
         fun choice(pic: View, w: Float, on: Boolean, desc: String, pick: () -> Unit) = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; contentDescription = desc
@@ -125,7 +150,7 @@ class WidgetSetup : Activity() {
         val tg = Toggle(this, Wg.dev(this), ac, well, d) { on -> Wg.setDev(this, on); changed() }; toggle = tg
         cols.addView(tg, LinearLayout.LayoutParams(px(56f), px(48f)))
         cols.addView(side(true, R.string.w_dev), LinearLayout.LayoutParams(0, -2, 1f))
-        card.addView(cols)
+        paneW.addView(cols)
         val owned = Wg.owned(this)
         if (owned.size > 1) {
             val c = MusicWidget.controller(this); val m = c?.metadata
@@ -137,7 +162,7 @@ class WidgetSetup : Activity() {
                 val iv = ImageView(this).apply { setImageBitmap(Covers.draw(this@WidgetSetup, k, art, px(64f), true, true, Wg.md(this@WidgetSetup, key), key, look)); scaleType = ImageView.ScaleType.FIT_CENTER }
                 add(r, choice(iv, 60f, k == cur, getString(names[k] ?: R.string.w_st_plain)) { Wg.setStyle(this, k); changed() })
             }
-            card.addView(r)
+            paneW.addView(r)
         }
 
         /* the lyrics: a preview, then colour, backing, size */
@@ -147,13 +172,13 @@ class WidgetSetup : Activity() {
             setShadowLayer(2 * d, 0f, d, 0x80000000.toInt()); maxLines = 1
             background = Sunk(lyA, 12 * d, d)
             setPadding(px(16f), px(2f), px(16f), px(2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        card.addView(prev, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) }); hole = prev
+        paneL.addView(prev, LinearLayout.LayoutParams(-1, -2)); hole = prev
         val rc = row().apply { setPadding(0, px(10f), 0, 0); contentDescription = getString(R.string.w_ly_col) }
         for (i in Wg.LY_COL.indices) { val cc = Wg.lyColor(this, i)
             val pic = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = cc; c.drawCircle(w / 2, w / 2, w * .42f, p)
                 p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = Wg.alpha(ink, .3f); c.drawCircle(w / 2, w / 2, w * .42f, p) }
             add(rc, choice(pic, 32f, i == Wg.lyCol(this), getString(R.string.w_ly_col)) { Wg.setLy(this, "lyc", i); changed() }) }
-        card.addView(rc)
+        paneL.addView(rc)
         val rb = row().apply { contentDescription = getString(R.string.w_ly_bg) }
         for (i in Wg.LY_BG.indices) { val a = Wg.LY_BG[i]
             val pic = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); val r = RectF(0f, w * .2f, w, w * .8f)
@@ -161,13 +186,13 @@ class WidgetSetup : Activity() {
                 c.drawRoundRect(r, w * .3f, w * .3f, p); p.shader = null; p.color = ((a * 255).toInt()) shl 24; c.drawRoundRect(r, w * .3f, w * .3f, p)
                 p.color = 0xFFFFFFFF.toInt(); p.textSize = w * .3f; p.isFakeBoldText = true; p.textAlign = Paint.Align.CENTER; c.drawText("Aa", w / 2, w * .6f, p) }
             add(rb, choice(pic, 40f, i == Wg.lyBg(this), getString(R.string.w_ly_bg)) { Wg.setLy(this, "lyb", i); changed() }) }
-        card.addView(rb)
+        paneL.addView(rb)
         val rs = row().apply { contentDescription = getString(R.string.w_ly_size) }
         for (i in Wg.LY_SIZE.indices) { val f = .3f + i * .14f
             val pic = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = ink; p.textSize = w * f; p.isFakeBoldText = true; p.textAlign = Paint.Align.CENTER
                 c.drawText("A", w / 2, w / 2 + p.textSize * .36f, p) }
             add(rs, choice(pic, 40f, i == Wg.lySize(this), getString(R.string.w_ly_size)) { Wg.setLy(this, "lys", i); changed() }) }
-        card.addView(rs)
+        paneL.addView(rs)
 
         /* the lyric servers, as in the app (Settings › Lyrics): a grip to drag them into the order they're asked in, the
            name and what songs it knows best, a switch; at least one stays on */
@@ -195,9 +220,11 @@ class WidgetSetup : Activity() {
             list.addView(r, LinearLayout.LayoutParams(-1, rowH))
             dragBy(grip, r, list, rowH) { order -> save(order); draw() }
         }
-        card.addView(list)
+        paneL.addView(list)
 
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(card) }
+        glide(scroll); glide(root)
+        card.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.invalidate() }
         val y = (root.getChildAt(0) as? ScrollView)?.scrollY ?: 0
         root.removeAllViews()
         root.addView(scroll, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(px(12f), px(12f), px(12f), px(16f)) })
