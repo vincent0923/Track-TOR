@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.media.MediaMetadata
+import android.media.Rating
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
@@ -48,6 +49,9 @@ class MediaPlugin : Plugin() {
     private fun icon(pkg: String) = runCatching { png(context.packageManager.getApplicationIcon(pkg)) }.getOrNull()
 
     private var lastArtKey = ""; private var lastArt: String? = null
+    private val FAV = Regex("like|love|favou?rite|heart|thumbs?.?up|收藏|喜欢|红心", RegexOption.IGNORE_CASE)
+    private val FAV_NOT = Regex("dislike|thumbs?.?down|不喜欢|不感兴趣", RegexOption.IGNORE_CASE)
+    private val FAV_ON = Regex("remove|unlike|unlove|unfav|取消|已收藏|已喜欢", RegexOption.IGNORE_CASE)
     private fun describe(c: MediaController): JSObject {
         val m = c.metadata; val st = c.playbackState; val o = JSObject()
         o.put("pkg", c.packageName); o.put("app", label(c.packageName))
@@ -56,6 +60,14 @@ class MediaPlugin : Plugin() {
         o.put("now", android.os.SystemClock.elapsedRealtime())
         val acts = st?.actions ?: 0L
         o.put("canNext", acts and PlaybackState.ACTION_SKIP_TO_NEXT != 0L); o.put("canPrev", acts and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L); o.put("canSeek", acts and PlaybackState.ACTION_SEEK_TO != 0L)
+        /* the player's own like key, when it offers one: a custom action named like / love / favourite / 收藏 / 喜欢
+           (the name or its id says whether the song is liked already: "remove", "unlike", 取消…), or else a heart or
+           thumbs-up rating. favId / favRate tell the page which, favOn whether it's on */
+        val fav = st?.customActions?.firstOrNull { a -> val k = a.action + " " + a.name; FAV.containsMatchIn(k) && !FAV_NOT.containsMatchIn(k) }
+        if (fav != null) { o.put("favId", fav.action); o.put("favOn", FAV_ON.containsMatchIn(fav.action + " " + fav.name)) }
+        else if (c.ratingType == Rating.RATING_HEART || c.ratingType == Rating.RATING_THUMB_UP_DOWN) { o.put("favRate", c.ratingType)
+            val r = runCatching { c.metadata?.getRating(MediaMetadata.METADATA_KEY_USER_RATING) }.getOrNull()
+            o.put("favOn", r != null && r.isRated && (if (c.ratingType == Rating.RATING_HEART) r.hasHeart() else r.isThumbUp)) }
         if (m != null) {
             val title = m.getString(MediaMetadata.METADATA_KEY_TITLE) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) ?: ""
             val artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
@@ -148,6 +160,9 @@ class MediaPlugin : Plugin() {
             "play" -> t.play(); "pause" -> t.pause(); "next" -> t.skipToNext(); "prev" -> t.skipToPrevious()
             "toggle" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
             "seek" -> t.seekTo((call.getDouble("ms") ?: 0.0).toLong())
+            "custom" -> call.getString("id")?.let { t.sendCustomAction(it, null) }
+            "rate" -> { val on = call.getBoolean("on") ?: true
+                t.setRating(if (c.ratingType == Rating.RATING_THUMB_UP_DOWN) Rating.newThumbRating(on) else Rating.newHeartRating(on)) }
         }
         call.resolve()
     }

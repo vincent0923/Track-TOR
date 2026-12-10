@@ -19,6 +19,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🎁 **Themes come and go without a new install**: new themes, removed ones, names, prices and celebrations follow the theme list online; the App checks when it opens and when you open the G shop or the blind box, and a new theme shows up in the box at once. G spent on a removed theme comes back.
 - 🎤 **歌词找错了可以手选**：长按歌词键，在歌词来源里点正在放的那首歌，挑各个服务器找到的同名歌里对的那首，以后都用它。
 - 🎤 **Pick the right lyrics by hand**: hold the lyrics key, tap the song playing in Lyric sources, and choose the right one among the same-name songs the servers found; it sticks for that song.
+- ❤️ **喜欢键**：完整播放器里点心形，把正在放的歌加进 Spotify 的「已点赞的歌曲」，或手机音乐 App 自己的喜欢、收藏。
+- ❤️ **Like key**: the heart in the full player adds the song to Spotify's Liked Songs, or to the phone music app's own likes or favourites.
 ### 改动 / Changed
 - 🏋️ **训练引擎只排下一次**：每种训练只排下一次，之后的等这次练完、按真实成绩再排，不再先假设你照计划练完去排后一次；训练卡里也不再有「待解锁」的预告，✨ 为什么这样练 移到还没开练的卡上。
 - 🏋️ **The engine plans only the next session**: one per kind; what follows is planned from how that one actually goes, not from assuming it goes to plan. The training deck has no locked previews any more, and ✨ Why this plan sits on a card not yet started.

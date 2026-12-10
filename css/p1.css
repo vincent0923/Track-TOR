@@ -1417,6 +1417,10 @@ html.vt-page main{view-transition-name:page}
 /* lyrics key next to the song's name in the full player, and on the mini player */
 .sp-meta{position:relative;width:100%;padding:0 52px;box-sizing:border-box}
 .sp-meta .sp-lyb{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.sp-meta .sp-like{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.sp-like.on{color:var(--ac)}
+.sp-like.pop svg{animation:likePop .4s var(--ease)}
+@keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .mp-ly svg{width:20px;height:20px}
 .mini-pl .mp-ly{opacity:.55}.mini-pl .mp-ly.on{opacity:1;color:var(--ac)}
 /* lyrics as subtitles over the page: see-through, only the bar on top takes a finger */
