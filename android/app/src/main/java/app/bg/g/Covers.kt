@@ -15,8 +15,8 @@ import android.graphics.Shader
 
 /* The widget's cover in each of the app's cover styles, drawn here from the app's own pictures (assets/public/img, the
    same files the page uses) with the geometry of css/discflow.css and css/mdflow.css: the plain cover; a booklet in a
-   CD jewel case; the sleeve with its record peeking out (out further while it plays, in the large widget); a MiniDisc
-   with the cover on its sticker */
+   CD jewel case; the sleeve with its record peeking out; a MiniDisc with the cover on its sticker; each lifted off the
+   widget by a soft shadow */
 object Covers {
     private val cache = mutableMapOf<String, Bitmap?>()
     private fun asset(ctx: Context, path: String): Bitmap? = cache.getOrPut(path) {
@@ -35,9 +35,24 @@ object Covers {
     }
     private fun mix(a: Int, b: Int, t: Float) = Color.rgb((Color.red(a) * (1 - t) + Color.red(b) * t).toInt(), (Color.green(a) * (1 - t) + Color.green(b) * t).toInt(), (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt())
 
-    /* style: plain / cd / md / vinyl; s: the height in pixels. The small vinyl is wider than tall (the record peeks out) */
-    fun draw(ctx: Context, style: String, art: Bitmap?, s: Int, big: Boolean, playing: Boolean, md: String?, seed: String, look: Wg.Look): Bitmap {
-        val S = s.toFloat(); val wide = style == "vinyl" && !big
+    /* style: plain / cd / md / vinyl; s: the height in pixels, the shadow under it included (see lift). The vinyl is
+       wider than tall: the sleeve full height, the record peeking out of it whole */
+    fun draw(ctx: Context, style: String, art: Bitmap?, s: Int, big: Boolean, playing: Boolean, md: String?, seed: String, look: Wg.Look): Bitmap =
+        lift(face(ctx, style, art, (s / (1 + 2 * PAD)).toInt().coerceAtLeast(8), md, seed, look))
+
+    /* the cover floating over the widget: a soft shadow below it, a margin around it for the shadow (PAD of its height) */
+    private const val PAD = .07f
+    private fun lift(b: Bitmap): Bitmap { val m = (b.height * PAD).toInt()
+        val out = Bitmap.createBitmap(b.width + 2 * m, b.height + 2 * m, Bitmap.Config.ARGB_8888); val cv = Canvas(out)
+        val sh = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x73000000; maskFilter = android.graphics.BlurMaskFilter(m * .8f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+        cv.drawBitmap(b.extractAlpha(), m.toFloat(), m + m * .45f, sh)
+        val near = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33000000; maskFilter = android.graphics.BlurMaskFilter(m * .25f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+        cv.drawBitmap(b.extractAlpha(), m.toFloat(), m + m * .12f, near)
+        cv.drawBitmap(b, m.toFloat(), m.toFloat(), Paint(Paint.FILTER_BITMAP_FLAG))
+        return out }
+
+    private fun face(ctx: Context, style: String, art: Bitmap?, s: Int, md: String?, seed: String, look: Wg.Look): Bitmap {
+        val S = s.toFloat(); val wide = style == "vinyl"
         val out = Bitmap.createBitmap(if (wide) (S * 1.19f).toInt() else s, s, Bitmap.Config.ARGB_8888); val cv = Canvas(out)
         when (style) {
             "cd" -> {
@@ -55,10 +70,8 @@ object Covers {
                 fill(cv, art, r, look.ac, S * .012f, .25f); cv.restore()
             }
             "vinyl" -> {
-                val sleeve = if (big) RectF(0f, .13f * S, .74f * S, .87f * S) else RectF(0f, 0f, S, S)
-                val d = if (big) .71f * S else .92f * S
-                val dx = d * (if (big) (if (playing) .44f else .26f) else .24f)
-                val disc = if (big) RectF(.015f * S + dx, .145f * S, .015f * S + dx + d, .145f * S + d) else RectF(.04f * S + dx, .04f * S, .04f * S + dx + d, .04f * S + d)
+                val sleeve = RectF(0f, 0f, S, S); val d = .92f * S; val dx = d * .24f
+                val disc = RectF(.04f * S + dx, .04f * S, .04f * S + dx + d, .04f * S + d)
                 asset(ctx, "img/vinylflow/vinyl-black.webp")?.let { cv.drawBitmap(it, null, disc, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)) }
                 val l = disc.width() * .344f; fill(cv, art, RectF(disc.centerX() - l / 2, disc.centerY() - l / 2, disc.centerX() + l / 2, disc.centerY() + l / 2), look.ac, oval = true)
                 fill(cv, art, sleeve, look.ac, S * .015f)
@@ -67,7 +80,7 @@ object Covers {
                     intArrayOf(0x33FFFFFF, 0x4D000000, 0x14FFFFFF, 0), floatArrayOf(0f, .33f, .58f, 1f), Shader.TileMode.CLAMP)
                 cv.drawRect(sleeve.left, sleeve.top, sleeve.left + sleeve.width() * .12f, sleeve.bottom, g)
             }
-            else -> fill(cv, art, RectF(0f, 0f, S, S), look.ac, S * (if (big) .02f else .06f))
+            else -> fill(cv, art, RectF(0f, 0f, S, S), look.ac, S * .04f)
         }
         return out
     }
