@@ -148,7 +148,7 @@ class WidgetSetup : Activity() {
 
         /* how see-through the widget is: a slider of four stops; while it moves the card here turns as see-through, then
            the cover style */
-        paneW.addView(slider(paint { c, w -> Ico.opacity(c, w, ink, d) },
+        paneW.addView(slider(paint { c, w -> Ico.opacity(c, w, muted, d) },
             Steps(this, Wg.BG_ALPHA.size, Wg.bgA(this), ac, well, d, getString(R.string.w_bgcol), { f -> card.see(f) }) { i -> Wg.setBgA(this, i); MusicWidget.render(this, true) }))
         val owned = Wg.owned(this)
         if (owned.size > 1) {
@@ -183,13 +183,13 @@ class WidgetSetup : Activity() {
             (prevT.background as GradientDrawable).setColor(((Wg.LY_BG[bgI] * 255).toInt()) shl 24)
             prevT.setTextSize(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE[sz]) }
         var col = Wg.lyCol(this); var bgI = Wg.lyBg(this); var sz = Wg.lySize(this)
-        val colIco = paint { c, w -> Ico.colour(c, w, Wg.lyColor(this, col), ink, d) }
+        val colIco = paint { c, w -> Ico.colour(c, w, Wg.lyColor(this, col), muted, d) }
         fun ly(key: String, n: Int, at: Int, ico: View, desc: Int, set: (Int) -> Unit) = paneL.addView(slider(ico,
             Steps(this, n, at, ac, well, d, getString(desc), { f -> set(Math.round(f)); face(col, bgI, sz); ico.invalidate() }) { i ->
                 set(i); Wg.setLy(this, key, i); MusicWidget.render(this, true); LyricOverlay.restyle(this) }))
         ly("lyc", Wg.LY_COL.size, col, colIco, R.string.w_ly_col) { col = it }
-        ly("lyb", Wg.LY_BG.size, bgI, paint { c, w -> Ico.backing(c, w, ink, d) }, R.string.w_ly_bg) { bgI = it }
-        ly("lys", Wg.LY_SIZE.size, sz, paint { c, w -> Ico.size(c, w, ink) }, R.string.w_ly_size) { sz = it }
+        ly("lyb", Wg.LY_BG.size, bgI, paint { c, w -> Ico.backing(c, w, muted, d) }, R.string.w_ly_bg) { bgI = it }
+        ly("lys", Wg.LY_SIZE.size, sz, paint { c, w -> Ico.size(c, w, muted) }, R.string.w_ly_size) { sz = it }
 
         /* the lyric servers, as in the app (Settings › Lyrics): a grip to drag them into the order they're asked in, the
            name and what songs it knows best, a switch; at least one stays on */
@@ -290,21 +290,23 @@ class Steps(ctx: android.content.Context, private val n: Int, private var at: In
 /* the settings' small icons, drawn in the ink (w: the icon's size) */
 object Ico {
     private fun pen(c: Int, d: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = 1.6f * d; strokeJoin = Paint.Join.ROUND }
-    /* a drop, its left half filled */
-    fun opacity(c: Canvas, w: Float, ink: Int, d: Float) { val cx = w / 2; val cy = w * .6f; val r = w * .28f; val top = w * .1f
-        val a = Math.toDegrees(Math.acos((r / (cy - top)).toDouble())).toFloat()
-        val path = android.graphics.Path().apply { moveTo(cx, top); arcTo(RectF(cx - r, cy - r, cx + r, cy + r), -90f + a, 360f - 2 * a); close() }
-        c.save(); c.clipRect(0f, 0f, cx, w); c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }); c.restore()
-        c.drawPath(path, pen(ink, d)) }
+    /* a circle, the left half dashed, the right half filled (cx, cy, r: where and how big) */
+    fun half(c: Canvas, cx: Float, cy: Float, r: Float, ink: Int, d: Float) {
+        val o = RectF(cx - r, cy - r, cx + r, cy + r)
+        c.drawArc(o, -90f, 180f, true, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink })
+        val dash = (Math.PI * r / 7).toFloat()
+        c.drawArc(o, 90f, 180f, false, pen(ink, d).apply { strokeWidth = 1.2f * d; strokeCap = Paint.Cap.ROUND
+            pathEffect = android.graphics.DashPathEffect(floatArrayOf(dash * .55f, dash * .45f), 0f) }) }
+    fun opacity(c: Canvas, w: Float, ink: Int, d: Float) = half(c, w / 2, w / 2, w * .34f, ink, d)
     /* a dot in the colour chosen, ringed */
     fun colour(c: Canvas, w: Float, col: Int, ink: Int, d: Float) { val r = w * .34f
         c.drawCircle(w / 2, w / 2, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
         c.drawCircle(w / 2, w / 2, r, pen(Wg.alpha(ink, .5f), d)) }
-    /* a lozenge behind a line of words */
-    fun backing(c: Canvas, w: Float, ink: Int, d: Float) { val r = RectF(w * .08f, w * .28f, w * .92f, w * .72f)
-        c.drawRoundRect(r, w * .22f, w * .22f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Wg.alpha(ink, .35f) })
-        val p = pen(ink, d).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = 2f * d }; c.drawLine(w * .3f, w / 2, w * .7f, w / 2, p) }
-    /* a small A and a big one */
-    fun size(c: Canvas, w: Float, ink: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; isFakeBoldText = true }
-        p.textSize = w * .42f; c.drawText("A", w * .06f, w * .82f, p); p.textSize = w * .7f; c.drawText("A", w * .4f, w * .82f, p) }
+    /* the see-through circle with Aa at its foot: how dark behind the words */
+    fun backing(c: Canvas, w: Float, ink: Int, d: Float) { half(c, w * .36f, w * .36f, w * .27f, ink, d)
+        aa(c, w * .3f, w * .66f, w * .98f, w * .4f, ink) }
+    /* Aa: the words' size */
+    fun size(c: Canvas, w: Float, ink: Int) = aa(c, w * .5f, w * .5f, w * .72f, w * .5f, ink)
+    private fun aa(c: Canvas, cx: Float, cy: Float, base: Float, sz: Float, ink: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = sz; textAlign = Paint.Align.CENTER }
+        c.drawText("Aa", cx, base, p) }
 }
