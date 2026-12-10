@@ -519,7 +519,7 @@ function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)r
   if(!box._seek){box._seek=1;box.addEventListener("click",e=>{const p=e.target.closest(".ly-in p");if(!p)return;const r=LY.cache.get(LY.key);if(!r||!r.sync)return;
     const i=[...box.querySelectorAll(".ly-in p")].indexOf(p),l=r.lines[i];if(l&&spSeek(l.t)){SFX.tap();buzz(6)}})}
   const show=r=>{if(LY.key===key&&box.dataset.k===key)return;LY.key=key;LY.at=-1;box.dataset.k=key;box.classList.toggle("sync",!!(r&&r.sync));
-    box.innerHTML=r===undefined?'<p class="ly-msg muted">…</p>':!r||!r.lines.length?'<p class="ly-msg muted"><span class="ls-none" role="img" aria-label="'+(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics found for this song'))+'">'+(r&&r.inst?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>'))+'</span></p>'
+    box.innerHTML=r===undefined?'<p class="ly-msg ly-wait" aria-label="'+T('正在找歌词','Finding lyrics')+'"><i></i><i></i><i></i></p>':!r||!r.lines.length?'<p class="ly-msg muted"><span class="ls-none" role="img" aria-label="'+(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics found for this song'))+'">'+(r&&r.inst?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>'))+'</span></p>'
       :'<div class="ly-in">'+r.lines.map(l=>l.w?'<p>'+esc(l.w)+'</p>':'<p class="gap"></p>').join("")+'</div>';box.scrollTop=0};
   if(!s.title||SP.demo){LY.key="";box.dataset.k="";box.innerHTML='<p class="ly-msg muted">'+T('没有在放的歌','Nothing playing')+'</p>';return}
   lyrLoad(s,key);show(LY.cache.get(key));
@@ -602,7 +602,7 @@ async function spPlView(){const f=document.querySelector(".sheet.on .sp-full");i
   const reconnect=()=>{
     f.innerHTML=head+'<p class="calc-msg">'+T('读歌单需要多一项授权，重新连接一次 Spotify 就好。','Reading playlists needs one more permission; connect Spotify once more.')+'</p><button class="btn" type="button" data-sprec>'+T('重新连接','Reconnect')+'</button>'+foot;
     bind();f.querySelector("[data-sprec]").addEventListener("click",spConnect)};
-  f.innerHTML=head+'<div class="sp-grid"><p class="muted" style="font-size:13px;grid-column:1/-1;text-align:center">'+T('读取中…','Loading…')+'</p></div>'+foot;bind();
+  f.innerHTML=head+'<div class="sp-grid" aria-busy="true">'+'<span class="sp-cell sp-skel"><span class="sp-cover"></span><span class="sp-name"></span></span>'.repeat(6)+'</div>'+foot;bind();
   let list=[];try{list=await spPlaylists()}catch(e){if(SP.view!=="pl")return;if(e.status===401||e.status===403){reconnect();return}const g=f.querySelector(".sp-grid");if(g)g.innerHTML='<p class="muted" style="font-size:13px;grid-column:1/-1;text-align:center">'+T('读不到歌单，稍后再试','Couldn\'t load playlists; try later')+'</p>';return}
   const draw=()=>{const cur=SP.st&&SP.st.ctx,box=f.querySelector(".sp-grid");if(!box||SP.view!=="pl"||!f.isConnected)return;
   box.innerHTML=list.length?list.map((p,i)=>'<button class="sp-cell'+(p.uri===cur?' on':'')+'" type="button" data-i="'+i+'"><span class="sp-cover"'+(p.art?' style="background-image:url(\''+esc(p.art)+'\')"':p.hue!=null?' style="background:linear-gradient(135deg,hsl('+p.hue+' 80% 62%),hsl('+(p.hue+40)+' 70% 45%))"':'')+'>'+(p.art?'':SPI.note)+(p.uri===cur?'<i class="sp-eq"><i></i><i></i><i></i></i>':'')+'</span><span class="sp-name">'+esc(p.name)+'</span></button>').join("")
@@ -705,8 +705,8 @@ function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","Englis
     if(lc){const box=S.m.querySelector(".lycands"),open=lc.getAttribute("aria-expanded")!=="true";lc.setAttribute("aria-expanded",open);SFX.tap();buzz(6);
       /* the list opens and closes by growing and shrinking, and the rows waiting for the servers are blocks the size of a
          row, so nothing on screen jumps */
-      lyGrow(box,()=>{box.hidden=!open;if(open&&!box.dataset.done){box.dataset.done="1";box.innerHTML='<i class="lyc-skel"></i><i class="lyc-skel"></i><i class="lyc-skel"></i>';
-        lyrCands(SP.st||{}).then(cs=>{cands=cs;if(S.m.isConnected)lyGrow(box,()=>{box.innerHTML=cs.length?cs.map(crow).join(""):none})})}});
+      growBox(box,()=>{box.hidden=!open;if(open&&!box.dataset.done){box.dataset.done="1";box.innerHTML='<i class="lyc-skel"></i><i class="lyc-skel"></i><i class="lyc-skel"></i>';
+        lyrCands(SP.st||{}).then(cs=>{cands=cs;if(S.m.isConnected)growBox(box,()=>{box.innerHTML=cs.length?cs.map(crow).join(""):none})})}});
       if(open)setTimeout(()=>{if(box.isConnected)box.scrollIntoView({block:"nearest",behavior:"smooth"})},300);return}
     const pc=e.target.closest("[data-lyc]");
     if(pc){if(pc.classList.contains("busy"))return;const c=cands[+pc.dataset.lyc];if(!c)return;pc.classList.add("busy");SFX.tap();buzz(6);
@@ -718,12 +718,6 @@ function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","Englis
     if(ag&&!ag.classList.contains("busy")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");lyPickSet(key,null);LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();buzz(8);ag.classList.add("busy");
       lyrLoad(s,key);const wait=setInterval(()=>{const r=LY.cache.get(key);if(r===undefined)return;clearInterval(wait);ag.classList.remove("busy");
         if(!S.m.isConnected)return;if(r){buzz(12);S.close();lyrSrcPanel()}else{buzz([20,30,20]);ag.classList.remove("hnudge");void ag.offsetWidth;ag.classList.add("hnudge")}},300)}})}
-/* change what a box holds (or whether it shows) and let its height follow in 0.28 s instead of jumping */
-function lyGrow(box,fn){const h0=box.hidden?0:box.offsetHeight;fn();const shut=box.hidden;box.hidden=false;const h1=shut?0:box.offsetHeight;
-  if(Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches){box.hidden=shut;return}
-  const mt=parseFloat(getComputedStyle(box).marginTop)||0;
-  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});
-  a.onfinish=a.oncancel=()=>{box.style.overflow="";box.hidden=shut}}
 /* drag a row up or down by its grip (.lygrip): the others make room; done(ids) gets the new order of the rows' attr on letting go */
 function gripSort(list,attr,done){let d=null;
   list.addEventListener("pointerdown",e=>{const g=e.target.closest(".lygrip");if(!g)return;e.preventDefault();const row=g.closest("["+attr+"]"),rows=[...list.children].filter(r=>r.hasAttribute(attr)),i=rows.indexOf(row);if(i<0)return;

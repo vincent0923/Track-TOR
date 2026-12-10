@@ -34,7 +34,9 @@ function fsFly(id,dir,top,under){const o=FS[id];if(typeof SFX!=="undefined")SFX.
 /* the same move without a finger (tapping the edges below, or a button) */
 function fsGo(id,dir){const o=FS[id],host=fsHost(id);if(!o||!host)return false;const h=o.get(dir);if(!h)return false;
   fsFly(id,dir,host.firstElementChild,fsUnder(host,h));return true}
-function fsRender(id){const o=FS[id],host=fsHost(id);if(!o||!host)return;const t=document.createElement("div");t.innerHTML=o.render();host.replaceWith(t.firstElementChild);fsBind(id,o)}
+/* redraw a stack; when the new card is taller or shorter (a month of six weeks after one of five, the month folded to a
+   week), its height follows from the old one instead of jumping (growFrom) */
+function fsRender(id){const o=FS[id],host=fsHost(id);if(!o||!host)return;const h0=host.offsetHeight,t=document.createElement("div");t.innerHTML=o.render();const n=t.firstElementChild;host.replaceWith(n);fsBind(id,o);if(typeof growFrom==="function")growFrom(n,h0)}
 /* jump straight back (to today, to the latest): redraw, and the new card settles in */
 function fsReset(id){fsRender(id);const c=document.querySelector('.fstack[data-fs="'+id+'"] .fs-top');if(typeof SFX!=="undefined")SFX.tap();
   if(c){c.classList.add("fs-in");requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.remove("fs-in")))}}

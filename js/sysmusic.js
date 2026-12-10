@@ -45,7 +45,7 @@ function sysApply(np){
     if(np.art&&typeof frCovers==="function"){if(/^data:/.test(np.art))frCoverData(np.art);else frCovers(np.art)}
     SP.st={title:np.title||np.app,artist:np.artist||np.app,art:np.art||"",dur:np.dur>0?np.dur:0,pos:Math.max(0,pos),playing:!!np.playing,vol:70,device:np.app,ctx:np.pkg,lyr:np.lyr||"",shuf:false,rep:"off",id:"sys:"+np.pkg+":"+np.title,app:np.app,canSeek:np.canSeek,fav:np.favId||np.favRate?{id:np.favId||"",rate:np.favRate||0,on:!!np.favOn}:null}}
   SP.at=Date.now();spPaint();if(SP.view==="player"&&document.querySelector(".sheet.on .sp-full"))spPaintSheet()}
-async function sysStart(){const bm=sysBM();sysIdle(T("读取中…","Loading…"));spPaint();SYS.players=null;await sysPlayers();
+async function sysStart(){const bm=sysBM();sysIdle();spPaint();SYS.players=null;await sysPlayers();
   try{const r=await bm.watch({pref:sysPref()||undefined});SYS.granted=!!r.granted}catch(e){SYS.granted=false}
   if(!SYS.hooked&&SYS.granted){SYS.hooked=true;bm.addListener("media",e=>{if(SP.sys)sysApply(e&&e.np)})}
   try{const n=await bm.now({pref:sysPref()||undefined});SYS.granted=!!n.granted;sysApply(n.np)}catch(e){sysIdle()}
@@ -119,12 +119,12 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
   gripSort(S.q("[data-favtop]"),"data-fv",ids=>{save(ids);buzz(8);S.q("[data-favtop]").querySelectorAll(".favn").forEach((n,i)=>n.textContent=i+1)});
   /* the chevron: the rest opens and closes by growing, nothing jumps */
   const more=S.q("[data-favmore]"),restBox=S.q("[data-favrest]");
-  const openRest=o=>{more.setAttribute("aria-expanded",o);lyGrow(restBox,()=>{restBox.hidden=!o})};
+  const openRest=o=>{more.setAttribute("aria-expanded",o);growBox(restBox,()=>{restBox.hidden=!o})};
   more.addEventListener("click",()=>{SFX.tap();buzz(6);const o=more.getAttribute("aria-expanded")!=="true";openRest(o);if(o)setTimeout(()=>{if(more.isConnected)more.scrollIntoView({block:"start",behavior:"smooth"})},300)});
   S.q("[data-all]").addEventListener("click",async()=>{buzz(6);const box=S.q("[data-allbox]");
-    lyGrow(restBox,()=>{box.innerHTML='<i class="lyc-skel"></i><i class="lyc-skel"></i>'});
+    growBox(restBox,()=>{box.innerHTML='<i class="lyc-skel"></i><i class="lyc-skel"></i>'});
     try{every=(await bm.apps()).apps||[]}catch(e){every=[]}
-    lyGrow(restBox,()=>{box.innerHTML='<p class="eyebrow" style="margin:6px 0 8px">'+T("添加别的 App","Add another app")+'</p><input data-sel data-allq placeholder="'+T("搜索 App，比如 潮汐","Search apps, e.g. Tide")+'" autocomplete="off"><div class="setlist" data-alllist style="margin-top:10px"></div>';
+    growBox(restBox,()=>{box.innerHTML='<p class="eyebrow" style="margin:6px 0 8px">'+T("添加别的 App","Add another app")+'</p><input data-sel data-allq placeholder="'+T("搜索 App，比如 潮汐","Search apps, e.g. Tide")+'" autocomplete="off"><div class="setlist" data-alllist style="margin-top:10px"></div>';
       S.q("[data-allq]").addEventListener("input",e=>{q=e.target.value;draw()});draw()});S.q("[data-allq]").focus()});
-  SYS.players=null;draw();if(!sysFav().length)openRest(true);sysPlayers().then(()=>lyGrow(restBox,draw))}
+  SYS.players=null;draw();if(!sysFav().length)openRest(true);sysPlayers().then(()=>growBox(restBox,draw))}
 if(window.p1Reg&&IN_APP)p1Reg("players",sysFavPanel);

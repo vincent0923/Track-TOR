@@ -1408,6 +1408,11 @@ html.vt-page main{view-transition-name:page}
 .sp-lyr.sync .ly-in p{color:var(--muted);transform:scale(.94);transition:color .3s,transform .4s var(--spring)}
 .sp-lyr.sync .ly-in p.on{color:var(--ink);transform:none}
 .ly-msg{display:grid;place-items:center;height:100%;margin:0;font-size:15px}
+/* lyrics being looked for: three faint lines that pulse, where the lines will be */
+.ly-wait{place-content:center;gap:12px}.ly-wait i{display:block;width:64%;height:12px;margin:0 auto;border-radius:8px;background:var(--sub);animation:aiPulse 1s ease-in-out infinite alternate}
+.ly-wait i:nth-child(2){width:80%;animation-delay:.15s}.ly-wait i:nth-child(3){width:52%;animation-delay:.3s}
+/* playlists being read: tiles the size of the real ones, pulsing */
+.sp-grid .sp-skel .sp-cover{background:var(--sub);animation:aiPulse 1s ease-in-out infinite alternate}.sp-grid .sp-skel .sp-name{display:block;height:12px;width:70%;margin:8px auto 0;border-radius:8px;background:var(--sub);animation:aiPulse 1s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.sp-lyr.sync .ly-in p{transition:none;transform:none}}
 /* the move picker: a search box, then the list (practised, then common); typed names narrow it */
 .mpick-mask .sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:min(78dvh,620px)}

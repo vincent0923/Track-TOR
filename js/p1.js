@@ -984,6 +984,35 @@ window.themeRegLive=reg=>{THEMES.splice(0,THEMES.length,...reg.themes);TH_V=reg.
 function openSheet(html){$("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null}
 /* closing goes back up a level when the panel came from a menu; hard=true just closes (opening a separate panel) */
 function closeSheet(hard){if(!hard&&SHEET_UP&&$("#sheet").classList.contains("on")){const f=SHEET_UP;SHEET_UP=null;f();return}SHEET_UP=null;$("#sheet").classList.remove("on");if(!run)document.body.style.overflow=""}
+/* change what a box holds (or whether it shows) and let its height follow in 0.28 s instead of jumping */
+function growBox(box,fn){const P=box.closest(".mask .sheet,#sheet .panel");
+  /* in a panel the panel itself follows (smoothPanel): the box only fades in */
+  if(P&&P._smooth){const was=box.hidden;fn();if(was&&!box.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)box.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"});return}
+  const h0=box.hidden?0:box.offsetHeight;fn();const shut=box.hidden;box.hidden=false;const h1=shut?0:box.offsetHeight;
+  if(Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches){box.hidden=shut;return}
+  const mt=parseFloat(getComputedStyle(box).marginTop)||0;
+  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});
+  a.onfinish=a.oncancel=()=>{box.style.overflow="";box.hidden=shut}}
+/* a box whose content was just replaced (h0: its height before): its height follows from there in 0.28 s, and what's under it moves along */
+function growFrom(el,h0){const h1=el.offsetHeight;if(!h0||Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  /* clipped at the bottom only, so a card stack's peeking cards and shadows at the sides stay */
+  el.style.clipPath="inset(-60px -60px -8px -60px)";const a=el.animate([{height:h0+"px"},{height:h1+"px"}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});a.onfinish=a.oncancel=()=>{el.style.clipPath=""}}
+/* panels never jump: whenever what's in one changes its height (a row opens, a list arrives, another panel takes its
+   place), its height follows in 0.26 s; panels sit on the bottom, so everything in them moves together. Both kinds: the
+   app's sheet (#sheet .panel, not while it slides in) and every settings panel (.mask .sheet, js/p1settings.js) */
+function smoothPanel(P,live){if(!P||P._smooth||typeof MutationObserver!=="function")return;P._smooth=1;
+  const rm=matchMedia("(prefers-reduced-motion: reduce)");let last=P.getBoundingClientRect().height,anim=null;
+  const h=()=>P.getBoundingClientRect().height;
+  new MutationObserver(()=>{const from=anim?h():last;if(anim){anim.cancel();anim=null}const to=h();last=to;
+    if(!live()||rm.matches||!from||Math.abs(to-from)<2)return;
+    const a=anim=P.animate([{height:from+"px"},{height:to+"px"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});a.onfinish=()=>{if(anim===a)anim=null}})
+    .observe(P,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class","open"]});
+  if(typeof ResizeObserver==="function")new ResizeObserver(()=>{if(!anim)last=h()}).observe(P)}
+(function(){const P=document.querySelector("#sheet .panel");if(!P)return;const SH=P.parentNode;let upAt=0;
+  new MutationObserver(()=>{if(SH.classList.contains("on")){if(!upAt)upAt=Date.now()}else upAt=0}).observe(SH,{attributes:true,attributeFilter:["class"]});
+  smoothPanel(P,()=>SH.classList.contains("on")&&upAt&&Date.now()-upAt>450);
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains("mask")){const t=Date.now(),sh=n.querySelector(".sheet");if(sh)smoothPanel(sh,()=>n.isConnected&&Date.now()-t>450)}})))
+    .observe(document.body,{childList:true})})();
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 (function(){const pnl=$("#sheet .panel");let y0=null,dy=0;
   /* a drag that starts inside a list that scrolls on its own (the playlist grid) only scrolls it and never pulls the
