@@ -59,7 +59,12 @@ class WidgetSetup : Activity() {
             android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { row.translationZ = 0f
                 val ids = (0 until list.childCount).map { list.getChildAt(it).tag as String }.toMutableList()
                 val id = ids.removeAt(from); ids.add(to, id)
-                if (to == from) { row.animate().translationY(0f).setDuration(150).start() } else done(ids) } }
+                if (to == from) { row.animate().translationY(0f).setDuration(150).start(); return@setOnTouchListener true }
+                /* the rows take their new places where they are now on screen, so nothing flashes */
+                val dy = row.translationY - (to - from) * h
+                for (i in 0 until list.childCount) list.getChildAt(i).let { it.animate().cancel(); it.translationY = 0f }
+                list.removeView(row); list.addView(row, to); row.translationY = dy
+                row.animate().translationY(0f).setDuration(150).start(); done(ids) } }
             true } }
     /* pulled down by its top far enough (or fast enough) the card slides away and the settings close; else it springs back */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -73,7 +78,6 @@ class WidgetSetup : Activity() {
                     if (dy > 90 * d || (v > .6f && dy > 20 * d)) s.animate().translationY(s.height.toFloat()).setDuration(180).withEndAction { finish(); overridePendingTransition(0, 0) }.start()
                     else s.animate().translationY(0f).setDuration(200).setInterpolator(android.view.animation.OvershootInterpolator(1.2f)).start() } }
             true } }
-    private fun changed() { MusicWidget.render(this, true); LyricOverlay.restyle(this); draw() }
 
     private fun draw() {
         val cs = Wg.cols(this); val bg = cs.bg; val well = cs.well; val ink = cs.ink; val muted = cs.muted; val ac = cs.ac
@@ -137,12 +141,15 @@ class WidgetSetup : Activity() {
         fun add(r: LinearLayout, v: View) = r.addView(v, LinearLayout.LayoutParams(0, -2, 1f))
         fun paint(f: (Canvas, Float) -> Unit) = object : View(this) { override fun onDraw(c: Canvas) { f(c, width.toFloat()) } }
 
+        /* a setting of a few stops: its icon on the left, a slider on the right */
+        fun slider(icon: View, s: Steps) = row().apply { setPadding(px(4f), px(4f), 0, px(4f))
+            addView(icon, LinearLayout.LayoutParams(px(28f), px(28f)).apply { marginEnd = px(4f) })
+            addView(s, LinearLayout.LayoutParams(0, px(44f), 1f)) }
+
         /* how see-through the widget is: a slider of four stops; while it moves the card here turns as see-through, then
            the cover style */
-        val sb = row().apply { setPadding(px(4f), px(8f), px(4f), px(2f)) }
-        sb.addView(Steps(this, Wg.BG_ALPHA.size, Wg.bgA(this), ac, well, d, { f -> card.see(f) }) { i -> Wg.setBgA(this, i); MusicWidget.render(this, true) },
-            LinearLayout.LayoutParams(0, px(44f), 1f))
-        paneW.addView(sb)
+        paneW.addView(slider(paint { c, w -> Ico.opacity(c, w, ink, d) },
+            Steps(this, Wg.BG_ALPHA.size, Wg.bgA(this), ac, well, d, getString(R.string.w_bgcol), { f -> card.see(f) }) { i -> Wg.setBgA(this, i); MusicWidget.render(this, true) }))
         val owned = Wg.owned(this)
         if (owned.size > 1) {
             val c = MusicWidget.controller(this); val m = c?.metadata
@@ -152,7 +159,10 @@ class WidgetSetup : Activity() {
             val r = row().apply { setPadding(0, px(10f), 0, 0) }
             for (k in owned) {
                 val iv = ImageView(this).apply { setImageBitmap(Covers.draw(this@WidgetSetup, k, art, px(64f), true, true, Wg.md(this@WidgetSetup, key), key, look)); scaleType = ImageView.ScaleType.FIT_CENTER }
-                add(r, choice(iv, 60f, k == cur, getString(names[k] ?: R.string.w_st_plain)) { Wg.setStyle(this, k); changed() })
+                lateinit var ch: LinearLayout
+                ch = choice(iv, 60f, k == cur, getString(names[k] ?: R.string.w_st_plain)) { Wg.setStyle(this, k); MusicWidget.render(this, true)
+                    for (i in 0 until r.childCount) ((r.getChildAt(i) as LinearLayout).getChildAt(1).background as GradientDrawable).setColor(if (r.getChildAt(i) === ch) ac else 0) }
+                add(r, ch)
             }
             paneW.addView(r)
         }
@@ -165,26 +175,19 @@ class WidgetSetup : Activity() {
             background = GradientDrawable().apply { setColor(((lyA * 255).toInt()) shl 24); cornerRadius = 12 * d }
             setPadding(px(16f), px(2f), px(16f), px(2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         paneL.addView(prev, LinearLayout.LayoutParams(-1, -2)); hole = prev
-        val rc = row().apply { setPadding(0, px(10f), 0, 0); contentDescription = getString(R.string.w_ly_col) }
-        for (i in Wg.LY_COL.indices) { val cc = Wg.lyColor(this, i)
-            val pic = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = cc; c.drawCircle(w / 2, w / 2, w * .42f, p)
-                p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = Wg.alpha(ink, .3f); c.drawCircle(w / 2, w / 2, w * .42f, p) }
-            add(rc, choice(pic, 32f, i == Wg.lyCol(this), getString(R.string.w_ly_col)) { Wg.setLy(this, "lyc", i); changed() }) }
-        paneL.addView(rc)
-        val rb = row().apply { contentDescription = getString(R.string.w_ly_bg) }
-        for (i in Wg.LY_BG.indices) { val a = Wg.LY_BG[i]
-            val pic = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); val r = RectF(0f, w * .2f, w, w * .8f)
-                p.shader = android.graphics.LinearGradient(0f, 0f, w, w, 0xFF8A9BB0.toInt(), 0xFFD9C9A8.toInt(), android.graphics.Shader.TileMode.CLAMP)
-                c.drawRoundRect(r, w * .3f, w * .3f, p); p.shader = null; p.color = ((a * 255).toInt()) shl 24; c.drawRoundRect(r, w * .3f, w * .3f, p)
-                p.color = 0xFFFFFFFF.toInt(); p.textSize = w * .3f; p.isFakeBoldText = true; p.textAlign = Paint.Align.CENTER; c.drawText("Aa", w / 2, w * .6f, p) }
-            add(rb, choice(pic, 40f, i == Wg.lyBg(this), getString(R.string.w_ly_bg)) { Wg.setLy(this, "lyb", i); changed() }) }
-        paneL.addView(rb)
-        val rs = row().apply { contentDescription = getString(R.string.w_ly_size) }
-        for (i in Wg.LY_SIZE.indices) { val f = .3f + i * .14f
-            val pic = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); p.color = ink; p.textSize = w * f; p.isFakeBoldText = true; p.textAlign = Paint.Align.CENTER
-                c.drawText("A", w / 2, w / 2 + p.textSize * .36f, p) }
-            add(rs, choice(pic, 40f, i == Wg.lySize(this), getString(R.string.w_ly_size)) { Wg.setLy(this, "lys", i); changed() }) }
-        paneL.addView(rs)
+        /* colour, backing, size: four stops each; the preview follows the thumb, the lyrics take it when it settles */
+        val prevT = prev.getChildAt(0) as TextView
+        val face = { col: Int, bgI: Int, sz: Int -> prevT.setTextColor(Wg.lyColor(this, col))
+            (prevT.background as GradientDrawable).setColor(((Wg.LY_BG[bgI] * 255).toInt()) shl 24)
+            prevT.setTextSize(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE[sz]) }
+        var col = Wg.lyCol(this); var bgI = Wg.lyBg(this); var sz = Wg.lySize(this)
+        val colIco = paint { c, w -> Ico.colour(c, w, Wg.lyColor(this, col), ink, d) }
+        fun ly(key: String, n: Int, at: Int, ico: View, desc: Int, set: (Int) -> Unit) = paneL.addView(slider(ico,
+            Steps(this, n, at, ac, well, d, getString(desc), { f -> set(Math.round(f)); face(col, bgI, sz); ico.invalidate() }) { i ->
+                set(i); Wg.setLy(this, key, i); MusicWidget.render(this, true); LyricOverlay.restyle(this) }))
+        ly("lyc", Wg.LY_COL.size, col, colIco, R.string.w_ly_col) { col = it }
+        ly("lyb", Wg.LY_BG.size, bgI, paint { c, w -> Ico.backing(c, w, ink, d) }, R.string.w_ly_bg) { bgI = it }
+        ly("lys", Wg.LY_SIZE.size, sz, paint { c, w -> Ico.size(c, w, ink) }, R.string.w_ly_size) { sz = it }
 
         /* the lyric servers, as in the app (Settings › Lyrics): a grip to drag them into the order they're asked in, the
            name and what songs it knows best, a switch; at least one stays on */
@@ -203,12 +206,15 @@ class WidgetSetup : Activity() {
             r.addView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
                 addView(TextView(context).apply { text = getString(names[id] ?: R.string.w_src_lrclib); setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); maxLines = 1 }) },
                 LinearLayout.LayoutParams(0, -2, 1f))
-            r.addView(Toggle(this, id in on, ac, well, d) { v ->
+            lateinit var tg: Toggle
+            tg = Toggle(this, id in on, ac, well, d, getString(names[id] ?: R.string.w_src_lrclib)) { v ->
                 if (v) { if (id !in on) on += id } else on.remove(id)
-                if (on.isEmpty()) { on += id; window.decorView.performHapticFeedback(HapticFeedbackConstants.REJECT); draw(); return@Toggle }
-                save(src.ord); draw() }, LinearLayout.LayoutParams(px(56f), px(44f)))
+                /* the last one on springs back on */
+                if (on.isEmpty()) { on += id; tg.performHapticFeedback(HapticFeedbackConstants.REJECT); tg.flip(); return@Toggle }
+                save(Wg.lySrc(this).ord) }
+            r.addView(tg, LinearLayout.LayoutParams(px(56f), px(44f)))
             list.addView(r, LinearLayout.LayoutParams(-1, rowH))
-            dragBy(grip, r, list, rowH) { order -> save(order); draw() }
+            dragBy(grip, r, list, rowH) { order -> save(order) }
         }
         paneL.addView(list)
 
@@ -225,10 +231,10 @@ class WidgetSetup : Activity() {
 /* a sliding switch: the thumb moves to the side tapped or dragged to; when it settles, the new state goes to done */
 @android.annotation.SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class Toggle(ctx: android.content.Context, private var on: Boolean, private val ac: Int, private val off: Int, private val d: Float,
-             private val done: (Boolean) -> Unit) : View(ctx) {
+             desc: String, private val done: (Boolean) -> Unit) : View(ctx) {
     private var t = if (on) 1f else 0f
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    init { isClickable = true; contentDescription = ctx.getString(R.string.w_dev) }
+    init { isClickable = true; contentDescription = desc }
     private fun mix(a: Int, b: Int, f: Float) = android.graphics.Color.argb(255,
         (android.graphics.Color.red(a) + (android.graphics.Color.red(b) - android.graphics.Color.red(a)) * f).toInt(),
         (android.graphics.Color.green(a) + (android.graphics.Color.green(b) - android.graphics.Color.green(a)) * f).toInt(),
@@ -258,10 +264,10 @@ class Toggle(ctx: android.content.Context, private var on: Boolean, private val 
    nearest, and that stop goes to done */
 @android.annotation.SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class Steps(ctx: android.content.Context, private val n: Int, private var at: Int, private val ac: Int, private val well: Int, private val d: Float,
-            private val slide: (Float) -> Unit = {}, private val done: (Int) -> Unit) : View(ctx) {
+            desc: String, private val slide: (Float) -> Unit = {}, private val done: (Int) -> Unit) : View(ctx) {
     private var pos = at.toFloat()
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-    init { isClickable = true; contentDescription = ctx.getString(R.string.w_bgcol) }
+    init { isClickable = true; contentDescription = desc }
     private fun xOf(f: Float) = paddingL + (width - 2 * paddingL) * f / (n - 1)
     private val paddingL get() = 14 * d
     override fun onDraw(c: Canvas) { val y = height / 2f; val h = 6 * d
@@ -277,4 +283,26 @@ class Steps(ctx: android.content.Context, private val n: Int, private var at: In
             android.animation.ValueAnimator.ofFloat(pos, to.toFloat()).apply { duration = 140; addUpdateListener { pos = it.animatedValue as Float; slide(pos); invalidate() }; start() }
             if (to != at) { at = to; done(to) } } }
         return true }
+}
+
+/* the settings' small icons, drawn in the ink (w: the icon's size) */
+object Ico {
+    private fun pen(c: Int, d: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = 1.6f * d; strokeJoin = Paint.Join.ROUND }
+    /* a drop, its left half filled */
+    fun opacity(c: Canvas, w: Float, ink: Int, d: Float) { val cx = w / 2; val cy = w * .6f; val r = w * .28f; val top = w * .1f
+        val a = Math.toDegrees(Math.acos((r / (cy - top)).toDouble())).toFloat()
+        val path = android.graphics.Path().apply { moveTo(cx, top); arcTo(RectF(cx - r, cy - r, cx + r, cy + r), -90f + a, 360f - 2 * a); close() }
+        c.save(); c.clipRect(0f, 0f, cx, w); c.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }); c.restore()
+        c.drawPath(path, pen(ink, d)) }
+    /* a dot in the colour chosen, ringed */
+    fun colour(c: Canvas, w: Float, col: Int, ink: Int, d: Float) { val r = w * .34f
+        c.drawCircle(w / 2, w / 2, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+        c.drawCircle(w / 2, w / 2, r, pen(Wg.alpha(ink, .5f), d)) }
+    /* a lozenge behind a line of words */
+    fun backing(c: Canvas, w: Float, ink: Int, d: Float) { val r = RectF(w * .08f, w * .28f, w * .92f, w * .72f)
+        c.drawRoundRect(r, w * .22f, w * .22f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Wg.alpha(ink, .35f) })
+        val p = pen(ink, d).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = 2f * d }; c.drawLine(w * .3f, w / 2, w * .7f, w / 2, p) }
+    /* a small A and a big one */
+    fun size(c: Canvas, w: Float, ink: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; isFakeBoldText = true }
+        p.textSize = w * .42f; c.drawText("A", w * .06f, w * .82f, p); p.textSize = w * .7f; c.drawText("A", w * .4f, w * .82f, p) }
 }

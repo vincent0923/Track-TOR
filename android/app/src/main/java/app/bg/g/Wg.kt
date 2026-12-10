@@ -51,7 +51,7 @@ object Wg {
         val c = cols(ctx); return Look(c.ink, c.muted, c.ink, c.ac, c.bg, night) }
 
     /* the lyrics' look: colour (LY_COL; 1 is the wallpaper's), backing (LY_BG, how dark behind the words) and size (LY_SIZE, sp) */
-    val LY_COL = intArrayOf(0xFFFFFFFF.toInt(), 0, 0xFFFFE45C.toInt(), 0xFF8CF5C8.toInt(), 0xFFFFA8CF.toInt())
+    val LY_COL = intArrayOf(0xFFFFFFFF.toInt(), 0, 0xFFFFE45C.toInt(), 0xFF8CF5C8.toInt())
     val LY_BG = floatArrayOf(0f, .2f, .38f, .62f)
     val LY_SIZE = floatArrayOf(14f, 17f, 20f, 24f)
     fun lyCol(ctx: Context) = p(ctx).getInt("lyc", 0).coerceIn(0, LY_COL.size - 1)
