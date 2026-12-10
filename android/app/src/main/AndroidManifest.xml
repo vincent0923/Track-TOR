@@ -72,7 +72,7 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_widget" />
         </receiver>
-        <!-- the widget's double tap and lyrics key (invisible), and its settings (cover style) -->
+        <!-- the widget's lyrics key (invisible), and its settings (cover style) -->
         <activity android:name=".WidgetTap" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
         <activity android:name=".WidgetSetup" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"

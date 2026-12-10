@@ -19,16 +19,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🎁 **Themes come and go without a new install**: new themes, removed ones, names, prices and celebrations follow the theme list online; the App checks when it opens and when you open the G shop or the blind box, and a new theme shows up in the box at once. G spent on a removed theme comes back.
 - 🎤 **歌词找错了可以手选**：长按歌词键，在歌词来源里点正在放的那首歌，挑各个服务器找到的同名歌里对的那首，以后都用它。
 - 🎤 **Pick the right lyrics by hand**: hold the lyrics key, tap the song playing in Lyric sources, and choose the right one among the same-name songs the servers found; it sticks for that song.
-- ❤️ **喜欢键**：完整播放器里点心形，把正在放的歌加进 Spotify 的「已点赞的歌曲」，或手机音乐 App 自己的喜欢、收藏。
-- ❤️ **Like key**: the heart in the full player adds the song to Spotify's Liked Songs, or to the phone music app's own likes or favourites.
 - 📱 **桌面音乐小组件**（安卓）：在桌面放一个「正在放的歌」，看封面和歌名，切歌、暂停，控制手机上任何音乐 App，不用打开薄g；点封面打开完整播放器。
 - 📱 **Home-screen music widget** (Android): a Now playing widget with the cover and title, previous / play-pause / next for whatever music app is playing, without opening bG; tap the cover for the full player.
-- 🎛️ **小组件和 App 里的播放器一个样子**：跟着主题和明暗；一行是迷你播放器，拉高是大播放卡；长按 › 设置 选封面样式（普通、CD、MD、黑胶）；双击封面喜欢、再双击取消，喜欢的歌有小心；多了歌词键。
-- 🎛️ **The widget looks like the App's player**: it follows the theme and light or dark; one row is the mini player, taller is the big player card; long-press › settings picks the cover style (plain, CD, MD, vinyl); double-tap the cover to like or unlike, liked songs get a small heart; plus a lyrics key.
+- 🎛️ **小组件和 App 里的播放器一个样子**：跟着主题和明暗；一行是迷你播放器，拉高是大播放卡；长按 › 设置 选封面样式（普通、CD、MD、黑胶）；多了歌词键。
+- 🎛️ **The widget looks like the App's player**: it follows the theme and light or dark; one row is the mini player, taller is the big player card; long-press › settings picks the cover style (plain, CD, MD, vinyl); plus a lyrics key.
 - 🎤 **歌词浮在其他 App 上**（安卓）：歌词键开着时，离开薄g 歌词也浮在其他 App 上，拖动换位置，长按关掉。
 - 🎤 **Lyrics over other apps** (Android): with the lyrics key on, the lyrics stay over other apps after you leave bG; drag to move, hold to turn off.
-- ❤️ **双击迷你播放器的封面喜欢这首歌**，喜欢的歌封面角上有个小心。
-- ❤️ **Double-tap the mini player's cover to like the song**; liked songs show a small heart.
 ### 改动 / Changed
 - 🏋️ **训练引擎只排下一次**：每种训练只排下一次，之后的等这次练完、按真实成绩再排，不再先假设你照计划练完去排后一次；训练卡里也不再有「待解锁」的预告，✨ 为什么这样练 移到还没开练的卡上。
 - 🏋️ **The engine plans only the next session**: one per kind; what follows is planned from how that one actually goes, not from assuming it goes to plan. The training deck has no locked previews any more, and ✨ Why this plan sits on a card not yet started.
@@ -1544,7 +1540,6 @@ Trying-on phase: the themes below are experiments and the ones that don't fit wi
   Removes backend-era code: no more requests to `/api/*` or `coros-token.json`, and saving no longer sends data anywhere. Cloud database logic and unused styles are gone too.
 
 ### 修复 / Fixed
-- ❤️ **静息心率同步**：高驰这个接口只接受 `days` 参数，之前传的是起止日期，现在按天数请求。
   Resting heart rate sync: this COROS tool only takes `days`, but the page was sending a date range. It now asks by number of days.
 
 ---

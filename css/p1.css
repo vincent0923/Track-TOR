@@ -1252,14 +1252,6 @@ html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 .focus.on ~ .mini-pl .mp-hold{border-radius:12px}
 :not(.infocus.infocus) > body.mini-big .mini-pl .mp-hold{border-radius:24px}
 .mp-artw .mp-src{z-index:2}
-/* a liked song: a small heart on the cover's corner (the accent, its ink), and a heart that pops over the cover when a double tap likes it */
-.mp-artw .mp-heart{position:absolute;right:-5px;bottom:-5px;z-index:3;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--on-ac);box-shadow:0 0 0 2px var(--card);pointer-events:none}
-.mp-artw .mp-heart svg{width:11px;height:11px}
-:not(.infocus.infocus) > body.mini-big .mini-pl .mp-artw .mp-heart{width:28px;height:28px;right:-6px;bottom:-6px}
-:not(.infocus.infocus) > body.mini-big .mini-pl .mp-artw .mp-heart svg{width:16px;height:16px}
-.mp-artw .mp-burst{position:absolute;left:50%;top:50%;z-index:4;width:60%;height:60%;margin:-30% 0 0 -30%;color:#fff;pointer-events:none;animation:mpBurst .7s cubic-bezier(.2,.8,.2,1) both}
-.mp-artw .mp-burst svg{width:100%;height:100%}
-@keyframes mpBurst{0%{transform:scale(.3);opacity:0}30%{transform:scale(1.1);opacity:1}60%{transform:scale(.95);opacity:1}100%{transform:scale(1.2);opacity:0}}
 /* the moment the App takes a picture of the bar's own background for the home-screen widget (js/widget.js) */
 .mini-pl.wsnap > *{visibility:hidden}
 
@@ -1432,10 +1424,6 @@ html.vt-page main{view-transition-name:page}
 /* lyrics key next to the song's name in the full player, and on the mini player */
 .sp-meta{position:relative;width:100%;padding:0 52px;box-sizing:border-box}
 .sp-meta .sp-lyb{position:absolute;right:0;top:50%;transform:translateY(-50%)}
-.sp-meta .sp-like{position:absolute;left:0;top:50%;transform:translateY(-50%)}
-.sp-like.on{color:var(--ac)}
-.sp-like.pop svg{animation:likePop .4s var(--ease)}
-@keyframes likePop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
 .mp-ly svg{width:20px;height:20px}
 .mini-pl .mp-ly{opacity:.55}.mini-pl .mp-ly.on{opacity:1;color:var(--ac)}
 /* lyrics as subtitles over the page: see-through, only the bar on top takes a finger */

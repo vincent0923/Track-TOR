@@ -43,7 +43,7 @@ function sysApply(np){
   else{SYS.pkg=np.pkg;const pos=np.playing?np.pos+Math.max(0,(np.now-np.at))*(np.speed||1):np.pos;
     /* the phone's player's cover also feeds the records' covers on the focus page (Effects › music covers) */
     if(np.art&&typeof frCovers==="function"){if(/^data:/.test(np.art))frCoverData(np.art);else frCovers(np.art)}
-    SP.st={title:np.title||np.app,artist:np.artist||np.app,art:np.art||"",dur:np.dur>0?np.dur:0,pos:Math.max(0,pos),playing:!!np.playing,vol:70,device:np.app,ctx:np.pkg,lyr:np.lyr||"",shuf:false,rep:"off",id:"sys:"+np.pkg+":"+np.title,app:np.app,canSeek:np.canSeek,fav:np.favId||np.favRate?{id:np.favId||"",rate:np.favRate||0,on:!!np.favOn}:null,acts:np.acts||[]}}
+    SP.st={title:np.title||np.app,artist:np.artist||np.app,art:np.art||"",dur:np.dur>0?np.dur:0,pos:Math.max(0,pos),playing:!!np.playing,vol:70,device:np.app,ctx:np.pkg,lyr:np.lyr||"",shuf:false,rep:"off",id:"sys:"+np.pkg+":"+np.title,app:np.app,canSeek:np.canSeek}}
   SP.at=Date.now();spPaint();if(SP.view==="player"&&document.querySelector(".sheet.on .sp-full"))spPaintSheet()}
 async function sysStart(){const bm=sysBM();sysIdle();spPaint();SYS.players=null;await sysPlayers();
   try{const r=await bm.watch({pref:sysPref()||undefined});SYS.granted=!!r.granted}catch(e){SYS.granted=false}

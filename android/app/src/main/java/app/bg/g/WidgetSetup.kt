@@ -32,7 +32,7 @@ class WidgetSetup : Activity() {
         for (k in Wg.owned(this)) {
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                 setPadding((6 * d).toInt(), 0, (6 * d).toInt(), 0) }
-            val iv = ImageView(this).apply { setImageBitmap(Covers.draw(this@WidgetSetup, k, art, (72 * d).toInt(), true, true, Wg.md(this@WidgetSetup, key), key, false, look))
+            val iv = ImageView(this).apply { setImageBitmap(Covers.draw(this@WidgetSetup, k, art, (72 * d).toInt(), true, true, Wg.md(this@WidgetSetup, key), key, look))
                 adjustViewBounds = true; contentDescription = getString(names[k] ?: R.string.w_st_plain)
                 minimumWidth = (48 * d).toInt(); minimumHeight = (48 * d).toInt() }
             col.addView(iv, LinearLayout.LayoutParams((72 * d).toInt(), (72 * d).toInt()))

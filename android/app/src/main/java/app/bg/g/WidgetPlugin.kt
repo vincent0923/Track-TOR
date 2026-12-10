@@ -31,8 +31,6 @@ import java.io.FileOutputStream
 class WidgetPlugin : Plugin() {
     companion object {
         private var self: WidgetPlugin? = null
-        /* a like the player didn't take: the page writes the letter (or finds it at the next start, Likes.takeReport) */
-        fun favFailed(o: org.json.JSONObject) { self?.let { p -> Handler(Looper.getMainLooper()).post { runCatching { p.notifyListeners("favfail", JSObject(o.toString())) } } } }
         fun lysubChanged(on: Boolean) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("lysub", JSObject().put("on", on)) } } }
     }
     override fun load() { self = this }
@@ -41,14 +39,7 @@ class WidgetPlugin : Plugin() {
         val n = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size
         val o = JSObject().put("widgets", n).put("overlay", Settings.canDrawOverlays(context)).put("y", Wg.lyY(context).toDouble())
         Wg.lysub(context)?.let { o.put("lysub", it) }
-        Likes.spotifyLogin(context)?.let { o.put("sp", JSObject(it.toString())) }
-        Likes.takeReport(context)?.let { o.put("favfail", JSObject(it)) }
         call.resolve(o) }
-    /* the page's Spotify login (cid, a, r, x), for liking songs from the widget; none: logged out */
-    @PluginMethod fun spotify(call: PluginCall) {
-        Likes.setSpotify(context, call.getString("cid"), call.getString("a"), call.getString("r"), call.getLong("x") ?: 0L)
-        MusicWidget.render(context, true); call.resolve() }
-
     @PluginMethod fun look(call: PluginCall) {
         val owned = mutableSetOf<String>(); call.getArray("owned")?.toList<String>()?.forEach { owned += it }
         Wg.setLook(context, call.getInt("ink") ?: 0, call.getInt("muted") ?: 0, call.getInt("icon") ?: 0, call.getInt("ac") ?: 0, call.getInt("bg") ?: 0,

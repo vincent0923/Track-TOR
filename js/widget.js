@@ -6,8 +6,7 @@
    (song), so the widget's MD and the lyrics over other apps are the same as in the page. The lyrics key is one switch
    for both: the page's subtitles while the App is on screen, the native ones over other apps once it isn't; the
    widget's lyrics key and a long press on those subtitles turn it too ("lysub" events). The first time it is turned on
-   here, Android's "display over other apps" page opens once. The Spotify login goes to the widget too (its double tap
-   likes Spotify songs through Spotify's Web API, Likes.kt), and a like a player didn't take becomes a letter */
+   here, Android's "display over other apps" page opens once */
 (function(){
   if(typeof IN_APP === "undefined" || !IN_APP) return;
   const W = () => window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.BgWidget;
@@ -110,35 +109,18 @@
     lyK = LS_SUB.on + "|" + (+LS_SUB.y).toFixed(3);
   }
 
-  /* the Spotify login, both ways: the widget likes songs with it; a token the widget refreshed comes back here */
-  let spK = "";
-  function spPush(){
-    const w = W(); if(!w || !info || typeof SP === "undefined") return;
-    if(!SP.tok && typeof spLoad === "function") spLoad();
-    const t = SP.tok, cid = typeof spCid === "function" ? spCid() : "";
-    const k = t && cid ? cid + "|" + t.r + "|" + t.x : ""; if(k === spK) return; spK = k;
-    w.spotify(t && cid ? { cid, a: t.a, r: t.r, x: t.x } : {}).catch(() => { spK = ""; });
-  }
-  function spAdopt(n){
-    if(!n || !n.r || typeof SP === "undefined") return;
-    if(!SP.tok && typeof spLoad === "function") spLoad();
-    if(SP.tok && n.x > (SP.tok.x || 0)){ SP.tok.a = n.a; SP.tok.r = n.r; SP.tok.x = n.x; if(typeof spSave === "function") spSave(); }
-  }
-  function favFail(o){ if(o && o.pkg && typeof spFavFail === "function") spFavFail({ pkg: o.pkg, app: o.app, acts: o.acts || [], sp: !!o.sp }); }
-
   async function refresh(){
     const w = W(); if(!w) return;
     try{ info = await w.state(); }catch(e){ info = null; return; }
     if(info.lysub == null) lyPush(); else lyApply(info.lysub, info.y);
-    spAdopt(info.sp); favFail(info.favfail);
     lookK = ""; songK = "";
     tick();
   }
-  function tick(){ if(!info) return; lyPush(); spPush(); look(); song(); snap(); }
+  function tick(){ if(!info) return; lyPush(); look(); song(); snap(); }
 
   window.addEventListener("load", () => {
     const w = W(); if(!w) return;
-    try{ w.addListener("lysub", e => lyApply(e && e.on, null)); w.addListener("favfail", favFail); }catch(e){}
+    try{ w.addListener("lysub", e => lyApply(e && e.on, null)); }catch(e){}
     setTimeout(refresh, 1500);
     setInterval(tick, 1500);
     document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });

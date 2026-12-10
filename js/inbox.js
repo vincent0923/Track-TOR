@@ -3,9 +3,7 @@
    letters to read again. Each letter is stored as data (its kind and figures, in tracktor-p1-inbox, this phone only,
    the newest 30 for 60 days) and written out when opened, so it follows the language.
    Kinds: "stale" — a session left half done was put away at 4 am (js/p1.js heroCloseStale); "plan" — the engine
-   changed days not yet trained (js/engine.js engPlanAll): for each day, each move's old and new sets × target and why;
-   "fav" — a double tap on a cover asked a music app to like the song and it didn't take it (js/p1music.js spFavFail,
-   or the widget, js/widget.js): which app, the buttons it does offer other apps, and what would work. */
+   changed days not yet trained (js/engine.js engPlanAll): for each day, each move's old and new sets × target and why. */
 (function(){
 const KEY="tracktor-p1-inbox",KEEP=30,DAYS=60;
 const load=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}};
@@ -15,20 +13,13 @@ const unread=()=>list().filter(m=>!m.r).length;
 const ENV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>';
 const icon=m=>(m.k==="stale"||m.k==="plan")&&typeof ICON!=="undefined"?ICON.dumbbell:ENV;
 function title(m){if(m.k==="stale"){const n=LAB({kind:m.kind,day:m.day});return T(n+" 没练完",n+" unfinished")}
-  if(m.k==="plan")return T("后面的训练调整了","Sessions ahead adjusted");
-  if(m.k==="fav")return T("「"+(m.app||"")+"」的歌点不了喜欢","Can't like songs in "+(m.app||""));return ""}
+  if(m.k==="plan")return T("后面的训练调整了","Sessions ahead adjusted"); return ""}
 const fmSet=x=>x.s+" × "+x.t+(x.u?T(" 秒"," s"):"")+(x.tp?" · "+T("慢速","slow"):"");
 function planBody(m){return '<p>'+T('引擎按你最新的记录，重新排了后面还没练的训练：','The engine re-planned the sessions ahead from your latest records:')+'</p>'
   +m.L.map(x=>'<p><b>'+LAB(x)+'</b></p><div class="setlist">'+x.ch.map(c=>'<div class="row"><span class="sp">'+esc(T(c.z,c.e))+'</span><b class="n">'
     +(c.from?fmSet(c.from):'')+(c.from&&c.to?' → ':'')+(c.to?fmSet(c.to):(c.from?' → ':'')+T('去掉','dropped'))+'</b></div>'
     +(c.to&&(c.to.wz||c.to.we)?'<p class="muted" style="font-size:12px;margin:0 0 8px">'+esc(T(c.to.wz,c.to.we))+'</p>':!c.to&&c.wz?'<p class="muted" style="font-size:12px;margin:0 0 8px">'+esc(T(c.wz,c.we))+'</p>':'')).join('')+'</div>').join('')}
-function favBody(m){const app=esc(m.app||""),acts=(m.acts||[]).filter(Boolean).map(a=>"「"+esc(a)+"」"),likeA=acts.find(a=>/like|love|favou?rite|heart|thumbs?.?up|收藏|喜欢|红心|点赞/i.test(a))||"";
-  if(m.sp&&!m.login)return '<p>'+T('双击封面时，薄g 请 Spotify 把这首歌加进「已点赞的歌曲」，但 Spotify 不接受别的 App 替它点喜欢。','When you double-tapped the cover, bG asked Spotify to add the song to Liked Songs, but Spotify doesn\'t take likes from other apps.')+'</p>'
-    +'<p>'+T('在 设定 › 音乐 里连上你的 Spotify 账号，薄g 就能直接把歌加进「已点赞的歌曲」，也能认出哪些歌你早就喜欢过，小组件上的心也一样。','Connect your Spotify account in Settings › Music and bG adds songs to Liked Songs itself, and knows which songs you already like, on the widget too.')+'</p>';
-  return '<p>'+T('双击封面时，薄g 请「'+app+'」把这首歌加进喜欢，但它没有接受。','When you double-tapped the cover, bG asked '+app+' to like the song, but it didn\'t take it.')+'</p>'
-    +'<p>'+(likeA?T('它列出了'+likeA+'，但按了没有反应。',app+' lists '+likeA+', but pressing it did nothing.'):acts.length?T('它留给别的 App 用的按钮只有：'+acts.join('、')+'，没有喜欢。',app+' offers other apps only these buttons: '+acts.join(', ')+'; no like.'):T('它没有给别的 App 留任何额外的按钮。',app+' offers other apps no extra buttons at all.'))+'</p>'
-    +'<p>'+T('所以「'+app+'」的歌在薄g 里点不了喜欢，也认不出哪些歌已经喜欢过；在「'+app+'」里点它自己的喜欢就好。','So songs in '+app+' can\'t be liked from bG, and bG can\'t tell which you already like; use '+app+'\'s own like button.')+'</p>'}
-function body(m){if(m.k==="plan")return planBody(m);if(m.k==="fav")return favBody(m);if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),o=dateObj(m.d),md=(o.getMonth()+1)+"."+o.getDate(),
+function body(m){if(m.k==="plan")return planBody(m);if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),o=dateObj(m.d),md=(o.getMonth()+1)+"."+o.getDate(),
     mdEn=MON_EN[o.getMonth()]+" "+o.getDate(),rel=dayLabel(m.d),when=rel===md?md:rel+"（"+md+"）",whenEn=rel===md?mdEn:rel+" ("+mdEn+")";
   return '<p>'+T(when+'你没有练完'+name+'，但记录不会丢：练过的 '+m.n+' 组都记下了，算作 '+md+' 的加练。',whenEn+" you didn't finish "+name+", but nothing is lost: the "+m.n+" set"+(m.n>1?"s":"")+" you did are saved as extra practice on "+mdEn+".")+'</p>'
     +'<div class="setlist"><button class="opt" data-inday="'+m.d+'">'+(typeof ICON!=="undefined"?ICON.dumbbell:'')+'<span class="sp">'+md+'</span>'+(typeof ICON!=="undefined"?ICON.right:'')+'</button></div>'

@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.media.MediaMetadata
-import android.media.Rating
 import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.MediaSessionManager
@@ -57,12 +56,6 @@ class MediaPlugin : Plugin() {
         o.put("now", android.os.SystemClock.elapsedRealtime())
         val acts = st?.actions ?: 0L
         o.put("canNext", acts and PlaybackState.ACTION_SKIP_TO_NEXT != 0L); o.put("canPrev", acts and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L); o.put("canSeek", acts and PlaybackState.ACTION_SEEK_TO != 0L)
-        /* the player's own like key, when it offers one: a custom action named like / love / favourite / 收藏 / 喜欢
-           (the name or its id says whether the song is liked already: "remove", "unlike", 取消…), or else a heart or
-           thumbs-up rating. favId / favRate tell the page which, favOn whether it's on */
-        Fav.of(c)?.let { f -> if (f.id != null) o.put("favId", f.id) else o.put("favRate", f.rate); o.put("favOn", f.on) }
-        /* the names of the player's own extra buttons, for the letter when a like doesn't take */
-        o.put("acts", JSArray().apply { st?.customActions?.forEach { put(it.name.toString()) } })
         if (m != null) {
             val title = m.getString(MediaMetadata.METADATA_KEY_TITLE) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) ?: ""
             val artist = m.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: ""
@@ -134,12 +127,9 @@ class MediaPlugin : Plugin() {
                 override fun onPause() { key("pause") }
                 override fun onStop() { key("pause") }
                 override fun onSkipToNext() { key("next") }
-                override fun onSkipToPrevious() { key("prev") }
-                override fun onCustomAction(action: String, extras: android.os.Bundle?) { if (action == "bg.like") key("like") } }, main) }
+                override fun onSkipToPrevious() { key("prev") } }, main) }
         val playing = call.getBoolean("playing") == true
-        /* the page can like this song (Spotify inside bG): offered as a custom action, which the widget's double tap uses */
-        val fav = if (call.data.has("fav")) call.getBoolean("fav") else null
-        ms.setPlaybackState(PlaybackState.Builder().apply { if (fav != null) addCustomAction(PlaybackState.CustomAction.Builder("bg.like", if (fav) "Unlike" else "Like", R.drawable.w_heart).build()) }.setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
+        ms.setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
             PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS or PlaybackState.ACTION_STOP)
             .setState(if (playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f).build())
         ms.setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, call.getString("title") ?: "")
@@ -158,9 +148,6 @@ class MediaPlugin : Plugin() {
             "play" -> t.play(); "pause" -> t.pause(); "next" -> t.skipToNext(); "prev" -> t.skipToPrevious()
             "toggle" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
             "seek" -> t.seekTo((call.getDouble("ms") ?: 0.0).toLong())
-            "custom" -> call.getString("id")?.let { t.sendCustomAction(it, null) }
-            "rate" -> { val on = call.getBoolean("on") ?: true
-                t.setRating(if (c.ratingType == Rating.RATING_THUMB_UP_DOWN) Rating.newThumbRating(on) else Rating.newHeartRating(on)) }
         }
         call.resolve()
     }
