@@ -24,7 +24,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 /* The lyrics as subtitles over other apps, the same as the page's own (#lysub: the line being sung and the next one,
-   faint, on see-through dark panels pressed into the screen (Sunk); colour, backing and size from the widget's settings, Wg): on while the lyrics key is on
+   faint, on see-through dark; colour, backing and size from the widget's settings, Wg): on while the lyrics key is on
    (in the app or on the widget), 薄g itself isn't on screen (the page shows its own) and something is playing. They
    follow whatever the phone plays. The lines come from the page (it finds them, js/widget.js), else from the player's
    own metadata, else LRCLIB; while they're being looked for, three dots breathe, and when there are none "no
@@ -65,7 +65,7 @@ object LyricOverlay {
     @SuppressLint("ClickableViewAccessibility")
     private fun show(c: Context) {
         val col = Wg.lyColor(c); val bgA = Wg.LY_BG[Wg.lyBg(c)]; val sz = Wg.LY_SIZE[Wg.lySize(c)]
-        val pill = { a: Float -> Sunk(a, dp(c, 12f), dp(c, 1f)) }
+        val pill = { a: Float -> GradientDrawable().apply { setColor(((a * 255).toInt().coerceIn(0, 255)) shl 24); cornerRadius = dp(c, 12f) } }
         val maxW = (c.resources.displayMetrics.widthPixels - dp(c, 96f)).toInt()
         val t1 = TextView(c).apply { setTextColor(col); textSize = sz; paint.isFakeBoldText = true; gravity = Gravity.CENTER
             setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), 0x80000000.toInt()); background = pill(bgA); maxWidth = maxW

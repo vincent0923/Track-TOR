@@ -12,8 +12,6 @@
     <FrameLayout android:layout_width="match_parent" android:layout_height="128dp" android:layout_gravity="center_vertical">
         <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="fitXY" android:src="@drawable/w_bg" android:tint="@color/w_bg" android:importantForAccessibility="no" />
-        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
-            android:scaleType="fitXY" android:src="@drawable/w_sunk" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
             android:orientation="horizontal" android:paddingStart="6dp" android:paddingTop="4dp" android:paddingBottom="10dp" android:paddingEnd="10dp">
             <ImageView android:id="@+id/w_art" android:layout_width="wrap_content" android:layout_height="match_parent"
@@ -32,10 +30,10 @@
                         <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
                             android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:text="@string/w_sample_a" android:textColor="@color/w_muted" />
                     </LinearLayout>
-                    <ImageView android:id="@+id/w_lyric" android:layout_width="36dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
-                        android:padding="9dp" android:src="@drawable/w_lyric" android:tint="@color/w_ink" android:contentDescription="@string/w_lyric" android:background="@drawable/w_key" />
-                    <ImageView android:id="@+id/w_app" android:layout_width="36dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
-                        android:layout_marginEnd="-6dp" android:padding="9dp" android:src="@drawable/w_set" android:tint="@color/w_muted"
+                    <ImageView android:id="@+id/w_lyric" android:layout_width="40dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
+                        android:layout_marginEnd="6dp" android:padding="10dp" android:src="@drawable/w_lyric" android:tint="@color/w_ink" android:contentDescription="@string/w_lyric" android:background="@drawable/w_key" />
+                    <ImageView android:id="@+id/w_app" android:layout_width="48dp" android:layout_height="48dp" android:layout_marginTop="-10dp"
+                        android:layout_marginEnd="-10dp" android:padding="12dp" android:src="@drawable/w_set" android:tint="@color/w_muted"
                         android:contentDescription="@string/w_settings" android:background="@drawable/w_key" />
                 </LinearLayout>
                 <FrameLayout android:layout_width="match_parent" android:layout_height="44dp">

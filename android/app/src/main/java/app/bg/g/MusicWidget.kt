@@ -91,6 +91,7 @@ open class MusicWidget : AppWidgetProvider() {
             val d = ctx.resources.displayMetrics.density; val pl = Wg.pal(ctx)
             val v = RemoteViews(ctx.packageName, if (big) R.layout.widget_music_big else R.layout.widget_music)
             col(ctx, v, R.id.w_bgimg, "setColorFilter", pl.bg); if (big) col(ctx, v, R.id.w_band, "setColorFilter", pl.well)
+            val ba = Wg.BG_ALPHA[Wg.bgA(ctx)]; v.setInt(R.id.w_bgimg, "setImageAlpha", ba); if (big) v.setInt(R.id.w_band, "setImageAlpha", maxOf(ba, 110))
             v.setTextViewText(R.id.w_title, s.title?.takeIf { it.isNotBlank() } ?: ctx.getString(if (s.ok) R.string.w_none else R.string.app_name))
             v.setTextViewText(R.id.w_artist, if (!s.ok) ctx.getString(R.string.w_allow) else s.artist ?: "")
             col(ctx, v, R.id.w_title, "setTextColor", pl.ink); col(ctx, v, R.id.w_artist, "setTextColor", pl.muted)

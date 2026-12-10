@@ -1427,7 +1427,7 @@ html.vt-page main{view-transition-name:page}
 .mini-pl .mp-ly{opacity:.55}.mini-pl .mp-ly.on{opacity:1;color:var(--ac)}
 /* lyrics as subtitles over the page: see-through, only the bar on top takes a finger */
 #lysub{position:fixed;left:16px;right:16px;padding:0 32px;box-sizing:border-box;z-index:35;transform:translateY(-50%);pointer-events:none;display:grid;justify-items:center;gap:2px;text-align:center}
-#lysub p{margin:0;max-width:100%;padding:0 16px;border-radius:12px;background:rgba(0,0,0,.38);box-shadow:inset 0 2px 4px rgba(0,0,0,.4),inset 0 -1px 0 rgba(255,255,255,.18);color:#fff;font-size:17px;font-weight:700;line-height:1.5;text-shadow:0 1px 2px rgba(0,0,0,.5);
+#lysub p{margin:0;max-width:100%;padding:0 16px;border-radius:12px;background:rgba(0,0,0,.38);color:#fff;font-size:17px;font-weight:700;line-height:1.5;text-shadow:0 1px 2px rgba(0,0,0,.5);
   box-decoration-break:clone;-webkit-box-decoration-break:clone;overflow-wrap:anywhere}
 #lysub .ls-nx{font-size:13px;font-weight:600;background:rgba(0,0,0,.22);color:rgba(255,255,255,.72)}
 #lysub p:empty{display:none}

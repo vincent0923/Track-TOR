@@ -157,6 +157,12 @@ class WidgetSetup : Activity() {
         cols.addView(tg, LinearLayout.LayoutParams(px(56f), px(48f)))
         cols.addView(side(true, R.string.w_dev), LinearLayout.LayoutParams(0, -2, 1f))
         paneW.addView(cols)
+        /* how see-through the widget is: a slider of three stops */
+        val sb = row().apply { setPadding(px(4f), px(10f), 0, px(2f)) }
+        sb.addView(TextView(this).apply { text = getString(R.string.w_bgcol); setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); maxLines = 1 },
+            LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(14f) })
+        sb.addView(Steps(this, 3, Wg.bgA(this), ac, well, d) { i -> Wg.setBgA(this, i); MusicWidget.render(this, true) }, LinearLayout.LayoutParams(0, px(44f), 1f))
+        paneW.addView(sb)
         val owned = Wg.owned(this)
         if (owned.size > 1) {
             val c = MusicWidget.controller(this); val m = c?.metadata
@@ -176,7 +182,7 @@ class WidgetSetup : Activity() {
         val prev = FrameLayout(this).apply { setPadding(px(8f), px(10f), px(8f), px(10f)) }
         prev.addView(TextView(this).apply { text = getString(R.string.w_ly_sample); setTextColor(lyc); setTextSize(TypedValue.COMPLEX_UNIT_SP, lyS); paint.isFakeBoldText = true
             setShadowLayer(2 * d, 0f, d, 0x80000000.toInt()); maxLines = 1
-            background = Sunk(lyA, 12 * d, d)
+            background = GradientDrawable().apply { setColor(((lyA * 255).toInt()) shl 24); cornerRadius = 12 * d }
             setPadding(px(16f), px(2f), px(16f), px(2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         paneL.addView(prev, LinearLayout.LayoutParams(-1, -2)); hole = prev
         val rc = row().apply { setPadding(0, px(10f), 0, 0); contentDescription = getString(R.string.w_ly_col) }
@@ -268,4 +274,29 @@ class Toggle(ctx: android.content.Context, private var on: Boolean, private val 
             addListener(object : android.animation.AnimatorListenerAdapter() { override fun onAnimationEnd(a: android.animation.Animator) {
                 if (to != on) { on = to; performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); done(to) } } })
             start() } }
+}
+
+/* a slider of a few stops (n): a track with a dot at each stop, the thumb dragged or tapped to one; it settles on the
+   nearest, and that stop goes to done */
+@android.annotation.SuppressLint("ViewConstructor", "ClickableViewAccessibility")
+class Steps(ctx: android.content.Context, private val n: Int, private var at: Int, private val ac: Int, private val well: Int, private val d: Float,
+            private val done: (Int) -> Unit) : View(ctx) {
+    private var pos = at.toFloat()
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    init { isClickable = true; contentDescription = ctx.getString(R.string.w_bgcol) }
+    private fun xOf(f: Float) = paddingL + (width - 2 * paddingL) * f / (n - 1)
+    private val paddingL get() = 14 * d
+    override fun onDraw(c: Canvas) { val y = height / 2f; val h = 6 * d
+        p.color = well; c.drawRoundRect(RectF(paddingL, y - h / 2, width - paddingL, y + h / 2), h / 2, h / 2, p)
+        p.color = ac; c.drawRoundRect(RectF(paddingL, y - h / 2, xOf(pos), y + h / 2), h / 2, h / 2, p)
+        for (i in 0 until n) { p.color = if (i <= pos + .01f) ac else well; c.drawCircle(xOf(i.toFloat()), y, 5 * d, p) }
+        p.color = 0xFFFFFFFF.toInt(); p.setShadowLayer(2 * d, 0f, d, 0x40000000); c.drawCircle(xOf(pos), y, 12 * d, p); p.clearShadowLayer() }
+    private fun fOf(x: Float) = ((x - paddingL) / (width - 2 * paddingL) * (n - 1)).coerceIn(0f, (n - 1).toFloat())
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean { when (e.actionMasked) {
+        android.view.MotionEvent.ACTION_DOWN -> { parent?.requestDisallowInterceptTouchEvent(true); pos = fOf(e.x); invalidate() }
+        android.view.MotionEvent.ACTION_MOVE -> { val f = fOf(e.x); if (Math.round(f) != Math.round(pos)) performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK); pos = f; invalidate() }
+        android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { val to = Math.round(pos)
+            android.animation.ValueAnimator.ofFloat(pos, to.toFloat()).apply { duration = 140; addUpdateListener { pos = it.animatedValue as Float; invalidate() }; start() }
+            if (to != at) { at = to; done(to) } } }
+        return true }
 }

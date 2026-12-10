@@ -40,6 +40,10 @@ object Wg {
     /* the widget's colours: the device's (true, the default) or plain; and those colours as the widget uses them */
     fun dev(ctx: Context) = p(ctx).getBoolean("dev", true)
     fun setDev(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("dev", on).apply() }
+    /* how see-through the widget's card is: 0 solid, 1 half, 2 mostly (BG_ALPHA, of 255) */
+    val BG_ALPHA = intArrayOf(255, 170, 90)
+    fun bgA(ctx: Context) = p(ctx).getInt("bga", 0).coerceIn(0, BG_ALPHA.size - 1)
+    fun setBgA(ctx: Context, i: Int) { p(ctx).edit().putInt("bga", i).apply() }
     class Pal(val bg: Int, val well: Int, val ink: Int, val muted: Int)
     fun pal(ctx: Context) = if (dev(ctx)) Pal(R.color.w_bg, R.color.w_well, R.color.w_ink, R.color.w_muted)
         else Pal(R.color.wp_bg, R.color.wp_well, R.color.wp_ink, R.color.wp_muted)
@@ -71,21 +75,3 @@ object Wg {
     fun alpha(c: Int, a: Float) = Color.argb((Color.alpha(c) * a).toInt(), Color.red(c), Color.green(c), Color.blue(c))
 }
 
-/* the lyrics' backing as a panel pressed into the screen: see-through dark (a, 0…1), a shade along the inside of its top
-   edge and a thin light line along its bottom edge */
-class Sunk(private val a: Float, private val r: Float, private val d: Float) : android.graphics.drawable.Drawable() {
-    private val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    override fun draw(c: android.graphics.Canvas) { val b = android.graphics.RectF(bounds); if (b.isEmpty) return
-        val path = android.graphics.Path().apply { addRoundRect(b, r, r, android.graphics.Path.Direction.CW) }
-        p.shader = null; p.style = android.graphics.Paint.Style.FILL; p.color = ((a * 255).toInt().coerceIn(0, 255)) shl 24; c.drawPath(path, p)
-        c.save(); c.clipPath(path)
-        p.shader = android.graphics.LinearGradient(0f, b.top, 0f, b.top + minOf(b.height() * .45f, 10 * d), (((.18f + a * .5f) * 255).toInt() shl 24), 0, android.graphics.Shader.TileMode.CLAMP)
-        c.drawRect(b, p); p.shader = null
-        p.style = android.graphics.Paint.Style.STROKE; p.strokeWidth = d; p.color = 0x2EFFFFFF
-        c.drawRoundRect(android.graphics.RectF(b.left + d / 2, b.top - 2 * d, b.right - d / 2, b.bottom - d / 2), r, r, p)
-        p.color = 0x40000000; c.drawRoundRect(android.graphics.RectF(b.left + d / 2, b.top + d / 2, b.right - d / 2, b.bottom + 2 * d), r, r, p)
-        c.restore() }
-    override fun setAlpha(alpha: Int) {}
-    override fun setColorFilter(cf: android.graphics.ColorFilter?) {}
-    @Deprecated("Deprecated in Java") override fun getOpacity() = android.graphics.PixelFormat.TRANSLUCENT
-}
