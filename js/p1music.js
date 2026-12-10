@@ -695,11 +695,11 @@ function lyrSrcPanel(){const on=new Set(lySrcOn());
     const pc=e.target.closest("[data-lyc]");
     if(pc){if(pc.classList.contains("busy"))return;const c=cands[+pc.dataset.lyc];if(!c)return;pc.classList.add("busy");SFX.tap();buzz(6);
       c.get().then(r=>{pc.classList.remove("busy");if(!S.m.isConnected)return;
-        if(r&&(r.lines.length||r.inst)){r.src=c.src;r.cid=String(c.id);r.nm=c.name;r.ar=(c.artists||[]).map(a=>a.name).join(" / ");lyPickSet(key,r);LY.cache.set(key,r);LY.key="";LS_SUB.key="";
+        if(r&&(r.lines.length||r.inst)){r.src=c.src;r.cid=String(c.id);r.nm=c.name;r.ar=(c.artists||[]).map(a=>a.name).join(" / ");lyPickSet(key,r);LY.cache.set(key,r);LY.key="";LS_SUB.key="";if(window.wLyPick)wLyPick(key,r);
           LY.last={t:SP.st.title,from:c.src,tried:[c.src],fail:{}};lyrPaint();okTick();S.close()}
         else{buzz([20,30,20]);pc.classList.remove("hnudge");void pc.offsetWidth;pc.classList.add("hnudge")}});return}
     const ag=e.target.closest("[data-lyagain]");
-    if(ag&&!ag.classList.contains("busy")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");lyPickSet(key,null);LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();buzz(8);ag.classList.add("busy");
+    if(ag&&!ag.classList.contains("busy")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");lyPickSet(key,null);LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();if(window.wLyPick)wLyPick(key,null);buzz(8);ag.classList.add("busy");
       lyrLoad(s,key);const wait=setInterval(()=>{const r=LY.cache.get(key);if(r===undefined)return;clearInterval(wait);ag.classList.remove("busy");
         if(!S.m.isConnected)return;if(r){buzz(12);S.close();lyrSrcPanel()}else{buzz([20,30,20]);ag.classList.remove("hnudge");void ag.offsetWidth;ag.classList.add("hnudge")}},300)}})}
 /* drag a row up or down by its grip (.lygrip): the others make room; done(ids) gets the new order of the rows' attr on letting go */

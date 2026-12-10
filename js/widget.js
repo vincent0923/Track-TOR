@@ -4,7 +4,8 @@
    (song), so the widget's MD and the lyrics over other apps are the same as in the page. The lyrics key is one switch
    for both: the page's subtitles while the App is on screen, the native ones over other apps once it isn't; the
    widget's lyrics key and a long press on those subtitles turn it too ("lysub" events). The lyric servers (which
-   are on, their order) are kept the same here and in the widget's settings, the side that changed them last winning. The first time it is turned on
+   are on, their order) are kept the same here and in the widget's settings, the side that changed them last winning; so
+   are the lyrics chosen by hand for a song (picks). The first time it is turned on
    here, Android's "display over other apps" page opens once */
 (function(){
   if(typeof IN_APP === "undefined" || !IN_APP) return;
@@ -57,7 +58,7 @@
     if(k === songK) return; songK = k;
     const o = { title: s.title, artist: s.artist || "" };
     if(md) o.md = md;
-    if(lines) o.lines = lines;
+    if(lines){ o.lines = lines; ["src", "cid", "nm", "ar"].forEach(k => { if(r && r[k]) o[k] = String(r[k]); }); }
     w.song(o).catch(() => { songK = ""; });
   }
 
@@ -104,10 +105,31 @@
     w.lysrc(o).catch(() => { srcK = ""; });
   }
 
+  /* lyrics chosen by hand, both ways: a pick (or "look it up again") in the page goes to the widget too (wLyPick, from
+     the lyric sources panel), one in the widget's settings comes here ("lypick" events). The widget keeps them all, so
+     on opening the page takes its list (the first time, the page's own go to the widget instead) */
+  window.wLyPick = (key, r) => { const w = W(); if(w && info) w.lypick(r ? { key, r } : { key }).catch(() => {}); };
+  function pickApply(key, r){
+    if(typeof lyPickSet !== "function" || !key) return;
+    lyPickSet(key, r || null); if(r) LY.cache.set(key, r); else LY.cache.delete(key);
+    LY.key = ""; if(window.LS_SUB) LS_SUB.key = ""; songK = "";
+    const s = typeof SP !== "undefined" && SP.st; if(!r && s && s.title && (s.title + "|" + (s.artist || "")) === key) lyrLoad(s, key);
+    if(typeof lyrPaint === "function") lyrPaint();
+  }
+  function picksAdopt(m){
+    if(!m || typeof lyPicks !== "function") return;
+    let first = false; try{ first = !localStorage.getItem(PK + "lypickw"); localStorage.setItem(PK + "lypickw", "1"); }catch(e){}
+    if(first){ const mine = lyPicks(); Object.keys(mine).forEach(k => { if(!m[k]) window.wLyPick(k, mine[k]); }); return; }
+    const mine = lyPicks(), same = r => r ? [r.src, r.cid, (r.lines || []).length].join("|") : "";
+    Object.keys(mine).forEach(k => { if(!m[k]) pickApply(k, null); });
+    Object.keys(m).forEach(k => { if(same(mine[k]) !== same(m[k])) pickApply(k, m[k]); });
+  }
+
   async function refresh(){
     const w = W(); if(!w) return;
     try{ info = await w.state(); }catch(e){ info = null; return; }
     if(info.lysub == null) lyPush(); else lyApply(info.lysub, info.y);
+    picksAdopt(info.picks);
     srcAdopt(info.lysrc); if(!srcK && info.lysrc && info.lysrc.t && !(info.lysrc.t > srcT())) srcK = JSON.stringify([info.lysrc.on, info.lysrc.ord || null]);
     lookK = ""; songK = "";
     tick();
@@ -118,6 +140,7 @@
     const w = W(); if(!w) return;
     try{ w.addListener("lysub", e => lyApply(e && e.on, null)); }catch(e){}
     try{ w.addListener("lysrc", e => srcAdopt(e)); }catch(e){}
+    try{ w.addListener("lypick", e => e && pickApply(e.key, e.r)); }catch(e){}
     setTimeout(refresh, 1500);
     setInterval(tick, 1500);
     document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });

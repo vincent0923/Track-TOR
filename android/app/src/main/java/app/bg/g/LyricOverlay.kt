@@ -18,16 +18,12 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
 
 /* The lyrics as subtitles over other apps, the same as the page's own (#lysub: the line being sung and the next one,
    faint, on see-through dark; colour, backing and size from the widget's settings, Wg): on while the lyrics key is on
    (in the app or on the widget), 薄g itself isn't on screen (the page shows its own) and something is playing. They
    follow whatever the phone plays. The lines come from the page (it finds them, js/widget.js), else from the player's
-   own metadata, else LRCLIB; while they're being looked for, three dots breathe, and when there are none "no
+   own metadata, else the lyric servers (Lyrics.kt); while they're being looked for, three dots breathe, and when there are none "no
    lyrics found" shows for a moment (again each time the lyrics are turned on). The words let touches through to the app below; a small grip at the screen's left edge,
    level with them, moves them up or down (the same height as in the app) and holding it half a second turns the
    lyrics off */
@@ -45,6 +41,13 @@ object LyricOverlay {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, List<Pair<Long, String>>?>?) = size > 40 }
     private val asking = mutableSetOf<String>()
     fun put(key: String, lines: List<Pair<Long, String>>?) { synchronized(lyr) { lyr[key] = lines } }
+    /* which song's lyrics they are (server, its id, name, artist), when known */
+    val meta = java.util.concurrent.ConcurrentHashMap<String, Lyrics.Res>()
+    fun put(key: String, r: Lyrics.Res?) { put(key, r?.lines); if (r != null) meta[key] = r else meta.remove(key) }
+    fun known(key: String) = synchronized(lyr) { lyr.containsKey(key) }
+    fun lines(key: String) = synchronized(lyr) { lyr[key] }
+    /* looked up again: forgotten, so it's asked for anew */
+    fun forget(key: String) { synchronized(lyr) { lyr.remove(key); asking.remove(key) }; meta.remove(key) }
     private val LRC = Regex("\\[(\\d+):(\\d+(?:[.:]\\d+)?)]")
     fun parse(t: String): List<Pair<Long, String>>? { val out = mutableListOf<Pair<Long, String>>()
         t.lines().forEach { l -> val w = l.replace(Regex("\\[[^]]*]"), "").trim()
@@ -131,7 +134,7 @@ object LyricOverlay {
         if (mc != null && key != "|" && MusicWidget.playing(mc)) {
             val m = mc.metadata
             val have = synchronized(lyr) { lyr.containsKey(key) }
-            if (!have) { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
+            if (!have) Lyrics.pick(c, key)?.let { put(key, it) } ?: run { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
             val known = synchronized(lyr) { lyr.containsKey(key) }; val ls = synchronized(lyr) { lyr[key] }
             if (!known) k = -4
             else if (ls == null) { val now = SystemClock.uptimeMillis()
@@ -152,16 +155,14 @@ object LyricOverlay {
                 else q.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE; if (f != q.flags) { q.flags = f; runCatching { wm(c).updateViewLayout(g, q) } } } } }
         main.postDelayed(this, 250) } }
 
-    /* LRCLIB, when the page hasn't sent this song's lines (the app not running): its synced lyrics by title, artist and length */
+    /* when the page hasn't sent this song's lines (the app not running): a pick by hand, else the lyric servers (Lyrics) */
     private fun fetch(key: String, m: MediaMetadata?) {
-        if (!asking.add(key)) return
-        val title = MusicWidget.title(m) ?: return put(key, null); val artist = MusicWidget.artist(m) ?: ""
-        val dur = (m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L) / 1000
-        Thread { val lines = runCatching {
-            val u = URL("https://lrclib.net/api/get?track_name=" + URLEncoder.encode(title, "UTF-8") + "&artist_name=" + URLEncoder.encode(artist, "UTF-8") + (if (dur > 0) "&duration=$dur" else ""))
-            (u.openConnection() as HttpURLConnection).run { connectTimeout = 8000; readTimeout = 8000; setRequestProperty("User-Agent", "bG")
-                if (responseCode != 200) null else inputStream.bufferedReader().readText().let { JSONObject(it).optString("syncedLyrics", "") }.let { parse(it) } }
-        }.getOrNull()
-            synchronized(lyr) { if (lyr[key] == null) lyr[key] = lines } }.start()
+        if (!synchronized(lyr) { asking.add(key) }) return
+        val c = app ?: return
+        Lyrics.pick(c, key)?.let { return put(key, it) }
+        val title = MusicWidget.title(m) ?: return put(key, null as Lyrics.Res?); val artist = MusicWidget.artist(m) ?: ""
+        val dur = m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        Thread { val r = runCatching { Lyrics.find(c, title, artist, dur) }.getOrNull()
+            synchronized(lyr) { if (lyr[key] == null) { lyr[key] = r?.lines; if (r != null) meta[key] = r } } }.start()
     }
 }

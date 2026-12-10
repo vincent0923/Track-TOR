@@ -25,6 +25,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🎛️ **The widget is laid out like Apple Music's**: 4×2 and a 4×1 mini, fixed sizes; colours follow light or dark, background see-through in four stops; floating covers; plus a lyrics key; taps never jump into the App, and the gear in the corner opens the settings: how see-through, the cover style (plain, CD, MD, vinyl) and the floating lyrics' colour, backing and size.
 - 🎤 **歌词浮在其他 App 上**（安卓）：歌词键开着时，离开薄g 歌词也浮在其他 App 上，暂停时藏起来，不挡点按；左边的小把手拖动换位置、按住关掉。
 - 🎤 **Lyrics over other apps** (Android): with the lyrics key on, the lyrics stay over other apps after you leave bG, hidden while paused and never in the way of taps; the small grip on the left moves them, and holding it turns them off.
+- 🎤 **挂件设置里也能重新找、手选歌词**：歌词页最下面是正在放的歌，点它挑对的那首，圆键重新找；和 App 里选的互相同步。没开薄g 时悬浮歌词也会去各个歌词服务器找。
+- 🎤 **Look up or pick lyrics from the widget's settings too**: the song playing sits at the bottom of the lyrics tab; tap it to choose the right one, the round key looks it up again; picks are shared with the App. With bG closed, the lyrics over other apps now ask every lyric server too.
 ### 改动 / Changed
 - 🏋️ **训练引擎只排下一次**：每种训练只排下一次，之后的等这次练完、按真实成绩再排，不再先假设你照计划练完去排后一次；训练卡里也不再有「待解锁」的预告，✨ 为什么这样练 移到还没开练的卡上。
 - 🏋️ **The engine plans only the next session**: one per kind; what follows is planned from how that one actually goes, not from assuming it goes to plan. The training deck has no locked previews any more, and ✨ Why this plan sits on a card not yet started.

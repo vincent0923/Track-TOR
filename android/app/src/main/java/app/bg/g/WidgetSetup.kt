@@ -220,6 +220,79 @@ class WidgetSetup : Activity() {
         }
         paneL.addView(list)
 
+        /* the song playing: whose lyrics are in use (artist, server). The song opens everything the servers list for it,
+           to choose by hand (kept as a pick, the page told); the round key looks it up again */
+        val mc = MusicWidget.controller(this); val mm = mc?.metadata; val sKey = MusicWidget.songKey(mc); val sTitle = MusicWidget.title(mm)
+        if (sTitle != null) {
+            val sArtist = MusicWidget.artist(mm) ?: ""; val sDur = mm?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+            val srcName = { id: String -> names[id]?.let { getString(it) } ?: id }
+            val ok = { v: View -> v.performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK) }
+            val nope = { v: View -> v.performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
+                android.animation.ObjectAnimator.ofFloat(v, "translationX", 0f, 8 * d, -6 * d, 4 * d, 0f).setDuration(280).start() }
+            fun line(t: String, big: Boolean) = TextView(this).apply { text = t; setTextColor(if (big) ink else muted); maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 15f else 12f) }
+            val press = { android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Wg.alpha(ink, .12f)), null,
+                GradientDrawable().apply { setColor(-1); cornerRadius = 14 * d }) }
+            val sub = line("", false)
+            fun subPaint() { val r = LyricOverlay.meta[sKey]
+                sub.text = if (r != null) listOf(r.ar, srcName(r.src)).filter { it.isNotEmpty() }.joinToString(" · ")
+                    else if (LyricOverlay.known(sKey) && LyricOverlay.lines(sKey) == null) getString(R.string.w_ly_none) else ""
+                sub.visibility = if (sub.text.isEmpty()) View.GONE else View.VISIBLE }
+            subPaint()
+            var open = false
+            val chev = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = muted; style = Paint.Style.STROKE; strokeWidth = 1.8f * d; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+                c.drawPath(android.graphics.Path().apply { moveTo(w * .3f, w * .42f); lineTo(w * .5f, w * .62f); lineTo(w * .7f, w * .42f) }, p) }
+            val song = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                setPadding(px(8f), px(6f), px(4f), px(6f)); background = press(); contentDescription = getString(R.string.w_ly_pick)
+                addView(LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(line(sTitle, true)); addView(sub) }, LinearLayout.LayoutParams(0, -2, 1f))
+                addView(chev, LinearLayout.LayoutParams(px(24f), px(24f))) }
+            val again = paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; style = Paint.Style.STROKE; strokeWidth = 1.8f * d; strokeCap = Paint.Cap.ROUND }
+                val r = w * .2f; val o = RectF(w / 2 - r, w / 2 - r, w / 2 + r, w / 2 + r); c.drawArc(o, -60f, 300f, false, p)
+                val a = Math.toRadians(-60.0); val x = (w / 2 + r * Math.cos(a)).toFloat(); val y = (w / 2 + r * Math.sin(a)).toFloat()
+                p.style = Paint.Style.FILL; c.drawPath(android.graphics.Path().apply { moveTo(x + 3.2f * d, y - 1.6f * d); lineTo(x - 2.2f * d, y - 3.4f * d); lineTo(x + .4f * d, y + 3f * d); close() }, p) }
+            again.background = press(); again.isClickable = true; again.contentDescription = getString(R.string.w_ly_again)
+            val foot = row().apply { setPadding(0, px(12f), 0, 0) }
+            foot.addView(song, LinearLayout.LayoutParams(0, -2, 1f)); foot.addView(again, LinearLayout.LayoutParams(px(44f), px(44f)).apply { marginStart = px(4f) })
+            paneL.addView(foot)
+            /* what the servers have for it: rows the size of a row pulse while they're asked, so nothing jumps */
+            val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; glide(box)
+            paneL.addView(box)
+            var cands: List<Lyrics.Cand>? = null; var asking = false
+            fun rows() { box.removeAllViews(); val cs = cands ?: return; val cur = LyricOverlay.meta[sKey]
+                if (cs.isEmpty()) { box.addView(line(getString(R.string.w_ly_none), false).apply { setPadding(px(8f), px(12f), px(8f), px(12f)) }); return }
+                for (c in cs) { val inUse = cur != null && cur.src == c.src && cur.cid == c.id
+                    val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; background = press()
+                        setPadding(px(8f), px(6f), px(8f), px(6f)); minimumHeight = px(52f)
+                        val meta = listOf(c.artists.filter { it.isNotEmpty() }.joinToString(" / ").ifEmpty { getString(R.string.w_ly_unknown) },
+                            if (c.dur > 0) "%d:%02d".format(c.dur / 60000, c.dur / 1000 % 60) else "", srcName(c.src)).filter { it.isNotEmpty() }.joinToString(" · ")
+                        addView(LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; addView(line(c.name, true)); addView(line(meta, false)) }, LinearLayout.LayoutParams(0, -2, 1f))
+                        if (inUse) addView(paint { cv, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ac; style = Paint.Style.STROKE; strokeWidth = 2.2f * d; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+                            cv.drawPath(android.graphics.Path().apply { moveTo(w * .25f, w * .52f); lineTo(w * .43f, w * .7f); lineTo(w * .76f, w * .32f) }, p) }, LinearLayout.LayoutParams(px(24f), px(24f))) }
+                    var busy = false
+                    r.setOnClickListener { v -> if (busy) return@setOnClickListener; busy = true; v.alpha = .5f; v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        Thread { val ls = runCatching { c.get() }.getOrNull()
+                            runOnUiThread { if (isDestroyed) return@runOnUiThread; busy = false; v.alpha = 1f
+                                if (ls != null && ls.size > 2) { val res = Lyrics.Res(ls, c.src, c.id, c.name, c.artists.filter { it.isNotEmpty() }.joinToString(" / "))
+                                    Lyrics.setPick(this, sKey, res); LyricOverlay.put(sKey, res); WidgetPlugin.lyPicked(sKey, res); ok(v); subPaint(); rows() }
+                                else nope(v) } }.start() }
+                    box.addView(r, LinearLayout.LayoutParams(-1, -2)) } }
+            fun load() { if (asking) return; asking = true; cands = null; box.removeAllViews()
+                repeat(3) { box.addView(View(this).apply { background = GradientDrawable().apply { setColor(well); cornerRadius = 14 * d }
+                    android.animation.ObjectAnimator.ofFloat(this, "alpha", 1f, .4f).apply { duration = 700; repeatMode = android.animation.ValueAnimator.REVERSE; repeatCount = -1; start() } },
+                    LinearLayout.LayoutParams(-1, px(48f)).apply { topMargin = px(6f) }) }
+                Thread { val cs = runCatching { Lyrics.cands(sTitle, sArtist, sDur) }.getOrDefault(emptyList())
+                    runOnUiThread { if (isDestroyed) return@runOnUiThread; asking = false; cands = cs; if (open) rows() } }.start() }
+            song.setOnClickListener { v -> open = !open; v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); chev.animate().rotation(if (open) 180f else 0f).setDuration(180).start()
+                if (!open) box.removeAllViews() else if (cands != null) rows() else load() }
+            var spin: android.animation.ObjectAnimator? = null
+            again.setOnClickListener { v -> if (spin != null) return@setOnClickListener; v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                spin = android.animation.ObjectAnimator.ofFloat(v, "rotation", 0f, 360f).apply { duration = 900; repeatCount = -1; interpolator = android.view.animation.LinearInterpolator(); start() }
+                Lyrics.setPick(this, sKey, null as Lyrics.Res?); LyricOverlay.forget(sKey); WidgetPlugin.lyPicked(sKey, null); subPaint()
+                Thread { val r = runCatching { Lyrics.find(this, sTitle, sArtist, sDur) }.getOrNull()
+                    runOnUiThread { if (isDestroyed) return@runOnUiThread; spin?.cancel(); spin = null; v.rotation = 0f
+                        LyricOverlay.put(sKey, r); subPaint(); if (open) rows(); if (r != null) ok(v) else nope(v) } }.start() }
+        }
+
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(card) }
         glide(scroll); glide(root)
         card.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.invalidate() }

@@ -16,4 +16,5 @@
     <string name="w_prev">上一首</string><string name="w_next">下一首</string>
     <string name="w_open">打开播放器</string><string name="w_lyric">歌词</string><string name="w_sample_t">正在放的歌</string><string name="w_sample_a">薄g</string>
     <string name="w_st_plain">封面</string><string name="w_st_cd">CD</string><string name="w_st_md">MD</string><string name="w_st_vinyl">黑胶</string>
+    <string name="w_ly_again">重新找这首的歌词</string><string name="w_ly_pick">选别的歌词</string><string name="w_ly_unknown">歌手不详</string>
 </resources>
