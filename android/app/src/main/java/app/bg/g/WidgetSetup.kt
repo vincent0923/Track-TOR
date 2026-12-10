@@ -201,7 +201,7 @@ class WidgetSetup : Activity() {
             grip.contentDescription = getString(R.string.w_drag)
             r.addView(grip, LinearLayout.LayoutParams(px(36f), px(44f)))
             r.addView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
-                addView(TextView(context).apply { text = getString(names[id] ?: R.string.w_src_lrclib); setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); maxLines = 1 })
+                addView(TextView(context).apply { text = getString(names[id] ?: R.string.w_src_lrclib); setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); maxLines = 1 }) },
                 LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(Toggle(this, id in on, ac, well, d) { v ->
                 if (v) { if (id !in on) on += id } else on.remove(id)

@@ -665,9 +665,9 @@ spLoad();spCallback().finally(spStart);
 /* Settings › Advanced › Lyrics (also: hold either lyrics key): which lyric servers to ask and in what order (drag a
    row by its grip); below, what happened to the last song looked up, and a key to look it up again (it spins while
    looking; the line above it changes when found, it shakes when there's still nothing) */
-function lyrSrcPanel(){const on=new Set(lySrcOn()),cov={en:T("英文歌","English songs"),zh:T("中文歌","Chinese songs")};
+function lyrSrcPanel(){const on=new Set(lySrcOn());
   const ord=lySrcOrd()||LY_SRC.map(x=>x.id),srcs=ord.map(id=>LY_SRC.find(x=>x.id===id));
-  const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'><span class="lygrip" aria-label="'+T("拖动排序","Drag to reorder")+'">'+ICON.grip+'</span><span class="sp">'+T(x.n[0],x.n[1])+'<small class="muted lycov">'+cov[x.cov]+'</small></span><span class="sw" aria-hidden="true"></span></button>';
+  const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'><span class="lygrip" aria-label="'+T("拖动排序","Drag to reorder")+'">'+ICON.grip+'</span><span class="sp">'+T(x.n[0],x.n[1])+'</span><span class="sw" aria-hidden="true"></span></button>';
   const L=LY.last,nm=id=>{const x=LY_SRC.find(y=>y.id===id);return x?T(x.n[0],x.n[1]):id};
   const last=L?'<p class="calc-msg sp" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?"（连不上 "+L.fail[id]+"）":"")).join("、")+"，都没有",": not on "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?" (unreachable, "+L.fail[id]+")":"")).join(", ")))+'</p>':'<span class="sp"></span>';
   /* the song playing: its line opens the list of what the servers have for it, to choose the right one by hand */
