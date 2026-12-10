@@ -174,7 +174,9 @@ class WidgetSetup : Activity() {
             setShadowLayer(2 * d, 0f, d, 0x80000000.toInt()); maxLines = 1
             background = GradientDrawable().apply { setColor(((lyA * 255).toInt()) shl 24); cornerRadius = 12 * d }
             setPadding(px(16f), px(2f), px(16f), px(2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        paneL.addView(prev, LinearLayout.LayoutParams(-1, -2)); hole = prev
+        /* as tall as the biggest size's line, so changing the size never moves the card */
+        val fm = Paint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE.last(), resources.displayMetrics) }.fontMetrics
+        paneL.addView(prev, LinearLayout.LayoutParams(-1, (fm.descent - fm.ascent).toInt() + px(26f))); hole = prev
         /* colour, backing, size: four stops each; the preview follows the thumb, the lyrics take it when it settles */
         val prevT = prev.getChildAt(0) as TextView
         val face = { col: Int, bgI: Int, sz: Int -> prevT.setTextColor(Wg.lyColor(this, col))
