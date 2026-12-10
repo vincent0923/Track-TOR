@@ -52,13 +52,13 @@ html[data-mode="dark"] .df-card.df-vinyl .df-sheen{opacity:.55}
 
 /* CD: the cover is the booklet behind the case's front; the words sit on a dark band along its foot (on a blank paper
    insert, in ink) */
-/* a real case is wider than tall and its booklet square: the case fills the width at 1.18 : 1, centred in the square
-   card, so the window over the booklet is square (the booklet: 80.6% of the width each way) */
-.df-cd{border-radius:0!important;background:transparent!important;box-shadow:none!important}
-.df-cd .df-bk{left:13.6%;top:9.7%;width:80.6%;height:80.6%;z-index:1}
+/* a real case is wider than tall and its booklet square: the case keeps the card's height and is 1.18 times as wide,
+   reaching past both sides of the square card, so the window over the booklet is square (95.2% of the card each way) */
+.df-cd{border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.df-cd .df-bk{left:7%;top:2.4%;width:95.2%;height:95.2%;z-index:1}
 .df-cd .df-bk.blank{background:#EFEDE6}
-.df-cd .df-case{inset:7.65% 0;z-index:2;background-image:var(--df-case);background-size:100% 100%;border-radius:3%/3.5%;box-shadow:0 12px 22px -10px rgba(0,0,0,.65)}
-.df-cd .df-body{left:17%;right:9%;bottom:12.8%;top:auto;padding:26px 8px 6px;margin:0 -4px;background:linear-gradient(180deg,rgba(10,10,14,0) 0%,rgba(10,10,14,.18) 11%,rgba(10,10,14,.46) 22%,rgba(10,10,14,.78) 33%,rgba(10,10,14,.95) 40%,rgb(10,10,14) 45%,rgb(10,10,14) 100%);border-radius:0 0 2px 2px}
+.df-cd .df-case{inset:0 -9.05%;z-index:2;background-image:var(--df-case);background-size:100% 100%;border-radius:3%/3.5%;box-shadow:0 12px 22px -10px rgba(0,0,0,.65)}
+.df-cd .df-body{left:11%;right:1.6%;bottom:6%;top:auto;padding:26px 8px 6px;margin:0 -4px;background:linear-gradient(180deg,rgba(10,10,14,0) 0%,rgba(10,10,14,.18) 11%,rgba(10,10,14,.46) 22%,rgba(10,10,14,.78) 33%,rgba(10,10,14,.95) 40%,rgb(10,10,14) 45%,rgb(10,10,14) 100%);border-radius:0 0 2px 2px}
 .df-cd.df-blank .df-body{background:none;color:#1A1A1E;--muted:rgba(26,26,30,.6)}
 .df-cd.df-blank .cf-pips i{background:rgba(26,26,30,.2)}
 html[data-mode="dark"] .df-cd .df-case{box-shadow:0 12px 24px -10px rgba(0,0,0,.75)}
@@ -77,8 +77,11 @@ html[data-mode="dark"] .df-cd .df-case::after,html[data-mode="dark"] .df-pl.df-c
 .df-pl .df-cov.none{background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 70%,#fff),var(--ac))}
 
 /* CD: booklet in the case */
-.df-pl.df-cd .df-cov{inset:auto;left:13.6%;top:9.7%;width:80.6%;height:80.6%}
-.df-pl.df-cd .df-case{inset:7.65% 0;background:var(--df-case) center/100% 100% no-repeat}
+.df-pl.df-cd .df-cov{inset:auto;left:7%;top:2.4%;width:95.2%;height:95.2%}
+/* the small player's cover spot has no room to the sides: there the case fits the width and is shorter instead */
+.mp-art.df-pl.df-cd .df-cov{left:13.6%;top:9.7%;width:80.6%;height:80.6%}
+.mp-art.df-pl.df-cd .df-case{inset:7.65% 0}
+.df-pl.df-cd .df-case{inset:0 -9.05%;background:var(--df-case) center/100% 100% no-repeat}
 /* the case's own shadow is on the case layer: the art box itself never draws an edge, whatever the theme gives it */
 .df-pl.df-cd .df-case{border-radius:3%/3.5%;box-shadow:0 10px 22px -10px rgba(0,0,0,.55)}
 .mp-art.df-pl.df-cd .df-case{box-shadow:0 2px 6px rgba(0,0,0,.25)}
