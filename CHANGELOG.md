@@ -17,11 +17,15 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 📲 **All of the App's looks update over the air**: before, only themes could change without a new install; now every style file does (keys, cards, cover styles, the focus page…), picked up when the App opens. Only new features and scripts still need a new install.
 - 🎁 **主题不装新包就能加、能删**：新主题、删掉的主题、主题的名字价格和庆祝效果都跟着网上的主题表走，App 打开时、点开 G 商店或盲盒时自己去查，有新的当场出现在盲盒里；删掉的主题花的 G 退回。
 - 🎁 **Themes come and go without a new install**: new themes, removed ones, names, prices and celebrations follow the theme list online; the App checks when it opens and when you open the G shop or the blind box, and a new theme shows up in the box at once. G spent on a removed theme comes back.
+- 🎤 **歌词找错了可以手选**：长按歌词键，在歌词来源里点正在放的那首歌，挑各个服务器找到的同名歌里对的那首，以后都用它。
+- 🎤 **Pick the right lyrics by hand**: hold the lyrics key, tap the song playing in Lyric sources, and choose the right one among the same-name songs the servers found; it sticks for that song.
 ### 改动 / Changed
 - 🏋️ **训练引擎只排下一次**：每种训练只排下一次，之后的等这次练完、按真实成绩再排，不再先假设你照计划练完去排后一次；训练卡里也不再有「待解锁」的预告，✨ 为什么这样练 移到还没开练的卡上。
 - 🏋️ **The engine plans only the next session**: one per kind; what follows is planned from how that one actually goes, not from assuming it goes to plan. The training deck has no locked previews any more, and ✨ Why this plan sits on a card not yet started.
 
 ### 修正 / Fixed
+- 🎤 中文歌常配到同名但别的歌手的歌词：知道歌手时必须歌手对上，换了名字的同一首歌要时长差不到 1 秒才算。
+- 🎤 Chinese songs often got the lyrics of another artist's song with the same name: when the artist is known it now has to match, and a song under another name counts only if its length is within a second.
 - 🎯 导出的目标减脂写明是「减掉几公斤脂肪」（附现在减了多少），不再写成「目标体脂 3 %」让 AI 误以为是体脂率。
 - 🎯 The fat goal in exports now reads as kilograms of fat to lose (with progress so far), not "goal body fat 3 %", which AIs took for a body-fat percentage.
 - 📋 **换计划前先看清楚**：训练计划面板里点一个计划只是选中，直接关掉什么都不变。练过以后按保存，会先列出每个训练日现在练的动作和换了以后的动作（+ 新加、划掉的是会去掉的），长按打勾才换，点 × 保持现在的练法。练的过程中动作变过的，面板最上面多一张「现在的练法」（写着源自哪个计划、每天练什么），默认选中；再点原来那个计划，等于从头开始它，也会先给你看差别。
