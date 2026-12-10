@@ -3,7 +3,7 @@
     <string name="w_name">Now playing</string><string name="w_name_mini">Now playing · mini</string>
     <string name="w_s_widget">Widget</string><string name="w_s_lyric">Lyrics</string><string name="w_dev">Wallpaper</string><string name="w_plain">Theme</string>
     <string name="w_ly_col">Lyrics colour</string><string name="w_ly_bg">Backing</string><string name="w_ly_size">Size</string><string name="w_ly_sample">Lyrics preview ABCD</string><string name="w_settings">Settings</string><string name="w_ly_none">No lyrics found</string><string name="w_bgcol">Background</string>
-    <string name="w_drag">Drag to reorder</string><string name="w_cov_en">English songs</string><string name="w_cov_zh">Chinese songs</string>
+    <string name="w_drag">Drag to reorder</string>
     <string name="w_src_lrclib">LRCLIB</string><string name="w_src_netease">NetEase Cloud Music</string><string name="w_src_qq">QQ Music</string><string name="w_src_kugou">Kugou</string><string name="w_src_migu">Migu Music</string><string name="w_src_ovh">lyrics.ovh</string>
     <string name="w_none">Nothing playing</string>
     <string name="w_allow">Tap to let bG see what\'s playing</string>

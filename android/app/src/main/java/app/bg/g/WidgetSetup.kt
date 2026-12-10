@@ -191,7 +191,6 @@ class WidgetSetup : Activity() {
         val src = Wg.lySrc(this); val on = src.on.toMutableList()
         val names = mapOf("lrclib" to R.string.w_src_lrclib, "netease" to R.string.w_src_netease, "qq" to R.string.w_src_qq,
             "kugou" to R.string.w_src_kugou, "migu" to R.string.w_src_migu, "ovh" to R.string.w_src_ovh)
-        val zh = setOf("netease", "qq", "kugou", "migu")
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, px(12f), 0, 0) }
         val rowH = px(52f)
         fun save(o: List<String>?) { Wg.setLySrc(this, on.toList(), o, System.currentTimeMillis()); WidgetPlugin.lysrcChanged() }
@@ -203,7 +202,6 @@ class WidgetSetup : Activity() {
             r.addView(grip, LinearLayout.LayoutParams(px(36f), px(44f)))
             r.addView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
                 addView(TextView(context).apply { text = getString(names[id] ?: R.string.w_src_lrclib); setTextColor(ink); setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f); maxLines = 1 })
-                addView(TextView(context).apply { text = getString(if (id in zh) R.string.w_cov_zh else R.string.w_cov_en); setTextColor(muted); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); maxLines = 1 }) },
                 LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(Toggle(this, id in on, ac, well, d) { v ->
                 if (v) { if (id !in on) on += id } else on.remove(id)
