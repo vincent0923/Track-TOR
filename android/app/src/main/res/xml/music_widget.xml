@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- one row is the small widget, two or more the large one (MusicWidget picks by size); long-press › settings picks
-     its cover style (WidgetSetup) -->
+<!-- the music widget, 4 × 2, a fixed size (MusicWidget); long-press › settings: colours, cover style, lyrics (WidgetSetup) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="250dp" android:minHeight="56dp" android:minResizeWidth="200dp" android:minResizeHeight="56dp"
-    android:targetCellWidth="4" android:targetCellHeight="1" android:resizeMode="horizontal|vertical"
-    android:updatePeriodMillis="0" android:initialLayout="@layout/widget_music" android:previewLayout="@layout/widget_music"
+    android:minWidth="250dp" android:minHeight="110dp"
+    android:targetCellWidth="4" android:targetCellHeight="2" android:resizeMode="none"
+    android:updatePeriodMillis="0" android:initialLayout="@layout/widget_music_big" android:previewLayout="@layout/widget_music_big"
     android:configure="app.bg.g.WidgetSetup" android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/w_name" android:widgetCategory="home_screen" />

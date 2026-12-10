@@ -24,16 +24,19 @@ import java.net.URL
 import java.net.URLEncoder
 
 /* The lyrics as subtitles over other apps, the same as the page's own (#lysub: the line being sung and the next one,
-   faint, on see-through dark): on while the lyrics key is on (in the app or on the widget) and 薄g itself isn't on
-   screen, where the page shows its own. They follow whatever the phone plays. The lines come from the page (it finds
-   them, js/widget.js), else from the player's own metadata, else LRCLIB. Drag moves them up or down (the same height
-   as in the app); a long press (0.5 s) turns them off */
+   faint, on see-through dark; colour, backing and size from the widget's settings, Wg): on while the lyrics key is on
+   (in the app or on the widget), 薄g itself isn't on screen (the page shows its own) and something is playing. They
+   follow whatever the phone plays. The lines come from the page (it finds them, js/widget.js), else from the player's
+   own metadata, else LRCLIB. The words let touches through to the app below; a small grip at the screen's left edge,
+   level with them, moves them up or down (the same height as in the app), a tap on it opens the settings
+   (WidgetSetup) and holding it half a second turns the lyrics off */
 @SuppressLint("StaticFieldLeak")
 object LyricOverlay {
     private val main = Handler(Looper.getMainLooper())
     private var front = false
     private var box: LinearLayout? = null; private var cur: TextView? = null; private var nx: TextView? = null
     private var lp: WindowManager.LayoutParams? = null
+    private var grip: View? = null; private var gp: WindowManager.LayoutParams? = null
     private var app: Context? = null
 
     /* lyrics by song (title|artist): times in ms and lines; null when there are none */
@@ -53,45 +56,68 @@ object LyricOverlay {
         val c = ctx.applicationContext; app = c
         val want = Wg.lysub(c) == true && !front && Settings.canDrawOverlays(c)
         if (want && box == null) show(c) else if (!want && box != null) hide(c) } }
+    /* the settings changed: drawn again with them */
+    fun restyle(ctx: Context) { main.post { val c = ctx.applicationContext; if (box != null) { hide(c); sync(c) } } }
 
     private fun wm(c: Context) = c.getSystemService(WindowManager::class.java)
     private fun dp(c: Context, v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.resources.displayMetrics)
     @SuppressLint("ClickableViewAccessibility")
     private fun show(c: Context) {
-        val pill = { a: Int -> GradientDrawable().apply { setColor(a shl 24); cornerRadius = dp(c, 12f) } }
+        val col = Wg.lyColor(c); val bgA = Wg.LY_BG[Wg.lyBg(c)]; val sz = Wg.LY_SIZE[Wg.lySize(c)]
+        val pill = { a: Float -> GradientDrawable().apply { setColor(((a * 255).toInt().coerceIn(0, 255)) shl 24); cornerRadius = dp(c, 12f) } }
         val maxW = (c.resources.displayMetrics.widthPixels - dp(c, 96f)).toInt()
-        val t1 = TextView(c).apply { setTextColor(0xFFFFFFFF.toInt()); textSize = 17f; paint.isFakeBoldText = true; gravity = Gravity.CENTER
-            setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), 0x80000000.toInt()); background = pill(0x61); maxWidth = maxW
+        val t1 = TextView(c).apply { setTextColor(col); textSize = sz; paint.isFakeBoldText = true; gravity = Gravity.CENTER
+            setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), 0x80000000.toInt()); background = pill(bgA); maxWidth = maxW
             setPadding(dp(c, 16f).toInt(), dp(c, 2f).toInt(), dp(c, 16f).toInt(), dp(c, 2f).toInt()) }
-        val t2 = TextView(c).apply { setTextColor(0xB8FFFFFF.toInt()); textSize = 13f; paint.isFakeBoldText = true; gravity = Gravity.CENTER
-            background = pill(0x38); maxWidth = maxW; setPadding(dp(c, 16f).toInt(), dp(c, 1f).toInt(), dp(c, 16f).toInt(), dp(c, 1f).toInt()) }
+        val t2 = TextView(c).apply { setTextColor(Wg.alpha(col, .72f)); textSize = sz * .76f; paint.isFakeBoldText = true; gravity = Gravity.CENTER
+            setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), 0x66000000); background = pill(bgA * .6f); maxWidth = maxW
+            setPadding(dp(c, 16f).toInt(), dp(c, 1f).toInt(), dp(c, 16f).toInt(), dp(c, 1f).toInt()) }
         val b = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             addView(t1, LinearLayout.LayoutParams(-2, -2)); addView(t2, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(c, 2f).toInt() }) }
         val H = c.resources.displayMetrics.heightPixels
         val p = WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
         p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = (Wg.lyY(c) * H - dp(c, 30f)).toInt()
-        /* drag up or down; hold still for half a second to turn the lyrics off */
-        var y0 = 0f; var py = 0; var moved = false
-        val off = Runnable { b.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); Wg.setLysub(c, false); WidgetPlugin.lysubChanged(false); MusicWidget.render(c, true) }
-        b.setOnTouchListener { _, e -> when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { y0 = e.rawY; py = p.y; moved = false; main.postDelayed(off, 500) }
-            MotionEvent.ACTION_MOVE -> { val dy = e.rawY - y0; if (Math.abs(dy) > dp(c, 6f)) { moved = true; main.removeCallbacks(off) }
-                if (moved) { p.y = (py + dy).toInt().coerceIn(0, H - b.height); runCatching { wm(c).updateViewLayout(b, p) } } }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { main.removeCallbacks(off)
-                if (moved) Wg.setLyY(c, ((p.y + b.height / 2f) / H).coerceIn(.08f, .95f)) } }
-            true }
         runCatching { wm(c).addView(b, p) }.onFailure { return }
-        box = b; cur = t1; nx = t2; lp = p; at = -2; atKey = ""; main.post(tick)
+
+        /* the grip: six dots on a small dark tab at the left edge, level with the lyrics */
+        val gw = dp(c, 22f).toInt(); val gh = dp(c, 48f).toInt()
+        val g = object : View(c) {
+            val dot = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xE6FFFFFF.toInt() }
+            override fun onDraw(cv: android.graphics.Canvas) { super.onDraw(cv)
+                val r = dp(c, 1.8f); val x0 = width / 2f - dp(c, 2.6f); val x1 = width / 2f + dp(c, 2.6f)
+                for (i in -1..1) { val y = height / 2f + i * dp(c, 5.2f); cv.drawCircle(x0, y, r, dot); cv.drawCircle(x1, y, r, dot) } }
+        }.apply { background = GradientDrawable().apply { setColor(0x80000000.toInt()); val r = dp(c, 12f); cornerRadii = floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f) }
+            contentDescription = c.getString(R.string.w_s_lyric) }
+        val q = WindowManager.LayoutParams(gw, gh, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
+        q.gravity = Gravity.TOP or Gravity.START; q.x = 0; q.y = p.y + dp(c, 30f).toInt() - gh / 2
+        val place = { val bh = if (b.height > 0) b.height else dp(c, 60f).toInt(); q.y = p.y + bh / 2 - gh / 2; runCatching { wm(c).updateViewLayout(g, q) }; Unit }
+        var y0 = 0f; var py = 0; var moved = false; var held = false
+        val off = Runnable { held = true; g.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); Wg.setLysub(c, false); WidgetPlugin.lysubChanged(false); MusicWidget.render(c, true) }
+        g.setOnTouchListener { _, e -> when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { y0 = e.rawY; py = p.y; moved = false; held = false; main.postDelayed(off, 500) }
+            MotionEvent.ACTION_MOVE -> { val dy = e.rawY - y0; if (!held && Math.abs(dy) > dp(c, 6f)) { moved = true; main.removeCallbacks(off) }
+                if (moved) { p.y = (py + dy).toInt().coerceIn(0, H - b.height); runCatching { wm(c).updateViewLayout(b, p) }; place() } }
+            MotionEvent.ACTION_UP -> { main.removeCallbacks(off)
+                if (moved) Wg.setLyY(c, ((p.y + b.height / 2f) / H).coerceIn(.08f, .95f))
+                else if (!held) { g.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    runCatching { c.startActivity(android.content.Intent(c, WidgetSetup::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } } }
+            MotionEvent.ACTION_CANCEL -> main.removeCallbacks(off) }
+            true }
+        runCatching { wm(c).addView(g, q) }
+        b.addOnLayoutChangeListener { _, _, t, _, bo, _, ot, _, ob -> if (bo - t != ob - ot) place() }
+        box = b; cur = t1; nx = t2; lp = p; grip = g; gp = q; at = -2; atKey = ""; main.post(tick)
     }
-    private fun hide(c: Context) { main.removeCallbacks(tick); box?.let { runCatching { wm(c).removeView(it) } }; box = null; cur = null; nx = null }
+    private fun hide(c: Context) { main.removeCallbacks(tick); box?.let { runCatching { wm(c).removeView(it) } }; grip?.let { runCatching { wm(c).removeView(it) } }
+        box = null; cur = null; nx = null; grip = null }
 
     private var at = -2; private var atKey = ""
     private val tick: Runnable = object : Runnable { override fun run() {
         val c = app ?: return; val b = box ?: return
         val mc = MusicWidget.controller(c); val key = MusicWidget.songKey(mc)
         var a = ""; var n = ""; var k = -3
-        if (mc != null && key != "|") {
+        if (mc != null && key != "|" && MusicWidget.playing(mc)) {
             val m = mc.metadata
             val have = synchronized(lyr) { lyr.containsKey(key) }
             if (!have) { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
@@ -105,7 +131,9 @@ object LyricOverlay {
         if (k != at || key != atKey) { at = k; atKey = key
             cur?.text = a; cur?.visibility = if (a.isEmpty()) View.GONE else View.VISIBLE
             nx?.text = n; nx?.visibility = if (n.isEmpty()) View.GONE else View.VISIBLE
-            b.visibility = if (a.isEmpty() && n.isEmpty()) View.INVISIBLE else View.VISIBLE }
+            b.visibility = if (a.isEmpty() && n.isEmpty()) View.INVISIBLE else View.VISIBLE
+            grip?.let { g -> g.visibility = b.visibility; gp?.let { q -> val f = if (b.visibility == View.VISIBLE) q.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+                else q.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE; if (f != q.flags) { q.flags = f; runCatching { wm(c).updateViewLayout(g, q) } } } } }
         main.postDelayed(this, 250) } }
 
     /* LRCLIB, when the page hasn't sent this song's lines (the app not running): its synced lyrics by title, artist and length */

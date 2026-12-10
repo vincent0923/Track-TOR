@@ -1,8 +1,6 @@
 /* 薄g · the home-screen music widget and the lyrics over other apps, the page's side (App only; the native side is
-   WidgetPlugin.kt, MusicWidget.kt, LyricOverlay.kt). The widget is made to look like the player bar: the page sends
-   the theme's player colours and the cover styles owned (look), and once per theme, mode and size has the App take a
-   picture of the bar's own background, the bar's contents hidden for that moment (snap: small bar and big card, each
-   when it is on screen and still). For the song playing it sends the MD disc it gave the song and its timed lyrics
+   WidgetPlugin.kt, MusicWidget.kt, LyricOverlay.kt). The page sends the cover styles owned and the theme's accent (look;
+   the widget's own colours are the phone's, set in its settings). For the song playing it sends the MD disc it gave the song and its timed lyrics
    (song), so the widget's MD and the lyrics over other apps are the same as in the page. The lyrics key is one switch
    for both: the page's subtitles while the App is on screen, the native ones over other apps once it isn't; the
    widget's lyrics key and a long press on those subtitles turn it too ("lysub" events). The first time it is turned on
@@ -10,8 +8,7 @@
 (function(){
   if(typeof IN_APP === "undefined" || !IN_APP) return;
   const W = () => window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.BgWidget;
-  const SNAP_V = 1;
-  let info = null, lookK = "", songK = "", lyK = "", busy = false;
+  let info = null, lookK = "", songK = "", lyK = "";
   const de = document.documentElement;
   const cx = document.createElement("canvas").getContext("2d");
   /* any CSS colour as Android's 0xAARRGGBB (a signed 32-bit number) */
@@ -42,30 +39,6 @@
       bg: argb(bg), dark: de.dataset.mode === "dark", style, owned };
     const k = JSON.stringify(o); if(k === lookK) return; lookK = k;
     w.look(o).catch(() => { lookK = ""; });
-  }
-
-  /* the bar's background: once per theme, mode, size and kind, when the bar is on screen, uncovered and has stood still a moment */
-  async function snap(){
-    const w = W(), m = document.getElementById("mini");
-    if(!w || !widgets() || !m || busy || document.hidden) return;
-    if(document.querySelector(".sheet.on") || de.classList.contains("infocus") || m.classList.contains("flick")) return;
-    const r = m.getBoundingClientRect();
-    if(r.top < 0 || r.bottom > innerHeight || r.width < 100 || r.height < 40) return;
-    const kind = document.body.classList.contains("mini-big") ? "big" : "mini";
-    const k = [de.dataset.theme, de.dataset.mode, kind, Math.round(r.width), Math.round(r.height), SNAP_V].join("|");
-    let old = ""; try{ old = localStorage.getItem(PK + "wsnap-" + kind) || ""; }catch(e){}
-    if(old === k){ snap.k = ""; return; }
-    if(snap.k !== k){ snap.k = k; snap.t = Date.now(); return; }
-    if(Date.now() - snap.t < 1200) return;
-    busy = true; m.classList.add("wsnap");
-    try{
-      await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
-      await new Promise(f => setTimeout(f, 40));
-      const b = m.getBoundingClientRect();
-      await w.snap({ kind, x: b.left, y: b.top, w: b.width, h: b.height, r: parseFloat(getComputedStyle(m).borderTopLeftRadius) || 0, vw: innerWidth });
-      try{ localStorage.setItem(PK + "wsnap-" + kind, k); }catch(e){}
-    }catch(e){}
-    m.classList.remove("wsnap"); busy = false;
   }
 
   /* the song: its MD disc, and its lyrics while the lyrics are on (found here even while the App is in the background) */
@@ -116,7 +89,7 @@
     lookK = ""; songK = "";
     tick();
   }
-  function tick(){ if(!info) return; lyPush(); look(); song(); snap(); }
+  function tick(){ if(!info) return; lyPush(); look(); song(); }
 
   window.addEventListener("load", () => {
     const w = W(); if(!w) return;

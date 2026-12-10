@@ -67,12 +67,16 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- the music widget on the home screen (MusicWidget) -->
+        <!-- the music widget on the home screen: 4 × 2 (MusicWidget) and 4 × 1 (MusicWidgetMini) -->
         <receiver android:name=".MusicWidget" android:exported="false" android:label="@string/w_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_widget" />
         </receiver>
-        <!-- the widget's lyrics key (invisible), and its settings (cover style) -->
+        <receiver android:name=".MusicWidgetMini" android:exported="false" android:label="@string/w_name_mini">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_widget_mini" />
+        </receiver>
+        <!-- the widget's lyrics key (invisible), and its settings (colours, cover style, lyrics) -->
         <activity android:name=".WidgetTap" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
         <activity android:name=".WidgetSetup" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"

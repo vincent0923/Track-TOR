@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the music widget's colours: light here, dark in values-night; Android 12 and later take the wallpaper's (v31) -->
+<!-- the music widget's colours. w_*: the device's colours (Android 12 and later: the wallpaper's, v31; before that the
+     same as the plain ones); wp_*: plain, only light or dark. Light here, dark in values-night -->
 <resources>
-    <color name="w_bg">#F5F5F2</color><color name="w_well">#E4E4DF</color>
+    <color name="w_bg">#F2F2F5</color><color name="w_well">#E3E3E8</color>
     <color name="w_ink">#1C1C1E</color><color name="w_muted">#66666B</color>
     <color name="w_ac">#2F8A4A</color><color name="w_on_ac">#FFFFFF</color>
+    <color name="wp_bg">#F2F2F5</color><color name="wp_well">#E3E3E8</color>
+    <color name="wp_ink">#1C1C1E</color><color name="wp_muted">#66666B</color>
 </resources>

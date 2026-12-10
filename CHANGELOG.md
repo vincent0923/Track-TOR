@@ -21,10 +21,10 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🎤 **Pick the right lyrics by hand**: hold the lyrics key, tap the song playing in Lyric sources, and choose the right one among the same-name songs the servers found; it sticks for that song.
 - 📱 **桌面音乐小组件**（安卓）：在桌面放一个「正在放的歌」，看封面和歌名，切歌、暂停，控制手机上任何音乐 App，不用打开薄g；点封面打开完整播放器。
 - 📱 **Home-screen music widget** (Android): a Now playing widget with the cover and title, previous / play-pause / next for whatever music app is playing, without opening bG; tap the cover for the full player.
-- 🎛️ **小组件和 App 里的播放器一个样子**：跟着主题和明暗；一行是迷你播放器，拉高是大播放卡；长按 › 设置 选封面样式（普通、CD、MD、黑胶）；多了歌词键。
-- 🎛️ **The widget looks like the App's player**: it follows the theme and light or dark; one row is the mini player, taller is the big player card; long-press › settings picks the cover style (plain, CD, MD, vinyl); plus a lyrics key.
-- 🎤 **歌词浮在其他 App 上**（安卓）：歌词键开着时，离开薄g 歌词也浮在其他 App 上，拖动换位置，长按关掉。
-- 🎤 **Lyrics over other apps** (Android): with the lyrics key on, the lyrics stay over other apps after you leave bG; drag to move, hold to turn off.
+- 🎛️ **小组件照 Apple Music 的排版**：4×2 和迷你 4×1 两种，大小固定；颜色跟手机壁纸或只跟明暗；只有右上角的薄g 图标打开 App；多了歌词键。长按 › 设置 选颜色、封面样式（普通、CD、MD、黑胶），还有浮动歌词的颜色、底色深浅、字号。
+- 🎛️ **The widget is laid out like Apple Music's**: 4×2 and a 4×1 mini, fixed sizes; colours from the wallpaper or plain light / dark; only bG's icon in the corner opens the App; plus a lyrics key. Long-press › settings picks the colours, the cover style (plain, CD, MD, vinyl) and the floating lyrics' colour, backing and size.
+- 🎤 **歌词浮在其他 App 上**（安卓）：歌词键开着时，离开薄g 歌词也浮在其他 App 上，暂停时藏起来，不挡点按；左边的小把手拖动换位置、点一下开设置、按住关掉。
+- 🎤 **Lyrics over other apps** (Android): with the lyrics key on, the lyrics stay over other apps after you leave bG, hidden while paused and never in the way of taps; the small grip on the left moves them, a tap opens the settings, holding it turns them off.
 ### 改动 / Changed
 - 🏋️ **训练引擎只排下一次**：每种训练只排下一次，之后的等这次练完、按真实成绩再排，不再先假设你照计划练完去排后一次；训练卡里也不再有「待解锁」的预告，✨ 为什么这样练 移到还没开练的卡上。
 - 🏋️ **The engine plans only the next session**: one per kind; what follows is planned from how that one actually goes, not from assuming it goes to plan. The training deck has no locked previews any more, and ✨ Why this plan sits on a card not yet started.

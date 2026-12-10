@@ -7,7 +7,8 @@ import android.os.Bundle
 import android.provider.Settings
 
 /* The widget's lyrics key, on an invisible screen of its own (opening the system settings from one is always allowed):
-   the lyrics over other apps on or off; the first time, the system's "display over other apps" page */
+   the lyrics over other apps on or off; the first time, the system's "display over other apps" page. And, until 薄g
+   may see what's playing, a tap on the widget opens the notification access page */
 class WidgetTap : Activity() {
     override fun onCreate(b: Bundle?) { super.onCreate(b); overridePendingTransition(0, 0); handle(intent) }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); handle(i) }
@@ -17,6 +18,7 @@ class WidgetTap : Activity() {
             if (on && !Settings.canDrawOverlays(this)) runCatching {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             WidgetPlugin.lysubChanged(on); MusicWidget.render(this, true); done() }
+        "allow" -> { runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }; done() }
         else -> done() } }
 
     private fun done() { if (!isFinishing) { finish(); overridePendingTransition(0, 0) } }

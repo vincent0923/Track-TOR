@@ -1,17 +1,12 @@
 package app.bg.g
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Rect
-import java.io.File
 
-/* What the home-screen music widget and the lyrics over other apps borrow from the app (prefs "bgw"): the player's
-   colours in the current theme, the cover style chosen for the widget and the styles owned, the MD disc the app gave
-   the song playing, and whether the lyrics are on. The page sends them (WidgetPlugin, js/widget.js); the player bar's
-   own background, small and big, is a picture the page has the app take of it (w_mini.png / w_big.png) */
+/* What the home-screen music widget and the lyrics over other apps keep (prefs "bgw"): the widget's colours (the
+   device's, from the wallpaper, or plain light / dark), the cover style chosen for it and the styles owned (sent by the
+   page, WidgetPlugin, js/widget.js, with the theme's accent), the MD disc the app gave the song playing, and the lyrics:
+   on or off, the height they sit at, their colour, backing and size (WidgetSetup) */
 object Wg {
     private fun p(ctx: Context) = ctx.getSharedPreferences("bgw", Context.MODE_PRIVATE)
     class Look(val ink: Int, val muted: Int, val icon: Int, val ac: Int, val bg: Int, val dark: Boolean)
@@ -42,28 +37,25 @@ object Wg {
     fun lyY(ctx: Context) = p(ctx).getFloat("lyy", .935f)
     fun setLyY(ctx: Context, y: Float) { p(ctx).edit().putFloat("lyy", y).apply() }
 
-    /* the player bar's background, taken by the app: the picture, its corner radius and the pixels per dp it was taken at */
-    fun snapFile(ctx: Context, kind: String) = File(ctx.filesDir, "w_$kind.png")
-    fun setSnap(ctx: Context, kind: String, r: Float, scale: Float) { p(ctx).edit().putFloat("r_$kind", r).putFloat("sc_$kind", scale).putLong("snapAt", System.currentTimeMillis()).apply() }
-    private val snaps = mutableMapOf<String, Pair<Long, Bitmap?>>()
-    private fun snap(ctx: Context, kind: String): Bitmap? { val f = snapFile(ctx, kind); if (!f.exists()) return null
-        val c = snaps[kind]; if (c != null && c.first == f.lastModified()) return c.second
-        val b = runCatching { BitmapFactory.decodeFile(f.path) }.getOrNull(); snaps[kind] = f.lastModified() to b; return b }
-    /* the bar's background at w × h dp (pixels per dp: sc): the picture cut in nine, corners kept as they are, edges and
-       middle stretched. The small widget prefers the small bar's picture, the large one the big card's */
-    fun background(ctx: Context, big: Boolean, wDp: Float, hDp: Float, sc: Float): Bitmap? {
-        val kind = if (big) "big" else "mini"; val other = if (big) "mini" else "big"
-        val k = if (snap(ctx, kind) != null) kind else other; val src = snap(ctx, k) ?: return null
-        val s = p(ctx); val ss = s.getFloat("sc_$k", 3f); val r = s.getFloat("r_$k", 20f)
-        val w = (wDp * sc).toInt().coerceIn(8, 1600); val h = (hDp * sc).toInt().coerceIn(8, 1000)
-        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val cv = Canvas(out)
-        val cs = (r + 3 * ss).toInt().coerceAtMost(minOf(src.width, src.height) / 2 - 1).coerceAtLeast(1)
-        val cd = (cs * sc / ss).toInt().coerceAtMost(minOf(w, h) / 2).coerceAtLeast(1)
-        val xs = intArrayOf(0, cs, src.width - cs, src.width); val ys = intArrayOf(0, cs, src.height - cs, src.height)
-        val xd = intArrayOf(0, cd, w - cd, w); val yd = intArrayOf(0, cd, h - cd, h)
-        val pt = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
-        for (i in 0..2) for (j in 0..2) cv.drawBitmap(src, Rect(xs[i], ys[j], xs[i + 1], ys[j + 1]), Rect(xd[i], yd[j], xd[i + 1], yd[j + 1]), pt)
-        return out
-    }
+    /* the widget's colours: the device's (true, the default) or plain; and those colours as the widget uses them */
+    fun dev(ctx: Context) = p(ctx).getBoolean("dev", true)
+    fun setDev(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("dev", on).apply() }
+    class Pal(val bg: Int, val well: Int, val ink: Int, val muted: Int)
+    fun pal(ctx: Context) = if (dev(ctx)) Pal(R.color.w_bg, R.color.w_well, R.color.w_ink, R.color.w_muted)
+        else Pal(R.color.wp_bg, R.color.wp_well, R.color.wp_ink, R.color.wp_muted)
+    /* what the covers are drawn with: the device's accent (or the theme's) and the phone's light or dark */
+    fun coverLook(ctx: Context): Look { val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val pl = pal(ctx); return Look(ctx.getColor(pl.ink), ctx.getColor(pl.muted), ctx.getColor(pl.ink), if (dev(ctx)) ctx.getColor(R.color.w_ac) else look(ctx).ac, ctx.getColor(pl.bg), night) }
+
+    /* the lyrics' look: colour (LY_COL; 1 is the wallpaper's), backing (LY_BG, how dark behind the words) and size (LY_SIZE, sp) */
+    val LY_COL = intArrayOf(0xFFFFFFFF.toInt(), 0, 0xFFFFE45C.toInt(), 0xFF8CF5C8.toInt(), 0xFFFFA8CF.toInt())
+    val LY_BG = floatArrayOf(0f, .2f, .38f, .62f)
+    val LY_SIZE = floatArrayOf(14f, 17f, 20f, 24f)
+    fun lyCol(ctx: Context) = p(ctx).getInt("lyc", 0).coerceIn(0, LY_COL.size - 1)
+    fun lyBg(ctx: Context) = p(ctx).getInt("lyb", 2).coerceIn(0, LY_BG.size - 1)
+    fun lySize(ctx: Context) = p(ctx).getInt("lys", 1).coerceIn(0, LY_SIZE.size - 1)
+    fun setLy(ctx: Context, what: String, i: Int) { p(ctx).edit().putInt(what, i).apply() }
+    fun lyColor(ctx: Context, i: Int = lyCol(ctx)): Int = if (i == 1) (if (android.os.Build.VERSION.SDK_INT >= 31) ctx.getColor(android.R.color.system_accent1_100) else 0xFFB8D4FF.toInt()) else LY_COL[i]
+
     fun alpha(c: Int, a: Float) = Color.argb((Color.alpha(c) * a).toInt(), Color.red(c), Color.green(c), Color.blue(c))
 }

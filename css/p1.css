@@ -1253,7 +1253,6 @@ html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 :not(.infocus.infocus) > body.mini-big .mini-pl .mp-hold{border-radius:24px}
 .mp-artw .mp-src{z-index:2}
 /* the moment the App takes a picture of the bar's own background for the home-screen widget (js/widget.js) */
-.mini-pl.wsnap > *{visibility:hidden}
 
 /* Diet: today's food listed on the Today card, fading toward the bottom when it runs long */
 .tfood{margin-top:12px;max-height:144px;overflow:hidden;display:grid;align-content:start;cursor:pointer}
