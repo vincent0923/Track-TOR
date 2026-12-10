@@ -79,7 +79,7 @@
         <!-- the widget's lyrics key (invisible), and its settings (colours, cover style, lyrics) -->
         <activity android:name=".WidgetTap" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
-        <activity android:name=".WidgetSetup" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"
+        <activity android:name=".WidgetSetup" android:exported="true" android:theme="@style/WidgetSetup"
             android:taskAffinity="" android:excludeFromRecents="true">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>

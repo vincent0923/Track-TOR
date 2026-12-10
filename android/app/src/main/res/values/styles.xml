@@ -23,5 +23,11 @@
         <item name="android:windowBackground">@color/launch</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
+    <!-- the music widget's settings (WidgetSetup): see-through, over the phone's own wallpaper, so the lyrics' preview
+         sits on the real wallpaper -->
+    <style name="WidgetSetup" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
     <color name="launch">#F1F1EC</color>
 </resources>

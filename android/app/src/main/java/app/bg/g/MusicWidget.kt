@@ -21,8 +21,9 @@ import androidx.core.app.NotificationManagerCompat
    (MusicWidgetMini). What the phone is playing (any app's media session, 薄g's own included), its cover in the widget's
    cover style (Covers), previous / play-pause / next and the lyrics key, which puts the lyrics over other apps
    (LyricOverlay). Its colours are the device's (the wallpaper's, Android 12 and later) or plain light / dark, chosen in
-   its settings (long-press › settings, WidgetSetup), and follow the phone's light or dark by themselves. Only 薄g's icon
-   in the corner opens the app; until 薄g may see what's playing, a tap anywhere else asks for it. It runs without the
+   its settings (a tap on the cover, or long-press › settings: WidgetSetup), and follow the phone's light or dark by themselves. Only 薄g's icon
+   in the corner opens the app, a tap on the cover opens the settings and anywhere else does nothing; until 薄g may see
+   what's playing, a tap on the cover or the words asks for it. It runs without the
    app: the notification listener (MediaListener) redraws it when a session changes */
 open class MusicWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { render(ctx, true) }
@@ -120,6 +121,10 @@ open class MusicWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.w_toggle, key(ctx, "toggle")); v.setOnClickPendingIntent(R.id.w_lyric, tap(ctx, "lyric"))
             iconBitmap(ctx)?.let { v.setImageViewBitmap(R.id.w_app, it) }
             v.setOnClickPendingIntent(R.id.w_app, PendingIntent.getActivity(ctx, 7, openIntent(ctx), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            /* a tap on the widget itself does nothing (without this some launchers open the app); on the cover, the settings */
+            v.setOnClickPendingIntent(android.R.id.background, key(ctx, "noop"))
+            v.setOnClickPendingIntent(R.id.w_art, PendingIntent.getActivity(ctx, 8, Intent(ctx, WidgetSetup::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             if (!s.ok) { val ask = tap(ctx, "allow"); v.setOnClickPendingIntent(R.id.w_body, ask); v.setOnClickPendingIntent(R.id.w_art, ask) }
             return v
         }
