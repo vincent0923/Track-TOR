@@ -125,7 +125,7 @@ class WidgetSetup : Activity() {
         val prev = FrameLayout(this).apply { setPadding(px(8f), px(10f), px(8f), px(10f)) }
         prev.addView(TextView(this).apply { text = getString(R.string.w_ly_sample); setTextColor(lyc); setTextSize(TypedValue.COMPLEX_UNIT_SP, lyS); paint.isFakeBoldText = true
             setShadowLayer(2 * d, 0f, d, 0x80000000.toInt()); maxLines = 1
-            background = GradientDrawable().apply { setColor(((lyA * 255).toInt()) shl 24); cornerRadius = 12 * d }
+            background = Sunk(lyA, 12 * d, d)
             setPadding(px(16f), px(2f), px(16f), px(2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         card.addView(prev, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(14f) }); hole = prev
         val rc = row().apply { setPadding(0, px(10f), 0, 0); contentDescription = getString(R.string.w_ly_col) }

@@ -2,7 +2,7 @@
 <resources>
     <string name="w_name">Now playing</string><string name="w_name_mini">Now playing · mini</string>
     <string name="w_s_widget">Widget</string><string name="w_s_lyric">Lyrics</string><string name="w_dev">Wallpaper colours</string><string name="w_plain">Light or dark only</string>
-    <string name="w_ly_col">Lyrics colour</string><string name="w_ly_bg">Backing</string><string name="w_ly_size">Size</string><string name="w_ly_sample">Lyrics preview ABCD</string><string name="w_settings">Settings</string>
+    <string name="w_ly_col">Lyrics colour</string><string name="w_ly_bg">Backing</string><string name="w_ly_size">Size</string><string name="w_ly_sample">Lyrics preview ABCD</string><string name="w_settings">Settings</string><string name="w_ly_none">No lyrics found</string>
     <string name="w_none">Nothing playing</string>
     <string name="w_allow">Tap to let bG see what\'s playing</string>
     <string name="w_play">Play</string><string name="w_pause">Pause</string>

@@ -483,11 +483,15 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
     nx.animate([{transform:"translateY(60%)",opacity:0},{transform:"none",opacity:1}],{duration:420,delay:80,easing:E,fill:"backwards"})};
   if(!s.title||SP.demo){put("","",-3);return}
   lyrLoad(s,key);const r=LY.cache.get(key);
-  if(r===undefined){put("…","",-4);return}
-  /* no words for this song: a picture, not a sentence (a music note when it is instrumental, the lyrics mark struck out
-     when nothing was found) */
+  /* still looking: three dots breathing, so the key doesn't look broken */
+  if(r===undefined){if(LS_SUB.at===-4&&LS_SUB.key===key)return;put("","",-4);el.classList.remove("quiet");
+    cur.innerHTML='<span class="ls-wait" role="img" aria-label="'+T('正在找歌词','Finding lyrics')+'"><i></i><i></i><i></i></span>';return}
+  /* no words for this song: a music note when it is instrumental; when nothing was found, the lyrics mark struck out and
+     "no lyrics found" for a moment, then nothing (again each time the lyrics are turned on, or the song changes) */
   if(!r||!r.lines.length){const k=r&&r.inst?-8:-5;if(LS_SUB.at===k&&LS_SUB.key===key)return;put("","",k);el.classList.remove("quiet");
-    cur.innerHTML='<span class="ls-none" role="img" aria-label="'+(k===-8?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics for this song'))+'">'+(k===-8?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>'))+'</span>';return}
+    cur.innerHTML='<span class="ls-none" role="img" aria-label="'+(k===-8?T('纯音乐','Instrumental'):T('未找到歌词','No lyrics found'))+'">'+(k===-8?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>')+'<b>'+T('未找到歌词','No lyrics found')+'</b>')+'</span>';
+    if(k===-5){clearTimeout(LS_SUB.nt);const c=cur;LS_SUB.nt=setTimeout(()=>{if(LS_SUB.at===-5&&c.isConnected){const a=c.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});a.onfinish=()=>{if(LS_SUB.at===-5&&c.isConnected){c.innerHTML="";el.classList.add("quiet")}a.cancel()}}},2500)}
+    return}
   if(!r.sync){const w=r.lines.find(l=>l.w)?.w||"";put(w,"",-6);return}
   const now=(spNow()||0)+300;let i=-1;for(let k=0;k<r.lines.length&&r.lines[k].t<=now;k++)i=k;
   const nxt=r.lines.slice(i+1).find(l=>l.w);

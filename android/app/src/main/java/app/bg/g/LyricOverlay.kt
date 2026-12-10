@@ -24,17 +24,18 @@ import java.net.URL
 import java.net.URLEncoder
 
 /* The lyrics as subtitles over other apps, the same as the page's own (#lysub: the line being sung and the next one,
-   faint, on see-through dark; colour, backing and size from the widget's settings, Wg): on while the lyrics key is on
+   faint, on see-through dark panels pressed into the screen (Sunk); colour, backing and size from the widget's settings, Wg): on while the lyrics key is on
    (in the app or on the widget), 薄g itself isn't on screen (the page shows its own) and something is playing. They
    follow whatever the phone plays. The lines come from the page (it finds them, js/widget.js), else from the player's
-   own metadata, else LRCLIB. The words let touches through to the app below; a small grip at the screen's left edge,
+   own metadata, else LRCLIB; while they're being looked for, three dots breathe, and when there are none "no
+   lyrics found" shows for a moment (again each time the lyrics are turned on). The words let touches through to the app below; a small grip at the screen's left edge,
    level with them, moves them up or down (the same height as in the app) and holding it half a second turns the
    lyrics off */
 @SuppressLint("StaticFieldLeak")
 object LyricOverlay {
     private val main = Handler(Looper.getMainLooper())
     private var front = false
-    private var box: LinearLayout? = null; private var cur: TextView? = null; private var nx: TextView? = null
+    private var box: LinearLayout? = null; private var cur: TextView? = null; private var nx: TextView? = null; private var dots: View? = null
     private var lp: WindowManager.LayoutParams? = null
     private var grip: View? = null; private var gp: WindowManager.LayoutParams? = null
     private var app: Context? = null
@@ -64,7 +65,7 @@ object LyricOverlay {
     @SuppressLint("ClickableViewAccessibility")
     private fun show(c: Context) {
         val col = Wg.lyColor(c); val bgA = Wg.LY_BG[Wg.lyBg(c)]; val sz = Wg.LY_SIZE[Wg.lySize(c)]
-        val pill = { a: Float -> GradientDrawable().apply { setColor(((a * 255).toInt().coerceIn(0, 255)) shl 24); cornerRadius = dp(c, 12f) } }
+        val pill = { a: Float -> Sunk(a, dp(c, 12f), dp(c, 1f)) }
         val maxW = (c.resources.displayMetrics.widthPixels - dp(c, 96f)).toInt()
         val t1 = TextView(c).apply { setTextColor(col); textSize = sz; paint.isFakeBoldText = true; gravity = Gravity.CENTER
             setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), 0x80000000.toInt()); background = pill(bgA); maxWidth = maxW
@@ -72,7 +73,17 @@ object LyricOverlay {
         val t2 = TextView(c).apply { setTextColor(Wg.alpha(col, .72f)); textSize = sz * .76f; paint.isFakeBoldText = true; gravity = Gravity.CENTER
             setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), 0x66000000); background = pill(bgA * .6f); maxWidth = maxW
             setPadding(dp(c, 16f).toInt(), dp(c, 1f).toInt(), dp(c, 16f).toInt(), dp(c, 1f).toInt()) }
+        /* still looking: three dots breathing on the same backing */
+        val dv = object : View(c) {
+            val pt = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = col }
+            override fun onDraw(cv: android.graphics.Canvas) { super.onDraw(cv)
+                val t = (SystemClock.uptimeMillis() % 1100) / 1100f; val r = dp(c, 3.2f); val gap = dp(c, 12f)
+                for (i in 0..2) { var f = ((t - i * .14f) % 1f + 1f) % 1f; f = if (f < .4f) f / .4f else if (f < .8f) 1 - (f - .4f) / .4f else 0f
+                    pt.alpha = (255 * (.3f + .7f * f)).toInt(); cv.drawCircle(width / 2f + (i - 1) * gap, height / 2f, r * (.7f + .3f * f), pt) }
+                if (visibility == View.VISIBLE) postInvalidateOnAnimation() }
+        }.apply { background = pill(bgA.coerceAtLeast(.2f)); visibility = View.GONE }
         val b = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+            addView(dv, LinearLayout.LayoutParams(dp(c, 64f).toInt(), dp(c, sz * 1.5f).toInt()))
             addView(t1, LinearLayout.LayoutParams(-2, -2)); addView(t2, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(c, 2f).toInt() }) }
         val H = c.resources.displayMetrics.heightPixels
         val p = WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -105,12 +116,14 @@ object LyricOverlay {
             true }
         runCatching { wm(c).addView(g, q) }
         b.addOnLayoutChangeListener { _, _, t, _, bo, _, ot, _, ob -> if (bo - t != ob - ot) place() }
-        box = b; cur = t1; nx = t2; lp = p; grip = g; gp = q; at = -2; atKey = ""; main.post(tick)
+        box = b; cur = t1; nx = t2; dots = dv; lp = p; grip = g; gp = q; at = -2; atKey = ""; noneKey = ""; main.post(tick)
     }
     private fun hide(c: Context) { main.removeCallbacks(tick); box?.let { runCatching { wm(c).removeView(it) } }; grip?.let { runCatching { wm(c).removeView(it) } }
-        box = null; cur = null; nx = null; grip = null }
+        box = null; cur = null; nx = null; dots = null; grip = null }
 
     private var at = -2; private var atKey = ""
+    /* "no lyrics found" shows for a moment once per song each time the lyrics come on: the song, and until when */
+    private var noneKey = ""; private var noneUntil = 0L
     private val tick: Runnable = object : Runnable { override fun run() {
         val c = app ?: return; val b = box ?: return
         val mc = MusicWidget.controller(c); val key = MusicWidget.songKey(mc)
@@ -119,7 +132,11 @@ object LyricOverlay {
             val m = mc.metadata
             val have = synchronized(lyr) { lyr.containsKey(key) }
             if (!have) { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
-            val ls = synchronized(lyr) { lyr[key] }
+            val known = synchronized(lyr) { lyr.containsKey(key) }; val ls = synchronized(lyr) { lyr[key] }
+            if (!known) k = -4
+            else if (ls == null) { val now = SystemClock.uptimeMillis()
+                if (noneKey != key) { noneKey = key; noneUntil = now + 2500 }
+                if (now < noneUntil) { k = -5; a = c.getString(R.string.w_ly_none) } }
             if (ls != null) { val st = mc.playbackState
                 var pos = st?.position ?: 0L
                 if (st?.state == PlaybackState.STATE_PLAYING) pos += ((SystemClock.elapsedRealtime() - st.lastPositionUpdateTime) * st.playbackSpeed).toLong()
@@ -129,7 +146,8 @@ object LyricOverlay {
         if (k != at || key != atKey) { at = k; atKey = key
             cur?.text = a; cur?.visibility = if (a.isEmpty()) View.GONE else View.VISIBLE
             nx?.text = n; nx?.visibility = if (n.isEmpty()) View.GONE else View.VISIBLE
-            b.visibility = if (a.isEmpty() && n.isEmpty()) View.INVISIBLE else View.VISIBLE
+            dots?.visibility = if (k == -4) View.VISIBLE else View.GONE; dots?.invalidate()
+            b.visibility = if (a.isEmpty() && n.isEmpty() && k != -4) View.INVISIBLE else View.VISIBLE
             grip?.let { g -> g.visibility = b.visibility; gp?.let { q -> val f = if (b.visibility == View.VISIBLE) q.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
                 else q.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE; if (f != q.flags) { q.flags = f; runCatching { wm(c).updateViewLayout(g, q) } } } } }
         main.postDelayed(this, 250) } }
@@ -137,7 +155,7 @@ object LyricOverlay {
     /* LRCLIB, when the page hasn't sent this song's lines (the app not running): its synced lyrics by title, artist and length */
     private fun fetch(key: String, m: MediaMetadata?) {
         if (!asking.add(key)) return
-        val title = MusicWidget.title(m) ?: return; val artist = MusicWidget.artist(m) ?: ""
+        val title = MusicWidget.title(m) ?: return put(key, null); val artist = MusicWidget.artist(m) ?: ""
         val dur = (m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L) / 1000
         Thread { val lines = runCatching {
             val u = URL("https://lrclib.net/api/get?track_name=" + URLEncoder.encode(title, "UTF-8") + "&artist_name=" + URLEncoder.encode(artist, "UTF-8") + (if (dur > 0) "&duration=$dur" else ""))
