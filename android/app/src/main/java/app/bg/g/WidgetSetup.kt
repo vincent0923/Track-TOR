@@ -19,8 +19,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/* The music widget's settings, also those of the lyrics over other apps (a tap on the widget's cover, long-press the
-   widget › settings, when it's added, or a tap on the lyrics' grip). Over the phone's own wallpaper (theme
+/* The music widget's settings, also those of the lyrics over other apps (the widget's gear,
+   long-press the widget › settings, or when it's added). Over the phone's own wallpaper (theme
    WidgetSetup), a card from the bottom in the widget's own colours: a bar to pull it down by and a gear; the widget's
    colours (the wallpaper's or plain light / dark), its cover style (the song playing drawn in each one owned); a
    preview of the lyrics through a window in the card onto the wallpaper, and their colour, backing and size. What's
