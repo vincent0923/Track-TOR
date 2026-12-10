@@ -88,27 +88,29 @@ open class MusicWidget : AppWidgetProvider() {
             if (Build.VERSION.SDK_INT >= 31) v.setColor(id, method, res) else v.setInt(id, method, ctx.getColor(res)) }
 
         private fun build(ctx: Context, s: Song, big: Boolean): RemoteViews {
-            val d = ctx.resources.displayMetrics.density; val pl = Wg.pal(ctx)
+            val d = ctx.resources.displayMetrics.density; val pl = Wg.pal(ctx); val cs = Wg.cols(ctx)
             val v = RemoteViews(ctx.packageName, if (big) R.layout.widget_music_big else R.layout.widget_music)
-            col(ctx, v, R.id.w_bgimg, "setColorFilter", pl.bg); if (big) col(ctx, v, R.id.w_band, "setColorFilter", pl.well)
+            /* a colour: the device's as a resource (the launcher follows the wallpaper itself), the theme's as a number */
+            fun set(id: Int, m: String, res: (Wg.Pal) -> Int, n: Int) { if (pl != null) col(ctx, v, id, m, res(pl)) else v.setInt(id, m, n) }
+            set(R.id.w_bgimg, "setColorFilter", { it.bg }, cs.bg); if (big) set(R.id.w_band, "setColorFilter", { it.well }, cs.well)
             val ba = Wg.BG_ALPHA[Wg.bgA(ctx)]; v.setInt(R.id.w_bgimg, "setImageAlpha", ba); if (big) v.setInt(R.id.w_band, "setImageAlpha", maxOf(ba, 110))
             v.setTextViewText(R.id.w_title, s.title?.takeIf { it.isNotBlank() } ?: ctx.getString(if (s.ok) R.string.w_none else R.string.app_name))
             v.setTextViewText(R.id.w_artist, if (!s.ok) ctx.getString(R.string.w_allow) else s.artist ?: "")
-            col(ctx, v, R.id.w_title, "setTextColor", pl.ink); col(ctx, v, R.id.w_artist, "setTextColor", pl.muted)
+            set(R.id.w_title, "setTextColor", { it.ink }, cs.ink); set(R.id.w_artist, "setTextColor", { it.muted }, cs.muted)
             val artPx = ((if (big) 114f else 58f) * minOf(d, 3f)).toInt()
             v.setImageViewBitmap(R.id.w_art, Covers.draw(ctx, Wg.style(ctx), s.art, artPx, big, s.playing, Wg.md(ctx, s.key), s.key, Wg.coverLook(ctx)))
             v.setImageViewResource(R.id.w_toggle, if (s.playing) R.drawable.w_pause else R.drawable.w_play)
             v.setContentDescription(R.id.w_toggle, ctx.getString(if (s.playing) R.string.w_pause else R.string.w_play))
-            for (i in listOfNotNull(if (big) R.id.w_prev else null, R.id.w_toggle, R.id.w_next)) col(ctx, v, i, "setColorFilter", pl.ink)
-            if (Wg.lysub(ctx) == true) col(ctx, v, R.id.w_lyric, "setColorFilter", if (Wg.dev(ctx)) R.color.w_ac else pl.ink)
-            else v.setInt(R.id.w_lyric, "setColorFilter", Wg.alpha(ctx.getColor(pl.ink), .45f))
+            for (i in listOfNotNull(if (big) R.id.w_prev else null, R.id.w_toggle, R.id.w_next)) set(i, "setColorFilter", { it.ink }, cs.ink)
+            if (Wg.lysub(ctx) == true) set(R.id.w_lyric, "setColorFilter", { R.color.w_ac }, cs.ac)
+            else v.setInt(R.id.w_lyric, "setColorFilter", Wg.alpha(cs.ink, .45f))
             if (big) v.setOnClickPendingIntent(R.id.w_prev, key(ctx, "prev"))
             v.setOnClickPendingIntent(R.id.w_next, key(ctx, "next"))
             v.setOnClickPendingIntent(R.id.w_toggle, key(ctx, "toggle")); v.setOnClickPendingIntent(R.id.w_lyric, tap(ctx, "lyric"))
             /* the gear: the settings. Taps off the keys land on w_catch, under everything, and do nothing (the widget itself
                isn't made a key, which some launchers press down whole) */
             v.setOnClickPendingIntent(R.id.w_catch, key(ctx, "noop"))
-            col(ctx, v, R.id.w_app, "setColorFilter", pl.muted)
+            set(R.id.w_app, "setColorFilter", { it.muted }, cs.muted)
             v.setOnClickPendingIntent(R.id.w_app, PendingIntent.getActivity(ctx, 8, Intent(ctx, WidgetSetup::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
             if (!s.ok) { val ask = tap(ctx, "allow"); v.setOnClickPendingIntent(R.id.w_body, ask); v.setOnClickPendingIntent(R.id.w_art, ask) }

@@ -77,8 +77,7 @@ class WidgetSetup : Activity() {
     private fun changed() { MusicWidget.render(this, true); LyricOverlay.restyle(this); draw() }
 
     private fun draw() {
-        val pl = Wg.pal(this); val bg = getColor(pl.bg); val well = getColor(pl.well); val ink = getColor(pl.ink); val muted = getColor(pl.muted)
-        val ac = if (Wg.dev(this)) getColor(R.color.w_ac) else Wg.look(this).ac
+        val cs = Wg.cols(this); val bg = cs.bg; val well = cs.well; val ink = cs.ink; val muted = cs.muted; val ac = cs.ac
         /* the card, drawn here with a window cut in it where the lyrics' preview is, onto the wallpaper */
         var hole: View? = null
         val card = object : LinearLayout(this) {
@@ -138,16 +137,17 @@ class WidgetSetup : Activity() {
         fun add(r: LinearLayout, v: View) = r.addView(v, LinearLayout.LayoutParams(0, -2, 1f))
         fun paint(f: (Canvas, Float) -> Unit) = object : View(this) { override fun onDraw(c: Canvas) { f(c, width.toFloat()) } }
 
-        /* the widget: its colours, then its cover style */
-        /* the widget's colours: a switch, the phone's light or dark on the left, the wallpaper's on the right */
+        /* the widget's colours: a switch, the app theme's on the left, the wallpaper's on the right; then how see-through,
+           then the cover style */
         val cols = row().apply { gravity = Gravity.CENTER; setPadding(0, px(4f), 0, px(4f)) }
         val dyn = if (android.os.Build.VERSION.SDK_INT >= 31) intArrayOf(getColor(android.R.color.system_accent2_100), getColor(android.R.color.system_accent2_700))
             else intArrayOf(getColor(R.color.wp_bg), 0xFF1C1C1E.toInt())
+        val th = Wg.look(this); val thm = intArrayOf(th.bg or 0xFF000000.toInt(), th.ac)
         fun side(on: Boolean, txt: Int) = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             minimumWidth = px(48f); contentDescription = getString(txt)
             addView(paint { c, w -> val p = Paint(Paint.ANTI_ALIAS_FLAG); val r = RectF(w * .06f, w * .06f, w * .94f, w * .94f)
-                p.color = if (on) dyn[0] else 0xFFF2F2F5.toInt(); c.drawArc(r, 90f, 180f, true, p)
-                p.color = if (on) dyn[1] else 0xFF1C1C1E.toInt(); c.drawArc(r, 270f, 180f, true, p)
+                p.color = if (on) dyn[0] else thm[0]; c.drawArc(r, 90f, 180f, true, p)
+                p.color = if (on) dyn[1] else thm[1]; c.drawArc(r, 270f, 180f, true, p)
                 p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = Wg.alpha(ink, .25f); c.drawOval(r, p) }, LinearLayout.LayoutParams(px(32f), px(32f)))
             addView(TextView(context).apply { text = getString(txt); setTextColor(if (Wg.dev(this@WidgetSetup) == on) ink else muted); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 gravity = Gravity.CENTER; maxLines = 1; setPadding(0, px(4f), 0, 0) })
