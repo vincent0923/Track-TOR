@@ -83,11 +83,17 @@ class WidgetSetup : Activity() {
         var hole: View? = null
         val card = object : LinearLayout(this) {
             val pt = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg }
-            override fun onDraw(c: Canvas) { val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD
+            var last: RectF? = null
+            /* where the preview is in the card now, positions and slides included (null: not on show) */
+            fun holeAt(): RectF? { val h = hole?.takeIf { it.isShown && it.width > 0 } ?: return null; var x = 0f; var y = 0f; var v: View = h
+                while (v !== this) { x += v.left + v.translationX; y += v.top + v.translationY; v = v.parent as? View ?: return null }
+                return RectF(x, y, x + h.width, y + h.height) }
+            /* redrawn whenever the preview has moved (a tab changing, the height gliding), so the window stays on it */
+            init { viewTreeObserver.addOnPreDrawListener { val r = holeAt(); if (r != last) { last = r; invalidate() }; true } }
+            override fun onDraw(c: Canvas) { val r = holeAt(); last = r
+                val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD
                     addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), 24 * d, 24 * d, android.graphics.Path.Direction.CW)
-                    hole?.takeIf { it.isShown }?.let { h -> var x = 0f; var y = 0f; var v: View = h
-                        while (v !== this) { x += v.left; y += v.top; v = v.parent as? View ?: break }
-                        addRoundRect(RectF(x, y, x + h.width, y + h.height), 16 * d, 16 * d, android.graphics.Path.Direction.CW) } }
+                    r?.let { addRoundRect(it, 16 * d, 16 * d, android.graphics.Path.Direction.CW) } }
                 c.drawPath(path, pt) }
         }.apply { orientation = LinearLayout.VERTICAL; setWillNotDraw(false)
             setPadding(px(16f), 0, px(16f), px(16f)); isClickable = true }

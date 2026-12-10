@@ -5,4 +5,5 @@
     <color name="w_ac">#5CC27A</color><color name="w_on_ac">#0E1A12</color>
     <color name="wp_bg">#1C1C1E</color><color name="wp_well">#2C2C2E</color>
     <color name="wp_ink">#F2F2F2</color><color name="wp_muted">#A3A3A8</color>
+    <color name="w_press">#33FFFFFF</color>
 </resources>

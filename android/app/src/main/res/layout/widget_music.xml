@@ -27,13 +27,13 @@
                     android:singleLine="true" android:ellipsize="end" android:textSize="12sp" android:text="@string/w_sample_a" android:textColor="@color/w_muted" />
             </LinearLayout>
             <ImageView android:id="@+id/w_toggle" android:layout_width="38dp" android:layout_height="44dp" android:padding="10dp"
-                android:src="@drawable/w_play" android:tint="@color/w_ink" android:contentDescription="@string/w_play" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                android:src="@drawable/w_play" android:tint="@color/w_ink" android:contentDescription="@string/w_play" android:background="@drawable/w_key" />
             <ImageView android:id="@+id/w_next" android:layout_width="38dp" android:layout_height="44dp" android:padding="11dp"
-                android:src="@drawable/w_next" android:tint="@color/w_ink" android:contentDescription="@string/w_next" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                android:src="@drawable/w_next" android:tint="@color/w_ink" android:contentDescription="@string/w_next" android:background="@drawable/w_key" />
             <ImageView android:id="@+id/w_lyric" android:layout_width="38dp" android:layout_height="44dp" android:padding="11dp"
-                android:src="@drawable/w_lyric" android:tint="@color/w_ink" android:contentDescription="@string/w_lyric" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                android:src="@drawable/w_lyric" android:tint="@color/w_ink" android:contentDescription="@string/w_lyric" android:background="@drawable/w_key" />
             <ImageView android:id="@+id/w_app" android:layout_width="38dp" android:layout_height="44dp" android:padding="11dp"
-                android:src="@drawable/w_set" android:tint="@color/w_muted" android:contentDescription="@string/w_settings" android:background="?android:attr/selectableItemBackgroundBorderless" />
+                android:src="@drawable/w_set" android:tint="@color/w_muted" android:contentDescription="@string/w_settings" android:background="@drawable/w_key" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>
