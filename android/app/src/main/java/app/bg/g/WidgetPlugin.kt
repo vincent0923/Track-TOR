@@ -36,6 +36,8 @@ class WidgetPlugin : Plugin() {
         fun lookJs(ctx: android.content.Context): JSObject { val ink = Wg.lyColor(ctx); val a = Wg.LY_BG[Wg.lyBg(ctx)]
             return JSObject().put("ink", ink).put("back", Wg.lyBack(ink, a)).put("back2", Wg.lyBack(ink, a * .6f)).put("sh", Wg.lyShadow(ink, .5f))
                 .put("fs", Wg.LY_SIZE[Wg.lySize(ctx)].toDouble()).put("side", Wg.lySide(ctx)).put("y", Wg.lyY(ctx).toDouble()) }
+        /* the player switched to in the widget's settings, or started by its play key: the page takes it (tracktor-sysplayer) */
+        fun playerChanged(pkg: String) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("player", JSObject().put("pkg", pkg)) } } }
         fun lysubChanged(on: Boolean) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("lysub", JSObject().put("on", on)) } } }
     }
     override fun load() { self = this
@@ -93,6 +95,10 @@ class WidgetPlugin : Plugin() {
         val s = call.getInt("side") ?: return call.reject("side")
         if (s != Wg.lySide(context)) { Wg.setLySide(context, s); LyricOverlay.restyle(context, false) }
         call.resolve() }
+    /* the page's players: fav (its favourites), list (what it offers to switch among), last (tracktor-sysplayer) */
+    @PluginMethod fun players(call: PluginCall) {
+        val fav = call.getArray("fav")?.toList<String>() ?: emptyList(); val list = call.getArray("list")?.toList<String>() ?: emptyList()
+        Players.setFrom(context, fav, list, call.getString("last")); MusicWidget.render(context, true); call.resolve() }
     @PluginMethod fun lysub(call: PluginCall) {
         call.getBoolean("on")?.let { Wg.setLysub(context, it) }
         call.getDouble("y")?.let { Wg.setLyY(context, it.toFloat()) }

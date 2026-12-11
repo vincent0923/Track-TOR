@@ -21,6 +21,9 @@ class WidgetTap : Activity() {
         /* only while 薄g really can't see what's playing (the widget may have been drawn before access was given) */
         "allow" -> { if (!MusicWidget.granted(this)) runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             MusicWidget.render(this, true); done() }
+        /* play with nothing playing: the player chosen is woken (Players.play); this screen lets touches through meanwhile */
+        "play" -> { window.addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE)
+            Players.play(this) { MusicWidget.render(this, true); done() } }
         else -> done() } }
 
     private fun done() { if (!isFinishing) { finish(); overridePendingTransition(0, 0) } }

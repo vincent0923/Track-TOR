@@ -158,6 +158,32 @@ class WidgetSetup : Activity() {
             addView(icon, LinearLayout.LayoutParams(px(28f), px(28f)).apply { marginEnd = px(4f) })
             addView(s, LinearLayout.LayoutParams(0, px(44f), 1f)) }
 
+        /* the music app at the top left (the one playing, or the one play would start; Players), as in 薄g's player: a tap
+           opens a row of the players to switch among (the favourites, or the phone's best), the gear at its end 薄g's
+           favourite players. The widget's grey icon opens this with the row open */
+        val pickRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; visibility = View.GONE }
+        val appKey = ImageView(this).apply { setPadding(px(9f), px(9f), px(9f), px(9f)); scaleType = ImageView.ScaleType.FIT_CENTER
+            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Wg.alpha(ink, .12f)), null, GradientDrawable().apply { setColor(-1); cornerRadius = 22 * d }) }
+        fun appPaint() { val pk = Players.shown(this)
+            appKey.setImageBitmap(pk?.let { Players.icon(this, it, px(26f), false) }); appKey.contentDescription = pk?.let { Players.label(this, it) }
+            appKey.visibility = if (pk == null) View.INVISIBLE else View.VISIBLE }
+        fun pickFill() { pickRow.removeAllViews(); val cur = Players.shown(this)
+            val l = Players.list(this).ifEmpty { listOfNotNull(Players.defaultApp(this)) }
+            for (pkg in l) { val pic = ImageView(this).apply { setImageBitmap(Players.icon(this@WidgetSetup, pkg, px(40f), false)) }
+                pickRow.addView(choice(pic, 40f, pkg == cur, Players.label(this, pkg)) {
+                    if (pkg != Players.shown(this)) { Players.setLast(this, pkg); WidgetPlugin.playerChanged(pkg); MusicWidget.render(this, true) }
+                    pickRow.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); appPaint(); pickRow.visibility = View.GONE }) }
+            pickRow.addView(ImageView(this).apply { setImageResource(R.drawable.w_set); setColorFilter(muted); setPadding(px(12f), px(12f), px(12f), px(12f))
+                contentDescription = getString(R.string.w_players)
+                setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("bgc://localhost/players")).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish() } },
+                LinearLayout.LayoutParams(px(48f), px(48f))) }
+        appKey.setOnClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            if (pickRow.visibility == View.VISIBLE) pickRow.visibility = View.GONE else { pickFill(); pickRow.visibility = View.VISIBLE } }
+        appPaint()
+        top.addView(appKey, FrameLayout.LayoutParams(px(44f), px(44f), Gravity.START or Gravity.BOTTOM).apply { bottomMargin = (-3 * d).toInt() })
+        card.addView(pickRow, 1, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8f) })
+        if (intent?.getBooleanExtra("pick", false) == true) { pickFill(); pickRow.visibility = View.VISIBLE }
+
         /* how see-through the widget is: a slider of four stops; while it moves the card here turns as see-through, then
            the cover style */
         paneW.addView(slider(paint { c, w -> Ico.opacity(c, w, muted, d) },

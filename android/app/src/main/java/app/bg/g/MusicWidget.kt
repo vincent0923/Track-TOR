@@ -32,7 +32,7 @@ open class MusicWidget : AppWidgetProvider() {
         super.onReceive(ctx, intent)
         val a = intent.action ?: return
         if (!a.startsWith(ACT)) return
-        val c = controller(ctx) ?: return
+        val c = Players.target(ctx) ?: controller(ctx) ?: return
         val t = c.transportControls
         when (a.removePrefix(ACT)) {
             "prev" -> t.skipToPrevious(); "next" -> t.skipToNext()
@@ -45,11 +45,11 @@ open class MusicWidget : AppWidgetProvider() {
         private var lastKey = ""
 
         fun granted(ctx: Context) = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
-        private fun controllers(ctx: Context): List<MediaController> = if (!granted(ctx)) emptyList() else runCatching {
+        fun sessions(ctx: Context): List<MediaController> = if (!granted(ctx)) emptyList() else runCatching {
             ctx.getSystemService(MediaSessionManager::class.java).getActiveSessions(ComponentName(ctx, MediaListener::class.java)) }.getOrDefault(emptyList())
         fun playing(c: MediaController) = c.playbackState?.state.let { it == PlaybackState.STATE_PLAYING || it == PlaybackState.STATE_BUFFERING }
         /* the session playing, else the latest one that has a song */
-        fun controller(ctx: Context): MediaController? { val l = controllers(ctx)
+        fun controller(ctx: Context): MediaController? { val l = sessions(ctx)
             return l.firstOrNull { playing(it) } ?: l.firstOrNull { it.metadata != null } }
         fun title(m: MediaMetadata?) = m?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
         fun artist(m: MediaMetadata?) = m?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)
@@ -68,20 +68,24 @@ open class MusicWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(ctx)
             val big = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidget::class.java)); val mini = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetMini::class.java))
             if (big.isEmpty() && mini.isEmpty()) return
-            val ok = granted(ctx); val c = if (ok) controller(ctx) else null; val m = c?.metadata
+            val ok = granted(ctx); val c = if (ok) Players.target(ctx) else null; val m = c?.metadata
+            /* the music app it's for (playing, or the one play would start), in grey beside the song's name */
+            val pk = if (ok) Players.shown(ctx) else null
+            /* a favourite playing becomes the one last used */
+            if (c != null && playing(c) && c.packageName in Players.fav(ctx) && c.packageName != Players.last(ctx)) { Players.setLast(ctx, c.packageName); WidgetPlugin.playerChanged(c.packageName) }
             val title = title(m); val artist = artist(m)
             val art = m?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) }
             val on = c != null && playing(c); val sk = songKey(c)
-            val k = listOf(ok, c?.packageName, title, artist, on, art?.let { System.identityHashCode(it) }, Wg.style(ctx), Wg.md(ctx, sk), Wg.lysub(ctx),
+            val k = listOf(ok, c?.packageName, pk, title, artist, on, art?.let { System.identityHashCode(it) }, Wg.style(ctx), Wg.md(ctx, sk), Wg.lysub(ctx),
                 ctx.getSharedPreferences("bgw", 0).all.hashCode(), ctx.resources.configuration.uiMode, big.size, mini.size).joinToString("|")
             if (!force && k == lastKey) return; lastKey = k
             val sq = art?.let { runCatching { val s = minOf(it.width, it.height); val b = Bitmap.createBitmap(it, (it.width - s) / 2, (it.height - s) / 2, s, s)
                 if (s > 400) Bitmap.createScaledBitmap(b, 400, 400, true) else b }.getOrNull() }
-            val S = Song(ok, title, artist, sq, on, sk)
+            val S = Song(ok, title, artist, sq, on, sk, pk)
             if (big.isNotEmpty()) { val v = build(ctx, S, true); for (id in big) runCatching { mgr.updateAppWidget(id, v) } }
             if (mini.isNotEmpty()) { val v = build(ctx, S, false); for (id in mini) runCatching { mgr.updateAppWidget(id, v) } }
         }
-        private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String)
+        private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String, val app: String?)
 
         /* a colour from the resources, kept as a reference on Android 12 and later so the launcher follows light / dark itself */
         private fun col(ctx: Context, v: RemoteViews, id: Int, method: String, res: Int) {
@@ -106,7 +110,15 @@ open class MusicWidget : AppWidgetProvider() {
             else v.setInt(R.id.w_lyric, "setColorFilter", Wg.alpha(cs.ink, .45f))
             if (big) v.setOnClickPendingIntent(R.id.w_prev, key(ctx, "prev"))
             v.setOnClickPendingIntent(R.id.w_next, key(ctx, "next"))
-            v.setOnClickPendingIntent(R.id.w_toggle, key(ctx, "toggle")); v.setOnClickPendingIntent(R.id.w_lyric, tap(ctx, "lyric"))
+            /* playing: paused right here; otherwise play goes through WidgetTap, which may start or open the player (Players.play) */
+            v.setOnClickPendingIntent(R.id.w_toggle, if (s.playing) key(ctx, "toggle") else tap(ctx, "play"))
+            val ai = if (!big) null else s.app?.let { Players.icon(ctx, it, (28 * minOf(d, 3f)).toInt(), true) }
+            if (big) v.setViewVisibility(R.id.w_player, if (ai != null) android.view.View.VISIBLE else android.view.View.GONE)
+            if (ai != null) { v.setImageViewBitmap(R.id.w_player, ai); v.setInt(R.id.w_player, "setImageAlpha", 200)
+                v.setContentDescription(R.id.w_player, s.app?.let { Players.label(ctx, it) })
+                v.setOnClickPendingIntent(R.id.w_player, PendingIntent.getActivity(ctx, 9, Intent(ctx, WidgetSetup::class.java).putExtra("pick", true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
+ v.setOnClickPendingIntent(R.id.w_lyric, tap(ctx, "lyric"))
             /* the gear: the settings. Taps off the keys land on w_catch, under everything, and do nothing (the widget itself
                isn't made a key, which some launchers press down whole) */
             v.setOnClickPendingIntent(R.id.w_catch, key(ctx, "noop"))

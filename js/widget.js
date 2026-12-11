@@ -147,6 +147,23 @@
   window.wLyKnown = key => { const w = W(); if(!w || !info) return Promise.resolve(null);
     return w.lyknown({ key }).then(o => o && o.r && Array.isArray(o.r.lines) && o.r.lines.length ? o.r : null).catch(() => null); };
 
+  /* the players, both ways: the favourites, what the page offers to switch among and the one last switched to go to
+     the widget (its play key wakes that one, Players.kt); one switched to or started there comes back ("player") */
+  let plK = "";
+  async function plPush(){
+    const w = W(); if(!w || !info || typeof sysFav !== "function") return;
+    const fav = sysFav(); let list = fav;
+    if(!fav.length && typeof sysPlayers === "function"){ try{ list = (await sysPlayers()).slice().sort((a, b) => sysRank(a) - sysRank(b)).slice(0, 5).map(p => p.pkg); }catch(e){ list = []; } }
+    const last = (typeof sysPref === "function" && sysPref()) || "";
+    const k = JSON.stringify([fav, list, last]); if(k === plK) return; plK = k;
+    w.players({ fav, list, last }).catch(() => { plK = ""; });
+  }
+  function plAdopt(pkg){
+    if(!pkg || typeof sysPrefK === "undefined") return;
+    try{ localStorage.setItem(sysPrefK, pkg); }catch(e){}
+    if(typeof spPaint === "function") spPaint();
+  }
+
   async function refresh(){
     const w = W(); if(!w) return;
     try{ info = await w.state(); }catch(e){ info = null; known = true; if(window.LS_SUB && LS_SUB.on && typeof lySub === "function") lySub(); return; }
@@ -158,7 +175,7 @@
     lookK = ""; songK = "";
     tick();
   }
-  function tick(){ if(!info) return; lyPush(); look(); song(); srcPush(); }
+  function tick(){ if(!info) return; lyPush(); look(); song(); srcPush(); plPush(); }
 
   window.addEventListener("load", () => {
     const w = W(); if(!w){ known = true; if(window.LS_SUB && LS_SUB.on && typeof lySub === "function") lySub(); return; }
@@ -166,6 +183,7 @@
     try{ w.addListener("lysrc", e => srcAdopt(e)); }catch(e){}
     try{ w.addListener("lypick", e => e && pickApply(e.key, e.r)); }catch(e){}
     try{ w.addListener("lylook", e => lookApply(e)); }catch(e){}
+    try{ w.addListener("player", e => plAdopt(e && e.pkg)); }catch(e){}
     setTimeout(refresh, 1500);
     setInterval(tick, 1500);
     document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });
