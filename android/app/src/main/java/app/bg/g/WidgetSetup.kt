@@ -399,13 +399,15 @@ class Steps(ctx: android.content.Context, private val n: Int, private var at: In
 /* the settings' small icons, drawn in the ink (w: the icon's size) */
 object Ico {
     private fun pen(c: Int, d: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = 1.6f * d; strokeJoin = Paint.Join.ROUND }
-    /* a circle, the left half dashed, the right half filled (cx, cy, r: where and how big) */
+    /* a circle, the left half dashed, the right half filled (cx, cy, r: where and how big): seven short round dashes spaced
+       evenly from top to bottom, on the same edge as the filled half */
     fun half(c: Canvas, cx: Float, cy: Float, r: Float, ink: Int, d: Float) {
-        val o = RectF(cx - r, cy - r, cx + r, cy + r)
-        c.drawArc(o, -90f, 180f, true, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink })
-        val dash = (Math.PI * r / 7).toFloat()
-        c.drawArc(o, 90f, 180f, false, pen(ink, d).apply { strokeWidth = 1.2f * d; strokeCap = Paint.Cap.ROUND
-            pathEffect = android.graphics.DashPathEffect(floatArrayOf(dash * .55f, dash * .45f), 0f) }) }
+        val sw = 1.3f * d; val o = RectF(cx - r, cy - r, cx + r, cy + r)
+        val f = RectF(o).apply { inset(-sw / 2, -sw / 2) }
+        c.drawArc(f, -90f, 180f, true, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink })
+        val seg = (Math.PI * r / 7).toFloat(); val on = seg * .35f
+        c.drawArc(o, 90f, 180f, false, pen(ink, d).apply { strokeWidth = sw; strokeCap = Paint.Cap.ROUND
+            pathEffect = android.graphics.DashPathEffect(floatArrayOf(on, seg - on), -(seg - on) / 2) }) }
     fun opacity(c: Canvas, w: Float, ink: Int, d: Float) = half(c, w / 2, w / 2, w * .34f, ink, d)
     /* a dot in the colour chosen, ringed */
     fun colour(c: Canvas, w: Float, col: Int, ink: Int, d: Float, auto: Boolean = false) { val r = w * .34f
@@ -413,9 +415,14 @@ object Ico {
         /* following light and dark: half white, half black */
         if (auto) c.drawArc(RectF(w / 2 - r, w / 2 - r, w / 2 + r, w / 2 + r), 90f, 180f, true, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1C1C1E.toInt() })
         c.drawCircle(w / 2, w / 2, r, pen(Wg.alpha(ink, .5f), d)) }
-    /* the see-through circle with Aa at its foot: how dark behind the words */
-    fun backing(c: Canvas, w: Float, ink: Int, d: Float) { half(c, w / 2, w * .3f, w * .22f, ink, d)
-        aa(c, w / 2, 0f, w * 1.02f, w * .4f, ink) }
+    /* the see-through circle with a small Aa over its lower right, cut clear around the letters: how strong behind the words */
+    fun backing(c: Canvas, w: Float, ink: Int, d: Float) { val l = c.saveLayer(0f, 0f, w, w, null)
+        half(c, w * .4f, w * .4f, w * .3f, ink, d)
+        val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = w * .4f; textAlign = Paint.Align.RIGHT; isFakeBoldText = true }
+        val base = w - t.fontMetrics.descent
+        c.drawText("Aa", w, base, Paint(t).apply { style = Paint.Style.STROKE; strokeWidth = 2.6f * d; strokeJoin = Paint.Join.ROUND
+            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR) })
+        c.drawText("Aa", w, base, t.apply { color = ink }); c.restoreToCount(l) }
     /* Aa: the words' size */
     fun size(c: Canvas, w: Float, ink: Int) = aa(c, w * .5f, w * .5f, w * .72f, w * .5f, ink)
     private fun aa(c: Canvas, cx: Float, @Suppress("UNUSED_PARAMETER") cy: Float, base: Float, sz: Float, ink: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = sz; textAlign = Paint.Align.CENTER }
