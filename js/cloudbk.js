@@ -53,7 +53,7 @@ async function fbSeal(c,csv){if(!c.pin)return JSON.stringify(csv);const iv=crypt
   const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},(await fbLock(c)).key,new TextEncoder().encode(csv));return JSON.stringify({v:1,iv:b64(iv),ct:b64(ct)})}
 async function fbOpen(c,v){if(!v)return "";if(typeof v==="string")return v;
   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(v.iv)},(await fbLock(c)).key,unb64(v.ct));return new TextDecoder().decode(pt)}
-async function fbKeys(c){const r=await http((await fbBaseOf(c))+".json?shallow=true&"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return Object.keys(JSON.parse(r.text)||{}).sort()}
+async function fbKeys(c){const r=await http((await fbBaseOf(c))+".json?shallow=true&"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return Object.keys(JSON.parse(r.text)||{}).filter(x=>/^\d{8}$/.test(x)).sort()}
 /* Google Drive through the app's sign-in: the Drive API with a token the phone hands over (silent: no screen, for
    the backups that run by themselves) */
 const GDN=()=>IN_APP&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.GDrive;
@@ -70,7 +70,7 @@ async function gDir(c,silent){if(c.dir)return c.dir;let f=(await (await gApi(gq(
   const all=cfg();if(all.gd){all.gd.dir=f.id;save(all)}c.dir=f.id;return f.id}
 /* the folder was deleted in Drive: forget it, the next backup makes a new one */
 async function gFiles(c,silent){const d=await gDir(c,silent);let r;try{r=await (await gApi(gq("'"+d+"' in parents and trashed=false")+"&orderBy=name desc",null,silent)).json()}
-  catch(e){if(/404/.test(e.message)){const all=cfg();if(all.gd){delete all.gd.dir;save(all)}delete c.dir}throw e}return r.files||[]}
+  catch(e){if(/404/.test(e.message)){const all=cfg();if(all.gd){delete all.gd.dir;save(all)}delete c.dir}throw e}return (r.files||[]).filter(f=>/\.csv$/.test(f.name))}
 const GD_OAUTH={
   ping:async c=>{await gToken(false);await gDir(c,false)},
   put:async(c,csv)=>{const n="薄g-"+ymd()+".csv",fs=await gFiles(c,true),same=fs.find(f=>f.name===n);
@@ -102,11 +102,54 @@ const SV={
     one:async(c,id)=>{const r=await http((await fbBaseOf(c))+"/"+id+".json?"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return fbOpen(c,JSON.parse(r.text))},
     get:async c=>{const k=(await fbKeys(c)).pop();if(!k)return "";const r=await http((await fbBaseOf(c))+"/"+k+".json?"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return fbOpen(c,JSON.parse(r.text))}}};
 
+/* privacy backup (off by default; per phone, tracktor-cloud .priv {on, pin}): the sign-ins kept only on this phone
+   (COROS, Strava, Spotify, the AI key for photo logging) go up too, locked (AES-GCM) in a copy of their own next to the
+   archives, never inside one, so an archive stays a plain record any AI can read and the locked copy is unreadable
+   without the code. Firebase with a code: locked with that code's key, at /bg/<drawer>/k; Google Drive (the app's
+   sign-in) or Firebase without a code: a 6-digit code of its own (PBKDF2), 「薄g-密钥.bin」 / /bg/k. Restoring an archive
+   brings them back too, asking for the code when this phone doesn't know it, so nothing has to be connected again
+   (Health Connect is the phone's own permission and is asked again). Turned off, the cloud copy is deleted */
+const PRIV_KEYS=["tracktor-coros-token","tracktor-coros-region","tracktor-strava","tracktor-strava-cid","tracktor-strava-sec","tracktor-sp","tracktor-sp-cid","tracktor-ai"];
+const PFILE="薄g-密钥.bin";
+const priv=()=>cfg().priv||{};
+const privCan=k=>{const c=cfg()[k];return !!c&&(k==="fb"||!!c.oauth)};
+const PKS=new Map();
+async function pinKey(pin){if(PKS.has(pin))return PKS.get(pin);const enc=new TextEncoder(),base=await crypto.subtle.importKey("raw",enc.encode(pin),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:enc.encode("bG secrets"),iterations:100000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);PKS.set(pin,key);return key}
+/* the key for place k: Firebase's own when it has a code, else the privacy code's (null: not known on this phone) */
+async function privKey(k,pin){const c=cfg()[k];if(!pin&&k==="fb"&&c&&c.pin)return (await fbLock(c)).key;pin=pin||priv().pin;return pin?pinKey(pin):null}
+const privNeedsPin=k=>!(k==="fb"&&cfg().fb&&cfg().fb.pin);
+function privData(){const ls={};PRIV_KEYS.forEach(x=>{try{const v=localStorage.getItem(x);if(v!=null)ls[x]=v}catch(e){}});return {v:1,ls}}
+async function privSeal(key,txt){const iv=crypto.getRandomValues(new Uint8Array(12));return {v:1,iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(txt)))}}
+async function privOpen(key,v){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(v.iv)},key,unb64(v.ct))))}
+const gFind=async(c,silent)=>{const d=await gDir(c,silent);return ((await (await gApi(gq("'"+d+"' in parents and name='"+PFILE+"' and trashed=false"),null,silent)).json()).files||[])[0]};
+const PS={
+  fb:{put:async(c,v)=>{const r=await http((await fbBaseOf(c))+"/k.json?"+fbAuth(c),"PUT",JSON.stringify(v));if(r.status!==200)throw new Error("HTTP "+r.status)},
+    get:async c=>{const r=await http((await fbBaseOf(c))+"/k.json?"+fbAuth(c));if(r.status!==200)throw new Error("HTTP "+r.status);return JSON.parse(r.text)||null},
+    del:async c=>{await http((await fbBaseOf(c))+"/k.json?"+fbAuth(c),"DELETE")}},
+  gd:{put:async(c,v)=>{const f=await gFind(c,true),body=JSON.stringify(v);
+      if(f)await gApi(UAPI+"/"+f.id+"?uploadType=media",{method:"PATCH",headers:{"Content-Type":"application/octet-stream"},body},true);
+      else{const b="bg"+rand(),meta=JSON.stringify({name:PFILE,parents:[await gDir(c,true)],mimeType:"application/octet-stream"});
+        await gApi(UAPI+"?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},
+          body:"--"+b+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+meta+"\r\n--"+b+"\r\nContent-Type: application/octet-stream\r\n\r\n"+body+"\r\n--"+b+"--"},true)}},
+    get:async c=>{const f=await gFind(c,false);return f?JSON.parse(await (await gApi(DAPI+"/"+f.id+"?alt=media",null,false)).text()):null},
+    del:async c=>{const f=await gFind(c,true);if(f)await gApi(DAPI+"/"+f.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({trashed:true})},true)}}};
+/* up when the sign-ins changed since the last copy there (force: now) */
+async function privPut(k,force){if(!priv().on||!privCan(k))return;const txt=JSON.stringify(privData()),sig=hash(txt),c=cfg();if(!force&&c[k].psig===sig)return;
+  const key=await privKey(k);if(!key)return;await PS[k].put(c[k],await privSeal(key,txt));const c2=cfg();if(c2[k]){c2[k].psig=sig;save(c2)}}
+async function privOff(){const all=cfg();delete all.priv;["gd","fb"].forEach(k=>{if(all[k])delete all[k].psig});save(all);
+  for(const k of ["gd","fb"])if(on(k)&&privCan(k))try{await PS[k].del(cfg()[k])}catch(e){}}
+/* restoring on a phone: the locked sign-ins, if there are any (null: none; "pin": the code is needed; true: back) */
+async function privGet(k,pin){let v;try{v=await PS[k].get(cfg()[k])}catch(e){return null}if(!v||!v.ct)return null;
+  const key=await privKey(k,pin);if(!key)return "pin";let d;try{d=await privOpen(key,v)}catch(e){return "pin"}
+  Object.keys(d.ls||{}).forEach(x=>{if(PRIV_KEYS.includes(x))try{localStorage.setItem(x,d.ls[x])}catch(e){}});
+  const all=cfg();all.priv={on:1};if(pin)all.priv.pin=pin;else if(priv().pin)all.priv.pin=priv().pin;save(all);return true}
+
 /* back up to each connected place whose last copy is older than the records (force: now, whatever changed) */
 let busy=null;
 function cloudBackup(force){if(busy)return busy;const ks=["gd","fb"].filter(on);if(!ks.length||typeof archiveCsv!=="function")return Promise.resolve(null);
   busy=(async()=>{const csv=archiveCsv(),sig=hash(csv.split("\r\n").slice(2).join("\n"));let ok=null;
-    for(const k of ks){const c=cfg();if(!c[k]||(!force&&(c[k].sig===sig||Date.now()-(c[k].try||0)<120e3)))continue;c[k].try=Date.now();save(c);
+    for(const k of ks){try{await privPut(k,force)}catch(e){}const c=cfg();if(!c[k]||(!force&&(c[k].sig===sig||Date.now()-(c[k].try||0)<120e3)))continue;c[k].try=Date.now();save(c);
       try{await SV[k].put(c[k],csv);const c2=cfg();if(c2[k]){c2[k].sig=sig;c2[k].at=Date.now();delete c2[k].err;save(c2)}markBackedUp();ok=ok!==false}
       catch(e){const c2=cfg();if(c2[k]){c2[k].err=String(e&&e.message||e).slice(0,120);save(c2)}ok=false}}
     return ok})().finally(()=>{busy=null});return busy}
@@ -126,11 +169,27 @@ const empty=()=>!Object.values(state.sessions||{}).some(s=>s&&s.done)&&!Object.k
 function panel(k){return on(k)?connected(k):k==="gd"&&GDN()?gSetup():setup(k,cfg()[k]||{})}
 function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
   const S=p1Sheet(s.name,srcHead(s.mark(),s.name,c.err?esc(T("上次备份没成功：","The last backup failed: ")+c.err):c.at?T("上次备份 ","Last backup ")+when(c.at):"",
-      k==="gd"?T("记录一有变化就自动存一份到你 Google Drive 的「薄g 备份」文件夹，一天一份，留最近 30 天。文件是存档表格，Google 表格能直接打开。断开（链条）不会删掉已经存的文件。","Whenever your records change, a copy goes to the 「薄g 备份」 folder in your Google Drive: one a day, the latest 30 kept. Each is the archive spreadsheet; Google Sheets opens it. Disconnecting (the chain) leaves the saved files alone.")
-        :T("记录一有变化就自动存一份到你自己的 Firebase 数据库，一天一份，留最近 30 天。数据库网址和密钥只存在这台手机上。断开（链条）不会删掉已经存的备份。","Whenever your records change, a copy goes to your own Firebase database: one a day, the latest 30 kept. The address and secret stay on this phone. Disconnecting (the chain) leaves the saved copies alone."))
+      (privCan(k)?T("隐私备份：高驰、Strava、Spotify 的登录和 AI 拍照记账的密钥也加密存一份（和存档分开，没有密码打不开），换手机从云端恢复后不用重新连接；Health Connect 要在新手机上再允许一次。"+(privNeedsPin(k)?"打开时设一个 6 位数字密码，恢复时要输入；忘了就取不回。":"用的是这个数据库的 6 位密码。")+"关掉会删掉云端那份。","Private backup: the COROS, Strava and Spotify sign-ins and the photo-logging AI key are saved too, locked (apart from the archive, unreadable without the code), so after restoring on a new phone nothing needs connecting again; Health Connect asks once more on the new phone. "+(privNeedsPin(k)?"Turning it on asks for a 6-digit code, needed to restore; forget it and they can't be recovered. ":"It uses this database's 6-digit code. ")+"Turning it off deletes the cloud copy. "):"")+(k==="gd"?T("记录一有变化就自动存一份到你 Google Drive 的「薄g 备份」文件夹，一天一份，留最近 30 天。文件是存档表格，Google 表格能直接打开。断开（链条）不会删掉已经存的文件。","Whenever your records change, a copy goes to the 「薄g 备份」 folder in your Google Drive: one a day, the latest 30 kept. Each is the archive spreadsheet; Google Sheets opens it. Disconnecting (the chain) leaves the saved files alone.")
+        :T("记录一有变化就自动存一份到你自己的 Firebase 数据库，一天一份，留最近 30 天。数据库网址和密钥只存在这台手机上。断开（链条）不会删掉已经存的备份。","Whenever your records change, a copy goes to your own Firebase database: one a day, the latest 30 kept. The address and secret stay on this phone. Disconnecting (the chain) leaves the saved copies alone.")))
     +srcKeys([["data-cbup",ICON.cloud,T("现在备份","Back up now"),1],["data-cbget",DOWN,T("从云端恢复","Restore from the cloud")],["data-cboff data-hold",ICON.unlink,T("断开","Disconnect")]])
+    +(privCan(k)?'<div class="setlist"><button class="opt" type="button" role="switch" data-cbpriv aria-checked="'+!!priv().on+'">'+ICON.lock+'<span class="sp">'+T("隐私备份","Private backup")+'</span><span class="sw" aria-hidden="true"></span></button></div>'
+      +'<div class="cbpin" data-cbpin hidden><span class="pastef"><input id="cbpp" data-sel type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" aria-label="'+T("6 位数字密码","6-digit code")+'"></span></div>':'')
     +'<div class="cbdates" data-cbdates hidden></div><p class="calc-msg" data-cbm hidden></p><button class="btn wide" type="button" data-cbyes data-hold hidden>'+T("导入","Import")+'</button>','<span></span>');srcBind(S);
   const redraw=()=>{if(S.m.isConnected){S.m.remove();connected(k)}};
+  /* the privacy switch: on at once with Firebase's code, else once a 6-digit code is typed; the same field asks for
+     the code when a restore finds locked sign-ins it can't open */
+  const pv=S.q("[data-cbpriv]"),pinBox=S.q("[data-cbpin]"),pinIn=S.q("#cbpp");let pinFor=null;
+  const askPin=fn=>{pinFor=fn;pinIn.value="";pinBox.hidden=false;pinIn.focus()};
+  if(pinIn)pinIn.addEventListener("input",async()=>{pinIn.value=pinIn.value.replace(/\D/g,"").slice(0,6);if(pinIn.value.length<6||!pinFor)return;pinIn.blur();
+    const f=pinIn.closest(".pastef");f.classList.add("ai-busy");const ok=await pinFor(pinIn.value);f.classList.remove("ai-busy");
+    if(ok){pinBox.hidden=true;pinFor=null}else{buzz([20,30,20]);f.classList.remove("hnudge");void f.offsetWidth;f.classList.add("hnudge");pinIn.value="";pinIn.focus()}});
+  const privOn=async pin=>{const all=cfg();all.priv={on:1};if(pin)all.priv.pin=pin;save(all);pv.setAttribute("aria-checked","true");pv.classList.add("busy");
+    try{for(const x of ["gd","fb"])if(on(x))await privPut(x,true);SFX.tap();okTick()}catch(e){toast(T("备份没成功：","Backup failed: ")+(e&&e.message||e))}pv.classList.remove("busy");return true};
+  if(pv)pv.addEventListener("click",async()=>{buzz(8);if(pv.classList.contains("busy"))return;
+    if(priv().on){pv.setAttribute("aria-checked","false");pinBox.hidden=true;await privOff();return}
+    if(privNeedsPin(k)&&!priv().pin)askPin(privOn);else privOn()});
+  /* turned on elsewhere with Firebase's code: here it still needs one of its own */
+  if(pv&&priv().on&&privNeedsPin(k)&&!priv().pin)askPin(privOn);
   S.q("[data-cbup]").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("spin");const ok=await cloudBackup(true);
     if(ok){SFX.done();if(typeof celebrate==="function")celebrate(4,0)}else{const c2=cfg()[k];toast(c2&&c2.err?T("备份没成功：","Backup failed: ")+c2.err:T("备份没成功","Backup failed"))}redraw()});
   /* restore: the days kept in the cloud as a row of dates, newest first and already picked; picking one reads it and
@@ -148,7 +207,12 @@ function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
       row.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{buzz(6);pick(list[+x.dataset.i],x)}));pick(list[0],row.querySelector("button"));return}
     if(!j){if(!autoGet)toast(T("云端还没有备份","No backup in the cloud yet"));return}show(j)};
   S.q("[data-cbget]").addEventListener("click",()=>{buzz(8);get()});
-  S.q("[data-cbyes]").addEventListener("click",()=>{if(!pending)return;p1Import(pending);const c2=cfg();if(c2[k]){c2[k].sig="";save(c2)}S.close()});
+  /* the archive in, then the locked sign-ins with it (asking for the code if this phone doesn't know it); with them back
+     the app starts again so everything picks them up */
+  const back=()=>{SFX.done();okTick();setTimeout(()=>location.reload(),900)};
+  S.q("[data-cbyes]").addEventListener("click",async()=>{if(!pending)return;p1Import(pending);pending=null;S.q("[data-cbyes]").hidden=true;const c2=cfg();if(c2[k]){c2[k].sig="";save(c2)}
+    if(!privCan(k))return S.close();const r=await privGet(k);if(r===true)return back();if(r!=="pin")return S.close();
+    askPin(async pin=>{const r2=await privGet(k,pin);if(r2===true){back();return true}return false})});
   S.q("[data-cboff]").addEventListener("click",()=>{const c2=cfg();delete c2[k];save(c2);toast(T("已断开 ","Disconnected from ")+s.name);S.close()});
   if(autoGet)get()}
 /* not connected: step by step, links that open the right page, copy and paste keys, and a check as soon as

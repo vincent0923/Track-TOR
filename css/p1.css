@@ -470,6 +470,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .steps>li::before{content:counter(st);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--on-ac);display:grid;place-items:center;font:700 13px/1 var(--num)}
 .steps>li>b{font-weight:600;line-height:1.45}
 .steps .muted{font-size:13px;line-height:1.5}
+.cbpin{padding:4px 0}
 .cbdates{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}
 .cbdates button{flex:none;min-width:64px;height:44px;padding:0 12px;border-radius:999px;background:var(--sub);color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap}
 .cbdates button.on{box-shadow:inset 0 0 0 2px var(--ac);color:var(--ac)}

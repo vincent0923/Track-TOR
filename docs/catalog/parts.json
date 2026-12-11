@@ -489,7 +489,8 @@
    "cprow",
    "shimg",
    "cbpair",
-   "cbdates"
+   "cbdates",
+   "cbpin"
   ],
   "screen": true
  },
