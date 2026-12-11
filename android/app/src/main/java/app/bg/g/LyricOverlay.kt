@@ -94,18 +94,13 @@ object LyricOverlay {
         p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = (Wg.lyY(c) * H - dp(c, 30f)).toInt()
         runCatching { wm(c).addView(b, p) }.onFailure { return }
 
-        /* the grip: six dots on a small dark tab at the left edge, level with the lyrics */
+        /* the grip: six dots on a small dark tab at the left or right edge (Wg.lySide), level with the lyrics */
         val gw = dp(c, 22f).toInt(); val gh = dp(c, 48f).toInt()
-        val g = object : View(c) {
-            val dot = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xE6FFFFFF.toInt() }
-            override fun onDraw(cv: android.graphics.Canvas) { super.onDraw(cv)
-                val r = dp(c, 1.8f); val x0 = width / 2f - dp(c, 2.6f); val x1 = width / 2f + dp(c, 2.6f)
-                for (i in -1..1) { val y = height / 2f + i * dp(c, 5.2f); cv.drawCircle(x0, y, r, dot); cv.drawCircle(x1, y, r, dot) } }
-        }.apply { background = GradientDrawable().apply { setColor(0x80000000.toInt()); val r = dp(c, 12f); cornerRadii = floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f) }
-            contentDescription = c.getString(R.string.w_s_lyric) }
+        val right = Wg.lySide(c) == 1
+        val g = gripView(c, right)
         val q = WindowManager.LayoutParams(gw, gh, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
-        q.gravity = Gravity.TOP or Gravity.START; q.x = 0; q.y = p.y + dp(c, 30f).toInt() - gh / 2
+        q.gravity = Gravity.TOP or (if (right) Gravity.END else Gravity.START); q.x = 0; q.y = p.y + dp(c, 30f).toInt() - gh / 2
         val place = { val bh = if (b.height > 0) b.height else dp(c, 60f).toInt(); q.y = p.y + bh / 2 - gh / 2; runCatching { wm(c).updateViewLayout(g, q) }; Unit }
         var y0 = 0f; var py = 0; var moved = false; var held = false
         val off = Runnable { held = true; g.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); Wg.setLysub(c, false); WidgetPlugin.lysubChanged(false); MusicWidget.render(c, true) }
@@ -121,6 +116,19 @@ object LyricOverlay {
         b.addOnLayoutChangeListener { _, _, t, _, bo, _, ot, _, ob -> if (bo - t != ob - ot) place() }
         box = b; cur = t1; nx = t2; dots = dv; lp = p; grip = g; gp = q; at = -2; atKey = ""; noneKey = ""; main.post(tick)
     }
+    /* the grip's tab: dark, six dots, rounded on the side away from the screen's edge (also the settings' preview) */
+    class Grip(c: Context, right: Boolean) : View(c) {
+        private val d = c.resources.displayMetrics.density
+        private val dot = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xE6FFFFFF.toInt() }
+        var right = right; set(v) { field = v; shape() }
+        private fun shape() { val r = 12 * d
+            background = GradientDrawable().apply { setColor(0x80000000.toInt()); cornerRadii = if (right) floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r) else floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f) } }
+        init { shape(); contentDescription = c.getString(R.string.w_s_lyric) }
+        override fun onDraw(cv: android.graphics.Canvas) { super.onDraw(cv)
+            val r = 1.8f * d; val x0 = width / 2f - 2.6f * d; val x1 = width / 2f + 2.6f * d
+            for (i in -1..1) { val y = height / 2f + i * 5.2f * d; cv.drawCircle(x0, y, r, dot); cv.drawCircle(x1, y, r, dot) } }
+    }
+    fun gripView(c: Context, right: Boolean): View = Grip(c, right)
     private fun hide(c: Context) { main.removeCallbacks(tick); box?.let { runCatching { wm(c).removeView(it) } }; grip?.let { runCatching { wm(c).removeView(it) } }
         box = null; cur = null; nx = null; dots = null; grip = null }
 

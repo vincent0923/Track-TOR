@@ -34,6 +34,9 @@ object Wg {
     /* lyrics over other apps: on or off (null: never set), and the height they sit at, a share of the screen */
     fun lysub(ctx: Context): Boolean? = p(ctx).let { if (it.contains("ly")) it.getBoolean("ly", false) else null }
     fun setLysub(ctx: Context, on: Boolean) { p(ctx).edit().putBoolean("ly", on).apply() }
+    /* which edge the lyrics' grip sits at: 0 left, 1 right */
+    fun lySide(ctx: Context) = p(ctx).getInt("lyside", 0)
+    fun setLySide(ctx: Context, v: Int) { p(ctx).edit().putInt("lyside", v).apply() }
     fun lyY(ctx: Context) = p(ctx).getFloat("lyy", .935f)
     fun setLyY(ctx: Context, y: Float) { p(ctx).edit().putFloat("lyy", y).apply() }
 

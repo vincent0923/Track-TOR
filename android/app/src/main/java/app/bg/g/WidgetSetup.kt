@@ -114,7 +114,7 @@ class WidgetSetup : Activity() {
         val keys = mutableListOf<ImageView>()
         val show = { for ((i, k) in keys.withIndex()) { k.setColorFilter(if (tab == i) ink else muted)
                 k.background = if (tab == i) GradientDrawable().apply { setColor(bg); cornerRadius = 19 * d } else null }
-            paneW.visibility = if (tab == 0) View.VISIBLE else View.GONE; paneL.visibility = if (tab == 1) View.VISIBLE else View.GONE; card.invalidate() }
+            paneW.visibility = if (tab == 0) View.VISIBLE else View.INVISIBLE; paneL.visibility = if (tab == 1) View.VISIBLE else View.INVISIBLE; card.invalidate() }
         for ((i, ic) in listOf(R.drawable.w_tab_widget, R.drawable.w_lyric).withIndex()) {
             val k = ImageView(this).apply { setImageResource(ic); setPadding(px(10f), px(8f), px(10f), px(8f))
                 contentDescription = getString(if (i == 0) R.string.w_s_widget else R.string.w_s_lyric)
@@ -164,9 +164,9 @@ class WidgetSetup : Activity() {
             val names = mapOf("plain" to R.string.w_st_plain, "cd" to R.string.w_st_cd, "md" to R.string.w_st_md, "vinyl" to R.string.w_st_vinyl)
             val r = row().apply { setPadding(0, px(10f), 0, 0) }
             for (k in owned) {
-                val iv = ImageView(this).apply { setImageBitmap(Covers.draw(this@WidgetSetup, k, art, px(64f), true, true, Wg.md(this@WidgetSetup, key), key, look)); scaleType = ImageView.ScaleType.FIT_CENTER }
+                val iv = ImageView(this).apply { setImageBitmap(Covers.draw(this@WidgetSetup, k, art, px(80f), true, true, Wg.md(this@WidgetSetup, key), key, look)); scaleType = ImageView.ScaleType.FIT_CENTER }
                 lateinit var ch: LinearLayout
-                ch = choice(iv, 60f, k == cur, getString(names[k] ?: R.string.w_st_plain)) { Wg.setStyle(this, k); MusicWidget.render(this, true)
+                ch = choice(iv, 74f, k == cur, getString(names[k] ?: R.string.w_st_plain)) { Wg.setStyle(this, k); MusicWidget.render(this, true)
                     for (i in 0 until r.childCount) ((r.getChildAt(i) as LinearLayout).getChildAt(1).background as GradientDrawable).setColor(if (r.getChildAt(i) === ch) ac else 0) }
                 add(r, ch)
             }
@@ -183,6 +183,17 @@ class WidgetSetup : Activity() {
         /* as tall as the biggest size's line, so changing the size never moves the card */
         val fm = Paint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE.last(), resources.displayMetrics) }.fontMetrics
         paneW.addView(prev, LinearLayout.LayoutParams(-1, (fm.descent - fm.ascent).toInt() + px(26f)).apply { topMargin = px(10f) }); hole = prev
+        /* the grip, as over other apps, at the edge chosen (Wg.lySide): a tap on the preview's other half moves it there */
+        val pg = LyricOverlay.gripView(this, Wg.lySide(this) == 1)
+        prev.addView(pg, FrameLayout.LayoutParams(px(22f), px(44f), Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = -px(8f); rightMargin = -px(8f) })
+        prev.post { if (Wg.lySide(this) == 1) pg.translationX = (prev.width - px(22f)).toFloat() }
+        var downX = 0f
+        prev.setOnTouchListener { v, e -> if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) downX = e.x
+            if (e.actionMasked == android.view.MotionEvent.ACTION_UP) { val side = if (downX > v.width / 2f) 1 else 0
+                if (side != Wg.lySide(this)) { Wg.setLySide(this, side); v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    (pg as LyricOverlay.Grip).right = side == 1
+                    pg.animate().translationX(if (side == 1) (v.width - px(22f)).toFloat() else 0f).setDuration(220).start(); LyricOverlay.restyle(this) } }
+            true }
         /* colour, backing, size: four stops each; the preview follows the thumb, the lyrics take it when it settles */
         val prevT = prev.getChildAt(0) as TextView
         val face = { col: Int, bgI: Int, sz: Int -> prevT.setTextColor(Wg.lyColor(this, col))
