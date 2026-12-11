@@ -139,7 +139,9 @@
     }
   }
   /* the lyrics are drawn by the native window, in the App too, once it may draw over other apps */
-  window.wLyOwn = () => !!(info && info.overlay);
+  /* until the App has said whether it may (the first second or so), neither is drawn, so the two never both show */
+  let known = false;
+  window.wLyOwn = () => !known || !!(info && info.overlay);
   window.wLySide = v => { const w = W(); if(w && info) w.lyside({ side: v ? 1 : 0 }).catch(() => {}); };
   /* what the lyrics over other apps already have for a song (a pick, or found while the page wasn't running) */
   window.wLyKnown = key => { const w = W(); if(!w || !info) return Promise.resolve(null);
@@ -147,7 +149,8 @@
 
   async function refresh(){
     const w = W(); if(!w) return;
-    try{ info = await w.state(); }catch(e){ info = null; return; }
+    try{ info = await w.state(); }catch(e){ info = null; known = true; if(window.LS_SUB && LS_SUB.on && typeof lySub === "function") lySub(); return; }
+    known = true;
     if(info.lysub == null) lyPush(); else lyApply(info.lysub, info.y);
     picksAdopt(info.picks); lookApply(info.look);
     if(typeof lySub === "function" && window.LS_SUB && LS_SUB.on) lySub();
@@ -158,7 +161,7 @@
   function tick(){ if(!info) return; lyPush(); look(); song(); srcPush(); }
 
   window.addEventListener("load", () => {
-    const w = W(); if(!w) return;
+    const w = W(); if(!w){ known = true; if(window.LS_SUB && LS_SUB.on && typeof lySub === "function") lySub(); return; }
     try{ w.addListener("lysub", e => lyApply(e && e.on, null)); }catch(e){}
     try{ w.addListener("lysrc", e => srcAdopt(e)); }catch(e){}
     try{ w.addListener("lypick", e => e && pickApply(e.key, e.r)); }catch(e){}
