@@ -98,7 +98,7 @@ class WidgetSetup : Activity() {
             override fun onDraw(c: Canvas) { val r = holeAt(); last = r
                 val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD
                     addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), 24 * d, 24 * d, android.graphics.Path.Direction.CW)
-                    r?.let { addRoundRect(it, 16 * d, 16 * d, android.graphics.Path.Direction.CW) } }
+                    r?.let { addRect(it, android.graphics.Path.Direction.CW) } }
                 c.drawPath(path, pt) }
         }.apply { orientation = LinearLayout.VERTICAL; setWillNotDraw(false)
             setPadding(px(16f), 0, px(16f), px(16f)); isClickable = true }
