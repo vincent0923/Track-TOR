@@ -30,7 +30,6 @@ import android.widget.TextView
 @SuppressLint("StaticFieldLeak")
 object LyricOverlay {
     private val main = Handler(Looper.getMainLooper())
-    private var front = false
     private var box: LinearLayout? = null; private var cur: TextView? = null; private var nx: TextView? = null; private var dots: View? = null
     private var lp: WindowManager.LayoutParams? = null
     private var grip: View? = null; private var gp: WindowManager.LayoutParams? = null
@@ -55,10 +54,11 @@ object LyricOverlay {
         out.sortBy { it.first }; while (out.isNotEmpty() && out[0].second.isEmpty()) out.removeAt(0)
         return if (out.size > 2) out else null }
 
-    fun front(ctx: Context, f: Boolean) { front = f; sync(ctx) }
+    @Suppress("UNUSED_PARAMETER") fun front(ctx: Context, f: Boolean) { sync(ctx) }
     fun sync(ctx: Context) { main.post {
         val c = ctx.applicationContext; app = c; watch(c)
-        val want = Wg.lysub(c) == true && !front && Settings.canDrawOverlays(c)
+        /* one window for the lyrics in and out of the App: the page draws its own subtitles only without this permission */
+        val want = Wg.lysub(c) == true && Settings.canDrawOverlays(c)
         if (want && box == null) show(c) else if (!want && box != null) hide(c) } }
     /* the phone turned light or dark: the colours that follow it are worked out again */
     private var watching = false; private var wasNight: Boolean? = null

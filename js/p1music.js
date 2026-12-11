@@ -465,7 +465,9 @@ function lySide(){try{return localStorage.getItem(PK+"lyside")==="1"?1:0}catch(e
 function lySideSet(v){try{localStorage.setItem(PK+"lyside",v?"1":"")}catch(e){}if(LS_SUB.el)LS_SUB.el.classList.toggle("right",!!v);if(window.wLySide)wLySide(v)}
 var LS_SUB={on:(()=>{try{return localStorage.getItem(PK+"lysub")==="1"}catch(e){return false}})(),y:(()=>{try{return +localStorage.getItem(PK+"lysuby")||.935}catch(e){return .935}})(),el:null,t:0,at:-2,key:""};
 function lySubToggle(){LS_SUB.on=!LS_SUB.on;try{localStorage.setItem(PK+"lysub",LS_SUB.on?"1":"")}catch(e){}SFX.tap();buzz(6);const m=document.getElementById("mini");if(m)m._h="";spPaint();lySub()}
-function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini");clearInterval(LS_SUB.t);
+/* in the App with "display over other apps" allowed, the lyrics over other apps show inside the App too (one window,
+   js/widget.js wLyOwn): the page's own subtitles only where that can't be */
+function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini")&&!(window.wLyOwn&&wLyOwn());clearInterval(LS_SUB.t);
   if(!want){if(LS_SUB.el){LS_SUB.el.remove();LS_SUB.el=null}return}
   if(!LS_SUB.el){const el=LS_SUB.el=document.createElement("div");el.id="lysub";el.setAttribute("aria-live","off");
     el.innerHTML='<i class="ls-grip" role="slider" aria-label="'+T('拖动字幕位置','Drag the subtitles')+'">'+ICON.grip+'</i><p class="ls-cur"></p><p class="ls-nx"></p>';document.body.appendChild(el);

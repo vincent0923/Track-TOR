@@ -138,6 +138,8 @@
       if(window.LS_SUB && LS_SUB.el) LS_SUB.el.classList.toggle("right", !!o.side);
     }
   }
+  /* the lyrics are drawn by the native window, in the App too, once it may draw over other apps */
+  window.wLyOwn = () => !!(info && info.overlay);
   window.wLySide = v => { const w = W(); if(w && info) w.lyside({ side: v ? 1 : 0 }).catch(() => {}); };
   /* what the lyrics over other apps already have for a song (a pick, or found while the page wasn't running) */
   window.wLyKnown = key => { const w = W(); if(!w || !info) return Promise.resolve(null);
@@ -148,6 +150,7 @@
     try{ info = await w.state(); }catch(e){ info = null; return; }
     if(info.lysub == null) lyPush(); else lyApply(info.lysub, info.y);
     picksAdopt(info.picks); lookApply(info.look);
+    if(typeof lySub === "function" && window.LS_SUB && LS_SUB.on) lySub();
     srcAdopt(info.lysrc); if(!srcK && info.lysrc && info.lysrc.t && !(info.lysrc.t > srcT())) srcK = JSON.stringify([info.lysrc.on, info.lysrc.ord || null]);
     lookK = ""; songK = "";
     tick();
