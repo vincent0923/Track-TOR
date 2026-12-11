@@ -32,7 +32,7 @@ function paint(){const b=document.getElementById("meBtn");if(!b)return;const n=u
   b.setAttribute("aria-label",T("设定","Settings")+" · "+T("信箱","Inbox")+" "+n)}
 let openId=null;
 function render(){const l=list(),host=document.getElementById("sheetBody");if(!host)return;
-  host.innerHTML='<div class="sh-h"><h3>'+T("信箱","Inbox")+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
+  host.innerHTML='<div class="sh-h"><h3>'+T("信箱","Inbox")+'</h3></div>'
     +'<div class="inbox">'+l.map(m=>'<div class="letter'+(m.r?'':' new')+(m.id===openId?' open':'')+'"><button class="opt" data-letter="'+m.id+'" aria-expanded="'+(m.id===openId)+'"><i class="lic">'+icon(m)+'</i><span class="sp">'+title(m)+'<small class="muted">'+dayLabel(new Date(m.t).getFullYear()+"-"+pad(new Date(m.t).getMonth()+1)+"-"+pad(new Date(m.t).getDate()))+'</small></span><i class="ldot" aria-hidden="true"></i></button>'
       +(m.id===openId?'<div class="lbody">'+body(m)+'</div>':'')+'</div>').join("")+'</div>'}
 function open(){openId=null;const l=list(),f=l.find(m=>!m.r);if(f){openId=f.id;read(f.id)}openSheet("");render()}

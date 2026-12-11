@@ -123,7 +123,7 @@ const getK=()=>{try{const a=JSON.parse(localStorage.getItem(BK));if(Array.isArra
 /* the panel: the picture in a square window that scrolls, then the range, the kinds as icon toggles, and the keys */
 function openBoard(){let n=getR(),ks=getK(),cv=null;
   const nm=k=>{const c=ARCH_CATS.find(x=>x[0]===k);return T(c[1],c[2])};
-  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3><button class="mini" data-act="close">'+ICON.x+'</button></div>'
+  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3></div>'
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
     +'<div class="seg bdseg" data-bdr>'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
     +'<div class="seg bdseg bdkinds" data-bdk>'+KINDS.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+ks.includes(k)+'" aria-label="'+nm(k)+'">'+ARCH_IC[k]()+'</button>').join("")+'</div>'
