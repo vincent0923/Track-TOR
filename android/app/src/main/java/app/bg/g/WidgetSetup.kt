@@ -38,6 +38,9 @@ class WidgetSetup : Activity() {
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
         d = resources.displayMetrics.density
         root = FrameLayout(this).apply { setOnClickListener { finish() } }
+        /* a thin blur over the wallpaper behind (Android 12 on, where the phone allows it): the preview's window shows it frosted */
+        if (android.os.Build.VERSION.SDK_INT >= 31) { window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
+            window.attributes = window.attributes.apply { blurBehindRadius = (6 * d).toInt() } }
         setContentView(root); draw()
     }
 
@@ -99,7 +102,10 @@ class WidgetSetup : Activity() {
                 val path = android.graphics.Path().apply { fillType = android.graphics.Path.FillType.EVEN_ODD
                     addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), 24 * d, 24 * d, android.graphics.Path.Direction.CW)
                     r?.let { addRect(it, android.graphics.Path.Direction.CW) } }
-                c.drawPath(path, pt) }
+                c.drawPath(path, pt)
+                /* the window isn't clear through: a thin veil of the card over it */
+                r?.let { veil.color = bg; veil.alpha = 70; c.drawRect(it, veil) } }
+            val veil = Paint()
         }.apply { orientation = LinearLayout.VERTICAL; setWillNotDraw(false)
             setPadding(px(16f), 0, px(16f), px(16f)); isClickable = true }
         /* the top: the bar to pull the card down by, the gear, and two tabs: the widget, the lyrics. Changing tab shows
