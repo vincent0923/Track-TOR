@@ -183,8 +183,8 @@ class WidgetSetup : Activity() {
         val lyc = Wg.lyColor(this); val lyA = Wg.LY_BG[Wg.lyBg(this)]; val lyS = Wg.LY_SIZE[Wg.lySize(this)]
         val prev = FrameLayout(this).apply { setPadding(px(8f), px(10f), px(8f), px(10f)) }
         prev.addView(TextView(this).apply { text = getString(R.string.w_ly_sample); setTextColor(lyc); setTextSize(TypedValue.COMPLEX_UNIT_SP, lyS); paint.isFakeBoldText = true
-            setShadowLayer(2 * d, 0f, d, 0x80000000.toInt()); maxLines = 1
-            background = GradientDrawable().apply { setColor(((lyA * 255).toInt()) shl 24); cornerRadius = 12 * d }
+            setShadowLayer(2 * d, 0f, d, Wg.lyShadow(lyc, .5f)); maxLines = 1
+            background = GradientDrawable().apply { setColor(Wg.lyBack(lyc, lyA)); cornerRadius = 12 * d }
             setPadding(px(16f), px(2f), px(16f), px(2f)) }, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         /* as tall as the biggest size's line, so changing the size never moves the card */
         val fm = Paint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE.last(), resources.displayMetrics) }.fontMetrics
@@ -192,7 +192,7 @@ class WidgetSetup : Activity() {
         /* the grip, as over other apps, at the edge chosen (Wg.lySide): a tap on the preview's other half moves it there */
         /* the grip, as over other apps (its backing as dark as the words'), at the edge chosen (Wg.lySide): dragged
            across, or a tap on the preview's other half, moves it there */
-        val pg = LyricOverlay.Grip(this, Wg.lySide(this) == 1, Wg.LY_BG[Wg.lyBg(this)])
+        val pg = LyricOverlay.Grip(this, Wg.lySide(this) == 1, Wg.LY_BG[Wg.lyBg(this)], lyc)
         prev.clipToPadding = false; prev.clipChildren = false
         prev.addView(pg, FrameLayout.LayoutParams(px(22f), px(44f), Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = -prev.paddingLeft })
         val endX = { (prev.width - px(22f)).toFloat() }
@@ -212,16 +212,18 @@ class WidgetSetup : Activity() {
             true }
         /* colour, backing, size: four stops each; the preview follows the thumb, the lyrics take it when it settles */
         val prevT = prev.getChildAt(0) as TextView
-        val face = { col: Int, bgI: Int, sz: Int -> prevT.setTextColor(Wg.lyColor(this, col))
-            (prevT.background as GradientDrawable).setColor(((Wg.LY_BG[bgI] * 255).toInt()) shl 24)
-            pg.backing = Wg.LY_BG[bgI]
+        val face = { col: Int, bgI: Int, sz: Int -> val ink = Wg.lyColor(this, col); prevT.setTextColor(ink)
+            prevT.setShadowLayer(2 * d, 0f, d, Wg.lyShadow(ink, .5f))
+            (prevT.background as GradientDrawable).setColor(Wg.lyBack(ink, Wg.LY_BG[bgI]))
+            pg.backing = Wg.LY_BG[bgI]; pg.ink = ink
             prevT.setTextSize(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE[sz]) }
         var col = Wg.lyCol(this); var bgI = Wg.lyBg(this); var sz = Wg.lySize(this)
-        val colIco = paint { c, w -> Ico.colour(c, w, Wg.lyColor(this, col), muted, d) }
-        fun ly(key: String, n: Int, at: Int, ico: View, desc: Int, set: (Int) -> Unit) = paneW.addView(slider(ico,
-            Steps(this, n, at, ac, well, d, getString(desc), { f -> set(Math.round(f)); face(col, bgI, sz); ico.invalidate() }) { i ->
-                set(i); Wg.setLy(this, key, i); MusicWidget.render(this, true); LyricOverlay.restyle(this) }))
-        ly("lyc", Wg.LY_COL.size, col, colIco, R.string.w_ly_col) { col = it }
+        val colIco = paint { c, w -> Ico.colour(c, w, Wg.lyColor(this, col), muted, d, col == 4) }
+        /* v: the stop to the value kept (the colours are shown in Wg.LY_ORDER) */
+        fun ly(key: String, n: Int, at: Int, ico: View, desc: Int, v: (Int) -> Int = { it }, set: (Int) -> Unit) = paneW.addView(slider(ico,
+            Steps(this, n, at, ac, well, d, getString(desc), { f -> set(v(Math.round(f))); face(col, bgI, sz); ico.invalidate() }) { i ->
+                set(v(i)); Wg.setLy(this, key, v(i)); MusicWidget.render(this, true); LyricOverlay.restyle(this) }))
+        ly("lyc", Wg.LY_ORDER.size, Wg.LY_ORDER.indexOf(col).coerceAtLeast(0), colIco, R.string.w_ly_col, { Wg.LY_ORDER[it] }) { col = it }
         ly("lyb", Wg.LY_BG.size, bgI, paint { c, w -> Ico.backing(c, w, muted, d) }, R.string.w_ly_bg) { bgI = it }
         ly("lys", Wg.LY_SIZE.size, sz, paint { c, w -> Ico.size(c, w, muted) }, R.string.w_ly_size) { sz = it }
 
@@ -406,8 +408,10 @@ object Ico {
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(dash * .55f, dash * .45f), 0f) }) }
     fun opacity(c: Canvas, w: Float, ink: Int, d: Float) = half(c, w / 2, w / 2, w * .34f, ink, d)
     /* a dot in the colour chosen, ringed */
-    fun colour(c: Canvas, w: Float, col: Int, ink: Int, d: Float) { val r = w * .34f
-        c.drawCircle(w / 2, w / 2, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = col })
+    fun colour(c: Canvas, w: Float, col: Int, ink: Int, d: Float, auto: Boolean = false) { val r = w * .34f
+        c.drawCircle(w / 2, w / 2, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (auto) 0xFFFFFFFF.toInt() else col })
+        /* following light and dark: half white, half black */
+        if (auto) c.drawArc(RectF(w / 2 - r, w / 2 - r, w / 2 + r, w / 2 + r), 90f, 180f, true, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1C1C1E.toInt() })
         c.drawCircle(w / 2, w / 2, r, pen(Wg.alpha(ink, .5f), d)) }
     /* the see-through circle with Aa at its foot: how dark behind the words */
     fun backing(c: Canvas, w: Float, ink: Int, d: Float) { half(c, w / 2, w * .3f, w * .22f, ink, d)

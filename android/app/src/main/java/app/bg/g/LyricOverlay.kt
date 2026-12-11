@@ -57,9 +57,15 @@ object LyricOverlay {
 
     fun front(ctx: Context, f: Boolean) { front = f; sync(ctx) }
     fun sync(ctx: Context) { main.post {
-        val c = ctx.applicationContext; app = c
+        val c = ctx.applicationContext; app = c; watch(c)
         val want = Wg.lysub(c) == true && !front && Settings.canDrawOverlays(c)
         if (want && box == null) show(c) else if (!want && box != null) hide(c) } }
+    /* the phone turned light or dark: the colours that follow it are worked out again */
+    private var watching = false; private var wasNight: Boolean? = null
+    private fun watch(c: Context) { if (watching) return; watching = true; wasNight = Wg.night(c)
+        c.registerComponentCallbacks(object : android.content.ComponentCallbacks {
+            override fun onConfigurationChanged(n: android.content.res.Configuration) { val now = Wg.night(c); if (now != wasNight) { wasNight = now; restyle(c) } }
+            @Deprecated("") override fun onLowMemory() {} }) }
     /* the settings changed: drawn again with them */
     fun restyle(ctx: Context) { main.post { val c = ctx.applicationContext; if (box != null) { hide(c); sync(c) } } }
 
@@ -68,13 +74,13 @@ object LyricOverlay {
     @SuppressLint("ClickableViewAccessibility")
     private fun show(c: Context) {
         val col = Wg.lyColor(c); val bgA = Wg.LY_BG[Wg.lyBg(c)]; val sz = Wg.LY_SIZE[Wg.lySize(c)]
-        val pill = { a: Float -> GradientDrawable().apply { setColor(((a * 255).toInt().coerceIn(0, 255)) shl 24); cornerRadius = dp(c, 12f) } }
+        val pill = { a: Float -> GradientDrawable().apply { setColor(Wg.lyBack(col, a)); cornerRadius = dp(c, 12f) } }
         val maxW = (c.resources.displayMetrics.widthPixels - dp(c, 96f)).toInt()
         val t1 = TextView(c).apply { setTextColor(col); textSize = sz; paint.isFakeBoldText = true; gravity = Gravity.CENTER
-            setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), 0x80000000.toInt()); background = pill(bgA); maxWidth = maxW
+            setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), Wg.lyShadow(col, .5f)); background = pill(bgA); maxWidth = maxW
             setPadding(dp(c, 16f).toInt(), dp(c, 2f).toInt(), dp(c, 16f).toInt(), dp(c, 2f).toInt()) }
         val t2 = TextView(c).apply { setTextColor(Wg.alpha(col, .72f)); textSize = sz * .76f; paint.isFakeBoldText = true; gravity = Gravity.CENTER
-            setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), 0x66000000); background = pill(bgA * .6f); maxWidth = maxW
+            setShadowLayer(dp(c, 2f), 0f, dp(c, 1f), Wg.lyShadow(col, .4f)); background = pill(bgA * .6f); maxWidth = maxW
             setPadding(dp(c, 16f).toInt(), dp(c, 1f).toInt(), dp(c, 16f).toInt(), dp(c, 1f).toInt()) }
         /* still looking: three dots breathing on the same backing */
         val dv = object : View(c) {
@@ -97,7 +103,7 @@ object LyricOverlay {
         /* the grip: six dots on a small dark tab at the left or right edge (Wg.lySide), level with the lyrics */
         val gw = dp(c, 22f).toInt(); val gh = dp(c, 48f).toInt()
         val right = Wg.lySide(c) == 1
-        val g = Grip(c, right, bgA)
+        val g = Grip(c, right, bgA, col)
         val q = WindowManager.LayoutParams(gw, gh, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
         q.gravity = Gravity.TOP or (if (right) Gravity.END else Gravity.START); q.x = 0; q.y = p.y + dp(c, 30f).toInt() - gh / 2
@@ -117,14 +123,17 @@ object LyricOverlay {
         box = b; cur = t1; nx = t2; dots = dv; lp = p; grip = g; gp = q; at = -2; atKey = ""; noneKey = ""; main.post(tick)
     }
     /* the grip's tab: dark as the words' backing, six dots, rounded on the side away from the screen's edge (also the settings' preview) */
-    class Grip(c: Context, right: Boolean, backing: Float) : View(c) {
+    class Grip(c: Context, right: Boolean, backing: Float, ink: Int) : View(c) {
         private val d = c.resources.displayMetrics.density
-        private val dot = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = 0xE6FFFFFF.toInt() }
+        private val dot = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        /* the dots in the words' colour, the tab the words' backing (Wg.lyBack) */
+        var ink = ink; set(v) { if (v != field) { field = v; shape() } }
         var right = right; set(v) { if (v != field) { field = v; shape() } }
         /* as dark as the words' backing (Wg.LY_BG) */
         var backing = backing; set(v) { if (v != field) { field = v; shape() } }
         private fun shape() { val r = 12 * d
-            background = GradientDrawable().apply { setColor(((backing * 255).toInt().coerceIn(0, 255)) shl 24); cornerRadii = if (right) floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r) else floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f) } }
+            dot.color = Wg.alpha(ink, .9f); invalidate()
+            background = GradientDrawable().apply { setColor(Wg.lyBack(ink, backing)); cornerRadii = if (right) floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r) else floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f) } }
         init { shape(); contentDescription = c.getString(R.string.w_s_lyric) }
         override fun onDraw(cv: android.graphics.Canvas) { super.onDraw(cv)
             val r = 1.8f * d; val x0 = width / 2f - 2.6f * d; val x1 = width / 2f + 2.6f * d

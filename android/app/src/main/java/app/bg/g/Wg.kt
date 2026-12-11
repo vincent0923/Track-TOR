@@ -53,15 +53,26 @@ object Wg {
     fun coverLook(ctx: Context): Look { val night = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
         val c = cols(ctx); return Look(c.ink, c.muted, c.ink, c.ac, c.bg, night) }
 
-    /* the lyrics' look: colour (LY_COL; 1 is the wallpaper's), backing (LY_BG, how dark behind the words) and size (LY_SIZE, sp) */
-    val LY_COL = intArrayOf(0xFFFFFFFF.toInt(), 0, 0xFFFFE45C.toInt(), 0xFF8CF5C8.toInt())
+    /* the lyrics' look: colour (LY_COL; 1 is the wallpaper's and 4 follows the phone's light or dark, both worked out in
+       lyColor; shown in LY_ORDER), backing (LY_BG, how strong behind the words: dark under light words, light under dark
+       ones, lyBack) and size (LY_SIZE, sp) */
+    val LY_COL = intArrayOf(0xFFFFFFFF.toInt(), 0, 0xFFFFE45C.toInt(), 0xFF8CF5C8.toInt(), 0, 0xFF1C1C1E.toInt(), 0xFFFFA8CF.toInt(), 0xFF8FD3FF.toInt())
+    val LY_ORDER = intArrayOf(4, 0, 5, 1, 2, 3, 6, 7)
     val LY_BG = floatArrayOf(0f, .2f, .38f, .62f)
     val LY_SIZE = floatArrayOf(14f, 17f, 20f, 24f)
-    fun lyCol(ctx: Context) = p(ctx).getInt("lyc", 0).coerceIn(0, LY_COL.size - 1)
+    fun lyCol(ctx: Context) = p(ctx).getInt("lyc", 4).coerceIn(0, LY_COL.size - 1)
     fun lyBg(ctx: Context) = p(ctx).getInt("lyb", 2).coerceIn(0, LY_BG.size - 1)
     fun lySize(ctx: Context) = p(ctx).getInt("lys", 1).coerceIn(0, LY_SIZE.size - 1)
     fun setLy(ctx: Context, what: String, i: Int) { p(ctx).edit().putInt(what, i).apply() }
-    fun lyColor(ctx: Context, i: Int = lyCol(ctx)): Int = if (i == 1) (if (android.os.Build.VERSION.SDK_INT >= 31) ctx.getColor(android.R.color.system_accent1_100) else 0xFFB8D4FF.toInt()) else LY_COL[i]
+    fun night(ctx: Context) = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    fun lyColor(ctx: Context, i: Int = lyCol(ctx)): Int { val n = night(ctx); return when (i) {
+        1 -> if (android.os.Build.VERSION.SDK_INT >= 31) ctx.getColor(if (n) android.R.color.system_accent1_100 else android.R.color.system_accent1_700) else (if (n) 0xFFB8D4FF else 0xFF2F5BA8).toInt()
+        4 -> if (n) 0xFFFFFFFF.toInt() else 0xFF1C1C1E.toInt()
+        else -> LY_COL[i] } }
+    /* light words or dark ones (by luminance): the backing and the shadow are the other way */
+    fun lyLight(ink: Int) = (.2126 * android.graphics.Color.red(ink) + .7152 * android.graphics.Color.green(ink) + .0722 * android.graphics.Color.blue(ink)) / 255 > .5
+    fun lyBack(ink: Int, a: Float): Int = ((a * 255).toInt().coerceIn(0, 255) shl 24) or (if (lyLight(ink)) 0 else 0xFFFFFF)
+    fun lyShadow(ink: Int, a: Float): Int = lyBack(ink, a)
 
     /* the lyric servers (the page's LY_SRC, js/p1music.js): which are on and the order they're asked in (null: the
        page's own, by the song's language), the same as the page's "lysrc" / "lyord", with when they last changed (t),
