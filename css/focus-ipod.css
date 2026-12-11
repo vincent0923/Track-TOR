@@ -14,6 +14,8 @@
 .ip-bar{display:flex;align-items:center;gap:6px;height:26px;padding:0 9px;background:linear-gradient(180deg,#F7F8F9 0%,#E3E6E9 50%,#CFD3D8 100%);border-bottom:1px solid #A9AFB6;font-size:13px}
 .ip-bar b{font-weight:700;color:#2A2D31;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ip-bar .n{font-size:11px;color:#4A4E54;letter-spacing:0}
+/* the corner reading changes on a tap: a finger-sized target around it */
+#ipClock{position:relative;cursor:pointer;white-space:nowrap}#ipClock::after{content:"";position:absolute;inset:-12px -8px}
 .ip-st{display:grid;color:#3E8CF0}.ip-st svg{width:13px;height:13px;fill:currentColor}
 .ip-bat{position:relative;width:24px;height:11px;border-radius:2px;border:1px solid #8E949B;background:linear-gradient(#fff,#E4E6E8);padding:1px}
 .ip-bat::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:3px;border-radius:0 1px 1px 0;background:#8E949B}

@@ -5,7 +5,7 @@
    turn it to go round the moves (on the feel step, to pick the feel); − + (where ⏮ ⏭ sit) change the number; holding
    the centre button fills a check under the set (1.5 s) and does it; MENU swaps to-do and done; ▶II times the set
    of a move in seconds or minutes, and on a move in reps plays or pauses the music (the app never times anyone's rest).
-   The top of the screen shows the clock, as an iPod does ---------- */
+   The top of the screen shows the corner reading (fiText), as an iPod shows the clock ---------- */
 const ipodOn=()=>"ipod" in document.documentElement.dataset;
 const IP_I={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l9 7-9 7z" fill="currentColor"/><path d="M15 5h2.2v14H15zM19 5h2.2v14H19z" fill="currentColor"/></svg>',
   prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2.2v14H3zM13 5v14L5.5 12zM21.5 5v14L14 12z" fill="currentColor"/></svg>',
@@ -19,9 +19,8 @@ function ipNums(){const e=run.p.ex[run.ex],a=run.sets[run.ex],ci=curSet();
   /* a move in reps: the bar is cut into one piece per rep (up to 30) and fills piece by piece */
   const seg=e.unit==="个"&&tg>1&&tg<=30?tg:0;
   return {l:v+'<small>'+U(e.unit)+'</small>',r:d<0?"−"+(-d):d>0?"+"+d:"0",w:seg?Math.min(100,v/tg*100):Math.max(v>0?2:0,Math.min(100,v/Math.max(tg,1)*100)),over:d>0,seg}}
-/* the clock at the top of the screen (hours:minutes) */
-const ipClock=()=>{const d=new Date();return d.getHours()+":"+pad(d.getMinutes())};
-setInterval(()=>{const c=document.getElementById("ipClock");if(c)c.textContent=ipClock()},5000);
+/* the top of the screen: what the focus page's corner shows (fiText: the time full screen, how long, which of the week), a tap for the next */
+const ipClock=()=>fiText();
 function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=run.sets[run.ex],ci=curSet(),
     tot=run.sets.reduce((s,x)=>s+x.length,0),dn=run.sets.reduce((s,x)=>s+x.filter(y=>y.d).length,0),art=ipArt(run.ex),
     m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),nb=ipNums(),feel=run.askFeel!=null;

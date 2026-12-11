@@ -23,8 +23,22 @@ function startRun(sid){const p=BYID[sid],doc=sessionDoc(sid),pb=pullSeries();
   run={sid,p,doc,sets:p.ex.map(e=>doc.sets[e.id]),ex:0,t0:Date.now(),best0:pb.length?Math.max(...pb.map(x=>x.y)):0,coins0:coinTotal()};
   run.ex=Math.max(0,run.sets.findIndex(a=>a.some(x=>!x.d)));
   const f=$("#focus");f.classList.add("on");document.documentElement.classList.add("infocus");f.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
-  clearInterval(clockT);clockT=setInterval(()=>{const el=$("#fTime");if(el){const s=Math.floor((Date.now()-run.t0)/1000);el.textContent=Math.floor(s/60)+":"+pad(s%60)}},1000);
+  clearInterval(clockT);clockT=setInterval(fiPaint,1000);
   renderFocus()}
+/* the focus page's corner: how long since starting, which session of the week this is (Monday to Sunday), and, full
+   screen only (the phone's own clock hidden), the time now; a tap goes to the next, remembered (tracktor-p1-finfo).
+   #fTime, or the iPod screen's #ipClock */
+const FI_K=PK+"finfo";
+function fiModes(){return IN_APP&&typeof fullOn==="function"&&fullOn()?["clock","run","week"]:["run","week"]}
+function fiMode(){const m=fiModes();let v="";try{v=localStorage.getItem(FI_K)||""}catch(e){}return m.includes(v)?v:m[0]}
+function fiText(){const m=fiMode();
+  if(m==="clock"){const d=new Date();return d.getHours()+":"+pad(d.getMinutes())}
+  if(m==="week"){const ws=weekStart(new Date()),w=ws.getFullYear()+"-"+pad(ws.getMonth()+1)+"-"+pad(ws.getDate());let n=0;
+    Object.values(state.sessions).forEach(x=>{if(x&&x.done&&x.date&&x.date>=w&&!(run&&x===run.doc))n++});return T("本周第 "+(n+1)+" 练","Week's no. "+(n+1))}
+  const s=run?Math.floor((Date.now()-run.t0)/1000):0;return Math.floor(s/60)+":"+pad(s%60)}
+function fiPaint(){if(!run)return;const el=document.getElementById("fTime")||document.getElementById("ipClock");if(el){const t=fiText();if(el.textContent!==t)el.textContent=t}}
+document.addEventListener("click",e=>{if(!run||!e.target.closest||!e.target.closest("#fTime,#ipClock"))return;const m=fiModes(),i=m.indexOf(fiMode());
+  try{localStorage.setItem(FI_K,m[(i+1)%m.length])}catch(err){}SFX.tap();buzz(6);fiPaint()});
 function closeRun(){clearInterval(clockT);if(run)focusStop();document.documentElement.classList.remove("cfmove");const f=$("#focus");f.classList.remove("on");document.documentElement.classList.remove("infocus");f.setAttribute("aria-hidden","true");document.body.style.overflow="";run=null;renderTrainView()}
 function curSet(){return run.sets[run.ex].findIndex(x=>!x.d)}
 /* the moves are two stacks: the ones still to do and the ones done. The stack in focus is a cover flow, one "record"
