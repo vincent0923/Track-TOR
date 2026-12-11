@@ -122,6 +122,12 @@ class WidgetSetup : Activity() {
             keys += k; tabs.addView(k, LinearLayout.LayoutParams(px(56f), px(38f)))
         }
         top.addView(tabs, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM))
+        /* the app's g at the right: opens 薄g */
+        top.addView(ImageView(this).apply { setImageResource(R.drawable.w_g); setPadding(px(8f), px(8f), px(8f), px(8f)); contentDescription = getString(R.string.app_name)
+            background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Wg.alpha(ink, .12f)), null, GradientDrawable().apply { setColor(-1); cornerRadius = 22 * d })
+            setOnClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }; finish() } },
+            FrameLayout.LayoutParams(px(44f), px(44f), Gravity.END or Gravity.BOTTOM).apply { bottomMargin = (-3 * d).toInt() })
         card.addView(top, LinearLayout.LayoutParams(-1, px(72f)))
         pullDown(top, card)
         val panes = FrameLayout(this).apply { addView(paneW, FrameLayout.LayoutParams(-1, -2)); addView(paneL, FrameLayout.LayoutParams(-1, -2)) }

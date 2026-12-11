@@ -70,7 +70,7 @@ const THEMES=(typeof themeRegNow==="function"?themeRegNow():THEME_REG).themes.sl
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
    app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. ICON_V: bump when
    the pictures are remade ---------- */
-const ICON_V=2,ICON_G=100,ICONS=[["g1","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"],["g8","钛彩 · 透明","Titanium · clear"],["g9","熔铜 · 透明","Molten copper · clear"],["g10","红岩 · 透明","Red rock · clear"],["g11","圣诞 · 透明","Christmas · clear"]];
+const ICON_V=3,ICON_G=100,ICONS=[["g1","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"],["g8","钛彩 · 单 g","Titanium · solo"],["g9","熔铜 · 单 g","Molten copper · solo"],["g10","红岩 · 单 g","Red rock · solo"],["g11","圣诞 · 单 g","Christmas · solo"]];
 const iconPrice=id=>id==="g1"?0:ICON_G;
 const iconOwned=id=>!iconPrice(id)||(state.settings.buys||[]).some(b=>b.id==="icon:"+id);
 function iconCur(){let v="g1";try{v=localStorage.getItem(PK+"icon")||"g1"}catch(e){}return ICONS.some(x=>x[0]===v)&&iconOwned(v)?v:"g1"}
@@ -867,7 +867,7 @@ function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=Math.min(...xs),x1=Mat
 
 /* ---------- G (Grind): badges and the theme shop ---------- */
 /* the G coin is the theme's own round button with a G on it, breathing a gold glow */
-const COIN='<span class="coin circ" aria-hidden="true"><b>G</b></span>';
+const COIN='<span class="coin" aria-hidden="true"><img src="img/gcoin.webp" alt=""></span>';
 const BADGE_IC={dumbbell:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',flame:'<path d="M12 3c1 4-3 5-3 9a3 3 0 0 0 6 0c0-1-.5-2-1-3 3 1 5 4 5 7a7 7 0 0 1-14 0c0-6 6-8 7-13z"/>',
   pullup:'<path d="M3 4h18M7 4v3M17 4v3"/><circle cx="12" cy="10" r="2.2"/><path d="M7 7l3 5h4l3-5M12 12.5V17M10 21l2-4 2 4"/>',drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
   tape:'<rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'};

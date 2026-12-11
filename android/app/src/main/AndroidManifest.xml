@@ -55,19 +55,19 @@
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>
         <activity-alias android:name=".IconG8" android:targetActivity=".MainActivity" android:exported="true"
-            android:icon="@mipmap/ic_g8o" android:enabled="false">
+            android:icon="@mipmap/ic_g8" android:enabled="false">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>
         <activity-alias android:name=".IconG9" android:targetActivity=".MainActivity" android:exported="true"
-            android:icon="@mipmap/ic_g9o" android:enabled="false">
+            android:icon="@mipmap/ic_g9" android:enabled="false">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>
         <activity-alias android:name=".IconG10" android:targetActivity=".MainActivity" android:exported="true"
-            android:icon="@mipmap/ic_g10o" android:enabled="false">
+            android:icon="@mipmap/ic_g10" android:enabled="false">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>
         <activity-alias android:name=".IconG11" android:targetActivity=".MainActivity" android:exported="true"
-            android:icon="@mipmap/ic_g11o" android:enabled="false">
+            android:icon="@mipmap/ic_g11" android:enabled="false">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>
 

@@ -309,11 +309,9 @@ h1,h2,h3,p{margin:0}
 .mask .btn.recsave.ghost{--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-shadow:none;--btn-press-shadow:initial}
 
 /* G (points) */
-.coin.circ{--cs:18px;width:var(--cs);height:var(--cs);flex:none;--circ-pos:relative;display:inline-grid;place-items:center;vertical-align:middle;--circ-radius:50%;padding:0}
-.coin b{position:relative;z-index:1;font:800 calc(var(--cs)*.58)/1 var(--num);color:#E9A514;letter-spacing:0;text-shadow:0 0 calc(var(--cs)*.18) rgba(255,190,40,.9)}
-.coin::after{content:"";position:absolute;inset:-28%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,197,61,.6),rgba(255,197,61,0));animation:gBreath 2.6s ease-in-out infinite;pointer-events:none}
-@keyframes gBreath{0%,100%{opacity:.25}50%{opacity:1}}
-@media (prefers-reduced-motion: reduce){.coin::after{animation:none;opacity:.6}}
+.coin{--cs:18px;width:var(--cs);height:var(--cs);flex:none;display:inline-block;vertical-align:middle}
+/* the metal g of the app icon (img/gcoin.webp), still: G is the same g everywhere */
+.coin img{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 .coinchip{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,197,61,.16);color:inherit;font-size:15px;font-weight:800;white-space:nowrap}
 .dark .coinchip{background:rgba(255,197,61,.18);color:var(--on-dark,#fff)}
 .coinchip.big{height:36px;font-size:17px;padding:0 16px 0 8px}

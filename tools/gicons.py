@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""App icons: the thin g in seven finishes and four of them clear (g8…g11: the g cut out, nothing behind it), the same pictures as the Android app (Tone-G res/drawable-xxxhdpi/ic_gN_bg).
+"""App icons: the thin g in seven finishes and four solo (g8…g11: the g cut out, on a plain graphite plate), the same pictures as the Android app (Tone-G res/drawable-xxxhdpi/ic_gN_bg).
 
 The masters are tools/icon-src/g/gN.webp: 432 px adaptive-icon layers, of which a phone shows about the middle two
 thirds. Written to icons/:
@@ -14,6 +14,7 @@ import os, json
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+PLATE = (0x2B, 0x2D, 0x31)   # the solo g's plate, as Android res/values/ic_plate.xml
 IDS = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11"]
 
 def crop(im, frac, size):
@@ -34,10 +35,10 @@ def manifest(n):
 out = os.path.join(ROOT, "icons"); mask = rounded(512, 112)
 for n in IDS:
     im = Image.open(os.path.join(ROOT, "tools", "icon-src", "g", n + ".webp"))
-    clear = im.mode == "RGBA"   # g8…g11: the g alone on nothing (the Android foreground layer), no tile under it
-    im = im.convert("RGBA" if clear else "RGB")
-    tile = crop(im, .80, 512).convert("RGBA")
-    if not clear: tile.putalpha(mask)
+    if im.mode == "RGBA":   # g8…g11: the g alone (the Android foreground layer), on the plain plate
+        plate = Image.new("RGBA", im.size, PLATE + (255,)); plate.alpha_composite(im); im = plate
+    im = im.convert("RGB")
+    tile = crop(im, .80, 512).convert("RGBA"); tile.putalpha(mask)
     tile.save(os.path.join(out, n + ".webp"), quality=86, method=6)
     m = crop(im, .92, 512); m.save(os.path.join(out, n + "-m.webp"), quality=86, method=6)
     a = crop(im, .80, 180); a.save(os.path.join(out, n + "-a.png"), optimize=True)
