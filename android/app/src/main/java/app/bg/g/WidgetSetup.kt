@@ -424,9 +424,9 @@ object Ico {
         c.drawCircle(w / 2, w / 2, r, pen(Wg.alpha(ink, .5f), d)) }
     /* the see-through circle with a small Aa over the lower left, cut clear around the letters: how strong behind the words */
     fun backing(c: Canvas, w: Float, ink: Int, d: Float) { val l = c.saveLayer(0f, 0f, w, w, null)
-        half(c, w * (1 - L - .28f), w * .32f, w * .28f, ink, d)
+        half(c, w * (1 - L - .32f), w * .4f, w * .32f, ink, d)
         val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = w * .34f; textAlign = Paint.Align.LEFT; isFakeBoldText = true }
-        val base = w - t.fontMetrics.descent
+        val base = w - t.fontMetrics.descent - w * .04f
         c.drawText("Aa", w * L, base, Paint(t).apply { style = Paint.Style.STROKE; strokeWidth = 2.6f * d; strokeJoin = Paint.Join.ROUND
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR) })
         c.drawText("Aa", w * L, base, t.apply { color = ink }); c.restoreToCount(l) }
