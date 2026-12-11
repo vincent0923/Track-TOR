@@ -399,16 +399,21 @@ class Steps(ctx: android.content.Context, private val n: Int, private var at: In
 /* the settings' small icons, drawn in the ink (w: the icon's size) */
 object Ico {
     private fun pen(c: Int, d: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = c; style = Paint.Style.STROKE; strokeWidth = 1.6f * d; strokeJoin = Paint.Join.ROUND }
-    /* a circle, the left half dashed, the right half filled (cx, cy, r: where and how big): seven short round dashes spaced
-       evenly from top to bottom, on the same edge as the filled half */
+    /* see-through: two circles overlapping, the upper left solid, the lower right faint, where they meet stripes of both
+       (cx, cy, r: the box they fit in) */
     fun half(c: Canvas, cx: Float, cy: Float, r: Float, ink: Int, d: Float) {
-        val sw = 1.3f * d; val o = RectF(cx - r, cy - r, cx + r, cy + r)
-        val f = RectF(o).apply { inset(-sw / 2, -sw / 2) }
-        c.drawArc(f, -90f, 180f, true, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink })
-        val seg = (Math.PI * r / 7).toFloat(); val on = seg * .35f
-        c.drawArc(o, 90f, 180f, false, pen(ink, d).apply { strokeWidth = sw; strokeCap = Paint.Cap.ROUND
-            pathEffect = android.graphics.DashPathEffect(floatArrayOf(on, seg - on), -(seg - on) / 2) }) }
-    fun opacity(c: Canvas, w: Float, ink: Int, d: Float) = half(c, w / 2, w / 2, w * .34f, ink, d)
+        val q = r * .62f; val o = r - q
+        val a = android.graphics.Path().apply { addCircle(cx - o, cy - o, q, android.graphics.Path.Direction.CW) }
+        val b = android.graphics.Path().apply { addCircle(cx + o, cy + o, q, android.graphics.Path.Direction.CW) }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        c.drawPath(b, p.apply { color = Wg.alpha(ink, .32f) })
+        c.drawPath(a, p.apply { color = ink })
+        val l = c.save(); c.clipPath(a); c.clipPath(b)
+        c.drawPath(a, p.apply { color = Wg.alpha(ink, .55f) })
+        val sw = q * .22f; p.color = ink; p.strokeWidth = sw; p.style = Paint.Style.STROKE
+        var k = -2 * r; while (k < 2 * r) { c.drawLine(cx + k - r, cy - r, cx + k + r, cy + r, p); k += sw * 2 }
+        c.restoreToCount(l) }
+    fun opacity(c: Canvas, w: Float, ink: Int, d: Float) = half(c, w / 2, w / 2, w * .4f, ink, d)
     /* a dot in the colour chosen, ringed */
     fun colour(c: Canvas, w: Float, col: Int, ink: Int, d: Float, auto: Boolean = false) { val r = w * .34f
         c.drawCircle(w / 2, w / 2, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (auto) 0xFFFFFFFF.toInt() else col })
@@ -417,7 +422,7 @@ object Ico {
         c.drawCircle(w / 2, w / 2, r, pen(Wg.alpha(ink, .5f), d)) }
     /* the see-through circle with a small Aa over its lower right, cut clear around the letters: how strong behind the words */
     fun backing(c: Canvas, w: Float, ink: Int, d: Float) { val l = c.saveLayer(0f, 0f, w, w, null)
-        half(c, w * .4f, w * .4f, w * .3f, ink, d)
+        half(c, w * .38f, w * .38f, w * .36f, ink, d)
         val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = w * .4f; textAlign = Paint.Align.RIGHT; isFakeBoldText = true }
         val base = w - t.fontMetrics.descent
         c.drawText("Aa", w, base, Paint(t).apply { style = Paint.Style.STROKE; strokeWidth = 2.6f * d; strokeJoin = Paint.Join.ROUND
