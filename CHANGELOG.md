@@ -25,6 +25,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - 🎛️ **The widget is laid out like Apple Music's**: 4×2 and a 4×1 mini, fixed sizes; colours follow light or dark, background see-through in four stops; floating covers; plus a lyrics key; taps never jump into the App, and the gear in the corner opens the settings: how see-through, the cover style (plain, CD, MD, vinyl) and the floating lyrics' colour, backing and size.
 - 🎤 **歌词浮在其他 App 上**（安卓）：歌词键开着时，离开薄g 歌词也浮在其他 App 上，暂停时藏起来，不挡点按；左边的小把手拖动换位置、按住关掉。
 - 🎤 **Lyrics over other apps** (Android): with the lyrics key on, the lyrics stay over other apps after you leave bG, hidden while paused and never in the way of taps; the small grip on the left moves them, and holding it turns them off.
+- 🖼️ **四个透明的 App 图标**：钛彩、熔铜、红岩、圣诞各多了一个只有金属 g、没有底的版本，壁纸直接透出来（有的手机桌面会自己垫一块底）。
+- 🖼️ **Four clear app icons**: Titanium, Molten copper, Red rock and Christmas each come as just the metal g with nothing behind it, the wallpaper showing through (some launchers add a plate of their own).
 - 🔐 **隐私备份**：云备份面板里多了一个开关（默认关）。打开后，高驰、Strava、Spotify 的登录和 AI 拍照记账的密钥也加密存一份，和存档分开、没有密码打不开；换手机从云端恢复后不用重新连接（Health Connect 仍要在新手机上允许一次）。
 - 🔐 **Private backup**: a new switch in the cloud backup panel (off by default). On, the COROS, Strava and Spotify sign-ins and the photo-logging AI key are saved too, locked and apart from the archive; restoring on a new phone brings them back, nothing to connect again (Health Connect still asks once).
 - 🎤 **挂件设置里也能重新找、手选歌词**：歌词页最下面是正在放的歌，点它挑对的那首，圆键重新找；和 App 里选的互相同步。没开薄g 时悬浮歌词也会去各个歌词服务器找。

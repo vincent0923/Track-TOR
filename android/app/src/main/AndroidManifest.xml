@@ -54,6 +54,22 @@
             android:icon="@mipmap/ic_g7" android:enabled="false">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
         </activity-alias>
+        <activity-alias android:name=".IconG8" android:targetActivity=".MainActivity" android:exported="true"
+            android:icon="@mipmap/ic_g8" android:enabled="false">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".IconG9" android:targetActivity=".MainActivity" android:exported="true"
+            android:icon="@mipmap/ic_g9" android:enabled="false">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".IconG10" android:targetActivity=".MainActivity" android:exported="true"
+            android:icon="@mipmap/ic_g10" android:enabled="false">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".IconG11" android:targetActivity=".MainActivity" android:exported="true"
+            android:icon="@mipmap/ic_g11" android:enabled="false">
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+        </activity-alias>
 
         <!-- Health Connect asks for a page saying what is read and why (Android 13 and below, then 14 and up) -->
         <activity android:name=".PrivacyActivity" android:exported="true" android:theme="@style/AppTheme.NoActionBar">

@@ -70,7 +70,7 @@ const THEMES=(typeof themeRegNow==="function"?themeRegNow():THEME_REG).themes.sl
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
    app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. ICON_V: bump when
    the pictures are remade ---------- */
-const ICON_V=2,ICON_G=100,ICONS=[["g1","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"]];
+const ICON_V=2,ICON_G=100,ICONS=[["g1","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"],["g8","钛彩 · 透明","Titanium · clear"],["g9","熔铜 · 透明","Molten copper · clear"],["g10","红岩 · 透明","Red rock · clear"],["g11","圣诞 · 透明","Christmas · clear"]];
 const iconPrice=id=>id==="g1"?0:ICON_G;
 const iconOwned=id=>!iconPrice(id)||(state.settings.buys||[]).some(b=>b.id==="icon:"+id);
 function iconCur(){let v="g1";try{v=localStorage.getItem(PK+"icon")||"g1"}catch(e){}return ICONS.some(x=>x[0]===v)&&iconOwned(v)?v:"g1"}
