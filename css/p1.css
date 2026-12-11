@@ -1426,9 +1426,10 @@ html.vt-page main{view-transition-name:page}
 .mini-pl .mp-ly{opacity:.55}.mini-pl .mp-ly.on{opacity:1;color:var(--ac)}
 /* lyrics as subtitles over the page: see-through, only the bar on top takes a finger */
 #lysub{position:fixed;left:16px;right:16px;padding:0 32px;box-sizing:border-box;z-index:35;transform:translateY(-50%);pointer-events:none;display:grid;justify-items:center;gap:2px;text-align:center}
-#lysub p{margin:0;max-width:100%;padding:0 16px;border-radius:12px;background:rgba(0,0,0,.38);color:#fff;font-size:17px;font-weight:700;line-height:1.5;text-shadow:0 1px 2px rgba(0,0,0,.5);
+/* colour, backing and size: in the App the ones chosen for the lyrics over other apps (js/widget.js sets --ls-*) */
+#lysub p{margin:0;max-width:100%;padding:0 16px;border-radius:12px;background:var(--ls-back,rgba(0,0,0,.38));color:var(--ls-ink,#fff);font-size:var(--ls-fs,17px);font-weight:700;line-height:1.5;text-shadow:0 1px 2px var(--ls-sh,rgba(0,0,0,.5));
   box-decoration-break:clone;-webkit-box-decoration-break:clone;overflow-wrap:anywhere}
-#lysub .ls-nx{font-size:13px;font-weight:600;background:rgba(0,0,0,.22);color:rgba(255,255,255,.72)}
+#lysub .ls-nx{font-size:calc(var(--ls-fs,17px)*.76);font-weight:600;background:var(--ls-back2,rgba(0,0,0,.22));color:color-mix(in srgb,var(--ls-ink,#fff) 72%,transparent)}
 #lysub p:empty{display:none}
 .ls-none{display:inline-grid;place-items:center;padding:4px 0;opacity:.8}
 .ls-none svg{width:22px;height:22px;display:block}
@@ -1439,10 +1440,13 @@ html.vt-page main{view-transition-name:page}
 .ls-wait i:nth-child(2){animation-delay:.15s}.ls-wait i:nth-child(3){animation-delay:.3s}
 @keyframes lsWait{0%,80%,100%{opacity:.3;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.ls-wait i{animation:none;opacity:.7}}
-.ls-grip{pointer-events:auto;position:absolute;left:2px;top:50%;transform:translateY(-50%);display:block;width:20px;height:20px;color:#fff;opacity:.45;touch-action:none;cursor:grab;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
-.ls-grip svg{display:block;width:100%;height:100%}
-.ls-grip::after{content:"";position:absolute;inset:-16px -14px}
-#lysub.drag .ls-grip{opacity:.9;color:var(--ac)}
+/* the grip: a tab on the screen's edge (left, or right with .right), the lyrics' backing behind six dots in their colour, as over other apps */
+.ls-grip{pointer-events:auto;position:absolute;left:-16px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:22px;height:48px;border-radius:0 12px 12px 0;
+  background:var(--ls-back,rgba(0,0,0,.38));color:color-mix(in srgb,var(--ls-ink,#fff) 90%,transparent);touch-action:none;cursor:grab}
+#lysub.right .ls-grip{left:auto;right:-16px;border-radius:12px 0 0 12px}
+.ls-grip svg{display:block;width:20px;height:20px}
+.ls-grip::after{content:"";position:absolute;inset:-12px -12px}
+#lysub.drag .ls-grip{color:var(--ac)}
 
 .pill.dsave svg{width:16px;height:16px}
 /* the progress bar can be dragged to a point in the song (when the player allows it); a timed lyric line can be tapped */

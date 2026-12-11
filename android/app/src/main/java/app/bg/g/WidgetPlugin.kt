@@ -29,6 +29,13 @@ class WidgetPlugin : Plugin() {
         /* a song's lyrics chosen in the widget's settings (r), or looked up again there (r null): the page does the same */
         fun lyPicked(key: String, r: Lyrics.Res?) { self?.let { p -> Handler(Looper.getMainLooper()).post {
             p.notifyListeners("lypick", JSObject().put("key", key).put("r", r?.let { JSObject.fromJSONObject(Lyrics.toJs(it)) })) } } }
+        /* the lyrics' look changed (the widget's settings, or the phone turned light or dark): the page's subtitles take it */
+        fun lookChanged() { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("lylook", lookJs(p.context)) } } }
+        /* the lyrics' colour, backing and size as the page draws its subtitles: ink, back and back2 (the next line's) as
+           0xAARRGGBB, sh (the words' shadow), fs (sp), side (0 left, 1 right) and y (where, a share of the screen) */
+        fun lookJs(ctx: android.content.Context): JSObject { val ink = Wg.lyColor(ctx); val a = Wg.LY_BG[Wg.lyBg(ctx)]
+            return JSObject().put("ink", ink).put("back", Wg.lyBack(ink, a)).put("back2", Wg.lyBack(ink, a * .6f)).put("sh", Wg.lyShadow(ink, .5f))
+                .put("fs", Wg.LY_SIZE[Wg.lySize(ctx)].toDouble()).put("side", Wg.lySide(ctx)).put("y", Wg.lyY(ctx).toDouble()) }
         fun lysubChanged(on: Boolean) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("lysub", JSObject().put("on", on)) } } }
     }
     override fun load() { self = this
@@ -40,7 +47,7 @@ class WidgetPlugin : Plugin() {
         val n = mgr.getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetMini::class.java)).size
         val o = JSObject().put("widgets", n).put("overlay", Settings.canDrawOverlays(context)).put("y", Wg.lyY(context).toDouble())
         Wg.lysub(context)?.let { o.put("lysub", it) }
-        o.put("lysrc", srcJs(context))
+        o.put("lysrc", srcJs(context)); o.put("look", lookJs(context))
         o.put("picks", JSObject.fromJSONObject(org.json.JSONObject(context.getSharedPreferences("bgw", android.content.Context.MODE_PRIVATE).getString("lypick", "{}") ?: "{}")))
         call.resolve(o) }
     @PluginMethod fun look(call: PluginCall) {
@@ -54,8 +61,10 @@ class WidgetPlugin : Plugin() {
         val key = (call.getString("title") ?: "") + "|" + (call.getString("artist") ?: "")
         if (call.data.has("lines")) { val a = call.getArray("lines"); val ls = mutableListOf<Pair<Long, String>>()
             if (a != null) for (i in 0 until a.length()) { val l = a.getJSONArray(i); ls += l.getLong(0) to l.optString(1, "") }
-            /* a pick by hand wins over what the page found */
-            if (Lyrics.pick(context, key) == null) { val l = ls.takeIf { it.size > 2 }
+            /* a pick by hand wins over what the page found: the page is told so it shows the same */
+            val pk = Lyrics.pick(context, key)
+            if (pk != null) { if (pk.cid != (call.getString("cid") ?: "") || pk.src != (call.getString("src") ?: "")) lyPicked(key, pk) }
+            else { val l = ls.takeIf { it.size > 2 }
                 LyricOverlay.put(key, l?.let { Lyrics.Res(it, call.getString("src") ?: "", call.getString("cid") ?: "", call.getString("nm") ?: "", call.getString("ar") ?: "") }) } }
         if (call.data.has("md") && Wg.setMd(context, key, call.getString("md"))) MusicWidget.render(context, true)
         call.resolve() }
@@ -72,6 +81,17 @@ class WidgetPlugin : Plugin() {
         val key = call.getString("key") ?: return call.reject("key")
         val o = call.getObject("r"); val r = o?.let { Lyrics.fromJs(it) }
         Lyrics.setPick(context, key, o as org.json.JSONObject?); if (r != null) LyricOverlay.put(key, r) else LyricOverlay.forget(key)
+        call.resolve() }
+    /* what the lyrics over other apps already have for a song (a pick, or found while the page wasn't running), so the
+       page shows the same instead of looking it up on its own ({key} → {r} or nothing) */
+    @PluginMethod fun lyknown(call: PluginCall) {
+        val key = call.getString("key") ?: return call.reject("key")
+        val r = Lyrics.pick(context, key) ?: LyricOverlay.meta[key]
+        call.resolve(if (r != null) JSObject().put("r", JSObject.fromJSONObject(Lyrics.toJs(r))) else JSObject()) }
+    /* the grip's side, chosen in the page (0 left, 1 right) */
+    @PluginMethod fun lyside(call: PluginCall) {
+        val s = call.getInt("side") ?: return call.reject("side")
+        if (s != Wg.lySide(context)) { Wg.setLySide(context, s); LyricOverlay.restyle(context, false) }
         call.resolve() }
     @PluginMethod fun lysub(call: PluginCall) {
         call.getBoolean("on")?.let { Wg.setLysub(context, it) }

@@ -125,11 +125,29 @@
     Object.keys(m).forEach(k => { if(same(mine[k]) !== same(m[k])) pickApply(k, m[k]); });
   }
 
+  /* the lyrics over other apps and the page's subtitles look the same: colour, backing, size and the grip's side are
+     chosen in the widget's settings (or the side here too, wLySide) and come here (state().look, "lylook" events) */
+  const css = v => "rgba(" + ((v >>> 16) & 255) + "," + ((v >>> 8) & 255) + "," + (v & 255) + "," + (((v >>> 24) & 255) / 255).toFixed(3) + ")";
+  function lookApply(o){
+    if(!o) return;
+    const st = de.style;
+    st.setProperty("--ls-ink", css(o.ink)); st.setProperty("--ls-back", css(o.back)); st.setProperty("--ls-back2", css(o.back2));
+    st.setProperty("--ls-sh", css(o.sh)); st.setProperty("--ls-fs", (+o.fs || 17) + "px");
+    if(o.side != null && typeof lySide === "function" && +o.side !== lySide()){
+      try{ localStorage.setItem(PK + "lyside", o.side ? "1" : ""); }catch(e){}
+      if(window.LS_SUB && LS_SUB.el) LS_SUB.el.classList.toggle("right", !!o.side);
+    }
+  }
+  window.wLySide = v => { const w = W(); if(w && info) w.lyside({ side: v ? 1 : 0 }).catch(() => {}); };
+  /* what the lyrics over other apps already have for a song (a pick, or found while the page wasn't running) */
+  window.wLyKnown = key => { const w = W(); if(!w || !info) return Promise.resolve(null);
+    return w.lyknown({ key }).then(o => o && o.r && Array.isArray(o.r.lines) && o.r.lines.length ? o.r : null).catch(() => null); };
+
   async function refresh(){
     const w = W(); if(!w) return;
     try{ info = await w.state(); }catch(e){ info = null; return; }
     if(info.lysub == null) lyPush(); else lyApply(info.lysub, info.y);
-    picksAdopt(info.picks);
+    picksAdopt(info.picks); lookApply(info.look);
     srcAdopt(info.lysrc); if(!srcK && info.lysrc && info.lysrc.t && !(info.lysrc.t > srcT())) srcK = JSON.stringify([info.lysrc.on, info.lysrc.ord || null]);
     lookK = ""; songK = "";
     tick();
@@ -141,6 +159,7 @@
     try{ w.addListener("lysub", e => lyApply(e && e.on, null)); }catch(e){}
     try{ w.addListener("lysrc", e => srcAdopt(e)); }catch(e){}
     try{ w.addListener("lypick", e => e && pickApply(e.key, e.r)); }catch(e){}
+    try{ w.addListener("lylook", e => lookApply(e)); }catch(e){}
     setTimeout(refresh, 1500);
     setInterval(tick, 1500);
     document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });

@@ -340,6 +340,9 @@ function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span class="sp-
    no key). Timed lyrics follow the song, the line being sung in the middle and bright; untimed ones just scroll.
    Remembered per song for this run; the view itself (on or off) is remembered (tracktor-p1-lyr) ---------- */
 const LY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M9 9.5v2.5M9 9.5h1.6M13.5 9.5V12M13.5 9.5h1.6" stroke-width="2.2"/></svg>';
+/* the grip's side: a phone with the tab on its left or right edge */
+const LY_GRIP_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5"/><path d="M5.5 9h3a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-3z" fill="currentColor"/></svg>';
+const LY_GRIP_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5"/><path d="M18.5 9h-3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3z" fill="currentColor"/></svg>';
 const LY={on:(()=>{try{return localStorage.getItem(PK+"lyr")==="1"}catch(e){return false}})(),cache:new Map(),missAt:{},key:"",at:-1,t:0};
 /* a lyric server's reply as text; LY.net keeps what went wrong last (an HTTP status, or "net" when it didn't answer),
    so the Lyric sources panel can say whether a server had nothing or couldn't be reached */
@@ -452,21 +455,27 @@ async function lyrCands(s){const title=lyrClean(s.title),artist=lyrArtist(s.arti
   return all.filter(c=>{const k=c.src+"|"+c.id;if(seen.has(k))return false;seen.add(k);return true}).map(c=>[lyrFit(c,title,artist,dur),c]).filter(x=>x[0].t)
     .sort((a,b)=>b[0].sc-a[0].sc).slice(0,12).map(x=>x[1])}
 function lyrLoad(s,key){if(!LY.cache.get(key)){const pk=lyPicks()[key];if(pk&&Array.isArray(pk.lines)){LY.cache.set(key,pk);return}}if(s.lyr&&!LY.cache.get(key)){const r=lyrLrc(s.lyr);if(r){r.src="player";LY.cache.set(key,r);return}}if(LY.cache.has(key)&&!(LY.cache.get(key)===null&&Date.now()-(LY.missAt[key]||0)>180000))return;LY.cache.set(key,undefined);
-  lyrFetch(s.title,s.artist,s.dur).then(r=>{LY.cache.set(key,r);if(!r)LY.missAt[key]=Date.now();LY.key="";if(SP.st&&(SP.st.title+"|"+SP.st.artist)===key)lyrPaint()})}
+  /* in the App, what the lyrics over other apps already have for the song comes first (js/widget.js wLyKnown), so both show the same */
+  (window.wLyKnown?wLyKnown(key):Promise.resolve(null)).then(k=>k||lyrFetch(s.title,s.artist,s.dur)).then(r=>{LY.cache.set(key,r);if(!r)LY.missAt[key]=Date.now();LY.key="";if(SP.st&&(SP.st.title+"|"+SP.st.artist)===key)lyrPaint()})}
 /* ---------- lyrics as subtitles: the key on the mini player puts the line being sung (and the next, faint) over the
    bottom of any page, see-through; the bar on top of it drags it up or down (kept in tracktor-p1-lysuby, a share of the
    screen height). Only the bar takes touches, so the page under it works as usual (tracktor-p1-lysub) ---------- */
+/* the grip's side (tracktor-p1-lyside, "1" right; in the App the same as the lyrics over other apps') */
+function lySide(){try{return localStorage.getItem(PK+"lyside")==="1"?1:0}catch(e){return 0}}
+function lySideSet(v){try{localStorage.setItem(PK+"lyside",v?"1":"")}catch(e){}if(LS_SUB.el)LS_SUB.el.classList.toggle("right",!!v);if(window.wLySide)wLySide(v)}
 var LS_SUB={on:(()=>{try{return localStorage.getItem(PK+"lysub")==="1"}catch(e){return false}})(),y:(()=>{try{return +localStorage.getItem(PK+"lysuby")||.935}catch(e){return .935}})(),el:null,t:0,at:-2,key:""};
 function lySubToggle(){LS_SUB.on=!LS_SUB.on;try{localStorage.setItem(PK+"lysub",LS_SUB.on?"1":"")}catch(e){}SFX.tap();buzz(6);const m=document.getElementById("mini");if(m)m._h="";spPaint();lySub()}
 function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini");clearInterval(LS_SUB.t);
   if(!want){if(LS_SUB.el){LS_SUB.el.remove();LS_SUB.el=null}return}
   if(!LS_SUB.el){const el=LS_SUB.el=document.createElement("div");el.id="lysub";el.setAttribute("aria-live","off");
     el.innerHTML='<i class="ls-grip" role="slider" aria-label="'+T('拖动字幕位置','Drag the subtitles')+'">'+ICON.grip+'</i><p class="ls-cur"></p><p class="ls-nx"></p>';document.body.appendChild(el);
-    el.style.top=(LS_SUB.y*100)+"dvh";LS_SUB.at=-2;LS_SUB.key="";
-    const g=el.querySelector(".ls-grip");let dy=0;
-    g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);dy=e.clientY-el.getBoundingClientRect().top-el.offsetHeight/2;el.classList.add("drag");buzz(6)});
+    el.style.top=(LS_SUB.y*100)+"dvh";el.classList.toggle("right",!!lySide());LS_SUB.at=-2;LS_SUB.key="";
+    /* the grip sits on the screen's edge, as over other apps: up and down moves the lyrics, across to the other half of the screen moves it to that edge */
+    const g=el.querySelector(".ls-grip");let dy=0,x0=0;
+    g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);dy=e.clientY-el.getBoundingClientRect().top-el.offsetHeight/2;x0=e.clientX;el.classList.add("drag");buzz(6)});
     g.addEventListener("pointermove",e=>{if(!el.classList.contains("drag"))return;const y=Math.max(.08,Math.min(.95,(e.clientY-dy)/innerHeight));LS_SUB.y=y;el.style.top=(y*100)+"dvh"});
-    const up=()=>{if(!el.classList.contains("drag"))return;el.classList.remove("drag");try{localStorage.setItem(PK+"lysuby",LS_SUB.y.toFixed(3))}catch(e){}};
+    const up=e=>{if(!el.classList.contains("drag"))return;el.classList.remove("drag");try{localStorage.setItem(PK+"lysuby",LS_SUB.y.toFixed(3))}catch(err){}
+      const to=e&&e.clientX>innerWidth/2?1:0;if(e&&Math.abs(e.clientX-x0)>48&&to!==lySide()){lySideSet(to);buzz(8)}};
     g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up)}
   LS_SUB.t=setInterval(lySubTick,250);lySubTick()}
 function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||""),cur=el.querySelector(".ls-cur"),nx=el.querySelector(".ls-nx");
@@ -668,21 +677,27 @@ spLoad();spCallback().finally(spStart);
 function lyrSrcPanel(){const on=new Set(lySrcOn());
   const ord=lySrcOrd()||LY_SRC.map(x=>x.id),srcs=ord.map(id=>LY_SRC.find(x=>x.id===id));
   const row=x=>'<button class="opt" type="button" data-lys="'+x.id+'" role="switch" aria-checked="'+on.has(x.id)+'"'+(x.app&&!IN_APP?' disabled':'')+'><span class="lygrip" aria-label="'+T("拖动排序","Drag to reorder")+'">'+ICON.grip+'</span><span class="sp">'+T(x.n[0],x.n[1])+'</span><span class="sw" aria-hidden="true"></span></button>';
-  const L=LY.last,nm=id=>{const x=LY_SRC.find(y=>y.id===id);return x?T(x.n[0],x.n[1]):id};
-  const last=L?'<p class="calc-msg sp" data-lylast>「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):T("：试过 "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?"（连不上 "+L.fail[id]+"）":"")).join("、")+"，都没有",": not on "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?" (unreachable, "+L.fail[id]+")":"")).join(", ")))+'</p>':'<span class="sp"></span>';
-  /* the song playing: its line opens the list of what the servers have for it, to choose the right one by hand */
+  const nm=id=>{const x=LY_SRC.find(y=>y.id===id);return x?T(x.n[0],x.n[1]):id};
+  const tried=L=>T("：试过 "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?"（连不上 "+L.fail[id]+"）":"")).join("、")+"，都没有",": not on "+L.tried.map(id=>nm(id)+(L.fail&&L.fail[id]?" (unreachable, "+L.fail[id]+")":"")).join(", "));
+  /* the song playing (whatever its lyrics came from: looked up here, chosen by hand, or found by the lyrics over other
+     apps): its line, with the artist and the server, opens the list of what the servers have for it, to choose by hand */
   const key=SP.st&&SP.st.title?SP.st.title+"|"+(SP.st.artist||""):"",cur=key&&LY.cache.get(key);
-  /* the song as found: its artist too, so it's clear which song the lyrics are from */
-  const lastA=cur&&cur.ar&&L&&L.from?last.replace('」','」<span class="muted"> · '+esc(cur.ar)+'</span>'):last;
-  const lastP=key&&lastA.startsWith('<p')?lastA.replace('<p class="calc-msg sp" data-lylast>','<p class="calc-msg sp lypick" data-lylast data-lycand role="button" tabindex="0" aria-expanded="false" aria-label="'+T("选别的歌词","Choose other lyrics")+'">').replace(/<\/p>$/,'<span class="lychev" aria-hidden="true">'+ICON.chev+'</span></p>'):lastA;
+  const L=LY.last&&(!key||LY.last.t===SP.st.title)?LY.last:null,from=cur&&cur.src&&cur.src!=="player"?cur.src:L?L.from:"";
+  const line=key?'「'+esc(SP.st.title)+'」'+(cur&&cur.ar?'<span class="muted"> · '+esc(cur.ar)+'</span>':'')+(from?T("：在 "+nm(from)+" 找到","： found on "+nm(from)):cur===null?(L?tried(L):T("：没找到",": not found")):"")
+    :L?'「'+esc(L.t)+'」'+(L.from?T("：在 "+nm(L.from)+" 找到","： found on "+nm(L.from)):tried(L)):"";
+  const last=line?'<p class="calc-msg sp" data-lylast>'+line+'</p>':'<span class="sp"></span>';
+  const lastP=key?'<p class="calc-msg sp lypick" data-lylast data-lycand role="button" tabindex="0" aria-expanded="false" aria-label="'+T("选别的歌词","Choose other lyrics")+'">'+line+'<span class="lychev" aria-hidden="true">'+ICON.chev+'</span></p>':last;
   const again=SP.st&&SP.st.title?'<button class="mini" type="button" data-lyagain aria-label="'+T("重新找这首的歌词","Look this song up again")+'">'+ICON.reset+'</button>':'';
-  const S=p1Sheet(T("歌词来源","Lyric sources"),'<div class="setlist lylist">'+srcs.map(row).join("")+'</div>'
+  const sideK=(v,lab,ic)=>'<button type="button" class="segic" data-lyside="'+v+'" aria-pressed="'+(lySide()===v)+'" aria-label="'+lab+'">'+ic+'</button>';
+  const S=p1Sheet(T("歌词来源","Lyric sources"),'<div class="row"><span class="sp"></span><div class="seg">'+sideK(0,T("把手在左边","Grip on the left"),LY_GRIP_L)+sideK(1,T("把手在右边","Grip on the right"),LY_GRIP_R)+'</div></div><div class="setlist lylist">'+srcs.map(row).join("")+'</div>'
     +(last||again?'<div class="row lyfoot">'+lastP+again+'</div><div class="setlist lycands" hidden></div>':''),'<span></span>');
   let cands=[];const none='<p class="ly-msg muted"><span class="ls-none" role="img" aria-label="'+T('没找到这首歌的歌词','No lyrics for this song')+'">'+LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>')+'</span></p>';
   const crow=(c,i)=>{const on=cur&&cur.src===c.src&&cur.cid===String(c.id);return '<button class="opt lyc'+(on?' on':'')+'" type="button" data-lyc="'+i+'"><span class="sp">'+esc(c.name)+'<small class="muted lycov">'
     +esc([(c.artists||[]).map(a=>a.name).filter(Boolean).join(" / ")||T("歌手不详","Unknown artist"),c.duration?spFmt(c.duration):"",nm(c.src)].filter(Boolean).join(" · "))+'</small></span>'+(on?'<span class="lyok" aria-label="'+T("在用","In use")+'">'+ICON.check+'</span>':'')+'</button>'};
   const list=S.m.querySelector(".lylist");lyDrag(list);
-  S.m.addEventListener("click",e=>{if(e.target.closest(".lygrip"))return;const b=e.target.closest("[data-lys]");
+  S.m.addEventListener("click",e=>{if(e.target.closest(".lygrip"))return;const sd=e.target.closest("[data-lyside]");
+    if(sd){const v=+sd.dataset.lyside;S.m.querySelectorAll("[data-lyside]").forEach(x=>x.setAttribute("aria-pressed",x===sd));if(v!==lySide()){lySideSet(v);SFX.tap();buzz(6)}return}
+    const b=e.target.closest("[data-lys]");
     if(b){const id=b.dataset.lys;if(on.has(id))on.delete(id);else on.add(id);if(!on.size){on.add(id);toast(T("至少留一个","Keep at least one"));buzz([20,30,20]);return}
       try{localStorage.setItem(LY_SRC_K,JSON.stringify([...on]))}catch(err){}b.setAttribute("aria-checked",on.has(id));buzz(8);[...LY.cache.keys()].forEach(k=>{if(LY.cache.get(k)===null)LY.cache.delete(k)});return}
     const lc=e.target.closest("[data-lycand]");
@@ -694,7 +709,8 @@ function lyrSrcPanel(){const on=new Set(lySrcOn());
       if(open)setTimeout(()=>{if(box.isConnected)box.scrollIntoView({block:"nearest",behavior:"smooth"})},300);return}
     const pc=e.target.closest("[data-lyc]");
     if(pc){if(pc.classList.contains("busy"))return;const c=cands[+pc.dataset.lyc];if(!c)return;pc.classList.add("busy");SFX.tap();buzz(6);
-      c.get().then(r=>{pc.classList.remove("busy");if(!S.m.isConnected)return;
+      /* a server that fails counts as no lyrics (the row shakes), never leaves the row stuck */
+      Promise.resolve().then(()=>c.get()).catch(()=>null).then(r=>{pc.classList.remove("busy");if(!S.m.isConnected)return;
         if(r&&(r.lines.length||r.inst)){r.src=c.src;r.cid=String(c.id);r.nm=c.name;r.ar=(c.artists||[]).map(a=>a.name).join(" / ");lyPickSet(key,r);LY.cache.set(key,r);LY.key="";LS_SUB.key="";if(window.wLyPick)wLyPick(key,r);
           LY.last={t:SP.st.title,from:c.src,tried:[c.src],fail:{}};lyrPaint();okTick();S.close()}
         else{buzz([20,30,20]);pc.classList.remove("hnudge");void pc.offsetWidth;pc.classList.add("hnudge")}});return}

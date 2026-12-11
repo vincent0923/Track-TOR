@@ -67,7 +67,11 @@ object LyricOverlay {
             override fun onConfigurationChanged(n: android.content.res.Configuration) { val now = Wg.night(c); if (now != wasNight) { wasNight = now; restyle(c) } }
             @Deprecated("") override fun onLowMemory() {} }) }
     /* the settings changed: drawn again with them */
-    fun restyle(ctx: Context) { main.post { val c = ctx.applicationContext; if (box != null) { hide(c); sync(c) } } }
+    fun restyle(ctx: Context, tell: Boolean = true) { main.post { val c = ctx.applicationContext; if (box != null) { hide(c); sync(c) } }
+        if (tell) WidgetPlugin.lookChanged() }
+    /* the whole screen's height, bars included: the page's subtitles are drawn edge to edge, so a share of it is the same place */
+    fun screenH(c: Context): Int = if (android.os.Build.VERSION.SDK_INT >= 30) wm(c).currentWindowMetrics.bounds.height()
+        else android.util.DisplayMetrics().also { @Suppress("DEPRECATION") wm(c).defaultDisplay.getRealMetrics(it) }.heightPixels
 
     private fun wm(c: Context) = c.getSystemService(WindowManager::class.java)
     private fun dp(c: Context, v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, c.resources.displayMetrics)
@@ -94,10 +98,12 @@ object LyricOverlay {
         val b = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
             addView(dv, LinearLayout.LayoutParams(dp(c, 64f).toInt(), dp(c, sz * 1.5f).toInt()))
             addView(t1, LinearLayout.LayoutParams(-2, -2)); addView(t2, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(c, 2f).toInt() }) }
-        val H = c.resources.displayMetrics.heightPixels
+        val H = screenH(c)
         val p = WindowManager.LayoutParams(-2, -2, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
         p.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; p.y = (Wg.lyY(c) * H - dp(c, 30f)).toInt()
+        /* measured from the very top of the screen, as the page's are (under the status bar and the camera's cutout too) */
+        if (android.os.Build.VERSION.SDK_INT >= 28) p.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         runCatching { wm(c).addView(b, p) }.onFailure { return }
 
         /* the grip: six dots on a small dark tab at the left or right edge (Wg.lySide), level with the lyrics */
@@ -106,6 +112,7 @@ object LyricOverlay {
         val g = Grip(c, right, bgA, col)
         val q = WindowManager.LayoutParams(gw, gh, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT)
+        if (android.os.Build.VERSION.SDK_INT >= 28) q.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         q.gravity = Gravity.TOP or (if (right) Gravity.END else Gravity.START); q.x = 0; q.y = p.y + dp(c, 30f).toInt() - gh / 2
         val place = { val bh = if (b.height > 0) b.height else dp(c, 60f).toInt(); q.y = p.y + bh / 2 - gh / 2; runCatching { wm(c).updateViewLayout(g, q) }; Unit }
         var y0 = 0f; var py = 0; var moved = false; var held = false
@@ -119,7 +126,8 @@ object LyricOverlay {
             MotionEvent.ACTION_CANCEL -> main.removeCallbacks(off) }
             true }
         runCatching { wm(c).addView(g, q) }
-        b.addOnLayoutChangeListener { _, _, t, _, bo, _, ot, _, ob -> if (bo - t != ob - ot) place() }
+        /* y is where the middle of the lyrics sits (as in the page): kept there as their height changes */
+        b.addOnLayoutChangeListener { _, _, t, _, bo, _, ot, _, ob -> if (bo - t != ob - ot) { if (!moved) { p.y = (Wg.lyY(c) * H - (bo - t) / 2f).toInt(); runCatching { wm(c).updateViewLayout(b, p) } }; place() } }
         box = b; cur = t1; nx = t2; dots = dv; lp = p; grip = g; gp = q; at = -2; atKey = ""; noneKey = ""; main.post(tick)
     }
     /* the grip's tab: dark as the words' backing, six dots, rounded on the side away from the screen's edge (also the settings' preview) */
