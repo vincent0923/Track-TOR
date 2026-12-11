@@ -175,7 +175,8 @@
     lookK = ""; songK = "";
     tick();
   }
-  function tick(){ if(!info) return; lyPush(); look(); song(); srcPush(); plPush(); }
+  /* in the background only what can change there (the song, the lyrics key); the look, servers and players change in the page */
+  function tick(){ if(!info) return; lyPush(); song(); if(document.hidden) return; look(); srcPush(); plPush(); }
 
   window.addEventListener("load", () => {
     const w = W(); if(!w){ known = true; if(window.LS_SUB && LS_SUB.on && typeof lySub === "function") lySub(); return; }

@@ -209,9 +209,11 @@ function frBeatReset(id){FB.id=id;FB.env=[];FB.t0=0;if(SP.st)SP.st.id=id;delete 
 function frBeatOn(){frAudio();if(FB.ctx||(typeof grooveOn==="function"&&!grooveOn()))return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=FB.ctx=new C();
     const src=ctx.createMediaElementSource(FR.a),an=FB.an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;src.connect(an);an.connect(ctx.destination);FB.buf=new Uint8Array(an.frequencyBinCount)}catch(e){FB.ctx=null;return}
   const lowBins=Math.max(2,Math.round(150/(FB.ctx.sampleRate/1024)));
-  const tick=()=>{FB.raf=requestAnimationFrame(tick);if(!FR.a||FR.a.paused||document.hidden)return;FB.an.getByteFrequencyData(FB.buf);
+  /* only while the radio plays and the page shows: paused or hidden the loop stops, and playing or coming back starts it again */
+  const tick=()=>{if(!FR.a||FR.a.paused||document.hidden){FB.raf=0;return}FB.raf=requestAnimationFrame(tick);FB.an.getByteFrequencyData(FB.buf);
     let e=0;for(let i=1;i<=lowBins;i++)e+=FB.buf[i];e/=lowBins*255;const now=FR.a.currentTime;FB.env.push([now,e]);while(FB.env.length&&now-FB.env[0][0]>8)FB.env.shift();FB.lv=FB.lv*.98+e*.02;
     if(performance.now()-FB.calc>2000&&FB.env.length>200){FB.calc=performance.now();frTempo()}};
+  const go=()=>{if(!FB.raf)tick()};FR.a.addEventListener("play",go);FR.a.addEventListener("playing",go);document.addEventListener("visibilitychange",go);
   if(FB.ctx.state==="suspended")FB.ctx.resume();tick()}
 function frTempo(){const E=FB.env,n=E.length,dt=(E[n-1][0]-E[0][0])/(n-1);if(!(dt>0))return;
   /* onset strength: how much the energy rises over its recent average */

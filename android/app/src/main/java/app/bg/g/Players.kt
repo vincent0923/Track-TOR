@@ -42,9 +42,9 @@ object Players {
         if (f.isEmpty()) return last(ctx)?.takeIf { installed(ctx, it) && it in list(ctx) } ?: defaultApp(ctx)
         return last(ctx)?.takeIf { it in f } ?: f.first() }
     /* the app shown in the widget: the one playing (or paused) that play would go to, else the one play would start */
-    fun shown(ctx: Context): String? = target(ctx)?.packageName ?: pref(ctx)
+    fun shown(ctx: Context, all: List<MediaController> = MusicWidget.sessions(ctx)): String? = target(ctx, all)?.packageName ?: pref(ctx)
     /* the session play goes to: one playing; else with favourites, the chosen one's (pref) if it has a session; else the latest with a song */
-    fun target(ctx: Context): MediaController? { val l = MusicWidget.sessions(ctx).filter { it.packageName != ctx.packageName || MusicWidget.playing(it) }
+    fun target(ctx: Context, all: List<MediaController> = MusicWidget.sessions(ctx)): MediaController? { val l = all.filter { it.packageName != ctx.packageName || MusicWidget.playing(it) }
         l.firstOrNull { MusicWidget.playing(it) }?.let { return it }
         if (fav(ctx).isNotEmpty()) { val pk = pref(ctx); return l.firstOrNull { it.packageName == pk } }
         return l.firstOrNull { it.metadata != null } }

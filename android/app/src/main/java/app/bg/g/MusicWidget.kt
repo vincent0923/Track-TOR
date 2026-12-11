@@ -68,9 +68,10 @@ open class MusicWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(ctx)
             val big = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidget::class.java)); val mini = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetMini::class.java))
             if (big.isEmpty() && mini.isEmpty()) return
-            val ok = granted(ctx); val c = if (ok) Players.target(ctx) else null; val m = c?.metadata
+            val ok = granted(ctx); val all = if (ok) sessions(ctx) else emptyList()   /* asked of the phone once per redraw */
+            val c = if (ok) Players.target(ctx, all) else null; val m = c?.metadata
             /* the music app it's for (playing, or the one play would start), in grey beside the song's name */
-            val pk = if (ok) Players.shown(ctx) else null
+            val pk = if (ok) Players.shown(ctx, all) else null
             /* a favourite playing becomes the one last used */
             if (c != null && playing(c) && c.packageName in Players.fav(ctx) && c.packageName != Players.last(ctx)) { Players.setLast(ctx, c.packageName); WidgetPlugin.playerChanged(c.packageName) }
             val title = title(m); val artist = artist(m)

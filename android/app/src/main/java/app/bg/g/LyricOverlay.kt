@@ -155,6 +155,8 @@ object LyricOverlay {
     private var noneKey = ""; private var noneUntil = 0L
     private val tick: Runnable = object : Runnable { override fun run() {
         val c = app ?: return; val b = box ?: return
+        /* screen off: nothing to show, nothing asked of the phone; looked at again every two seconds */
+        if (!c.getSystemService(android.os.PowerManager::class.java).isInteractive) { main.postDelayed(this, 2000); return }
         val mc = MusicWidget.controller(c); val key = MusicWidget.songKey(mc)
         var a = ""; var n = ""; var k = -3
         if (mc != null && key != "|" && MusicWidget.playing(mc)) {
@@ -179,7 +181,8 @@ object LyricOverlay {
             b.visibility = if (a.isEmpty() && n.isEmpty() && k != -4) View.INVISIBLE else View.VISIBLE
             grip?.let { g -> g.visibility = b.visibility; gp?.let { q -> val f = if (b.visibility == View.VISIBLE) q.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
                 else q.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE; if (f != q.flags) { q.flags = f; runCatching { wm(c).updateViewLayout(g, q) } } } } }
-        main.postDelayed(this, 250) } }
+        /* a quarter second while a song plays (lines change on time); slower with nothing playing */
+        main.postDelayed(this, if (k >= -1 || k == -4) 250L else 500L) } }
 
     /* when the page hasn't sent this song's lines (the app not running): a pick by hand, else the lyric servers (Lyrics) */
     private fun fetch(key: String, m: MediaMetadata?) {
