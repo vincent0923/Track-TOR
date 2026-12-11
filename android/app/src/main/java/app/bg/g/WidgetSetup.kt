@@ -413,23 +413,25 @@ object Ico {
         val sw = q * .22f; p.color = ink; p.strokeWidth = sw; p.style = Paint.Style.STROKE
         var k = -2 * r; while (k < 2 * r) { c.drawLine(cx + k - r, cy - r, cx + k + r, cy + r, p); k += sw * 2 }
         c.restoreToCount(l) }
-    fun opacity(c: Canvas, w: Float, ink: Int, d: Float) = half(c, w / 2, w / 2, w * .4f, ink, d)
+    /* every icon in the column spans the same width, from L to 1 - L, so their left edges line up */
+    private const val L = .12f
+    fun opacity(c: Canvas, w: Float, ink: Int, d: Float) = half(c, w / 2, w / 2, w * (.5f - L), ink, d)
     /* a dot in the colour chosen, ringed */
-    fun colour(c: Canvas, w: Float, col: Int, ink: Int, d: Float, auto: Boolean = false) { val r = w * .34f
+    fun colour(c: Canvas, w: Float, col: Int, ink: Int, d: Float, auto: Boolean = false) { val r = w * (.5f - L)
         c.drawCircle(w / 2, w / 2, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (auto) 0xFFFFFFFF.toInt() else col })
         /* following light and dark: half white, half black */
         if (auto) c.drawArc(RectF(w / 2 - r, w / 2 - r, w / 2 + r, w / 2 + r), 90f, 180f, true, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1C1C1E.toInt() })
         c.drawCircle(w / 2, w / 2, r, pen(Wg.alpha(ink, .5f), d)) }
     /* the see-through circle with a small Aa over the lower left, cut clear around the letters: how strong behind the words */
     fun backing(c: Canvas, w: Float, ink: Int, d: Float) { val l = c.saveLayer(0f, 0f, w, w, null)
-        half(c, w * .56f, w * .42f, w * .4f, ink, d)
-        val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = w * .4f; textAlign = Paint.Align.LEFT; isFakeBoldText = true }
+        half(c, w * (1 - L - .28f), w * .32f, w * .28f, ink, d)
+        val t = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = w * .34f; textAlign = Paint.Align.LEFT; isFakeBoldText = true }
         val base = w - t.fontMetrics.descent
-        c.drawText("Aa", 0f, base, Paint(t).apply { style = Paint.Style.STROKE; strokeWidth = 2.6f * d; strokeJoin = Paint.Join.ROUND
+        c.drawText("Aa", w * L, base, Paint(t).apply { style = Paint.Style.STROKE; strokeWidth = 2.6f * d; strokeJoin = Paint.Join.ROUND
             xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.CLEAR) })
-        c.drawText("Aa", 0f, base, t.apply { color = ink }); c.restoreToCount(l) }
+        c.drawText("Aa", w * L, base, t.apply { color = ink }); c.restoreToCount(l) }
     /* Aa: the words' size */
-    fun size(c: Canvas, w: Float, ink: Int) = aa(c, w * .5f, w * .5f, w * .72f, w * .5f, ink)
-    private fun aa(c: Canvas, cx: Float, @Suppress("UNUSED_PARAMETER") cy: Float, base: Float, sz: Float, ink: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = sz; textAlign = Paint.Align.CENTER }
+    fun size(c: Canvas, w: Float, ink: Int) = aa(c, w * L, w * .5f, w * .72f, w * .5f, ink)
+    private fun aa(c: Canvas, cx: Float, @Suppress("UNUSED_PARAMETER") cy: Float, base: Float, sz: Float, ink: Int) { val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; textSize = sz; textAlign = Paint.Align.LEFT }
         c.drawText("Aa", cx, base, p) }
 }
