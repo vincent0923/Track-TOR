@@ -129,7 +129,7 @@ class WidgetSetup : Activity() {
         }
         top.addView(tabs, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM))
         /* the app's g at the right: opens 薄g */
-        top.addView(ImageView(this).apply { setImageResource(R.drawable.w_g); setPadding(px(8f), px(8f), px(8f), px(8f)); contentDescription = getString(R.string.app_name)
+        top.addView(ImageView(this).apply { setImageResource(R.drawable.w_g); setPadding(px(9f), px(9f), px(9f), px(9f)); scaleType = ImageView.ScaleType.FIT_CENTER; contentDescription = getString(R.string.app_name)
             background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Wg.alpha(ink, .12f)), null, GradientDrawable().apply { setColor(-1); cornerRadius = 22 * d })
             setOnClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 packageManager.getLaunchIntentForPackage(packageName)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }; finish() } },
@@ -141,13 +141,12 @@ class WidgetSetup : Activity() {
         val glide = { g: android.view.ViewGroup -> g.layoutTransition = android.animation.LayoutTransition().apply { enableTransitionType(android.animation.LayoutTransition.CHANGING); setDuration(220) } }
         glide(panes); glide(card)
         card.addView(panes, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8f) })
-        /* one choice: its picture over a bar in the accent when it's the one chosen */
-        fun choice(pic: View, w: Float, on: Boolean, desc: String, pick: () -> Unit) = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; contentDescription = desc
-            minimumWidth = px(48f); setPadding(px(4f), px(4f), px(4f), px(4f))
-            addView(pic, LinearLayout.LayoutParams(px(w), px(w)))
-            addView(View(context).apply { background = GradientDrawable().apply { setColor(if (on) ac else 0); cornerRadius = 2 * d } },
-                LinearLayout.LayoutParams(px(22f), px(4f)).apply { topMargin = px(6f) })
+        /* one choice: its picture, ringed in the accent when it's the one chosen (mark) */
+        fun mark(v: View, on: Boolean) { v.background = if (on) GradientDrawable().apply { setStroke(px(2f), ac); cornerRadius = 8 * d } else null }
+        fun choice(pic: View, w: Float, on: Boolean, desc: String, pick: () -> Unit) = FrameLayout(this).apply {
+            contentDescription = desc; minimumWidth = px(44f); minimumHeight = px(44f)
+            val ring = FrameLayout(context).apply { setPadding(px(4f), px(4f), px(4f), px(4f)); addView(pic, FrameLayout.LayoutParams(px(w), px(w))) }
+            mark(ring, on); addView(ring, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
             setOnClickListener { it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); pick() } }
         fun row() = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         fun add(r: LinearLayout, v: View) = r.addView(v, LinearLayout.LayoutParams(0, -2, 1f))
@@ -162,21 +161,21 @@ class WidgetSetup : Activity() {
            opens a row of the players to switch among (the favourites, or the phone's best), the gear at its end 薄g's
            favourite players. The widget's grey icon opens this with the row open */
         val pickRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; visibility = View.GONE }
-        val appKey = ImageView(this).apply { setPadding(px(9f), px(9f), px(9f), px(9f)); scaleType = ImageView.ScaleType.FIT_CENTER
+        val appKey = ImageView(this).apply { setPadding(px(9f), px(9f), px(9f), px(9f)); adjustViewBounds = false; scaleType = ImageView.ScaleType.FIT_CENTER
             background = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Wg.alpha(ink, .12f)), null, GradientDrawable().apply { setColor(-1); cornerRadius = 22 * d }) }
         fun appPaint() { val pk = Players.shown(this)
             appKey.setImageBitmap(pk?.let { Players.icon(this, it, px(26f), false) }); appKey.contentDescription = pk?.let { Players.label(this, it) }
             appKey.visibility = if (pk == null) View.INVISIBLE else View.VISIBLE }
         fun pickFill() { pickRow.removeAllViews(); val cur = Players.shown(this)
             val l = Players.list(this).ifEmpty { listOfNotNull(Players.defaultApp(this)) }
-            for (pkg in l) { val pic = ImageView(this).apply { setImageBitmap(Players.icon(this@WidgetSetup, pkg, px(40f), false)) }
-                pickRow.addView(choice(pic, 40f, pkg == cur, Players.label(this, pkg)) {
+            for (pkg in l) { val pic = ImageView(this).apply { setImageBitmap(Players.icon(this@WidgetSetup, pkg, px(26f), false)) }
+                pickRow.addView(choice(pic, 26f, pkg == cur, Players.label(this, pkg)) {
                     if (pkg != Players.shown(this)) { Players.setLast(this, pkg); WidgetPlugin.playerChanged(pkg); MusicWidget.render(this, true) }
                     pickRow.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); appPaint(); pickRow.visibility = View.GONE }) }
-            pickRow.addView(ImageView(this).apply { setImageResource(R.drawable.w_set); setColorFilter(muted); setPadding(px(12f), px(12f), px(12f), px(12f))
+            pickRow.addView(ImageView(this).apply { setImageResource(R.drawable.w_set); setColorFilter(muted); setPadding(px(13f), px(13f), px(13f), px(13f))
                 contentDescription = getString(R.string.w_players)
                 setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("bgc://localhost/players")).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish() } },
-                LinearLayout.LayoutParams(px(48f), px(48f))) }
+                LinearLayout.LayoutParams(px(52f), px(52f))) }
         appKey.setOnClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             if (pickRow.visibility == View.VISIBLE) pickRow.visibility = View.GONE else { pickFill(); pickRow.visibility = View.VISIBLE } }
         appPaint()
@@ -197,9 +196,9 @@ class WidgetSetup : Activity() {
             val r = row().apply { setPadding(0, px(10f), 0, 0) }
             for (k in owned) {
                 val iv = ImageView(this).apply { setImageBitmap(Covers.draw(this@WidgetSetup, k, art, px(80f), true, true, Wg.md(this@WidgetSetup, key), key, look)); scaleType = ImageView.ScaleType.FIT_CENTER }
-                lateinit var ch: LinearLayout
+                lateinit var ch: FrameLayout
                 ch = choice(iv, 74f, k == cur, getString(names[k] ?: R.string.w_st_plain)) { Wg.setStyle(this, k); MusicWidget.render(this, true)
-                    for (i in 0 until r.childCount) ((r.getChildAt(i) as LinearLayout).getChildAt(1).background as GradientDrawable).setColor(if (r.getChildAt(i) === ch) ac else 0) }
+                    for (i in 0 until r.childCount) mark((r.getChildAt(i) as FrameLayout).getChildAt(0), r.getChildAt(i) === ch) }
                 add(r, ch)
             }
             paneW.addView(r)
@@ -223,14 +222,16 @@ class WidgetSetup : Activity() {
         prev.addView(pg, FrameLayout.LayoutParams(px(22f), px(44f), Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = -prev.paddingLeft })
         val endX = { (prev.width - px(22f)).toFloat() }
         prev.post { if (Wg.lySide(this) == 1) pg.translationX = endX() }
+        /* anywhere on the preview: a finger moving sideways carries the grip with it, and on letting go it settles on the
+           nearer edge; a tap moves it to the half tapped */
         var downX = 0f; var t0 = 0f; var dragging = false
         prev.setOnTouchListener { v, e -> when (e.actionMasked) {
-            android.view.MotionEvent.ACTION_DOWN -> { downX = e.x; t0 = pg.translationX; dragging = e.x >= t0 - px(12f) && e.x <= t0 + px(34f)
-                if (dragging) { v.parent.requestDisallowInterceptTouchEvent(true); pg.animate().cancel() } }
-            android.view.MotionEvent.ACTION_MOVE -> if (dragging) pg.translationX = (t0 + e.x - downX).coerceIn(0f, endX())
+            android.view.MotionEvent.ACTION_DOWN -> { downX = e.x; t0 = pg.translationX; dragging = false; pg.animate().cancel() }
+            android.view.MotionEvent.ACTION_MOVE -> { if (!dragging && Math.abs(e.x - downX) > px(8f)) { dragging = true; v.parent.requestDisallowInterceptTouchEvent(true) }
+                if (dragging) pg.translationX = (t0 + e.x - downX).coerceIn(0f, endX()) }
             android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
                 val side = if (dragging) (if (pg.translationX + px(11f) > v.width / 2f) 1 else 0)
-                    else if (Math.abs(e.x - downX) < px(8f) && e.actionMasked == android.view.MotionEvent.ACTION_UP) (if (downX > v.width / 2f) 1 else 0) else Wg.lySide(this)
+                    else if (e.actionMasked == android.view.MotionEvent.ACTION_UP) (if (downX > v.width / 2f) 1 else 0) else Wg.lySide(this)
                 pg.right = side == 1
                 pg.animate().translationX(if (side == 1) endX() else 0f).setDuration(220).start()
                 if (side != Wg.lySide(this)) { Wg.setLySide(this, side); v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); LyricOverlay.restyle(this) }
