@@ -184,20 +184,31 @@ class WidgetSetup : Activity() {
         val fm = Paint().apply { textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE.last(), resources.displayMetrics) }.fontMetrics
         paneW.addView(prev, LinearLayout.LayoutParams(-1, (fm.descent - fm.ascent).toInt() + px(26f)).apply { topMargin = px(10f) }); hole = prev
         /* the grip, as over other apps, at the edge chosen (Wg.lySide): a tap on the preview's other half moves it there */
-        val pg = LyricOverlay.gripView(this, Wg.lySide(this) == 1)
-        prev.addView(pg, FrameLayout.LayoutParams(px(22f), px(44f), Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = -px(8f); rightMargin = -px(8f) })
-        prev.post { if (Wg.lySide(this) == 1) pg.translationX = (prev.width - px(22f)).toFloat() }
-        var downX = 0f
-        prev.setOnTouchListener { v, e -> if (e.actionMasked == android.view.MotionEvent.ACTION_DOWN) downX = e.x
-            if (e.actionMasked == android.view.MotionEvent.ACTION_UP) { val side = if (downX > v.width / 2f) 1 else 0
-                if (side != Wg.lySide(this)) { Wg.setLySide(this, side); v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                    (pg as LyricOverlay.Grip).right = side == 1
-                    pg.animate().translationX(if (side == 1) (v.width - px(22f)).toFloat() else 0f).setDuration(220).start(); LyricOverlay.restyle(this) } }
+        /* the grip, as over other apps (its backing as dark as the words'), at the edge chosen (Wg.lySide): dragged
+           across, or a tap on the preview's other half, moves it there */
+        val pg = LyricOverlay.Grip(this, Wg.lySide(this) == 1, Wg.LY_BG[Wg.lyBg(this)])
+        prev.clipToPadding = false; prev.clipChildren = false
+        prev.addView(pg, FrameLayout.LayoutParams(px(22f), px(44f), Gravity.CENTER_VERTICAL or Gravity.START).apply { leftMargin = -prev.paddingLeft })
+        val endX = { (prev.width - px(22f)).toFloat() }
+        prev.post { if (Wg.lySide(this) == 1) pg.translationX = endX() }
+        var downX = 0f; var t0 = 0f; var dragging = false
+        prev.setOnTouchListener { v, e -> when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { downX = e.x; t0 = pg.translationX; dragging = e.x >= t0 - px(12f) && e.x <= t0 + px(34f)
+                if (dragging) { v.parent.requestDisallowInterceptTouchEvent(true); pg.animate().cancel() } }
+            android.view.MotionEvent.ACTION_MOVE -> if (dragging) pg.translationX = (t0 + e.x - downX).coerceIn(0f, endX())
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                val side = if (dragging) (if (pg.translationX + px(11f) > v.width / 2f) 1 else 0)
+                    else if (Math.abs(e.x - downX) < px(8f) && e.actionMasked == android.view.MotionEvent.ACTION_UP) (if (downX > v.width / 2f) 1 else 0) else Wg.lySide(this)
+                pg.right = side == 1
+                pg.animate().translationX(if (side == 1) endX() else 0f).setDuration(220).start()
+                if (side != Wg.lySide(this)) { Wg.setLySide(this, side); v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); LyricOverlay.restyle(this) }
+                dragging = false } }
             true }
         /* colour, backing, size: four stops each; the preview follows the thumb, the lyrics take it when it settles */
         val prevT = prev.getChildAt(0) as TextView
         val face = { col: Int, bgI: Int, sz: Int -> prevT.setTextColor(Wg.lyColor(this, col))
             (prevT.background as GradientDrawable).setColor(((Wg.LY_BG[bgI] * 255).toInt()) shl 24)
+            pg.backing = Wg.LY_BG[bgI]
             prevT.setTextSize(TypedValue.COMPLEX_UNIT_SP, Wg.LY_SIZE[sz]) }
         var col = Wg.lyCol(this); var bgI = Wg.lyBg(this); var sz = Wg.lySize(this)
         val colIco = paint { c, w -> Ico.colour(c, w, Wg.lyColor(this, col), muted, d) }
