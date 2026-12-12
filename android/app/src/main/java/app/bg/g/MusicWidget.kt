@@ -65,6 +65,7 @@ open class MusicWidget : AppWidgetProvider() {
         /* redraw every music widget; force: even when nothing it shows has changed */
         fun render(ctx: Context, force: Boolean = false) {
             LyricOverlay.sync(ctx)
+            RainOverlay.sync(ctx)
             val mgr = AppWidgetManager.getInstance(ctx)
             val big = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidget::class.java)); val mini = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetMini::class.java))
             val tall = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetTall::class.java)); WidgetLyrics.ids(ctx, tall)

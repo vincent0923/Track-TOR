@@ -44,6 +44,26 @@ class WidgetPlugin : Plugin() {
         /* the pictures of the player bar the widget used to be drawn on */
         for (k in listOf("mini", "big")) runCatching { java.io.File(context.filesDir, "w_$k.png").delete() } }
 
+    /* mFlow's glass (Glass): where it is (app, wall, over), the effect mode and the city, from the page (js/mflow.js) */
+    @PluginMethod fun glass(call: PluginCall) { val e = Glass.p(context).edit()
+        call.getString("place")?.let { e.putString("place", it) }; call.getString("mode")?.let { e.putString("mode", it) }
+        val lat = call.getString("lat"); val lon = call.getString("lon")
+        if (lat != null && lon != null) { val s = Glass.p(context); if (s.getString("lat", null) != lat || s.getString("lon", null) != lon) e.putLong("at", 0) ; e.putString("lat", lat).putString("lon", lon) }
+        call.getString("fx")?.let { e.putString("fx", it).putInt("lv", call.getInt("lv") ?: 1).putLong("at", System.currentTimeMillis()) }
+        e.apply(); RainOverlay.sync(context); call.resolve(JSObject().put("overlay", android.provider.Settings.canDrawOverlays(context))) }
+    /* the live wallpaper's photo (base64 JPEG from the page), and the phone's own screen to set the live wallpaper */
+    @PluginMethod fun wallPhoto(call: PluginCall) { val b = call.getString("b64") ?: return call.reject("none")
+        runCatching { val bytes = android.util.Base64.decode(b.substringAfter(","), 0); val f = java.io.File(context.filesDir, "mf_wall.jpg")
+            val t = java.io.File(context.filesDir, "mf_wall.tmp"); t.writeBytes(bytes); t.renameTo(f) }
+        call.resolve() }
+    @PluginMethod fun wallSet(call: PluginCall) { runCatching {
+            context.startActivity(android.content.Intent(android.app.WallpaperManager.ACTION_CHANGE_LIVE_WALLPAPER)
+                .putExtra(android.app.WallpaperManager.EXTRA_LIVE_WALLPAPER_COMPONENT, android.content.ComponentName(context, RainWallpaper::class.java))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { runCatching { context.startActivity(android.content.Intent(android.app.WallpaperManager.ACTION_LIVE_WALLPAPER_CHOOSER).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } }
+        call.resolve() }
+    @PluginMethod fun overlayAsk(call: PluginCall) { runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            android.net.Uri.parse("package:" + context.packageName)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }; call.resolve() }
     /* the widget's settings, opened from the page (mFlow's home) */
     @PluginMethod fun setup(call: PluginCall) { context.startActivity(android.content.Intent(context, WidgetSetup::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); call.resolve() }
     @PluginMethod fun state(call: PluginCall) {

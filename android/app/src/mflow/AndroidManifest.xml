@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- mFlow: one launcher icon (its own, src/mflow/res), not 薄gc's eleven g's -->
+<!-- mFlow: one launcher icon (its own, src/mflow/res), not 薄gc's eleven g's; and its live wallpaper -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <application>
         <activity-alias android:name=".IconG2" tools:node="remove" />
@@ -12,5 +12,11 @@
         <activity-alias android:name=".IconG9" tools:node="remove" />
         <activity-alias android:name=".IconG10" tools:node="remove" />
         <activity-alias android:name=".IconG11" tools:node="remove" />
+        <!-- the live wallpaper: the user's photo behind glass with the weather on it (RainWallpaper) -->
+        <service android:name="app.bg.g.RainWallpaper" android:exported="true" android:label="mFlow"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter><action android:name="android.service.wallpaper.WallpaperService" /></intent-filter>
+            <meta-data android:name="android.service.wallpaper" android:resource="@xml/mf_wallpaper" />
+        </service>
     </application>
 </manifest>

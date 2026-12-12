@@ -9,3 +9,8 @@ html.mflow #mfHome{display:flex;flex-direction:column;gap:24px;padding:40px 20px
 .mf-key:active{transform:scale(.95)}
 .mf-key svg{width:40%;height:40%}
 .mf-key:first-child{background:var(--ac);color:var(--on-ac)}
+/* the weather panel's row for where the glass is, and under it (live wallpaper) the photo and set keys */
+.mfglass{margin-top:8px}
+.mf-wall{grid-template-columns:1fr 1fr;margin-top:8px}
+.mf-wall[hidden]{display:none}
+.mf-wall .btn svg{width:24px;height:24px}

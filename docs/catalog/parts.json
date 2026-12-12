@@ -667,7 +667,9 @@
    "mf-name",
    "mf-keys",
    "mf-key",
-   "mflow"
+   "mflow",
+   "mfglass",
+   "mf-wall"
   ]
  }
 }
