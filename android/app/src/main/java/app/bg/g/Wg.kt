@@ -45,8 +45,10 @@ object Wg {
     val PAL = Pal(R.color.wp_bg, R.color.wp_well, R.color.wp_ink, R.color.wp_muted)
     class Cols(val bg: Int, val well: Int, val ink: Int, val muted: Int, val ac: Int)
     fun cols(ctx: Context) = Cols(ctx.getColor(R.color.wp_bg), ctx.getColor(R.color.wp_well), ctx.getColor(R.color.wp_ink), ctx.getColor(R.color.wp_muted), ctx.getColor(R.color.w_ac))
-    /* how see-through the widget's card is: 0 solid … 3 mostly (BG_ALPHA, of 255) */
-    val BG_ALPHA = intArrayOf(255, 200, 140, 80)
+    /* the stops of every see-through slider, solid at the left, clear at the right: the widget's card (BG_ALPHA, of
+       255) and the lyrics' backing (LY_BG) go by the same ones */
+    val OPAC = floatArrayOf(1f, .75f, .5f, .25f, 0f)
+    val BG_ALPHA = IntArray(OPAC.size) { Math.round(OPAC[it] * 255) }
     fun bgA(ctx: Context) = p(ctx).getInt("bga", 0).coerceIn(0, BG_ALPHA.size - 1)
     fun setBgA(ctx: Context, i: Int) { p(ctx).edit().putInt("bga", i).apply() }
     /* what the covers are drawn with: the device's accent (or the theme's) and the phone's light or dark */
@@ -58,10 +60,13 @@ object Wg {
        ones, lyBack) and size (LY_SIZE, sp) */
     val LY_COL = intArrayOf(0xFFFFFFFF.toInt(), 0, 0xFFFFE45C.toInt(), 0xFF8CF5C8.toInt(), 0, 0xFF1C1C1E.toInt(), 0xFFFFA8CF.toInt(), 0xFF8FD3FF.toInt())
     val LY_ORDER = intArrayOf(4, 0, 5, 1, 2, 3, 6, 7)
-    val LY_BG = floatArrayOf(0f, .2f, .38f, .62f)
+    val LY_BG = OPAC
     val LY_SIZE = floatArrayOf(14f, 17f, 20f, 24f)
     fun lyCol(ctx: Context) = p(ctx).getInt("lyc", 4).coerceIn(0, LY_COL.size - 1)
-    fun lyBg(ctx: Context) = p(ctx).getInt("lyb", 2).coerceIn(0, LY_BG.size - 1)
+    /* kept as "lyo" (a stop of OPAC); "lyb" was a stop of the old backing (0, .2, .38, .62), taken over once */
+    fun lyBg(ctx: Context): Int { val sp = p(ctx)
+        if (!sp.contains("lyo") && sp.contains("lyb")) sp.edit().putInt("lyo", intArrayOf(4, 3, 2, 2)[sp.getInt("lyb", 2).coerceIn(0, 3)]).apply()
+        return sp.getInt("lyo", 2).coerceIn(0, LY_BG.size - 1) }
     fun lySize(ctx: Context) = p(ctx).getInt("lys", 1).coerceIn(0, LY_SIZE.size - 1)
     fun setLy(ctx: Context, what: String, i: Int) { p(ctx).edit().putInt(what, i).apply() }
     fun night(ctx: Context) = (ctx.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES

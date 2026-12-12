@@ -237,7 +237,7 @@ class WidgetSetup : Activity() {
                 if (side != Wg.lySide(this)) { Wg.setLySide(this, side); v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); LyricOverlay.restyle(this) }
                 dragging = false } }
             true }
-        /* colour, backing, size: four stops each; the preview follows the thumb, the lyrics take it when it settles */
+        /* colour, backing, size (the backing with the card's stops, Wg.OPAC); the preview follows the thumb, the lyrics take it when it settles */
         val prevT = prev.getChildAt(0) as TextView
         val face = { col: Int, bgI: Int, sz: Int -> val ink = Wg.lyColor(this, col); prevT.setTextColor(ink)
             prevT.setShadowLayer(2 * d, 0f, d, Wg.lyShadow(ink, .5f))
@@ -251,9 +251,7 @@ class WidgetSetup : Activity() {
             Steps(this, n, at, ac, well, d, getString(desc), { f -> set(v(Math.round(f))); face(col, bgI, sz); ico.invalidate() }) { i ->
                 set(v(i)); Wg.setLy(this, key, v(i)); MusicWidget.render(this, true); LyricOverlay.restyle(this) }))
         ly("lyc", Wg.LY_ORDER.size, Wg.LY_ORDER.indexOf(col).coerceAtLeast(0), colIco, R.string.w_ly_col, { Wg.LY_ORDER[it] }) { col = it }
-        /* backing: the right end is the most see-through */
-        val bgN = Wg.LY_BG.size - 1
-        ly("lyb", Wg.LY_BG.size, bgN - bgI, paint { c, w -> Ico.backing(c, w, muted, d) }, R.string.w_ly_bg, { bgN - it }) { bgI = it }
+        ly("lyo", Wg.LY_BG.size, bgI, paint { c, w -> Ico.backing(c, w, muted, d) }, R.string.w_ly_bg) { bgI = it }
         ly("lys", Wg.LY_SIZE.size, sz, paint { c, w -> Ico.size(c, w, muted) }, R.string.w_ly_size) { sz = it }
 
         /* the lyric servers, as in the app (Settings › Lyrics): a grip to drag them into the order they're asked in, the
