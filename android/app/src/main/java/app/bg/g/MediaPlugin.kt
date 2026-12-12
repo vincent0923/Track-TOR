@@ -66,11 +66,13 @@ class MediaPlugin : Plugin() {
             /* the cover, re-encoded when the song changes, and again until one comes: players often send the title
                first and the picture a moment later. A bitmap, or else the picture's address (https as it is, a
                content:// one read here) */
-            val key = c.packageName + "|" + title + "|" + artist
+            /* read again whenever the picture itself changes (not only the title): players often send the new title
+               with the old song's picture, or a small picture first and the real one after */
+            val bm = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: m.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
+            val uri = listOf(MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI).firstNotNullOfOrNull { m.getString(it)?.takeIf { s -> s.isNotBlank() } }
+            val key = c.packageName + "|" + title + "|" + artist + "|" + (bm?.let { b -> "${b.width}x${b.height}:" + (0 until 25).sumOf { i -> runCatching { b.getPixel(b.width * (i % 5 * 2 + 1) / 10, b.height * (i / 5 * 2 + 1) / 10).toLong() * (i + 1) }.getOrDefault(0L) } } ?: "") + "|" + (uri ?: "")
             if (key != lastArtKey || lastArt == null) { lastArtKey = key
-                val bm = m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: m.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: m.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)
-                val uri = listOf(MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI).firstNotNullOfOrNull { m.getString(it)?.takeIf { s -> s.isNotBlank() } }
-                lastArt = jpg(bm) ?: uri?.let { u -> if (u.startsWith("https://")) u else runCatching {
+                lastArt = jpg(bm) ?: uri?.let { u -> if (u.startsWith("https://")) u else if (u.startsWith("http://")) "https://" + u.removePrefix("http://") else runCatching {
                     context.contentResolver.openInputStream(android.net.Uri.parse(u))?.use { s -> jpg(android.graphics.BitmapFactory.decodeStream(s)) } }.getOrNull() } }
             o.put("art", lastArt)
         }
