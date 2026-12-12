@@ -32,8 +32,11 @@ class WidgetSetup : Activity() {
     /* the tab open (0 the widget, 1 the lyrics), kept while the app runs */
     companion object { private var tab = 0 }
 
+    private var find = false; private var findAt: View? = null
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
+        /* from the 4 × 4 widget's find key: straight to the lyrics, the list of what the servers have open */
+        find = intent?.getBooleanExtra("lyfind", false) == true; if (find) tab = 1
         val id = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID) ?: AppWidgetManager.INVALID_APPWIDGET_ID
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
         d = resources.displayMetrics.density
@@ -317,6 +320,7 @@ class WidgetSetup : Activity() {
             val foot = row().apply { setPadding(0, px(12f), 0, 0) }
             foot.addView(song, LinearLayout.LayoutParams(0, -2, 1f)); foot.addView(again, LinearLayout.LayoutParams(px(44f), px(44f)).apply { marginStart = px(4f) })
             paneL.addView(foot)
+            if (find) { findAt = foot; song.post { if (!open) song.performClick() } }
             /* what the servers have for it: rows the size of a row pulse while they're asked, so nothing jumps */
             val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }; glide(box)
             paneL.addView(box)
@@ -357,6 +361,9 @@ class WidgetSetup : Activity() {
         }
 
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; addView(card) }
+        findAt?.let { f -> scroll.postDelayed({ var y = 0; var v: View? = f; while (v != null && v !== card) { y += v.top; v = v.parent as? View }
+            scroll.smoothScrollTo(0, y - px(12f)) }, 250) }
+        find = false; findAt = null
         glide(scroll); glide(root)
         card.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.invalidate() }
         val y = (root.getChildAt(0) as? ScrollView)?.scrollY ?: 0
