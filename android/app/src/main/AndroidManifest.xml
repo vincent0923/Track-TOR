@@ -124,6 +124,10 @@
 
     <!-- Permissions -->
 
+    <!-- the weather's "where I am" (Settings › Effects): the page asks the web view for the position and the system asks the
+         user; approximate is enough, and Android 12+ lets the user choose it -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- the lyrics over other apps (LyricOverlay), asked for only when they're turned on -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
