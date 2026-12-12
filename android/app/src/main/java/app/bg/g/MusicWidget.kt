@@ -117,8 +117,10 @@ open class MusicWidget : AppWidgetProvider() {
             if (big) v.setViewVisibility(R.id.w_player, if (ai != null) android.view.View.VISIBLE else android.view.View.GONE)
             if (ai != null) { v.setImageViewBitmap(R.id.w_player, ai); v.setInt(R.id.w_player, "setImageAlpha", 200)
                 v.setContentDescription(R.id.w_player, s.app?.let { Players.label(ctx, it) })
-                v.setOnClickPendingIntent(R.id.w_player, PendingIntent.getActivity(ctx, 9, Intent(ctx, WidgetSetup::class.java).putExtra("pick", true)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
+                /* the icon opens that music app (the gear has the settings) */
+                val go = s.app?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
+                if (go != null) v.setOnClickPendingIntent(R.id.w_player, PendingIntent.getActivity(ctx, 9, go.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) }
  v.setOnClickPendingIntent(R.id.w_lyric, tap(ctx, "lyric"))
             /* the gear: the settings. Taps off the keys land on w_catch, under everything, and do nothing (the widget itself
                isn't made a key, which some launchers press down whole) */
