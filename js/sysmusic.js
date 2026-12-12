@@ -52,7 +52,13 @@ async function sysStart(){const bm=sysBM();sysIdle();spPaint();SYS.players=null;
   /* the phone asked again every few seconds and on coming back: a change the player's events didn't bring (a new
      session taking over, events lost while the app slept) still shows */
   let n5=0;SP.poll=setInterval(()=>{if(document.hidden)return;spTick();if(++n5%5===0)sysRefresh()},1000)}
-async function sysRefresh(){if(!SP.sys||!SYS.granted)return;try{const n=await sysBM().now({pref:sysPref()||undefined});if(SP.sys)sysApply(n.np)}catch(e){}}
+/* only when something really changed (another song or player, play / pause, a jump in the song): redrawing the player
+   for nothing every few seconds cost frames everywhere, panels included */
+async function sysRefresh(){if(!SP.sys||!SYS.granted)return;try{const n=await sysBM().now({pref:sysPref()||undefined}),np=n.np;if(!SP.sys)return;
+  const s=SP.st,same=np&&s&&s.ctx===np.pkg&&s.title===(np.title||np.app)&&s.artist===(np.artist||np.app)&&s.playing===!!np.playing&&(s.art||"")===(np.art||"");
+  if(same){const pos=np.playing?np.pos+Math.max(0,np.now-np.at)*(np.speed||1):np.pos;if(Math.abs(pos-(spNow()||0))<2500)return}
+  if(!np&&(!s||!s.ctx))return;
+  sysApply(np)}catch(e){}}
 async function sysCmd(kind){const bm=sysBM();if(!SYS.granted){bm.grant();return}
   if(!["toggle","next","prev"].includes(kind))return;
   const s=SP.st;if(kind==="toggle"&&s&&s.ctx){s.pos=spNow();s.playing=!s.playing;SP.at=Date.now();spPaint()}

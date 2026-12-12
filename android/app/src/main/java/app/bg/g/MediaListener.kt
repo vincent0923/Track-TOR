@@ -21,7 +21,12 @@ class MediaListener : NotificationListenerService() {
             else @Suppress("DEPRECATION") it.notification.extras.getParcelable<android.media.session.MediaSession.Token>(android.app.Notification.EXTRA_MEDIA_SESSION) }?.toSet() }.getOrNull() ?: emptySet() }
     /* a media notification posted or changed: often the first sign of a new session taking over */
     override fun onNotificationPosted(sbn: android.service.notification.StatusBarNotification?) {
-        if (sbn?.notification?.extras?.containsKey(android.app.Notification.EXTRA_MEDIA_SESSION) == true) runCatching { msm?.getActiveSessions(ComponentName(this, MediaListener::class.java))?.let { hook(it) } } }
+        /* only a session not followed yet: players update their notification often (every play / pause, some more),
+           and hooking everything again each time redrew the widget for nothing */
+        if (sbn?.notification?.extras?.containsKey(android.app.Notification.EXTRA_MEDIA_SESSION) != true) return
+        runCatching { val l = msm?.getActiveSessions(ComponentName(this, MediaListener::class.java)) ?: return
+            val have = hooked.keys.map { it.sessionToken }.toSet()
+            if (l.any { it.sessionToken !in have } || l.size != hooked.size) hook(l) } }
     private val main = Handler(Looper.getMainLooper())
     private var msm: MediaSessionManager? = null
     private val hooked = mutableMapOf<MediaController, MediaController.Callback>()
