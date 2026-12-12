@@ -47,10 +47,21 @@ open class MusicWidget : AppWidgetProvider() {
         fun granted(ctx: Context) = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
         fun sessions(ctx: Context): List<MediaController> = if (!granted(ctx)) emptyList() else runCatching {
             ctx.getSystemService(MediaSessionManager::class.java).getActiveSessions(ComponentName(ctx, MediaListener::class.java)) }.getOrDefault(emptyList())
-        fun playing(c: MediaController) = c.playbackState?.state.let { it == PlaybackState.STATE_PLAYING || it == PlaybackState.STATE_BUFFERING }
+        /* playing: and not a left-behind session. Apple Music (and others) can leave an old session behind that keeps
+           saying "playing" the song it had when a new one took over; its clock then runs past the song's end */
+        fun playing(c: MediaController): Boolean { val st = c.playbackState ?: return false
+            if (st.state != PlaybackState.STATE_PLAYING && st.state != PlaybackState.STATE_BUFFERING) return false
+            val dur = runCatching { c.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L }.getOrDefault(0L)
+            if (dur <= 0 || st.state != PlaybackState.STATE_PLAYING) return true
+            val pos = st.position + ((android.os.SystemClock.elapsedRealtime() - st.lastPositionUpdateTime) * st.playbackSpeed).toLong()
+            return pos < dur + 15_000 }
+        /* of the sessions playing, the one the phone shows (its media notification, what the status bar and vivo's
+           island follow), then the one whose state changed last */
+        fun best(l: List<MediaController>): MediaController? { val shown = MediaListener.shown()
+            return l.filter { playing(it) }.maxWithOrNull(compareBy<MediaController>({ it.sessionToken in shown }, { it.playbackState?.lastPositionUpdateTime ?: 0L })) }
         /* the session playing, else the latest one that has a song */
         fun controller(ctx: Context): MediaController? { val l = sessions(ctx)
-            return l.filter { playing(it) }.maxByOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L } ?: l.firstOrNull { it.metadata != null } }
+            return best(l) ?: l.firstOrNull { it.metadata != null && it.sessionToken in MediaListener.shown() } ?: l.firstOrNull { it.metadata != null } }
         fun title(m: MediaMetadata?) = m?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
         fun artist(m: MediaMetadata?) = m?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)
         /* a song's key, the same as the page's (title|artist) */

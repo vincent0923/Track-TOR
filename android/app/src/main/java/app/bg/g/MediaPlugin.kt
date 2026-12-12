@@ -79,7 +79,7 @@ class MediaPlugin : Plugin() {
     /* the session to show: the one playing, else the preferred player's, else none (an idle stranger isn't shown) */
     private var pref: String? = null
     private fun current(pkg: String? = null): MediaController? { val l = controllers()
-        return (if (pkg != null) l.firstOrNull { it.packageName == pkg } else null) ?: l.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
+        return (if (pkg != null) l.firstOrNull { it.packageName == pkg } else null) ?: MusicWidget.best(l)
             ?: pref?.let { p -> l.firstOrNull { it.packageName == p } } }
 
     @PluginMethod fun status(call: PluginCall) { call.resolve(JSObject().put("granted", granted())) }

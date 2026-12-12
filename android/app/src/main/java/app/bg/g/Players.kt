@@ -46,7 +46,7 @@ object Players {
     /* the session play goes to: one playing; else with favourites, the chosen one's (pref) if it has a session; else the latest with a song */
     fun target(ctx: Context, all: List<MediaController> = MusicWidget.sessions(ctx)): MediaController? { val l = all.filter { it.packageName != ctx.packageName || MusicWidget.playing(it) }
         /* two "playing" (one app often keeps saying so after another took the sound): the one whose state changed last */
-        l.filter { MusicWidget.playing(it) }.maxByOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L }?.let { return it }
+        MusicWidget.best(l)?.let { return it }
         if (fav(ctx).isNotEmpty()) { val pk = pref(ctx); return l.firstOrNull { it.packageName == pk } }
         return l.firstOrNull { it.metadata != null } }
 

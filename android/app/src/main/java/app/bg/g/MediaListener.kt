@@ -11,9 +11,17 @@ import android.service.notification.NotificationListenerService
 
 /* Android only lets an app see other apps' media sessions (what Apple Music, Spotify, QQ 音乐 or 网易云 are playing)
    when it holds notification access; this listener is what the user grants it to. Notifications themselves are never
-   read. While it is connected it follows the media sessions and redraws the music widget (MusicWidget) when a song,
+   read, only which media sessions have a notification up (the one the phone itself shows as playing). While it is connected it follows the media sessions and redraws the music widget (MusicWidget) when a song,
    its cover or play / pause changes. */
 class MediaListener : NotificationListenerService() {
+    companion object { @Volatile private var me: MediaListener? = null
+        /* the sessions with a media notification up now; empty while the listener isn't connected */
+        fun shown(): Set<android.media.session.MediaSession.Token> = runCatching { me?.activeNotifications?.mapNotNull {
+            if (android.os.Build.VERSION.SDK_INT >= 33) it.notification.extras.getParcelable(android.app.Notification.EXTRA_MEDIA_SESSION, android.media.session.MediaSession.Token::class.java)
+            else @Suppress("DEPRECATION") it.notification.extras.getParcelable<android.media.session.MediaSession.Token>(android.app.Notification.EXTRA_MEDIA_SESSION) }?.toSet() }.getOrNull() ?: emptySet() }
+    /* a media notification posted or changed: often the first sign of a new session taking over */
+    override fun onNotificationPosted(sbn: android.service.notification.StatusBarNotification?) {
+        if (sbn?.notification?.extras?.containsKey(android.app.Notification.EXTRA_MEDIA_SESSION) == true) runCatching { msm?.getActiveSessions(ComponentName(this, MediaListener::class.java))?.let { hook(it) } } }
     private val main = Handler(Looper.getMainLooper())
     private var msm: MediaSessionManager? = null
     private val hooked = mutableMapOf<MediaController, MediaController.Callback>()
@@ -22,7 +30,7 @@ class MediaListener : NotificationListenerService() {
     /* a burst of changes (title, then the cover a moment later) is drawn once */
     private fun soon() { main.removeCallbacks(redraw); main.postDelayed(redraw, 300) }
 
-    override fun onListenerConnected() {
+    override fun onListenerConnected() { me = this
         runCatching { val m = getSystemService(MediaSessionManager::class.java); msm = m; val me = ComponentName(this, MediaListener::class.java)
             m.addOnActiveSessionsChangedListener(sessions, me, main); hook(m.getActiveSessions(me)) }
         /* access given (or the app updated): the widget drawn again at once, no longer asking for it */
@@ -34,7 +42,7 @@ class MediaListener : NotificationListenerService() {
     private val waker = object : android.content.BroadcastReceiver() { override fun onReceive(c: android.content.Context, i: android.content.Intent) {
         runCatching { msm?.getActiveSessions(ComponentName(this@MediaListener, MediaListener::class.java))?.let { hook(it) } } } }
     /* stopped by the system (some phones stop it to save power): asked back, so the widget keeps following */
-    override fun onListenerDisconnected() { runCatching { msm?.removeOnActiveSessionsChangedListener(sessions) }; hook(null)
+    override fun onListenerDisconnected() { if (me === this) me = null; runCatching { msm?.removeOnActiveSessionsChangedListener(sessions) }; hook(null)
         if (wake) { wake = false; runCatching { unregisterReceiver(waker) } }
         runCatching { requestRebind(ComponentName(this, MediaListener::class.java)) } }
 
