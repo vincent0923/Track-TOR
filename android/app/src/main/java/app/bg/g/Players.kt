@@ -50,13 +50,43 @@ object Players {
         return l.firstOrNull { it.metadata != null } }
 
     /* the app's icon, in grey (the widget) or as it is (the settings), cut square */
-    fun icon(ctx: Context, pkg: String, px: Int, grey: Boolean): Bitmap? = runCatching {
+    /* grey: the open shape, no plate (Spotify's circle, Apple Music's note): the app's themed-icon glyph (Android 13) in
+       tint, else the front layer of its adaptive icon in grey, cut to what's drawn and fitted; the whole icon in grey
+       only when neither has a shape of its own */
+    private val openCache = HashMap<String, Bitmap?>()
+    fun icon(ctx: Context, pkg: String, px: Int, grey: Boolean, tint: Int = 0xFF9A9AA0.toInt()): Bitmap? {
+        if (!grey) return draw(ctx, pkg, px, false, tint)
+        val k = "$pkg|$px|$tint"; synchronized(openCache) { if (openCache.containsKey(k)) return openCache[k] }
+        val b = draw(ctx, pkg, px, true, tint); synchronized(openCache) { if (openCache.size > 12) openCache.clear(); openCache[k] = b }; return b }
+    private fun draw(ctx: Context, pkg: String, px: Int, grey: Boolean, tint: Int): Bitmap? = runCatching {
         val dr = ctx.packageManager.getApplicationIcon(pkg)
+        if (grey && dr is android.graphics.drawable.AdaptiveIconDrawable) {
+            val mono = if (android.os.Build.VERSION.SDK_INT >= 33) dr.monochrome else null
+            (mono ?: dr.foreground)?.let { open(it, px, if (mono != null) tint else null) }?.let { return@runCatching it } }
         val b = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888); val c = Canvas(b)
         dr.setBounds(0, 0, px, px)
         if (grey) { val l = c.saveLayer(0f, 0f, px.toFloat(), px.toFloat(), Paint().apply { colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) }) })
             dr.draw(c); c.restoreToCount(l) } else dr.draw(c)
         b }.getOrNull()
+    /* one layer drawn big, cut to its drawn part and fitted into px (tint: one colour, else grey); null when it fills
+       nearly all the layer (a plate of its own) or draws nothing */
+    private fun open(layer: android.graphics.drawable.Drawable, px: Int, tint: Int?): Bitmap? {
+        val n = px * 3; val big = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888); val c = Canvas(big)
+        layer.setBounds(0, 0, n, n)
+        val l = c.saveLayer(0f, 0f, n.toFloat(), n.toFloat(), Paint().apply { colorFilter = if (tint != null) android.graphics.PorterDuffColorFilter(tint, android.graphics.PorterDuff.Mode.SRC_IN)
+            else ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(0f) }) })
+        layer.draw(c); c.restoreToCount(l)
+        val px2 = IntArray(n * n); big.getPixels(px2, 0, n, 0, 0, n, n)
+        var x0 = n; var y0 = n; var x1 = -1; var y1 = -1
+        for (y in 0 until n) for (x in 0 until n) if ((px2[y * n + x] ushr 24) > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y }
+        if (x1 < 0) return null
+        val w = x1 - x0 + 1; val h = y1 - y0 + 1
+        /* the adaptive icon shows the middle 72 of 108: a layer drawn past that is a plate */
+        if (w > n * .7f && h > n * .7f) return null
+        val out = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888); val s = px.toFloat() / maxOf(w, h)
+        val dw = w * s; val dh = h * s; val l0 = (px - dw) / 2; val t0 = (px - dh) / 2
+        Canvas(out).drawBitmap(big, android.graphics.Rect(x0, y0, x1 + 1, y1 + 1), android.graphics.RectF(l0, t0, l0 + dw, t0 + dh), Paint(Paint.FILTER_BITMAP_FLAG))
+        return out }
     fun label(ctx: Context, pkg: String): String = runCatching { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
 
     /* play pressed: a session waiting resumes; otherwise the player chosen is started (its play key, then the app if it

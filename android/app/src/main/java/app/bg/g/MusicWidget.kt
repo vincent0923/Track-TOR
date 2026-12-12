@@ -117,7 +117,7 @@ open class MusicWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.w_next, key(ctx, "next"))
             /* playing: paused right here; otherwise play goes through WidgetTap, which may start or open the player (Players.play) */
             v.setOnClickPendingIntent(R.id.w_toggle, if (s.playing) key(ctx, "toggle") else tap(ctx, "play"))
-            val ai = if (!big) null else s.app?.let { Players.icon(ctx, it, (28 * minOf(d, 3f)).toInt(), true) }
+            val ai = if (!big) null else s.app?.let { Players.icon(ctx, it, (28 * minOf(d, 3f)).toInt(), true, Wg.cols(ctx).muted) }
             if (big) v.setViewVisibility(R.id.w_player, if (ai != null) android.view.View.VISIBLE else android.view.View.GONE)
             if (ai != null) { v.setImageViewBitmap(R.id.w_player, ai); v.setInt(R.id.w_player, "setImageAlpha", 200)
                 v.setContentDescription(R.id.w_player, s.app?.let { Players.label(ctx, it) })
