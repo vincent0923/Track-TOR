@@ -250,14 +250,14 @@ function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=
 /* free training that has settled into a pattern: offer, once, to keep it as a plan */
 function freeHintHtml(){const f=typeof freePattern==="function"&&freePattern();if(!f)return "";const n=f.groups.length,gn=g=>FREE_GROUP_NAME[g]?T(FREE_GROUP_NAME[g][0],FREE_GROUP_NAME[g][1]):g;
   return '<div class="freehint"><span class="sp">'+T('看起来你在练 '+["","一","二","三"][n]+' 分：','Looks like a '+n+'-day split: ')+'<b>'+f.groups.map(gs=>gs.map(gn).join(T("+","+"))).join(' · ')+'</b></span>'
-    +'<button class="pill ac" data-act="freekeep">'+T('存成计划','Keep it')+'</button><button class="fsreset" data-act="freeoff" aria-label="'+T('不用','No thanks')+'">'+ICON.x+'</button></div>'}
+    +'<button class="pill ac" data-act="freekeep">'+T('存成模板','Keep it')+'</button><button class="fsreset" data-act="freeoff" aria-label="'+T('不用','No thanks')+'">'+ICON.x+'</button></div>'}
 /* the hero is one stack: the next session of each kind, least recently trained first. No swiping: a tap on the head (or on the cards peeking
    below) flips the top card over to the next, round and round; dots show where you are. A session started but not
    finished is where the stack rests: flipped away from it, the stack turns back to it after 15 s without a touch. */
 let heroI=null;
 function heroCurOf(deck){return deck.findIndex(d=>!d.lock&&setsOf(d.p.sid).some(a=>a.some(x=>x.d)))}
 function heroHtml(){const deck=heroDeck(),n=deck.length;
-  if(!n)return '<section class="dark hero"><p class="eyebrow">'+T('计划','Plan')+'</p><h2>'+T('全部完成','All done')+' 🎉</h2></section>';
+  if(!n)return '<section class="dark hero"><p class="eyebrow">'+T('训练','Training')+'</p><h2>'+T('全部完成','All done')+' 🎉</h2></section>';
   if(heroSid){const k=deck.findIndex(d=>d.p.sid===heroSid);if(k>=0)heroI=k;heroSid=null}
   else if(heroI==null){const c=heroCurOf(deck);heroI=c>=0?c:0}
   heroI=((heroI%n)+n)%n;const x=deck[heroI];
@@ -961,7 +961,7 @@ function coinSheet(shopFirst){if(window.themeOta)themeOta.check(true);const bs=c
       +'<div class="sp"><div class="row"><b class="sp">'+b.name+'</b><span class="n bp">'+(b.pts?'+'+fmt(b.pts):'0')+'</span></div><p class="muted">'+b.what+'</p>'
       +'<div class="bar" style="--c:'+(b.pts?'var(--ac)':'var(--muted)')+';height:6px;margin-top:6px"><i style="width:'+(pct*100)+'%"></i></div>'
       +'<p class="u-f12 u-mt4 muted n">'+(n==null?T('全部拿到','All earned'):T('现在 ','Now ')+b.have+' '+b.unit+T(' · 下一档 ',' · next at ')+n+' '+b.unit)+'</p></div></div>'}).join("");
-  const plans='<div class="shopc"><div class="u-art-plans shopart"></div><div class="sp"><b>'+T('大家写的训练计划','Plans by other users')+'</b><p class="muted">'+T('用户写的训练计划，审核后上架','Training plans written by users, reviewed before they go up')+'</p></div><span class="pill soon" aria-label="'+T('即将上线','Coming soon')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg></span></div>';
+  const plans='<div class="shopc"><div class="u-art-plans shopart"></div><div class="sp"><b>'+T('大家写的训练模板','Templates by other users')+'</b><p class="muted">'+T('用户写的训练模板，审核后上架','Training templates written by users, reviewed before they go up')+'</p></div><span class="pill soon" aria-label="'+T('即将上线','Coming soon')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg></span></div>';
   openSheet('<div class="sh-h"><h3>G</h3></div>'
     +'<div class="u-mb16 u-ai-c row"><span class="coinbig">'+COIN+'</span><div class="sp"><div class="big">'+gShow(tot)+'</div></div>'
     +boxBtnHtml()+'</div>'
@@ -969,7 +969,7 @@ function coinSheet(shopFirst){if(window.themeOta)themeOta.check(true);const bs=c
       const look=th.fix||document.documentElement.dataset.mode||"light";
       return '<button class="thc'+(on?' on':'')+'" data-act="theme"'+(themeOwned(th.id)?'':' data-hold')+' data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.lamp?BULB:'')+(th.fix?'':SUNMOON)
         +(on?'<span class="thok on" aria-label="'+T('使用中','In use')+'">'+ICON.check+'</span>':own?'<span class="thok" aria-hidden="true"></span>':'<span class="pill'+(tot>=th.price?' ac':'')+'">'+COIN+' '+th.price+'</span>')+'</button>'}).join("")+'</div><div class="u-h18"></div>'
-    +'<p class="u-mb8 eyebrow">'+T('训练计划','Training plans')+'</p><div class="u-mb16 setlist">'+plans+'</div>'
+    +'<p class="u-mb8 eyebrow">'+T('训练模板','Training templates')+'</p><div class="u-mb16 setlist">'+plans+'</div>'
     +'<p class="u-mb8 eyebrow">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>');
   holdOpen($("#sheet .coinbig"),openCheat);
   if(shopFirst)setTimeout(()=>{const el=document.getElementById("shop");if(el)el.scrollIntoView({block:"start"})},50)}
@@ -1080,7 +1080,7 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('主题 · G 分商店','Themes · barGain store')+'</span><b class="u-f15 n">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button>'
     +'<button class="opt" data-act="iconmenu"><img class="opt-ic" src="'+iconSrc()+'" alt=""><span class="sp">'+T('App 图标','App icon')+'</span>'+ICON.right+'</button>'
     +menu("fxmenu",ICON.spark,T('特效','Effects'))+'</div>'
-    +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.spark,T("训练计划","Training plan"))+'</div>'
+    +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.spark,T("起步模板","Starting template"))+'</div>'
     +head(T('身体与目标','Body & goals'))+'<div class="setlist">'+row("p1:profile",ICON.user,T("个人资料","Profile"))+row("p1:goals",ICON.target,T("目标","Goals"))+'</div>'
     +head(T('饮食','Food'))+'<div class="setlist">'+menu("dietmenu",ICON.table,T("饮食记账","Food log"))+'</div>'
     +head(T('健康数据','Health data'))+'<div class="setlist">'+row("p1:sources",ICON.pulse,T("数据来源","Data sources"))+'</div>'

@@ -58,7 +58,7 @@ function archiveRows(o){o=o||{};const j=pack(),rows=[],cats=new Set(o.cats||ARCH
   [["p",T("主项目标","Main lift goal"),""],["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"],["fat",T("目标减脂","Fat-loss goal"),"kg"]].forEach(([k,l,u])=>{if(s0[k]!=null)put("",GL,l,s0[k],u,k==="fat"?T("要减掉的脂肪公斤数，不是体脂率","kg of fat to lose, not a body-fat percentage"):"","")});
   if(has("train")){Object.entries(j.s||{}).forEach(([k,v])=>{if(from&&!v[1])return;const sid=archSid(k),p=BYID[sid],pe=j.pe&&j.pe[k],ex=(pe?pe[0]:baseEx(sid))||[],d=archD6(v[1]);
     put(d,TR,p?LAB(p):k,v[0],v[0]?T("完成","done"):T("没练完","unfinished"),v[2]||"","s:"+k+" "+JSON.stringify({n:(v[3]||[]).length}));
-    if(pe)put(d,T("训练计划","Plan"),ex.map(e=>N(e)).join(" · "),"","","","p:"+k+" "+JSON.stringify(pe));
+    if(pe)put(d,T("起步模板","Template"),ex.map(e=>N(e)).join(" · "),"","","","p:"+k+" "+JSON.stringify(pe));
     (v[3]||[]).forEach((a,ei)=>{if(!Array.isArray(a))return;const e=ex[ei]||{};
       a.forEach((n,si)=>put(d,TR,e.name?N(e):"#"+(ei+1),n<0?-n-1:n,e.unit?U(e.unit):"",n<0?"":"✓","s:"+k+":"+ei+":"+si))});
     (v[4]||[]).forEach((it,i)=>put(d,EX,typeof p1XName==="function"?p1XName(it):it.name||it.id,(it.sets||[]).filter(x=>x.d).map(x=>x.v).join("·"),"","","x:"+k+":"+i+" "+JSON.stringify(it)))});

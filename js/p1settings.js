@@ -61,7 +61,7 @@ function mainBody(){const m=mainEx(),moves=planMoves(),cust=!!m.custom;
     +'<option value="__c"'+(cust?' selected':'')+'>'+T("其他（自己写，手动记录）","Other (your own, logged by hand)")+'</option></select></label>'
     +'<div class="fgrid" id="gmc"'+(cust?'':' hidden')+'><label class="flabel">'+T("名字","Name")+'<input id="gmn" maxlength="20" value="'+esc(cust?m.zh:"")+'" placeholder="'+T("例如 跑步、游泳","e.g. Running, Swimming")+'"></label>'
     +'<label class="flabel">'+T("单位","Unit")+'<select id="gmu">'+MAIN_UNITS.map(([v,z,e])=>'<option value="'+v+'"'+(cust&&m.unit===v?' selected':'')+'>'+T(z,e)+'</option>').join("")+'</select></label></div>'
-    +'<p class="u-m0 calc-msg">'+T("按单组（或单次）最好的一次算。训练计划里的动作打勾就自动记，训练引擎也不会把它换成别的动作。","Counted by your best single set or effort. A move from your plan is recorded as you tick it, and the engine won't swap it for another move.")+'</p></div>'}
+    +'<p class="u-m0 calc-msg">'+T("按单组（或单次）最好的一次算。训练里的动作打勾就自动记，训练引擎也不会把它换成别的动作。","Counted by your best single set or effort. A move in your training is recorded as you tick it, and the engine won't swap it for another move.")+'</p></div>'}
 function goalsBody(){const s=st(),m=mainEx();
   return mainBody()+'<div class="fgrid">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" class="u-fsn">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gf",T("目标减脂（kg）","Fat-loss goal (kg)"),s.fat,0.1)
     +num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+'</div>'}
@@ -209,18 +209,18 @@ function planDiffHtml(nd){const now=planNow(),kinds=[...new Set(now.map(d=>d.kin
 function planAsk(id,go){const p=PRESETS.find(x=>x.id===id),nd=id==="free"?[{kind:"push",zh:"自由练",en:"Free training",ex:freeBase({})}]:p.days;
   const S=sheet(T("换成「"+(p?p.zh:"自由练")+"」？","Switch to “"+(p?p.en:"Free training")+"”?"),planDiffHtml(nd),
     '<button class="btn recsave ghost" type="button" data-keep aria-label="'+T("保持现在的练法","Keep training as you do")+'">'+CLOSE_ICON+'</button>'
-    +'<button class="btn recsave" type="button" data-hold data-go aria-label="'+T("换成这个计划","Switch to this plan")+'">'+ICON.check+'</button>',
-    T("换了以后，还没开始的训练按新计划的动作重排，你现在练的动作和顺序不再保留；已经练过的记录都不动，同一个动作的次数接着你上次的练。","After switching, sessions not started are planned again from the new plan's moves, and the moves you train now aren't kept; finished records stay as they are, and a move you've done carries on from your last numbers."));
+    +'<button class="btn recsave" type="button" data-hold data-go aria-label="'+T("换成这个模板","Switch to this template")+'">'+ICON.check+'</button>',
+    T("换了以后，还没开始的训练按新模板的动作重排，你现在练的动作和顺序不再保留；已经练过的记录都不动，同一个动作的次数接着你上次的练。","After switching, sessions not started are planned again from the new template's moves, and the moves you train now aren't kept; finished records stay as they are, and a move you've done carries on from your last numbers."));
   S.q("[data-keep]").addEventListener("click",()=>S.m.remove());S.q("[data-go]").addEventListener("click",()=>{S.m.remove();go()})}
 function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(state.sessions).some(s=>s&&s.done)?"cyclist":"free"),mine=!first&&planChanged(),now=mine?"_now":curId;let pick=now;
   const src=mine?PRESETS.find(x=>x.id===curId):null;
   const names=(cur?cur.days:PRESETS[0].days).map(d=>'<label class="flabel">'+T("第 "+"ABC"[["push","pull","third"].indexOf(d.kind)]+" 天叫什么","Name of day "+"ABC"[["push","pull","third"].indexOf(d.kind)])+'<input data-dn="'+d.kind+'" value="'+esc(T(d.zh,d.en||d.zh))+'"></label>').join("");
-  const S=sheet(T("训练计划","Training plan"),(first?'<p class="u-m0 calc-msg">'+T("选一个开始，以后在设定 › 训练计划里换或改名。引擎会按你每次的表现调整次数和组数。","Pick one to start; change or rename it later in Settings › Training plan. The engine tunes reps and sets to how you do.")+'</p>':'')
+  const S=sheet(T("起步模板","Starting template"),(first?'<p class="u-m0 calc-msg">'+T("选一个开个头，以后在设定 › 起步模板里换或改名。引擎会按你每次的表现调整次数和组数。","Pick one to start from; change or rename it later in Settings › Starting template. The engine tunes reps and sets to how you do.")+'</p>':'')
     /* the training as it is now, when it has grown away from the plan it came from: picked unless something else is */
     +(mine?'<button type="button" class="preset on" aria-pressed="true" data-pre="_now"><b>'+T("现在的练法","How you train now")+'</b><span class="muted">'+(src?T("源自「"+src.zh+"」，练的过程中动作变了","Grew out of “"+src.en+"”; its moves have changed as you trained"):T("练的过程中动作变了","Its moves have changed as you trained"))+'</span>'
       +planNow().map(d=>'<span class="muted"><b class="pdk"><i style="background:var(--k'+d.kind+')"></i>'+esc(T(d.zh,d.en))+'</b>'+d.ex.map(e=>esc(planMvName(e))).join(T("、",", "))+'</span>').join("")+'</button>':'')
     /* free training: no plan, the suggestion follows what you log */
-    +'<button type="button" class="preset'+(now==="free"?' on':'')+'" aria-pressed="'+(now==="free")+'" data-pre="free"><b>'+T("自由练：练什么都行","Free: train however you like")+'</b><span class="muted">'+T("不用选计划。按你最近 3 周练过的动作排，轮换部位，每个动作从上次接着加；每次至少 2 个动作、5 组。散步、骑车这类只记录，不排进去。","No plan needed. Built from the moves you've done in the last 3 weeks, rotating body parts, each move carrying on from last time; at least 2 moves and 5 sets. Walks, rides and the like are recorded, not planned.")+'</span></button>'
+    +'<button type="button" class="preset'+(now==="free"?' on':'')+'" aria-pressed="'+(now==="free")+'" data-pre="free"><b>'+T("自由练：练什么都行","Free: train however you like")+'</b><span class="muted">'+T("不用选模板。按你最近 3 周练过的动作排，轮换部位，每个动作从上次接着加；每次至少 2 个动作、5 组。散步、骑车这类只记录，不排进去。","No template needed. Built from the moves you've done in the last 3 weeks, rotating body parts, each move carrying on from last time; at least 2 moves and 5 sets. Walks, rides and the like are recorded, not planned.")+'</span></button>'
     +PRESETS.map(p=>'<button type="button" class="preset'+(p.id===now?' on':'')+(planOwned(p.id)?'':' locked')+'" aria-pressed="'+(p.id===now)+'" data-pre="'+p.id+'"><b>'+T(p.zh,p.en)+(planOwned(p.id)?'':'<span class="pill pprice'+(coinTotal()>=PLAN_G?' ac':'')+'">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="muted">'+T(p.dz,p.de)+'</span><span class="pdays">'+p.days.map(d=>'<i style="background:var(--k'+d.kind+')"></i>'+T(d.zh,d.en)).join("")+'</span></button>').join("")
     /* your own plan: pick how many training days, then put your moves on them */
     +'<div class="preset custom'+(curId==="custom"&&!mine?' on':'')+'"><b>'+T("自定义：用你练过的动作","Your own: the moves you already do")+'</b><span class="muted">'+T("按你以前的组数、次数和时间接着练，一点点加难度，不加新动作。","Carries on from your own sets, reps and times and makes them a little harder each time; no new moves.")+'</span>'
@@ -235,11 +235,11 @@ function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(sta
     if(id!==curId&&id!=="free"&&id!=="_now"&&!planOwned(id)&&coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
     pick=id;S.m.querySelectorAll("[data-pre]").forEach(x=>{const on=x.dataset.pre===pick;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
     const ok=S.q("[data-ok]");if(ok){if(pick!==now&&!trained&&!first)ok.setAttribute("data-hold","");else ok.removeAttribute("data-hold")}buzz(8)});
-  const apply=()=>{if(pick==="free"){setFreePlan();S.close();renderAll();toast(T("训练计划：自由练","Plan: free training"));return}
+  const apply=()=>{if(pick==="free"){setFreePlan();S.close();renderAll();toast(T("起步模板：自由练","Template: free training"));return}
     const p=PRESETS.find(x=>x.id===pick);
     if(!planOwned(pick)){if(coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
       st().buys=(st().buys||[]).concat([{id:"plan:"+pick,g:PLAN_G,d:today()}]);if(typeof celebrate==="function")celebrate(6,1)}
-    setPlan(pick);S.close();renderAll();toast(T("训练计划：","Plan: ")+T(p.zh,p.en))};
+    setPlan(pick);S.close();renderAll();toast(T("起步模板：","Template: ")+T(p.zh,p.en))};
   if(S.q("[data-ok]"))S.q("[data-ok]").addEventListener("click",()=>{
     if(pick!==now&&(pick!=="free"||cur)){if(trained)planAsk(pick,apply);else apply();return}
     const pl=st().plan;if(pl)S.m.querySelectorAll("[data-dn]").forEach(i=>{const d=pl.days.find(x=>x.kind===i.dataset.dn),v=i.value.trim();if(d&&v){if(LANG==="en")d.en=v;else d.zh=v}});
@@ -268,7 +268,7 @@ function openCustom(n,first,preset){const cur=st().plan,isC=cur&&cur.id==="custo
   if(!first&&!isC&&!preset)S.q("[data-ok]").setAttribute("data-hold","");
   S.q("[data-ok]").addEventListener("click",()=>{const days=kinds.map((k,i)=>{const v=(S.q('[data-cn="'+i+'"]').value||"").trim()||defN(i);return {zh:v,en:v,ids:moves.filter(m=>pick[m.id]===i).map(m=>m.id)}});
     const empty=days.findIndex(d=>!d.ids.length);if(empty>=0){toast(T(days[empty].zh+" 还没有动作",days[empty].zh+" has no moves yet"));return}
-    setCustomPlan(days);S.close();renderAll();toast(T("训练计划：自定义","Plan: your own"))})}
+    setCustomPlan(days);S.close();renderAll();toast(T("起步模板：自定义","Template: your own"))})}
 /* the rules to hand an AI that keeps the food table, so the table reads cleanly here (see js/sheetcore.js) */
 const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里，格式这样：
 1. 第一行是表头：日期 | 食物 | 蛋白质 | 脂肪 | 碳水 | 蔬菜 | 热量
