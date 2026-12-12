@@ -27,8 +27,16 @@ class MediaListener : NotificationListenerService() {
             m.addOnActiveSessionsChangedListener(sessions, me, main); hook(m.getActiveSessions(me)) }
         /* access given (or the app updated): the widget drawn again at once, no longer asking for it */
         runCatching { MusicWidget.render(this, true) }
+        /* the screen coming on: the sessions read afresh (a change missed while the phone slept, or while this was stopped) */
+        if (!wake) { wake = true; runCatching { registerReceiver(waker, android.content.IntentFilter().apply { addAction(android.content.Intent.ACTION_SCREEN_ON); addAction(android.content.Intent.ACTION_USER_PRESENT) }) } }
     }
-    override fun onListenerDisconnected() { runCatching { msm?.removeOnActiveSessionsChangedListener(sessions) }; hook(null) }
+    private var wake = false
+    private val waker = object : android.content.BroadcastReceiver() { override fun onReceive(c: android.content.Context, i: android.content.Intent) {
+        runCatching { msm?.getActiveSessions(ComponentName(this@MediaListener, MediaListener::class.java))?.let { hook(it) } } } }
+    /* stopped by the system (some phones stop it to save power): asked back, so the widget keeps following */
+    override fun onListenerDisconnected() { runCatching { msm?.removeOnActiveSessionsChangedListener(sessions) }; hook(null)
+        if (wake) { wake = false; runCatching { unregisterReceiver(waker) } }
+        runCatching { requestRebind(ComponentName(this, MediaListener::class.java)) } }
 
     private fun hook(list: List<MediaController>?) {
         hooked.forEach { (c, cb) -> runCatching { c.unregisterCallback(cb) } }; hooked.clear()

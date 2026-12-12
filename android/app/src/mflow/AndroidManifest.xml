@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mFlow: one launcher icon (its own, src/mflow/res), not 薄gc's eleven g's -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity-alias android:name=".IconG2" tools:node="remove" />
+        <activity-alias android:name=".IconG3" tools:node="remove" />
+        <activity-alias android:name=".IconG4" tools:node="remove" />
+        <activity-alias android:name=".IconG5" tools:node="remove" />
+        <activity-alias android:name=".IconG6" tools:node="remove" />
+        <activity-alias android:name=".IconG7" tools:node="remove" />
+        <activity-alias android:name=".IconG8" tools:node="remove" />
+        <activity-alias android:name=".IconG9" tools:node="remove" />
+        <activity-alias android:name=".IconG10" tools:node="remove" />
+        <activity-alias android:name=".IconG11" tools:node="remove" />
+    </application>
+</manifest>

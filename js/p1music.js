@@ -21,7 +21,7 @@ function spSave(){try{SP.tok?localStorage.setItem(SP_K,JSON.stringify(SP.tok)):l
 const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 
 /* ---------- sign-in (authorization code with PKCE) ---------- */
-async function spConnect(){if(!spCid())return;const v=b64u(crypto.getRandomValues(new Uint8Array(48))),state=(IN_APP?"app.":"")+b64u(crypto.getRandomValues(new Uint8Array(12)));
+async function spConnect(){if(!spCid())return;const v=b64u(crypto.getRandomValues(new Uint8Array(48))),state=(IN_APP?(MFLOW?"mf.":"app."):"")+b64u(crypto.getRandomValues(new Uint8Array(12)));
   const ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
   try{localStorage.setItem(SP_K+"-v",JSON.stringify({v,state}))}catch(e){}
   const u="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:spCid(),response_type:"code",redirect_uri:spRedirect(),
@@ -34,8 +34,8 @@ async function spToken(body){const r=await fetch("https://accounts.spotify.com/a
 /* back from Spotify with ?code=… (on the web this page; in the app the bgc:// address, see js/app.js) */
 async function spCallback(url){const q=new URLSearchParams(url?(url.split("?")[1]||""):location.search),code=q.get("code");if(!code&&!q.get("error"))return;
   /* the web page, reached by the app's sign-in: pass it on to the app, with a key to tap if the browser holds it back */
-  if(!url&&!IN_APP&&/^app\./.test(q.get("state")||"")){const to="bgc://localhost/spotify"+location.search;history.replaceState(null,"",spRedirect());
-    const a=document.createElement("a");a.href=to;a.className="btn spback";a.innerHTML=BRAND.sp+'<span>'+T("回到薄gc","Back to bGc")+'</span>';
+  if(!url&&!IN_APP&&/^(app|mf)\./.test(q.get("state")||"")){const mf=/^mf\./.test(q.get("state")),to=(mf?"mflow":"bgc")+"://localhost/spotify"+location.search;history.replaceState(null,"",spRedirect());
+    const a=document.createElement("a");a.href=to;a.className="btn spback";a.innerHTML=BRAND.sp+'<span>'+(mf?T("回到 mFlow","Back to mFlow"):T("回到薄gc","Back to bGc"))+'</span>';
     document.body.appendChild(a);setTimeout(()=>{location.href=to},60);return}
   let saved=null;try{saved=JSON.parse(localStorage.getItem(SP_K+"-v")||"null")}catch(e){}
   if(!url)history.replaceState(null,"",spRedirect());if(!code||!saved||q.get("state")!==saved.state)return;

@@ -177,7 +177,7 @@ class WidgetSetup : Activity() {
                     pickRow.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); appPaint(); pickRow.visibility = View.GONE }) }
             pickRow.addView(ImageView(this).apply { setImageResource(R.drawable.w_set); setColorFilter(muted); setPadding(px(13f), px(13f), px(13f), px(13f))
                 contentDescription = getString(R.string.w_players)
-                setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("bgc://localhost/players")).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish() } },
+                setOnClickListener { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(getString(R.string.scheme) + "://localhost/players")).setPackage(packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish() } },
                 LinearLayout.LayoutParams(px(52f), px(52f))) }
         appKey.setOnClickListener { v -> v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             if (pickRow.visibility == View.VISIBLE) pickRow.visibility = View.GONE else { pickFill(); pickRow.visibility = View.VISIBLE } }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- mFlow: the music of 薄gc as an app of its own (the gc flavour's strings are in src/main) -->
+<resources>
+    <string name="app_name">mFlow</string>
+    <string name="title_activity_main">mFlow</string>
+    <string name="package_name">app.bg.mflow</string>
+    <string name="custom_url_scheme">app.bg.mflow</string>
+    <string name="scheme" translatable="false">mflow</string>
+</resources>

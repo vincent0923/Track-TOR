@@ -1,0 +1,11 @@
+{
+ "appId": "app.bg.mflow",
+ "appName": "mFlow",
+ "webDir": "www",
+ "android": {
+  "allowMixedContent": false,
+  "adjustMarginsForEdgeToEdge": "disable",
+  "appendUserAgent": "mFlow"
+ },
+ "backgroundColor": "#101418"
+}

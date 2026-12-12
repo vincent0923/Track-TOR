@@ -21,7 +21,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="bgc" android:host="localhost" />
+                <data android:scheme="${scheme}" android:host="localhost" />
             </intent-filter>
         </activity>
         <!-- the home-screen icon: the thin g in seven finishes (the same as the web version's js/p1.js ICONS), one

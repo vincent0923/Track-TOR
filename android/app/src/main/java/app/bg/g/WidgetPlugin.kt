@@ -44,6 +44,8 @@ class WidgetPlugin : Plugin() {
         /* the pictures of the player bar the widget used to be drawn on */
         for (k in listOf("mini", "big")) runCatching { java.io.File(context.filesDir, "w_$k.png").delete() } }
 
+    /* the widget's settings, opened from the page (mFlow's home) */
+    @PluginMethod fun setup(call: PluginCall) { context.startActivity(android.content.Intent(context, WidgetSetup::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); call.resolve() }
     @PluginMethod fun state(call: PluginCall) {
         val mgr = AppWidgetManager.getInstance(context)
         val n = mgr.getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetMini::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetTall::class.java)).size

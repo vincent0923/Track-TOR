@@ -50,13 +50,13 @@ open class MusicWidget : AppWidgetProvider() {
         fun playing(c: MediaController) = c.playbackState?.state.let { it == PlaybackState.STATE_PLAYING || it == PlaybackState.STATE_BUFFERING }
         /* the session playing, else the latest one that has a song */
         fun controller(ctx: Context): MediaController? { val l = sessions(ctx)
-            return l.firstOrNull { playing(it) } ?: l.firstOrNull { it.metadata != null } }
+            return l.filter { playing(it) }.maxByOrNull { it.playbackState?.lastPositionUpdateTime ?: 0L } ?: l.firstOrNull { it.metadata != null } }
         fun title(m: MediaMetadata?) = m?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
         fun artist(m: MediaMetadata?) = m?.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: m?.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)
         /* a song's key, the same as the page's (title|artist) */
         fun songKey(c: MediaController?) = (title(c?.metadata) ?: "") + "|" + (artist(c?.metadata) ?: "")
 
-        fun openIntent(ctx: Context) = Intent(Intent.ACTION_VIEW, Uri.parse("bgc://localhost/player")).setPackage(ctx.packageName)
+        fun openIntent(ctx: Context) = Intent(Intent.ACTION_VIEW, Uri.parse(ctx.getString(R.string.scheme) + "://localhost/player")).setPackage(ctx.packageName)
         private fun key(ctx: Context, what: String) = PendingIntent.getBroadcast(ctx, what.hashCode(),
             Intent(ctx, MusicWidget::class.java).setAction(ACT + what), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         private fun tap(ctx: Context, what: String) = PendingIntent.getActivity(ctx, ("tap" + what).hashCode(),

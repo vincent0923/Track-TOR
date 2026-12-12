@@ -660,5 +660,14 @@
    "u-*"
   ],
   "screen": true
+ },
+ "mflow": {
+  "zh": "mFlow 首页",
+  "own": [
+   "mf-name",
+   "mf-keys",
+   "mf-key",
+   "mflow"
+  ]
  }
 }

@@ -3,6 +3,8 @@
     <string name="app_name">薄gc</string>
     <string name="title_activity_main">薄gc</string>
     <string name="package_name">app.bg.g</string>
+    <!-- the address the app is opened by (gc: bgc://localhost/…, mFlow: mflow://…) -->
+    <string name="scheme" translatable="false">bgc</string>
     <string name="custom_url_scheme">app.bg.g</string>
     <!-- the music widget (MusicWidget); English in values-en -->
     <string name="w_name">正在放的歌</string><string name="w_name_tall">正在放的歌 · 歌词</string><string name="w_name_mini">正在放的歌 · 迷你</string>
