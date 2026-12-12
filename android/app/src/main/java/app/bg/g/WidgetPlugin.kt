@@ -69,6 +69,9 @@ class WidgetPlugin : Plugin() {
     @PluginMethod fun state(call: PluginCall) {
         val mgr = AppWidgetManager.getInstance(context)
         val n = mgr.getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetMini::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetTall::class.java)).size
+        /* a widget out and the app on screen: the media listener asked to reconnect, the background question asked once */
+        if (n > 0) { runCatching { android.service.notification.NotificationListenerService.requestRebind(ComponentName(context, MediaListener::class.java)) }
+            activity?.let { WidgetKeep.ask(it) } }
         val o = JSObject().put("widgets", n).put("overlay", Settings.canDrawOverlays(context)).put("y", Wg.lyY(context).toDouble())
         Wg.lysub(context)?.let { o.put("lysub", it) }
         o.put("lysrc", srcJs(context)); o.put("look", lookJs(context))

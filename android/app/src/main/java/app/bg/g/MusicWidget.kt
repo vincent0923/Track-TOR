@@ -69,6 +69,7 @@ open class MusicWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(ctx)
             val big = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidget::class.java)); val mini = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetMini::class.java))
             val tall = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetTall::class.java)); WidgetLyrics.ids(ctx, tall)
+            WidgetKeep.schedule(ctx, big.isNotEmpty() || mini.isNotEmpty() || tall.isNotEmpty())
             if (big.isEmpty() && mini.isEmpty() && tall.isEmpty()) return
             val ok = granted(ctx); val all = if (ok) sessions(ctx) else emptyList()   /* asked of the phone once per redraw */
             val c = if (ok) Players.target(ctx, all) else null; val m = c?.metadata

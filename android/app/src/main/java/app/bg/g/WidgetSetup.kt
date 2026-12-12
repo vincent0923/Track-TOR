@@ -45,6 +45,7 @@ class WidgetSetup : Activity() {
         if (android.os.Build.VERSION.SDK_INT >= 31) { window.addFlags(android.view.WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             window.attributes = window.attributes.apply { blurBehindRadius = (6 * d).toInt() } }
         setContentView(root); draw()
+        WidgetKeep.ask(this)
     }
 
     private fun px(v: Float) = (v * d).toInt()

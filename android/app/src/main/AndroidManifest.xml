@@ -96,6 +96,8 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_widget_mini" />
         </receiver>
+        <!-- every 15 minutes while a music widget is out: the media listener reconnected, the widget redrawn (WidgetKeep) -->
+        <service android:name=".WidgetKeep" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <!-- the widget's lyrics key (invisible), and its settings (colours, cover style, lyrics) -->
         <activity android:name=".WidgetTap" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"
             android:launchMode="singleInstance" android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
@@ -125,6 +127,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- the lyrics over other apps (LyricOverlay), asked for only when they're turned on -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- the music widget: asked once to run in the background (WidgetKeep), and its job kept across restarts -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
     <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
