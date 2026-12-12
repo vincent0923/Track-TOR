@@ -134,7 +134,7 @@ function cfArtDone(){if(cfArtT)return;cfArtT=requestAnimationFrame(()=>{cfArtT=0
 let cfWarmT=0;
 function cfPrewarm(){clearTimeout(cfWarmT);cfWarmT=setTimeout(()=>{const go=()=>{try{if(run||!cfWorker())return;const d=typeof heroDeck==="function"&&heroDeck()[0],p=d&&(d.p||BYID[d.sid]);
     if(p&&p.ex)p.ex.forEach((x,i)=>cfArtOf(p.ex,i))}catch(e){}};
-  if(typeof requestIdleCallback==="function")requestIdleCallback(go,{timeout:3000});else go()},1200)}
+  if(typeof requestIdleCallback==="function")requestIdleCallback(go,{timeout:3000});else go()},3500)}
 addEventListener("load",cfPrewarm);
 if(typeof applyMode==="function"){const am0=applyMode;applyMode=function(){const r=am0.apply(this,arguments);cfPrewarm();return r}}
 /* which of the eight designs: the move's own, unless an earlier move of this session has it, then the next free one */

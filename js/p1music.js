@@ -126,7 +126,8 @@ function frCover(c){const S=320,cv=document.createElement("canvas");cv.width=cv.
   words.forEach(w=>{const t=cur?cur+" "+w:w;if(g.measureText(t).width>S-48&&cur){lines.push(cur);cur=w}else cur=t});lines.push(cur);
   lines.slice(-3).forEach((l,i,arr)=>g.fillText(l,24,S-30-(arr.length-1-i)*52));
   try{return cv.toDataURL("image/jpeg",.85)}catch(e){return ""}}
-FR_CH.forEach(c=>{c.art=frCover(c)});
+/* drawn the first time it's shown, not all at start: thirteen pictures drawn and encoded at once held up the app's first second */
+FR_CH.forEach(c=>{let a=null;Object.defineProperty(c,"art",{get(){return a==null?(a=frCover(c)):a},set(v){a=v},enumerable:true,configurable:true})});
 /* stations that never name their songs show their own picture (listed with each station in the Radio Browser
    directory; linked, not copied); Smooth Chill's is a see-through wordmark, so it sits small on white */
 const FR_LOGO={"radio:https://media-ssl.musicradio.com/ChillMP3":{u:"https://herald.musicradio.com/media/914a4134-9987-41ca-b8b3-5d3f032ff6bf.png",fit:"74% auto",bg:"#fff"},

@@ -59,7 +59,8 @@ try{const A=window.Capacitor.Plugins.App;const back=u=>{if(!u)return;if(/^[a-z]+
   addEventListener("load",()=>A.getLaunchUrl().then(r=>back(r&&r.url)).catch(()=>{}))}catch(e){}
 /* every sync (COROS or not) ends with Health Connect */
 const sync0=window.p1Sync;window.p1Sync=async q=>{await sync0(q);const m=await hcFill(true);if(m&&!q)toast(m)};
-addEventListener("load",()=>setTimeout(()=>hcFill(),1500));
+/* after the first seconds: the app's start is busy enough (the page drawn, the player and the widget caught up) */
+addEventListener("load",()=>setTimeout(()=>hcFill(),6000));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)hcFill()});
 /* the home-screen icon follows the one picked in Settings › Look › App icon (js/p1.js iconApply) */
 window.appIcon=id=>{try{window.Capacitor.Plugins.BgNative.icon({id})}catch(e){}};
