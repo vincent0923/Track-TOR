@@ -13,7 +13,10 @@
     window.spCmd = function(kind){ if(kind === "prev") dir = -1; else if(kind === "next" || kind === "chnext") dir = 1; return orig.apply(this, arguments); };
   }
   const styleKey = () => { const de = document.documentElement; return ["mdflow", "vinylflow", "cdflow"].filter(c => de.classList.contains(c)).join() + "|" + de.dataset.theme + "|" + de.dataset.mode; };
-  const songKey = s => s ? [s.art || "", s.title || "", s.artist || ""].join("|") : "";
+  /* a song is its title and artist; its picture can change under it (players send the title first, the cover a moment
+     later, sometimes in steps) and is swapped in place, without sliding again */
+  const songKey = s => s ? [s.title || "", s.artist || ""].join("|") : "";
+  const artOf = s => (s && s.art) || "";
   function repaint(kind){
     if(kind === "mini"){ const m = document.getElementById("mini"); if(m && typeof spPaint === "function"){ m._h = ""; spPaint(); } }
     else if(typeof spPaintSheet === "function") spPaintSheet();
@@ -23,7 +26,7 @@
     if(!cur) return;
     const st = PL[kind] || (PL[kind] = {});
     if(cur === st.node) return;
-    const s = typeof SP !== "undefined" ? SP.st : null, sk = songKey(s), sty = styleKey(), key = sk + "#" + sty;
+    const s = typeof SP !== "undefined" ? SP.st : null, sk = songKey(s), sty = styleKey(), key = sk + "#" + artOf(s) + "#" + sty;
     const prev = st.node && st.box === box ? st.node : null;
     const put = () => {
       if(cur.classList.contains("on") !== prev.classList.contains("on")) prev.classList.toggle("on");
@@ -33,13 +36,21 @@
     };
     if(prev && st.key === key){ put(); return; }
     const turn = prev && st.sk !== sk && st.sty === sty;
+    /* the phone's player: a new song whose own cover hasn't come yet keeps the old one up (at most 0.8 s), so it
+       slides once, with its cover */
+    if(turn && SP.sys && st.aforce !== sk && (!artOf(s) || artOf(s) === st.art)){
+      put();
+      if(st.await !== sk){ st.await = sk; setTimeout(() => { if(st.await === sk){ st.await = null; st.aforce = sk; repaint(kind); } }, 800); }
+      return;
+    }
+    st.await = null;
     if(turn && st.force !== key && typeof window.mdPlWait === "function" && window.mdPlWait(s, () => { if(st.wait === key){ st.wait = null; repaint(kind); } })){
       put();
       if(st.wait !== key){ st.wait = key; setTimeout(() => { if(st.wait === key){ st.wait = null; st.force = key; repaint(kind); } }, 1500); }
       return;
     }
     st.wait = null;
-    st.node = cur; st.box = box; st.key = key; st.sk = sk; st.sty = sty;
+    st.node = cur; st.box = box; st.key = key; st.sk = sk; st.sty = sty; st.art = artOf(s);
     if(turn) slide(st, prev, cur);
     else if(st.out){ st.out.remove(); st.out = null; st.outLive = false; }
   }
