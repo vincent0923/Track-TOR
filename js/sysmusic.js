@@ -49,7 +49,10 @@ async function sysStart(){const bm=sysBM();sysIdle();spPaint();SYS.players=null;
   try{const r=await bm.watch({pref:sysPref()||undefined});SYS.granted=!!r.granted}catch(e){SYS.granted=false}
   if(!SYS.hooked&&SYS.granted){SYS.hooked=true;bm.addListener("media",e=>{if(SP.sys)sysApply(e&&e.np)})}
   try{const n=await bm.now({pref:sysPref()||undefined});SYS.granted=!!n.granted;sysApply(n.np)}catch(e){sysIdle()}
-  SP.poll=setInterval(()=>{if(!document.hidden)spTick()},1000)}
+  /* the phone asked again every few seconds and on coming back: a change the player's events didn't bring (a new
+     session taking over, events lost while the app slept) still shows */
+  let n5=0;SP.poll=setInterval(()=>{if(document.hidden)return;spTick();if(++n5%5===0)sysRefresh()},1000)}
+async function sysRefresh(){if(!SP.sys||!SYS.granted)return;try{const n=await sysBM().now({pref:sysPref()||undefined});if(SP.sys)sysApply(n.np)}catch(e){}}
 async function sysCmd(kind){const bm=sysBM();if(!SYS.granted){bm.grant();return}
   if(!["toggle","next","prev"].includes(kind))return;
   const s=SP.st;if(kind==="toggle"&&s&&s.ctx){s.pos=spNow();s.playing=!s.playing;SP.at=Date.now();spPaint()}
@@ -64,7 +67,7 @@ function sysKeep(p){if(sysSkip(p.pkg))return false;const k=[].concat(SYS_MUSIC,S
   return k.includes(p.pkg)||p.pkg===SYS.pkg||p.pkg===pick||(SYS_NAME.test(p.app||"")&&!/notebook|onenote|记事|笔记/i.test(p.app||""))}
 async function sysPlayers(){if(SYS.players)return SYS.players;try{SYS.all=(await sysBM().players()).players||[]}catch(e){SYS.all=[]}SYS.players=SYS.all.filter(sysKeep);return SYS.players}
 /* back in the app after granting access in the system settings */
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SP.sys&&!SYS.granted){clearInterval(SP.poll);sysStart()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!SP.sys)return;if(!SYS.granted){clearInterval(SP.poll);sysStart()}else{try{sysBM().watch({pref:sysPref()||undefined})}catch(e){}sysRefresh()}});
 
 /* ---------- choosing the player: a tap on its mark at the top left of the player ---------- */
 async function sysPick(){await sysPlayers();const F=sysFav().map(sysApp).filter(Boolean),cur=SYS.pkg||sysPref();

@@ -108,7 +108,9 @@ class MediaPlugin : Plugin() {
     @PluginMethod fun watch(call: PluginCall) {
         call.getString("pref")?.let { pref = it }
         if (!granted()) { call.resolve(JSObject().put("granted", false)); return }
-        if (!watching) { runCatching { msm.addOnActiveSessionsChangedListener(sessions, listener, main); watching = true } }
+        /* asked afresh each time (the page asks again on coming back): a listener the system dropped while the app slept comes back */
+        if (watching) runCatching { msm.removeOnActiveSessionsChangedListener(sessions) }
+        watching = runCatching { msm.addOnActiveSessionsChangedListener(sessions, listener, main) }.isSuccess
         hook(controllers()); call.resolve(JSObject().put("granted", true))
     }
     override fun handleOnDestroy() { if (watching) runCatching { msm.removeOnActiveSessionsChangedListener(sessions) }; hook(null); mine?.release(); mine = null }
