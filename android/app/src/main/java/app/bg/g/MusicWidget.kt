@@ -104,9 +104,9 @@ open class MusicWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.w_title, s.title?.takeIf { it.isNotBlank() } ?: ctx.getString(if (s.ok) R.string.w_none else R.string.app_name))
             v.setTextViewText(R.id.w_artist, if (!s.ok) ctx.getString(R.string.w_allow) else s.artist ?: "")
             set(R.id.w_title, "setTextColor", { it.ink }, cs.ink); set(R.id.w_artist, "setTextColor", { it.muted }, cs.muted)
-            if (layout == R.layout.widget_music_tall) { for (i in listOf(R.id.w_l0, R.id.w_l1, R.id.w_l3, R.id.w_l4)) set(i, "setTextColor", { it.muted }, cs.muted)
+            if (layout == R.layout.widget_music_tall) { for (i in listOf(R.id.w_l1, R.id.w_l3, R.id.w_l4, R.id.w_pos, R.id.w_dur)) set(i, "setTextColor", { it.muted }, cs.muted)
                 set(R.id.w_l2, "setTextColor", { it.ink }, cs.ink) }
-            val artPx = ((if (big) 114f else 58f) * minOf(d, 3f)).toInt()
+            val artPx = ((if (big) 114f else 84f) * minOf(d, 3f)).toInt()
             v.setImageViewBitmap(R.id.w_art, Covers.draw(ctx, Wg.style(ctx), s.art, artPx, big, s.playing, Wg.md(ctx, s.key), s.key, Wg.coverLook(ctx)))
             v.setImageViewResource(R.id.w_toggle, if (s.playing) R.drawable.w_pause else R.drawable.w_play)
             v.setContentDescription(R.id.w_toggle, ctx.getString(if (s.playing) R.string.w_pause else R.string.w_play))

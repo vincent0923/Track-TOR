@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the music widget, 4 × 1 (MusicWidgetMini): a card shorter than the cell, centred in it. Cover (floating), title and
+<!-- the music widget, 4 × 1 (MusicWidgetMini): a card filling the cell's height (some launchers, vivo's among them, draw 4 × 1 widgets small; a fixed short card left half the cell empty). Cover (floating), title and
      artist, play/pause, next, lyrics and the thin gear (the settings). Nothing here opens the app. Colours like 4 × 2 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
@@ -7,30 +7,30 @@
          the launcher neither opens the app nor presses the whole widget down -->
     <FrameLayout android:id="@+id/w_catch" android:layout_width="match_parent" android:layout_height="match_parent"
         android:importantForAccessibility="no" />
-    <FrameLayout android:layout_width="match_parent" android:layout_height="64dp" android:layout_gravity="center_vertical">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" android:minHeight="56dp" android:layout_marginTop="2dp" android:layout_marginBottom="2dp">
         <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent"
             android:scaleType="fitXY" android:src="@drawable/w_bg" android:tint="@color/wp_bg" android:importantForAccessibility="no" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-            android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="2dp">
-            <ImageView android:id="@+id/w_art" android:layout_width="wrap_content" android:layout_height="58dp"
-                android:maxWidth="72dp" android:adjustViewBounds="true" android:scaleType="fitCenter"
+            android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="2dp" android:paddingTop="3dp" android:paddingBottom="3dp">
+            <ImageView android:id="@+id/w_art" android:layout_width="wrap_content" android:layout_height="match_parent"
+                android:maxWidth="90dp" android:adjustViewBounds="true" android:scaleType="fitCenter"
                 android:src="@drawable/w_cover" android:importantForAccessibility="no" />
             <LinearLayout android:id="@+id/w_body" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical"
                 android:paddingStart="6dp" android:paddingEnd="2dp">
                 <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:singleLine="true" android:ellipsize="end" android:textSize="14sp" android:textStyle="bold"
+                    android:singleLine="true" android:ellipsize="end" android:textSize="16sp" android:textStyle="bold"
                     android:text="@string/w_sample_t" android:textColor="@color/wp_ink" />
                 <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:singleLine="true" android:ellipsize="end" android:textSize="12sp" android:text="@string/w_sample_a" android:textColor="@color/wp_muted" />
+                    android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:text="@string/w_sample_a" android:textColor="@color/wp_muted" />
             </LinearLayout>
-            <ImageView android:id="@+id/w_toggle" android:layout_width="38dp" android:layout_height="44dp" android:padding="10dp"
+            <ImageView android:id="@+id/w_toggle" android:layout_width="40dp" android:layout_height="48dp" android:padding="10dp"
                 android:src="@drawable/w_play" android:tint="@color/wp_ink" android:contentDescription="@string/w_play" android:background="@drawable/w_key" />
-            <ImageView android:id="@+id/w_next" android:layout_width="38dp" android:layout_height="44dp" android:padding="11dp"
+            <ImageView android:id="@+id/w_next" android:layout_width="40dp" android:layout_height="48dp" android:padding="11dp"
                 android:src="@drawable/w_next" android:tint="@color/wp_ink" android:contentDescription="@string/w_next" android:background="@drawable/w_key" />
-            <ImageView android:id="@+id/w_lyric" android:layout_width="38dp" android:layout_height="44dp" android:padding="11dp"
+            <ImageView android:id="@+id/w_lyric" android:layout_width="40dp" android:layout_height="48dp" android:padding="11dp"
                 android:src="@drawable/w_lyric" android:tint="@color/wp_ink" android:contentDescription="@string/w_lyric" android:background="@drawable/w_key" />
-            <ImageView android:id="@+id/w_app" android:layout_width="40dp" android:layout_height="44dp" android:padding="11dp" android:layout_marginStart="6dp" android:layout_marginEnd="6dp"
+            <ImageView android:id="@+id/w_app" android:layout_width="40dp" android:layout_height="48dp" android:padding="12dp" android:layout_marginStart="4dp" android:layout_marginEnd="6dp"
                 android:src="@drawable/w_set" android:tint="@color/wp_muted" android:contentDescription="@string/w_settings" android:background="@drawable/w_key" />
         </LinearLayout>
     </FrameLayout>
