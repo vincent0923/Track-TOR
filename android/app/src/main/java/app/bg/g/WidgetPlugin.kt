@@ -46,7 +46,7 @@ class WidgetPlugin : Plugin() {
 
     @PluginMethod fun state(call: PluginCall) {
         val mgr = AppWidgetManager.getInstance(context)
-        val n = mgr.getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetMini::class.java)).size
+        val n = mgr.getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetMini::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetTall::class.java)).size
         val o = JSObject().put("widgets", n).put("overlay", Settings.canDrawOverlays(context)).put("y", Wg.lyY(context).toDouble())
         Wg.lysub(context)?.let { o.put("lysub", it) }
         o.put("lysrc", srcJs(context)); o.put("look", lookJs(context))

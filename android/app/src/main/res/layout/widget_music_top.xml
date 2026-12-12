@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the top of the music widget, the same in 4 × 2 (widget_music_big) and 4 × 4 (widget_music_tall): the cover on the left,
+     floating; the title and artist with the player, lyrics key and a thin gear top right; under them a band with previous,
+     play/pause, next -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:paddingStart="6dp" android:paddingTop="4dp" android:paddingBottom="10dp" android:paddingEnd="10dp">
+    <ImageView android:id="@+id/w_art" android:layout_width="wrap_content" android:layout_height="match_parent"
+        android:maxWidth="150dp" android:adjustViewBounds="true" android:scaleType="fitCenter"
+        android:src="@drawable/w_cover" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+        android:orientation="vertical" android:layout_marginStart="6dp" android:paddingTop="6dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:orientation="horizontal">
+            <LinearLayout android:id="@+id/w_body" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical"
+                android:paddingEnd="2dp">
+                <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:singleLine="true" android:ellipsize="end" android:textSize="15sp" android:textStyle="bold"
+                    android:text="@string/w_sample_t" android:textColor="@color/wp_ink" />
+                <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:text="@string/w_sample_a" android:textColor="@color/wp_muted" />
+            </LinearLayout>
+            <ImageView android:id="@+id/w_player" android:layout_width="36dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
+                android:padding="9dp" android:scaleType="fitCenter" android:visibility="gone" android:background="@drawable/w_key" />
+            <ImageView android:id="@+id/w_lyric" android:layout_width="40dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
+                android:layout_marginEnd="6dp" android:padding="10dp" android:src="@drawable/w_lyric" android:tint="@color/wp_ink" android:contentDescription="@string/w_lyric" android:background="@drawable/w_key" />
+            <ImageView android:id="@+id/w_app" android:layout_width="40dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
+                android:layout_marginEnd="2dp" android:padding="10dp" android:src="@drawable/w_set" android:tint="@color/wp_muted"
+                android:contentDescription="@string/w_settings" android:background="@drawable/w_key" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="44dp">
+            <ImageView android:id="@+id/w_band" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scaleType="fitXY" android:src="@drawable/w_well" android:tint="@color/wp_well" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+                <ImageView android:id="@+id/w_prev" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                    android:padding="12dp" android:src="@drawable/w_prev" android:tint="@color/wp_ink" android:contentDescription="@string/w_prev" android:background="@drawable/w_key" />
+                <ImageView android:id="@+id/w_toggle" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                    android:padding="10dp" android:src="@drawable/w_play" android:tint="@color/wp_ink" android:contentDescription="@string/w_play" android:background="@drawable/w_key" />
+                <ImageView android:id="@+id/w_next" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+                    android:padding="12dp" android:src="@drawable/w_next" android:tint="@color/wp_ink" android:contentDescription="@string/w_next" android:background="@drawable/w_key" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

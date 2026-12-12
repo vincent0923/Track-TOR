@@ -67,7 +67,8 @@ open class MusicWidget : AppWidgetProvider() {
             LyricOverlay.sync(ctx)
             val mgr = AppWidgetManager.getInstance(ctx)
             val big = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidget::class.java)); val mini = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetMini::class.java))
-            if (big.isEmpty() && mini.isEmpty()) return
+            val tall = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetTall::class.java)); WidgetLyrics.ids(ctx, tall)
+            if (big.isEmpty() && mini.isEmpty() && tall.isEmpty()) return
             val ok = granted(ctx); val all = if (ok) sessions(ctx) else emptyList()   /* asked of the phone once per redraw */
             val c = if (ok) Players.target(ctx, all) else null; val m = c?.metadata
             /* the music app it's for (playing, or the one play would start), in grey beside the song's name */
@@ -78,12 +79,13 @@ open class MusicWidget : AppWidgetProvider() {
             val art = m?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) }
             val on = c != null && playing(c); val sk = songKey(c)
             val k = listOf(ok, c?.packageName, pk, title, artist, on, art?.let { System.identityHashCode(it) }, Wg.style(ctx), Wg.md(ctx, sk), Wg.lysub(ctx),
-                ctx.getSharedPreferences("bgw", 0).all.hashCode(), ctx.resources.configuration.uiMode, big.size, mini.size).joinToString("|")
+                ctx.getSharedPreferences("bgw", 0).all.hashCode(), ctx.resources.configuration.uiMode, big.size, mini.size, tall.size).joinToString("|")
             if (!force && k == lastKey) return; lastKey = k
             val sq = art?.let { runCatching { val s = minOf(it.width, it.height); val b = Bitmap.createBitmap(it, (it.width - s) / 2, (it.height - s) / 2, s, s)
                 if (s > 400) Bitmap.createScaledBitmap(b, 400, 400, true) else b }.getOrNull() }
             val S = Song(ok, title, artist, sq, on, sk, pk)
             if (big.isNotEmpty()) { val v = build(ctx, S, true); for (id in big) runCatching { mgr.updateAppWidget(id, v) } }
+            if (tall.isNotEmpty()) { val v = build(ctx, S, true, R.layout.widget_music_tall); WidgetLyrics.fill(ctx, v); for (id in tall) runCatching { mgr.updateAppWidget(id, v) } }
             if (mini.isNotEmpty()) { val v = build(ctx, S, false); for (id in mini) runCatching { mgr.updateAppWidget(id, v) } }
         }
         private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String, val app: String?)
@@ -92,9 +94,9 @@ open class MusicWidget : AppWidgetProvider() {
         private fun col(ctx: Context, v: RemoteViews, id: Int, method: String, res: Int) {
             if (Build.VERSION.SDK_INT >= 31) v.setColor(id, method, res) else v.setInt(id, method, ctx.getColor(res)) }
 
-        private fun build(ctx: Context, s: Song, big: Boolean): RemoteViews {
+        private fun build(ctx: Context, s: Song, big: Boolean, layout: Int = if (big) R.layout.widget_music_big else R.layout.widget_music): RemoteViews {
             val d = ctx.resources.displayMetrics.density; val pl = Wg.PAL; val cs = Wg.cols(ctx)
-            val v = RemoteViews(ctx.packageName, if (big) R.layout.widget_music_big else R.layout.widget_music)
+            val v = RemoteViews(ctx.packageName, layout)
             /* a colour, kept as a resource so the launcher follows light / dark itself */
             @Suppress("UNUSED_PARAMETER") fun set(id: Int, m: String, res: (Wg.Pal) -> Int, n: Int) = col(ctx, v, id, m, res(pl))
             set(R.id.w_bgimg, "setColorFilter", { it.bg }, cs.bg); if (big) set(R.id.w_band, "setColorFilter", { it.well }, cs.well)
@@ -102,6 +104,8 @@ open class MusicWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.w_title, s.title?.takeIf { it.isNotBlank() } ?: ctx.getString(if (s.ok) R.string.w_none else R.string.app_name))
             v.setTextViewText(R.id.w_artist, if (!s.ok) ctx.getString(R.string.w_allow) else s.artist ?: "")
             set(R.id.w_title, "setTextColor", { it.ink }, cs.ink); set(R.id.w_artist, "setTextColor", { it.muted }, cs.muted)
+            if (layout == R.layout.widget_music_tall) { for (i in listOf(R.id.w_l0, R.id.w_l1, R.id.w_l3, R.id.w_l4)) set(i, "setTextColor", { it.muted }, cs.muted)
+                set(R.id.w_l2, "setTextColor", { it.ink }, cs.ink) }
             val artPx = ((if (big) 114f else 58f) * minOf(d, 3f)).toInt()
             v.setImageViewBitmap(R.id.w_art, Covers.draw(ctx, Wg.style(ctx), s.art, artPx, big, s.playing, Wg.md(ctx, s.key), s.key, Wg.coverLook(ctx)))
             v.setImageViewResource(R.id.w_toggle, if (s.playing) R.drawable.w_pause else R.drawable.w_play)
@@ -133,6 +137,9 @@ open class MusicWidget : AppWidgetProvider() {
         }
     }
 }
+
+/* the 4 × 4 music widget: the 4 × 2 one with the lyrics under it (WidgetLyrics keeps them moving) */
+class MusicWidgetTall : MusicWidget()
 
 /* the 4 × 1 music widget: the same as the 4 × 2 one, drawn small (MusicWidget.render draws both) */
 class MusicWidgetMini : MusicWidget()

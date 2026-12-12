@@ -5,7 +5,7 @@
     <string name="package_name">app.bg.g</string>
     <string name="custom_url_scheme">app.bg.g</string>
     <!-- the music widget (MusicWidget); English in values-en -->
-    <string name="w_name">正在放的歌</string><string name="w_name_mini">正在放的歌 · 迷你</string>
+    <string name="w_name">正在放的歌</string><string name="w_name_tall">正在放的歌 · 歌词</string><string name="w_name_mini">正在放的歌 · 迷你</string>
     <string name="w_s_widget">挂件</string><string name="w_s_lyric">歌词</string>
     <string name="w_ly_col">歌词颜色</string><string name="w_ly_bg">底色深浅</string><string name="w_ly_size">字号</string><string name="w_ly_sample">歌词预览效果ABCD</string><string name="w_settings">设置</string><string name="w_players">常用播放器</string><string name="w_ly_none">未找到歌词</string><string name="w_bgcol">背景色</string>
     <string name="w_drag">拖动排序</string>

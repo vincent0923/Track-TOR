@@ -159,21 +159,11 @@ object LyricOverlay {
         if (!c.getSystemService(android.os.PowerManager::class.java).isInteractive) { main.postDelayed(this, 2000); return }
         val mc = MusicWidget.controller(c); val key = MusicWidget.songKey(mc)
         var a = ""; var n = ""; var k = -3
-        if (mc != null && key != "|" && MusicWidget.playing(mc)) {
-            val m = mc.metadata
-            val have = synchronized(lyr) { lyr.containsKey(key) }
-            if (!have) Lyrics.pick(c, key)?.let { put(key, it) } ?: run { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
-            val known = synchronized(lyr) { lyr.containsKey(key) }; val ls = synchronized(lyr) { lyr[key] }
-            if (!known) k = -4
-            else if (ls == null) { val now = SystemClock.uptimeMillis()
-                if (noneKey != key) { noneKey = key; noneUntil = now + 2500 }
-                if (now < noneUntil) { k = -5; a = c.getString(R.string.w_ly_none) } }
-            if (ls != null) { val st = mc.playbackState
-                var pos = st?.position ?: 0L
-                if (st?.state == PlaybackState.STATE_PLAYING) pos += ((SystemClock.elapsedRealtime() - st.lastPositionUpdateTime) * st.playbackSpeed).toLong()
-                k = ls.indexOfLast { it.first <= pos + 150 }
-                if (k >= 0) { a = ls[k].second; n = ls.getOrNull(k + 1)?.second ?: "" } else n = ls[0].second }
-        }
+        if (mc != null && MusicWidget.playing(mc)) { val w = now(c, mc); k = w.k
+            if (w.lines == null && k == -5) { val t = SystemClock.uptimeMillis()
+                if (noneKey != key) { noneKey = key; noneUntil = t + 2500 }
+                if (t < noneUntil) a = c.getString(R.string.w_ly_none) else k = -3 }
+            else if (w.lines != null) { val ls = w.lines; if (k >= 0) { a = ls[k].second; n = ls.getOrNull(k + 1)?.second ?: "" } else n = ls[0].second } }
         if (k != at || key != atKey) { at = k; atKey = key
             cur?.text = a; cur?.visibility = if (a.isEmpty()) View.GONE else View.VISIBLE
             nx?.text = n; nx?.visibility = if (n.isEmpty()) View.GONE else View.VISIBLE
@@ -183,6 +173,20 @@ object LyricOverlay {
                 else q.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE; if (f != q.flags) { q.flags = f; runCatching { wm(c).updateViewLayout(g, q) } } } } }
         /* a quarter second while a song plays (lines change on time); slower with nothing playing */
         main.postDelayed(this, if (k >= -1 || k == -4) 250L else 500L) } }
+
+    /* where a song is in its lyrics: k the line being sung (-1 before the first), -4 still looking, -5 none found, -3 no
+       song; lines when there are some. Asks for them when they aren't known yet (also for the widget's lyrics, WidgetLyrics) */
+    class Now(val key: String, val k: Int, val lines: List<Pair<Long, String>>?)
+    fun now(ctx: Context, mc: android.media.session.MediaController?): Now {
+        val c = ctx.applicationContext; if (app == null) app = c
+        val key = MusicWidget.songKey(mc); if (mc == null || key == "|") return Now(key, -3, null)
+        val m = mc.metadata
+        if (!known(key)) Lyrics.pick(c, key)?.let { put(key, it) } ?: run { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
+        if (!known(key)) return Now(key, -4, null)
+        val ls = lines(key) ?: return Now(key, -5, null)
+        val st = mc.playbackState; var pos = st?.position ?: 0L
+        if (st?.state == PlaybackState.STATE_PLAYING) pos += ((SystemClock.elapsedRealtime() - st.lastPositionUpdateTime) * st.playbackSpeed).toLong()
+        return Now(key, ls.indexOfLast { it.first <= pos + 150 }, ls) }
 
     /* when the page hasn't sent this song's lines (the app not running): a pick by hand, else the lyric servers (Lyrics) */
     private fun fetch(key: String, m: MediaMetadata?) {

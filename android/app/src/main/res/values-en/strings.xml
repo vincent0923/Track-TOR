@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="w_name">Now playing</string><string name="w_name_mini">Now playing · mini</string>
+    <string name="w_name">Now playing</string><string name="w_name_tall">Now playing · lyrics</string><string name="w_name_mini">Now playing · mini</string>
     <string name="w_s_widget">Widget</string><string name="w_s_lyric">Lyrics</string>
     <string name="w_ly_col">Lyrics colour</string><string name="w_ly_bg">Backing</string><string name="w_ly_size">Size</string><string name="w_ly_sample">Lyrics preview ABCD</string><string name="w_settings">Settings</string><string name="w_players">Favourite players</string><string name="w_ly_none">No lyrics found</string><string name="w_bgcol">Background</string>
     <string name="w_drag">Drag to reorder</string>

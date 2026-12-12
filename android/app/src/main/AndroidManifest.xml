@@ -83,10 +83,14 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- the music widget on the home screen: 4 × 2 (MusicWidget) and 4 × 1 (MusicWidgetMini) -->
+        <!-- the music widget on the home screen: 4 × 2 (MusicWidget), 4 × 4 with the lyrics (MusicWidgetTall) and 4 × 1 (MusicWidgetMini) -->
         <receiver android:name=".MusicWidget" android:exported="false" android:label="@string/w_name">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_widget" />
+        </receiver>
+        <receiver android:name=".MusicWidgetTall" android:exported="false" android:label="@string/w_name_tall">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/music_widget_tall" />
         </receiver>
         <receiver android:name=".MusicWidgetMini" android:exported="false" android:label="@string/w_name_mini">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
