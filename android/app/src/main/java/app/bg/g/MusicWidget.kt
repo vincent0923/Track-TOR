@@ -74,13 +74,20 @@ open class MusicWidget : AppWidgetProvider() {
             Intent(ctx, WidgetTap::class.java).setAction(what), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         /* redraw every music widget; force: even when nothing it shows has changed */
-        fun render(ctx: Context, force: Boolean = false) {
-            LyricOverlay.sync(ctx)
-            RainOverlay.sync(ctx)
+        /* never lets an error leave the widget blank (the launcher then shows its own empty "loading" box for good): each
+           step on its own, a plain cover when the drawn one fails; what went wrong is kept (fail) and shown at the bottom
+           of the widget's settings */
+        fun render(ctx: Context, force: Boolean = false) { try { draw(ctx, force) } catch (e: Throwable) { fail(ctx, "render", e) } }
+        fun fail(ctx: Context, where: String, e: Throwable) { runCatching {
+            val t = where + ": " + e.javaClass.simpleName + " " + (e.message ?: "").take(160) + " @ " + e.stackTrace.take(3).joinToString(" < ") { it.fileName + ":" + it.lineNumber }
+            ctx.getSharedPreferences("bgw", 0).edit().putString("err", t).putLong("errAt", System.currentTimeMillis()).apply() } }
+        private fun draw(ctx: Context, force: Boolean) {
+            runCatching { LyricOverlay.sync(ctx) }.onFailure { fail(ctx, "lyrics", it) }
+            runCatching { RainOverlay.sync(ctx) }.onFailure { fail(ctx, "rain", it) }
             val mgr = AppWidgetManager.getInstance(ctx)
             val big = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidget::class.java)); val mini = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetMini::class.java))
-            val tall = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetTall::class.java)); WidgetLyrics.ids(ctx, tall)
-            WidgetKeep.schedule(ctx, big.isNotEmpty() || mini.isNotEmpty() || tall.isNotEmpty())
+            val tall = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetTall::class.java)); runCatching { WidgetLyrics.ids(ctx, tall) }
+            runCatching { WidgetKeep.schedule(ctx, big.isNotEmpty() || mini.isNotEmpty() || tall.isNotEmpty()) }.onFailure { fail(ctx, "keep", it) }
             if (big.isEmpty() && mini.isEmpty() && tall.isEmpty()) return
             val ok = granted(ctx); val all = if (ok) sessions(ctx) else emptyList()   /* asked of the phone once per redraw */
             val c = if (ok) Players.target(ctx, all) else null; val m = c?.metadata
@@ -97,9 +104,14 @@ open class MusicWidget : AppWidgetProvider() {
             val sq = art?.let { runCatching { val s = minOf(it.width, it.height); val b = Bitmap.createBitmap(it, (it.width - s) / 2, (it.height - s) / 2, s, s)
                 if (s > 400) Bitmap.createScaledBitmap(b, 400, 400, true) else b }.getOrNull() }
             val S = Song(ok, title, artist, sq, on, sk, pk)
-            if (big.isNotEmpty()) { val v = build(ctx, S, true); for (id in big) runCatching { mgr.updateAppWidget(id, v) } }
-            if (tall.isNotEmpty()) { val v = build(ctx, S, true, R.layout.widget_music_tall); WidgetLyrics.fill(ctx, v); for (id in tall) runCatching { mgr.updateAppWidget(id, v) } }
-            if (mini.isNotEmpty()) { val v = build(ctx, S, false); for (id in mini) runCatching { mgr.updateAppWidget(id, v) } }
+            /* each size on its own: built, then put up; a failure is tried once more without the cover */
+            fun put(ids: IntArray, make: (Song) -> RemoteViews) { if (ids.isEmpty()) return
+                val v = runCatching { make(S) }.getOrElse { fail(ctx, "build", it); runCatching { make(Song(S.ok, S.title, S.artist, null, S.playing, S.key, null)) }.getOrNull() } ?: return
+                for (id in ids) runCatching { mgr.updateAppWidget(id, v) }.onFailure { fail(ctx, "update", it)
+                    runCatching { mgr.updateAppWidget(id, make(Song(S.ok, S.title, S.artist, null, S.playing, S.key, null))) } } }
+            put(big) { build(ctx, it, true) }
+            put(tall) { s -> build(ctx, s, true, R.layout.widget_music_tall).also { v -> runCatching { WidgetLyrics.fill(ctx, v) }.onFailure { fail(ctx, "lines", it) } } }
+            put(mini) { build(ctx, it, false) }
         }
         private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String, val app: String?)
 
@@ -123,7 +135,8 @@ open class MusicWidget : AppWidgetProvider() {
                 for (i in listOf(R.id.w_l1, R.id.w_l3, R.id.w_l4, R.id.w_pos, R.id.w_dur)) set(i, "setTextColor", { it.muted }, cs.muted)
                 set(R.id.w_l2, "setTextColor", { it.ink }, cs.ink) }
             val artPx = ((if (big) 114f else 84f) * minOf(d, 3f)).toInt()
-            v.setImageViewBitmap(R.id.w_art, Covers.draw(ctx, Wg.style(ctx), s.art, artPx, big, s.playing, Wg.md(ctx, s.key), s.key, Wg.coverLook(ctx)))
+            v.setImageViewBitmap(R.id.w_art, runCatching { Covers.draw(ctx, Wg.style(ctx), s.art, artPx, big, s.playing, Wg.md(ctx, s.key), s.key, Wg.coverLook(ctx)) }
+                .getOrElse { fail(ctx, "cover", it); Covers.draw(ctx, "plain", null, artPx, big, s.playing, null, s.key, Wg.coverLook(ctx)) })
             v.setImageViewResource(R.id.w_toggle, if (s.playing) R.drawable.w_pause else R.drawable.w_play)
             v.setContentDescription(R.id.w_toggle, ctx.getString(if (s.playing) R.string.w_pause else R.string.w_play))
             for (i in listOfNotNull(if (big) R.id.w_prev else null, R.id.w_toggle, R.id.w_next)) set(i, "setColorFilter", { it.ink }, cs.ink)
@@ -133,7 +146,7 @@ open class MusicWidget : AppWidgetProvider() {
             v.setOnClickPendingIntent(R.id.w_next, key(ctx, "next"))
             /* playing: paused right here; otherwise play goes through WidgetTap, which may start or open the player (Players.play) */
             v.setOnClickPendingIntent(R.id.w_toggle, if (s.playing) key(ctx, "toggle") else tap(ctx, "play"))
-            val ai = if (!big) null else s.app?.let { Players.icon(ctx, it, (28 * minOf(d, 3f)).toInt(), true, Wg.cols(ctx).muted) }
+            val ai = if (!big) null else s.app?.let { runCatching { Players.icon(ctx, it, (28 * minOf(d, 3f)).toInt(), true, Wg.cols(ctx).muted) }.getOrNull() }
             if (big) v.setViewVisibility(R.id.w_player, if (ai != null) android.view.View.VISIBLE else android.view.View.GONE)
             if (ai != null) { v.setImageViewBitmap(R.id.w_player, ai); v.setInt(R.id.w_player, "setImageAlpha", 200)
                 v.setContentDescription(R.id.w_player, s.app?.let { Players.label(ctx, it) })

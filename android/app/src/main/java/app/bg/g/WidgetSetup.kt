@@ -145,6 +145,11 @@ class WidgetSetup : Activity() {
         val glide = { g: android.view.ViewGroup -> g.layoutTransition = android.animation.LayoutTransition().apply { enableTransitionType(android.animation.LayoutTransition.CHANGING); setDuration(220) } }
         glide(panes); glide(card)
         card.addView(panes, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8f) })
+        /* the widget's last error, if one came in the last two days (MusicWidget.fail): small, at the bottom, to send to us */
+        getSharedPreferences("bgw", 0).let { p -> val e = p.getString("err", null)
+            if (e != null && System.currentTimeMillis() - p.getLong("errAt", 0) < 2 * 86400_000L)
+                card.addView(TextView(this).apply { text = e; setTextColor(muted); setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f); setTextIsSelectable(true) },
+                    LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12f) }) }
         /* one choice: its picture, ringed in the accent when it's the one chosen (mark) */
         fun mark(v: View, on: Boolean) { v.background = if (on) GradientDrawable().apply { setStroke(px(2f), ac); cornerRadius = 8 * d } else null }
         fun choice(pic: View, w: Float, on: Boolean, desc: String, pick: () -> Unit) = FrameLayout(this).apply {

@@ -57,9 +57,9 @@ object WidgetLyrics {
     private val tick: Runnable = object : Runnable { override fun run() {
         val c = app; if (c == null || ids.isEmpty()) { running = false; return }
         if (!c.getSystemService(android.os.PowerManager::class.java).isInteractive) { main.postDelayed(this, 2000); return }
-        val t = state(c); val k = sig(t)
+        val t = runCatching { state(c) }.getOrElse { MusicWidget.fail(c, "lines", it); main.postDelayed(this, 2000); return }; val k = sig(t)
         if (k != last) { last = k
-            val v = RemoteViews(c.packageName, R.layout.widget_music_tall); put(v, t)
-            runCatching { AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(ids, v) } }
+            runCatching { val v = RemoteViews(c.packageName, R.layout.widget_music_tall); put(v, t)
+                AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(ids, v) }.onFailure { MusicWidget.fail(c, "lines", it) } }
         main.postDelayed(this, if (t.on) 250L else 1000L) } }
 }
