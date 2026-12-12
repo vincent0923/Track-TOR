@@ -11,10 +11,9 @@
 .circ::after{content:"";position:absolute;inset:-5px}
 
 /* P0-3: lighter modal blur for Android WebView GPU + strict scroll containment */
-body:has(#sheet.on) :is(.top,main,.dock,.mini-pl,.focus.on),
-body:has(>.mask) :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(3px) saturate(.94)}
-body:has(>.mask) #sheet.on .panel,
-.mask:has(~ .mask)>.sheet{filter:blur(2.5px) saturate(.94)}
+html.dim :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(3px) saturate(.94)}
+html.dim2 #sheet.on .panel,
+.mask.under>.sheet{filter:blur(2.5px) saturate(.94)}
 .sheet,.sheet .panel,.mask,.mask .sheet,.mask .form-body{overscroll-behavior:contain}
 .sheet .panel,.mask .sheet{contain:layout style}
 
@@ -22,7 +21,7 @@ body:has(>.mask) #sheet.on .panel,
 .xlog,.tfood{content-visibility:auto;contain-intrinsic-size:auto 72px}
 
 /* P0-5: native app scroll, scrollbar & text-selection hygiene */
-html,body{overscroll-behavior-y:none;scrollbar-width:none}
+html,body{overscroll-behavior-y:contain;scrollbar-width:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable="true"],.selectable{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 *::-webkit-scrollbar{display:none}

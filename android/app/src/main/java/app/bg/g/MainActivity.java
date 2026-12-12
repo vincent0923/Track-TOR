@@ -56,8 +56,8 @@ public class MainActivity extends BridgeActivity {
            BridgeWebChromeClient, which allows every request that isn't the camera or microphone */
         ws.setMediaPlaybackRequiresUserGesture(false);
         CookieManager.getInstance().setAcceptThirdPartyCookies(wv, true);
-        /* no overscroll glow or stretch at the ends of the page */
-        wv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        /* the ends of the page stretch like the phone's own lists (Android 12+); the older glow stays off */
+        wv.setOverScrollMode(Build.VERSION.SDK_INT >= 31 ? View.OVER_SCROLL_IF_CONTENT_SCROLLS : View.OVER_SCROLL_NEVER);
         fastest();
     }
     /* ask for the screen's highest refresh rate (90/120 Hz) at the current resolution: many phones keep an app at

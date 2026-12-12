@@ -139,8 +139,12 @@ h1,h2,h3,p{margin:0}
 /* dock */
 
 /* bottom sheet */
-.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .3s var(--ease);pointer-events:none}
-.sheet.on{background:rgba(0,0,0,.42);pointer-events:auto}
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+/* the shade behind a panel fades by opacity (a layer of its own), not by its colour: a colour change repaints the whole screen every frame */
+.sheet::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .3s var(--ease);pointer-events:none}
+.sheet.on{pointer-events:auto}
+.sheet.on::before{opacity:1}
+.sheet>.panel{position:relative}
 .sheet:not(.on) .panel{visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
 .sheet .panel{width:calc(100% - 20px);max-width:460px;max-height:86dvh;overflow:hidden auto;background:var(--card);border-radius:24px;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:12px 16px 20px;
   transform:translateY(calc(100% + 60px));transition:transform .45s var(--ease);box-shadow:0 -10px 40px -10px rgba(0,0,0,.3)}
@@ -841,12 +845,19 @@ html.groove .cal .dd:is(.trn,.xo,.today):nth-child(3n+2) b{animation-delay:calc(
 @keyframes grooveDay{0%{transform:translateY(-1.5px) scale(1.036)}55%,100%{transform:none}}
 /* an open panel puts what's behind it out of focus: one blur on the page layers (no backdrop-filter, which phones
    redo on every frame) */
-.top,main,.dock,.mini-pl,.focus{transition:filter .28s var(--ease)}
-body:has(#sheet.on) :is(.top,main,.dock,.mini-pl,.focus.on),body:has(>.mask) :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(6px) saturate(.9)}
+/* the blur comes in three steps, not every frame: each new radius redoes the blur over the whole screen, which on a phone
+   costs more than the frame has. html.dim / .dim2 are set by js/p1.js (sheetDim), not body:has(…), which the browser
+   would check again on every change anywhere in the page */
+.top,main,.dock,.mini-pl,.focus{transition:filter .24s steps(3,jump-none)}
+html.dim :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(6px) saturate(.9)}
+/* nothing moves under the blur: a beat there would redo the blur on every frame */
+html.dim.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-state:paused}
 /* panels stacked on panels: the one underneath goes out of focus too */
-#sheet .panel,.mask>.sheet{transition:filter .28s var(--ease)}
-body:has(>.mask) #sheet.on .panel,.mask:has(~ .mask)>.sheet{filter:blur(5px) saturate(.9)}
-@media (prefers-reduced-motion: reduce){.top,main,.dock,.mini-pl,.focus{transition:none}}
+#sheet .panel{transition:transform .45s var(--ease),filter .24s steps(3,jump-none)}
+#sheet:not(.on) .panel{transition:transform .45s var(--ease),visibility 0s .45s,filter .24s steps(3,jump-none)}
+.mask>.sheet{transition:filter .24s steps(3,jump-none)}
+html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
+@media (prefers-reduced-motion: reduce){.top,main,.dock,.mini-pl,.focus,#sheet .panel,.mask>.sheet{transition:none}}
 /* …and the start key: a soft swell and a glow in the cover's colour (scale/filter, so the skins' own transforms stay) */
 html.groove .hero .hgo{animation:grooveKey calc(var(--beat,.52s) * 2) ease-in-out infinite;animation-delay:var(--bd,0s);will-change:transform}
 @keyframes grooveKey{0%,50%{transform:scale(1.024)}25%,75%,100%{transform:none}}
@@ -1360,8 +1371,9 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
    (pinch stays, for whoever needs it); a panel scrolled to its end doesn't carry the page behind it along, and shows
    no scrollbar; every figure has even-width digits; rows and chips that had no press of their own dip a little
    (the scale property, so an element's own transform and the themes' own presses are left alone) */
-html{overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{overscroll-behavior:none}
+/* the page stretches at its ends like the phone's own lists (Android 12+); contain still stops the browser's pull-to-refresh */
+html{overscroll-behavior:contain;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior:contain}
 /* pictures and icons can't be dragged out or long-pressed into a "save image" menu */
 img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .sheet .panel,.mask .sheet,.mask .form-body{overscroll-behavior:contain;scrollbar-width:none}

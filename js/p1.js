@@ -979,6 +979,11 @@ window.themeRegLive=reg=>{THEMES.splice(0,THEMES.length,...reg.themes);TH_V=reg.
   if(typeof GONE_THEMES!=="undefined"){GONE_THEMES.clear();(reg.gone||[]).forEach(id=>GONE_THEMES.add(id))}
   applyMode();const sh=$("#sheet");if(sh.classList.contains("on")&&document.getElementById("shop")){const pnl=$("#sheet .panel"),y=pnl.scrollTop;coinSheet();pnl.scrollTop=y}};
 /* ---------- sheet ---------- */
+/* html.dim while a panel is open (the page behind goes out of focus), html.dim2 when a panel sits on the bottom sheet,
+   .under on a panel with another on top: kept here instead of body:has(…) in the styles */
+function sheetDim(){const sh=document.getElementById("sheet"),M=[...document.body.children].filter(e=>e.classList.contains("mask")),on=!!(sh&&sh.classList.contains("on")),de=document.documentElement;
+  de.classList.toggle("dim",on||M.length>0);de.classList.toggle("dim2",on&&M.length>0);M.forEach((m,i)=>m.classList.toggle("under",i<M.length-1))}
+if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim);const go=()=>{mo.observe(document.body,{childList:true});const sh=document.getElementById("sheet");if(sh)mo.observe(sh,{attributes:true,attributeFilter:["class"]});sheetDim()};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 function openSheet(html){$("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null}
 /* closing goes back up a level when the panel came from a menu; hard=true just closes (opening a separate panel) */
 function closeSheet(hard){if(!hard&&SHEET_UP&&$("#sheet").classList.contains("on")){const f=SHEET_UP;SHEET_UP=null;f();return}SHEET_UP=null;$("#sheet").classList.remove("on");if(!run)document.body.style.overflow=""}
