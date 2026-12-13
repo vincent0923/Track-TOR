@@ -522,13 +522,9 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .tile .dgh{display:contents;cursor:pointer}
 .eyebrow.etan{display:flex;align-items:center;min-height:44px;margin:-12px 0 0;cursor:pointer}
 .arw{font-style:normal;font-size:.55em;font-weight:700;margin-right:2px;vertical-align:.25em}
-.tile .etar{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
-.tile .etar i{width:8px;height:8px;border-radius:50%}
-.tile .etar i.mi{width:20px;height:20px;border-radius:0;display:grid;place-items:center}
-.etar i.mi svg{width:20px;height:20px}
-.tile .etar .tv{font-size:34px;margin:0;line-height:1}
-.tile .etar .tv small{grid-column:auto;font-size:12px}
-.tile .etar small{grid-column:2;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tile .etar{display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:baseline;margin-top:4px}
+.tile .etar .tv{margin:0}
+.tile .etar>small{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .bento.editing .tile{animation:wiggle .32s ease-in-out infinite alternate;position:relative;user-select:none;-webkit-user-select:none}
 .bento.editing .tile:nth-child(2n){animation-delay:-.16s}
 .bento.editing .tile.drag{animation:none;z-index:5;will-change:transform;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:none}
