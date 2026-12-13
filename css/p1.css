@@ -127,6 +127,8 @@ h1,h2,h3,p{margin:0}
 .tile.wide{grid-column:1/-1}
 .tile .tl,.mcard .tl{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
 .tile .tl i,.mcard .tl i{width:7px;height:7px;border-radius:50%}
+.tile .tl i.mi,.mcard .tl i.mi{width:16px;height:16px;border-radius:0;display:grid;place-items:center;flex:none}
+.tl i.mi svg{width:16px;height:16px}
 .tile .tv,.mcard .tv{font-family:var(--num);font-size:24px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:4px}
 .tile.wide .tv,.mcard .tv{font-size:34px}
 .tile .tv small,.mcard .tv small{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:2px}
@@ -515,6 +517,8 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .arw{font-style:normal;font-size:.55em;font-weight:700;margin-right:2px;vertical-align:.25em}
 .tile .etar{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
 .tile .etar i{width:8px;height:8px;border-radius:50%}
+.tile .etar i.mi{width:20px;height:20px;border-radius:0;display:grid;place-items:center}
+.etar i.mi svg{width:20px;height:20px}
 .tile .etar .tv{font-size:34px;margin:0;line-height:1}
 .tile .etar .tv small{grid-column:auto;font-size:12px}
 .tile .etar small{grid-column:2;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}

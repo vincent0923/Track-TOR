@@ -559,7 +559,7 @@ function brickUnit(mx){return [1,2,5,10,20,25,50,100,200,500].find(u=>mx/u<=9)||
 function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],dec=M.dec,S=mainStats(R);
   const lab=R?T('过去 '+R+' 日','Last '+R+' days'):T('有史以来','All time'),f=v=>(+v).toFixed(dec);
   const rate=S.per!=null?(S.per<1.5?T('每天 +'+f(1/S.per)+' '+u,'+'+f(1/S.per)+' '+u+' a day'):T('平均 '+Math.round(S.per)+' 日 +1','+1 every '+Math.round(S.per)+' days')):S.dir<0?T('在下降','Going down'):S.days.length>=3?T('持平','Holding'):'';
-  const head='<span class="tl"><i class="u-bg-pull"></i>'+mainName()+' · '+lab+gestHtml(1)+'</span>'
+  const head='<span class="tl">'+mIco("pull","var(--pull)")+mainName()+' · '+lab+gestHtml(1)+'</span>'
     +'<span class="tv">'+(S.top!=null?f(S.top)+'<small>'+u+'</small>':'–')+'</span>'
     +'<span class="td'+(S.dir>0?' u-c-good"':S.dir<0?' u-c-bad"':' muted"')+'>'+[S.total!=null&&S.days.length?T('共 '+fmt(S.total)+' '+u,fmt(S.total)+' '+u+' in all'):'',rate].filter(Boolean).join(' · ')+(S.days.length?'':T('这段时间还没有记录','Nothing logged in this time'))+'</span>';
   let body='';const foot=(a,unit,b)=>'<div class="row muted bkf"><span>'+a+'</span><span class="u-tc sp"><i class="u-bg-pull kd"></i>= '+unit+' '+u+'</span><span>'+b+'</span></div>';
@@ -809,7 +809,20 @@ function cycChart(m,n){const c=CYC[m.k];if(!c.spark)return '';const t=dnum(today
   const g=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(g>0?[g]:[]),lo=Math.min(...ys),hi=Math.max(...ys),W=150,H=44,pad=4,gy=g>0?pad+(1-(g-lo)/((hi-lo)||1))*(H-2*pad):null;
   let svg=lineSvg(pts,W,H,m.c,"spark",pad,[lo,hi]);if(gy!=null)svg=svg.replace('</svg>','<path d="M0 '+gy.toFixed(1)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>');
   return '<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+svg+'</span>'}
-function cycHead(m){const c=CYC[m.k],n=cycCur(m.k);return '<span class="tl"><i style="background:'+m.c+'"></i>'+m.name+' · '+c.lab(n)+'</span><span class="tv">'+c.val(n)+'</span>'}
+/* each number's icon in front of its label, in the number's colour (line icons like the rest of the app) */
+const MI_P={pull:'<path d="M3 4h18"/><path d="M8 4v3l2.5 3M16 4v3l-2.5 3"/><circle cx="12" cy="9.5" r="1.8"/><path d="M12 11.5v5M9.5 21l2.5-4.5 2.5 4.5"/>',
+  wt:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10.5a5 5 0 0 1 7 0"/><path d="M12 10.5l1.3-1.8"/>',
+  waist:'<circle cx="10" cy="12" r="6"/><circle cx="10" cy="12" r="1.6"/><path d="M10 18h10v-3"/>',
+  sleep:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  hrv:'<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
+  rhr:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>',
+  dgap:'<path d="M12 22a7 7 0 0 0 7-7c0-4-3-6.5-4-9.5-1.5 2-2 3.5-2 5-1.5-1-2.5-3-2.5-5.5C7 7 5 10.5 5 15a7 7 0 0 0 7 7z"/>',
+  prot:'<path d="M12 3c3.6 0 6.5 5.6 6.5 10.2a6.5 6.5 0 0 1-13 0C5.5 8.6 8.4 3 12 3z"/>',
+  freq:'<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+  fat:'<path d="M12 3s6.5 6.8 6.5 11.3a6.5 6.5 0 0 1-13 0C5.5 9.8 12 3 12 3z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>',
+  pct:'<path d="M18 6L6 18"/><circle cx="7.5" cy="7.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/>'};
+function mIco(k,c){const p=MI_P[k];return p?'<i class="mi" aria-hidden="true" style="color:'+c+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></i>':'<i style="background:'+c+'"></i>'}
+function cycHead(m){const c=CYC[m.k],n=cycCur(m.k);return '<span class="tl">'+mIco(m.k,m.c)+m.name+' · '+c.lab(n)+'</span><span class="tv">'+c.val(n)+'</span>'}
 function cycStep(k){const c=CYC[k];let i=c.ns.indexOf(cycCur(k));do i=(i+1)%c.ns.length;while(!cycOk(k,c.ns[i]));cycN[k]=c.ns[i];clearTimeout(cycBack[k]);
   const put=()=>{const m=METRICS.find(x=>x.k===k),h=$('.tile[data-k="'+k+'"] .dgh');if(!h)return;h.innerHTML=cycHead(m);const ch=h.parentNode.querySelector('.tchart'),nw=cycChart(m,cycCur(k));if(ch)ch.outerHTML=nw||'';else if(nw)h.insertAdjacentHTML('afterend',nw)};put();
   if(cycN[k]!==cycDef(k))cycBack[k]=setTimeout(()=>{delete cycN[k];put()},15000);else delete cycN[k]}
@@ -829,8 +842,8 @@ function etaNow(n){const w=+state.settings.w;if(!(w>0))return null;const tr=wtTr
   if(now<=w)return 0;return tr.k<0?Math.ceil((now-w)/-tr.k):null}
 function fatLost(){const g=gapAllTime();return g?g.s/7700:0}
 function etaFat(n){const t=+state.settings.fat;if(!(t>0))return null;const left=t-fatLost();if(left<=0)return 0;const g=gap7(n);return g>0?Math.ceil(left*7700/g):null}
-function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+(n==null?'–':fmt(n)+'<small>'+T('日','d')+'</small>')+'</b><small>'+lab+'</small></span>';
-  return '<span class="tl">'+T('估算','Estimate')+'</span>'+row(etaNow(14),m.c,T('后达成体重目标','to the weight goal'))+row(etaFat(14),"var(--push)",T('后达成减脂目标','to the fat-loss goal'))}
+function etaHtml(m){const row=(n,c,lab,ik)=>'<span class="etar">'+mIco(ik,c)+'<b class="tv">'+(n==null?'–':fmt(n)+'<small>'+T('日','d')+'</small>')+'</b><small>'+lab+'</small></span>';
+  return '<span class="tl">'+T('估算','Estimate')+'</span>'+row(etaNow(14),m.c,T('后达成体重目标','to the weight goal'),"wt")+row(etaFat(14),"var(--push)",T('后达成减脂目标','to the fat-loss goal'),"fat")}
 /* one countdown chart: what happened (solid), the line it's on carried forward to the goal (dashed), the goal (dashed rule) */
 function etaChart(pts,from,days,rate,goal,col,dec,unit){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
   const x0=pts[0].x,xl=pts[pts.length-1].x,end=days!=null&&days>0?xl+Math.min(days,365):xl,ys=pts.map(q=>q.y).concat(goal!=null?[goal]:[]),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
@@ -874,9 +887,9 @@ function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(
   openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3></div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'
     +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="u-mt16"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat')))}
 function bfStep(){const p=fatSeries(),t=dnum(today()),R=M_RANGES;let i=R.indexOf(bfR);do i=(i+1)%R.length;while(R[i]&&R[i]>R[0]&&!(p.length&&t-p[0].x>=R[i]));bfR=R[i];bfSheet()}
-function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+arrV(v,1,u)+'</b>'+(lab?'<small>'+lab+'</small>':'')+'</span>';
+function bfHtml(m){const row=(v,c,u,lab,ik)=>'<span class="etar">'+mIco(ik,c)+'<b class="tv">'+arrV(v,1,u)+'</b>'+(lab?'<small>'+lab+'</small>':'')+'</span>';
   const gap=gapAllTime(),bf=bfSeries();
-  return '<span class="tl">'+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)","kg","")+row(bf.length>1?bf[bf.length-1].y:null,m.c,"%",T('体脂率','Body fat'))}
+  return '<span class="tl">'+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)","kg","","fat")+row(bf.length>1?bf[bf.length-1].y:null,m.c,"%",T('体脂率','Body fat'),"pct")}
 /* body fat: only its change, never a level (nobody knows theirs). From the first food log: fat then (a Deurenberg guess,
    only to scale the change) less the fat lost since (the calorie gap, 7700 kcal a kg), over the real 7-day weight that day */
 function bfSeries(){const ks=Object.keys(state.diet).sort();if(!ks.length)return [];const x0=dnum(ks[0]),wt=avg7(wtMerged()).filter(q=>q.x>=x0);if(!wt.length)return [];
@@ -948,7 +961,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
     const ch=pts.length>1,tag=ch||m.plain?'div':'button';
     if(CYC[m.k]){const op=!m.plain;return '<'+(op?'button':'div')+' class="tile cyc"'+(op?' data-act="metric"':'')+' data-k="'+m.k+'"><span class="dgh" data-act="cyc" data-k="'+m.k+'" role="button" aria-label="'+T('换天数','Change the period')+'">'+cycHead(m)+'</span>'+cycChart(m,cycCur(m.k))
       +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+(op?'button':'div')+'>'}
-    return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"><span class="tl"><i style="background:'+m.c+'"></i>'+m.name+(m.sub?' · '+m.sub:'')+'</span>'
+    return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"><span class="tl">'+mIco(m.k,m.c)+m.name+(m.sub?' · '+m.sub:'')+'</span>'
       +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
       +(m.plain?'':m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>')
       +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark")+'</span>':'')
