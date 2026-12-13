@@ -761,15 +761,15 @@ function shareImgBind(blobOf,name){
 /* ---------- progress view ---------- */
 const METRICS=[
   {k:"pull",get name(){return mainName()},get unit(){return mainUnit()},c:"var(--pull)",up:1,wide:1,pts:()=>mainSeries(),get dec(){return /km|kg/.test(mainEx().unit)?1:0},rec:"rec:pullups"},
-  {k:"wt",name:T("体重","Weight"),unit:"kg",c:"var(--push)",up:0,pts:()=>avg7(wtMerged()),raw:()=>wtMerged(),dec:1,sub:T("7 日均","7-day avg"),rec:"rec:weight",sync:1},
-  {k:"waist",name:T("腰围","Waist"),unit:"cm",c:"var(--ac-text)",up:0,pts:()=>series("waist"),dec:1,rec:"rec:waist"},
-  {k:"sleep",ma:1,flat:3,note:[T("睡得更好了","sleeping better"),T("睡眠变差了","sleeping worse")],name:T("睡眠","Sleep"),unit:T("分","pts"),c:"var(--sleep)",up:1,pts:()=>series("sleep"),dec:0,rec:"sync"},
-  {k:"hrv",ma:1,flat:3,note:[T("恢复能力在提升","recovering better"),T("恢复变差，多休息","recovering less, rest more")],name:"HRV",unit:"ms",c:"#38BDF8",up:1,pts:()=>series("hrv"),dec:0,rec:"sync"},
-  {k:"rhr",ma:1,flat:2,note:[T("可能疲劳或没恢复好","maybe tired or under-recovered"),T("心肺在变强","fitter heart and lungs")],name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
+  {k:"wt",why:"wt",name:T("体重","Weight"),unit:"kg",c:"var(--push)",up:0,pts:()=>avg7(wtMerged()),raw:()=>wtMerged(),dec:1,sub:T("7 日均","7-day avg"),rec:"rec:weight",sync:1},
+  {k:"waist",why:"waist",name:T("腰围","Waist"),unit:"cm",c:"var(--ac-text)",up:0,pts:()=>series("waist"),dec:1,rec:"rec:waist"},
+  {k:"sleep",ma:1,flat:3,note:[T("睡得越来越好了","sleeping better and better"),T("请注意提高睡眠质量","look after your sleep")],why:"sleep",name:T("睡眠","Sleep"),unit:T("分","pts"),c:"var(--sleep)",up:1,pts:()=>series("sleep"),dec:0,rec:"sync"},
+  {k:"hrv",ma:1,flat:3,note:[T("恢复能力在提升","recovering better"),T("请多休息恢复","rest and recover")],why:"hrv",name:"HRV",unit:"ms",c:"#38BDF8",up:1,pts:()=>series("hrv"),dec:0,rec:"sync"},
+  {k:"rhr",ma:1,flat:2,note:[T("请多休息恢复","rest and recover"),T("心肺体能在加强","heart and fitness improving")],why:"rhr",name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero); the days to the
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change from that fat loss over the real weight (a change only) */
   {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",up:1,plain:1,pts:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const t=p.reduce((a,q)=>a+q.y,0),av=Math.round(t/p.length);return {big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
-  {k:"prot",name:T("蛋白质","Protein"),unit:"g",c:"var(--sleep)",up:1,pts:()=>protSeries(),dec:0,goal:()=>proteinNeed(today()),head:p=>{if(!p.length)return null;const av=Math.round(p.reduce((a,q)=>a+q.y,0)/p.length),g=Math.round(proteinNeed(today())||0);return {big:fmt(av)+'<small>'+T('g/日','g/day')+'</small>',delta:g?'<span class="td">'+T('目标 ','Goal ')+fmt(g)+' g/'+T('日','day')+'</span>':''}}},
+  {k:"prot",why:"prot",name:T("蛋白质","Protein"),unit:"g",c:"var(--sleep)",up:1,pts:()=>protSeries(),dec:0,goal:()=>proteinNeed(today()),head:p=>{if(!p.length)return null;const av=Math.round(p.reduce((a,q)=>a+q.y,0)/p.length),g=Math.round(proteinNeed(today())||0);return {big:fmt(av)+'<small>'+T('g/日','g/day')+'</small>',delta:g?'<span class="td">'+T('目标 ','Goal ')+fmt(g)+' g/'+T('日','day')+'</span>':''}}},
   {k:"freq",name:T("训练频率","Training"),unit:"",c:"var(--pull)",plain:1,pts:()=>[]},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
   {k:"bf",name:T("体脂率变化 · 估算","Body-fat change · est."),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,val:l=>arrV(l.y,1)}];
@@ -782,6 +782,46 @@ function gapV(v){return '<span style="color:'+(v>=0?'var(--good)':'var(--bad)')+
 /* day-to-day noisy numbers (sleep, HRV, resting HR): what matters is the trend, so they are drawn as faint dots under a
    moving average over a third of the period shown (MA(range/3), drawn only from the day its window is full), and the change is the average's. From 14 days up the
    change gets a short reading (note[0] when it rises, note[1] when it falls; less than m.flat is flat) */
+/* behind the i after a trend's reading: what the number means and what helps, with where it comes from */
+const WHY={
+  sleep:{p:T('睡眠时身体修复肌肉、巩固记忆、调节食欲激素；长期睡不够，恢复变差，也更容易多吃。分数综合了时长、深睡和醒来次数。','Sleep is when the body repairs muscle, files memories and balances appetite hormones; short sleep slows recovery and makes overeating easier. The score blends duration, deep sleep and waking.'),
+    items:[T('每天同一时间睡、同一时间起，周末也一样。','Same bedtime and wake time every day, weekends too.'),
+      T('卧室暗、凉快，不放手机。','A dark, cool bedroom, no phone.'),
+      T('白天晒太阳至少 30 分钟。','At least 30 minutes of daylight.'),
+      T('下午起不喝咖啡、浓茶。','No coffee or strong tea after midday.'),
+      T('睡前不喝酒、不吃大餐。','No alcohol or big meals before bed.'),
+      T('睡前 2–3 小时内不剧烈运动；睡前洗个热水澡。','No hard exercise in the last 2–3 hours; a hot bath before bed.'),
+      T('下午 3 点后不午睡。','No naps after 3 pm.'),
+      T('躺 20 分钟睡不着就起来，困了再回床。','Awake after 20 minutes? Get up until sleepy.')],
+    ref:T('Matthew Walker《我们为什么要睡觉》（2017）附录「健康睡眠的 12 条建议」（源自美国国立卫生研究院 NIH）','Matthew Walker, Why We Sleep (2017), appendix "Twelve tips for healthy sleep" (from the US NIH)')},
+  hrv:{p:T('HRV 是心跳间隔的细微变化，反映身体是在「应激」还是在「恢复」。越高通常恢复越好；只和自己的长期趋势比，不和别人比。','HRV is the tiny variation between heartbeats, a read on stress versus recovery. Higher usually means better recovered; compare only with your own trend.'),
+    items:[T('睡够 7–9 小时。','Sleep 7–9 hours.'),
+      T('趋势往下时减量，安排休息日。','When the trend falls, train lighter and take rest days.'),
+      T('少喝酒：一晚的酒就能压低当晚的 HRV。','Less alcohol: one evening of drinks lowers that night\'s HRV.'),
+      T('规律的有氧训练让趋势慢慢往上。','Regular aerobic training lifts the trend over time.')],
+    ref:T('欧洲心脏病学会工作组《心率变异性：测量标准》（Circulation，1996）；Plews 等，Sports Medicine（2013）','ESC/NASPE Task Force, "Heart rate variability: standards of measurement" (Circulation, 1996); Plews et al., Sports Medicine (2013)')},
+  rhr:{p:T('静息心率是安静时每分钟的心跳数。心肺越强，每跳泵血越多，静息心率越低；比平常高出 5 下以上，常是疲劳、没睡好或快要生病。','Resting heart rate is beats per minute at rest. A fitter heart pumps more per beat, so it runs lower; 5 or more above your usual often means fatigue, poor sleep or oncoming illness.'),
+    items:[T('每周 150 分钟以上中等强度有氧。','150+ minutes of moderate aerobic exercise a week.'),
+      T('偏高时减量、多睡、多喝水。','When it runs high, ease off, sleep more, drink water.'),
+      T('少喝酒、少熬夜。','Less alcohol, fewer late nights.')],
+    ref:T('美国运动医学会《ACSM 运动测试与运动处方指南》第 11 版（2021）；Buchheit，Frontiers in Physiology（2014）','American College of Sports Medicine, ACSM\'s Guidelines for Exercise Testing and Prescription, 11th ed. (2021); Buchheit, Frontiers in Physiology (2014)')},
+  wt:{p:T('每天的体重会随水分、盐、碳水和肠胃内容上下 1–2 kg，所以看 7 日均。减重时体重里还有水和糖原，脂肪要看长期趋势。','Daily weight swings 1–2 kg with water, salt, carbs and gut contents, so watch the 7-day average. Early losses include water and glycogen; fat shows in the long trend.'),
+    items:[T('每天早上起床、上完厕所后称。','Weigh every morning after the bathroom.'),
+      T('每周减体重的 0.5–1% 最能保住肌肉。','Losing 0.5–1% of body weight a week keeps the most muscle.'),
+      T('蛋白质吃够，坚持力量训练。','Enough protein, steady strength training.')],
+    ref:T('Hall 等《能量失衡对体重影响的量化》（Lancet，2011）；Helms 等，国际运动营养学会期刊 JISSN（2014）','Hall et al., "Quantification of the effect of energy imbalance on bodyweight" (Lancet, 2011); Helms et al., JISSN (2014)')},
+  waist:{p:T('腰围反映肚子里的脂肪（内脏脂肪），比体重更能说明代谢健康。腰围小于身高的一半是健康范围。','Waist reflects belly (visceral) fat and says more about metabolic health than weight. Under half your height is the healthy range.'),
+    items:[T('在肚脐高度、正常呼气后量，每次同一时间。','Measure at the navel after a normal breath out, same time each day.'),
+      T('稳定的热量缺口加力量训练，腰围会比体重先变。','A steady deficit plus strength training often moves the waist before the scale.'),
+      T('睡够、少喝酒：两者都和肚子长肉有关。','Sleep enough, drink less: both are tied to belly fat.')],
+    ref:T('Ashwell 等，Obesity Reviews（2012）：腰高比 0.5；世界卫生组织《腰围与腰臀比》报告（2008）','Ashwell et al., Obesity Reviews (2012): waist-to-height 0.5; WHO, Waist Circumference and Waist–Hip Ratio (2008)')},
+  prot:{p:T('蛋白质用来修复和长肌肉。减脂时吃够，能在掉秤时保住肌肉，也更耐饿。','Protein repairs and builds muscle. Enough of it while cutting keeps muscle as the weight drops, and keeps hunger down.'),
+    items:[T('每天每公斤体重 1.6–2.2 g。','1.6–2.2 g per kg of body weight a day.'),
+      T('分到 3–4 餐，每餐 20–40 g。','Spread over 3–4 meals, 20–40 g each.'),
+      T('练完几小时内吃一餐有蛋白质的。','A protein meal within a few hours of training.'),
+      T('肉、蛋、奶、豆制品轮着吃。','Rotate meat, eggs, dairy and soy.')],
+    ref:T('Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Jäger 等，国际运动营养学会立场声明（JISSN，2017）','Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017)')}};
+function whyHtml(k){const w=WHY[k];return '<div class="theory" hidden><p>'+w.p+'</p><p><b>'+T('怎么改善','What helps')+'</b></p><ol class="whyl">'+w.items.map(x=>'<li>'+x+'</li>').join("")+'</ol><p class="muted u-f12">'+T('出处：','Sources: ')+w.ref+'</p></div>'}
 function maOf(src,w){if(!src.length)return [];const x0=src[0].x;return src.filter(p=>p.x-x0>=w-1).map(p=>{let s=0,n=0;for(const q of src)if(q.x>p.x-w&&q.x<=p.x){s+=q.y;n++}return {date:p.date,x:p.x,y:s/n}})}
 function maW(m,days){const src=m.pts();return src.length?Math.max(2,Math.round((days||(dnum(today())-src[0].x+1))/3)):2}
 function maTrend(m,days,note){const src=m.pts();if(src.length<2)return "";const all=maOf(src,maW(m,days)),win=recent(all,days),a=win[0],b=all[all.length-1];if(!a||a===b)return "";
@@ -1019,7 +1059,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const ticks=ax.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick" style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
     const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3></div>'
-      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div></div>'
+      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="mini info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
       +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
         +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill">'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
