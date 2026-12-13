@@ -524,6 +524,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .arw{font-style:normal;font-size:.55em;font-weight:700;margin-right:2px;vertical-align:.25em}
 .tile .etar{display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:baseline;margin-top:4px}
 .tile .etar .tv{margin:0}
+.tile .etar .tv small+small{margin-left:4px}
 .tile .etar>small{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .bento.editing .tile{animation:wiggle .32s ease-in-out infinite alternate;position:relative;user-select:none;-webkit-user-select:none}
 .bento.editing .tile:nth-child(2n){animation-delay:-.16s}

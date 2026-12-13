@@ -844,11 +844,11 @@ function trainCount(n){const from=ymdAdd(today(),-(n-1)),t=today(),xs={};let c=0
 const CYC={
   dgap:{ns:[3,7,14,30],def:7,first:()=>Object.keys(state.diet).sort()[0],lab:n=>T(n+' 日均',n+'-day avg'),
     val:n=>{const a=gapAvgN(n);return a==null?'–':'<span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>'+T('kcal/日','kcal/day')+'</small>'},
-    sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="td">'+T('约 ','≈ ')+arrV(-a/7.7,0,'g')+T(' 脂肪/日',' fat/day')+'</span>'}},
+    sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="td muted">'+T('约 ','≈ ')+arrV(-a/7.7,0,'g')+T(' 脂肪/日',' fat/day')+'</span>'}},
   prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T(n+' 日均',n+'-day avg'),
     val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':fmt(Math.round(a))+'<small>'+T('g/日','g/day')+'</small>'}},
   freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T('过去 '+n+' 日','Last '+n+' days'),
-    val:n=>{const w=trainCount(n)/n*7;return '<small>'+T('每周 ','')+'</small>'+(+w.toFixed(1))+'<small>'+T(' 练',' a week')+'</small>'}}};
+    val:n=>{const w=trainCount(n)/n*7;return (+w.toFixed(1))+'<small>'+T('练/周','/week')+'</small>'}}};
 const cycN={},cycBack={};
 function cycOk(k,n){const c=CYC[k];if(n===c.ns[0])return true;const f=c.first();return !!f&&dnum(today())-dnum(f)+1>=n}
 function cycDef(k){const c=CYC[k];let n=c.def;while(n!==c.ns[0]&&!cycOk(k,n))n=c.ns[c.ns.indexOf(n)-1];return n}
@@ -938,9 +938,9 @@ function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(
   openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3></div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'
     +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="u-mt16"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat')))}
 function bfStep(){const p=fatSeries(),t=dnum(today()),R=M_RANGES;let i=R.indexOf(bfR);do i=(i+1)%R.length;while(R[i]&&R[i]>R[0]&&!(p.length&&t-p[0].x>=R[i]));bfR=R[i];bfSheet()}
-function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><b class="tv">'+arrV(v,1,u)+'</b>'+(lab?'<small>'+lab+'</small>':'')+'</span>';
+function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><b class="tv">'+arrV(v,2,u)+'<small>'+lab+'</small></b></span>';
   const gap=gapAllTime(),bf=bfSeries();
-  return '<span class="tl">'+mIco("fatpct")+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)","kg","")+row(bf.length>1?bf[bf.length-1].y:null,m.c,"%",T('体脂率','Body fat'))}
+  return '<span class="tl">'+mIco("fatpct")+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)","kg",T('脂肪','fat'))+row(bf.length>1?bf[bf.length-1].y:null,m.c,"%",T('体脂率','Body fat'))}
 /* body fat: only its change, never a level (nobody knows theirs). From the first food log: fat then (a Deurenberg guess,
    only to scale the change) less the fat lost since (the calorie gap, 7700 kcal a kg), over the real 7-day weight that day */
 function bfSeries(){const ks=Object.keys(state.diet).sort();if(!ks.length)return [];const x0=dnum(ks[0]),wt=avg7(wtMerged()).filter(q=>q.x>=x0);if(!wt.length)return [];
