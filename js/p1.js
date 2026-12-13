@@ -780,9 +780,9 @@ function arrV(v,dec,u){if(v==null)return '–';const r=+Math.abs(v).toFixed(dec)
 function gapV(v){return '<span style="color:'+(v>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(Math.round(v)))+'</span>'}
 /* a deficit as the gap card writes it: less is −, more (a surplus) is + */
 /* day-to-day noisy numbers (sleep, HRV, resting HR): what matters is the trend, so they are drawn as faint dots under a
-   moving average over a third of the period shown (MA(range/3)), and the change is the average's. From 14 days up the
+   moving average over a third of the period shown (MA(range/3), drawn only from the day its window is full), and the change is the average's. From 14 days up the
    change gets a short reading (note[0] when it rises, note[1] when it falls; less than m.flat is flat) */
-function maOf(src,w){return src.map(p=>{let s=0,n=0;for(const q of src)if(q.x>p.x-w&&q.x<=p.x){s+=q.y;n++}return {date:p.date,x:p.x,y:s/n}})}
+function maOf(src,w){if(!src.length)return [];const x0=src[0].x;return src.filter(p=>p.x-x0>=w-1).map(p=>{let s=0,n=0;for(const q of src)if(q.x>p.x-w&&q.x<=p.x){s+=q.y;n++}return {date:p.date,x:p.x,y:s/n}})}
 function maW(m,days){const src=m.pts();return src.length?Math.max(2,Math.round((days||(dnum(today())-src[0].x+1))/3)):2}
 function maTrend(m,days,note){const src=m.pts();if(src.length<2)return "";const all=maOf(src,maW(m,days)),win=recent(all,days),a=win[0],b=all[all.length-1];if(!a||a===b)return "";
   const span=days?days+T(' 日',' days'):T('全部','all time'),nd=days||(dnum(today())-src[0].x+1),d=b.y-a.y,dr=Math.round(d);
@@ -912,11 +912,11 @@ function smoothPath(P){if(!P.length)return "";let d="M"+P[0][0].toFixed(1)+" "+P
   for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;d+="C"+(P[i][0]+h).toFixed(1)+" "+(P[i][1]+t[i]*h).toFixed(1)+" "+(P[i+1][0]-h).toFixed(1)+" "+(P[i+1][1]-t[i+1]*h).toFixed(1)+" "+P[i+1][0].toFixed(1)+" "+P[i+1][1].toFixed(1)}
   return d}
 let GID=0;
-function lineSvg(pts,W,H,col,cls,pad,rng){pad=pad||4;if(pts.length<2)return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'"></svg>';
-  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),lo=rng?rng[0]:Math.min(...ys),hi=rng?rng[1]:Math.max(...ys),sp=(hi-lo)||1;
+function lineSvg(pts,W,H,col,cls,pad,rng,xr){pad=pad||4;if(pts.length<2)return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'"></svg>';
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=xr?xr[0]:Math.min(...xs),x1=xr?xr[1]:Math.max(...xs),lo=rng?rng[0]:Math.min(...ys),hi=rng?rng[1]:Math.max(...ys),sp=(hi-lo)||1;
   const P=pts.map(p=>[(x1===x0?W/2:(p.x-x0)/(x1-x0)*W),pad+(1-(p.y-lo)/sp)*(H-2*pad)]);const id="g"+(++GID),line=smoothPath(P),last=P[P.length-1];
   return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
-    +'<path d="'+line+'L'+W+' '+H+'L0 '+H+'Z" fill="url(#'+id+')"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+    +'<path d="'+line+'L'+last[0].toFixed(1)+' '+H+'L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#'+id+')"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
     +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
 function recent(pts,days){const t=dnum(today());return days?pts.filter(p=>p.x>t-days):pts}
 /* the change over the period shown: the latest value against the first one inside the same window the chart draws
@@ -1012,27 +1012,28 @@ function mRangeOk(m,r){if(!r||r<=M_RANGES[0])return true;const p=m&&m.pts();retu
 function mVal(m,p){return m.val?m.val(p):p.y.toFixed(m.dec)}
 function metricSheet(k){const m=METRICS.find(x=>x.k===k);
   const draw=()=>{const src=m.pts(),all=m.ma?maOf(src,m._w=maW(m,chartRange)):src,pts=recent(all,chartRange),last=m.ma?src[src.length-1]:all[all.length-1],W=340,H=200,pad=14;
-    const hf=m.head?m.head(chartRange?all.filter(p=>p.x>=dnum(today())-chartRange):all):null,nd=pts.length?dnum(today())-pts[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 日','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
-    const raw=m.ma?recent(src,chartRange):m.raw?recent(m.raw(),chartRange):null,gv=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]).concat(gv>0?[gv]:[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
-    const px0=pts.length?pts[0].x:0,px1=pts.length?pts[pts.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw'+(m.ma?' faint':'')+'" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
-    const ticks=pts.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick" style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
+    const raw=m.ma?recent(src,chartRange):m.raw?recent(m.raw(),chartRange):null,ax=m.ma?raw:pts;
+    const hf=m.head?m.head(chartRange?all.filter(p=>p.x>=dnum(today())-chartRange):all):null,nd=ax.length?dnum(today())-ax[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 日','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
+    const gv=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]).concat(gv>0?[gv]:[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
+    const px0=ax.length?ax[0].x:0,px1=ax.length?ax[ax.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw'+(m.ma?' faint':'')+'" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
+    const ticks=ax.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick" style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
     const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3></div>'
       +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div></div>'
-      +(pts.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+pts[0].y).toFixed(m.dec)+" → "+(+pts[pts.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
-        +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'
-        +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill">'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+pts.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
+      +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
+        +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
+        +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill">'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');
-    syncMirror();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,hf,yOf,raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
+    syncMirror();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,hf,yOf,xr:[px0,px1],raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
   openSheet("");draw();metricSheet.redraw=draw;metricSheet.m=m}
-function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=Math.min(...xs),x1=Math.max(...xs),cur=el.querySelector(".mcur"),dot=el.querySelector(".mdot"),L=$("#mLab"),B=$("#mBig"),D=$("#mDelta");let tm=0,hold=0,shown=null,sx=0,sy=0;
+function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=o.xr?o.xr[0]:Math.min(...xs),x1=o.xr?o.xr[1]:Math.max(...xs),cur=el.querySelector(".mcur"),dot=el.querySelector(".mdot"),L=$("#mLab"),B=$("#mBig"),D=$("#mDelta");let tm=0,hold=0,shown=null,sx=0,sy=0;
   const raw=o.raw&&o.raw.length?o.raw:null,rec=m.rec&&m.rec.startsWith("rec:")?m.rec.slice(4):null;
   const near=(arr,fx)=>{let best=arr[0];arr.forEach(p=>{if(Math.abs(p.x-fx)<Math.abs(best.x-fx))best=p});return best};
   const show=e=>{const r=el.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,fx=x0+(cx/r.width)*(x1-x0);
     const best=near(raw||pts,fx);if(best===shown)return;shown=best;clearTimeout(tm);
     const px=(best.x-x0)/((x1-x0)||1)*100;cur.style.left=dot.style.left=px+"%";dot.style.top=o.yOf(best.y)+"%";el.classList.add("on");
     L.textContent=dayLabel(best.date);B.innerHTML=mVal(m,best)+'<small>'+m.unit+'</small>';
-    if(raw){const a=near(pts,best.x);D.innerHTML='<span class="td muted">'+T((m.ma?m._w:7)+' 日均 ',(m.ma?m._w:7)+'-day avg ')+a.y.toFixed(m.dec)+' '+m.unit+'</span>';D.style.visibility=""}else D.style.visibility="hidden";buzz(3)};
+    const a=raw&&pts.find(p=>p.x===best.x);if(a){D.innerHTML='<span class="td muted">'+T((m.ma?m._w:7)+' 日均 ',(m.ma?m._w:7)+'-day avg ')+a.y.toFixed(m.dec)+' '+m.unit+'</span>';D.style.visibility=""}else D.style.visibility="hidden";buzz(3)};
   const back=()=>{clearTimeout(tm);clearTimeout(hold);tm=setTimeout(()=>{shown=null;el.classList.remove("on");L.textContent=o.lab;B.innerHTML=o.hf?o.hf.big:(o.last?mVal(m,o.last):"–")+'<small>'+m.unit+'</small>';D.innerHTML=o.hf?o.hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(m.pts()):o.last?deltaOf(m,m.pts(),chartRange):'';D.style.visibility=""},1500)};
   el.addEventListener("pointerdown",e=>{try{el.setPointerCapture(e.pointerId)}catch(err){}sx=e.clientX;sy=e.clientY;show(e);
     /* a hold on a day opens that day's record to change it (manual metrics only) */
