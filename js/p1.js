@@ -618,7 +618,7 @@ function intakeSvg(days,W,H){const L=34,R=10,TP=10,B=22,pts=days.map(d=>{const a
   g+='<line class="ixh" x1="0" x2="0" y1="'+TP+'" y2="'+(H-B)+'" stroke="var(--ink)" stroke-opacity=".35" visibility="hidden"/>';
   return {svg:'<svg class="isvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+T('摄入与消耗','Intake vs burn')+'" font-size="9" fill="var(--muted)">'+g+'</svg>',pts,x,step,L}}
 function openIntake(){const draw=()=>{const {days}=gapData(),ch=intakeSvg(days,340,210);
-    $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+T('摄入与消耗','Intake vs burn')+'</h3></div>'
+    panelBack=openIntake;$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+T('摄入与消耗','Intake vs burn')+'</h3>'+PSHARE()+'</div>'
       +gapHeadHtml(true)+gapAvgHtml()
       +'<div class="chart ichart" id="ichart">'+ch.svg+'<span class="tip" id="itip"></span></div>'
       +'<div class="u-mt8 legend"><span><i class="u-bg-ink"></i>'+T('摄入','Intake')+'</span><span><i class="u-bg-good"></i>'+T('消耗','Burn')+'</span><span><i class="u-bg-muted"></i>'+T('基础代谢','BMR')+'</span></div>';
@@ -742,6 +742,33 @@ async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!==
   $("#sheet [data-shb]").addEventListener("click",e=>{burn=!burn;e.currentTarget.setAttribute("aria-checked",burn);try{localStorage.setItem(SHB_K,burn?"1":"0")}catch(err){}buzz(8);paint()});
   /* saving: a download, which phones put where the gallery finds it; where the browser can't download (iOS), the share sheet's "Save image" */
   shareImgBind(blobOf,name)}
+/* any data panel as a picture: what the panel shows, drawn as laid out (texts in their own colours and sizes, the
+   charts' SVG with the theme's colours filled in, the dots and pills), on the panel's own colour; keys are left out */
+let panelBack=null;
+const PSHARE=()=>'<button class="mini" data-act="pshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>';
+async function panelCanvas(){const body=$("#sheetBody"),panel=body.closest(".panel")||body,O=body.getBoundingClientRect(),W=1080,pad=72,k=(W-2*pad)/O.width;
+  const root=getComputedStyle(document.documentElement),cv=v=>root.getPropertyValue(v).trim();
+  const skip=el=>!el||el.closest('button,.mini,.hwhy,[hidden],.mcur,.mdot,.tip:not(.on)')||!el.getClientRects().length||getComputedStyle(el).visibility==="hidden";
+  const X=x=>pad+(x-O.left)*k,Y=y=>pad+(y-O.top)*k;let bottom=0;const ops=[];
+  body.querySelectorAll(".pill,.cycband,.legend i,i.kd").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.fillStyle=cs.backgroundColor;c.beginPath();c.roundRect(X(r.left),Y(r.top),r.width*k,r.height*k,(parseFloat(cs.borderTopLeftRadius)||0)*k);c.fill()});bottom=Math.max(bottom,Y(r.bottom))});
+  const imgs=[...body.querySelectorAll(".chart svg,.mchart svg,.ichart svg,.tchart svg")].filter(e=>!skip(e)).map(svg=>{const r=svg.getBoundingClientRect(),cl=svg.cloneNode(true);
+    cl.setAttribute("width",r.width);cl.setAttribute("height",r.height);const col=getComputedStyle(svg).color;
+    const xml=new XMLSerializer().serializeToString(cl).replace(/var\((--[\w-]+)(?:,([^)]*))?\)/g,(m,a,f)=>cv(a)||(f||"").trim()||"#888").replace(/currentColor/g,col);
+    return new Promise(ok=>{const im=new Image();im.onload=()=>ok({im,r});im.onerror=()=>ok(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml)})});
+  const got=(await Promise.all(imgs)).filter(Boolean);got.forEach(({im,r})=>{ops.push(c=>c.drawImage(im,X(r.left),Y(r.top),r.width*k,r.height*k));bottom=Math.max(bottom,Y(r.bottom))});
+  body.querySelectorAll(".mraw").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.globalAlpha=+cs.opacity||1;c.fillStyle=cs.backgroundColor;c.beginPath();c.arc(X(r.left+r.width/2),Y(r.top+r.height/2),r.width/2*k,0,7);c.fill();c.globalAlpha=1})});
+  const tw=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let n;
+  while((n=tw.nextNode())){const t=n.textContent.replace(/\s+/g," ").trim();if(!t||skip(n.parentElement))continue;const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(!r.width)continue;
+    const cs=getComputedStyle(n.parentElement),fs=parseFloat(cs.fontSize)*k;
+    ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign="left";c.fillText(t,X(r.left),Y(r.top+r.height/2))});bottom=Math.max(bottom,Y(r.bottom))}
+  const H=Math.ceil(bottom+pad+40),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+  let bg=getComputedStyle(panel).backgroundColor;if(!bg||/rgba\(.*,\s*0\)$/.test(bg)||bg==="transparent")bg=cv("--card")||cv("--bg")||"#fff";
+  g.fillStyle=cv("--bg")||"#fff";g.fillRect(0,0,W,H);g.fillStyle=bg;g.fillRect(0,0,W,H);ops.forEach(f=>f(g));
+  g.font="700 26px "+getComputedStyle(document.body).fontFamily;g.fillStyle=cv("--muted")||"#888";g.textAlign="right";g.textBaseline="alphabetic";g.fillText(T("薄g","bG"),W-pad,H-40);return c}
+async function sharePanel(){const back=panelBack,cv=await panelCanvas(),h=$("#sheet h3"),name=((h&&h.textContent)||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png",blobOf=()=>new Promise(res=>cv.toBlob(res,"image/png"));
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3></div><img class="shimg" alt="">'
+    +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
+  if(back)SHEET_UP=back;$("#sheet .shimg").src=cv.toDataURL("image/jpeg",.88);shareImgBind(blobOf,name)}
 function blobB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(blob)})}
 function shareImgBind(blobOf,name){
   /* in the app the web view can neither download nor share files: the native plugin does both */
@@ -759,7 +786,9 @@ function shareImgBind(blobOf,name){
 
 /* ---------- progress view ---------- */
 const METRICS=[
-  {k:"pull",get name(){return mainName()},get unit(){return mainUnit()},c:"var(--pull)",up:1,wide:1,pts:()=>mainSeries(),get dec(){return /km|kg/.test(mainEx().unit)?1:0},rec:"rec:pullups"},
+  {k:"pull",get name(){return mainName()},get unit(){return mainUnit()},c:"var(--pull)",up:1,wide:1,pts:()=>mainSeries(),get dec(){return /km|kg/.test(mainEx().unit)?1:0},rec:"rec:pullups",
+    /* the figure is the best single set or effort of the period, and says so */
+    head(p){if(!p.length)return null;const m=METRICS[0],b=Math.max(...p.map(q=>q.y)),all=m.pts();return {big:(+b).toFixed(m.dec)+'<small>'+m.unit+'</small><small>'+T('（单组最高）',' (best set)')+'</small>',delta:deltaOf(m,all,chartRange)}}},
   {k:"wt",why:"wt",name:T("体重","Weight"),unit:"kg",c:"var(--push)",up:0,pts:()=>avg7(wtMerged()),raw:()=>wtMerged(),dec:1,sub:T("7 日均","7-day avg"),rec:"rec:weight",sync:1},
   {k:"waist",why:"waist",name:T("腰围","Waist"),unit:"cm",c:"var(--ac-text)",up:0,pts:()=>series("waist"),dec:1,rec:"rec:waist"},
   {k:"sleep",ma:1,flat:3,note:[T("睡得越来越好了","sleeping better and better"),T("请注意提高睡眠质量","look after your sleep")],why:"sleep",name:T("睡眠","Sleep"),unit:T("分","pts"),head:()=>{const src=series("sleep");if(!src.length)return null;const t0=dnum(today()),r=chartRange?src.filter(q=>q.x>=t0-chartRange):src;if(!r.length)return null;const nd=chartRange||t0-src[0].x+1,av=Math.round(r.reduce((a,q)=>a+q.y,0)/r.length);
@@ -919,7 +948,7 @@ function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=
     [T('为什么是 7700','Why 7700'),T('1 kg 纯脂肪约 9000 kcal；身上的脂肪组织大约 87% 是脂肪，其余是水和细胞，所以 1 kg 约 7700 kcal。','A kg of pure fat holds about 9000 kcal; body fat tissue is about 87% fat, the rest water and cells, so a kg of it is about 7700 kcal.')],
     [T('选几日','How many days'),T('每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右。看得越短越灵敏、越容易被波动带偏；看得越长越稳、越慢反映最近的变化。14 日是两者之间的折中。','Daily weight swings about a kilo with water, salt, sleep and the menstrual cycle. A short window reacts fast but gets thrown by the swings; a long one is steadier but slower to show recent change. 14 days sits between.')],
     [T('有多准','How accurate'),T('都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。','Both carry today\'s pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.')]];
-  openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3></div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+T('按过去 '+etaN+' 日估算','From the last '+etaN+' days')+'</p>'+s1+'<div class="u-mt16"></div>'+s2
+  panelBack=etaSheet;openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+T('按过去 '+etaN+' 日估算','From the last '+etaN+' days')+'</p>'+s1+'<div class="u-mt16"></div>'+s2
     +'<div class="planlead u-mt16"><p class="muted">'+T('两个数的依据不一样。','The two rest on different grounds.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
     +'<div class="theory" hidden>'+th.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join("")+'</div>')}
 /* the fat-loss tile, both estimates: fat lost from the all-time calorie gap (7700 kcal a kg, as on the goal ring) and the
@@ -938,7 +967,7 @@ function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(
     return '<div><p class="eyebrow">'+name+'</p><div class="big">'+arrV(pts[pts.length-1].y-b0,1,u)+'</div></div>'
       +'<div class="chart mchart" role="img" aria-label="'+name+'">'+ticks+lineSvg(pts,W,H,col,"",pad,[lo,hi])+'</div>'
       +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'};
-  openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3></div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'
+  panelBack=bfSheet;openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'
     +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="u-mt16"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat')))}
 function bfStep(){const p=fatSeries(),t=dnum(today()),R=M_RANGES;let i=R.indexOf(bfR);do i=(i+1)%R.length;while(R[i]&&R[i]>R[0]&&!(p.length&&t-p[0].x>=R[i]));bfR=R[i];bfSheet()}
 function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><b class="tv">'+arrV(v,2,u)+'<small>'+lab+'</small></b></span>';
@@ -1066,7 +1095,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const px0=ax.length?ax[0].x:0,px1=ax.length?ax[ax.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw'+(m.ma?' faint':'')+'" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
     const ticks=ax.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick" style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
     const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
-    $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3></div>'
+    panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+PSHARE()+'</div>'
       +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
       +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
@@ -1425,6 +1454,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
+  else if(a==="pshare"){buzz(8);sharePanel()}
   else if(a==="theory"){const t=document.querySelector("#sheet .theory");if(t){t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden)}}
   else if(a==="why")planSheet();
   else if(a==="dshare")shareDay(b.dataset.d);

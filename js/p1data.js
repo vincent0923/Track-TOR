@@ -27,7 +27,9 @@ function moveDatedExtras(byDate){
 }
 function maxOrdOf(s){let m=0;Object.values(s.sets).forEach(a=>a.forEach(y=>{if(y.o>m)m=y.o}));return m}
 function dnum(s){const p=s.split("-");return Date.UTC(+p[0],+p[1]-1,+p[2])/864e5}
-function series(key){return Object.values(state.metrics).filter(m=>m[key]!=null&&m.date).sort((a,b)=>a.date<b.date?-1:1).map(m=>({date:m.date,x:dnum(m.date),y:+m[key]}))}
+/* a watch reading of 0 (sleep, HRV, resting heart rate) means it didn't measure: left out, so it shows as – */
+const ZERO_NONE=new Set(["sleep","hrv","rhr"]);
+function series(key){return Object.values(state.metrics).filter(m=>m[key]!=null&&m.date&&!(ZERO_NONE.has(key)&&!(+m[key]>0))).sort((a,b)=>a.date<b.date?-1:1).map(m=>({date:m.date,x:dnum(m.date),y:+m[key]}))}
 function wtMerged(){return Object.values(state.metrics).filter(m=>m.date&&(m.weight!=null||m.weightC!=null)).sort((a,b)=>a.date<b.date?-1:1).map(m=>({date:m.date,x:dnum(m.date),y:+(m.weight??m.weightC)}))}
 function avg7(pts,n=7){return pts.map(p=>{const w=pts.filter(q=>q.x<=p.x&&q.x>p.x-n);return {x:p.x,y:w.reduce((a,q)=>a+q.y,0)/w.length,date:p.date}})}
 /* the main exercise: the one move shown as a goal. One of the plan's moves (tracked from training: the best set,
