@@ -437,10 +437,9 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .lockline svg{width:14px;height:14px}
 /* every i is the same raised disc with a solid i: the disc takes the surface it sits on, lit from the top left */
 .hwhy{position:relative;width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;color:var(--muted);z-index:1;transition:color .2s,transform .25s var(--spring)}
-.hwhy::before{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;
-  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(0,0,0,.05));box-shadow:-1px -1px 3px rgba(255,255,255,.6),1px 2px 4px rgba(0,0,0,.14),inset 0 0 0 1px rgba(255,255,255,.18)}
-:root[data-mode="dark"] .hwhy::before{background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(0,0,0,.12));box-shadow:-1px -1px 3px rgba(255,255,255,.06),1px 2px 4px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.06)}
-.hwhy svg{position:relative;width:14px;height:14px}
+/* the disc is the theme's own round key (.circ) shrunk to the size of the smallest text, so it is lit like every other key */
+.hwhy .hdisc.circ{position:absolute;left:50%;top:50%;width:38px;height:38px;transform:translate(-50%,-50%) scale(.34);pointer-events:none}
+.hwhy .hdisc svg{width:24px;height:24px}
 .hwhy:active{transform:scale(.92)}
 .hcard .meta{display:flex;align-items:center;gap:4px}
 .hchev{display:inline-grid;place-items:center;width:16px;height:16px;transition:transform .4s var(--spring)}
@@ -454,7 +453,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .planlead p{flex:1;font-size:13px;line-height:1.5}
 .mini.more svg{transition:transform .4s var(--spring)}
 .mini.more[aria-expanded="true"] svg{transform:rotate(180deg)}
-.hwhy[aria-expanded="true"]{color:var(--ac)}
+.hwhy[aria-expanded="true"] .hdisc svg{color:var(--ac)}
 .big small.lead{margin:0 4px 0 0}
 .theory{display:grid;gap:8px;padding:16px;border-radius:16px;background:var(--sub);margin-bottom:12px;font-size:13px;line-height:1.55}
 .theory b{display:block;font-weight:800;margin-bottom:2px}
