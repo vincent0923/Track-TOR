@@ -878,7 +878,7 @@ const M_RANGES=[7,14,30,60,90,0];
 function mVal(m,p){return m.val?m.val(p):p.y.toFixed(m.dec)}
 function metricSheet(k){const m=METRICS.find(x=>x.k===k);
   const draw=()=>{const all=m.pts(),pts=recent(all,chartRange),last=all[all.length-1],W=340,H=200,pad=14;
-    const lab=chartRange?T('过去 '+chartRange+' 天','Last '+chartRange+' days'):T('全部','All time');
+    const nd=pts.length?dnum(today())-pts[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 天','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
     const raw=m.raw?recent(m.raw(),chartRange):null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=pts.length?pts[0].x:0,px1=pts.length?pts[pts.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
     const ticks=pts.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(+v).toFixed(m.dec)+'</b></span>').join(""):'';
