@@ -752,15 +752,14 @@ function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
 /* every day with a food log: its deficit */
 function gapSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const g=dietGapOf(d);return g==null?null:{date:d,x:dnum(d),y:Math.round(g)}}).filter(Boolean)}
 /* the countdown tile, at the average deficit of the 7 days to yesterday (every kg lost counted as fat, 7700 kcal a kg):
-   days to the goal weight from the 7-day average weight, and days to the body-fat goal (settings.bft, %): the weight
-   where the fat left over is that share, the lean mass staying as it is */
+   days to the goal weight from the 7-day average weight, and days to the fat-loss goal (settings.fat, kg; the fat lost so
+   far is the all-time calorie gap, as on the goal ring) */
 function gap7(){const d=ymdAdd(today(),-1),k=[];for(let i=0;i<7;i++){const g=dietGapOf(ymdAdd(d,-i));if(g!=null)k.push(g)}return k.length?k.reduce((a,b)=>a+b,0)/k.length:null}
 function etaDays(kg){if(kg<=0)return 0;const g=gap7();return g>0?Math.ceil(kg*7700/g):null}
 function etaNow(){const w=+state.settings.w;if(!(w>0))return null;const wt=avg7(wtMerged());if(!wt.length)return null;return etaDays(wt[wt.length-1].y-w)}
-function etaFat(){const t=+state.settings.bft/100;if(!(t>0&&t<1))return null;const b=bfSeries();if(!b.length)return null;const wt=avg7(wtMerged()),cur=wt[wt.length-1].y,fat=cur*b[b.length-1].y/100;
-  return etaDays(cur-(cur-fat)/(1-t))}
+function etaFat(){const t=+state.settings.fat;if(!(t>0))return null;const gap=gapAllTime();return etaDays(t-(gap?gap.s/7700:0))}
 function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+(n==null?'–':fmt(n))+'</b><small>'+lab+'</small></span>';
-  return '<span class="tl">'+T('按过去 7 日估算','At the last 7 days')+'</span>'+row(etaNow(),m.c,T('天到目标体重','days to goal weight'))+row(etaFat(),"var(--push)",T('天后达成减脂目标','days to body-fat goal'))}
+  return '<span class="tl">'+T('按过去 7 日估算','At the last 7 days')+'</span>'+row(etaNow(),m.c,T('天到目标体重','days to goal weight'))+row(etaFat(),"var(--push)",T('天后达成减脂目标','days to fat-loss goal'))}
 /* body fat: today's from the 7-day average weight (Deurenberg, as for protein), and back in time as if every kg since was
    fat: fat then = fat now + (weight then − weight now) */
 function bfSeries(){const wt=avg7(wtMerged());if(!wt.length)return [];const p=profile(),h=(p.h||H_FALLBACK)/100,sx=p.sex==="m"?1:p.sex==="f"?0:.5,last=wt[wt.length-1];
@@ -798,24 +797,19 @@ function goalFlip(){const sc=$(".goalcard");if(!sc){goalPriv=!goalPriv;return}SF
 /* the average daily deficit over the last 7 days with a food log (yesterday back; null with none logged) */
 function gapAvg7(){const to=ymdAdd(today(),-1),k=[];for(let i=6;i>=0;i--){const g=dietGapOf(ymdAdd(to,-i));if(g!=null)k.push(g)}
   return k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length):null}
-/* days to the weight goal at a daily deficit, every kg lost counted as fat (7700 kcal); null when there's nothing to lose */
-function daysToWeight(gd,w){const wt=avg7(wtMerged()),cur=wt.length?wt[wt.length-1].y:null;
-  if(!(gd>0)||!(w>0)||cur==null||cur<=w)return null;return {n:Math.ceil((cur-w)*7700/gd),cur,w}}
 function goalsHtml(){const st=state.settings,gap=gapAllTime();
   const pu=pullSeries(),wt=avg7(wtMerged()),wz=series("waist");
   const G=[{k:mainEx().id==="pullup"?"pullups":"main:"+mainEx().id,rec:"pullups",n:mainName().replace(/^标准/,"").replace(/^Strict /,""),c:"var(--pull)",cur:pu.length?pu[pu.length-1].y:null,start:0,tg:+st.p||null,u:mainUnit()},
     {k:"waist",rec:"waist",n:T("腰围","Waist"),c:"var(--ac)",cur:wz.length?wz[wz.length-1].y:null,start:wz.length?wz[0].y:null,tg:+st.z||null,u:"cm"},
     {k:"weight",rec:"weight",n:T("体重","Weight"),c:"var(--sleep)",cur:wt.length?+wt[wt.length-1].y.toFixed(1):null,start:wt.length?wt[0].y:null,tg:+st.w||null,u:"kg"},
-    {k:"gap",n:T("每日缺口","Daily deficit"),c:"#FFB020",cur:gapAvg7(),start:0,tg:+st.gd||null,u:"kcal"}];
+    {k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",cur:gap?+(gap.s/7700).toFixed(1):null,start:0,tg:+st.fat||null,u:"kg"}];
   const hm=(+st.h||0)/100;
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
   if(goalPriv){G[1].n=T("腰高比","WHtR");G[1].show=G[1].cur!=null&&hm?(G[1].cur/(hm*100)).toFixed(2):"–";G[2].n="BMI";G[2].show=G[2].cur!=null&&hm?(G[2].cur/hm/hm).toFixed(1):"–"}
   return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
-    if(g.tg&&g.cur!=null&&g.k!=="gap")milestone(g.k,pct*100,g.n);
-    /* the daily deficit: the last 7 days' average against the goal; a surplus shows with a + */
-    if(g.k==="gap"&&g.cur!=null)g.show=(g.cur<0?"+":"")+fmt(Math.abs(g.cur))+" "+T("kcal/日","kcal/day");
+    if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
     return '<button data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
       +'<span><span class="gn">'+g.n+'</span><br><span class="gv n">'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span></span></button>'}).join("")+'</div></section>'}
 /* tiles: long-press one to edit (drag to reorder, × to hide; the floating + brings hidden ones back, ✓ finishes).
