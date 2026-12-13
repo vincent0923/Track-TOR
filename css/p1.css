@@ -1218,6 +1218,7 @@ label:has(>select),.field:has(select){cursor:pointer}
 .btn.busy{animation:busyGlow .9s ease-in-out infinite alternate}
 @keyframes busyGlow{from{opacity:1}to{opacity:.55}}
 .mchart .mraw{position:absolute;width:6px;height:6px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--card);border:1.5px solid var(--c);pointer-events:none;opacity:.85}
+.mchart .mraw.faint{width:4px;height:4px;margin:-2px 0 0 -2px;border:0;background:var(--muted);opacity:.5}
 /* while arranging, a stacked tile is held as a whole: its cards don't swipe */
 .bento.editing .tile .fstack{pointer-events:none}
 .mfoot{margin-top:16px;gap:8px;align-items:center;flex-wrap:nowrap}
