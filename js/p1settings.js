@@ -63,8 +63,8 @@ function mainBody(){const m=mainEx(),moves=planMoves(),cust=!!m.custom;
     +'<label class="flabel">'+T("单位","Unit")+'<select id="gmu">'+MAIN_UNITS.map(([v,z,e])=>'<option value="'+v+'"'+(cust&&m.unit===v?' selected':'')+'>'+T(z,e)+'</option>').join("")+'</select></label></div>'
     +'<p class="u-m0 calc-msg">'+T("按单组（或单次）最好的一次算。训练里的动作打勾就自动记，训练引擎也不会把它换成别的动作。","Counted by your best single set or effort. A move in your training is recorded as you tick it, and the engine won't swap it for another move.")+'</p></div>'}
 function goalsBody(){const s=st(),m=mainEx();
-  return mainBody()+'<div class="fgrid">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" class="u-fsn">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gf",T("目标减脂（kg）","Fat-loss goal (kg)"),s.fat,0.1)
-    +num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+'</div>'}
+  return mainBody()+'<div class="fgrid">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" class="u-fsn">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)
+    +num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+'</div>'+fatGoalHtml(s)}
 function saveProfile(q){const s=st();s.sex=q("#sx").value||null;s.b=q("#bm").value||null;if(typeof cycSave==="function")cycSave(q);
   const h=numOrNull(q("#hh").value);if(h==null||h<100||h>230){s.h=s.hC||null;s.hSrc="coros"}else{s.h=h;s.hSrc="manual"}
   const w=numOrNull(q("#cw").value);if(w!=null&&w>=20&&w<=300)saveMetric(today(),{weight:+w.toFixed(1)})}
@@ -73,12 +73,22 @@ function saveMain(q){const s=st(),v=q("#gmx").value,old=mainEx().id;
   else{const x=planMoves().find(e=>e.id===v);if(x)s.mainEx=x.id==="pullup"?null:{id:x.id,zh:x.zh,en:x.en,unit:x.unit};if(!s.mainEx)delete s.mainEx}
   if(mainEx().id!==old&&typeof engPlanAll==="function")engPlanAll()}
 /* the main exercise's goal can be a decimal (km, kg); the others as before */
-function bindMain(q){const sel=q("#gmx"),c=q("#gmc"),u=q("#gpu");if(!sel)return;
+function bindMain(q){bindFat(q);const sel=q("#gmx"),c=q("#gmc"),u=q("#gpu");if(!sel)return;
   const sync=()=>{const cust=sel.value==="__c";c.hidden=!cust;const x=planMoves().find(e=>e.id===sel.value),un=cust?q("#gmu").value:(x?x.unit:"个");u.textContent=U(un)};
   sel.addEventListener("change",sync);q("#gmu").addEventListener("change",sync)}
 /* each goal kept to what a body can do (a slip of the finger shouldn't make a 900-day countdown) */
 const GOAL_LIM={p:[1,10000],fat:[0.1,60],w:[30,250],z:[40,180]};
-function saveGoals(q){saveMain(q);const s=st(),dec=/km|kg/.test(mainEx().unit);[["gp","p",!dec],["gf","fat"],["gw","w"],["gz","z"]].forEach(([id,k,int])=>{let v=numOrNull(q("#"+id).value);if(v==null||v<=0){delete s[k];return}const [lo,hi]=GOAL_LIM[k];v=Math.min(hi,Math.max(lo,v));s[k]=int?Math.round(v):+v.toFixed(1)})}
+function saveGoals(q){saveMain(q);const s=st(),dec=/km|kg/.test(mainEx().unit);[["gp","p",!dec],["gf","fat"],["gw","w"],["gz","z"]].forEach(([id,k,int])=>{let v=numOrNull(q("#"+id).value);if(v==null||v<=0){delete s[k];return}const [lo,hi]=GOAL_LIM[k];v=Math.min(hi,Math.max(lo,v));s[k]=int?Math.round(v):+v.toFixed(k==="fat"?2:1)});
+  const fv=q('[data-fv="pct"]');if(fv&&fv.getAttribute("aria-pressed")==="true")s.fatv="pct";else delete s.fatv}
+/* the fat-loss goal: kilograms of fat or points of body fat, typing one fills in the other (fatPctOf / fatKgOf, js/p1.js);
+   which of the two the goals card shows is picked here (settings.fatv) */
+function fatGoalHtml(s){const p=s.fat?fatPctOf(+s.fat):null,pct=s.fatv==="pct";
+  return '<div class="fgrid">'+num("gf",T("目标减脂（kg）","Fat-loss goal (kg)"),s.fat,0.1)+num("gfp",T("体脂率下降（%）","Body-fat drop (%)"),p!=null?+p.toFixed(2):"",0.01)+'</div>'
+    +'<div class="fatv"><p class="eyebrow">'+T("目标卡显示","On the goals card")+'</p><div class="mode-tabs" role="group" aria-label="'+T("目标卡显示","On the goals card")+'"><button type="button" data-fv="kg" class="'+(pct?'':'active')+'" aria-pressed="'+!pct+'">'+T("kg 脂肪","kg of fat")+'</button><button type="button" data-fv="pct" class="'+(pct?'active':'')+'" aria-pressed="'+pct+'">'+T("% 体脂率","% body fat")+'</button></div></div>'}
+function bindFat(q){const a=q("#gf"),b=q("#gfp");if(!a||!b)return;
+  a.addEventListener("input",()=>{const v=fatPctOf(numOrNull(a.value));b.value=v!=null?+v.toFixed(2):""});
+  b.addEventListener("input",()=>{const v=fatKgOf(numOrNull(b.value));a.value=v!=null?+v.toFixed(2):""});
+  q(".fatv .mode-tabs").addEventListener("click",e=>{const t=e.target.closest("[data-fv]");if(!t)return;q(".fatv .mode-tabs").querySelectorAll("button").forEach(x=>{x.classList.toggle("active",x===t);x.setAttribute("aria-pressed",String(x===t))});buzz(6)})}
 function openProfile(){const S=sheet(T("个人资料","Profile"),profileBody()+'<p class="calc-msg">'+T("用来算基础代谢和热量缺口。","Used for your resting burn and calorie gap.")+'</p>');
   S.q("[data-ok]").addEventListener("click",()=>{saveProfile(S.q);lsSave();S.close();renderAll();okTick()})}
 function openGoals(){const S=sheet(T("目标","Goals"),goalsBody()+'<p class="calc-msg">'+T("留空就是不设。","Leave blank for no goal.")+'</p>');bindMain(S.q);

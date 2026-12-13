@@ -992,6 +992,13 @@ function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><b class="tv">'+ar
   return '<span class="tl">'+mIco("fatpct")+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)","kg",T('脂肪','fat'))+row(bf.length>1?bf[bf.length-1].y:null,m.c,"%",T('体脂率','Body fat'))}
 /* body fat: only its change, never a level (nobody knows theirs). From the first food log: fat then (a Deurenberg guess,
    only to scale the change) less the fat lost since (the calorie gap, 7700 kcal a kg), over the real 7-day weight that day */
+/* the fat-loss goal in kilograms of fat or in points of body fat, one into the other: from the same starting point as
+   bfSeries (the 7-day weight on the first food log, its fat a Deurenberg guess), losing x kg of fat takes weight and fat
+   down together. null when there's no weight to start from */
+function bfBase(){const ks=Object.keys(state.diet).sort(),wt=avg7(wtMerged());if(!wt.length)return null;const x0=ks.length?dnum(ks[0]):Infinity,f=wt.find(q=>q.x>=x0)||wt[wt.length-1];
+  const p=profile(),h=(p.h||H_FALLBACK)/100,sx=p.sex==="m"?1:p.sex==="f"?0:.5;return {w:f.y,fat:f.y*Math.min(45,Math.max(5,1.2*f.y/(h*h)+.23*ageAtDate(f.date)-10.8*sx-5.4))/100}}
+function fatPctOf(kg){const b=bfBase();if(!b||!(kg>0)||kg>=b.fat)return null;return (b.fat/b.w-(b.fat-kg)/(b.w-kg))*100}
+function fatKgOf(pct){const b=bfBase();if(!b||!(pct>0))return null;const r=b.fat/b.w-pct/100;if(r<=0)return null;return (b.fat-r*b.w)/(1-r)}
 function bfSeries(){const ks=Object.keys(state.diet).sort();if(!ks.length)return [];const x0=dnum(ks[0]),wt=avg7(wtMerged()).filter(q=>q.x>=x0);if(!wt.length)return [];
   const p=profile(),h=(p.h||H_FALLBACK)/100,sx=p.sex==="m"?1:p.sex==="f"?0:.5,f=wt[0];
   const fat0=f.y*Math.min(45,Math.max(5,1.2*f.y/(h*h)+.23*ageAtDate(f.date)-10.8*sx-5.4))/100,last=ymdAdd(today(),-1);
@@ -1034,12 +1041,14 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   const G=[{k:mainEx().id==="pullup"?"pullups":"main:"+mainEx().id,rec:"pullups",n:mainName().replace(/^标准/,"").replace(/^Strict /,""),c:"var(--pull)",q:T("最近","latest"),cur:pu.length?pu[pu.length-1].y:null,start:0,tg:+st.p||null,u:mainUnit()},
     {k:"waist",rec:"waist",n:T("腰围","Waist"),c:"var(--ac)",q:T("最近","latest"),cur:wz.length?wz[wz.length-1].y:null,start:wz.length?wz[0].y:null,tg:+st.z||null,u:"cm"},
     {k:"weight",rec:"weight",n:T("体重","Weight"),c:"var(--sleep)",q:T("7 日均","7-day avg"),cur:wt.length?+wt[wt.length-1].y.toFixed(1):null,start:wt.length?wt[0].y:null,tg:+st.w||null,u:"kg"},
-    {k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",q:T("累计 · 估算","total · est."),cur:gap?+(gap.s/7700).toFixed(2):null,start:0,tg:+st.fat||null,u:"kg"}];
+    /* the fat goal shows as kilograms of fat or as points of body fat (settings.fatv, picked with the goal) */
+    st.fatv==="pct"?(()=>{const b=bfSeries(),tp=+st.fat?fatPctOf(+st.fat):null;return {k:"fat",n:T("体脂率","Body fat"),c:"#FFB020",q:T("累计 · 估算","total · est."),cur:b.length>1?+(-b[b.length-1].y).toFixed(2):null,start:0,tg:tp?+tp.toFixed(2):null,u:"%",show:b.length>1?arrV(b[b.length-1].y,2,"%"):"–"}})()
+    :{k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",q:T("累计 · 估算","total · est."),cur:gap?+(gap.s/7700).toFixed(2):null,start:0,tg:+st.fat||null,u:"kg",show:gap?arrV(-gap.s/7700,2,"kg"):"–"}];
   const hm=(+st.h||0)/100;
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
   if(goalPriv){G[1].n=T("腰高比","WHtR");G[1].show=G[1].cur!=null&&hm?(G[1].cur/(hm*100)).toFixed(2):"–";G[2].n="BMI";G[2].show=G[2].cur!=null&&hm?(G[2].cur/hm/hm).toFixed(1):"–"}
-  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+(GS.length?'<button class="mini gshare" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
+  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
     return '<button data-pshow data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
