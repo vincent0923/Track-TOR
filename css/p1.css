@@ -509,6 +509,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .tile.plain{align-content:start}
 .tile.eta{aspect-ratio:1;gap:8px}
 .tile .dgh{display:contents;cursor:pointer}
+.arw{font-style:normal;font-size:.55em;font-weight:700;margin-right:2px;vertical-align:.25em}
 .etan{display:flex;align-items:center;min-height:44px;margin:-4px 0 4px;padding:0;background:none;border:0;color:inherit;font:inherit}
 .tile .etar{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
 .tile .etar i{width:8px;height:8px;border-radius:50%}

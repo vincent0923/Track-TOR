@@ -770,12 +770,14 @@ const METRICS=[
   {k:"rhr",name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero); the days to the
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change from that fat loss over the real weight (a change only) */
-  {k:"dgap",name:T("每日缺口","Daily deficit"),unit:"kcal",c:"#FFB020",up:1,pts:()=>gapSeries(),dec:0,val:l=>signK(l.y),delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
+  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",up:1,pts:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const t=p.reduce((a,q)=>a+q.y,0),av=Math.round(t/p.length);return {big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
   {k:"bf",name:T("体脂率变化 · 估算","Body-fat change · est."),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,val:l=>arrV(l.y,1)}];
 /* a change in weight or body fat: an arrow and the size, green going down, red going up (never + or −); unit after */
 function arrV(v,dec,u){if(v==null)return '–';const r=+Math.abs(v).toFixed(dec),c=r===0?"":v<0?"var(--good)":"var(--bad)";
-  return '<span'+(c?' style="color:'+c+'"':'')+'>'+(r===0?'':v<0?'↓':'↑')+r.toFixed(dec)+(u?'<small>'+u+'</small>':'')+'</span>'}
+  return '<span'+(c?' style="color:'+c+'"':'')+'>'+(r===0?'':'<i class="arw">'+(v<0?'↓':'↑')+'</i>')+r.toFixed(dec)+(u?'<small>'+u+'</small>':'')+'</span>'}
+/* a deficit or surplus with no sign: green for a deficit, red for a surplus */
+function gapV(v){return '<span style="color:'+(v>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(Math.round(v)))+'</span>'}
 /* a deficit as the gap card writes it: less is −, more (a surplus) is + */
 function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
 /* every day with a food log: its deficit */
@@ -784,7 +786,7 @@ function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
 const DG_NS=[3,7,14,30],DG_DEF=7;let dgN=DG_DEF,dgBack=0;
 function gapAvgN(n){const to=ymdAdd(today(),-1),k=[];for(let i=n-1;i>=0;i--){const g=dietGapOf(ymdAdd(to,-i));if(g!=null)k.push(g)}return k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length):null}
 function dgHead(m){const a=gapAvgN(dgN);return '<span class="tl"><i style="background:'+m.c+'"></i>'+m.name+' · '+T(dgN+' 日均',dgN+'-day avg')+'</span>'
-  +'<span class="tv"'+(a==null?'':' style="color:'+(a>=0?'var(--good)':'var(--bad)')+'"')+'>'+(a==null?'–':signK(a)+'<small>'+T('kcal/日','kcal/day')+'</small>')+'</span>'}
+  +'<span class="tv"'+(a==null?'':' style="color:'+(a>=0?'var(--good)':'var(--bad)')+'"')+'>'+(a==null?'–':fmt(Math.abs(a))+'<small>'+T('kcal/日','kcal/day')+'</small>')+'</span>'}
 function dgStep(){dgN=DG_NS[(DG_NS.indexOf(dgN)+1)%DG_NS.length];clearTimeout(dgBack);const put=()=>{const h=$('.tile[data-k="dgap"] .dgh');if(h)h.innerHTML=dgHead(METRICS.find(x=>x.k==="dgap"))};put();
   if(dgN!==DG_DEF)dgBack=setTimeout(()=>{dgN=DG_DEF;put()},15000)}
 function gapSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const g=dietGapOf(d);return g==null?null:{date:d,x:dnum(d),y:Math.round(g)}}).filter(Boolean)}
@@ -943,18 +945,18 @@ const M_RANGES=[7,14,30,60,90,0];
 function mVal(m,p){return m.val?m.val(p):p.y.toFixed(m.dec)}
 function metricSheet(k){const m=METRICS.find(x=>x.k===k);
   const draw=()=>{const all=m.pts(),pts=recent(all,chartRange),last=all[all.length-1],W=340,H=200,pad=14;
-    const nd=pts.length?dnum(today())-pts[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 日','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
+    const hf=m.head?m.head(chartRange?all.filter(p=>p.x>=dnum(today())-chartRange):all):null,nd=pts.length?dnum(today())-pts[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 日','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
     const raw=m.raw?recent(m.raw(),chartRange):null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=pts.length?pts[0].x:0,px1=pts.length?pts[pts.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
     const ticks=pts.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join(""):'';
     const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3></div>'
-      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'" id="mBig">'+(last?mVal(m,last):"–")+'<small>'+m.unit+'</small></div><div id="mDelta">'+(m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div></div>'
+      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div id="mDelta">'+(hf?hf.delta:m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div></div>'
       +(pts.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+pts[0].y).toFixed(m.dec)+" → "+(+pts[pts.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'
         +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill">'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+pts.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');
-    syncMirror();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,yOf,raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
+    syncMirror();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,hf,yOf,raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
   openSheet("");draw();metricSheet.redraw=draw}
 function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=Math.min(...xs),x1=Math.max(...xs),cur=el.querySelector(".mcur"),dot=el.querySelector(".mdot"),L=$("#mLab"),B=$("#mBig"),D=$("#mDelta");let tm=0,hold=0,shown=null,sx=0,sy=0;
   const raw=o.raw&&o.raw.length?o.raw:null,rec=m.rec&&m.rec.startsWith("rec:")?m.rec.slice(4):null;
@@ -962,9 +964,9 @@ function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=Math.min(...xs),x1=Mat
   const show=e=>{const r=el.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,fx=x0+(cx/r.width)*(x1-x0);
     const best=near(raw||pts,fx);if(best===shown)return;shown=best;clearTimeout(tm);
     const px=(best.x-x0)/((x1-x0)||1)*100;cur.style.left=dot.style.left=px+"%";dot.style.top=o.yOf(best.y)+"%";el.classList.add("on");
-    L.textContent=dayLabel(best.date);B.innerHTML=mVal(m,best)+'<small>'+m.unit+'</small>';B.classList.toggle("sur",m.k==="dgap"&&best.y<0);
+    L.textContent=dayLabel(best.date);B.innerHTML=mVal(m,best)+'<small>'+m.unit+'</small>';
     if(raw){const a=near(pts,best.x);D.innerHTML='<span class="td muted">'+T('7 日均 ','7-day avg ')+a.y.toFixed(m.dec)+' '+m.unit+'</span>';D.style.visibility=""}else D.style.visibility="hidden";buzz(3)};
-  const back=()=>{clearTimeout(tm);clearTimeout(hold);tm=setTimeout(()=>{shown=null;el.classList.remove("on");L.textContent=o.lab;B.innerHTML=(o.last?mVal(m,o.last):"–")+'<small>'+m.unit+'</small>';B.classList.toggle("sur",m.k==="dgap"&&!!o.last&&o.last.y<0);D.innerHTML=m.delta?m.delta(m.pts()):o.last?deltaOf(m,m.pts(),chartRange):'';D.style.visibility=""},1500)};
+  const back=()=>{clearTimeout(tm);clearTimeout(hold);tm=setTimeout(()=>{shown=null;el.classList.remove("on");L.textContent=o.lab;B.innerHTML=o.hf?o.hf.big:(o.last?mVal(m,o.last):"–")+'<small>'+m.unit+'</small>';D.innerHTML=o.hf?o.hf.delta:m.delta?m.delta(m.pts()):o.last?deltaOf(m,m.pts(),chartRange):'';D.style.visibility=""},1500)};
   el.addEventListener("pointerdown",e=>{try{el.setPointerCapture(e.pointerId)}catch(err){}sx=e.clientX;sy=e.clientY;show(e);
     /* a hold on a day opens that day's record to change it (manual metrics only) */
     clearTimeout(hold);if(rec)hold=setTimeout(()=>{const d=shown&&shown.date;if(!d)return;buzz(18);SFX.tap();openRecord(rec,d,()=>{if(metricSheet.redraw&&$("#chart"))metricSheet.redraw()})},HOLD_MS)});
