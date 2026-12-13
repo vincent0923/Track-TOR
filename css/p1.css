@@ -426,6 +426,8 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .htop{position:absolute;top:12px;right:12px;z-index:1;display:flex;align-items:center;gap:4px}
 .hgo{height:40px;padding:0 16px 0 12px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;background:var(--ac);color:var(--on-ac);font-weight:800;font-size:15px;box-shadow:0 6px 18px -6px var(--ac);transition:transform .25s var(--spring)}
 .hgo svg{width:15px;height:15px}
+.hgo .hgo-db{display:inline-grid}
+.hgo .hgo-db svg{width:24px;height:24px}
 .hgo:active{transform:scale(.94)}
 .hcard h2{padding-right:120px}
 .lockline{display:flex;align-items:center;gap:4px;margin-top:12px;font-size:13px;font-weight:600;color:rgba(255,255,255,.55)}

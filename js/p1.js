@@ -238,7 +238,7 @@ function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=
     /* top right: the ✨ explanation (before it is started, or on a locked one) and the start key */
     +'<div class="htop">'+(lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.info+'</button>':'')+(lock?''
       :(dn?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
-      +'<button class="hgo" data-act="start" data-sid="'+p.sid+'">'+ICON.play+'<span>'+(dn?dn+'/'+tot:T('开练','Grind'))+'</span></button>')+'</div>'
+      +'<button class="hgo" data-act="start" data-sid="'+p.sid+'" aria-label="'+(dn?T('接着练','Carry on'):T('开练','Grind'))+'">'+ICON.play+(dn?'<span>'+dn+'/'+tot+'</span>':'<i class="hgo-db" aria-hidden="true">'+ICON.dumbbell+'</i>')+'</button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
     +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,0)+'</p>'
     +'<h2><i class="kd" style="background:var(--'+p.kind+')"></i>'+LAB(p)+'</h2>'
