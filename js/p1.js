@@ -457,11 +457,17 @@ function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
     let v=0;if(d.py<R.top+E)v=-Math.min(1,(R.top+E-d.py)/E);else if(d.py>bot-E)v=Math.min(1,(d.py-(bot-E))/E);
     if(v){const b0=s.scrollTop;s.scrollTop+=v*v*Math.sign(v)*18;const dd=s.scrollTop-b0;if(dd){d.y-=dd;d.dirty=1}}
     if(d.dirty){d.dirty=0;put();swap()}raf=requestAnimationFrame(loop)};
-  box.addEventListener("pointermove",e=>{if(!d)return;d.px=e.clientX;d.py=e.clientY;if(Math.hypot(d.px-d.x0,d.py-d.y0)>6)d.moved=true;d.dirty=1});
-  const end=()=>{if(!d)return;const t=d.t,moved=d.moved;d=null;cancelAnimationFrame(raf);raf=0;t.classList.remove("drag");t.style.transform="";if(moved){fsEatClick();o.done()}};
+  /* a swipe scrolls the page as usual; a card picks up after a short still hold (HOLD_PICK) and from then on the page
+     stops panning (touch-action pan-y on the cards, touchmove cancelled while a card is held) */
+  let arm=null;const disarm=()=>{if(arm){clearTimeout(arm.tm);arm=null}};
+  box.addEventListener("touchmove",e=>{if(d)e.preventDefault()},{passive:false});
+  box.addEventListener("pointermove",e=>{if(arm&&!d){if(Math.hypot(e.clientX-arm.x,e.clientY-arm.y)>8)disarm();return}if(!d)return;d.px=e.clientX;d.py=e.clientY;if(Math.hypot(d.px-d.x0,d.py-d.y0)>6)d.moved=true;d.dirty=1});
+  const end=()=>{disarm();if(!d)return;const t=d.t,moved=d.moved;d=null;cancelAnimationFrame(raf);raf=0;t.classList.remove("drag");t.style.transform="";if(moved){fsEatClick();o.done()}};
   box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end);
-  return e=>{const t=e.target.closest(sel);e.preventDefault();d={t,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,px:e.clientX,py:e.clientY,moved:false,dirty:0,sc:scrollerOf(box)};
-    t.setPointerCapture(e.pointerId);t.classList.add("drag");raf=requestAnimationFrame(loop)}}
+  return e=>{const t=e.target.closest(sel);disarm();const x=e.clientX,y=e.clientY,id=e.pointerId;
+    arm={x,y,tm:setTimeout(()=>{arm=null;d={t,x,y,x0:x,y0:y,px:x,py:y,moved:false,dirty:0,sc:scrollerOf(box)};
+      try{t.setPointerCapture(id)}catch(_){}t.classList.add("drag");buzz(8);raf=requestAnimationFrame(loop)},HOLD_PICK)}}}
+const HOLD_PICK=180;
 function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;let tm=0;
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(!t||e.target.closest(".tx")||e.target.closest("#protRing"))return;
     if(arrEdit!==id){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);buzz(18);SFX.tap();fsEatClick();ARR[id].render()},500);
