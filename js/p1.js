@@ -466,11 +466,9 @@ function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
     d={t,x,y,x0:x,y0:y,px:x,py:y,moved:false,dirty:0,sc:scrollerOf(box)};try{t.setPointerCapture(e.pointerId)}catch(_){}t.classList.add("drag");buzz(8);raf=requestAnimationFrame(loop)}}
 /* the drag grip on every card while arranging */
 const GRIP='<span class="grip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>';
-function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;let tm=0;
+function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(!t||e.target.closest(".tx")||e.target.closest("#protRing"))return;
-    if(arrEdit!==id){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);buzz(18);SFX.tap();fsEatClick();ARR[id].render()},500);
-      const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
-      const off=()=>{["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel))};["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel));return}
+    if(arrEdit!==id){if(blankHold(e,t))arrangeHold(e,()=>{arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);ARR[id].render()});return}
     go(e)});
   const go=dragSort(box,".dtiles .dtile",{y:1,before:(ot,x,y)=>{const rb=ot.getBoundingClientRect();return y<rb.top+rb.height/2},
     done:()=>{const c=arrCfg(id),keys=[...box.querySelectorAll(".dtile")].map(x=>x.dataset.k);c.order=keys.concat(c.order.filter(k=>!keys.includes(k)));arrSave(id,c)}})}
@@ -649,7 +647,7 @@ const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="c
 (function(){let el=null,y0=null,x0=0,dir=0,act=false,win=false;
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scroller=t=>{for(let n=t;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==="auto"||o==="scroll")&&n.scrollHeight>n.clientHeight+1)return n}return null};
-  document.addEventListener("touchstart",e=>{y0=null;const t=e.target;if(e.touches.length>1||still()||(typeof run!=="undefined"&&run)||!t.closest||t.closest(".cf-scroll,input,textarea,select,.mini-pl,.dock,#lysub,.focus,.aicard,.lampk"))return;
+  document.addEventListener("touchstart",e=>{y0=null;const t=e.target;if(e.touches.length>1||still()||(typeof run!=="undefined"&&run)||!t.closest||t.closest(".cf-scroll,input,textarea,select,.mini-pl,.dock,#lysub,.focus,.aicard,.lampk,.grip"))return;
     const sc=scroller(t),pane=t.closest("#sheet.on .panel,body>.mask .sheet");
     if(sc){el=sc;win=false}else if(pane){el=pane;win=false}else if(t.closest(".wrap")){el=document.querySelector(".wrap");win=true}else return;
     y0=e.touches[0].clientY;x0=e.touches[0].clientX;dir=0;act=false},{passive:true});
@@ -679,7 +677,7 @@ const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="c
     if(n&&!n.style.translate)bump(n,top?1:-1,v)},{passive:true,capture:true})})();
 const pageTop=()=>scrollY;
 (function(){let y0=null,dy=0;const lim=70;
-  document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||pageTop()>0||$("#sheet").classList.contains("on")||document.querySelector(".mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
+  document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||pageTop()>0||(e.target.closest&&e.target.closest(".grip"))||$("#sheet").classList.contains("on")||document.querySelector(".mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
   /* only while actually pulling down at the top: a normal scroll must not touch styles on every move (that made
      every frame restyle the whole page) */
   let lastH=-1;
@@ -1026,19 +1024,22 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
 let goalHeld=0;
 /* a goal ring: a tap logs a number by hand, a hold sets the goals (fat loss has nothing to log, so its tap sets goals too) */
 function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>holdOpen(b.querySelector(".ring")||b,()=>{goalHeld=Date.now();bridge("goals")}))}
-/* a hold puts a page's cards into arranging only from a card's empty space: not from a button, a chart, a ring, a row
-   or anything else that answers a touch of its own (a whole-card button, like a tile with no chart yet, counts as the card) */
-function blankHold(e,card){let hit=e.target.closest('[data-act],button,a,input,select,textarea,label,[role=button],.bricks,.fs-peek');
-  /* a tap on these opens or steps; a hold on them still arranges */
-  while(hit&&hit!==card&&hit.matches('[data-act=cyc],[data-act=metric],[data-act=eta],[data-act=bfs]'))hit=hit.parentElement&&hit.parentElement.closest('[data-act],button,a,input,select,textarea,label,[role=button],.bricks,.fs-peek');
-  return !hit||!card.contains(hit)||hit===card}
+/* a hold puts a page's cards into arranging from anywhere on a card (a tap still does what it always did), except
+   what answers a hold or a drag of its own: a hold key, a ring or chip bound with holdBind, the bricks, a chart to
+   scrub, a card stack's peek, a field */
+function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],input,select,textarea,.bricks,.fs-peek,.chart,.mchart,.ichart'))return false}return true}
+/* the hold itself: half a second still. The browser's own long press (text selection, its menu) is kept off the
+   cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or lifted */
+function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();buzz(18);SFX.tap();fsEatClick();fire()},HOLD_MS);
+  const far=(cx,cy)=>Math.hypot(cx-x,cy-y)>12;
+  const pm=ev=>{if(far(ev.clientX,ev.clientY))stop()},tm2=ev=>{const t=ev.touches[0];if(t&&far(t.clientX,t.clientY))stop()},stop=()=>{clearTimeout(tm);off()};
+  const L=[["pointermove",pm],["touchmove",tm2],["pointerup",stop],["touchend",stop]];
+  const off=()=>L.forEach(([k,f])=>removeEventListener(k,f));L.forEach(([k,f])=>addEventListener(k,f,{passive:true}))}
 function tileSave(cfg){state.settings.tiles=cfg;lsSave()}
-function tileBind(){const box=$("#v-prog .bento");if(!box)return;let tm=0;
+function tileBind(){const box=$("#v-prog .bento");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
   /* long-press to edit */
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".tile");if(!t||e.target.closest(".tx"))return;
-    if(!tileEdit){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);buzz(18);SFX.tap();fsEatClick();renderProgView()},500);
-      const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
-      const off=()=>{["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel))};["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel));return}
+    if(!tileEdit){if(blankHold(e,t))arrangeHold(e,()=>{tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);renderProgView()});return}
     /* editing: drag a tile to a new place */
     go(e)});
   const go=dragSort(box,".bento .tile",{before:(ot,x,y)=>{const rb=ot.getBoundingClientRect();return y<rb.top+rb.height/2&&(ot.classList.contains("wide")||x<rb.left+rb.width/2||y<rb.top+rb.height/3)},

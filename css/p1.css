@@ -1193,7 +1193,9 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .dtiles.editing .dtile{animation:wiggle .32s ease-in-out infinite alternate;user-select:none;-webkit-user-select:none}
 .dtiles.editing .dtile:nth-child(2n){animation-delay:-.16s}
 .dtiles.editing .dtile.drag{animation:none;z-index:5;will-change:transform;transition:none}
-.dtiles.editing .dtile>*:not(.tx){pointer-events:none}
+.dtiles.editing .dtile>*:not(.tx):not(.grip){pointer-events:none}
+/* the cards answer a long press themselves (arranging): no text selection or browser menu on them */
+:is(.dtiles .dtile,.bento .tile){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .dtile .tx{position:absolute;top:-7px;left:-7px;z-index:3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .dtile .tx svg{width:12px;height:12px}
 /* panels with a field beside a button: the field gives way, so nothing spills sideways (the Aqua field's ring made the
