@@ -209,7 +209,7 @@ async function doSync(){
     /* a diet table link is filled in: pull it too */
     let saved = ""; try{ saved = localStorage.getItem(SHEET_URL_K) || ""; }catch(e){}
     const sheetUrl = extractUrl(saved);
-    if(sheetUrl){
+    if(sheetUrl&&!window.P1NoSheet){
       const r = await pullSheetQuiet({ silent:true });
       msg += r.ok ? T("；饮食 "+r.rows+" 条 / "+r.days+" 日", "; diet "+r.rows+" rows / "+r.days+" days") : T("；饮食表读取失败", "; diet table couldn't be read");
     }

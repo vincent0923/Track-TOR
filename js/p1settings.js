@@ -102,7 +102,7 @@ function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}ca
     if(!String(t).trim()){toast(T("剪贴板是空的","The clipboard is empty"));return}
     tu.value=extractUrl(t);save();buzz(10)});
   S.q("[data-pull]").addEventListener("click",async()=>{const v=extractUrl(S.q("#tu").value);try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}
-    S.q("#ts").textContent=T("拉取中…","Pulling…");const r=await pullSheetQuiet({});S.q("#ts").textContent=r.ok?r.note:sheetStatusTxt();if(r.ok)renderAll()})}
+    S.q("#ts").textContent=T("拉取中…","Pulling…");const r=await pullSheetQuiet({});S.q("#ts").textContent=r.ok?r.note:sheetStatusTxt();if(r.ok){renderAll();if(typeof burnAfterSheet==="function")burnAfterSheet()}})}
 const SYNCS=[["sleep","睡眠","Sleep"],["hrv","HRV","HRV"],["rhr","静息心率","Resting HR"],["weight","体重","Weight"]];
 function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 /* Settings › Food log › Watch calories: whether the watch's calories count in full or discounted */

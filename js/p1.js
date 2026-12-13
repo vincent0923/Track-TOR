@@ -631,11 +631,11 @@ function openIntake(){const draw=()=>{const {days}=gapData(),ch=intakeSvg(days,3
   openSheet("");draw();openIntake.redraw=draw}
 /* food table: opening Diet pulls it quietly (not again within half a minute); pulling the page down pulls it now */
 function syncSpin(on){$("#syncDot").classList.toggle("spin",on)}
-async function dietPull(manual){let st={};try{st=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"{}")||{}}catch(e){}
+async function dietPull(manual,quiet){let st={};try{st=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"{}")||{}}catch(e){}
   let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}catch(e){}
   if(!manual&&(!url||(st.ok&&st.ts&&Date.now()-st.ts<30e3)))return;
-  syncSpin(true);const r=await pullSheetQuiet({silent:!manual});syncSpin(false);
-  if(r.ok&&cur==="diet")renderDietView()}
+  syncSpin(true);const r=await pullSheetQuiet({silent:!manual||quiet});syncSpin(false);
+  if(r.ok&&cur==="diet")renderDietView();if(r.ok)burnAfterSheet()}
 /* a little give at both ends of anything that scrolls up and down, as a phone's own lists have: the page, a panel,
    a list in a panel. Pulled past its top or bottom it follows the finger a short way (with resistance) and springs
    back quickly on letting go. The nearest scrolling box under the finger is the one that gives; in a panel that
@@ -1383,8 +1383,23 @@ $("#meBtn").addEventListener("click",meSheet);
 let p1Syncing=false;
 function p1SyncUI(){const d=$("#syncDot");if(!d)return;const on=typeof syncing!=="undefined"&&syncing;d.classList.toggle("spin",on||p1Syncing);
   let ls="";try{ls=localStorage.getItem("tracktor-lastsync")||""}catch(e){}d.classList.toggle("ok",ls.startsWith(today()))}
-async function p1Sync(quiet){if(typeof syncing!=="undefined"&&syncing)return;const sv=typeof stravaOn==="function"&&stravaOn();if(!mcp&&!sv){if(!quiet)promptCorosToken();return}
-  window.P1Quiet=!!quiet;p1Syncing=true;p1SyncUI();try{if(mcp)await doSync();if(sv){const m=await stravaSync();if(m&&/没同步成|didn't sync/.test(m))syncMsg(m)}}finally{p1Syncing=false;window.P1Quiet=false;p1SyncUI();renderAll()}}
+async function p1Sync(quiet,noSheet){if(typeof syncing!=="undefined"&&syncing||p1Syncing)return;const sv=typeof stravaOn==="function"&&stravaOn();if(!mcp&&!sv){if(!quiet)promptCorosToken();return}
+  window.P1Quiet=!!quiet;window.P1NoSheet=!!noSheet;p1Syncing=true;p1SyncUI();
+  const ls0=lastSync();try{if(mcp)await doSync();if(sv){const m=await stravaSync();if(m&&/没同步成|didn't sync/.test(m))syncMsg(m)}
+    /* burn and intake travel together: COROS's own sync pulls the food table; with Strava alone, pull it here */
+    if(!mcp&&!noSheet&&sheetLinked())await pullSheetQuiet({silent:true});
+    /* stamped only when it went through (COROS writes its own time on success) */
+    if(!mcp||lastSync()!==ls0)try{localStorage.setItem(PK+"burnts",String(Date.now()))}catch(e){}}
+  finally{p1Syncing=false;window.P1Quiet=false;window.P1NoSheet=false;p1SyncUI();renderAll()}}
+/* the other half of the pair: after the food table is pulled, burn is synced too (unless it was a few minutes ago) */
+function burnSource(){return typeof mcp!=="undefined"&&!!mcp||typeof stravaOn==="function"&&stravaOn()}
+function burnTs(){try{return +localStorage.getItem(PK+"burnts")||0}catch(e){return 0}}
+function sheetLinked(){try{return !!extractUrl(localStorage.getItem(SHEET_URL_K)||"")}catch(e){return false}}
+function sheetTs(){try{return (JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"{}")||{}).ts||0}catch(e){return 0}}
+function burnAfterSheet(){if(burnSource()&&Date.now()-burnTs()>6e5)p1Sync(true,true)}
+/* the ring on Today: tapped when either half is over an hour old, both are fetched */
+function pairStale(){const h=36e5,n=Date.now();return burnSource()&&n-burnTs()>h||sheetLinked()&&n-sheetTs()>h}
+function pairSync(){if(burnSource())p1Sync(true);else if(sheetLinked())dietPull(true,true)}
 window.p1Sync=p1Sync;
 /* panel copies of the sync button (.msyncb) show exactly what the header's shows: its light, its turning or breathing */
 function syncMirror(){const d=$("#syncDot"),b=$("#syncBtn");if(!d)return;document.querySelectorAll(".msyncb").forEach(m=>{const x=m.querySelector(".syncdot");if(x)x.className=d.className;m.classList.toggle("ready",!!(b&&b.classList.contains("ready")))})}
@@ -1443,7 +1458,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="mrange"){let i=M_RANGES.indexOf(chartRange);do i=(i+1)%M_RANGES.length;while(!mRangeOk(metricSheet.m,M_RANGES[i]));chartRange=M_RANGES[i];SFX.tap();buzz(6);metricSheet.redraw()}
   else if(a==="gapr"){if(Date.now()-gapHeld<800)return;gapNext()}
   else if(a==="intake")openIntake();
-  else if(a==="ringnext"){if(Date.now()-ringHeld<800)return;const i=RING.findIndex(r=>r.k===ringK());try{localStorage.setItem(PK+"ring",RING[(i+1)%RING.length].k)}catch(err){}SFX.tap();buzz(6);ringSwap()}
+  else if(a==="ringnext"){if(Date.now()-ringHeld<800)return;if(pairStale())pairSync();const i=RING.findIndex(r=>r.k===ringK());try{localStorage.setItem(PK+"ring",RING[(i+1)%RING.length].k)}catch(err){}SFX.tap();buzz(6);ringSwap()}
   else if(a==="arrhide"){e.stopPropagation();const id=b.dataset.arr,c=arrCfg(id);if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);arrSave(id,c);SFX.tap();ARR[id].render()}
   else if(a==="arradd"){const id=b.dataset.arr,{hidden}=arrList(id);openSheet('<div class="sh-h"><h3>'+T('加回卡片','Add a card back')+'</h3></div><div class="setlist">'+hidden.map(m=>'<button class="opt" data-act="arrshow" data-arr="'+id+'" data-k="'+m.k+'"><span class="sp">'+T(m.zh,m.en)+'</span>'+ICON.plus+'</button>').join("")+'</div>')}
   else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();ARR[id].render()}
