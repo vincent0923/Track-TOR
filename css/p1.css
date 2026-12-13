@@ -1621,6 +1621,8 @@ html.vt-page main{view-transition-name:page}
 /* Settings › Share › Board: the picture itself, scrolled inside the panel */
 .bdwrap{width:100%;aspect-ratio:1;max-height:50dvh;margin:0 auto;overflow-y:auto;overscroll-behavior:contain;border-radius:16px;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
 .bdseg{display:flex;width:100%;margin-top:12px}
+/* the board's private eye: lit in the accent while on */
+.sh-h .bdpriv[aria-pressed="false"]{color:var(--muted)}.sh-h .bdpriv[aria-pressed="true"]{color:var(--ac)}
 .bdseg button{flex:1;min-height:44px;display:grid;place-items:center}
 .bdkinds button svg{width:20px;height:20px}
 .bdkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}

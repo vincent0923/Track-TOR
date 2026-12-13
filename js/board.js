@@ -3,8 +3,11 @@
    save it to photos, share it, or share it as a one-page PDF (the same picture inside). Sections with nothing to show
    are left out: training (sessions, days, sets, days a week), the training calendar, the main exercise, weight and
    waist, food (days logged, average intake, the deficit and the fat it's worth), and recovery (sleep, HRV, resting
-   heart rate). The kinds switched on (icon toggles) choose the sections. Nothing is stored but the range and the kinds
-   last picked (tracktor-p1-boardr, tracktor-p1-boardk). */
+   heart rate). The kinds switched on (icon toggles) choose the sections. The training calendar is only in the 30-day
+   board (a month's page; longer ranges made a grid nobody could read). Days a week is counted the way the stats tile
+   counts it (trainCount). The eye in the head is the private board: weight and waist show only how far they moved,
+   not where they are. Nothing is stored but the range, the kinds and the eye last picked (tracktor-p1-boardr,
+   tracktor-p1-boardk, tracktor-p1-boardp). */
 (function(){
 const RK=LS+"-p1-boardr",RANGES=[[30,T("30 日","30 days")],[90,T("90 日","90 days")],[365,T("一年","A year")],[0,T("全部","All")]];
 const getR=()=>{try{const v=+localStorage.getItem(RK);return RANGES.some(r=>r[0]===v)?v:30}catch(e){return 30}};
@@ -28,10 +31,12 @@ function boardData(n){const to=today(),from=n?ymdAdd(to,-(n-1)):firstDay(),days=
   const main=span(mainSeries()),wt=span(avg7(wtMerged())),waist=span(series("waist"));
   const last=ymdAdd(to,-1),food=[],gaps=[];for(let d=from;d<=to;d=ymdAdd(d,1)){const a=intakeOf(d);if(a!=null&&a>0)food.push(a);if(d<=last){const g=dietGapOf(d);if(g!=null)gaps.push(g)}}
   const rec=k=>{const v=series(k).filter(p=>inR(p.date,from,to)).map(p=>p.y);return v.length?avg(v):null};
-  return {from,to,days,sess,sets,tdays:tdays.length,perWeek:tdays.length/Math.max(1,tSpan/7),tFrom,marks,main,wt,waist,
+  /* days a week: the stats tile's count (js/p1.js trainCount) over the range, from the first day ever trained when that falls inside it */
+  const f0=trainDays()[0],wSpan=f0?Math.round(dnum(to)-dnum(f0>from?f0:from))+1:tSpan,tc=tdays.length?trainCount(wSpan):0;
+  return {from,to,days,sess,sets,tdays:tdays.length,perWeek:tc/Math.max(1,wSpan)*7,tFrom,marks,main,wt,waist,
     food:{n:food.length,avg:avg(food),gap:gaps.length?gaps.reduce((s,v)=>s+v,0):null},sleep:rec("sleep"),hrv:rec("hrv"),rhr:rec("rhr")}}
 /* ---------- the picture ---------- */
-function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K=shColors(),W=1080,P=56,G=24,CW=W-2*P,cv=document.createElement("canvas"),c=cv.getContext("2d");
+function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes(k),K=shColors(),W=1080,P=56,G=24,CW=W-2*P,cv=document.createElement("canvas"),c=cv.getContext("2d");
   const pr=document.createElement("i");pr.style.display="none";document.body.appendChild(pr);const kc=k=>{pr.style.color="var(--"+k+")";return getComputedStyle(pr).color};
   const KC={push:kc("push"),pull:kc("pull"),third:kc("third"),sleep:kc("sleep")};pr.remove();
   const F=(getComputedStyle(document.documentElement).getPropertyValue("--disp").trim()||'"Geist"')+',-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
@@ -55,12 +60,12 @@ function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K
   S.push({h:200,draw:y=>{tx(T("薄g","bG"),P,y+44,"800 34px "+F,K.ac);tx(T("我的训练看板","My training board"),P,y+124,"800 68px "+F,K.ink);tx(rangeTxt(),P,y+178,"600 30px "+F,K.muted)}});
   const tw=(CW-G)/2,th=176;
   if(has("train"))S.push({h:th*2+G,draw:y=>{[[T("训练","Sessions"),fmt(D.sess),T("次","")],[T("练了","Training days"),fmt(D.tdays),T("日","days")],
-      [T("完成","Sets done"),fmt(D.sets),T("组","sets")],[T("每周","A week"),(Math.round(D.perWeek*10)/10).toFixed(1),T("练","sessions")]].forEach(([l,v,u],i)=>{
+      [T("完成","Sets done"),fmt(D.sets),T("组","sets")],[T("每周","A week"),String(+D.perWeek.toFixed(1)),T("练","sessions")]].forEach(([l,v,u],i)=>{
       const x=P+(i%2)*(tw+G),yy=y+Math.floor(i/2)*(th+G);card(x,yy,tw,th);head(l,x+32,yy+56);big(v,u,x+32,yy+140,76)})}});
   /* the calendar: in a short range a month's page (a row a week, Monday first, the weekdays on top); in a longer one
      weeks as columns, Monday on top. A day in the colour of what was trained (two kinds split corner to corner),
      extra practice only as a ring */
-  if(has("train")){const mon=d=>{const o=dateObj(d),k=(o.getDay()+6)%7;return ymdAdd(d,-k)};let start=mon(D.tFrom);let wks=Math.round((dnum(mon(D.to))-dnum(start))/7)+1;
+  if(has("train")&&n===30){const mon=d=>{const o=dateObj(d),k=(o.getDay()+6)%7;return ymdAdd(d,-k)};let start=mon(D.tFrom);let wks=Math.round((dnum(mon(D.to))-dnum(start))/7)+1;
     if(wks>104){start=ymdAdd(mon(D.to),-103*7);wks=104}
     const page=wks<=6,cols=page?7:wks,rows=page?wks:7,inner=CW-64,gap=page?12:cols>40?3:cols>20?5:8;
     const cs=Math.min(page?96:72,(inner-(cols-1)*gap)/cols),gw=cols*cs+(cols-1)*gap,gh=rows*cs+(rows-1)*gap,top=page?140:96;
@@ -82,7 +87,10 @@ function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K
   /* body: the 7-day average weight and the waist, start to end; down is good */
   const body=[D.wt&&D.wt.n?[T("体重","Weight"),D.wt,"kg",KC.push]:null,D.waist&&D.waist.n?[T("腰围","Waist"),D.waist,"cm",K.ac]:null].filter(Boolean);
   if(has("body")&&body.length){const bw=body.length>1?(CW-G)/2:CW;S.push({h:320,draw:y=>body.forEach(([l,s,u,col],i)=>{const x=P+i*(bw+G);card(x,y,bw,320);head(l,x+32,y+60);
-    big(dec(s.b),u,x+32,y+140,64);const dv=s.b-s.a;tx(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv))+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
+    const dv=s.b-s.a;
+    /* private: the change is the big number, where it stands isn't shown */
+    if(priv){big(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv)):T("持平","Flat"),dv?u:"",x+32,y+140,64,dv<0?K.good:dv>0?K.bad:K.muted);line(s.pts,x+32,y+170,bw-64,118,col);return}
+    big(dec(s.b),u,x+32,y+140,64);tx(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv))+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
   /* food: what was logged and the deficit it adds up to */
   if(has("food")&&D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("日","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
     if(D.food.gap!=null)cells.push([D.food.gap>=0?T("总缺口","Total deficit"):T("总盈余","Total surplus"),fmt(Math.abs(D.food.gap)),"kcal"],[D.food.gap>=0?T("约等于减脂","About this much fat"):T("约等于增重","About this much gained"),(Math.abs(D.food.gap)/7700).toFixed(1),"kg"]);
@@ -118,20 +126,22 @@ async function send(blob,name,how){const mime=blob.type;
   if((how!=="save"||/iP(hone|ad|od)/.test(navigator.userAgent))&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4)}
 /* the board's kinds (the export's, js/archive.js, without activity: it has no section here); kept in tracktor-p1-boardk */
+const BP=LS+"-p1-boardp",getP=()=>{try{return localStorage.getItem(BP)==="1"}catch(e){return false}};
 const BK=LS+"-p1-boardk",KINDS=["train","body","sleep","food"];
 const getK=()=>{try{const a=JSON.parse(localStorage.getItem(BK));if(Array.isArray(a)&&a.length)return a.filter(k=>KINDS.includes(k))}catch(e){}return KINDS.slice()};
 /* the panel: the picture in a square window that scrolls, then the range, the kinds as icon toggles, and the keys */
-function openBoard(){let n=getR(),ks=getK(),cv=null;
+function openBoard(){let n=getR(),ks=getK(),pv=getP(),cv=null;
   const nm=k=>{const c=ARCH_CATS.find(x=>x[0]===k);return T(c[1],c[2])};
-  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3></div>'
+  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3><button class="mini bdpriv" type="button" data-bdp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button></div>'
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
     +'<div class="seg bdseg" data-bdr>'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
     +'<div class="seg bdseg bdkinds" data-bdk>'+KINDS.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+ks.includes(k)+'" aria-label="'+nm(k)+'">'+ARCH_IC[k]()+'</button>').join("")+'</div>'
     +'<div class="bdkeys"><button class="btn ghost" type="button" data-bd="save" aria-label="'+T('存图','Save')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>'
     +'<button class="btn ghost" type="button" data-bd="pdf">PDF</button><button class="btn" type="button" data-bd="share" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>');
-  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks);im.src=cv.toDataURL("image/jpeg",.85)};paint();
+  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
+  $("#sheet [data-bdp]").addEventListener("click",e=>{pv=!pv;e.currentTarget.setAttribute("aria-pressed",String(pv));try{localStorage.setItem(BP,pv?"1":"0")}catch(err){}buzz(8);paint()});
   /* at least one kind stays on */
   $("#sheet [data-bdk]").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const on=b.getAttribute("aria-pressed")!=="true";
     if(!on&&ks.length<2){buzz(20);return}b.setAttribute("aria-pressed",String(on));ks=KINDS.filter(k=>$('#sheet [data-k="'+k+'"]').getAttribute("aria-pressed")==="true");
