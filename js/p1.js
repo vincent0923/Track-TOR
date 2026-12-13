@@ -408,12 +408,14 @@ function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+
   const ib=S.q(".info"),th=S.q(".theory");ib.addEventListener("click",()=>{th.hidden=!th.hidden;ib.setAttribute("aria-expanded",!th.hidden);buzz(6)});
   S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#pg").value);if(v>0)state.settings.pg=v;else delete state.settings.pg;lsSave();S.close();renderAll();okTick()})}
 /* the ring on the Today card: a short tap steps protein → carbs → fat → veg → calories (remembered), a hold sets that
-   one's daily target (settings.pg for protein, settings.dg[k] for the rest; blank follows the default where there is one) */
+   one's daily target (settings.pg for protein, settings.dg[k] for the rest; blank follows the default where there is one).
+   Calories aren't a fixed number, since the burn moves with each day's exercise: they're the day's burn less a daily
+   deficit goal (settings.gd, kcal) */
 const RING=[{k:"p",zh:"蛋白质",en:"Protein",u:"g",c:"var(--sleep)"},{k:"c",zh:"碳水",en:"Carbs",u:"g",c:"var(--third)"},{k:"f",zh:"总脂肪",en:"Fat",u:"g",c:"var(--pull)"},{k:"veg",zh:"蔬菜",en:"Veg",u:"g",c:"var(--good)"},{k:"kcal",zh:"总热量",en:"Calories",u:"kcal",c:"var(--ink)"}];
 let ringHeld=0;
 function ringK(){let k="p";try{k=localStorage.getItem(PK+"ring")||"p"}catch(e){}return RING.some(r=>r.k===k)?k:"p"}
 function ringDef(k,t){if(k==="p")return proteinRec(t);if(k==="veg")return 400;if(k==="kcal"){const b=burnOfDate(t);return b!=null?Math.round(b):null}return null}
-function ringGoal(k,t){if(k==="p")return proteinNeed(t);const v=+((state.settings.dg||{})[k]);return v>0?v:ringDef(k,t)}
+function ringGoal(k,t){if(k==="p")return proteinNeed(t);if(k==="kcal"){const b=ringDef(k,t);return b!=null?Math.max(0,b-(+state.settings.gd>0?+state.settings.gd:0)):null}const v=+((state.settings.dg||{})[k]);return v>0?v:ringDef(k,t)}
 function ringVal(k,t){if(k==="p")return proteinOf(t);if(k==="kcal")return intakeOf(t);const d=state.diet[t];if(!d||!d.items||!d.items.length||!d.items.some(it=>numVal(it[k])!=null))return null;return dietTotals(d)[k]}
 function ringHtml(t){const m=RING.find(r=>r.k===ringK()),v=ringVal(m.k,t),g=ringGoal(m.k,t),pp=v!=null&&g?v/g:0;
   return '<div class="ring dring" id="protRing" data-act="ringnext" role="button" tabindex="0" aria-label="'+T(m.zh,m.en)+'">'+ringSvg(76,8,pp,m.c,"var(--sub)")+'<span class="rl"><span class="rk">'+T(m.zh,m.en)+'</span><b class="u-f17 u-w8 n">'+(v!=null?fmt(Math.round(v)):"–")+'</b><br><span class="u-f12 u-w6 muted">/ '+(g?fmt(Math.round(g)):"–")+' '+m.u+'</span></span></div>'}
@@ -421,10 +423,13 @@ function ringHtml(t){const m=RING.find(r=>r.k===ringK()),v=ringVal(m.k,t),g=ring
 function ringSwap(){const r=$("#protRing");if(!r)return;const t=document.createElement("div");t.innerHTML=ringHtml(today());const n=t.firstElementChild;r.replaceWith(n);
   const m=RING.find(x=>x.k===ringK()),lg=$("#ringLeg");if(lg)lg.innerHTML='<i style="background:'+m.c+'"></i>'+T(m.zh,m.en);
   animateRings(n.parentNode);holdOpen(n,()=>{ringHeld=Date.now();openTarget(ringK())})}
-function openTarget(k){if(k==="p"){openProtein();return}const m=RING.find(r=>r.k===k),t=today(),def=ringDef(k,t),own=+((state.settings.dg||{})[k])>0?+state.settings.dg[k]:"";
+function openTarget(k){if(k==="p"){openProtein();return}if(k==="kcal"){openGapGoal();return}const m=RING.find(r=>r.k===k),t=today(),def=ringDef(k,t),own=+((state.settings.dg||{})[k])>0?+state.settings.dg[k]:"";
   const S=p1Sheet(T(m.zh+"目标",m.en+" target"),'<label class="flabel">'+T("每天（"+m.u+"）","Per day ("+m.u+")")+'<input id="dgv" type="number" inputmode="numeric" step="1" min="0" value="'+own+'" placeholder="'+(def!=null?def:"")+'"></label>'
     +(def!=null?'<p class="u-f12 u-mt8 muted">'+(k==="kcal"?T("留空就用当天的消耗。","Leave blank to use the day's burn."):T("留空就用推荐值。","Leave blank to follow the recommendation."))+'</p>':''));
   S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#dgv").value),dg=Object.assign({},state.settings.dg||{});if(v>0)dg[k]=v;else delete dg[k];state.settings.dg=dg;lsSave();S.close();ringSwap();okTick()})}
+function openGapGoal(){const own=+state.settings.gd>0?+state.settings.gd:"";
+  const S=p1Sheet(T("每日缺口目标","Daily deficit goal"),'<label class="flabel">'+T("每天（kcal）","Per day (kcal)")+'<input id="dgv" type="number" inputmode="numeric" step="10" min="0" value="'+own+'" placeholder="0"></label>');
+  S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#dgv").value);if(v>0)state.settings.gd=v;else delete state.settings.gd;lsSave();S.close();ringSwap();okTick()})}
 /* arranging a page's cards, as on Stats: a hold puts the page into editing (cards wiggle): drag one up or down to move
    it, × hides it, + brings a hidden one back, ✓ ends. Each page keeps {order, hidden} in settings (dtiles for Diet,
    ttiles for Training) */
@@ -1143,7 +1148,7 @@ function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" d
     +'<div class="setlist">'+row("p1:ai",ICON.spark,T("AI 拍照记账","AI photo logging"),ai?'<i class="dot-on" aria-label="'+T("已开启","On")+'"></i>':'')
     +row("p1:table",ICON.table,T("饮食表格","Food table"))+row("p1:aifmt",ICON.spark,T("给 AI 的记账格式","Format for your food-logging AI"))+'</div>'
     +'<p class="u-mt16 u-mb8 eyebrow">'+T('每日目标','Daily targets')+'</p><div class="setlist">'
-    +RING.map(r=>row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="u-f13 n muted">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
+    +RING.map(r=>r.k==="kcal"?row("p1:dg_kcal",'<i class="kd" style="background:'+r.c+'"></i>',T("每日缺口","Daily deficit"),'<b class="u-f13 n muted">'+(+state.settings.gd>0?fmt(+state.settings.gd)+' kcal':'–')+'</b>'):row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="u-f13 n muted">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
     +'<p class="u-mt16 u-mb8 eyebrow">'+T('消耗','Burn')+'</p><div class="setlist">'+row("p1:trip",ICON.cloud,T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>');CUR_SHEET=dietSheet}
 /* ---------- header, dock, routing ---------- */
 /* the page title shrinks to fit beside the header buttons (wide theme fonts, long English words) */
