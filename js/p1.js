@@ -796,7 +796,7 @@ function trainCount(n){const from=ymdAdd(today(),-(n-1)),t=today(),xs={};let c=0
 const CYC={
   dgap:{ns:[3,7,14,30],def:7,first:()=>Object.keys(state.diet).sort()[0],lab:n=>T(n+' 日均',n+'-day avg'),
     val:n=>{const a=gapAvgN(n);return a==null?'–':'<span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>'+T('kcal/日','kcal/day')+'</small>'}},
-  prot:{ns:[3,7,14,30,60,90],def:7,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T(n+' 日均',n+'-day avg'),
+  prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T(n+' 日均',n+'-day avg'),
     val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':fmt(Math.round(a))+'<small>'+T('g/日','g/day')+'</small>'}},
   freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T('过去 '+n+' 日','Last '+n+' days'),
     val:n=>{const w=trainCount(n)/n*7;return '<small>'+T('每周 ','')+'</small>'+(+w.toFixed(1))+'<small>'+T(' 练',' a week')+'</small>'}}};
@@ -804,9 +804,14 @@ const cycN={},cycBack={};
 function cycOk(k,n){const c=CYC[k];if(n===c.ns[0])return true;const f=c.first();return !!f&&dnum(today())-dnum(f)+1>=n}
 function cycDef(k){const c=CYC[k];let n=c.def;while(n!==c.ns[0]&&!cycOk(k,n))n=c.ns[c.ns.indexOf(n)-1];return n}
 function cycCur(k){return cycN[k]||cycDef(k)}
+/* the protein tile's chart: each day of the period shown, the target as a dashed rule */
+function cycChart(m,n){const c=CYC[m.k];if(!c.spark)return '';const t=dnum(today()),pts=m.pts().filter(p=>p.x>=t-n);if(pts.length<2)return '';
+  const g=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(g>0?[g]:[]),lo=Math.min(...ys),hi=Math.max(...ys),W=150,H=44,pad=4,gy=g>0?pad+(1-(g-lo)/((hi-lo)||1))*(H-2*pad):null;
+  let svg=lineSvg(pts,W,H,m.c,"spark",pad,[lo,hi]);if(gy!=null)svg=svg.replace('</svg>','<path d="M0 '+gy.toFixed(1)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>');
+  return '<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+svg+'</span>'}
 function cycHead(m){const c=CYC[m.k],n=cycCur(m.k);return '<span class="tl"><i style="background:'+m.c+'"></i>'+m.name+' · '+c.lab(n)+'</span><span class="tv">'+c.val(n)+'</span>'}
 function cycStep(k){const c=CYC[k];let i=c.ns.indexOf(cycCur(k));do i=(i+1)%c.ns.length;while(!cycOk(k,c.ns[i]));cycN[k]=c.ns[i];clearTimeout(cycBack[k]);
-  const put=()=>{const h=$('.tile[data-k="'+k+'"] .dgh');if(h)h.innerHTML=cycHead(METRICS.find(x=>x.k===k))};put();
+  const put=()=>{const m=METRICS.find(x=>x.k===k),h=$('.tile[data-k="'+k+'"] .dgh');if(!h)return;h.innerHTML=cycHead(m);const ch=h.parentNode.querySelector('.tchart'),nw=cycChart(m,cycCur(k));if(ch)ch.outerHTML=nw||'';else if(nw)h.insertAdjacentHTML('afterend',nw)};put();
   if(cycN[k]!==cycDef(k))cycBack[k]=setTimeout(()=>{delete cycN[k];put()},15000);else delete cycN[k]}
 function protSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const v=proteinOf(d);return v==null?null:{date:d,x:dnum(d),y:Math.round(v)}}).filter(Boolean)}
 function gapSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const g=dietGapOf(d);return g==null?null:{date:d,x:dnum(d),y:Math.round(g)}}).filter(Boolean)}
@@ -941,7 +946,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
   const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';if(m.k==="bf")return '<button class="tile plain eta" data-act="bfs" data-k="bf">'+bfHtml(m)+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="bf" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';if(m.k==="eta")return '<button class="tile plain eta" data-act="eta" data-k="eta">'+etaHtml(m)+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="eta" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';const all=m.pts(),pts=m.all?all:recent(all,30),last=all[all.length-1];
     /* only the chart opens the full chart; a tile with no chart yet opens on a tap anywhere */
     const ch=pts.length>1,tag=ch||m.plain?'div':'button';
-    if(CYC[m.k]){const op=!m.plain;return '<'+(op?'button':'div')+' class="tile cyc"'+(op?' data-act="metric"':'')+' data-k="'+m.k+'"><span class="dgh" data-act="cyc" data-k="'+m.k+'" role="button" aria-label="'+T('换天数','Change the period')+'">'+cycHead(m)+'</span>'
+    if(CYC[m.k]){const op=!m.plain;return '<'+(op?'button':'div')+' class="tile cyc"'+(op?' data-act="metric"':'')+' data-k="'+m.k+'"><span class="dgh" data-act="cyc" data-k="'+m.k+'" role="button" aria-label="'+T('换天数','Change the period')+'">'+cycHead(m)+'</span>'+cycChart(m,cycCur(m.k))
       +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+(op?'button':'div')+'>'}
     return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"><span class="tl"><i style="background:'+m.c+'"></i>'+m.name+(m.sub?' · '+m.sub:'')+'</span>'
       +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
@@ -957,7 +962,9 @@ let goalHeld=0;
 function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>holdOpen(b.querySelector(".ring")||b,()=>{goalHeld=Date.now();bridge("goals")}))}
 /* a hold puts a page's cards into arranging only from a card's empty space: not from a button, a chart, a ring, a row
    or anything else that answers a touch of its own (a whole-card button, like a tile with no chart yet, counts as the card) */
-function blankHold(e,card){const hit=e.target.closest('[data-act],button,a,input,select,textarea,label,[role=button],.bricks,.fs-peek');
+function blankHold(e,card){let hit=e.target.closest('[data-act],button,a,input,select,textarea,label,[role=button],.bricks,.fs-peek');
+  /* a tap on these opens or steps; a hold on them still arranges */
+  while(hit&&hit!==card&&hit.matches('[data-act=cyc],[data-act=metric],[data-act=eta],[data-act=bfs]'))hit=hit.parentElement&&hit.parentElement.closest('[data-act],button,a,input,select,textarea,label,[role=button],.bricks,.fs-peek');
   return !hit||!card.contains(hit)||hit===card}
 function tileSave(cfg){state.settings.tiles=cfg;lsSave()}
 function tileBind(){const box=$("#v-prog .bento");if(!box)return;let tm=0;
