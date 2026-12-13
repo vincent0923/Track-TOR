@@ -55,7 +55,7 @@ function archiveRows(o){o=o||{};const j=pack(),rows=[],cats=new Set(o.cats||ARCH
   if(s0.b)me([T("出生","Born"),s0.b]);
   if(s0.h)me([T("身高","Height"),s0.h,"cm"]);
   try{const mx=mainEx();if(mx)put("",GL,T("主项","Main lift"),T(mx.zh,mx.en||mx.zh),mx.unit?U(mx.unit):"","","")}catch(e){}
-  [["p",T("主项目标","Main lift goal"),""],["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"],["fat",T("目标减脂","Fat-loss goal"),"kg"]].forEach(([k,l,u])=>{if(s0[k]!=null)put("",GL,l,s0[k],u,k==="fat"?T("要减掉的脂肪公斤数，不是体脂率","kg of fat to lose, not a body-fat percentage"):"","")});
+  [["p",T("主项目标","Main lift goal"),""],["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"],["fat",T("目标减脂","Fat-loss goal"),"kg"],["gd",T("每日缺口目标","Daily deficit goal"),"kcal"]].forEach(([k,l,u])=>{if(s0[k]!=null)put("",GL,l,s0[k],u,k==="fat"?T("要减掉的脂肪公斤数，不是体脂率","kg of fat to lose, not a body-fat percentage"):"","")});
   if(has("train")){Object.entries(j.s||{}).forEach(([k,v])=>{if(from&&!v[1])return;const sid=archSid(k),p=BYID[sid],pe=j.pe&&j.pe[k],ex=(pe?pe[0]:baseEx(sid))||[],d=archD6(v[1]);
     put(d,TR,p?LAB(p):k,v[0],v[0]?T("完成","done"):T("没练完","unfinished"),v[2]||"","s:"+k+" "+JSON.stringify({n:(v[3]||[]).length}));
     if(pe)put(d,T("起步模板","Template"),ex.map(e=>N(e)).join(" · "),"","","","p:"+k+" "+JSON.stringify(pe));
