@@ -746,12 +746,15 @@ async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!==
 /* any data panel as a picture: what the panel shows, drawn as laid out (texts in their own colours and sizes, the
    charts' SVG with the theme's colours filled in, the dots and pills), on the panel's own colour; keys are left out */
 let panelBack=null;
+/* shared pictures can be private: weight and waist only as how far they moved (the eye on the share panel and on the
+   board, one switch kept in tracktor-p1-boardp) */
+const PRIV_BODY=["wt","waist"],PRIV_K=PK+"boardp",privGet=()=>{try{return localStorage.getItem(PRIV_K)==="1"}catch(e){return false}},privSet=v=>{try{localStorage.setItem(PRIV_K,v?"1":"0")}catch(e){}};
 const PSHARE=()=>'<button class="mini" data-act="pshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>';
 /* root: what to draw (the open panel, or a card on the page); a button marked data-pshow (a goal, a day in the archive)
    is drawn with what it holds, other buttons are left out */
-async function panelCanvas(root){const body=root||$("#sheetBody"),panel=root||body.closest(".panel")||body,O=body.getBoundingClientRect(),W=1080,pad=72,k=(W-2*pad)/O.width;
+async function panelCanvas(root,priv){const body=root||$("#sheetBody"),panel=root||body.closest(".panel")||body,O=body.getBoundingClientRect(),W=1080,pad=72,k=(W-2*pad)/O.width;
   const rcs=getComputedStyle(document.documentElement),cv=v=>rcs.getPropertyValue(v).trim();
-  const skip=el=>{if(!el)return true;const b=el.closest('button,.mini,.hwhy,[hidden],.mcur,.mdot,.tip:not(.on)');return b&&!(b.matches("button[data-pshow]")&&!b.closest(".mini,.hwhy,[hidden]"))||!el.getClientRects().length||getComputedStyle(el).visibility==="hidden"};
+  const skip=el=>{if(!el)return true;if(priv&&el.closest&&el.closest("[data-priv]"))return true;const b=el.closest('button,.mini,.hwhy,[hidden],.mcur,.mdot,.tip:not(.on)');return b&&!(b.matches("button[data-pshow]")&&!b.closest(".mini,.hwhy,[hidden]"))||!el.getClientRects().length||getComputedStyle(el).visibility==="hidden"};
   const X=x=>pad+(x-O.left)*k,Y=y=>pad+(y-O.top)*k;let bottom=0;const ops=[];
   body.querySelectorAll(".pill,.cycband,.legend i,i.kd").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.fillStyle=cs.backgroundColor;c.beginPath();c.roundRect(X(r.left),Y(r.top),r.width*k,r.height*k,(parseFloat(cs.borderTopLeftRadius)||0)*k);c.fill()});bottom=Math.max(bottom,Y(r.bottom))});
   const imgs=[...body.querySelectorAll(".chart svg,.mchart svg,.ichart svg,.tchart svg,.ring>svg")].filter(e=>!skip(e)).map(svg=>{const r=svg.getBoundingClientRect(),cl=svg.cloneNode(true);
@@ -764,6 +767,9 @@ async function panelCanvas(root){const body=root||$("#sheetBody"),panel=root||bo
     return new Promise(ok=>{const im=new Image();im.onload=()=>ok({im,r:rr,tf});im.onerror=()=>ok(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml)})});
   const got=(await Promise.all(imgs)).filter(Boolean);got.forEach(({im,r,tf})=>{ops.push(c=>{if(tf){const cx=X(r.left+r.width/2),cy=Y(r.top+r.height/2);c.save();c.translate(cx,cy);c.transform(tf.a,tf.b,tf.c,tf.d,0,0);c.drawImage(im,-r.width*k/2,-r.height*k/2,r.width*k,r.height*k);c.restore()}else c.drawImage(im,X(r.left),Y(r.top),r.width*k,r.height*k)});bottom=Math.max(bottom,Y(r.top+r.height))});
   body.querySelectorAll(".mraw").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.globalAlpha=+cs.opacity||1;c.fillStyle=cs.backgroundColor;c.beginPath();c.arc(X(r.left+r.width/2),Y(r.top+r.height/2),r.width/2*k,0,7);c.fill();c.globalAlpha=1})});
+  /* private: what a data-priv element holds is left out and its text (if any) drawn in its place, in its own style */
+  if(priv)body.querySelectorAll("[data-priv]").forEach(e=>{const t=e.dataset.priv;if(!t||!e.getClientRects().length)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e),fs=parseFloat(cs.fontSize)*k;
+    ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign=cs.textAlign==="center"?"center":"left";c.fillText(t,cs.textAlign==="center"?X(r.left+r.width/2):X(r.left),Y(r.top+r.height/2))});bottom=Math.max(bottom,Y(r.bottom))});
   const tw=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let n;
   while((n=tw.nextNode())){const t=n.textContent.replace(/\s+/g," ").trim();if(!t||skip(n.parentElement))continue;const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(!r.width)continue;
     const cs=getComputedStyle(n.parentElement),fs=parseFloat(cs.fontSize)*k;
@@ -772,10 +778,14 @@ async function panelCanvas(root){const body=root||$("#sheetBody"),panel=root||bo
   const pcs=getComputedStyle(panel);let bg=pcs.backgroundColor;if(!bg||/rgba\(.*,\s*0\)$/.test(bg)||bg==="transparent")bg=(pcs.backgroundImage.match(/(?:rgba?|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)||[])[0]||cv("--card")||cv("--bg")||"#fff";
   g.fillStyle=cv("--bg")||"#fff";g.fillRect(0,0,W,H);g.fillStyle=bg;g.fillRect(0,0,W,H);ops.forEach(f=>f(g));
   g.font="700 26px "+getComputedStyle(document.body).fontFamily;g.fillStyle=root?pcs.color:cv("--muted")||"#888";if(root)g.globalAlpha=.6;g.textAlign="right";g.textBaseline="alphabetic";g.fillText(T("薄g","bG"),W-pad,H-40);g.globalAlpha=1;return c}
-async function sharePanel(root,title){const back=root?null:panelBack,cv=await panelCanvas(root),h=$("#sheet h3"),name=((title||(h&&h.textContent))||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png",blobOf=()=>new Promise(res=>cv.toBlob(res,"image/png"));
-  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3></div><img class="shimg" alt="">'
+async function sharePanel(root,title){const back=root?null:panelBack,src=root||$("#sheetBody"),hasPv=!!src.querySelector("[data-priv]"),
+    cvs=[await panelCanvas(root,false),hasPv?await panelCanvas(root,true):null],h=$("#sheet h3"),name=((title||(h&&h.textContent))||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png";
+  let pv=hasPv&&privGet();const cur=()=>cvs[pv?1:0],blobOf=()=>new Promise(res=>cur().toBlob(res,"image/png"));
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+(hasPv?'<button class="mini bdpriv" type="button" data-shp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button>':'')+'</div><img class="shimg" alt="">'
     +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
-  if(back)SHEET_UP=back;$("#sheet .shimg").src=cv.toDataURL("image/jpeg",.88);shareImgBind(blobOf,name)}
+  const im=$("#sheet .shimg"),paint=()=>{im.src=cur().toDataURL("image/jpeg",.88)};
+  if(hasPv)$("#sheet [data-shp]").addEventListener("click",e=>{pv=!pv;privSet(pv);e.currentTarget.setAttribute("aria-pressed",String(pv));buzz(8);paint()});
+  if(back)SHEET_UP=back;paint();shareImgBind(blobOf,name)}
 function blobB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(blob)})}
 function shareImgBind(blobOf,name){
   /* in the app the web view can neither download nor share files: the native plugin does both */
@@ -935,18 +945,18 @@ const etaDays=n=>n>365?'365+':fmt(n);
 function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><b class="tv">'+(n==null?'–':etaDays(n)+'<small>'+T('日','d')+'</small>')+'</b><small>'+lab+'</small></span>';
   return '<span class="tl">'+mIco("wtfat")+T('估算','Estimate')+'</span>'+row(etaNow(14),m.c,T('后达成体重目标','to the weight goal'))+row(etaFat(14),"var(--push)",T('后达成减脂目标','to the fat-loss goal'))}
 /* one countdown chart: what happened (solid), the line it's on carried forward to the goal (dashed), the goal (dashed rule) */
-function etaChart(pts,from,days,rate,goal,col,dec,unit){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
+function etaChart(pts,from,days,rate,goal,col,dec,unit,body){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
   const x0=pts[0].x,xl=pts[pts.length-1].x,end=days!=null&&days>0?xl+Math.min(days,365):xl,ys=pts.map(q=>q.y).concat(goal!=null?[goal]:[]),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
   const X=x=>(x-x0)/((end-x0)||1)*W,Y=v=>pad+(1-(v-lo)/sp)*(H-2*pad),P=pts.map(q=>[X(q.x),Y(q.y)]);
   const proj=days!=null&&days>0?'<path d="M'+X(from[0]).toFixed(1)+' '+Y(from[1]).toFixed(1)+'L'+X(end).toFixed(1)+' '+Y(from[1]+rate*(end-from[0])).toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".7"/>':'';
-  const gl=goal!=null?'<span class="mtick" style="top:'+(Y(goal)/H*100).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+(+goal).toFixed(dec)+' '+unit+'</b></span>':'';
+  const gl=goal!=null?'<span class="mtick"'+(body?' data-priv=""':'')+' style="top:'+(Y(goal)/H*100).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+(+goal).toFixed(dec)+' '+unit+'</b></span>':'';
   return '<div class="chart mchart" role="img" aria-label="'+T('走势','Trend')+'">'+gl+'<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+smoothPath(P)+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+proj+'</svg></div>'
     +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+(end>xl?'≈ '+dayLabel(ymdAdd(today(),Math.round(end-dnum(today())))):dayLabel(pts[pts.length-1].date))+'</span></div>'}
 function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=+state.settings.fat,tr=wtTrend(etaN),dw=etaNow(etaN),df=etaFat(etaN),g=gap7(etaN);
   const head=(lab,n,txt,sub)=>'<div class="mhead"><p class="eyebrow">'+lab+'</p><div class="big">'+(n==null?'–':fmt(n))+'<small>'+T(' 日',' days')+'</small></div><span class="td muted">'+sub+'</span></div>';
   const wk=tr?arrV(tr.k*7,2)+T(' kg/周',' kg/week'):'–';
   let s1=head(T('到目标体重','To goal weight'),dw,'',T('体重走势 · ','Weight trend · ')+wk);
-  s1+=tr?etaChart(tr.pts,[tr.pts[tr.pts.length-1].x,tr.at(tr.pts[tr.pts.length-1].x)],dw,tr.k,w>0?w:null,m.c,1,'kg'):'<p class="empty">'+T('这段时间的体重记录还不够','Not enough weight records in this period')+'</p>';
+  s1+=tr?etaChart(tr.pts,[tr.pts[tr.pts.length-1].x,tr.at(tr.pts[tr.pts.length-1].x)],dw,tr.k,w>0?w:null,m.c,1,'kg',1):'<p class="empty">'+T('这段时间的体重记录还不够','Not enough weight records in this period')+'</p>';
   const ks=Object.keys(state.diet).sort(),fs=[];if(ks.length){let c=0;for(let d=ks[0];d<today();d=ymdAdd(d,1)){const x=dietGapOf(d);if(x!=null)c+=x;fs.push({date:d,x:dnum(d),y:c/7700})}}
   let s2=head(T('达成减脂目标','To fat-loss goal'),df,'',T('日均缺口 · ','Average deficit · ')+(g==null?'–':gapV(g)+T(' kcal/日',' kcal/day')));
   s2+=fs.length>1?etaChart(fs,[fs[fs.length-1].x,fs[fs.length-1].y],df,(g||0)/7700,ft>0?ft:null,"var(--push)",1,'kg'):'<p class="empty">'+T('饮食记录还不够','Not enough food logs yet')+'</p>';
@@ -1024,7 +1034,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   const G=[{k:mainEx().id==="pullup"?"pullups":"main:"+mainEx().id,rec:"pullups",n:mainName().replace(/^标准/,"").replace(/^Strict /,""),c:"var(--pull)",q:T("最近","latest"),cur:pu.length?pu[pu.length-1].y:null,start:0,tg:+st.p||null,u:mainUnit()},
     {k:"waist",rec:"waist",n:T("腰围","Waist"),c:"var(--ac)",q:T("最近","latest"),cur:wz.length?wz[wz.length-1].y:null,start:wz.length?wz[0].y:null,tg:+st.z||null,u:"cm"},
     {k:"weight",rec:"weight",n:T("体重","Weight"),c:"var(--sleep)",q:T("7 日均","7-day avg"),cur:wt.length?+wt[wt.length-1].y.toFixed(1):null,start:wt.length?wt[0].y:null,tg:+st.w||null,u:"kg"},
-    {k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",q:T("累计 · 估算","total · est."),cur:gap?+(gap.s/7700).toFixed(1):null,start:0,tg:+st.fat||null,u:"kg"}];
+    {k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",q:T("累计 · 估算","total · est."),cur:gap?+(gap.s/7700).toFixed(2):null,start:0,tg:+st.fat||null,u:"kg"}];
   const hm=(+st.h||0)/100;
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
@@ -1033,7 +1043,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
     return '<button data-pshow data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
-      +'<span><span class="gn">'+g.n+'</span><br><span class="gv n">'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span><br><span class="gq">'+g.q+'</span></span></button>'}).join("")+'</div></section>'}
+      +'<span><span class="gn">'+g.n+'</span><br><span class="gv n"'+(g.k==="waist"||g.k==="weight"?' data-priv="'+(g.cur!=null&&g.start!=null?(Math.abs(g.cur-g.start)<.05?T('持平','Flat'):(g.cur<g.start?'↓':'↑')+Math.abs(g.cur-g.start).toFixed(1)+' '+g.u):'–')+'"':'')+'>'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span><br><span class="gq">'+g.q+'</span></span></button>'}).join("")+'</div></section>'}
 /* tiles: long-press one to edit (drag to reorder, × to hide; the floating + brings hidden ones back, ✓ finishes).
    settings.tiles = {order:[k…], hidden:[k…]}; a COROS item switched off in sync settings stays hidden too. */
 let tileEdit=false,tileSnap=null;
@@ -1100,13 +1110,16 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const hf=m.head?m.head(chartRange?all.filter(p=>p.x>=dnum(today())-chartRange):all):null,nd=ax.length?dnum(today())-ax[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 日','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
     const gv=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]).concat(gv>0?[gv]:[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=ax.length?ax[0].x:0,px1=ax.length?ax[ax.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw'+(m.ma?' faint':'')+'" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
-    const ticks=ax.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick" style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
+    const ticks=ax.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
     const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
+    /* weight and waist: a private picture shows only the change over the period (data-priv, panelCanvas) */
+    const body=PRIV_BODY.includes(k),pv=v=>body?' data-priv="'+v+'"':'',chg=ax.length>1?ax[ax.length-1].y-ax[0].y:null,
+      chgTxt=chg==null?'–':Math.abs(chg)<.05?T('持平','Flat'):(chg<0?'↓':'↑')+Math.abs(chg).toFixed(m.dec)+' '+m.unit;
     panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+PSHARE()+'</div>'
-      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
+      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig"'+pv(esc(chgTxt))+'>'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
       +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
-        +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill">'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
+        +'<div class="row mfoot"><span class="pill"'+pv("")+'>'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill"'+pv("")+'>'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');
     syncMirror();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,hf,yOf,xr:[px0,px1],raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
   openSheet("");draw();metricSheet.redraw=draw;metricSheet.m=m}

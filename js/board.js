@@ -25,9 +25,9 @@ function boardData(n){const to=today(),from=n?ymdAdd(to,-(n-1)):firstDay(),days=
   Object.values(state.dayx||{}).forEach(x=>{if(x&&inR(x.date,from,to))(x.xs||[]).forEach(it=>(it.sets||[]).forEach(z=>{if(z&&z.d)sets++}))});
   /* training counts from the first day trained inside the range, not from the first record of any kind */
   const marks=dayMarks(),tdays=Object.keys(marks).filter(d=>inR(d,from,to)),tFrom=tdays.length?tdays.reduce((a,b)=>a<b?a:b):from,tSpan=Math.round(dnum(to)-dnum(tFrom))+1;
-  /* a line over the range, starting from the last value before it when there is one */
-  const span=pts=>{const before=pts.filter(p=>p.date<from).pop(),inside=pts.filter(p=>inR(p.date,from,to));
-    const all=(before?[before]:[]).concat(inside);return all.length?{pts:all,a:all[0].y,b:all[all.length-1].y,n:inside.length}:null};
+  /* from the first value inside the range, the way the stats tiles count a change (deltaOf), so the two agree */
+  const span=pts=>{const inside=pts.filter(p=>inR(p.date,from,to));
+    const all=inside;return all.length?{pts:all,a:all[0].y,b:all[all.length-1].y,n:inside.length}:null};
   const main=span(mainSeries()),wt=span(avg7(wtMerged())),waist=span(series("waist"));
   const last=ymdAdd(to,-1),food=[],gaps=[];for(let d=from;d<=to;d=ymdAdd(d,1)){const a=intakeOf(d);if(a!=null&&a>0)food.push(a);if(d<=last){const g=dietGapOf(d);if(g!=null)gaps.push(g)}}
   const rec=k=>{const v=series(k).filter(p=>inR(p.date,from,to)).map(p=>p.y);return v.length?avg(v):null};
@@ -57,7 +57,7 @@ function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes
   const rangeTxt=()=>{const f=d=>{const o=dateObj(d);return o.getFullYear()+"."+(o.getMonth()+1)+"."+o.getDate()};return f(D.from)+" – "+f(D.to)+" · "+D.days+T(" 日"," days")};
   /* the sections, each with its height and how it's drawn */
   const S=[];
-  S.push({h:200,draw:y=>{tx(T("薄g","bG"),P,y+44,"800 34px "+F,K.ac);tx(T("我的训练看板","My training board"),P,y+124,"800 68px "+F,K.ink);tx(rangeTxt(),P,y+178,"600 30px "+F,K.muted)}});
+  S.push({h:44,draw:y=>tx(rangeTxt(),P,y+30,"600 30px "+F,K.muted)});
   const tw=(CW-G)/2,th=176;
   if(has("train"))S.push({h:th*2+G,draw:y=>{[[T("训练","Sessions"),fmt(D.sess),T("次","")],[T("练了","Training days"),fmt(D.tdays),T("日","days")],
       [T("完成","Sets done"),fmt(D.sets),T("组","sets")],[T("每周","A week"),String(+D.perWeek.toFixed(1)),T("练","sessions")]].forEach(([l,v,u],i)=>{
@@ -93,7 +93,7 @@ function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes
     big(dec(s.b),u,x+32,y+140,64);tx(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv))+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
   /* food: what was logged and the deficit it adds up to */
   if(has("food")&&D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("日","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
-    if(D.food.gap!=null)cells.push([D.food.gap>=0?T("总缺口","Total deficit"):T("总盈余","Total surplus"),fmt(Math.abs(D.food.gap)),"kcal"],[D.food.gap>=0?T("约等于减脂","About this much fat"):T("约等于增重","About this much gained"),(Math.abs(D.food.gap)/7700).toFixed(1),"kg"]);
+    if(D.food.gap!=null)cells.push([D.food.gap>=0?T("总缺口","Total deficit"):T("总盈余","Total surplus"),fmt(Math.abs(D.food.gap)),"kcal"],[D.food.gap>=0?T("约等于减脂","About this much fat"):T("约等于增重","About this much gained"),(Math.abs(D.food.gap)/7700).toFixed(2),"kg"]);
     const rows=Math.ceil(cells.length/2);S.push({h:96+rows*130,draw:y=>{card(P,y,CW,96+rows*130);head(T("饮食","Food"),P+32,y+60);
       cells.forEach(([l,v,u],i)=>{const x=P+32+(i%2)*(CW/2),yy=y+96+Math.floor(i/2)*130;tx(l,x,yy+30,"600 28px "+F,K.muted);big(v,u,x,yy+100,56,i===3&&D.food.gap>=0?K.good:K.ink)})}})}
   /* recovery: averages from the watch */
@@ -126,11 +126,10 @@ async function send(blob,name,how){const mime=blob.type;
   if((how!=="save"||/iP(hone|ad|od)/.test(navigator.userAgent))&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4)}
 /* the board's kinds (the export's, js/archive.js, without activity: it has no section here); kept in tracktor-p1-boardk */
-const BP=LS+"-p1-boardp",getP=()=>{try{return localStorage.getItem(BP)==="1"}catch(e){return false}};
 const BK=LS+"-p1-boardk",KINDS=["train","body","sleep","food"];
 const getK=()=>{try{const a=JSON.parse(localStorage.getItem(BK));if(Array.isArray(a)&&a.length)return a.filter(k=>KINDS.includes(k))}catch(e){}return KINDS.slice()};
 /* the panel: the picture in a square window that scrolls, then the range, the kinds as icon toggles, and the keys */
-function openBoard(){let n=getR(),ks=getK(),pv=getP(),cv=null;
+function openBoard(){let n=getR(),ks=getK(),pv=privGet(),cv=null;
   const nm=k=>{const c=ARCH_CATS.find(x=>x[0]===k);return T(c[1],c[2])};
   openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3><button class="mini bdpriv" type="button" data-bdp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button></div>'
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
@@ -141,7 +140,7 @@ function openBoard(){let n=getR(),ks=getK(),pv=getP(),cv=null;
   const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
-  $("#sheet [data-bdp]").addEventListener("click",e=>{pv=!pv;e.currentTarget.setAttribute("aria-pressed",String(pv));try{localStorage.setItem(BP,pv?"1":"0")}catch(err){}buzz(8);paint()});
+  $("#sheet [data-bdp]").addEventListener("click",e=>{pv=!pv;e.currentTarget.setAttribute("aria-pressed",String(pv));privSet(pv);buzz(8);paint()});
   /* at least one kind stays on */
   $("#sheet [data-bdk]").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const on=b.getAttribute("aria-pressed")!=="true";
     if(!on&&ks.length<2){buzz(20);return}b.setAttribute("aria-pressed",String(on));ks=KINDS.filter(k=>$('#sheet [data-k="'+k+'"]').getAttribute("aria-pressed")==="true");
