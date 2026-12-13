@@ -763,10 +763,10 @@ const METRICS=[
   {k:"hrv",name:"HRV",unit:"ms",c:"#38BDF8",up:1,pts:()=>series("hrv"),dec:0,rec:"sync"},
   {k:"rhr",name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero); the days to the
-     weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change since the first weight */
+     weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change since the first weight (a change only) */
   {k:"dgap",name:T("每日缺口","Daily deficit"),unit:"kcal",c:"#FFB020",up:1,pts:()=>gapSeries(),dec:0,val:l=>signK(l.y),delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
-  {k:"bf",name:T("体脂率","Body fat"),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,sub:T("估算","est."),delta:all=>deltaOf(METRICS.find(x=>x.k==="bf"),all,0)}];
+  {k:"bf",name:T("体脂率","Body fat"),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,sub:T("变化","change"),val:l=>(l.y>=.05?"+":l.y<=-.05?"−":"")+Math.abs(l.y).toFixed(1)}];
 /* a deficit as the gap card writes it: less is −, more (a surplus) is + */
 function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
 /* every day with a food log: its deficit */
@@ -780,11 +780,12 @@ function etaNow(){const w=+state.settings.w;if(!(w>0))return null;const wt=avg7(
 function etaFat(){const t=+state.settings.fat;if(!(t>0))return null;const gap=gapAllTime();return etaDays(t-(gap?gap.s/7700:0))}
 function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+(n==null?'–':fmt(n))+'</b><small>'+lab+'</small></span>';
   return '<span class="tl">'+T('按过去 7 日估算','At the last 7 days')+'</span>'+row(etaNow(),m.c,T('日到目标体重','days to goal weight'))+row(etaFat(),"var(--push)",T('日后达成减脂目标','days to fat-loss goal'))}
-/* body fat: today's from the 7-day average weight (Deurenberg, as for protein), and back in time as if every kg since was
-   fat: fat then = fat now + (weight then − weight now) */
-function bfSeries(){const wt=avg7(wtMerged());if(!wt.length)return [];const p=profile(),h=(p.h||H_FALLBACK)/100,sx=p.sex==="m"?1:p.sex==="f"?0:.5,last=wt[wt.length-1];
-  const bf0=Math.min(45,Math.max(5,1.2*last.y/(h*h)+.23*ageAtDate(last.date)-10.8*sx-5.4))/100,fat=last.y*bf0;
-  return wt.map(q=>({date:q.date,x:q.x,y:Math.max(0,(fat+(q.y-last.y))/q.y*100)}))}
+/* body fat: only its change since the first weight, never a level (nobody knows theirs). Every kg lost counted as fat, the
+   lean mass stays put, so fat share = 1 − lean / weight; the lean mass is a Deurenberg guess at the first weight, which only
+   scales the change a little */
+function bfSeries(){const wt=avg7(wtMerged());if(!wt.length)return [];const p=profile(),h=(p.h||H_FALLBACK)/100,sx=p.sex==="m"?1:p.sex==="f"?0:.5,f=wt[0];
+  const bf0=Math.min(45,Math.max(5,1.2*f.y/(h*h)+.23*ageAtDate(f.date)-10.8*sx-5.4))/100,lean=f.y*(1-bf0);
+  return wt.map(q=>({date:q.date,x:q.x,y:(lean/f.y-lean/q.y)*100}))}
 function smoothPath(P){if(!P.length)return "";let d="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);if(P.length<2)return d;
   const n=P.length,s=[],t=new Array(n).fill(0);for(let i=0;i<n-1;i++){const h=P[i+1][0]-P[i][0];s.push(h?(P[i+1][1]-P[i][1])/h:0)}
   t[0]=s[0];t[n-1]=s[n-2];for(let i=1;i<n-1;i++)t[i]=s[i-1]*s[i]<=0?0:3*(s[i-1]+s[i])/((2*s[i]+s[i-1])/s[i-1]+(s[i]+2*s[i-1])/s[i]);
