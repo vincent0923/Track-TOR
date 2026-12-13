@@ -772,26 +772,38 @@ const METRICS=[
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change from that fat loss over the real weight (a change only) */
   {k:"dgap",name:T("每日缺口","Daily deficit"),unit:"kcal",c:"#FFB020",up:1,pts:()=>gapSeries(),dec:0,val:l=>signK(l.y),delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
-  {k:"bf",name:T("体脂率变化 · 估算","Body-fat change · est."),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,val:l=>(l.y>=.05?"+":l.y<=-.05?"−":"")+Math.abs(l.y).toFixed(1)}];
+  {k:"bf",name:T("体脂率变化 · 估算","Body-fat change · est."),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,val:l=>arrV(l.y,1)}];
+/* a change in weight or body fat: an arrow and the size, green going down, red going up (never + or −); unit after */
+function arrV(v,dec,u){if(v==null)return '–';const r=+Math.abs(v).toFixed(dec),c=r===0?"":v<0?"var(--good)":"var(--bad)";
+  return '<span'+(c?' style="color:'+c+'"':'')+'>'+(r===0?'':v<0?'↓':'↑')+r.toFixed(dec)+(u?'<small>'+u+'</small>':'')+'</span>'}
 /* a deficit as the gap card writes it: less is −, more (a surplus) is + */
 function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
 /* every day with a food log: its deficit */
+/* the daily-deficit tile shows one number, the average of the last DG_DEF days; a tap on it steps 3/7/14/30, and 15
+   seconds untouched it comes back */
+const DG_NS=[3,7,14,30],DG_DEF=7;let dgN=DG_DEF,dgBack=0;
+function gapAvgN(n){const to=ymdAdd(today(),-1),k=[];for(let i=n-1;i>=0;i--){const g=dietGapOf(ymdAdd(to,-i));if(g!=null)k.push(g)}return k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length):null}
+function dgHead(m){const a=gapAvgN(dgN);return '<span class="tl"><i style="background:'+m.c+'"></i>'+m.name+' · '+T(dgN+' 日均',dgN+'-day avg')+'</span>'
+  +'<span class="tv"'+(a==null?'':' style="color:'+(a>=0?'var(--good)':'var(--bad)')+'"')+'>'+(a==null?'–':signK(a)+'<small>'+T('kcal/日','kcal/day')+'</small>')+'</span>'}
+function dgStep(){dgN=DG_NS[(DG_NS.indexOf(dgN)+1)%DG_NS.length];clearTimeout(dgBack);const put=()=>{const h=$('.tile[data-k="dgap"] .dgh');if(h)h.innerHTML=dgHead(METRICS.find(x=>x.k==="dgap"))};put();
+  if(dgN!==DG_DEF)dgBack=setTimeout(()=>{dgN=DG_DEF;put()},15000)}
 function gapSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const g=dietGapOf(d);return g==null?null:{date:d,x:dnum(d),y:Math.round(g)}}).filter(Boolean)}
 /* the countdown tile, two estimates on two grounds: days to the goal weight from the weight's own trend (a straight line
-   fitted to the 7-day average weight of the last 28 days; the scale also carries water, glycogen and muscle, so the calorie
-   gap can't stand in for it), and days to the fat-loss goal (settings.fat, kg) from the average calorie deficit of the 7
+   fitted to the 7-day average weight of the last etaN days, 14 by default, 3/7/14/28 in the sheet; the scale also carries water, glycogen and muscle, so the calorie
+   gap can't stand in for it), and days to the fat-loss goal (settings.fat, kg) from the average calorie deficit of the same
    days to yesterday (7700 kcal a kg; the fat lost so far is the all-time calorie gap, as on the goal ring). A tap opens
    both as charts with a short why */
-function gap7(){const d=ymdAdd(today(),-1),k=[];for(let i=0;i<7;i++){const g=dietGapOf(ymdAdd(d,-i));if(g!=null)k.push(g)}return k.length?k.reduce((a,b)=>a+b,0)/k.length:null}
-function wtTrend(){const t=dnum(today()),pts=avg7(wtMerged()).filter(q=>q.x>t-28);if(pts.length<5||pts[pts.length-1].x-pts[0].x<10)return null;
+let etaN=14;const ETA_NS=[3,7,14,28];
+function gap7(n){n=n||7;const d=ymdAdd(today(),-1),k=[];for(let i=0;i<n;i++){const g=dietGapOf(ymdAdd(d,-i));if(g!=null)k.push(g)}return k.length?k.reduce((a,b)=>a+b,0)/k.length:null}
+function wtTrend(nd){const t=dnum(today()),pts=avg7(wtMerged()).filter(q=>q.x>t-nd);if(pts.length<2||pts[pts.length-1].x-pts[0].x<Math.max(1,Math.floor(nd/2)))return null;
   const n=pts.length,mx=pts.reduce((a,q)=>a+q.x,0)/n,my=pts.reduce((a,q)=>a+q.y,0)/n;let sxy=0,sxx=0;for(const q of pts){sxy+=(q.x-mx)*(q.y-my);sxx+=(q.x-mx)**2}
   const k=sxx?sxy/sxx:0;return {pts,k,at:x=>my+k*(x-mx)}}
-function etaNow(){const w=+state.settings.w;if(!(w>0))return null;const tr=wtTrend();if(!tr)return null;const now=tr.at(tr.pts[tr.pts.length-1].x);
+function etaNow(n){const w=+state.settings.w;if(!(w>0))return null;const tr=wtTrend(n);if(!tr)return null;const now=tr.at(tr.pts[tr.pts.length-1].x);
   if(now<=w)return 0;return tr.k<0?Math.ceil((now-w)/-tr.k):null}
 function fatLost(){const g=gapAllTime();return g?g.s/7700:0}
-function etaFat(){const t=+state.settings.fat;if(!(t>0))return null;const left=t-fatLost();if(left<=0)return 0;const g=gap7();return g>0?Math.ceil(left*7700/g):null}
+function etaFat(n){const t=+state.settings.fat;if(!(t>0))return null;const left=t-fatLost();if(left<=0)return 0;const g=gap7(n);return g>0?Math.ceil(left*7700/g):null}
 function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+(n==null?'–':fmt(n))+'</b><small>'+lab+'</small></span>';
-  return '<span class="tl">'+T('到目标 · 估算','To goal · est.')+'</span>'+row(etaNow(),m.c,T('日到目标体重','days to goal weight'))+row(etaFat(),"var(--push)",T('日后达成减脂目标','days to fat-loss goal'))}
+  return '<span class="tl">'+T('到目标 · 按 14 日估算','To goal · 14-day est.')+'</span>'+row(etaNow(14),m.c,T('日到目标体重','days to goal weight'))+row(etaFat(14),"var(--push)",T('日后达成减脂目标','days to fat-loss goal'))}
 /* one countdown chart: what happened (solid), the line it's on carried forward to the goal (dashed), the goal (dashed rule) */
 function etaChart(pts,from,days,rate,goal,col,dec,unit){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
   const x0=pts[0].x,xl=pts[pts.length-1].x,end=days!=null&&days>0?xl+Math.min(days,365):xl,ys=pts.map(q=>q.y).concat(goal!=null?[goal]:[]),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
@@ -800,27 +812,27 @@ function etaChart(pts,from,days,rate,goal,col,dec,unit){const W=340,H=150,pad=14
   const gl=goal!=null?'<span class="mtick" style="top:'+(Y(goal)/H*100).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+(+goal).toFixed(dec)+' '+unit+'</b></span>':'';
   return '<div class="chart mchart" role="img" aria-label="'+T('走势','Trend')+'">'+gl+'<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+smoothPath(P)+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+proj+'</svg></div>'
     +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+(end>xl?'≈ '+dayLabel(ymdAdd(today(),Math.round(end-dnum(today())))):dayLabel(pts[pts.length-1].date))+'</span></div>'}
-function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=+state.settings.fat,tr=wtTrend(),dw=etaNow(),df=etaFat(),g=gap7();
+function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=+state.settings.fat,tr=wtTrend(etaN),dw=etaNow(etaN),df=etaFat(etaN),g=gap7(etaN);
   const head=(lab,n,txt,sub)=>'<div class="mhead"><p class="eyebrow">'+lab+'</p><div class="big">'+(n==null?'–':fmt(n))+'<small>'+T(' 日',' days')+'</small></div><span class="td muted">'+sub+'</span></div>';
-  const wk=tr?(tr.k<=0?'−':'+')+Math.abs(tr.k*7).toFixed(2)+T(' kg/周',' kg/week'):'–';
-  let s1=head(T('到目标体重','To goal weight'),dw,'',T('按最近 28 日体重走势 · ','From the last 28 days of weight · ')+wk);
-  s1+=tr?etaChart(tr.pts,[tr.pts[tr.pts.length-1].x,tr.at(tr.pts[tr.pts.length-1].x)],dw,tr.k,w>0?w:null,m.c,1,'kg'):'<p class="empty">'+T('最近 28 日的体重记录还不够','Not enough weight records in the last 28 days')+'</p>';
+  const wk=tr?arrV(tr.k*7,2)+T(' kg/周',' kg/week'):'–';
+  let s1=head(T('到目标体重','To goal weight'),dw,'',T('体重走势 · ','Weight trend · ')+wk);
+  s1+=tr?etaChart(tr.pts,[tr.pts[tr.pts.length-1].x,tr.at(tr.pts[tr.pts.length-1].x)],dw,tr.k,w>0?w:null,m.c,1,'kg'):'<p class="empty">'+T('这段时间的体重记录还不够','Not enough weight records in this period')+'</p>';
   const ks=Object.keys(state.diet).sort(),fs=[];if(ks.length){let c=0;for(let d=ks[0];d<today();d=ymdAdd(d,1)){const x=dietGapOf(d);if(x!=null)c+=x;fs.push({date:d,x:dnum(d),y:c/7700})}}
-  let s2=head(T('达成减脂目标','To fat-loss goal'),df,'',T('按过去 7 日日均缺口 · ','From the last 7 days\' average deficit · ')+(g==null?'–':signK(g)+T(' kcal/日',' kcal/day')));
+  let s2=head(T('达成减脂目标','To fat-loss goal'),df,'',T('日均缺口 · ','Average deficit · ')+(g==null?'–':signK(g)+T(' kcal/日',' kcal/day')));
   s2+=fs.length>1?etaChart(fs,[fs[fs.length-1].x,fs[fs.length-1].y],df,(g||0)/7700,ft>0?ft:null,"var(--push)",1,'kg'):'<p class="empty">'+T('饮食记录还不够','Not enough food logs yet')+'</p>';
-  const th=[[T('两个数，两种依据','Two numbers, two grounds'),T('到目标体重看秤：把最近 28 日的 7 日均体重拟合成一条直线，照这个速度往后推。达成减脂目标看热量：按过去 7 日的日均缺口，7700 kcal 约等于 1 kg 脂肪。','The goal weight follows the scale: a straight line through the last 28 days of 7-day average weight, carried forward. The fat-loss goal follows calories: the last 7 days\' average deficit, about 7700 kcal to a kg of fat.')],
+  const th=[[T('两个数，两种依据','Two numbers, two grounds'),T('到目标体重看秤：把这段时间（默认 14 日）的 7 日均体重拟合成一条直线，照这个速度往后推。达成减脂目标看热量：按同一段时间的日均缺口，7700 kcal 约等于 1 kg 脂肪。','The goal weight follows the scale: a straight line through this period\'s (14 days by default) 7-day average weight, carried forward. The fat-loss goal follows calories: the same period\'s average deficit, about 7700 kcal to a kg of fat.')],
     [T('体重不等于脂肪','Weight isn\'t fat'),T('秤上的数还包括水、糖原（身体存的糖，每克连着约 3 克水）、肠胃里的食物和肌肉。刚开始少吃时糖原和水先掉，秤上掉得比脂肪快；练力量长了肌肉，秤上又掉得比脂肪慢。','The scale also weighs water, glycogen (stored carbohydrate, each gram holding about 3 g of water), food in the gut and muscle. Early in a diet glycogen and water go first, so the scale drops faster than fat; building muscle makes it drop slower.')],
     [T('为什么是 7700','Why 7700'),T('1 kg 纯脂肪约 9000 kcal；身上的脂肪组织大约 87% 是脂肪，其余是水和细胞，所以 1 kg 约 7700 kcal。','A kg of pure fat holds about 9000 kcal; body fat tissue is about 87% fat, the rest water and cells, so a kg of it is about 7700 kcal.')],
-    [T('为什么看 28 日','Why 28 days'),T('每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右，几周的走势才看得出真正的方向。','Daily weight swings about a kilo with water, salt, sleep and the menstrual cycle; only a few weeks show the real direction.')],
+    [T('选几日','How many days'),T('每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右。看得越短越灵敏、越容易被波动带偏；看得越长越稳、越慢反映最近的变化。14 日是两者之间的折中。','Daily weight swings about a kilo with water, salt, sleep and the menstrual cycle. A short window reacts fast but gets thrown by the swings; a long one is steadier but slower to show recent change. 14 days sits between.')],
     [T('有多准','How accurate'),T('都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。','Both carry today\'s pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.')]];
-  openSheet('<div class="sh-h"><h3>'+T('到目标 · 估算','To goal · est.')+'</h3></div>'+s1+'<div class="u-mt16"></div>'+s2
+  openSheet('<div class="sh-h"><h3>'+T('到目标 · 估算','To goal · est.')+'</h3></div><button class="etan" data-act="etan" aria-label="'+T('换估算用的天数','Change the period')+'"><span class="pill">'+T('按过去 '+etaN+' 日估算','From the last '+etaN+' days')+'</span></button>'+s1+'<div class="u-mt16"></div>'+s2
     +'<div class="planlead u-mt16"><p class="muted">'+T('两个数的依据不一样。','The two rest on different grounds.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
     +'<div class="theory" hidden>'+th.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join("")+'</div>')}
 /* the fat-loss tile, both estimates: fat lost from the all-time calorie gap (7700 kcal a kg, as on the goal ring) and the
    body-fat change from the weight */
-function bfHtml(m){const sg=v=>v==null?'–':(v>=.05?'+':v<=-.05?'−':'')+Math.abs(v).toFixed(1),row=(v,c,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+sg(v)+'</b><small>'+lab+'</small></span>';
+function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+arrV(v,1,u)+'</b>'+(lab?'<small>'+lab+'</small>':'')+'</span>';
   const gap=gapAllTime(),bf=bfSeries();
-  return '<span class="tl">'+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)",T('kg 脂肪','kg of fat'))+row(bf.length>1?bf[bf.length-1].y:null,m.c,T('% 体脂率','% body fat'))}
+  return '<span class="tl">'+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)","kg","")+row(bf.length>1?bf[bf.length-1].y:null,m.c,"%",T('体脂率','Body fat'))}
 /* body fat: only its change, never a level (nobody knows theirs). From the first food log: fat then (a Deurenberg guess,
    only to scale the change) less the fat lost since (the calorie gap, 7700 kcal a kg), over the real 7-day weight that day */
 function bfSeries(){const ks=Object.keys(state.diet).sort();if(!ks.length)return [];const x0=dnum(ks[0]),wt=avg7(wtMerged()).filter(q=>q.x>=x0);if(!wt.length)return [];
@@ -890,6 +902,9 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
   const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';if(m.k==="bf")return '<button class="tile plain eta" data-act="metric" data-k="bf">'+bfHtml(m)+(tileEdit?'<span class="tx" data-act="thide" data-k="bf" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';if(m.k==="eta")return '<button class="tile plain eta" data-act="eta" data-k="eta">'+etaHtml(m)+(tileEdit?'<span class="tx" data-act="thide" data-k="eta" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';const all=m.pts(),pts=m.all?all:recent(all,30),last=all[all.length-1];
     /* only the chart opens the full chart; a tile with no chart yet opens on a tap anywhere */
     const ch=pts.length>1,tag=ch||m.plain?'div':'button';
+    if(m.k==="dgap")return '<div class="tile" data-k="dgap"><span class="dgh" data-act="dgapr" role="button" aria-label="'+T('换天数','Change the period')+'">'+dgHead(m)+'</span>'
+      +(ch?'<span class="tchart" data-act="metric" data-k="dgap" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,150,44,m.c,"spark")+'</span>':'')
+      +(tileEdit?'<span class="tx" data-act="thide" data-k="dgap" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';
     return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"><span class="tl"><i style="background:'+m.c+'"></i>'+m.name+(m.sub?' · '+m.sub:'')+'</span>'
       +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
       +(m.plain?'':m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>')
@@ -931,13 +946,13 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const nd=pts.length?dnum(today())-pts[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 日','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
     const raw=m.raw?recent(m.raw(),chartRange):null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=pts.length?pts[0].x:0,px1=pts.length?pts[pts.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
-    const ticks=pts.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(+v).toFixed(m.dec)+'</b></span>').join(""):'';
+    const ticks=pts.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join(""):'';
     const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3></div>'
       +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'" id="mBig">'+(last?mVal(m,last):"–")+'<small>'+m.unit+'</small></div><div id="mDelta">'+(m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div></div>'
       +(pts.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+pts[0].y).toFixed(m.dec)+" → "+(+pts[pts.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'
-        +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+lo.toFixed(m.dec)+'</span><span class="pill">'+T('最高 ','High ')+hi.toFixed(m.dec)+'</span><span class="pill">'+pts.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
+        +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill">'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+pts.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');
     syncMirror();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,yOf,raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
   openSheet("");draw();metricSheet.redraw=draw}
@@ -1297,7 +1312,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="day"){const inArch=!!b.closest("#sheet .archsh");daySheet(b.dataset.d);if(inArch)SHEET_UP=archSheet}
   else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
   else if(a==="inbox"){inboxOpen()}
-  else if(a==="eta"){if(tileEdit)return;etaSheet()}
+  else if(a==="dgapr"){if(tileEdit)return;SFX.tap();buzz(6);dgStep()}
+  else if(a==="eta"){if(tileEdit)return;etaN=14;etaSheet()}
+  else if(a==="etan"){etaN=ETA_NS[(ETA_NS.indexOf(etaN)+1)%ETA_NS.length];SFX.tap();buzz(6);etaSheet()}
   else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=mk&&mk.all?0:30;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */

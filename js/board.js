@@ -82,7 +82,7 @@ function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K
   /* body: the 7-day average weight and the waist, start to end; down is good */
   const body=[D.wt&&D.wt.n?[T("体重","Weight"),D.wt,"kg",KC.push]:null,D.waist&&D.waist.n?[T("腰围","Waist"),D.waist,"cm",K.ac]:null].filter(Boolean);
   if(has("body")&&body.length){const bw=body.length>1?(CW-G)/2:CW;S.push({h:320,draw:y=>body.forEach(([l,s,u,col],i)=>{const x=P+i*(bw+G);card(x,y,bw,320);head(l,x+32,y+60);
-    big(dec(s.b),u,x+32,y+140,64);const dv=s.b-s.a;tx(dv?sgn(dv)+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
+    big(dec(s.b),u,x+32,y+140,64);const dv=s.b-s.a;tx(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv))+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
   /* food: what was logged and the deficit it adds up to */
   if(has("food")&&D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("日","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
     if(D.food.gap!=null)cells.push([D.food.gap>=0?T("总缺口","Total deficit"):T("总盈余","Total surplus"),fmt(Math.abs(D.food.gap)),"kcal"],[D.food.gap>=0?T("约等于减脂","About this much fat"):T("约等于增重","About this much gained"),(Math.abs(D.food.gap)/7700).toFixed(1),"kg"]);
