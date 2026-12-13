@@ -64,7 +64,7 @@ function mainBody(){const m=mainEx(),moves=planMoves(),cust=!!m.custom;
     +'<p class="u-m0 calc-msg">'+T("按单组（或单次）最好的一次算。训练里的动作打勾就自动记，训练引擎也不会把它换成别的动作。","Counted by your best single set or effort. A move in your training is recorded as you tick it, and the engine won't swap it for another move.")+'</p></div>'}
 function goalsBody(){const s=st(),m=mainEx();
   return mainBody()+'<div class="fgrid">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" class="u-fsn">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gd",T("每日缺口目标（kcal）","Daily deficit goal (kcal)"),s.gd,10)
-    +num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+'</div><p class="calc-msg" id="gdays" hidden></p>'}
+    +num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+num("gbf",T("目标体脂率（%）","Target body fat (%)"),s.bft,0.5)+'</div><p class="calc-msg" id="gdays" hidden></p>'}
 /* with a daily deficit goal and a weight goal: how many days that takes and the day it lands, as they're typed
    (every kg lost counted as fat, 7700 kcal a kg) */
 function bindDays(q){const out=q("#gdays"),d=q("#gd"),w=q("#gw");if(!out||!d||!w)return;
@@ -82,7 +82,7 @@ function saveMain(q){const s=st(),v=q("#gmx").value,old=mainEx().id;
 function bindMain(q){const sel=q("#gmx"),c=q("#gmc"),u=q("#gpu");if(!sel)return;
   const sync=()=>{const cust=sel.value==="__c";c.hidden=!cust;const x=planMoves().find(e=>e.id===sel.value),un=cust?q("#gmu").value:(x?x.unit:"个");u.textContent=U(un)};
   sel.addEventListener("change",sync);q("#gmu").addEventListener("change",sync)}
-function saveGoals(q){saveMain(q);const s=st(),dec=/km|kg/.test(mainEx().unit);[["gp","p",!dec],["gd","gd",true],["gw","w"],["gz","z"]].forEach(([id,k,int])=>{const v=numOrNull(q("#"+id).value);if(v==null||v<=0)delete s[k];else s[k]=int?Math.round(v):v})}
+function saveGoals(q){saveMain(q);const s=st(),dec=/km|kg/.test(mainEx().unit);[["gp","p",!dec],["gd","gd",true],["gw","w"],["gz","z"],["gbf","bft"]].forEach(([id,k,int])=>{const v=numOrNull(q("#"+id).value);if(v==null||v<=0)delete s[k];else s[k]=int?Math.round(v):v})}
 function openProfile(){const S=sheet(T("个人资料","Profile"),profileBody()+'<p class="calc-msg">'+T("用来算基础代谢和热量缺口。","Used for your resting burn and calorie gap.")+'</p>');
   S.q("[data-ok]").addEventListener("click",()=>{saveProfile(S.q);lsSave();S.close();renderAll();okTick()})}
 function openGoals(){const S=sheet(T("目标","Goals"),goalsBody()+'<p class="calc-msg">'+T("留空就是不设。","Leave blank for no goal.")+'</p>');bindMain(S.q);bindDays(S.q);

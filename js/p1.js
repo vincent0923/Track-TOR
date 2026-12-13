@@ -743,27 +743,29 @@ const METRICS=[
   {k:"hrv",name:"HRV",unit:"ms",c:"#38BDF8",up:1,pts:()=>series("hrv"),dec:0,rec:"sync"},
   {k:"rhr",name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero); the days to the
-     weight goal at the average deficit of the last R days; the body-fat change over R days. A tap on the head steps R */
+     weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change since the first weight */
   {k:"dgap",name:T("每日缺口","Daily deficit"),unit:"kcal",c:"#FFB020",up:1,pts:()=>gapSeries(),dec:0,val:l=>signK(l.y),delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("天","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
-  {k:"bf",name:T("体脂率","Body fat"),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,cyc:"bf",sub:T("估算","est."),delta:all=>deltaOf(METRICS.find(x=>x.k==="bf"),all,bfR)}];
+  {k:"bf",name:T("体脂率","Body fat"),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,sub:T("估算","est."),delta:all=>deltaOf(METRICS.find(x=>x.k==="bf"),all,0)}];
 /* a deficit as the gap card writes it: less is −, more (a surplus) is + */
 function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
 /* every day with a food log: its deficit */
 function gapSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const g=dietGapOf(d);return g==null?null:{date:d,x:dnum(d),y:Math.round(g)}}).filter(Boolean)}
-/* days to the weight goal on a day: the 7-day average weight then, at the average deficit over the R days before it (every kg
-   lost counted as fat, 7700 kcal a kg), at the last 7 days' average deficit */
-function etaAt(d){const w=+state.settings.w;if(!(w>0))return null;const wt=avg7(wtMerged()).filter(p=>p.date<=d),cur=wt.length?wt[wt.length-1].y:null;if(cur==null||cur<=w)return null;
-  const k=[];for(let i=0;i<7;i++){const g=dietGapOf(ymdAdd(d,-i));if(g!=null)k.push(g)}if(!k.length)return null;const g=k.reduce((a,b)=>a+b,0)/k.length;
-  return g>0?{n:Math.ceil((cur-w)*7700/g),g}:null}
-function etaNow(){return etaAt(ymdAdd(today(),-1))}
+/* the countdown tile, at the average deficit of the 7 days to yesterday (every kg lost counted as fat, 7700 kcal a kg):
+   days to the goal weight from the 7-day average weight, and days to the body-fat goal (settings.bft, %): the weight
+   where the fat left over is that share, the lean mass staying as it is */
+function gap7(){const d=ymdAdd(today(),-1),k=[];for(let i=0;i<7;i++){const g=dietGapOf(ymdAdd(d,-i));if(g!=null)k.push(g)}return k.length?k.reduce((a,b)=>a+b,0)/k.length:null}
+function etaDays(kg){if(kg<=0)return 0;const g=gap7();return g>0?Math.ceil(kg*7700/g):null}
+function etaNow(){const w=+state.settings.w;if(!(w>0))return null;const wt=avg7(wtMerged());if(!wt.length)return null;return etaDays(wt[wt.length-1].y-w)}
+function etaFat(){const t=+state.settings.bft/100;if(!(t>0&&t<1))return null;const b=bfSeries();if(!b.length)return null;const wt=avg7(wtMerged()),cur=wt[wt.length-1].y,fat=cur*b[b.length-1].y/100;
+  return etaDays(cur-(cur-fat)/(1-t))}
+function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+(n==null?'–':fmt(n))+'</b><small>'+lab+'</small></span>';
+  return '<span class="tl">'+T('按过去 7 日估算','At the last 7 days')+'</span>'+row(etaNow(),m.c,T('天到目标体重','days to goal weight'))+row(etaFat(),"var(--push)",T('天后达成减脂目标','days to body-fat goal'))}
 /* body fat: today's from the 7-day average weight (Deurenberg, as for protein), and back in time as if every kg since was
-   fat: fat then = fat now + (weight then − weight now). bfR steps through 3 … 90 days and all time; 30 by default */
-const BF_R=[3,7,14,30,60,90,0];let bfR=30;
+   fat: fat then = fat now + (weight then − weight now) */
 function bfSeries(){const wt=avg7(wtMerged());if(!wt.length)return [];const p=profile(),h=(p.h||H_FALLBACK)/100,sx=p.sex==="m"?1:p.sex==="f"?0:.5,last=wt[wt.length-1];
   const bf0=Math.min(45,Math.max(5,1.2*last.y/(h*h)+.23*ageAtDate(last.date)-10.8*sx-5.4))/100,fat=last.y*bf0;
   return wt.map(q=>({date:q.date,x:q.x,y:Math.max(0,(fat+(q.y-last.y))/q.y*100)}))}
-function tileCyc(k){bfR=BF_R[(BF_R.indexOf(bfR)+1)%BF_R.length];SFX.tap();buzz(6);renderProgView()}
 function smoothPath(P){if(!P.length)return "";let d="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);if(P.length<2)return d;
   const n=P.length,s=[],t=new Array(n).fill(0);for(let i=0;i<n-1;i++){const h=P[i+1][0]-P[i][0];s.push(h?(P[i+1][1]-P[i][1])/h:0)}
   t[0]=s[0];t[n-1]=s[n-2];for(let i=1;i<n-1;i++)t[i]=s[i-1]*s[i]<=0?0:3*(s[i-1]+s[i])/((2*s[i]+s[i-1])/s[i-1]+(s[i]+2*s[i-1])/s[i]);
@@ -828,12 +830,11 @@ function tileList(){const c=tileCfg(),off=k=>{const s=state.settings.sync;return
   const all=METRICS.filter(m=>!off(m.k)).slice().sort((a,b)=>pos(a.k)-pos(b.k));
   return {shown:all.filter(m=>!c.hidden.includes(m.k)),hidden:all.filter(m=>c.hidden.includes(m.k))}}
 function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
-  const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';const all=m.pts(),pts=recent(all,30),last=all[all.length-1];
+  const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';if(m.k==="eta")return '<div class="tile plain eta" data-k="eta">'+etaHtml(m)+(tileEdit?'<span class="tx" data-act="thide" data-k="eta" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';const all=m.pts(),pts=m.all?all:recent(all,30),last=all[all.length-1];
     /* only the chart opens the full chart; a tile with no chart yet opens on a tap anywhere */
     const ch=pts.length>1,tag=ch||m.plain?'div':'button';
-    const head=m.cyc?' data-act="tcyc" data-k="'+m.k+'" role="button" aria-label="'+T('换时间范围','Change the period')+'"':'',cv=m.k==="eta"?etaNow():null;
-    return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"'+(m.k==="eta"&&!cv?' aria-label="'+(+state.settings.w>0?T("缺口不够","No deficit to go on"):T("先定目标体重","Set a goal weight"))+'"':'')+'><span class="tl"'+head+'><i style="background:'+m.c+'"></i>'+m.name+(m.sub?' · '+m.sub:'')+(m.cyc?gestHtml(1):'')+'</span>'
-      +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(m.k==="eta"?(cv?fmt(cv.n)+'<small>'+m.unit+'</small>':'–'):last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
+    return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"><span class="tl"><i style="background:'+m.c+'"></i>'+m.name+(m.sub?' · '+m.sub:'')+'</span>'
+      +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
       +(m.plain?'':m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>')
       +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark")+'</span>':'')
       +(tileEdit?'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+tag+'>'}).join("");
@@ -1241,8 +1242,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="day"){const inArch=!!b.closest("#sheet .archsh");daySheet(b.dataset.d);if(inArch)SHEET_UP=archSheet}
   else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
   else if(a==="inbox"){inboxOpen()}
-  else if(a==="tcyc"){if(tileEdit)return;tileCyc(b.dataset.k)}
-  else if(a==="metric"){if(tileEdit)return;chartRange=30;metricSheet(b.dataset.k)}
+  else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=mk&&mk.all?0:30;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
     if(typeof syncing!=="undefined"&&syncing||p1Syncing)return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
