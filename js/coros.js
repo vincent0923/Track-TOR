@@ -71,7 +71,7 @@ async function syncRhr(){
     if(n)lsSave();
     try{localStorage.setItem(LS+"-rhrbf2","done")}catch(e){}
     const l=rows[rows.length-1];
-    return T("；静息心率 "+rows.length+" 天（更新 "+n+" 天），最早 "+md(rows[0].date)+"，最近 "+md(l.date)+"："+l.rhr+" bpm","; resting HR "+rows.length+" days ("+n+" updated), earliest "+md(rows[0].date)+", latest "+md(l.date)+": "+l.rhr+" bpm");
+    return T("；静息心率 "+rows.length+" 日（更新 "+n+" 日），最早 "+md(rows[0].date)+"，最近 "+md(l.date)+"："+l.rhr+" bpm","; resting HR "+rows.length+" days ("+n+" updated), earliest "+md(rows[0].date)+", latest "+md(l.date)+": "+l.rhr+" bpm");
   }catch(e){return T("；静息心率读取失败（"+((e&&e.code)||"未知原因")+"）","; resting HR read failed ("+((e&&e.code)||"unknown")+")")}
 }
 async function syncHrv(){
@@ -144,7 +144,7 @@ async function syncCalories(){
     }
     lsSave();
     renderAll();
-    return T("；已同步 "+dates.length+" 天活动热量", "; synced "+dates.length+" days of activity calories");
+    return T("；已同步 "+dates.length+" 日活动热量", "; synced "+dates.length+" days of activity calories");
   }catch(e){}
   return "";
 }
@@ -211,7 +211,7 @@ async function doSync(){
     const sheetUrl = extractUrl(saved);
     if(sheetUrl){
       const r = await pullSheetQuiet({ silent:true });
-      msg += r.ok ? T("；饮食 "+r.rows+" 条 / "+r.days+" 天", "; diet "+r.rows+" rows / "+r.days+" days") : T("；饮食表读取失败", "; diet table couldn't be read");
+      msg += r.ok ? T("；饮食 "+r.rows+" 条 / "+r.days+" 日", "; diet "+r.rows+" rows / "+r.days+" days") : T("；饮食表读取失败", "; diet table couldn't be read");
     }
     lsSave();renderAll();if(/失败|couldn't/.test(msg))syncMsg(msg);sfx("syncok");
     try{const d=new Date();localStorage.setItem(SYNC_K,today()+" "+pad(d.getHours())+":"+pad(d.getMinutes()))}catch(e){}
@@ -227,7 +227,7 @@ async function doSync(){
     else syncMsg(T("同步失败（"+(c||"未知原因")+"），稍后再试。","Sync failed ("+(c||"unknown")+"), try again later."));
   }finally{syncing=false;syncUI()}
 }
-/* 有令牌就算已连接，不因断网或令牌到期打扰用户；剩余不足 15 天就提前续期，经常打开就一直不用重新授权 */
+/* 有令牌就算已连接，不因断网或令牌到期打扰用户；剩余不足 15 日就提前续期，经常打开就一直不用重新授权 */
 const COROS_RENEW_WITHIN = 15*864e2;
 async function connectMcp(){
   const tk = readCorosToken();

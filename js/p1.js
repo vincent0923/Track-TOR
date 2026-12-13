@@ -409,19 +409,18 @@ function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+
   S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#pg").value);if(v>0)state.settings.pg=v;else delete state.settings.pg;lsSave();S.close();renderAll();okTick()})}
 /* the ring on the Today card: a short tap steps protein → carbs → fat → veg → calories (remembered), a hold sets that
    one's daily target (settings.pg for protein, settings.dg[k] for the rest; blank follows the default where there is one).
-   Calories aren't a fixed number, since the burn moves with each day's exercise: they're the day's burn less a daily
-   deficit goal (settings.gd, kcal) */
-const RING=[{k:"p",zh:"蛋白质",en:"Protein",u:"g",c:"var(--sleep)"},{k:"c",zh:"碳水",en:"Carbs",u:"g",c:"var(--third)"},{k:"f",zh:"总脂肪",en:"Fat",u:"g",c:"var(--pull)"},{k:"veg",zh:"蔬菜",en:"Veg",u:"g",c:"var(--good)"},{k:"kcal",zh:"总热量",en:"Calories",u:"kcal",c:"var(--ink)"}];
+   The last one is the day's calorie gap (burn less intake) against a daily deficit goal (settings.gd, kcal): a fixed
+   intake makes no sense when the burn moves with each day's exercise; a surplus shows with a + in red */
+const RING=[{k:"p",zh:"蛋白质",en:"Protein",u:"g",c:"var(--sleep)"},{k:"c",zh:"碳水",en:"Carbs",u:"g",c:"var(--third)"},{k:"f",zh:"脂肪",en:"Fat",u:"g",c:"var(--pull)"},{k:"veg",zh:"蔬菜",en:"Veg",u:"g",c:"var(--good)"},{k:"kcal",zh:"热量缺口",en:"Calorie gap",u:"kcal",c:"var(--good)"}];
 let ringHeld=0;
 function ringK(){let k="p";try{k=localStorage.getItem(PK+"ring")||"p"}catch(e){}return RING.some(r=>r.k===k)?k:"p"}
-function ringDef(k,t){if(k==="p")return proteinRec(t);if(k==="veg")return 400;if(k==="kcal"){const b=burnOfDate(t);return b!=null?Math.round(b):null}return null}
-function ringGoal(k,t){if(k==="p")return proteinNeed(t);if(k==="kcal"){const b=ringDef(k,t);return b!=null?Math.max(0,b-(+state.settings.gd>0?+state.settings.gd:0)):null}const v=+((state.settings.dg||{})[k]);return v>0?v:ringDef(k,t)}
-function ringVal(k,t){if(k==="p")return proteinOf(t);if(k==="kcal")return intakeOf(t);const d=state.diet[t];if(!d||!d.items||!d.items.length||!d.items.some(it=>numVal(it[k])!=null))return null;return dietTotals(d)[k]}
-function ringHtml(t){const m=RING.find(r=>r.k===ringK()),v=ringVal(m.k,t),g=ringGoal(m.k,t),pp=v!=null&&g?v/g:0;
-  return '<div class="ring dring" id="protRing" data-act="ringnext" role="button" tabindex="0" aria-label="'+T(m.zh,m.en)+'">'+ringSvg(76,8,pp,m.c,"var(--sub)")+'<span class="rl"><span class="rk">'+T(m.zh,m.en)+'</span><b class="u-f17 u-w8 n">'+(v!=null?fmt(Math.round(v)):"–")+'</b><br><span class="u-f12 u-w6 muted">/ '+(g?fmt(Math.round(g)):"–")+' '+m.u+'</span></span></div>'}
+function ringDef(k,t){if(k==="p")return proteinRec(t);if(k==="veg")return 400;return null}
+function ringGoal(k,t){if(k==="p")return proteinNeed(t);if(k==="kcal")return +state.settings.gd>0?+state.settings.gd:null;const v=+((state.settings.dg||{})[k]);return v>0?v:ringDef(k,t)}
+function ringVal(k,t){if(k==="p")return proteinOf(t);if(k==="kcal"){const i=intakeOf(t),b=burnOfDate(t);return i!=null&&b!=null?b-i:null}const d=state.diet[t];if(!d||!d.items||!d.items.length||!d.items.some(it=>numVal(it[k])!=null))return null;return dietTotals(d)[k]}
+function ringHtml(t){const m=RING.find(r=>r.k===ringK()),v=ringVal(m.k,t),g=ringGoal(m.k,t),pp=v!=null&&g?Math.max(0,v)/g:0,sur=m.k==="kcal"&&v!=null&&v<0;
+  return '<div class="ring dring" id="protRing" data-act="ringnext" role="button" tabindex="0" aria-label="'+T(m.zh,m.en)+'">'+ringSvg(76,8,pp,m.c,"var(--sub)")+'<span class="rl"><span class="rk">'+T(m.zh,m.en)+'</span><b class="u-f17 u-w8 n'+(sur?' sur':'')+'">'+(v!=null?(sur?"+":"")+fmt(Math.abs(Math.round(v))):"–")+'</b><br><span class="u-f12 u-w6 muted">/ '+(g?fmt(Math.round(g)):"–")+' '+m.u+'</span></span></div>'}
 /* only the ring (and its word in the legend) changes; the rest of the page, the gap card's bricks among it, stays put */
 function ringSwap(){const r=$("#protRing");if(!r)return;const t=document.createElement("div");t.innerHTML=ringHtml(today());const n=t.firstElementChild;r.replaceWith(n);
-  const m=RING.find(x=>x.k===ringK()),lg=$("#ringLeg");if(lg)lg.innerHTML='<i style="background:'+m.c+'"></i>'+T(m.zh,m.en);
   animateRings(n.parentNode);holdOpen(n,()=>{ringHeld=Date.now();openTarget(ringK())})}
 function openTarget(k){if(k==="p"){openProtein();return}if(k==="kcal"){openGapGoal();return}const m=RING.find(r=>r.k===k),t=today(),def=ringDef(k,t),own=+((state.settings.dg||{})[k])>0?+state.settings.dg[k]:"";
   const S=p1Sheet(T(m.zh+"目标",m.en+" target"),'<label class="flabel">'+T("每天（"+m.u+"）","Per day ("+m.u+")")+'<input id="dgv" type="number" inputmode="numeric" step="1" min="0" value="'+own+'" placeholder="'+(def!=null?def:"")+'"></label>'
@@ -464,8 +463,6 @@ function renderDietView(){const v=$("#v-diet"),t=today();
   else if(tin!=null)hero+='<p class="eyebrow">'+T('今天 · 摄入','Today · intake')+'</p><div class="big">'+fmt(tin)+'<small>kcal</small></div><p class="u-f12 u-mt4 muted">'+T('消耗等手表同步','Burn waits for the watch')+(yg!=null?T(' · 昨天缺口 ',' · yesterday ')+fmt(yg):'')+'</p>';
   else hero+='<p class="eyebrow">'+T('今天','Today')+'</p><div class="u-f28 big">'+T('还没记','Nothing yet')+'</div><p class="u-f12 u-mt4 muted">'+(yg!=null?T('昨天'+(yg>=0?'缺口 ':'盈余 '),'Yesterday '+(yg>=0?'deficit ':'surplus '))+fmt(Math.abs(yg))+' kcal':T('点这里记一笔','Tap here to log'))+'</p>';
   hero+='</div>'+ringHtml(t)+'</div>';
-  if(tin!=null&&tb!=null){const mx=Math.max(tin,tb),m=RING.find(r=>r.k===ringK());hero+='<div class="ib"><i style="width:'+(tin/mx*100)+'%;background:var(--ink)"></i><i style="width:'+(Math.max(0,tb-tin)/mx*100)+'%;background:var(--good);opacity:.35"></i></div>'
-    +'<div class="legend"><span><i class="u-bg-ink"></i>'+T('摄入','Intake')+'</span><span><i class="u-bg-good u-o5"></i>'+T('缺口','Deficit')+'</span><span id="ringLeg" class="u-mla"><i style="background:'+m.c+'"></i>'+T(m.zh,m.en)+'</span></div>'}
   /* today's food under it: the first clear, then fading out from the second (CSS .tfood.long) */
   const its=((state.diet[t]||{}).items||[]).filter(it=>it&&(it.name||it.kcal));
   if(its.length&&!(its.length===1&&String(its[0].name||"").includes("当日合计")))hero+='<div class="tfood" data-act="day" data-d="'+t+'" role="button" tabindex="0" aria-label="'+T('今天的饮食','Today\'s food')+'">'
@@ -541,8 +538,8 @@ function mainStats(R){const m=mainEx(),t=today(),sets=m.custom?[]:setsOfMove(m.i
 function wkMon(d){return ymdAdd(d,-((dateObj(d).getDay()+6)%7))}
 function brickUnit(mx){return [1,2,5,10,20,25,50,100,200,500].find(u=>mx/u<=9)||1000}
 function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],dec=M.dec,S=mainStats(R);
-  const lab=R?T('过去 '+R+' 天','Last '+R+' days'):T('有史以来','All time'),f=v=>(+v).toFixed(dec);
-  const rate=S.per!=null?(S.per<1.5?T('每天 +'+f(1/S.per)+' '+u,'+'+f(1/S.per)+' '+u+' a day'):T('平均 '+Math.round(S.per)+' 天 +1','+1 every '+Math.round(S.per)+' days')):S.dir<0?T('在下降','Going down'):S.days.length>=3?T('持平','Holding'):'';
+  const lab=R?T('过去 '+R+' 日','Last '+R+' days'):T('有史以来','All time'),f=v=>(+v).toFixed(dec);
+  const rate=S.per!=null?(S.per<1.5?T('每天 +'+f(1/S.per)+' '+u,'+'+f(1/S.per)+' '+u+' a day'):T('平均 '+Math.round(S.per)+' 日 +1','+1 every '+Math.round(S.per)+' days')):S.dir<0?T('在下降','Going down'):S.days.length>=3?T('持平','Holding'):'';
   const head='<span class="tl"><i class="u-bg-pull"></i>'+mainName()+' · '+lab+gestHtml(1)+'</span>'
     +'<span class="tv">'+(S.top!=null?f(S.top)+'<small>'+u+'</small>':'–')+'</span>'
     +'<span class="td'+(S.dir>0?' u-c-good"':S.dir<0?' u-c-bad"':' muted"')+'>'+[S.total!=null&&S.days.length?T('共 '+fmt(S.total)+' '+u,fmt(S.total)+' '+u+' in all'):'',rate].filter(Boolean).join(' · ')+(S.days.length?'':T('这段时间还没有记录','Nothing logged in this time'))+'</span>';
@@ -567,9 +564,9 @@ function gapCardHtml(){const {from,to,days,gaps}=gapData();
     +'</section>'}
 /* the head of the gap card (and of the intake panel): the period, the total and its fat; tap it for the next period */
 function gapHeadHtml(inSheet){const {from,to,days,known,sum}=gapData(),R=gapR;
-  const label=R?T('过去 '+R+' 天','Last '+R+' days'):T('有记录以来 '+days.length+' 天','Since the first log · '+days.length+' days');
+  const label=(R?T('过去 '+R+' 日','Last '+R+' days'):T('有记录以来 '+days.length+' 日','Since the first log · '+days.length+' days'))+(known.length?(sum>=0?T(' · 总缺口',' · deficit'):T(' · 总盈余',' · surplus')):'');
   const w=known.length?fatWord(sum/7700,from,to):"about",word=(LANG==="en"?{about:"about ",high:"aggressive: ",low:"conservative: "}:{about:"约 ",high:"激进估计 ",low:"保守估计 "})[w];
-  return '<div class="row gaphead'+(inSheet?' ihead':'')+'" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 天',' · '+known.length+' logged'):'')+gestHtml(1)+'</p>'
+  return '<div class="row gaphead'+(inSheet?' ihead':'')+'" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 日',' · '+known.length+' logged'):'')+gestHtml(1)+'</p>'
     +'<div class="big'+(known.length&&sum<0?' sur':'')+'" aria-label="'+(sum>=0?T("缺口","deficit"):T("盈余","surplus"))+'">'+flapHtml(known.length?(sum>=0?"":"+")+fmt(Math.abs(sum)):"–")+'<small>kcal</small></div></div>'
     +(known.length?'<span class="pill gpill '+(sum>=0?"good":"bad")+'"><span>'+(w==="about"?word:'')+(Math.abs(sum)/7700).toFixed(2)+T(' kg 脂肪',' kg fat')+'</span>'+(w==="about"?'':'<small>'+word.replace(/[:：]?\s*$/,'')+'</small>')+'</span>':'')+'</div>'}
 /* per day over the same period (the days with a log): the average deficit or surplus, and the fat it comes to (7700 kcal a kg) */
@@ -750,7 +747,7 @@ const METRICS=[
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero); the days to the
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change since the first weight */
   {k:"dgap",name:T("每日缺口","Daily deficit"),unit:"kcal",c:"#FFB020",up:1,pts:()=>gapSeries(),dec:0,val:l=>signK(l.y),delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
-  {k:"eta",name:T("到目标体重","To goal weight"),unit:T("天","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
+  {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
   {k:"bf",name:T("体脂率","Body fat"),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,sub:T("估算","est."),delta:all=>deltaOf(METRICS.find(x=>x.k==="bf"),all,0)}];
 /* a deficit as the gap card writes it: less is −, more (a surplus) is + */
 function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
@@ -764,7 +761,7 @@ function etaDays(kg){if(kg<=0)return 0;const g=gap7();return g>0?Math.ceil(kg*77
 function etaNow(){const w=+state.settings.w;if(!(w>0))return null;const wt=avg7(wtMerged());if(!wt.length)return null;return etaDays(wt[wt.length-1].y-w)}
 function etaFat(){const t=+state.settings.fat;if(!(t>0))return null;const gap=gapAllTime();return etaDays(t-(gap?gap.s/7700:0))}
 function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+(n==null?'–':fmt(n))+'</b><small>'+lab+'</small></span>';
-  return '<span class="tl">'+T('按过去 7 日估算','At the last 7 days')+'</span>'+row(etaNow(),m.c,T('天到目标体重','days to goal weight'))+row(etaFat(),"var(--push)",T('天后达成减脂目标','days to fat-loss goal'))}
+  return '<span class="tl">'+T('按过去 7 日估算','At the last 7 days')+'</span>'+row(etaNow(),m.c,T('日到目标体重','days to goal weight'))+row(etaFat(),"var(--push)",T('日后达成减脂目标','days to fat-loss goal'))}
 /* body fat: today's from the 7-day average weight (Deurenberg, as for protein), and back in time as if every kg since was
    fat: fat then = fat now + (weight then − weight now) */
 function bfSeries(){const wt=avg7(wtMerged());if(!wt.length)return [];const p=profile(),h=(p.h||H_FALLBACK)/100,sx=p.sex==="m"?1:p.sex==="f"?0:.5,last=wt[wt.length-1];
@@ -787,7 +784,7 @@ function recent(pts,days){const t=dnum(today());return days?pts.filter(p=>p.x>t-
    (recent()), so the arrow always agrees with the line */
 function deltaOf(m,pts,days){days=days==null?30:days;if(pts.length<2)return "";const win=recent(pts,days),last=pts[pts.length-1],ref=win.length?win[0]:null;
   if(!ref||ref===last)return "";
-  const span=days?days+T(' 天',' days'):T('全部','all time');
+  const span=days?days+T(' 日',' days'):T('全部','all time');
   const d=last.y-ref.y;if(Math.abs(d)<(m.dec?.05:.5))return '<span class="td muted">'+span+T(' 持平',' flat')+'</span>';
   const good=(d>0)===!!m.up;return '<span class="td" style="color:'+(good?"var(--good)":"var(--bad)")+'">'+(d>0?"↑ ":"↓ ")+Math.abs(d).toFixed(m.dec)+' '+m.unit+' · '+span+'</span>'}
 /* privacy: a tap on the goal card's head flips it; the back shows BMI and waist-to-height instead of weight and
@@ -877,7 +874,7 @@ const M_RANGES=[7,14,30,60,90,0];
 function mVal(m,p){return m.val?m.val(p):p.y.toFixed(m.dec)}
 function metricSheet(k){const m=METRICS.find(x=>x.k===k);
   const draw=()=>{const all=m.pts(),pts=recent(all,chartRange),last=all[all.length-1],W=340,H=200,pad=14;
-    const nd=pts.length?dnum(today())-pts[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 天','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
+    const nd=pts.length?dnum(today())-pts[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 日','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
     const raw=m.raw?recent(m.raw(),chartRange):null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=pts.length?pts[0].x:0,px1=pts.length?pts[pts.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+m.c+'"></i>').join(""):'';
     const ticks=pts.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(+v).toFixed(m.dec)+'</b></span>').join(""):'';

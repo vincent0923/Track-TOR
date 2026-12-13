@@ -76,7 +76,7 @@ window.stravaSync=async()=>{if(!stravaOn()||busy)return "";busy=true;
     Object.entries(per).forEach(([d,s])=>setMetric(d,{sv:s}));
     put(LAST,String(Date.now()));lsSave();if(typeof renderAll==="function")renderAll();
     const n=Object.keys(per).length;
-    return T("Strava：","Strava: ")+(n?T(n+" 天有运动",n+(n>1?" days":" day")+" with workouts"):T("没有要算的运动","no workouts to count"))+(left?T("，还有 "+left+" 个下次同步",", "+left+" more next sync"):"")}
+    return T("Strava：","Strava: ")+(n?T(n+" 日有运动",n+(n>1?" days":" day")+" with workouts"):T("没有要算的运动","no workouts to count"))+(left?T("，还有 "+left+" 个下次同步",", "+left+" more next sync"):"")}
   catch(e){return T("Strava 没同步成：","Strava didn't sync: ")+e.message}
   finally{busy=false}};
 /* quietly, at most once an hour, a few seconds after opening */
@@ -91,7 +91,7 @@ const clean={svid:v=>(v.match(/\d{3,}/)||[""])[0],svsec:v=>(v.match(/[0-9a-f]{40
 function panel(){const t=tok(),last=+get(LAST)||0;
   const S=cur=p1Sheet("Strava",t
     ?srcHead(BRAND.strava,"Strava",SRC_ON()+(t.who?esc(t.who):'')+(last?(t.who?' · ':'')+new Date(last).toLocaleString(LANG==="en"?"en":"zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):''),
-        T("每次同步读最近 60 天的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算。断开（链条）要点两下，Strava 算进来的运动会去掉。","Each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting (the chain) takes two taps and takes Strava's workouts out of the burn."))
+        T("每次同步读最近 60 日的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算。断开（链条）要点两下，Strava 算进来的运动会去掉。","Each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting (the chain) takes two taps and takes Strava's workouts out of the burn."))
       +srcKeys([["data-svsync",ICON.sync,T("现在同步","Sync now"),1],["data-svoff data-hold",ICON.unlink,T("断开","Disconnect")]])
     /* not connected: step by step, for someone who has never seen a developer page */
     :'<ol class="steps">'

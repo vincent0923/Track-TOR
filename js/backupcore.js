@@ -54,13 +54,13 @@ async function decodeBackup(text){
   throw new Error("bad");
 }
 
-/* ---------- 每 5 天自动提醒备份进度（防浏览器清缓存丢数据） ---------- */
+/* ---------- 每 5 日自动提醒备份进度（防浏览器清缓存丢数据） ---------- */
 const BK_REMIND_K = LS + "-lastbackup";
 function lastBackupTs(){ try{ return parseInt(localStorage.getItem(BK_REMIND_K)||"0",10)||0; }catch(e){ return 0; } }
 function markBackedUp(){ try{ localStorage.setItem(BK_REMIND_K, String(Date.now())); }catch(e){} }
 function backupRemindDue(){
   const t = lastBackupTs();
-  if(!t){ markBackedUp(); return false; }   /* 第一次打开：从现在起算 5 天，不一上来就提醒 */
+  if(!t){ markBackedUp(); return false; }   /* 第一次打开：从现在起算 5 日，不一上来就提醒 */
   const days = (Date.now() - t) / 864e5;
   return days >= 5;
 }

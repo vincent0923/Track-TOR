@@ -182,7 +182,7 @@ function coinBadges(){
   const zNow=zz.length?zz.slice(-3).reduce((s,p)=>s+p.y,0)/Math.min(3,zz.length):null,g=gapAllTime(),fatNow=g?g.s/7700:0;
   return [
     {k:"train",ic:"dumbbell",name:T("出勤","Turn up"),what:T("每练完一次训练","Every finished session"),pts:done*10,have:done,unit:T("次",""),step:1,per:10},
-    {k:"week",ic:"flame",name:T("周连练","Weekly run"),what:T("一周练够 3 天；连着几周越给越多","3 training days in a week; more for each week in a row"),pts:weekPts,have:weeks,unit:T("周","wk"),step:1,per:30},
+    {k:"week",ic:"flame",name:T("周连练","Weekly run"),what:T("一周练够 3 日；连着几周越给越多","3 training days in a week; more for each week in a row"),pts:weekPts,have:weeks,unit:T("周","wk"),step:1,per:30},
     {k:"pr",ic:"pullup",name:T(mainEx().zh+"纪录",(mainEx().en||mainEx().zh)+" best"),what:T("训练里打勾的"+mainEx().zh+"单组每多 1 "+(mainEx().unit==="秒"?"秒（每 5 秒算 1）":"个"),"Each "+(mainEx().unit==="秒"?"5 s":"rep")+" more in your best "+(mainEx().en||mainEx().zh)+" set, ticked in training"),pts:(mainEx().unit==="秒"?Math.floor(pb/5):pb)*50,have:pb,unit:mainUnit(),step:1,per:50},
     {k:"fat",ic:"drop",name:T("减脂","Fat loss"),what:T("每减 0.5 kg 脂肪（估算和体重变化取小的）","Every 0.5 kg of fat (the smaller of the estimate and the weight trend)"),pts:Math.floor(fat/0.5)*50,have:+fat.toFixed(2),unit:"kg",step:0.5,per:50},
     {k:"waist",ic:"tape",name:T("腰围","Waist"),what:T("比第一次记录每少 1 cm","Every cm off since your first record"),pts:Math.floor(wd)*50,have:+wd.toFixed(1),unit:"cm",step:1,per:50},

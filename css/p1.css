@@ -103,8 +103,6 @@ h1,h2,h3,p{margin:0}
 @keyframes stripes{to{background-position:17px 0}}
 
 /* diet */
-.ib{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--sub);margin-top:12px}
-.ib i{display:block;height:100%}
 .legend{display:flex;gap:12px;margin-top:8px;font-size:12px;font-weight:600;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:4px}
 .legend i{width:8px;height:8px;border-radius:50%}
@@ -1159,7 +1157,9 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .ihead{margin-bottom:12px}
 .gavg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
 :root .gavg .gavgn{color:var(--good)}:root .gavg.sur .gavgn{color:var(--bad)}
+:root .gaphead .big{color:var(--good)}
 :root .gaphead .big.sur,:root .mhead .big.sur{color:var(--bad)}
+:root .dring .rl b.sur{color:var(--bad)}
 :root .tile .tv.sur{color:var(--bad)}
 .gavgn{margin:2px 0 0;font-family:var(--num);font-weight:700;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .gavgn small{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:4px}

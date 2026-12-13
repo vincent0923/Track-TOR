@@ -6,7 +6,7 @@
    heart rate). The kinds switched on (icon toggles) choose the sections. Nothing is stored but the range and the kinds
    last picked (tracktor-p1-boardr, tracktor-p1-boardk). */
 (function(){
-const RK=LS+"-p1-boardr",RANGES=[[30,T("30 天","30 days")],[90,T("90 天","90 days")],[365,T("一年","A year")],[0,T("全部","All")]];
+const RK=LS+"-p1-boardr",RANGES=[[30,T("30 日","30 days")],[90,T("90 日","90 days")],[365,T("一年","A year")],[0,T("全部","All")]];
 const getR=()=>{try{const v=+localStorage.getItem(RK);return RANGES.some(r=>r[0]===v)?v:30}catch(e){return 30}};
 const inR=(d,a,b)=>d&&d>=a&&d<=b;
 /* the first day anything was recorded */
@@ -49,12 +49,12 @@ function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K
     c.save();c.globalAlpha=.18;c.fillStyle=gr;c.beginPath();c.moveTo(Q[0][0],y+h);Q.forEach(q=>c.lineTo(q[0],q[1]));c.lineTo(Q[Q.length-1][0],y+h);c.closePath();c.fill();c.restore();
     c.strokeStyle=col;c.lineWidth=5;c.lineJoin="round";c.lineCap="round";c.beginPath();Q.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();
     const e=Q[Q.length-1];c.fillStyle=K.card;c.beginPath();c.arc(e[0],e[1],9,0,7);c.fill();c.lineWidth=5;c.stroke()};
-  const rangeTxt=()=>{const f=d=>{const o=dateObj(d);return o.getFullYear()+"."+(o.getMonth()+1)+"."+o.getDate()};return f(D.from)+" – "+f(D.to)+" · "+D.days+T(" 天"," days")};
+  const rangeTxt=()=>{const f=d=>{const o=dateObj(d);return o.getFullYear()+"."+(o.getMonth()+1)+"."+o.getDate()};return f(D.from)+" – "+f(D.to)+" · "+D.days+T(" 日"," days")};
   /* the sections, each with its height and how it's drawn */
   const S=[];
   S.push({h:200,draw:y=>{tx(T("薄g","bG"),P,y+44,"800 34px "+F,K.ac);tx(T("我的训练看板","My training board"),P,y+124,"800 68px "+F,K.ink);tx(rangeTxt(),P,y+178,"600 30px "+F,K.muted)}});
   const tw=(CW-G)/2,th=176;
-  if(has("train"))S.push({h:th*2+G,draw:y=>{[[T("训练","Sessions"),fmt(D.sess),T("次","")],[T("练了","Training days"),fmt(D.tdays),T("天","days")],
+  if(has("train"))S.push({h:th*2+G,draw:y=>{[[T("训练","Sessions"),fmt(D.sess),T("次","")],[T("练了","Training days"),fmt(D.tdays),T("日","days")],
       [T("完成","Sets done"),fmt(D.sets),T("组","sets")],[T("每周","A week"),(Math.round(D.perWeek*10)/10).toFixed(1),T("练","sessions")]].forEach(([l,v,u],i)=>{
       const x=P+(i%2)*(tw+G),yy=y+Math.floor(i/2)*(th+G);card(x,yy,tw,th);head(l,x+32,yy+56);big(v,u,x+32,yy+140,76)})}});
   /* the calendar: in a short range a month's page (a row a week, Monday first, the weekdays on top); in a longer one
@@ -84,7 +84,7 @@ function drawBoard(n,cats){const D=boardData(n),has=k=>!cats||cats.includes(k),K
   if(has("body")&&body.length){const bw=body.length>1?(CW-G)/2:CW;S.push({h:320,draw:y=>body.forEach(([l,s,u,col],i)=>{const x=P+i*(bw+G);card(x,y,bw,320);head(l,x+32,y+60);
     big(dec(s.b),u,x+32,y+140,64);const dv=s.b-s.a;tx(dv?sgn(dv)+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
   /* food: what was logged and the deficit it adds up to */
-  if(has("food")&&D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("天","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
+  if(has("food")&&D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("日","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
     if(D.food.gap!=null)cells.push([D.food.gap>=0?T("总缺口","Total deficit"):T("总盈余","Total surplus"),fmt(Math.abs(D.food.gap)),"kcal"],[D.food.gap>=0?T("约等于减脂","About this much fat"):T("约等于增重","About this much gained"),(Math.abs(D.food.gap)/7700).toFixed(1),"kg"]);
     const rows=Math.ceil(cells.length/2);S.push({h:96+rows*130,draw:y=>{card(P,y,CW,96+rows*130);head(T("饮食","Food"),P+32,y+60);
       cells.forEach(([l,v,u],i)=>{const x=P+32+(i%2)*(CW/2),yy=y+96+Math.floor(i/2)*130;tx(l,x,yy+30,"600 28px "+F,K.muted);big(v,u,x,yy+100,56,i===3&&D.food.gap>=0?K.good:K.ink)})}})}
