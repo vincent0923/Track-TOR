@@ -332,7 +332,8 @@
    "panel",
    "sh-*",
    "setlist",
-   "grab"
+   "grab",
+   "pull"
   ],
   "screen": true
  },

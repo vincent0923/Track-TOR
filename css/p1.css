@@ -148,6 +148,7 @@ h1,h2,h3,p{margin:0}
   transform:translateY(calc(100% + 60px));transition:transform .45s var(--ease);box-shadow:0 -10px 40px -10px rgba(0,0,0,.3)}
 .sheet.on .panel{transform:none}
 .grab{width:38px;height:5px;border-radius:999px;background:var(--seg);margin:0 auto 12px}
+.mask .sheet.pull>.grab{align-self:center;justify-self:center;flex:none;margin:-4px auto 8px}
 .sh-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .sh-h h3{font-size:20px;font-weight:800;letter-spacing:-.03em;flex:1}
 .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--seg)}

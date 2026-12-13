@@ -1059,14 +1059,19 @@ function smoothPanel(P,live){if(!P||P._smooth||typeof MutationObserver!=="functi
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains("mask")){const t=Date.now(),sh=n.querySelector(".sheet");if(sh)smoothPanel(sh,()=>n.isConnected&&Date.now()-t>450)}})))
     .observe(document.body,{childList:true})})();
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
-(function(){const pnl=$("#sheet .panel");let y0=null,dy=0;
+/* pulling a panel down from its top closes it: the main panel (#sheet) and every pop-up panel with nothing to save
+   (sheetPull: a handle on top, no ×; a panel that saves keeps × for leaving without saving) */
+function pullClose(pnl,close){let y0=null,dy=0;
   /* a drag that starts inside a list that scrolls on its own (the playlist grid) only scrolls it and never pulls the
      panel down; on the panel itself the pull starts only once it is scrolled to the top */
   const inner=t=>{for(let n=t;n&&n!==pnl;n=n.parentElement){if(n.scrollHeight>n.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};
   pnl.addEventListener("touchstart",e=>{y0=null;dy=0;if(inner(e.target))return;y0=pnl.scrollTop>0?-1:e.touches[0].clientY},{passive:true});
   pnl.addEventListener("touchmove",e=>{if(y0==null)return;const y=e.touches[0].clientY;if(pnl.scrollTop>0||y0<0){y0=pnl.scrollTop>0?-1:y;return}
     dy=Math.max(0,y-y0);pnl.style.transition="none";pnl.style.transform="translateY("+dy+"px)"},{passive:true});
-  pnl.addEventListener("touchend",()=>{if(y0==null)return;if(y0<0){y0=null;return}pnl.style.transition="";pnl.style.transform="";if(dy>90)closeSheet();y0=null})})();
+  pnl.addEventListener("touchend",()=>{if(y0==null)return;if(y0<0){y0=null;return}pnl.style.transition="";pnl.style.transform="";if(dy>90)close();y0=null})}
+pullClose($("#sheet .panel"),()=>closeSheet());
+function sheetPull(m,close){const s=m.querySelector(".sheet");if(!s)return;const x=s.querySelector(":scope > h3 [data-x],:scope > h3 [data-close],:scope > div > [data-close]");if(x)x.remove();
+  s.classList.add("pull");s.insertAdjacentHTML("afterbegin",'<div class="grab"></div>');m._close=close;pullClose(s,close)}
 /* going back: a settings panel closes to the menu it was opened from (SHEET_UP for sheets in the main panel,
    P1_BACK for the separate panels from js/p1settings.js); CUR_SHEET is the menu showing now */
 let SHEET_UP=null,CUR_SHEET=null,P1_BACK=null;

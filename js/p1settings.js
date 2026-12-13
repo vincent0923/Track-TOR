@@ -36,7 +36,7 @@ function sheet(title,body,actions,about){const m=document.createElement("div");m
     +'<div class="form-body">'+(about?'<div class="calc-msg theory" data-shabout hidden>'+about+'</div>':'')+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
   /* closing a panel opened from a settings menu goes back to that menu */
   document.body.appendChild(m);const close=()=>{m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask")){const f=P1_BACK;P1_BACK=null;f()}};
-  m.querySelector("[data-x]").addEventListener("click",close);
+  if(m.querySelector("[data-ok]"))m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
   const ib=m.querySelector("[data-shi]");if(ib)ib.addEventListener("click",()=>{const a=m.querySelector("[data-shabout]");a.hidden=!a.hidden;ib.setAttribute("aria-expanded",String(!a.hidden));buzz(6)});
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});m.addEventListener("click",e=>{if(e.target===m&&armed)close()});
   return {m,close,q:s=>m.querySelector(s)}}

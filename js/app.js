@@ -34,7 +34,7 @@ let backAt=0;const LEAVE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="curre
 try{const A=window.Capacitor.Plugins.App;A.addListener("backButton",()=>{
   const sm=document.querySelector(".smenu-mask");if(sm){sm.click();return}
   const masks=[...document.querySelectorAll("body>.mask")],m=masks[masks.length-1];
-  if(m){const x=m.querySelector("[data-x],[data-close]");if(x)x.click();else m.remove();return}
+  if(m){const x=m.querySelector("[data-x],[data-close]");if(x)x.click();else if(m._close)m._close();else m.remove();return}
   if(document.querySelector("#sheet.on")){closeSheet();return}
   if(typeof editCancel==="function"&&editCancel())return;
   if(document.querySelector(".focus.on")){if(typeof run!=="undefined"&&run&&!run.finished&&typeof focusLeave==="function")focusLeave();else if(typeof closeRun==="function")closeRun();return}

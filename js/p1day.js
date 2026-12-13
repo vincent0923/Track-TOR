@@ -39,7 +39,7 @@ function movePick(exclude,pick,title){title=title||T('加一个动作','Add a mo
   m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+title+'"><h3><span>'+title+'</span><button class="mini" type="button" data-x aria-label="'+T('关闭','Close')+'">'+CLOSE_ICON+'</button></h3>'
     +'<div class="mp-q"><input type="search" data-mq maxlength="15" enterkeyhint="done" placeholder="'+T('搜索，或写一个新动作','Search, or name a new move')+'" aria-label="'+T('动作名字','Name of the move')+'"></div>'
     +'<div class="form-body mp-list" role="listbox"></div></div>';
-  document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove();
+  document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove();sheetPull(m,close);
   const nm=c=>T(c[1],c[2]),row=c=>'<button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>';
   const paint=()=>{const q=inp.value.trim();let h="";
     if(!q){const R=all.filter(c=>c[5]===2),H=all.filter(c=>c[5]===1),C=all.filter(c=>!c[5]);
@@ -49,7 +49,6 @@ function movePick(exclude,pick,title){title=title||T('加一个动作','Add a mo
       h=hits.map(row).join("")+(exact?"":'<div class="mp-new"><span class="sp">+ 「'+esc(q)+'」</span><button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>')}
     list.innerHTML=h};
   paint();inp.addEventListener("input",paint);
-  m.querySelector("[data-x]").addEventListener("click",close);
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});
   m.addEventListener("click",e=>{if(e.target===m&&armed){close();return}
     const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;

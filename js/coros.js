@@ -379,7 +379,7 @@ function promptCorosToken(){
   regionSel.addEventListener("change", ()=>{ try{ localStorage.setItem(COROS_REGION_K, regionSel.value); }catch(e){} });
   const regionIssuer = ()=>COROS_REGIONS[regionSel.value];
   const close = ()=>{ mask.remove(); };
-  mask.querySelector("[data-close]").addEventListener("click", close);
+  sheetPull(mask, close);
   mask.addEventListener("click", e=>{ if(e.target===mask) close(); });
 
   /* 自动授权主流程 */
