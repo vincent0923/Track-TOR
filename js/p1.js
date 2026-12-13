@@ -818,7 +818,7 @@ const METRICS=[
   {k:"prot",why:"prot",name:T("蛋白质","Protein"),unit:"g",c:"var(--sleep)",up:1,pts:()=>protSeries(),dec:0,goal:()=>proteinNeed(today()),head:p=>{if(!p.length)return null;const av=Math.round(p.reduce((a,q)=>a+q.y,0)/p.length),g=Math.round(proteinNeed(today())||0);return {big:fmt(av)+'<small>'+T('g/日','g/day')+'</small>',delta:g?'<span class="td">'+T('目标 ','Goal ')+fmt(g)+' g/'+T('日','day')+'</span>':''}}},
   {k:"freq",name:T("训练频率","Training"),unit:"",c:"var(--pull)",plain:1,pts:()=>[]},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
-  {k:"bf",name:T("体脂率变化 · 估算","Body-fat change · est."),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,all:1,val:l=>arrV(l.y,1)}];
+  {k:"bf",name:T("体脂率变化 · 估算","Body-fat change · est."),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:2,all:1,val:l=>arrV(l.y,2)}];
 /* a change in weight or body fat: an arrow and the size, green going down, red going up (never + or −); unit after */
 function arrV(v,dec,u){if(v==null)return '–';const r=+Math.abs(v).toFixed(dec),c=r===0?"":v<0?"var(--good)":"var(--bad)";
   return '<span'+(c?' style="color:'+c+'"':'')+'>'+(r===0?'':'<i class="arw">'+(v<0?'↓':'↑')+'</i>')+r.toFixed(dec)+(u?'<small>'+u+'</small>':'')+'</span>'}
@@ -980,8 +980,8 @@ function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(
   const base=(P,p)=>{if(!p.length)return 0;const i=P.indexOf(p[0]);return i>0?P[i-1].y:0};
   const one=(pts,b0,col,u,name)=>{if(pts.length<2)return '<p class="eyebrow">'+name+'</p><p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
     const W=340,H=150,pad=14,ys=pts.map(q=>q.y),lo=Math.min(...ys),hi=Math.max(...ys),Y=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
-    const ticks=[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+Y(v).toFixed(2)+'%"><b>'+arrV(v,1)+'</b></span>').join("");
-    return '<div><p class="eyebrow">'+name+'</p><div class="big">'+arrV(pts[pts.length-1].y-b0,1,u)+'</div></div>'
+    const ticks=[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+Y(v).toFixed(2)+'%"><b>'+arrV(v,2)+'</b></span>').join("");
+    return '<div><p class="eyebrow">'+name+'</p><div class="big">'+arrV(pts[pts.length-1].y-b0,2,u)+'</div></div>'
       +'<div class="chart mchart" role="img" aria-label="'+name+'">'+ticks+lineSvg(pts,W,H,col,"",pad,[lo,hi])+'</div>'
       +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'};
   panelBack=bfSheet;openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'

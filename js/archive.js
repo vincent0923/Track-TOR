@@ -104,7 +104,7 @@ function archiveMd(o){o=o||{};const cats=new Set(o.cats||ARCH_CATS.map(c=>c[0]))
   try{const mx=mainEx(),mn=T(mx.zh,mx.en||mx.zh),u=mx.unit?U(mx.unit):"";li(T("主项","Main lift"),mn);if(s0.p!=null)li(T("主项目标","Main lift goal"),T("单组 "+s0.p+" "+u,s0.p+" "+u+" in one set"))}catch(e){}
   [["w",T("目标体重","Goal weight"),"kg"],["z",T("目标腰围","Goal waist"),"cm"]].forEach(([k,l,u])=>{if(s0[k]!=null)li(l,s0[k]+" "+u)});
   /* the fat goal is kilograms of fat to lose (the calorie gap since the first food log, 7700 kcal a kg), not a body-fat percentage */
-  if(s0.fat!=null){let g=null;try{g=gapAllTime()}catch(e){}const now=g?(g.s/7700).toFixed(1):null;
+  if(s0.fat!=null){let g=null;try{g=gapAllTime()}catch(e){}const now=g?(g.s/7700).toFixed(2):null;
     li(T("目标减脂","Fat-loss goal"),T("减掉 "+s0.fat+" kg 脂肪（不是体脂率；按记饮食以来累计的热量缺口算，7700 千卡约 1 kg"+(now!=null?"，现在约 "+now+" kg":"")+"）",
       "lose "+s0.fat+" kg of fat (not a body-fat percentage; counted from the calorie gap since food logging began, 7700 kcal ≈ 1 kg"+(now!=null?"; about "+now+" kg so far":"")+")"))}
   if(L.length)md+="## "+T("个人资料和目标","Profile and goals")+"\n\n"+L.join("\n")+"\n\n";
