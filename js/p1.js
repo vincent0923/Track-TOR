@@ -442,19 +442,34 @@ function arrHtml(id,html){const ed=arrEdit===id,{shown,hidden}=arrList(id);
   return '<div class="dtiles'+(ed?' editing':'')+'" data-arr="'+id+'">'+shown.map(m=>'<div class="dtile" data-k="'+m.k+'">'+html[m.k]()+(ed?'<span class="tx" data-act="arrhide" data-arr="'+id+'" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>').join("")+'</div>'
     +(ed?'<div class="tilebar">'+(hidden.length?'<button class="fsreset" data-act="arradd" data-arr="'+id+'" aria-label="'+T('加回卡片','Add a card back')+'">'+ICON.plus+'</button>':'')+'<button class="fsreset" data-act="arrdone" data-arr="'+id+'" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'')}
 function arrSave(id,c){state.settings[ARR[id].key]=c;lsSave()}
-function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;let tm=0,drag=null;
+/* dragging a card to a new place while arranging (Stats tiles, a page's cards): the card follows the finger in a
+   frame loop; the cards it passes slide aside (FLIP) instead of jumping; held near the top or bottom edge the page
+   scrolls along, faster the closer the finger, so a card can go anywhere on a long page */
+function scrollerOf(el){for(let n=el.parentElement;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==="auto"||o==="scroll")&&n.scrollHeight>n.clientHeight+2)return n}return document.scrollingElement}
+function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
+  const put=()=>{d.t.style.transform=(o.y?"translateY("+(d.py-d.y)+"px)":"translate("+(d.px-d.x)+"px,"+(d.py-d.y)+"px)")+" scale("+(o.y?1.02:1.04)+")"};
+  const swap=()=>{d.t.style.pointerEvents="none";const h=document.elementFromPoint(d.px,d.py),ot=h&&h.closest(sel);d.t.style.pointerEvents="";
+    if(!ot||ot===d.t||!box.contains(ot))return;const before=o.before(ot,d.px,d.py),ref=before?ot:ot.nextSibling;if(ref===d.t||ref===d.t.nextSibling&&!before)return;
+    const sib=[...box.querySelectorAll(sel)].filter(x=>x!==d.t),r0=new Map(sib.map(x=>[x,x.getBoundingClientRect()])),a=d.t.getBoundingClientRect();
+    box.insertBefore(d.t,ref);const b=d.t.getBoundingClientRect();d.x+=b.left-a.left;d.y+=b.top-a.top;put();buzz(6);
+    sib.forEach(x=>{const p=r0.get(x),q=x.getBoundingClientRect(),dx=p.left-q.left,dy=p.top-q.top;if(dx||dy)x.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"})})};
+  const loop=()=>{raf=0;if(!d)return;const s=sc(),win=s===document.scrollingElement,R=win?{top:0,bottom:innerHeight}:s.getBoundingClientRect(),dock=$(".dock"),bot=Math.min(R.bottom,dock?dock.getBoundingClientRect().top:R.bottom),E=80;
+    let v=0;if(d.py<R.top+E)v=-Math.min(1,(R.top+E-d.py)/E);else if(d.py>bot-E)v=Math.min(1,(d.py-(bot-E))/E);
+    if(v){const b0=s.scrollTop;s.scrollTop+=v*v*Math.sign(v)*18;const dd=s.scrollTop-b0;if(dd){d.y-=dd;d.dirty=1}}
+    if(d.dirty){d.dirty=0;put();swap()}raf=requestAnimationFrame(loop)};
+  box.addEventListener("pointermove",e=>{if(!d)return;d.px=e.clientX;d.py=e.clientY;if(Math.hypot(d.px-d.x0,d.py-d.y0)>6)d.moved=true;d.dirty=1});
+  const end=()=>{if(!d)return;const t=d.t,moved=d.moved;d=null;cancelAnimationFrame(raf);raf=0;t.classList.remove("drag");t.style.transform="";if(moved){fsEatClick();o.done()}};
+  box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end);
+  return e=>{const t=e.target.closest(sel);e.preventDefault();d={t,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,px:e.clientX,py:e.clientY,moved:false,dirty:0,sc:scrollerOf(box)};
+    t.setPointerCapture(e.pointerId);t.classList.add("drag");raf=requestAnimationFrame(loop)}}
+function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;let tm=0;
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(!t||e.target.closest(".tx")||e.target.closest("#protRing"))return;
     if(arrEdit!==id){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);buzz(18);SFX.tap();fsEatClick();ARR[id].render()},500);
       const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
       const off=()=>{["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel))};["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel));return}
-    e.preventDefault();drag={t,y:e.clientY,moved:false};t.setPointerCapture(e.pointerId);t.classList.add("drag")});
-  box.addEventListener("pointermove",e=>{if(!drag)return;const dy=e.clientY-drag.y;if(Math.abs(dy)>6)drag.moved=true;drag.t.style.transform="translateY("+dy+"px) scale(1.02)";
-    drag.t.style.pointerEvents="none";const o=document.elementFromPoint(e.clientX,e.clientY),ot=o&&o.closest(".dtiles .dtile");drag.t.style.pointerEvents="";
-    if(ot&&ot!==drag.t&&box.contains(ot)){const rb=ot.getBoundingClientRect(),before=e.clientY<rb.top+rb.height/2,r1=drag.t.getBoundingClientRect();box.insertBefore(drag.t,before?ot:ot.nextSibling);
-      const r2=drag.t.getBoundingClientRect();drag.y+=r2.top-r1.top;drag.t.style.transform="translateY("+(e.clientY-drag.y)+"px) scale(1.02)";buzz(6)}});
-  const end=()=>{if(!drag)return;const t=drag.t,moved=drag.moved;drag=null;t.classList.remove("drag");t.style.transform="";
-    if(moved){fsEatClick();const c=arrCfg(id),keys=[...box.querySelectorAll(".dtile")].map(x=>x.dataset.k);c.order=keys.concat(c.order.filter(k=>!keys.includes(k)));arrSave(id,c)}};
-  box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end)}
+    go(e)});
+  const go=dragSort(box,".dtiles .dtile",{y:1,before:(ot,x,y)=>{const rb=ot.getBoundingClientRect();return y<rb.top+rb.height/2},
+    done:()=>{const c=arrCfg(id),keys=[...box.querySelectorAll(".dtile")].map(x=>x.dataset.k);c.order=keys.concat(c.order.filter(k=>!keys.includes(k)));arrSave(id,c)}})}
 function renderDietView(){const v=$("#v-diet"),t=today();
   const tin=intakeOf(t),tb=burnOfDate(t),gap=tin!=null&&tb!=null?tb-tin:null;
   const y=ymdAdd(t,-1),yg=dietGapOf(y);
@@ -849,23 +864,16 @@ function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>h
 function blankHold(e,card){const hit=e.target.closest('[data-act],button,a,input,select,textarea,label,[role=button],.bricks,.fs-peek');
   return !hit||!card.contains(hit)||hit===card}
 function tileSave(cfg){state.settings.tiles=cfg;lsSave()}
-function tileBind(){const box=$("#v-prog .bento");if(!box)return;let tm=0,drag=null;
+function tileBind(){const box=$("#v-prog .bento");if(!box)return;let tm=0;
   /* long-press to edit */
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".tile");if(!t||e.target.closest(".tx"))return;
     if(!tileEdit){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);buzz(18);SFX.tap();fsEatClick();renderProgView()},500);
       const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
       const off=()=>{["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel))};["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel));return}
     /* editing: drag a tile to a new place */
-    e.preventDefault();const r0=t.getBoundingClientRect();drag={t,x:e.clientX,y:e.clientY,moved:false};t.setPointerCapture(e.pointerId);t.classList.add("drag")});
-  box.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;
-    drag.t.style.transform="translate("+dx+"px,"+dy+"px) scale(1.04)";drag.t.style.pointerEvents="none";
-    const o=document.elementFromPoint(e.clientX,e.clientY),ot=o&&o.closest(".bento .tile");drag.t.style.pointerEvents="";
-    if(ot&&ot!==drag.t){const rb=ot.getBoundingClientRect(),before=e.clientY<rb.top+rb.height/2&&(ot.classList.contains("wide")||e.clientX<rb.left+rb.width/2||e.clientY<rb.top+rb.height/3);
-      const r1=drag.t.getBoundingClientRect();box.insertBefore(drag.t,before?ot:ot.nextSibling);const r2=drag.t.getBoundingClientRect();drag.x+=r2.left-r1.left;drag.y+=r2.top-r1.top;
-      drag.t.style.transform="translate("+(e.clientX-drag.x)+"px,"+(e.clientY-drag.y)+"px) scale(1.04)";buzz(6)}});
-  const end=()=>{if(!drag)return;const t=drag.t,moved=drag.moved;drag=null;t.classList.remove("drag");t.style.transform="";
-    if(moved){fsEatClick();const c=tileCfg(),keys=[...box.querySelectorAll(".tile")].map(x=>x.dataset.k);c.order=keys.concat(c.order.filter(k=>!keys.includes(k)));tileSave(c)}};
-  box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end)}
+    go(e)});
+  const go=dragSort(box,".bento .tile",{before:(ot,x,y)=>{const rb=ot.getBoundingClientRect();return y<rb.top+rb.height/2&&(ot.classList.contains("wide")||x<rb.left+rb.width/2||y<rb.top+rb.height/3)},
+    done:()=>{const c=tileCfg(),keys=[...box.querySelectorAll(".tile")].map(x=>x.dataset.k);c.order=keys.concat(c.order.filter(k=>!keys.includes(k)));tileSave(c)}})}
 function tileAddSheet(){const {hidden}=tileList();
   openSheet('<div class="sh-h"><h3>'+T('加回图表','Add a chart back')+'</h3></div><div class="setlist">'
     +hidden.map(m=>'<button class="opt" data-act="tshow" data-k="'+m.k+'"><i class="kd" style="background:'+m.c+'"></i><span class="sp">'+m.name+'</span>'+ICON.plus+'</button>').join("")+'</div>')}

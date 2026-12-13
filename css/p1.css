@@ -514,7 +514,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .tile .etar small{grid-column:2;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .bento.editing .tile{animation:wiggle .32s ease-in-out infinite alternate;touch-action:none;position:relative;user-select:none;-webkit-user-select:none}
 .bento.editing .tile:nth-child(2n){animation-delay:-.16s}
-.bento.editing .tile.drag{animation:none;z-index:5;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:none}
+.bento.editing .tile.drag{animation:none;z-index:5;will-change:transform;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:none}
 @keyframes wiggle{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 .tile .tx{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .tile .tx svg{width:12px;height:12px}
@@ -1175,7 +1175,7 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .dtiles .dtile{position:relative}
 .dtiles.editing .dtile{animation:wiggle .32s ease-in-out infinite alternate;touch-action:none;user-select:none;-webkit-user-select:none}
 .dtiles.editing .dtile:nth-child(2n){animation-delay:-.16s}
-.dtiles.editing .dtile.drag{animation:none;z-index:5;transition:none}
+.dtiles.editing .dtile.drag{animation:none;z-index:5;will-change:transform;transition:none}
 .dtiles.editing .dtile>*:not(.tx){pointer-events:none}
 .dtile .tx{position:absolute;top:-7px;left:-7px;z-index:3;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .dtile .tx svg{width:12px;height:12px}
