@@ -1154,6 +1154,7 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .gavg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
 :root .gavg .gavgn{color:var(--good)}:root .gavg.sur .gavgn{color:var(--bad)}
 :root .gaphead .big.sur{color:var(--bad)}
+:root .tile .tv.sur{color:var(--bad)}
 .gavgn{margin:2px 0 0;font-family:var(--num);font-weight:700;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .gavgn small{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:4px}
 /* the Diet page's cards: tap Today for its log; the ring steps through what it shows; a hold arranges the cards */
@@ -1613,3 +1614,6 @@ html.vt-page main{view-transition-name:page}
 .lycands .opt.busy{animation:busyGlow .9s ease-in-out infinite alternate}
 .lyok{display:grid;place-items:center;flex:none;color:var(--ac)}
 .lyok svg{width:20px;height:20px}
+/* the head of a worked-out tile steps its period: a touch area of 44 around the small words */
+.tile .tl[data-act]{position:relative;cursor:pointer}
+.tile .tl[data-act]::after{content:"";position:absolute;inset:-12px -8px}
