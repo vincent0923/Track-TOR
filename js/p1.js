@@ -567,6 +567,11 @@ function gapHeadHtml(inSheet){const {from,to,days,known,sum}=gapData(),R=gapR;
   return '<div class="row gaphead'+(inSheet?' ihead':'')+'" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 天',' · '+known.length+' logged'):'')+gestHtml(1)+'</p>'
     +'<div class="big">'+flapHtml(known.length?(sum>=0?"":"+")+fmt(Math.abs(sum)):"–")+'<small>kcal '+(sum>=0?T("缺口","deficit"):T("盈余","surplus"))+'</small></div></div>'
     +(known.length?'<span class="pill gpill '+(sum>=0?"good":"bad")+'"><span>'+(w==="about"?word:'')+(Math.abs(sum)/7700).toFixed(2)+T(' kg 脂肪',' kg fat')+'</span>'+(w==="about"?'':'<small>'+word.replace(/[:：]?\s*$/,'')+'</small>')+'</span>':'')+'</div>'}
+/* per day over the same period (the days with a log): the average deficit or surplus, and the fat it comes to (7700 kcal a kg) */
+function gapAvgHtml(){const {known,sum}=gapData();if(!known.length)return "";const avg=sum/known.length,g=Math.abs(avg)/7.7,dn=avg>=0;
+  const cell=(lab,num,unit)=>'<div><p class="eyebrow">'+lab+'</p><p class="gavgn">'+num+'<small>'+unit+'</small></p></div>';
+  return '<div class="gavg">'+cell(dn?T('日均缺口','Daily deficit'):T('日均盈余','Daily surplus'),fmt(Math.round(Math.abs(avg))),'kcal')
+    +cell(dn?T('日均减脂','Fat lost a day'):T('日均增脂','Fat gained a day'),fmt(Math.round(g)),T('克','g'))+'</div>'}
 /* tap the head of the gap card to step through 7, 14, 30 days and since the first log (the figure turns over like a
    split-flap board); hold the card for intake against burn, day by day, in a panel with the same periods */
 let gapHeld=0;
@@ -590,7 +595,7 @@ function intakeSvg(days,W,H){const L=34,R=10,TP=10,B=22,pts=days.map(d=>{const a
   return {svg:'<svg class="isvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+T('摄入与消耗','Intake vs burn')+'" font-size="9" fill="var(--muted)">'+g+'</svg>',pts,x,step,L}}
 function openIntake(){const draw=()=>{const {days}=gapData(),ch=intakeSvg(days,340,210);
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+T('摄入与消耗','Intake vs burn')+'</h3></div>'
-      +gapHeadHtml(true)
+      +gapHeadHtml(true)+gapAvgHtml()
       +'<div class="chart ichart" id="ichart">'+ch.svg+'<span class="tip" id="itip"></span></div>'
       +'<div class="u-mt8 legend"><span><i class="u-bg-ink"></i>'+T('摄入','Intake')+'</span><span><i class="u-bg-good"></i>'+T('消耗','Burn')+'</span><span><i class="u-bg-muted"></i>'+T('基础代谢','BMR')+'</span></div>';
     const el=$("#ichart"),tip=$("#itip"),xh=el.querySelector(".ixh");
