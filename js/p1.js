@@ -565,13 +565,14 @@ function gapHeadHtml(inSheet){const {from,to,days,known,sum}=gapData(),R=gapR;
   const label=R?T('过去 '+R+' 天','Last '+R+' days'):T('有记录以来 '+days.length+' 天','Since the first log · '+days.length+' days');
   const w=known.length?fatWord(sum/7700,from,to):"about",word=(LANG==="en"?{about:"about ",high:"aggressive: ",low:"conservative: "}:{about:"约 ",high:"激进估计 ",low:"保守估计 "})[w];
   return '<div class="row gaphead'+(inSheet?' ihead':'')+'" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 天',' · '+known.length+' logged'):'')+gestHtml(1)+'</p>'
-    +'<div class="big">'+flapHtml(known.length?(sum>=0?"":"+")+fmt(Math.abs(sum)):"–")+'<small>kcal '+(sum>=0?T("缺口","deficit"):T("盈余","surplus"))+'</small></div></div>'
+    +'<div class="big'+(known.length&&sum<0?' sur':'')+'" aria-label="'+(sum>=0?T("缺口","deficit"):T("盈余","surplus"))+'">'+flapHtml(known.length?(sum>=0?"":"+")+fmt(Math.abs(sum)):"–")+'<small>kcal</small></div></div>'
     +(known.length?'<span class="pill gpill '+(sum>=0?"good":"bad")+'"><span>'+(w==="about"?word:'')+(Math.abs(sum)/7700).toFixed(2)+T(' kg 脂肪',' kg fat')+'</span>'+(w==="about"?'':'<small>'+word.replace(/[:：]?\s*$/,'')+'</small>')+'</span>':'')+'</div>'}
 /* per day over the same period (the days with a log): the average deficit or surplus, and the fat it comes to (7700 kcal a kg) */
-function gapAvgHtml(){const {known,sum}=gapData();if(!known.length)return "";const avg=sum/known.length,g=Math.abs(avg)/7.7,dn=avg>=0;
-  const cell=(lab,num,unit)=>'<div><p class="eyebrow">'+lab+'</p><p class="gavgn">'+num+'<small>'+unit+'</small></p></div>';
-  return '<div class="gavg">'+cell(dn?T('日均缺口','Daily deficit'):T('日均盈余','Daily surplus'),fmt(Math.round(Math.abs(avg))),'kcal')
-    +cell(dn?T('日均减脂','Fat lost a day'):T('日均增脂','Fat gained a day'),fmt(Math.round(g)),T('克','g'))+'</div>'}
+function gapAvgHtml(){const {known,sum}=gapData();if(!known.length)return "";const avg=sum/known.length,g=Math.abs(avg)/7.7,dn=avg>=0,sg=dn?"−":"+";
+  /* no words for deficit or surplus: the sign and the colour say it (green less, red more) */
+  const cell=(num,unit,say)=>'<p class="gavgn" aria-label="'+say+'">'+sg+num+'<small>'+unit+'</small></p>';
+  return '<p class="eyebrow">'+T('日均','A day')+'</p><div class="gavg'+(dn?'':' sur')+'">'+cell(fmt(Math.round(Math.abs(avg))),'kcal',dn?T('日均缺口','Daily deficit'):T('日均盈余','Daily surplus'))
+    +cell(fmt(Math.round(g)),T('克脂肪','g fat'),dn?T('日均减脂','Fat lost a day'):T('日均增脂','Fat gained a day'))+'</div>'}
 /* tap the head of the gap card to step through 7, 14, 30 days and since the first log (the figure turns over like a
    split-flap board); hold the card for intake against burn, day by day, in a panel with the same periods */
 let gapHeld=0;

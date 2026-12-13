@@ -1152,7 +1152,9 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .ichart{position:relative}.ichart .isvg{display:block;width:100%;height:auto;overflow:visible;touch-action:none}
 .ihead{margin-bottom:12px}
 .gavg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
-.gavgn{margin:2px 0 0;font-family:var(--num);font-weight:700;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+:root .gavg .gavgn{color:var(--good)}:root .gavg.sur .gavgn{color:var(--bad)}
+:root .gaphead .big.sur{color:var(--bad)}
+.gavgn{margin:2px 0 0;font-family:var(--num);font-weight:700;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .gavgn small{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:4px}
 /* the Diet page's cards: tap Today for its log; the ring steps through what it shows; a hold arranges the cards */
 .dtoday{cursor:pointer;border-radius:12px;-webkit-user-select:none;user-select:none}
