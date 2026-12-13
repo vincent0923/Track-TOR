@@ -11,7 +11,7 @@ async function clipCopy(t){try{await navigator.clipboard.writeText(t);return tru
 /* a connected data source's panel (COROS, Strava, Health Connect): its mark, name and state in one line with the
    "i" for the explanation, then its actions as round icon keys (srcKeys: [attr, icon, label, accent]) */
 const SRC_ON=()=>'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>';window.SRC_ON=SRC_ON;
-function srcHead(mark,name,state,about){return '<div class="srchead">'+mark+'<span class="sp"><b>'+esc(name)+'</b><span class="muted">'+state+'</span></span><button class="mini info" type="button" data-srci aria-expanded="false" aria-label="'+T("说明","About")+'">i</button></div><p class="calc-msg theory" data-srcabout hidden>'+about+'</p>'}
+function srcHead(mark,name,state,about){return '<div class="srchead">'+mark+'<span class="sp"><b>'+esc(name)+'</b><span class="muted">'+state+'</span></span><button class="mini info" type="button" data-srci aria-expanded="false" aria-label="'+T("说明","About")+'">'+ICON.info+'</button></div><p class="calc-msg theory" data-srcabout hidden>'+about+'</p>'}
 function srcKeys(keys){return '<div class="srckeys">'+keys.map(([a,ic,l,ac])=>'<button class="srckey'+(ac?' ac':'')+'" type="button" '+a+' aria-label="'+esc(l)+'" title="'+esc(l)+'">'+ic+'</button>').join("")+'</div>'}
 function srcBind(S){const b=S.q("[data-srci]"),p=S.q("[data-srcabout]");if(b&&p)b.addEventListener("click",()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));buzz(6)})}
 window.srcHead=srcHead;window.srcKeys=srcKeys;window.srcBind=srcBind;
@@ -32,7 +32,7 @@ document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matc
 const SAVE=SAVE_ICON;   /* save and close: a disk, everywhere in the app */
 /* about: the panel's explanation, if it has one; it waits behind an "i" next to the close key */
 function sheet(title,body,actions,about){const m=document.createElement("div");m.className="mask";
-  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span>'+(about?'<button class="mini info" type="button" data-shi aria-expanded="false" aria-label="'+T("说明","About")+'">i</button>':'')+'<button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
+  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span>'+(about?'<button class="mini info" type="button" data-shi aria-expanded="false" aria-label="'+T("说明","About")+'">'+ICON.info+'</button>':'')+'<button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
     +'<div class="form-body">'+(about?'<div class="calc-msg theory" data-shabout hidden>'+about+'</div>':'')+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
   /* closing a panel opened from a settings menu goes back to that menu */
   document.body.appendChild(m);const close=()=>{m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask")){const f=P1_BACK;P1_BACK=null;f()}};

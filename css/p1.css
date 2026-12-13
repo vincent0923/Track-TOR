@@ -443,7 +443,8 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .exwrap .exl{margin:12px 0 0}
 .planlead{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
 .planlead p{flex:1;font-size:13px;line-height:1.5}
-.planlead .info,.mask .info{font-size:13px;font-weight:800;font-style:italic;font-family:Georgia,serif}
+.mini.more svg{transition:transform .4s var(--spring)}
+.mini.more[aria-expanded="true"] svg{transform:rotate(180deg)}
 .planlead .info[aria-expanded="true"],.mask .info[aria-expanded="true"]{background:var(--ac-soft);color:var(--ac-text)}
 .theory{display:grid;gap:8px;padding:16px;border-radius:16px;background:var(--sub);margin-bottom:12px;font-size:13px;line-height:1.55}
 .theory b{display:block;font-weight:800;margin-bottom:2px}
