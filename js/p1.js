@@ -832,6 +832,23 @@ function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=
     +'<div class="theory" hidden>'+th.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join("")+'</div>')}
 /* the fat-loss tile, both estimates: fat lost from the all-time calorie gap (7700 kcal a kg, as on the goal ring) and the
    body-fat change from the weight */
+/* the fat-loss sheet: the same two estimates as charts, one above the other on one time axis (two charts, not two y
+   axes): fat lost (kg, from the calorie gap) and the body-fat change (%); the period line steps 7/14/30/60/90/all, only
+   periods the data reaches; "all" to start */
+let bfR=0;
+function fatSeries(){const ks=Object.keys(state.diet).sort(),out=[];if(!ks.length)return out;let c=0;for(let d=ks[0];d<today();d=ymdAdd(d,1)){const g=dietGapOf(d);if(g!=null)c+=g;out.push({date:d,x:dnum(d),y:-c/7700})}return out}
+function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(),t=dnum(today()),cut=p=>bfR?p.filter(q=>q.x>=t-bfR):p,a=cut(A),b=cut(B);
+  const span=a.length?a[a.length-1].x-a[0].x+1:0,lab=bfR?T('过去 '+bfR+' 日','Last '+bfR+' days'):T('全部','All time')+(span>0?T('（'+fmt(span)+' 日）',' ('+fmt(span)+' days)'):'');
+  const base=(P,p)=>{if(!p.length)return 0;const i=P.indexOf(p[0]);return i>0?P[i-1].y:0};
+  const one=(pts,b0,col,u,name)=>{if(pts.length<2)return '<p class="eyebrow">'+name+'</p><p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
+    const W=340,H=150,pad=14,ys=pts.map(q=>q.y),lo=Math.min(...ys),hi=Math.max(...ys),Y=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
+    const ticks=[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+Y(v).toFixed(2)+'%"><b>'+arrV(v,1)+'</b></span>').join("");
+    return '<div><p class="eyebrow">'+name+'</p><div class="big">'+arrV(pts[pts.length-1].y-b0,1,u)+'</div></div>'
+      +'<div class="chart mchart" role="img" aria-label="'+name+'">'+ticks+lineSvg(pts,W,H,col,"",pad,[lo,hi])+'</div>'
+      +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'};
+  openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3></div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'
+    +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="u-mt16"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat')))}
+function bfStep(){const p=fatSeries(),t=dnum(today()),R=M_RANGES;let i=R.indexOf(bfR);do i=(i+1)%R.length;while(R[i]&&R[i]>R[0]&&!(p.length&&t-p[0].x>=R[i]));bfR=R[i];bfSheet()}
 function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><i style="background:'+c+'"></i><b class="tv">'+arrV(v,1,u)+'</b>'+(lab?'<small>'+lab+'</small>':'')+'</span>';
   const gap=gapAllTime(),bf=bfSeries();
   return '<span class="tl">'+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)","kg","")+row(bf.length>1?bf[bf.length-1].y:null,m.c,"%",T('体脂率','Body fat'))}
@@ -901,7 +918,7 @@ function tileList(){const c=tileCfg(),off=k=>{const s=state.settings.sync;return
   const all=METRICS.filter(m=>!off(m.k)).slice().sort((a,b)=>pos(a.k)-pos(b.k));
   return {shown:all.filter(m=>!c.hidden.includes(m.k)),hidden:all.filter(m=>c.hidden.includes(m.k))}}
 function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
-  const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';if(m.k==="bf")return '<button class="tile plain eta" data-act="metric" data-k="bf">'+bfHtml(m)+(tileEdit?'<span class="tx" data-act="thide" data-k="bf" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';if(m.k==="eta")return '<button class="tile plain eta" data-act="eta" data-k="eta">'+etaHtml(m)+(tileEdit?'<span class="tx" data-act="thide" data-k="eta" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';const all=m.pts(),pts=m.all?all:recent(all,30),last=all[all.length-1];
+  const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';if(m.k==="bf")return '<button class="tile plain eta" data-act="bfs" data-k="bf">'+bfHtml(m)+(tileEdit?'<span class="tx" data-act="thide" data-k="bf" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';if(m.k==="eta")return '<button class="tile plain eta" data-act="eta" data-k="eta">'+etaHtml(m)+(tileEdit?'<span class="tx" data-act="thide" data-k="eta" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';const all=m.pts(),pts=m.all?all:recent(all,30),last=all[all.length-1];
     /* only the chart opens the full chart; a tile with no chart yet opens on a tap anywhere */
     const ch=pts.length>1,tag=ch||m.plain?'div':'button';
     if(m.k==="dgap")return '<div class="tile" data-k="dgap"><span class="dgh" data-act="dgapr" role="button" aria-label="'+T('换天数','Change the period')+'">'+dgHead(m)+'</span>'
@@ -1317,6 +1334,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
   else if(a==="inbox"){inboxOpen()}
   else if(a==="dgapr"){if(tileEdit)return;SFX.tap();buzz(6);dgStep()}
+  else if(a==="bfs"){if(tileEdit)return;bfR=0;bfSheet()}
+  else if(a==="bfr"){SFX.tap();buzz(6);bfStep()}
   else if(a==="eta"){if(tileEdit)return;etaN=14;etaSheet()}
   else if(a==="etan"){etaN=ETA_NS[(ETA_NS.indexOf(etaN)+1)%ETA_NS.length];SFX.tap();buzz(6);etaSheet()}
   else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=mk&&mk.all?0:30;if(!mRangeOk(mk,chartRange))chartRange=0;metricSheet(b.dataset.k)}
