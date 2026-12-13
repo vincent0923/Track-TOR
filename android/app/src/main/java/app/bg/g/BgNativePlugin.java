@@ -26,6 +26,58 @@ public class BgNativePlugin extends Plugin {
             call.resolve();
         });
     }
+    /* the page behind an open panel, as one still picture: a CSS blur over the whole page is redone on every frame
+       something moves (a scrolling panel, the rain), which a phone's GPU can't keep up with at 60. This copies what the
+       web view shows at a quarter size, blurs it (three box passes ≈ a gaussian), and hands it back as a JPEG; the page
+       then shows it in place of the live blurred layers */
+    @PluginMethod
+    public void backdrop(PluginCall call) {
+        final int rad = Math.max(1, call.getInt("r", 3));
+        getActivity().runOnUiThread(() -> {
+            try {
+                android.view.View v = getBridge().getWebView();
+                int[] at = new int[2]; v.getLocationInWindow(at);
+                int w = v.getWidth(), h = v.getHeight();
+                if (w <= 0 || h <= 0) { call.reject("size"); return; }
+                final android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(Math.max(1, w / 4), Math.max(1, h / 4), android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Rect src = new android.graphics.Rect(at[0], at[1], at[0] + w, at[1] + h);
+                android.view.PixelCopy.request(getActivity().getWindow(), src, bm, res -> {
+                    if (res != android.view.PixelCopy.SUCCESS) { call.reject("copy"); return; }
+                    new Thread(() -> {
+                        try {
+                            boxBlur(bm, rad); boxBlur(bm, rad); boxBlur(bm, rad);
+                            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                            bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 80, o);
+                            JSObject r = new JSObject();
+                            r.put("data", android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP));
+                            call.resolve(r);
+                        } catch (Exception e) { call.reject("blur"); }
+                    }).start();
+                }, new android.os.Handler(android.os.Looper.getMainLooper()));
+            } catch (Exception e) { call.reject("copy"); }
+        });
+    }
+    /* one box-blur pass, rows then columns (running sums), in place */
+    private static void boxBlur(android.graphics.Bitmap b, int r) {
+        int w = b.getWidth(), h = b.getHeight(); int[] px = new int[w * h], out = new int[w * h];
+        b.getPixels(px, 0, w, 0, 0, w, h);
+        for (int pass = 0; pass < 2; pass++) {
+            int[] in = pass == 0 ? px : out, to = pass == 0 ? out : px;
+            int lines = pass == 0 ? h : w, len = pass == 0 ? w : h;
+            for (int l = 0; l < lines; l++) {
+                int sa = 0, sr = 0, sg = 0, sb = 0, n = 0;
+                for (int i = -r; i <= r; i++) { int k = Math.min(len - 1, Math.max(0, i)); int c = in[pass == 0 ? l * w + k : k * w + l];
+                    sa += c >>> 24; sr += (c >> 16) & 255; sg += (c >> 8) & 255; sb += c & 255; n++; }
+                for (int i = 0; i < len; i++) {
+                    to[pass == 0 ? l * w + i : i * w + l] = ((sa / n) << 24) | ((sr / n) << 16) | ((sg / n) << 8) | (sb / n);
+                    int a0 = Math.max(0, i - r), a1 = Math.min(len - 1, i + r + 1);
+                    int c0 = in[pass == 0 ? l * w + a0 : a0 * w + l], c1 = in[pass == 0 ? l * w + a1 : a1 * w + l];
+                    sa += (c1 >>> 24) - (c0 >>> 24); sr += ((c1 >> 16) & 255) - ((c0 >> 16) & 255); sg += ((c1 >> 8) & 255) - ((c0 >> 8) & 255); sb += (c1 & 255) - (c0 & 255);
+                }
+            }
+        }
+        b.setPixels(px, 0, w, 0, 0, w, h);
+    }
     /* how far the camera cut-out reaches into the page while in full screen (CSS px; 0 otherwise), see MainActivity */
     @PluginMethod
     public void cut(PluginCall call) {

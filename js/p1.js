@@ -87,6 +87,7 @@ function applyMode(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}
   const th=themeOwned(state.settings.theme)?state.settings.theme:DEF_THEME,fix=(THEMES.find(x=>x.id===th)||{}).fix,
     dark=fix?fix==="dark":m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches),de=document.documentElement;
   de.dataset.mode=dark?"dark":"light";de.dataset.theme=th;{const b=(THEMES.find(x=>x.id===th)||{}).base;if(b)de.dataset.base=b;else delete de.dataset.base}if((THEMES.find(x=>x.id===th)||{}).gloss)de.dataset.gloss="";else delete de.dataset.gloss;if((THEMES.find(x=>x.id===th)||{}).lamp){de.dataset.lamp="";setTimeout(()=>{if(typeof lampSync==="function")lampSync(true)},0)}else delete de.dataset.lamp;if(fix)de.dataset.fixed="";else delete de.dataset.fixed;if(fix||(THEMES.find(x=>x.id===th)||{}).lit)de.dataset.lit="";else delete de.dataset.lit;if((THEMES.find(x=>x.id===th)||{}).ipod)de.dataset.ipod="";else delete de.dataset.ipod;
+  if(typeof dimShotOff==="function"&&de.classList.contains("snap"))dimShotOff();
   iconApply();const tc=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||(dark?"#070A10":"#F1F1EC");document.querySelector('meta[name="theme-color"]').content=tc;appBars(tc,dark)}
 applyMode();matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyMode);
 /* the light on the materials stays where it is (the tilt-following light was dropped); its old setting goes */
@@ -1237,7 +1238,21 @@ window.themeRegLive=reg=>{THEMES.splice(0,THEMES.length,...reg.themes);TH_V=reg.
 /* html.dim while a panel is open (the page behind goes out of focus), html.dim2 when a panel sits on the bottom sheet,
    .under on a panel with another on top: kept here instead of body:has(…) in the styles */
 function sheetDim(){const sh=document.getElementById("sheet"),M=[...document.body.children].filter(e=>e.classList.contains("mask")),on=!!(sh&&sh.classList.contains("on")),de=document.documentElement;
-  de.classList.toggle("dim",on||M.length>0);de.classList.toggle("dim2",on&&M.length>0);M.forEach((m,i)=>m.classList.toggle("under",i<M.length-1))}
+  const was=de.classList.contains("dim"),now=on||M.length>0;
+  de.classList.toggle("dim",now);de.classList.toggle("dim2",on&&M.length>0);M.forEach((m,i)=>m.classList.toggle("under",i<M.length-1));
+  if(now&&!was)dimShot();else if(!now&&was)dimShotOff()}
+/* in the app the page behind a panel is one still blurred picture (BgNative.backdrop), not a live CSS blur: a phone redoes
+   a full-screen blur on every frame anything moves (the panel scrolling, the rain), which drops it to 40–50 fps. The
+   picture is taken as the panel starts to rise (it only covers what the panel will cover anyway); until it arrives, and
+   in the PWA, the CSS blur stands in */
+let DIM_N=0;
+function dimShot(){const P=IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative;if(!P||!P.backdrop)return;const n=++DIM_N;
+  P.backdrop({r:2}).then(r=>{if(n!==DIM_N||!r||!r.data||!document.documentElement.classList.contains("dim"))return;
+    const url="data:image/jpeg;base64,"+r.data,im=new Image();
+    im.onload=()=>{if(n!==DIM_N||!document.documentElement.classList.contains("dim"))return;
+      let el=document.getElementById("dimShot");if(!el){el=document.createElement("div");el.id="dimShot";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
+      el.style.backgroundImage="url("+url+")";document.documentElement.classList.add("snap")};im.src=url}).catch(()=>{})}
+function dimShotOff(){DIM_N++;document.documentElement.classList.remove("snap");const el=document.getElementById("dimShot");if(el)el.style.backgroundImage=""}
 if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim);const go=()=>{mo.observe(document.body,{childList:true});const sh=document.getElementById("sheet");if(sh)mo.observe(sh,{attributes:true,attributeFilter:["class"]});sheetDim()};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 function openSheet(html){$("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null}
 /* closing goes back up a level when the panel came from a menu; hard=true just closes (opening a separate panel) */
