@@ -36,6 +36,7 @@ try{const A=window.Capacitor.Plugins.App;A.addListener("backButton",()=>{
   const masks=[...document.querySelectorAll("body>.mask")],m=masks[masks.length-1];
   if(m){const x=m.querySelector("[data-x],[data-close]");if(x)x.click();else m.remove();return}
   if(document.querySelector("#sheet.on")){closeSheet();return}
+  if(typeof editCancel==="function"&&editCancel())return;
   if(document.querySelector(".focus.on")){if(typeof run!=="undefined"&&run&&!run.finished&&typeof focusLeave==="function")focusLeave();else if(typeof closeRun==="function")closeRun();return}
   if(typeof cur!=="undefined"&&cur!=="train"){show("train",true);return}
   /* nothing left to go back to: a second back within a second leaves; the first only shows the leave mark */

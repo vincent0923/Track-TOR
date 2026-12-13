@@ -233,7 +233,8 @@
  "tile": {
   "zh": "数据卡",
   "own": [
-   "tile"
+   "tile",
+   "plain"
   ]
  },
  "bricks": {

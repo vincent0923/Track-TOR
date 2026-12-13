@@ -504,6 +504,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .dark .fsreset{color:var(--on-dark,#fff);background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.12)}
 .addrow{display:flex;justify-content:flex-end;margin-top:8px}
 /* progress tiles in edit mode */
+.tile.plain{align-content:start}
 .bento.editing .tile{animation:wiggle .32s ease-in-out infinite alternate;touch-action:none;position:relative;user-select:none;-webkit-user-select:none}
 .bento.editing .tile:nth-child(2n){animation-delay:-.16s}
 .bento.editing .tile.drag{animation:none;z-index:5;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);transition:none}
@@ -1153,7 +1154,7 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .ihead{margin-bottom:12px}
 .gavg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
 :root .gavg .gavgn{color:var(--good)}:root .gavg.sur .gavgn{color:var(--bad)}
-:root .gaphead .big.sur{color:var(--bad)}
+:root .gaphead .big.sur,:root .mhead .big.sur{color:var(--bad)}
 :root .tile .tv.sur{color:var(--bad)}
 .gavgn{margin:2px 0 0;font-family:var(--num);font-weight:700;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .gavgn small{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:4px}

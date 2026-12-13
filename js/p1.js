@@ -430,7 +430,7 @@ function openTarget(k){if(k==="p"){openProtein();return}const m=RING.find(r=>r.k
    ttiles for Training) */
 const ARR={diet:{key:"dtiles",view:"#v-diet",cards:[{k:"today",zh:"今天",en:"Today"},{k:"gap",zh:"热量缺口",en:"Calorie gap"},{k:"arch",zh:"归档",en:"Archive"}],render:()=>renderDietView()},
   train:{key:"ttiles",view:"#v-train",cards:[{k:"hero",zh:"训练",en:"Training"},{k:"cal",zh:"日历",en:"Calendar"}],render:()=>renderTrainView()}};
-let arrEdit=null;
+let arrEdit=null,arrSnap=null;
 function arrCfg(id){const t=state.settings[ARR[id].key]||{};return {order:t.order||[],hidden:t.hidden||[]}}
 function arrList(id){const c=arrCfg(id),D=ARR[id].cards,pos=k=>{const i=c.order.indexOf(k);return i<0?100+D.findIndex(m=>m.k===k):i},all=D.slice().sort((a,b)=>pos(a.k)-pos(b.k));
   return {shown:all.filter(m=>!c.hidden.includes(m.k)),hidden:all.filter(m=>c.hidden.includes(m.k))}}
@@ -440,7 +440,7 @@ function arrHtml(id,html){const ed=arrEdit===id,{shown,hidden}=arrList(id);
 function arrSave(id,c){state.settings[ARR[id].key]=c;lsSave()}
 function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;let tm=0,drag=null;
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(!t||e.target.closest(".tx")||e.target.closest("#protRing"))return;
-    if(arrEdit!==id){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;arrEdit=id;buzz(18);SFX.tap();fsEatClick();ARR[id].render()},500);
+    if(arrEdit!==id){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);buzz(18);SFX.tap();fsEatClick();ARR[id].render()},500);
       const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
       const off=()=>{["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel))};["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel));return}
     e.preventDefault();drag={t,y:e.clientY,moved:false};t.setPointerCapture(e.pointerId);t.classList.add("drag")});
@@ -571,8 +571,8 @@ function gapHeadHtml(inSheet){const {from,to,days,known,sum}=gapData(),R=gapR;
 function gapAvgHtml(){const {known,sum}=gapData();if(!known.length)return "";const avg=sum/known.length,g=Math.abs(avg)/7.7,dn=avg>=0,sg=dn?"−":"+";
   /* no words for deficit or surplus: the sign and the colour say it (green less, red more) */
   const cell=(num,unit,say)=>'<p class="gavgn" aria-label="'+say+'">'+sg+num+'<small>'+unit+'</small></p>';
-  return '<p class="eyebrow">'+T('日均','A day')+'</p><div class="gavg'+(dn?'':' sur')+'">'+cell(fmt(Math.round(Math.abs(avg))),'kcal',dn?T('日均缺口','Daily deficit'):T('日均盈余','Daily surplus'))
-    +cell(fmt(Math.round(g)),T('克脂肪','g fat'),dn?T('日均减脂','Fat lost a day'):T('日均增脂','Fat gained a day'))+'</div>'}
+  return '<p class="eyebrow">'+T('日均','A day')+'</p><div class="gavg'+(dn?'':' sur')+'">'+cell(fmt(Math.round(Math.abs(avg))),T('kcal/日','kcal/day'),dn?T('日均缺口','Daily deficit'):T('日均盈余','Daily surplus'))
+    +cell(fmt(Math.round(g)),T('克脂肪/日','g fat/day'),dn?T('日均减脂','Fat lost a day'):T('日均增脂','Fat gained a day'))+'</div>'}
 /* tap the head of the gap card to step through 7, 14, 30 days and since the first log (the figure turns over like a
    split-flap board); hold the card for intake against burn, day by day, in a panel with the same periods */
 let gapHeld=0;
@@ -744,30 +744,26 @@ const METRICS=[
   {k:"rhr",name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero); the days to the
      weight goal at the average deficit of the last R days; the body-fat change over R days. A tap on the head steps R */
-  {k:"dgap",name:T("每日缺口","Daily deficit"),unit:"kcal",c:"#FFB020",up:1,pts:()=>gapSeries(),dec:0,val:l=>signK(l.y),delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' kcal</span>'}},
-  {k:"eta",name:T("到目标体重","To goal weight"),unit:T("天","days"),c:"var(--sleep)",up:0,pts:()=>etaSeries(),dec:0,cyc:"eta",
-    delta:()=>{const r=etaNow();if(!r)return '<span class="td muted">'+(+state.settings.w>0?T("缺口不够","No deficit to go on"):T("先定目标体重","Set a goal weight"))+'</span>';const dt=dateObj(ymdAdd(today(),r.n));
-      return '<span class="td muted">'+(dt.getMonth()+1)+'.'+dt.getDate()+' · '+T('按 '+etaR+' 天','by '+etaR+' days')+'</span>'}},
+  {k:"dgap",name:T("每日缺口","Daily deficit"),unit:"kcal",c:"#FFB020",up:1,pts:()=>gapSeries(),dec:0,val:l=>signK(l.y),delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
+  {k:"eta",name:T("到目标体重","To goal weight"),unit:T("天","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
   {k:"bf",name:T("体脂率","Body fat"),unit:"%",c:"var(--push)",up:0,pts:()=>bfSeries(),dec:1,cyc:"bf",sub:T("估算","est."),delta:all=>deltaOf(METRICS.find(x=>x.k==="bf"),all,bfR)}];
 /* a deficit as the gap card writes it: less is −, more (a surplus) is + */
 function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
 /* every day with a food log: its deficit */
 function gapSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const g=dietGapOf(d);return g==null?null:{date:d,x:dnum(d),y:Math.round(g)}}).filter(Boolean)}
 /* days to the weight goal on a day: the 7-day average weight then, at the average deficit over the R days before it (every kg
-   lost counted as fat, 7700 kcal a kg). etaR steps through 3, 7 (the default), 14, 30, 60, 90 days */
-const ETA_R=[3,7,14,30,60,90];let etaR=7;
+   lost counted as fat, 7700 kcal a kg), at the last 7 days' average deficit */
 function etaAt(d){const w=+state.settings.w;if(!(w>0))return null;const wt=avg7(wtMerged()).filter(p=>p.date<=d),cur=wt.length?wt[wt.length-1].y:null;if(cur==null||cur<=w)return null;
-  const k=[];for(let i=0;i<etaR;i++){const g=dietGapOf(ymdAdd(d,-i));if(g!=null)k.push(g)}if(!k.length)return null;const g=k.reduce((a,b)=>a+b,0)/k.length;
+  const k=[];for(let i=0;i<7;i++){const g=dietGapOf(ymdAdd(d,-i));if(g!=null)k.push(g)}if(!k.length)return null;const g=k.reduce((a,b)=>a+b,0)/k.length;
   return g>0?{n:Math.ceil((cur-w)*7700/g),g}:null}
 function etaNow(){return etaAt(ymdAdd(today(),-1))}
-function etaSeries(){const out=[],to=ymdAdd(today(),-1);for(let i=89;i>=0;i--){const d=ymdAdd(to,-i),r=etaAt(d);if(r)out.push({date:d,x:dnum(d),y:r.n})}return out}
 /* body fat: today's from the 7-day average weight (Deurenberg, as for protein), and back in time as if every kg since was
    fat: fat then = fat now + (weight then − weight now). bfR steps through 3 … 90 days and all time; 30 by default */
 const BF_R=[3,7,14,30,60,90,0];let bfR=30;
 function bfSeries(){const wt=avg7(wtMerged());if(!wt.length)return [];const p=profile(),h=(p.h||H_FALLBACK)/100,sx=p.sex==="m"?1:p.sex==="f"?0:.5,last=wt[wt.length-1];
   const bf0=Math.min(45,Math.max(5,1.2*last.y/(h*h)+.23*ageAtDate(last.date)-10.8*sx-5.4))/100,fat=last.y*bf0;
   return wt.map(q=>({date:q.date,x:q.x,y:Math.max(0,(fat+(q.y-last.y))/q.y*100)}))}
-function tileCyc(k){if(k==="eta")etaR=ETA_R[(ETA_R.indexOf(etaR)+1)%ETA_R.length];else bfR=BF_R[(BF_R.indexOf(bfR)+1)%BF_R.length];SFX.tap();buzz(6);renderProgView()}
+function tileCyc(k){bfR=BF_R[(BF_R.indexOf(bfR)+1)%BF_R.length];SFX.tap();buzz(6);renderProgView()}
 function smoothPath(P){if(!P.length)return "";let d="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);if(P.length<2)return d;
   const n=P.length,s=[],t=new Array(n).fill(0);for(let i=0;i<n-1;i++){const h=P[i+1][0]-P[i][0];s.push(h?(P[i+1][1]-P[i][1])/h:0)}
   t[0]=s[0];t[n-1]=s[n-2];for(let i=1;i<n-1;i++)t[i]=s[i-1]*s[i]<=0?0:3*(s[i-1]+s[i])/((2*s[i]+s[i-1])/s[i-1]+(s[i]+2*s[i-1])/s[i]);
@@ -817,12 +813,15 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null&&g.k!=="gap")milestone(g.k,pct*100,g.n);
     /* the daily deficit: the last 7 days' average against the goal; a surplus shows with a + */
-    if(g.k==="gap"&&g.cur!=null)g.show=(g.cur<0?"+":"")+fmt(Math.abs(g.cur))+" kcal";
+    if(g.k==="gap"&&g.cur!=null)g.show=(g.cur<0?"+":"")+fmt(Math.abs(g.cur))+" "+T("kcal/日","kcal/day");
     return '<button data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
       +'<span><span class="gn">'+g.n+'</span><br><span class="gv n">'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span></span></button>'}).join("")+'</div></section>'}
 /* tiles: long-press one to edit (drag to reorder, × to hide; the floating + brings hidden ones back, ✓ finishes).
    settings.tiles = {order:[k…], hidden:[k…]}; a COROS item switched off in sync settings stays hidden too. */
-let tileEdit=false;
+let tileEdit=false,tileSnap=null;
+/* Android's back while arranging (here or a page's cards): put back what was there when arranging began and stop */
+function editCancel(){if(tileEdit){state.settings.tiles=JSON.parse(tileSnap);if(!state.settings.tiles)delete state.settings.tiles;lsSave();tileEdit=false;SFX.tap();renderProgView();return true}
+  if(arrEdit){const id=arrEdit,c=JSON.parse(arrSnap);if(c)state.settings[ARR[id].key]=c;else delete state.settings[ARR[id].key];lsSave();arrEdit=null;SFX.tap();ARR[id].render();return true}return false}
 function tileCfg(){const t=state.settings.tiles||{};return {order:t.order||[],hidden:t.hidden||[]}}
 function tileList(){const c=tileCfg(),off=k=>{const s=state.settings.sync;return s&&s[{sleep:"sleep",hrv:"hrv",rhr:"rhr"}[k]]===false};
   const pos=k=>{const i=c.order.indexOf(k);return i<0?100+METRICS.findIndex(m=>m.k===k):i};
@@ -831,11 +830,11 @@ function tileList(){const c=tileCfg(),off=k=>{const s=state.settings.sync;return
 function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
   const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';const all=m.pts(),pts=recent(all,30),last=all[all.length-1];
     /* only the chart opens the full chart; a tile with no chart yet opens on a tap anywhere */
-    const ch=pts.length>1,tag=ch?'div':'button';
+    const ch=pts.length>1,tag=ch||m.plain?'div':'button';
     const head=m.cyc?' data-act="tcyc" data-k="'+m.k+'" role="button" aria-label="'+T('换时间范围','Change the period')+'"':'',cv=m.k==="eta"?etaNow():null;
-    return '<'+tag+' class="tile'+(m.wide?" wide":"")+'"'+(ch?'':' data-act="metric"')+' data-k="'+m.k+'"><span class="tl"'+head+'><i style="background:'+m.c+'"></i>'+m.name+(m.sub?' · '+m.sub:'')+(m.cyc?gestHtml(1):'')+'</span>'
+    return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"'+(m.k==="eta"&&!cv?' aria-label="'+(+state.settings.w>0?T("缺口不够","No deficit to go on"):T("先定目标体重","Set a goal weight"))+'"':'')+'><span class="tl"'+head+'><i style="background:'+m.c+'"></i>'+m.name+(m.sub?' · '+m.sub:'')+(m.cyc?gestHtml(1):'')+'</span>'
       +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(m.k==="eta"?(cv?fmt(cv.n)+'<small>'+m.unit+'</small>':'–'):last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
-      +(m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>')
+      +(m.plain?'':m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>')
       +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark")+'</span>':'')
       +(tileEdit?'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+tag+'>'}).join("");
   v.innerHTML=goalsHtml()+'<div class="bento'+(tileEdit?' editing':'')+'">'+tiles+'</div>'
@@ -853,7 +852,7 @@ function tileSave(cfg){state.settings.tiles=cfg;lsSave()}
 function tileBind(){const box=$("#v-prog .bento");if(!box)return;let tm=0,drag=null;
   /* long-press to edit */
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".tile");if(!t||e.target.closest(".tx"))return;
-    if(!tileEdit){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;tileEdit=true;buzz(18);SFX.tap();fsEatClick();renderProgView()},500);
+    if(!tileEdit){if(!blankHold(e,t))return;clearTimeout(tm);const x=e.clientX,y=e.clientY;tm=setTimeout(()=>{tm=0;tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);buzz(18);SFX.tap();fsEatClick();renderProgView()},500);
       const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
       const off=()=>{["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel))};["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel));return}
     /* editing: drag a tile to a new place */
@@ -875,6 +874,7 @@ let chartRange=30;
    a finger along the chart reads each day into the figure, a line and a dot marking it. Logging or syncing is an icon
    beside the title */
 const M_RANGES=[7,14,30,60,90,0];
+function mVal(m,p){return m.val?m.val(p):p.y.toFixed(m.dec)}
 function metricSheet(k){const m=METRICS.find(x=>x.k===k);
   const draw=()=>{const all=m.pts(),pts=recent(all,chartRange),last=all[all.length-1],W=340,H=200,pad=14;
     const lab=chartRange?T('过去 '+chartRange+' 天','Last '+chartRange+' days'):T('全部','All time');
@@ -883,7 +883,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const ticks=pts.length>1?[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+yOf(v).toFixed(2)+'%"><b>'+(+v).toFixed(m.dec)+'</b></span>').join(""):'';
     const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
     $("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3></div>'
-      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig">'+(last?last.y.toFixed(m.dec):"–")+'<small>'+m.unit+'</small></div><div id="mDelta">'+(last?deltaOf(m,all,chartRange):'')+'</div></div>'
+      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'" id="mBig">'+(last?mVal(m,last):"–")+'<small>'+m.unit+'</small></div><div id="mDelta">'+(m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div></div>'
       +(pts.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+pts[0].y).toFixed(m.dec)+" → "+(+pts[pts.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'
         +'<div class="row mfoot"><span class="pill">'+T('最低 ','Low ')+lo.toFixed(m.dec)+'</span><span class="pill">'+T('最高 ','High ')+hi.toFixed(m.dec)+'</span><span class="pill">'+pts.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
@@ -896,9 +896,9 @@ function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=Math.min(...xs),x1=Mat
   const show=e=>{const r=el.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,fx=x0+(cx/r.width)*(x1-x0);
     const best=near(raw||pts,fx);if(best===shown)return;shown=best;clearTimeout(tm);
     const px=(best.x-x0)/((x1-x0)||1)*100;cur.style.left=dot.style.left=px+"%";dot.style.top=o.yOf(best.y)+"%";el.classList.add("on");
-    L.textContent=dayLabel(best.date);B.innerHTML=best.y.toFixed(m.dec)+'<small>'+m.unit+'</small>';
+    L.textContent=dayLabel(best.date);B.innerHTML=mVal(m,best)+'<small>'+m.unit+'</small>';B.classList.toggle("sur",m.k==="dgap"&&best.y<0);
     if(raw){const a=near(pts,best.x);D.innerHTML='<span class="td muted">'+T('7 日均 ','7-day avg ')+a.y.toFixed(m.dec)+' '+m.unit+'</span>';D.style.visibility=""}else D.style.visibility="hidden";buzz(3)};
-  const back=()=>{clearTimeout(tm);clearTimeout(hold);tm=setTimeout(()=>{shown=null;el.classList.remove("on");L.textContent=o.lab;B.innerHTML=(o.last?o.last.y.toFixed(m.dec):"–")+'<small>'+m.unit+'</small>';D.innerHTML=o.last?deltaOf(m,m.pts(),chartRange):'';D.style.visibility=""},1500)};
+  const back=()=>{clearTimeout(tm);clearTimeout(hold);tm=setTimeout(()=>{shown=null;el.classList.remove("on");L.textContent=o.lab;B.innerHTML=(o.last?mVal(m,o.last):"–")+'<small>'+m.unit+'</small>';B.classList.toggle("sur",m.k==="dgap"&&!!o.last&&o.last.y<0);D.innerHTML=m.delta?m.delta(m.pts()):o.last?deltaOf(m,m.pts(),chartRange):'';D.style.visibility=""},1500)};
   el.addEventListener("pointerdown",e=>{try{el.setPointerCapture(e.pointerId)}catch(err){}sx=e.clientX;sy=e.clientY;show(e);
     /* a hold on a day opens that day's record to change it (manual metrics only) */
     clearTimeout(hold);if(rec)hold=setTimeout(()=>{const d=shown&&shown.date;if(!d)return;buzz(18);SFX.tap();openRecord(rec,d,()=>{if(metricSheet.redraw&&$("#chart"))metricSheet.redraw()})},HOLD_MS)});
