@@ -411,14 +411,14 @@ function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+
    one's daily target (settings.pg for protein, settings.dg[k] for the rest; blank follows the default where there is one).
    The last one is the day's calorie gap (burn less intake) against a daily deficit goal (settings.gd, kcal): a fixed
    intake makes no sense when the burn moves with each day's exercise; a surplus shows with a + in red */
-const RING=[{k:"p",zh:"蛋白质",en:"Protein",u:"g",c:"var(--sleep)"},{k:"c",zh:"碳水",en:"Carbs",u:"g",c:"var(--third)"},{k:"f",zh:"脂肪",en:"Fat",u:"g",c:"var(--pull)"},{k:"veg",zh:"蔬菜",en:"Veg",u:"g",c:"var(--good)"},{k:"kcal",zh:"热量缺口",en:"Calorie gap",u:"kcal",c:"var(--good)"}];
+const RING=[{k:"p",zh:"蛋白质",en:"Protein",u:"g",c:"var(--sleep)"},{k:"c",zh:"碳水",en:"Carbs",u:"g",c:"var(--third)"},{k:"f",zh:"脂肪",en:"Fat",u:"g",c:"var(--pull)"},{k:"veg",zh:"蔬菜",en:"Veg",u:"g",c:"var(--good)"},{k:"kcal",zh:"缺口",en:"Gap",u:"kcal",c:"var(--good)"}];
 let ringHeld=0;
 function ringK(){let k="p";try{k=localStorage.getItem(PK+"ring")||"p"}catch(e){}return RING.some(r=>r.k===k)?k:"p"}
 function ringDef(k,t){if(k==="p")return proteinRec(t);if(k==="veg")return 400;return null}
 function ringGoal(k,t){if(k==="p")return proteinNeed(t);if(k==="kcal")return +state.settings.gd>0?+state.settings.gd:null;const v=+((state.settings.dg||{})[k]);return v>0?v:ringDef(k,t)}
 function ringVal(k,t){if(k==="p")return proteinOf(t);if(k==="kcal"){const i=intakeOf(t),b=burnOfDate(t);return i!=null&&b!=null?b-i:null}const d=state.diet[t];if(!d||!d.items||!d.items.length||!d.items.some(it=>numVal(it[k])!=null))return null;return dietTotals(d)[k]}
 function ringHtml(t){const m=RING.find(r=>r.k===ringK()),v=ringVal(m.k,t),g=ringGoal(m.k,t),pp=v!=null&&g?Math.max(0,v)/g:0,sur=m.k==="kcal"&&v!=null&&v<0;
-  return '<div class="ring dring" id="protRing" data-act="ringnext" role="button" tabindex="0" aria-label="'+T(m.zh,m.en)+'">'+ringSvg(76,8,pp,m.c,"var(--sub)")+'<span class="rl"><span class="rk">'+T(m.zh,m.en)+'</span><b class="u-f17 u-w8 n'+(sur?' sur':'')+'">'+(v!=null?(sur?"+":"")+fmt(Math.abs(Math.round(v))):"–")+'</b><br><span class="u-f12 u-w6 muted">/ '+(g?fmt(Math.round(g)):"–")+' '+m.u+'</span></span></div>'}
+  return '<div class="ring dring" id="protRing" data-act="ringnext" role="button" tabindex="0" aria-label="'+T(m.zh,m.en)+'">'+ringSvg(76,8,pp,m.c,"var(--sub)")+'<span class="rl"><span class="rk">'+T(m.zh,m.en)+'</span><b class="'+(m.k==="kcal"?'u-f15':'u-f17')+' u-w8 n'+(sur?' sur':'')+'">'+(v!=null?fmt(Math.abs(Math.round(v))):"–")+'</b><br><span class="u-f12 u-w6 muted">/ '+(g?fmt(Math.round(g)):"–")+(m.k==="kcal"?'':' '+m.u)+'</span></span></div>'}
 /* only the ring (and its word in the legend) changes; the rest of the page, the gap card's bricks among it, stays put */
 function ringSwap(){const r=$("#protRing");if(!r)return;const t=document.createElement("div");t.innerHTML=ringHtml(today());const n=t.firstElementChild;r.replaceWith(n);
   animateRings(n.parentNode);holdOpen(n,()=>{ringHeld=Date.now();openTarget(ringK())})}
