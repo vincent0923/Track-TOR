@@ -42,7 +42,7 @@ function engMoves(){const out={};engDoneAll().forEach(p=>{const doc=state.sessio
 function knownMoves(){const mv={};engMoves().forEach(m=>mv[m.id]=m);
   freeLog(true).pool.forEach(m=>{if(mv[m.id]&&mv[m.id].date>=m.last)return;const g=freeGroup(m.id);
     mv[m.id]={id:m.id,name:m.name,en:m.en,unit:m.unit,kind:g==="pull"?"pull":g==="push"?"push":"third",sets:m.sets||3,target:m.min,tempo:null,got:Array(m.sets||3).fill(m.min),date:m.last}});
-  return Object.values(mv).filter(m=>!engActivity(m))}
+  const g=typeof mvGone==="function"?mvGone():[];return Object.values(mv).filter(m=>!engActivity(m)&&!g.includes(m.id))}
 /* a plan of the user's own: days = [{zh, en, ids:[move ids]}] (1–3); each move starts from its own last record */
 function setCustomPlan(days){const mv={};knownMoves().forEach(m=>mv[m.id]=m);const lib={};PRESETS.forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>{if(!lib[e.id])lib[e.id]=e})));
   const kinds=["push","pull","third"],old=state.settings.plan;
@@ -206,7 +206,7 @@ function engMoveHist(id){const out=[];
 /* the strength moves of the last 3 weeks, each with its newest record, and which moves each day had; from sessions only
    (extra practice never feeds the engine); withX also lists moves done as extras, for choosing moves (knownMoves) */
 function freeLog(withX){const cut=ymdAdd(today(),-21),mv={},days={};
-  const note=(id,name,en,unit,d,got,sets)=>{if(!d||d<cut)return;const m={id,name,en:en||name,unit};if(engActivity(m)||m.unit==="分钟")return;
+  const gone=typeof mvGone==="function"?mvGone():[],note=(id,name,en,unit,d,got,sets)=>{if(!d||d<cut||gone.includes(id))return;const m={id,name,en:en||name,unit};if(engActivity(m)||m.unit==="分钟")return;
     const o=mv[id]=mv[id]||Object.assign(m,{last:"",n:0});if(d>=o.last){o.last=d;o.name=name;o.en=en||name;o.unit=unit;o.sets=sets;o.min=Math.min(...got)}o.n++;(days[d]=days[d]||new Set()).add(id)};
   engDoneAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(got.length)note(e.id,engBase(e),engBaseEn(e),e.unit,doc.date,got,a.length)})});
   const xs=(d,items)=>(items||[]).forEach(it=>{const got=it.sets.filter(x=>x.d&&!x.st).map(x=>+x.v||0);if(got.length)note(it.id,typeof xName==="function"?xName(it):it.name,it.name,it.unit,d,got,got.length)});

@@ -17,7 +17,7 @@ function xLibrary(){const out=[],seen=new Set(),add=(id,zh,en,u)=>{if(seen.has(i
 function xChoices(){const hist=(typeof knownMoves==="function"?knownMoves():[]).filter(m=>m.unit==="个"||m.unit==="秒"||!m.unit)
     .sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(m=>{const q=qOf(m.id),last=m.got&&m.got.length?m.got[m.got.length-1]:null;
       return q?[q[0],q[1],q[2],q[3],last,1]:[m.id,m.name.replace(/（.*）/,""),(m.en||m.name).replace(/\s*\(.*\)/,""),m.unit==="秒"?"秒":"个",last,1]});
-  const have=new Set(hist.map(h=>h[0]));return hist.concat(xLibrary().filter(q=>!have.has(q[0])))}
+  const have=new Set(hist.map(h=>h[0])),g=mvGone();return hist.filter(h=>!g.includes(h[0])).concat(xLibrary().filter(q=>!have.has(q[0])))}
 /* how close a typed name is to a move's name, in the language on screen: 0 is no match. A name that contains what was
    typed ranks first (the shorter the closer), then the typed letters in order with gaps, then most of them anywhere */
 function xMatch(q,name){const n=x=>(typeof HANT!=="undefined"&&HANT&&typeof s2t==="function"?s2t(String(x||"")):String(x||"")).toLowerCase().replace(/[\s\-–—_·.,()（）]/g,"");q=n(q);name=n(name);if(!q)return 1;if(!name)return 0;
@@ -31,8 +31,15 @@ function xMatch(q,name){const n=x=>(typeof HANT!=="undefined"&&HANT&&typeof s2t=
    anything typed that isn't on the list can be added as it is, counted in reps or seconds. pick(move) gets
    {id, name, en, unit, last} */
 /* the last three moves added through the picker, newest first (tracktor-p1-mvrecent): they head the list */
+/* a name of one's own is kept short: 12 letters or 5 characters (a character is about 2.4 letters wide) */
+function nameCap(s,max){max=max||12;let w=0,o="";for(const c of String(s||"")){w+=/[\u2e80-\u9fff\uac00-\ud7af\uff00-\uffef]/.test(c)?2.4:1;if(w>max+.01)break;o+=c}return o}
+window.nameCap=nameCap;
+/* moves of one's own that were deleted (settings.mvgone): gone from the picker, the plan editor and free practice; the days
+   they were logged on keep their record */
+function mvGone(){const g=state.settings&&state.settings.mvgone;return Array.isArray(g)?g:[]}
+window.mvGone=mvGone;
 const MV_RECENT=PK+"mvrecent";
-function mvRecent(){try{const a=JSON.parse(localStorage.getItem(MV_RECENT)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
+function mvRecent(){try{const a=JSON.parse(localStorage.getItem(MV_RECENT)||"[]"),g=mvGone();return Array.isArray(a)?a.filter(r=>!g.includes(r[0])):[]}catch(e){return []}}
 function mvRemember(c){try{localStorage.setItem(MV_RECENT,JSON.stringify([c.slice(0,4)].concat(mvRecent().filter(x=>x[0]!==c[0])).slice(0,3)))}catch(e){}}
 function movePick(exclude,pick,title){title=title||T('加一个动作','Add a move');const seenN=new Set(),all0=xChoices(),rec=mvRecent().map(r=>{const c=all0.find(x=>x[0]===r[0]);return c?c.slice():[r[0],r[1],r[2],r[3],null,1]});
   rec.forEach(c=>c[5]=2);const all=rec.concat(all0.filter(c=>!rec.some(r=>r[0]===c[0]))).filter(c=>!exclude.has(c[0])&&!seenN.has(T(c[1],c[2]))&&seenN.add(T(c[1],c[2]))),m=document.createElement("div");m.className="mask mpick-mask";
@@ -40,7 +47,8 @@ function movePick(exclude,pick,title){title=title||T('加一个动作','Add a mo
     +'<div class="mp-q"><input type="search" data-mq maxlength="15" enterkeyhint="done" placeholder="'+T('搜索，或写一个新动作','Search, or name a new move')+'" aria-label="'+T('动作名字','Name of the move')+'"></div>'
     +'<div class="form-body mp-list" role="listbox"></div></div>';
   document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove();sheetPull(m,close);
-  const nm=c=>T(c[1],c[2]),row=c=>'<button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>';
+  const lib=new Set(xLibrary().map(q=>q[0]));(typeof PRESETS!=="undefined"?PRESETS:[]).forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>lib.add(e.id))));const own=c=>!lib.has(c[0])&&!qOf(c[0])&&c[0]!=="stretch",nm=c=>T(c[1],c[2]),row=c=>'<div class="mp-rw"><button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>'
+    +(own(c)?'<button class="mini mp-del" data-del="'+esc(c[0])+'" data-hold aria-label="'+T('按住删掉这个动作','Hold to delete this move')+'">'+ICON.trash+'</button>':'')+'</div>';
   const paint=()=>{const q=inp.value.trim();let h="";
     if(!q){const R=all.filter(c=>c[5]===2),H=all.filter(c=>c[5]===1),C=all.filter(c=>!c[5]);
       h=(R.length?'<p class="mp-h">'+T('最近加的','Added lately')+'</p>'+R.map(row).join(""):"")+(H.length?'<p class="mp-h">'+T('练过的','Done before')+'</p>'+H.map(row).join(""):"")+(C.length?'<p class="mp-h">'+T('常用','Common')+'</p>'+C.map(row).join(""):"")}
@@ -48,12 +56,14 @@ function movePick(exclude,pick,title){title=title||T('加一个动作','Add a mo
       const exact=hits.some(c=>nm(c).toLowerCase()===q.toLowerCase());
       h=hits.map(row).join("")+(exact?"":'<div class="mp-new"><span class="sp">+ 「'+esc(q)+'」</span><button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>')}
     list.innerHTML=h};
-  paint();inp.addEventListener("input",paint);
+  paint();inp.addEventListener("input",()=>{const c=nameCap(inp.value);if(c!==inp.value)inp.value=c;paint()});
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});
   m.addEventListener("click",e=>{if(e.target===m&&armed){close();return}
+    const dl=e.target.closest("[data-del]");if(dl){const id=dl.dataset.del,g=state.settings;g.mvgone=mvGone().concat([id]);const i=all.findIndex(c=>c[0]===id);if(i>=0)all.splice(i,1);
+      if(typeof lsSave==="function")lsSave();if(typeof SFX!=="undefined")SFX.tap();paint();return}
     const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;
     if(b.dataset.mv){const c=all.find(x=>x[0]===b.dataset.mv);if(!c)return;mv={id:c[0],name:c[1],en:c[2],unit:c[3],last:c[4]}}
-    else{const nmv=inp.value.trim();if(!nmv)return;mv={id:"c"+Date.now().toString(36),name:nmv,en:nmv,unit:b.dataset.u,last:null}}
+    else{const nmv=nameCap(inp.value.trim());if(!nmv)return;mv={id:"c"+Date.now().toString(36),name:nmv,en:nmv,unit:b.dataset.u,last:null}}
     mvRemember([mv.id,mv.name,mv.en,mv.unit]);if(typeof SFX!=="undefined")SFX.tap();close();pick(mv)})}
 window.movePick=movePick;
 

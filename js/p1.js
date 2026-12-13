@@ -15,7 +15,7 @@ function renderAll(){if(typeof show==="function"&&typeof cur!=="undefined")show(
 const WD_ZH=["日","一","二","三","四","五","六"],WD_EN=["Su","Mo","Tu","We","Th","Fr","Sa"],WD=LANG==="en"?WD_EN.slice():WD_ZH.slice();
 const MON_EN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 /* thousands separators only in English (1,000); Chinese writes 1000 */
-const fmt=v=>v==null?"–":LANG==="en"?Math.round(v).toLocaleString("en-US"):String(Math.round(v));
+const fmt=v=>v==null||!isFinite(v)?"–":LANG==="en"?Math.round(v).toLocaleString("en-US"):String(Math.round(v));
 /* travel mode's mark on the diet title: a small plane taking off, in the line weight of the player's radio sign */
 const TRIP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 3.4c-.9-.9-2.4-.6-3.4.4L13.8 7.2 5.6 4.6 3.8 6.4l6.8 4.2-3.4 3.4-2.9-.6-1.4 1.4 3.6 1.9 1.9 3.6 1.4-1.4-.6-2.9 3.4-3.4 4.2 6.8 1.8-1.8-2.6-8.2 3.4-3.4c1-1 1.3-2.5.4-3.4z"/></svg>';
 const ICON={info:'<i class="circ hdisc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12.3" cy="6.2" r="2.3"/><path d="M8.6 10.1h4.9c.4 0 .7.3.7.7v7.6h1.7a1.05 1.05 0 0 1 0 2.1H8.9a1.05 1.05 0 0 1 0-2.1h2.1v-6.2H8.6a1.05 1.05 0 0 1 0-2.1z"/></svg></i>',wand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9"/><path d="M13 7l4 4"/><path d="M18 3v3M16.5 4.5h3M7 4v2M6 5h2M20 13v2M19 14h2"/></svg>',template:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg>',glassy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="13" height="13" rx="3"/><path d="M8 4h10a3 3 0 0 1 3 3v10"/><path d="M6.5 15.5l4-4"/></svg>',party:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.5-11 6.5 6.5z"/><path d="M14 4c.5 1.5 0 3-1 4M19 9c1 .5 2 .5 2.5 0M16 3v1M21 6h-1M18.5 12.5l1 1"/></svg>',palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="8" r="1.2" fill="currentColor"/></svg>',music:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',dust:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 3l-8 8"/><path d="M8.5 10.5l5 5"/><path d="M8.5 10.5C6.5 10.5 4 12 3 20c3-.3 6.5-1.3 10.5-4.5"/><path d="M6.5 17.5l2-3M9.8 17.6l1.3-2.3"/></svg>',
@@ -553,7 +553,8 @@ function mainStats(R){const m=mainEx(),t=today(),sets=m.custom?[]:setsOfMove(m.i
     const sxx=pts.reduce((a,p)=>a+(p.x-mx)**2,0),sl=sxx?pts.reduce((a,p)=>a+(p.x-mx)*(p.y-my),0)/sxx:0;dir=sl>.005?1:sl<-.005?-1:0;if(dir>0)per=1/sl}
   return {from,days,best,top,total:m.custom?null:total,per,dir}}
 function wkMon(d){return ymdAdd(d,-((dateObj(d).getDay()+6)%7))}
-function brickUnit(mx){return [1,2,5,10,20,25,50,100,200,500].find(u=>mx/u<=9)||1000}
+/* one brick is a round amount (1, 2, 2.5, 5 × a power of ten) so no column passes 9 bricks, however big the number */
+function brickUnit(mx){for(let e=1;e<1e12;e*=10)for(const s of [1,2,2.5,5]){const u=s*e;if(!(mx/u>9))return u}return 1e12}
 function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],dec=M.dec,S=mainStats(R);
   const lab=R?T('过去 '+R+' 日','Last '+R+' days'):T('有史以来','All time'),f=v=>(+v).toFixed(dec);
   const rate=S.per!=null?(S.per<1.5?T('每天 +'+f(1/S.per)+' '+u,'+'+f(1/S.per)+' '+u+' a day'):T('平均 '+Math.round(S.per)+' 日 +1','+1 every '+Math.round(S.per)+' days')):S.dir<0?T('在下降','Going down'):S.days.length>=3?T('持平','Holding'):'';
@@ -847,7 +848,7 @@ const CYC={
     sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="td muted">'+T('约 ','≈ ')+arrV(-a/7.7,0,'g')+T(' 脂肪/日',' fat/day')+'</span>'}},
   prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T(n+' 日均',n+'-day avg'),
     val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':fmt(Math.round(a))+'<small>'+T('g/日','g/day')+'</small>'}},
-  freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T('过去 '+n+' 日','Last '+n+' days'),
+  freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T(n+' 日',n+' days'),
     val:n=>{const w=trainCount(n)/n*7;return (+w.toFixed(1))+'<small>'+T('练/周','/week')+'</small>'}}};
 const cycN={},cycBack={};
 function cycOk(k,n){const c=CYC[k];if(n===c.ns[0])return true;const f=c.first();return !!f&&dnum(today())-dnum(f)+1>=n}
@@ -893,7 +894,9 @@ function etaNow(n){const w=+state.settings.w;if(!(w>0))return null;const tr=wtTr
   if(now<=w)return 0;return tr.k<0?Math.ceil((now-w)/-tr.k):null}
 function fatLost(){const g=gapAllTime();return g?g.s/7700:0}
 function etaFat(n){const t=+state.settings.fat;if(!(t>0))return null;const left=t-fatLost();if(left<=0)return 0;const g=gap7(n);return g>0?Math.ceil(left*7700/g):null}
-function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><b class="tv">'+(n==null?'–':fmt(n)+'<small>'+T('日','d')+'</small>')+'</b><small>'+lab+'</small></span>';
+/* a countdown longer than a year says only that: past it the line it's drawn on means nothing */
+const etaDays=n=>n>365?'365+':fmt(n);
+function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><b class="tv">'+(n==null?'–':etaDays(n)+'<small>'+T('日','d')+'</small>')+'</b><small>'+lab+'</small></span>';
   return '<span class="tl">'+mIco("wtfat")+T('估算','Estimate')+'</span>'+row(etaNow(14),m.c,T('后达成体重目标','to the weight goal'))+row(etaFat(14),"var(--push)",T('后达成减脂目标','to the fat-loss goal'))}
 /* one countdown chart: what happened (solid), the line it's on carried forward to the goal (dashed), the goal (dashed rule) */
 function etaChart(pts,from,days,rate,goal,col,dec,unit){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';

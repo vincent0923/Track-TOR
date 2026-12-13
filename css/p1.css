@@ -1460,6 +1460,12 @@ html.vt-page main{view-transition-name:page}
 .mp-h:first-child{margin-top:0}
 .mp-row{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 4px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:600;text-align:left;background:none}
 .mp-row:active{background:var(--sub)}
+.mp-rw{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.mp-rw .mp-row{border-bottom:0;flex:1;min-width:0}
+.mp-rw .mp-row .sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-del{flex:none}
+/* a tile's title and figures stay on one line; anything too long ends in … instead of pushing the card wider */
+:is(.tile,.mcard) :is(.tl,.tv){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .mp-row small{color:var(--muted);font-size:13px;font-weight:600}
 .mp-row small svg{width:16px;height:16px;vertical-align:-3px}
 .mp-new{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 4px;color:var(--ac);font-size:15px;font-weight:700}

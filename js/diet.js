@@ -7,7 +7,10 @@ const AGE_DEFAULT = 30, W_DEFAULT = 65, TEF = 0.09, TEF_DEFAULT = 1850;
 function svOf(date){ const m = state.metrics[date], s = m && m.sv; return s && +s.k > 0 ? s : null; }
 function watchBurn(date, act){ return act; }
 
-function numVal(v){ return (v===null||v===undefined||v===""||isNaN(+v)) ? null : +v; }
+function numVal(v){ return (v===null||v===undefined||v===""||!isFinite(+v)) ? null : +v; }
+/* one food can't be more than these (a mistyped or pasted number would otherwise swamp every chart and the G) */
+const ITEM_MAX={kcal:10000,p:1000,f:1000,c:1000,veg:50};
+function itemVal(it,k){const v=numVal(it[k]);return v==null?null:Math.min(ITEM_MAX[k],Math.max(0,v))}
 function f1Dec(v){ return v===null ? "–" : (Math.round(v*10)/10).toFixed(1).replace("-","−"); }
 function f0Dec(v){ return v===null ? "–" : String(Math.round(v)).replace("-","−"); }
 function escHtml(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -17,11 +20,11 @@ function ymdAdd(s,n){ const [y,m,d]=s.split("-").map(Number); const t=new Date(y
 function dietTotals(day){
   const t = { p:0, f:0, c:0, kcal:0, veg:0 };
   for(const it of (day.items||[])){
-    t.p += numVal(it.p)||0;
-    t.f += numVal(it.f)||0;
-    t.c += numVal(it.c)||0;
-    t.kcal += numVal(it.kcal)||0;
-    t.veg += numVal(it.veg)||0;
+    t.p += itemVal(it,"p")||0;
+    t.f += itemVal(it,"f")||0;
+    t.c += itemVal(it,"c")||0;
+    t.kcal += itemVal(it,"kcal")||0;
+    t.veg += itemVal(it,"veg")||0;
   }
   return t;
 }
@@ -50,7 +53,7 @@ function proteinCap(date){ return PROTEIN_MAX_PER_KG * weightAtDate(date); }
 function intakeOf(date){
   const d = state.diet[date];
   if(!d) return null;
-  if(numVal(d.intakeOverride) !== null) return numVal(d.intakeOverride);
+  if(numVal(d.intakeOverride) !== null) return Math.min(20000,Math.max(0,numVal(d.intakeOverride)));
   return d.items && d.items.length ? dietTotals(d).kcal : null;
 }
 
@@ -95,7 +98,8 @@ function weightAtDate(date){
   return pts.length ? pts[0].y : W_DEFAULT;
 }
 /* the day's active calories: the watch's, plus Strava's workouts it didn't record */
-function activeOf(date){ const m = state.metrics[date], a = m ? numVal(m.active) : null, s = svOf(date); return a === null && !s ? null : (a || 0) + (s ? +s.k : 0); }
+/* a day's exercise burn is kept under 8000 kcal (an ultra-endurance day); a slipped number won't swamp the gap */
+function activeOf(date){ const m = state.metrics[date], a = m ? numVal(m.active) : null, s = svOf(date); return a === null && !s ? null : Math.min(8000, Math.max(0, (a || 0) + (s ? +s.k||0 : 0))); }
 
 /* Mifflin-St Jeor: +5 for men, -161 for women, the midpoint when sex is not set */
 function bmrOfDate(date){
@@ -113,7 +117,7 @@ function tefFor(items, intake){
 }
 function burnOfDate(date){
   const d = state.diet[date];
-  if(d && numVal(d.expendOverride) !== null) return numVal(d.expendOverride);
+  if(d && numVal(d.expendOverride) !== null) return Math.min(20000, Math.max(0, numVal(d.expendOverride)));
   const act = activeOf(date);
   if(act === null) return null;
   const intake = intakeOf(date);

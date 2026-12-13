@@ -69,14 +69,16 @@ function saveProfile(q){const s=st();s.sex=q("#sx").value||null;s.b=q("#bm").val
   const h=numOrNull(q("#hh").value);if(h==null||h<100||h>230){s.h=s.hC||null;s.hSrc="coros"}else{s.h=h;s.hSrc="manual"}
   const w=numOrNull(q("#cw").value);if(w!=null&&w>=20&&w<=300)saveMetric(today(),{weight:+w.toFixed(1)})}
 function saveMain(q){const s=st(),v=q("#gmx").value,old=mainEx().id;
-  if(v==="__c"){const name=q("#gmn").value.trim();if(!name)return;s.mainEx={id:"c:"+name,zh:name,en:name,unit:q("#gmu").value,custom:true}}
+  if(v==="__c"){const name=nameCap(q("#gmn").value.trim());if(!name)return;s.mainEx={id:"c:"+name,zh:name,en:name,unit:q("#gmu").value,custom:true}}
   else{const x=planMoves().find(e=>e.id===v);if(x)s.mainEx=x.id==="pullup"?null:{id:x.id,zh:x.zh,en:x.en,unit:x.unit};if(!s.mainEx)delete s.mainEx}
   if(mainEx().id!==old&&typeof engPlanAll==="function")engPlanAll()}
 /* the main exercise's goal can be a decimal (km, kg); the others as before */
 function bindMain(q){const sel=q("#gmx"),c=q("#gmc"),u=q("#gpu");if(!sel)return;
   const sync=()=>{const cust=sel.value==="__c";c.hidden=!cust;const x=planMoves().find(e=>e.id===sel.value),un=cust?q("#gmu").value:(x?x.unit:"个");u.textContent=U(un)};
   sel.addEventListener("change",sync);q("#gmu").addEventListener("change",sync)}
-function saveGoals(q){saveMain(q);const s=st(),dec=/km|kg/.test(mainEx().unit);[["gp","p",!dec],["gf","fat"],["gw","w"],["gz","z"]].forEach(([id,k,int])=>{const v=numOrNull(q("#"+id).value);if(v==null||v<=0)delete s[k];else s[k]=int?Math.round(v):v})}
+/* each goal kept to what a body can do (a slip of the finger shouldn't make a 900-day countdown) */
+const GOAL_LIM={p:[1,10000],fat:[0.1,60],w:[30,250],z:[40,180]};
+function saveGoals(q){saveMain(q);const s=st(),dec=/km|kg/.test(mainEx().unit);[["gp","p",!dec],["gf","fat"],["gw","w"],["gz","z"]].forEach(([id,k,int])=>{let v=numOrNull(q("#"+id).value);if(v==null||v<=0){delete s[k];return}const [lo,hi]=GOAL_LIM[k];v=Math.min(hi,Math.max(lo,v));s[k]=int?Math.round(v):+v.toFixed(1)})}
 function openProfile(){const S=sheet(T("个人资料","Profile"),profileBody()+'<p class="calc-msg">'+T("用来算基础代谢和热量缺口。","Used for your resting burn and calorie gap.")+'</p>');
   S.q("[data-ok]").addEventListener("click",()=>{saveProfile(S.q);lsSave();S.close();renderAll();okTick()})}
 function openGoals(){const S=sheet(T("目标","Goals"),goalsBody()+'<p class="calc-msg">'+T("留空就是不设。","Leave blank for no goal.")+'</p>');bindMain(S.q);
@@ -266,7 +268,7 @@ function openCustom(n,first,preset){const cur=st().plan,isC=cur&&cur.id==="custo
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;pick[b.dataset.mv]=+b.dataset.day;
     S.m.querySelectorAll('[data-mv="'+b.dataset.mv+'"]').forEach(x=>x.setAttribute("aria-pressed",x===b));if(typeof buzz==="function")buzz(6)});
   if(!first&&!isC&&!preset)S.q("[data-ok]").setAttribute("data-hold","");
-  S.q("[data-ok]").addEventListener("click",()=>{const days=kinds.map((k,i)=>{const v=(S.q('[data-cn="'+i+'"]').value||"").trim()||defN(i);return {zh:v,en:v,ids:moves.filter(m=>pick[m.id]===i).map(m=>m.id)}});
+  S.q("[data-ok]").addEventListener("click",()=>{const days=kinds.map((k,i)=>{const v=nameCap((S.q('[data-cn="'+i+'"]').value||"").trim())||defN(i);return {zh:v,en:v,ids:moves.filter(m=>pick[m.id]===i).map(m=>m.id)}});
     const empty=days.findIndex(d=>!d.ids.length);if(empty>=0){toast(T(days[empty].zh+" 还没有动作",days[empty].zh+" has no moves yet"));return}
     setCustomPlan(days);S.close();renderAll();toast(T("起步模板：自定义","Template: your own"))})}
 /* the rules to hand an AI that keeps the food table, so the table reads cleanly here (see js/sheetcore.js) */
