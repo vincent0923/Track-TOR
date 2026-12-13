@@ -567,7 +567,7 @@ function gapHeadHtml(inSheet){const {from,to,days,known,sum}=gapData(),R=gapR;
   const label=(R?T('过去 '+R+' 日','Last '+R+' days'):T('有记录以来 '+days.length+' 日','Since the first log · '+days.length+' days'))+(known.length?(sum>=0?T(' · 总缺口',' · deficit'):T(' · 总盈余',' · surplus')):'');
   const w=known.length?fatWord(sum/7700,from,to):"about",word=(LANG==="en"?{about:"about ",high:"aggressive: ",low:"conservative: "}:{about:"约 ",high:"激进估计 ",low:"保守估计 "})[w];
   return '<div class="row gaphead'+(inSheet?' ihead':'')+'" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 日',' · '+known.length+' logged'):'')+gestHtml(1)+'</p>'
-    +'<div class="big'+(known.length&&sum<0?' sur':'')+'" aria-label="'+(sum>=0?T("缺口","deficit"):T("盈余","surplus"))+'">'+flapHtml(known.length?(sum>=0?"":"+")+fmt(Math.abs(sum)):"–")+'<small>kcal</small></div></div>'
+    +'<div class="big'+(known.length&&sum<0?' sur':'')+'" style="color:'+(known.length&&sum<0?"var(--bad)":"var(--good)")+'" aria-label="'+(sum>=0?T("缺口","deficit"):T("盈余","surplus"))+'">'+flapHtml(known.length?(sum>=0?"":"+")+fmt(Math.abs(sum)):"–")+'<small>kcal</small></div></div>'
     +(known.length?'<span class="pill gpill '+(sum>=0?"good":"bad")+'"><span>'+(w==="about"?word:'')+(Math.abs(sum)/7700).toFixed(2)+T(' kg 脂肪',' kg fat')+'</span>'+(w==="about"?'':'<small>'+word.replace(/[:：]?\s*$/,'')+'</small>')+'</span>':'')+'</div>'}
 /* per day over the same period (the days with a log): the average deficit or surplus, and the fat it comes to (7700 kcal a kg) */
 function gapAvgHtml(){const {known,sum}=gapData();if(!known.length)return "";const avg=sum/known.length,g=Math.abs(avg)/7.7,dn=avg>=0,sg=dn?"−":"+";
@@ -579,7 +579,10 @@ function gapAvgHtml(){const {known,sum}=gapData();if(!known.length)return "";con
    split-flap board); hold the card for intake against burn, day by day, in a panel with the same periods */
 let gapHeld=0;
 function gapSet(r){gapR=r;clearTimeout(gapBack);if(r!==GAP_DEF)gapBack=setTimeout(()=>{gapR=GAP_DEF;if($("#ichart"))openIntake.redraw();flipSwap($("#gapCard"),gapCardHtml,gapBind)},20000)}
-function gapNext(){gapSet(GAP_RANGES[(GAP_RANGES.indexOf(gapR)+1)%GAP_RANGES.length]);if($("#ichart"))openIntake.redraw();flipSwap($("#gapCard"),gapCardHtml,gapBind);SFX.tap();buzz(6)}
+/* a window longer than the log goes back is skipped: 60 and 90 days only come once the first log is that old
+   (the default 14 and all time are always there) */
+function gapOk(r){if(!r||r<=GAP_DEF)return true;const first=Object.keys(state.diet).sort()[0];return !!first&&dnum(today())-dnum(first)>=r}
+function gapNext(){let i=GAP_RANGES.indexOf(gapR);do i=(i+1)%GAP_RANGES.length;while(!gapOk(GAP_RANGES[i]));gapSet(GAP_RANGES[i]);if($("#ichart"))openIntake.redraw();flipSwap($("#gapCard"),gapCardHtml,gapBind);SFX.tap();buzz(6)}
 function gapBind(){}
 /* intake (ink) and burn (green) as two lines, the space between them a bar per day (green where burn was higher, a
    deficit; red where intake was, a surplus), resting burn (BMR) dashed; drag across it to read a day */
