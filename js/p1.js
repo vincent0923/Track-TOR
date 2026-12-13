@@ -383,17 +383,17 @@ function dietDays(){const t=today();return Object.keys(state.diet).filter(d=>d<t
 function dietCard(g){const all=dietDays(),keys=all.slice(g*7,g*7+7);
   if(!keys.length)return '<section class="card"><p class="u-mb4 eyebrow">'+T('归档','Archive')+'</p><p class="empty">'+T('还没有以前的饮食记录','No earlier food logs yet')+'</p></section>';
   const md=d=>(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate();
-  return '<section class="card"><div class="u-mb4 u-mh34 row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><span class="u-f12 u-w6 muted">'+md(keys[keys.length-1])+' – '+md(keys[0])+'</span>'+(g?'<button class="u-ml8 fsreset" data-act="dietnow" aria-label="'+T('回到最近','Back to the latest')+'">'+ICON.reset+'</button>':'')+'</div><div class="dl">'+keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);
-      return '<button data-act="day" data-d="'+d+'"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>'}).join("")
+  return '<section class="card"><div class="u-mb4 u-mh34 row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><span class="u-f12 u-w6 muted">'+md(keys[keys.length-1])+' – '+md(keys[0])+'</span>'+(g?'<button class="u-ml8 fsreset" data-act="dietnow" aria-label="'+T('回到最近','Back to the latest')+'">'+ICON.reset+'</button>':'')+'</div><div class="dl"><p class="dh"><span class="dt"></span><span class="di">'+T('摄入','Intake')+'</span><span>'+T('盈缺','Balance')+'</span></p>'+keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);
+      return '<button data-pshow data-act="day" data-d="'+d+'"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>'}).join("")
     /* a card with fewer than seven days keeps the height of a full one (blank rows), so the panel doesn't jump */
     +'<span class="dlpad" aria-hidden="true">x</span>'.repeat(Math.max(0,7-keys.length))+'</div></section>'}
 /* the archive on the page is a small card: the three latest days at a glance; a tap opens the whole stack in a
    panel, seven days to a card, swiped through as before, each day opening its record (and closing back here) */
 function archCardHtml(){const keys=dietDays().slice(0,3),md=d=>(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate();
   if(!keys.length)return dietCard(0);
-  return '<section class="card archc" data-act="archopen" role="button" tabindex="0" aria-label="'+T('打开归档','Open the archive')+'"><div class="row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div><div class="dl">'
+  return '<section class="card archc" data-act="archopen" role="button" tabindex="0" aria-label="'+T('打开归档','Open the archive')+'"><div class="row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div><div class="dl"><p class="dh"><span class="dt"></span><span class="di">'+T('摄入','Intake')+'</span><span>'+T('盈缺','Balance')+'</span></p>'
     +keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);return '<div class="dr"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'</div>'}).join("")+'</div></section>'}
-function archSheet(){openSheet('<div class="sh-h"><h3>'+T('归档','Archive')+gestHtml(0,dietDays().length>7)+'</h3></div><div class="archsh">'+dietListHtml()+'</div>');
+function archSheet(){panelBack=archSheet;openSheet('<div class="sh-h"><h3>'+T('归档','Archive')+gestHtml(0,dietDays().length>7)+'</h3>'+(dietDays().length?PSHARE():'')+'</div><div class="archsh">'+dietListHtml()+'</div>');
   if($('#sheet .fstack[data-fs="diet"]'))fsBind("diet",DIET_FS)}
 function dietListHtml(){const n=Math.ceil(dietDays().length/7);if(dietGrp>=n)dietGrp=Math.max(0,n-1);return fsWrap("diet",dietCard(dietGrp),n-1)}
 const DIET_FS={get:dir=>{const n=Math.ceil(dietDays().length/7),g=dietGrp+dir;return g<0||g>=n?null:dietCard(g)},commit:dir=>{dietGrp+=dir},render:dietListHtml,peekDir:1};
@@ -747,26 +747,32 @@ async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!==
    charts' SVG with the theme's colours filled in, the dots and pills), on the panel's own colour; keys are left out */
 let panelBack=null;
 const PSHARE=()=>'<button class="mini" data-act="pshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>';
-async function panelCanvas(){const body=$("#sheetBody"),panel=body.closest(".panel")||body,O=body.getBoundingClientRect(),W=1080,pad=72,k=(W-2*pad)/O.width;
-  const root=getComputedStyle(document.documentElement),cv=v=>root.getPropertyValue(v).trim();
-  const skip=el=>!el||el.closest('button,.mini,.hwhy,[hidden],.mcur,.mdot,.tip:not(.on)')||!el.getClientRects().length||getComputedStyle(el).visibility==="hidden";
+/* root: what to draw (the open panel, or a card on the page); a button marked data-pshow (a goal, a day in the archive)
+   is drawn with what it holds, other buttons are left out */
+async function panelCanvas(root){const body=root||$("#sheetBody"),panel=root||body.closest(".panel")||body,O=body.getBoundingClientRect(),W=1080,pad=72,k=(W-2*pad)/O.width;
+  const rcs=getComputedStyle(document.documentElement),cv=v=>rcs.getPropertyValue(v).trim();
+  const skip=el=>{if(!el)return true;const b=el.closest('button,.mini,.hwhy,[hidden],.mcur,.mdot,.tip:not(.on)');return b&&!(b.matches("button[data-pshow]")&&!b.closest(".mini,.hwhy,[hidden]"))||!el.getClientRects().length||getComputedStyle(el).visibility==="hidden"};
   const X=x=>pad+(x-O.left)*k,Y=y=>pad+(y-O.top)*k;let bottom=0;const ops=[];
   body.querySelectorAll(".pill,.cycband,.legend i,i.kd").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.fillStyle=cs.backgroundColor;c.beginPath();c.roundRect(X(r.left),Y(r.top),r.width*k,r.height*k,(parseFloat(cs.borderTopLeftRadius)||0)*k);c.fill()});bottom=Math.max(bottom,Y(r.bottom))});
-  const imgs=[...body.querySelectorAll(".chart svg,.mchart svg,.ichart svg,.tchart svg")].filter(e=>!skip(e)).map(svg=>{const r=svg.getBoundingClientRect(),cl=svg.cloneNode(true);
-    cl.setAttribute("width",r.width);cl.setAttribute("height",r.height);const col=getComputedStyle(svg).color;
+  const imgs=[...body.querySelectorAll(".chart svg,.mchart svg,.ichart svg,.tchart svg,.ring>svg")].filter(e=>!skip(e)).map(svg=>{const r=svg.getBoundingClientRect(),cl=svg.cloneNode(true);
+    cl.setAttribute("width",r.width);cl.setAttribute("height",r.height);const sc=getComputedStyle(svg),col=sc.color,cv=v=>sc.getPropertyValue(v).trim();
+    /* what the styles paint (fills and strokes set in css, not in the svg) goes into the copy, which has no stylesheet */
+    const os=[svg,...svg.querySelectorAll("*")],cs=[cl,...cl.querySelectorAll("*")];os.forEach((o,i)=>{const q=getComputedStyle(o),c=cs[i];if(!c||!c.style)return;["fill","stroke","stroke-width","stroke-dasharray","stroke-dashoffset","stroke-linecap","opacity","fill-opacity","stroke-opacity"].forEach(k=>{const v=q.getPropertyValue(k);if(v)c.style.setProperty(k,v)})});
+    cl.style.transform="none";
     const xml=new XMLSerializer().serializeToString(cl).replace(/var\((--[\w-]+)(?:,([^)]*))?\)/g,(m,a,f)=>cv(a)||(f||"").trim()||"#888").replace(/currentColor/g,col);
-    return new Promise(ok=>{const im=new Image();im.onload=()=>ok({im,r});im.onerror=()=>ok(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml)})});
-  const got=(await Promise.all(imgs)).filter(Boolean);got.forEach(({im,r})=>{ops.push(c=>c.drawImage(im,X(r.left),Y(r.top),r.width*k,r.height*k));bottom=Math.max(bottom,Y(r.bottom))});
+    const tf=sc.transform&&sc.transform!=="none"?new DOMMatrix(sc.transform):null,rr=tf?{left:r.left+r.width/2-svg.clientWidth/2,top:r.top+r.height/2-svg.clientHeight/2,width:svg.clientWidth||r.width,height:svg.clientHeight||r.height}:r;
+    return new Promise(ok=>{const im=new Image();im.onload=()=>ok({im,r:rr,tf});im.onerror=()=>ok(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml)})});
+  const got=(await Promise.all(imgs)).filter(Boolean);got.forEach(({im,r,tf})=>{ops.push(c=>{if(tf){const cx=X(r.left+r.width/2),cy=Y(r.top+r.height/2);c.save();c.translate(cx,cy);c.transform(tf.a,tf.b,tf.c,tf.d,0,0);c.drawImage(im,-r.width*k/2,-r.height*k/2,r.width*k,r.height*k);c.restore()}else c.drawImage(im,X(r.left),Y(r.top),r.width*k,r.height*k)});bottom=Math.max(bottom,Y(r.top+r.height))});
   body.querySelectorAll(".mraw").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.globalAlpha=+cs.opacity||1;c.fillStyle=cs.backgroundColor;c.beginPath();c.arc(X(r.left+r.width/2),Y(r.top+r.height/2),r.width/2*k,0,7);c.fill();c.globalAlpha=1})});
   const tw=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let n;
   while((n=tw.nextNode())){const t=n.textContent.replace(/\s+/g," ").trim();if(!t||skip(n.parentElement))continue;const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(!r.width)continue;
     const cs=getComputedStyle(n.parentElement),fs=parseFloat(cs.fontSize)*k;
     ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign="left";c.fillText(t,X(r.left),Y(r.top+r.height/2))});bottom=Math.max(bottom,Y(r.bottom))}
   const H=Math.ceil(bottom+pad+40),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
-  let bg=getComputedStyle(panel).backgroundColor;if(!bg||/rgba\(.*,\s*0\)$/.test(bg)||bg==="transparent")bg=cv("--card")||cv("--bg")||"#fff";
+  const pcs=getComputedStyle(panel);let bg=pcs.backgroundColor;if(!bg||/rgba\(.*,\s*0\)$/.test(bg)||bg==="transparent")bg=(pcs.backgroundImage.match(/(?:rgba?|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)||[])[0]||cv("--card")||cv("--bg")||"#fff";
   g.fillStyle=cv("--bg")||"#fff";g.fillRect(0,0,W,H);g.fillStyle=bg;g.fillRect(0,0,W,H);ops.forEach(f=>f(g));
-  g.font="700 26px "+getComputedStyle(document.body).fontFamily;g.fillStyle=cv("--muted")||"#888";g.textAlign="right";g.textBaseline="alphabetic";g.fillText(T("薄g","bG"),W-pad,H-40);return c}
-async function sharePanel(){const back=panelBack,cv=await panelCanvas(),h=$("#sheet h3"),name=((h&&h.textContent)||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png",blobOf=()=>new Promise(res=>cv.toBlob(res,"image/png"));
+  g.font="700 26px "+getComputedStyle(document.body).fontFamily;g.fillStyle=root?pcs.color:cv("--muted")||"#888";if(root)g.globalAlpha=.6;g.textAlign="right";g.textBaseline="alphabetic";g.fillText(T("薄g","bG"),W-pad,H-40);g.globalAlpha=1;return c}
+async function sharePanel(root,title){const back=root?null:panelBack,cv=await panelCanvas(root),h=$("#sheet h3"),name=((title||(h&&h.textContent))||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png",blobOf=()=>new Promise(res=>cv.toBlob(res,"image/png"));
   openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3></div><img class="shimg" alt="">'
     +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
   if(back)SHEET_UP=back;$("#sheet .shimg").src=cv.toDataURL("image/jpeg",.88);shareImgBind(blobOf,name)}
@@ -791,11 +797,11 @@ const METRICS=[
     /* the figure is the best single set or effort of the period, and says so */
     head(p){if(!p.length)return null;const m=METRICS[0],b=Math.max(...p.map(q=>q.y)),all=m.pts();return {big:(+b).toFixed(m.dec)+'<small>'+m.unit+'</small><small>'+T('（单组最高）',' (best set)')+'</small>',delta:deltaOf(m,all,chartRange)}}},
   {k:"wt",why:"wt",name:T("体重","Weight"),unit:"kg",c:"var(--push)",up:0,pts:()=>avg7(wtMerged()),raw:()=>wtMerged(),dec:1,sub:T("7 日均","7-day avg"),rec:"rec:weight",sync:1},
-  {k:"waist",why:"waist",name:T("腰围","Waist"),unit:"cm",c:"var(--ac-text)",up:0,pts:()=>series("waist"),dec:1,rec:"rec:waist"},
-  {k:"sleep",ma:1,flat:3,note:[T("睡得越来越好了","sleeping better and better"),T("请注意提高睡眠质量","look after your sleep")],why:"sleep",name:T("睡眠","Sleep"),unit:T("分","pts"),head:()=>{const src=series("sleep");if(!src.length)return null;const t0=dnum(today()),r=chartRange?src.filter(q=>q.x>=t0-chartRange):src;if(!r.length)return null;const nd=chartRange||t0-src[0].x+1,av=Math.round(r.reduce((a,q)=>a+q.y,0)/r.length);
+  {k:"waist",why:"waist",name:T("腰围","Waist"),sub:T("最近","latest"),unit:"cm",c:"var(--ac-text)",up:0,pts:()=>series("waist"),dec:1,rec:"rec:waist"},
+  {k:"sleep",ma:1,flat:3,note:[T("睡得越来越好了","sleeping better and better"),T("请注意提高睡眠质量","look after your sleep")],why:"sleep",sub:T("上次","last night"),name:T("睡眠","Sleep"),unit:T("分","pts"),head:()=>{const src=series("sleep");if(!src.length)return null;const t0=dnum(today()),r=chartRange?src.filter(q=>q.x>=t0-chartRange):src;if(!r.length)return null;const nd=chartRange||t0-src[0].x+1,av=Math.round(r.reduce((a,q)=>a+q.y,0)/r.length);
     return {big:'<small class="lead">'+T('上次睡眠','Last night')+'</small>'+fmt(Math.round(src[src.length-1].y))+'<small>'+T('分','pts')+'</small><small>'+T('（'+fmt(nd)+' 日平均 '+fmt(av)+' 分）',' ('+fmt(nd)+'-day avg '+fmt(av)+')')+'</small>',delta:maTrend(sleepM(),chartRange,1)}},c:"var(--sleep)",up:1,pts:()=>series("sleep"),dec:0,rec:"sync"},
-  {k:"hrv",ma:1,flat:3,note:[T("恢复能力在提升","recovering better"),T("请多休息恢复","rest and recover")],why:"hrv",name:"HRV",unit:"ms",c:"#38BDF8",up:1,pts:()=>series("hrv"),dec:0,rec:"sync"},
-  {k:"rhr",ma:1,flat:2,note:[T("请多休息恢复","rest and recover"),T("心肺体能在加强","heart and fitness improving")],why:"rhr",name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
+  {k:"hrv",ma:1,flat:3,note:[T("恢复能力在提升","recovering better"),T("请多休息恢复","rest and recover")],why:"hrv",sub:T("最近","latest"),name:"HRV",unit:"ms",c:"#38BDF8",up:1,pts:()=>series("hrv"),dec:0,rec:"sync"},
+  {k:"rhr",ma:1,flat:2,note:[T("请多休息恢复","rest and recover"),T("心肺体能在加强","heart and fitness improving")],why:"rhr",sub:T("最近","latest"),name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero); the days to the
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change from that fat loss over the real weight (a change only) */
   {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",up:1,plain:1,pts:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const t=p.reduce((a,q)=>a+q.y,0),av=Math.round(t/p.length);return {big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
@@ -1015,19 +1021,19 @@ function gapAvg7(){const to=ymdAdd(today(),-1),k=[];for(let i=6;i>=0;i--){const 
   return k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length):null}
 function goalsHtml(){const st=state.settings,gap=gapAllTime();
   const pu=pullSeries(),wt=avg7(wtMerged()),wz=series("waist");
-  const G=[{k:mainEx().id==="pullup"?"pullups":"main:"+mainEx().id,rec:"pullups",n:mainName().replace(/^标准/,"").replace(/^Strict /,""),c:"var(--pull)",cur:pu.length?pu[pu.length-1].y:null,start:0,tg:+st.p||null,u:mainUnit()},
-    {k:"waist",rec:"waist",n:T("腰围","Waist"),c:"var(--ac)",cur:wz.length?wz[wz.length-1].y:null,start:wz.length?wz[0].y:null,tg:+st.z||null,u:"cm"},
-    {k:"weight",rec:"weight",n:T("体重","Weight"),c:"var(--sleep)",cur:wt.length?+wt[wt.length-1].y.toFixed(1):null,start:wt.length?wt[0].y:null,tg:+st.w||null,u:"kg"},
-    {k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",cur:gap?+(gap.s/7700).toFixed(1):null,start:0,tg:+st.fat||null,u:"kg"}];
+  const G=[{k:mainEx().id==="pullup"?"pullups":"main:"+mainEx().id,rec:"pullups",n:mainName().replace(/^标准/,"").replace(/^Strict /,""),c:"var(--pull)",q:T("最近","latest"),cur:pu.length?pu[pu.length-1].y:null,start:0,tg:+st.p||null,u:mainUnit()},
+    {k:"waist",rec:"waist",n:T("腰围","Waist"),c:"var(--ac)",q:T("最近","latest"),cur:wz.length?wz[wz.length-1].y:null,start:wz.length?wz[0].y:null,tg:+st.z||null,u:"cm"},
+    {k:"weight",rec:"weight",n:T("体重","Weight"),c:"var(--sleep)",q:T("7 日均","7-day avg"),cur:wt.length?+wt[wt.length-1].y.toFixed(1):null,start:wt.length?wt[0].y:null,tg:+st.w||null,u:"kg"},
+    {k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",q:T("累计 · 估算","total · est."),cur:gap?+(gap.s/7700).toFixed(1):null,start:0,tg:+st.fat||null,u:"kg"}];
   const hm=(+st.h||0)/100;
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
   if(goalPriv){G[1].n=T("腰高比","WHtR");G[1].show=G[1].cur!=null&&hm?(G[1].cur/(hm*100)).toFixed(2):"–";G[2].n="BMI";G[2].show=G[2].cur!=null&&hm?(G[2].cur/hm/hm).toFixed(1):"–"}
-  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
+  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+(GS.length?'<button class="mini gshare" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
-    return '<button data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
-      +'<span><span class="gn">'+g.n+'</span><br><span class="gv n">'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span></span></button>'}).join("")+'</div></section>'}
+    return '<button data-pshow data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
+      +'<span><span class="gn">'+g.n+'</span><br><span class="gv n">'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span><br><span class="gq">'+g.q+'</span></span></button>'}).join("")+'</div></section>'}
 /* tiles: long-press one to edit (drag to reorder, × to hide; the floating + brings hidden ones back, ✓ finishes).
    settings.tiles = {order:[k…], hidden:[k…]}; a COROS item switched off in sync settings stays hidden too. */
 let tileEdit=false,tileSnap=null;
@@ -1470,6 +1476,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="hflip"){heroFlip()}
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
   else if(a==="pshare"){buzz(8);sharePanel()}
+  else if(a==="cshare"){buzz(8);const c=b.closest(".goalcard");if(c)sharePanel(c,T("目标","Goals"))}
   else if(a==="theory"){const t=document.querySelector("#sheet .theory");if(t){t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden)}}
   else if(a==="why")planSheet();
   else if(a==="dshare")shareDay(b.dataset.d);

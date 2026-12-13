@@ -116,6 +116,13 @@ h1,h2,h3,p{margin:0}
 /* progress */
 .goalcard .ghead{margin:-16px -16px 0;padding:16px 16px 16px;cursor:pointer;-webkit-user-select:none;user-select:none;align-items:center}
 .goalcard .gpriv{display:inline-flex;color:var(--muted)}.goalcard .gpriv svg{width:16px;height:16px}
+/* the share key sits in the head without making it taller; what each figure is (latest, 7-day average, total) under it */
+.goalcard .gshare{margin:-16px -8px -16px 4px}
+.goals4 .gq{font-size:12px;font-weight:600;color:var(--muted)}
+/* the archive's column heads: what the two figures in each row are */
+.dl .dh{display:flex;gap:8px;padding:0 24px 4px 2px;font-size:12px;font-weight:600;color:var(--muted)}
+.dl .dh .dt{font-size:12px;font-weight:600}
+.archc .dl .dh{padding-right:2px}
 .goalcard{will-change:transform}
 .goals4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
 .goals4 button{display:grid;justify-items:center;gap:8px}
