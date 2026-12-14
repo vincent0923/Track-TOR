@@ -1275,11 +1275,13 @@ function sheetDim(){const sh=document.getElementById("sheet"),M=[...document.bod
    in the PWA, the CSS blur stands in */
 let DIM_N=0;
 function dimShot(){const P=IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative;if(!P||!P.backdrop)return;const n=++DIM_N;
+  /* the picture keeps the size the page had when it was taken: when the keyboard makes the page shorter, its bottom is cut off instead of the picture being squashed */
+  const W0=innerWidth,H0=innerHeight;
   P.backdrop({r:2}).then(r=>{if(n!==DIM_N||!r||!r.data||!document.documentElement.classList.contains("dim"))return;
     const url="data:image/jpeg;base64,"+r.data,im=new Image();
     im.onload=()=>{if(n!==DIM_N||!document.documentElement.classList.contains("dim"))return;
       let el=document.getElementById("dimShot");if(!el){el=document.createElement("div");el.id="dimShot";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
-      el.style.backgroundImage="url("+url+")";document.documentElement.classList.add("snap")};im.src=url}).catch(()=>{})}
+      el.style.backgroundImage="url("+url+")";el.style.backgroundSize=W0+"px "+H0+"px";document.documentElement.classList.add("snap")};im.src=url}).catch(()=>{})}
 function dimShotOff(){DIM_N++;document.documentElement.classList.remove("snap");const el=document.getElementById("dimShot");if(el)el.style.backgroundImage=""}
 if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim);const go=()=>{mo.observe(document.body,{childList:true});const sh=document.getElementById("sheet");if(sh)mo.observe(sh,{attributes:true,attributeFilter:["class"]});sheetDim()};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 function openSheet(html){$("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null}

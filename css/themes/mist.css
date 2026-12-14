@@ -21,3 +21,5 @@
 :root[data-theme="mist"][data-mode="dark"] .dock{--dock-bg:#100F2C;--dock-ink:#B3BAD6;--dock-ink-on:#2A2862;--dock-pc-bg:#E8D3CF;--dock-shadow:0 22px 34px -18px rgba(0,0,0,.7)}
 :root.glass[data-theme="mist"][data-mode="light"]{--gl-dock:#333173;--gl-mp:#FCFCFE}
 :root.glass[data-theme="mist"][data-mode="dark"]{--gl-dock:#100F2C;--gl-mp:#25245A}
+/* the goal rings: a colour that stands off the goals card (the colours here are too close to the card's own) */
+:root[data-theme="mist"]:not([data-mode="dark"]) .goalcard{--pull:#E8D3CF;--ac:#A9C0E2;--sleep:#B6AEF0}

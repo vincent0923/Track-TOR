@@ -24,3 +24,5 @@
 /* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
 :root[data-theme="ipclr"][data-mode="light"][data-mode]{--good:#288551}
 :root[data-theme="ipclr"][data-mode="dark"][data-mode]{--bad:#DE544B}
+/* the goal rings: a colour that stands off the goals card (the colours here are too close to the card's own) */
+:root[data-theme="ipclr"]:not([data-mode="dark"]) .goalcard{--ac:#9CCBFF;--sleep:#C9BEFF}

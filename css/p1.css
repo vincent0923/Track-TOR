@@ -455,6 +455,8 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 /* the disc is the theme's own round key (.circ) shrunk to the size of the smallest text, so it is lit like every other key */
 .hwhy .hdisc.circ{position:absolute;left:50%;top:50%;width:38px;height:38px;transform:translate(-50%,-50%) scale(.34);pointer-events:none}
 .hwhy .hdisc svg{width:24px;height:24px}
+/* the i on the disc is as dark (light) as text: grey on a disc that small fades into it */
+.hwhy .hdisc{color:var(--circ-ink,var(--ink))}
 /* an App built before the disc (its i is a bare svg) still gets this file over the air: keep that i its old size */
 .hwhy>svg{width:18px;height:18px}
 .hwhy:active{transform:scale(.92)}
@@ -900,7 +902,7 @@ html.dim.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-state:pau
 html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
 @media (prefers-reduced-motion: reduce){.top,main,.dock,.mini-pl,.focus,#sheet .panel,.mask>.sheet{transition:none}}
 /* in the app: the still blurred picture of the page (js/p1.js dimShot) stands in for the live layers while a panel is open */
-#dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) center/100% 100% no-repeat;display:none}
+#dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) left top/100% 100% no-repeat;display:none}
 html.snap #dimShot{display:block}
 html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot){visibility:hidden;filter:none!important}
 /* …and the start key: a soft swell and a glow in the cover's colour (scale/filter, so the skins' own transforms stay) */

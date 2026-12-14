@@ -69,3 +69,6 @@
 /* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
 :root[data-theme="dyson"][data-mode="light"][data-mode]{--muted:#7E6863;--good:#4D7562;--bad:#B54A44}
 :root[data-theme="dyson"][data-mode="dark"][data-mode]{--muted:#CDD0E8}
+/* the goal rings: a colour that stands off the goals card (the colours here are too close to the card's own) */
+:root[data-theme="dyson"]:not([data-mode="dark"]) .goalcard{--ac:#FFE3DC}
+:root[data-theme="dyson"][data-mode="dark"] .goalcard{--ac:#FFF0DC}

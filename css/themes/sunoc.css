@@ -7,3 +7,5 @@
 /* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
 :root[data-theme="sunoc"][data-mode="light"][data-mode]{--good:#2B804C}
 :root[data-theme="sunoc"][data-mode="dark"][data-mode]{--bad:#FC92A1}
+/* the goal rings: a colour that stands off the goals card (the colours here are too close to the card's own) */
+:root[data-theme="sunoc"]:not([data-mode="dark"]) .goalcard{--ac:#FFB4A2;--pull:#C9C6FF;--sleep:#D9D4FF}
