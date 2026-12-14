@@ -627,10 +627,12 @@ function intakeSvg(days,W,H){const L=34,R=10,TP=10,B=22,pts=days.map(d=>{const a
   const lab=n<=14?2:n<=31?7:Math.ceil(n/5);days.forEach((d,i)=>{if((n-1-i)%lab===0)g+='<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+(+d.slice(5,7))+'.'+(+d.slice(8))+'</text>'});
   const bw=Math.max(2,Math.min(10,step*.6));
   pts.forEach((p,i)=>{if(p.a!=null&&p.b!=null){const t=Math.min(y(p.a),y(p.b)),h=Math.abs(y(p.a)-y(p.b));g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+t.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,h).toFixed(1)+'" rx="1.5" fill="'+(p.b>=p.a?"var(--good)":"var(--bad)")+'" fill-opacity=".3"/>'}});
-  const path=k=>{let d="",on=false;pts.forEach((p,i)=>{if(p[k]==null){on=false;return}d+=(on?"L":"M")+x(i).toFixed(1)+" "+y(p[k]).toFixed(1);on=true});return d};
-  const bm=days.map(bmrOfDate);g+='<path d="'+bm.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("")+'" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3"/>';
-  g+='<path d="'+path("b")+'" fill="none" stroke="var(--good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="'+path("a")+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-  const r=n>31?1.3:2.2;pts.forEach((p,i)=>{if(p.b!=null)g+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.b).toFixed(1)+'" r="'+r+'" fill="var(--good)"/>';if(p.a!=null)g+='<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p.a).toFixed(1)+'" r="'+r+'" fill="var(--ink)"/>'});
+  /* a day's total is one number for the whole day, so the lines are steps: flat across each day (centred on its bar),
+     straight up or down where the next day starts; a day with no number breaks the line */
+  const path=vals=>{let d="",on=false;vals.forEach((v,i)=>{if(v==null){on=false;return}const a=Math.max(L,x(i)-step/2),b=Math.min(W-R,x(i)+step/2),yy=y(v).toFixed(1);
+    d+=(on?"L":"M")+a.toFixed(1)+" "+yy+"L"+b.toFixed(1)+" "+yy;on=true});return d};
+  g+='<path d="'+path(days.map(bmrOfDate))+'" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3"/>';
+  g+='<path d="'+path(pts.map(p=>p.b))+'" fill="none" stroke="var(--good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="'+path(pts.map(p=>p.a))+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
   g+='<line class="ixh" x1="0" x2="0" y1="'+TP+'" y2="'+(H-B)+'" stroke="var(--ink)" stroke-opacity=".35" visibility="hidden"/>';
   return {svg:'<svg class="isvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+T('摄入与消耗','Intake vs burn')+'" font-size="9" fill="var(--muted)">'+g+'</svg>',pts,x,step,L}}
 function openIntake(){const draw=()=>{const {days}=gapData(),ch=intakeSvg(days,340,210);
