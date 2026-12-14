@@ -51,9 +51,9 @@
 :root[data-theme="halo"][data-theme] :is(.btn,.hgo,.calnow):where(.btn){--btn-radius:16px}
 :root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl):where(:not(.mini-pl)){border-radius:24px}
 :root[data-theme="halo"][data-theme] :is(.card,.tile,.dark,.mini-pl):where(.mini-pl){--mp-radius:24px}
-/* the dock: a glass bar, the highlight a brighter pane with the glow under it; both the same corner (24), and the
-   lens the highlight grows into keeps it */
-:root[data-theme="halo"] .dock{--dock-bg:var(--hx-fill),var(--card);--dock-border:1px solid var(--hx-rim);--dock-radius:24px;--dock-pc-radius:24px;--dock-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop);--dock-ink:var(--muted);--dock-ink-on:var(--ink);--dock-pc-bg:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));--dock-pc-border:1px solid var(--hx-rim);--dock-pc-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
+/* the dock: a glass bar, the highlight a brighter pane with the glow under it; concentric (16 + 8), and the lens the
+   highlight grows into keeps the highlight's corner */
+:root[data-theme="halo"] .dock{--dock-bg:var(--hx-fill),var(--card);--dock-border:1px solid var(--hx-rim);--dock-radius:24px;--dock-pc-radius:16px;--dock-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-drop);--dock-ink:var(--muted);--dock-ink-on:var(--ink);--dock-pc-bg:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));--dock-pc-border:1px solid var(--hx-rim);--dock-pc-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
 :root[data-theme="halo"][data-mode="dark"] .dock{--dock-pc-bg:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent))}
 /* the light / dark switch and the settings switches: a glass groove, the knob a glass bead lit from below */
 :root[data-theme="halo"][data-theme] :is(.modesw,.opt .sw){background:linear-gradient(180deg,rgba(60,44,28,.1),rgba(255,253,250,.18));border:1px solid var(--hx-rim);box-shadow:inset 0 2px 4px rgba(60,42,24,.22),0 0 0 1px var(--hx-edge),0 1px 0 rgba(255,255,255,.5)}
@@ -64,10 +64,10 @@
 /* segmented controls: a glass tray, the chosen segment a brighter pane */
 :root[data-theme="halo"]{--sg-bg:rgba(255,253,250,.2);--sg-line:rgba(255,255,255,.55);--sg-ink:var(--ink);--sg-on:linear-gradient(180deg,rgba(255,253,250,.75),rgba(255,248,236,.45));--sg-on-ink:var(--ink);--sg-sh:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 1px var(--hx-edge);--sg-on-sh:inset 0 -1px 0 color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 90%,transparent),0 2px 6px rgba(60,42,24,.18)}
 :root[data-theme="halo"][data-mode="dark"]{--sg-bg:rgba(255,238,214,.05);--sg-line:rgba(255,236,210,.16);--sg-on:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent));--sg-sh:inset 0 1px 0 rgba(255,236,210,.12),0 0 0 1px var(--hx-edge);--sg-on-sh:inset 0 -1px 0 color-mix(in srgb,var(--lamp) 70%,transparent),0 2px 8px rgba(0,0,0,.4)}
-/* a row of choices is a small dock: a glass tray, the chosen one the same bright pane as the dock's highlight; tray, pane
-   and the lens it travels as all the same corner (16). Pressed, the pane travels as a lens (js/liquid.js .lq-mv hides it on the way) */
+/* a row of choices is a small dock: a glass tray, the chosen one the same bright pane as the dock's highlight; concentric
+   (12 + 4), the lens it travels as keeps the pane's corner. Pressed, the pane travels as a lens (js/liquid.js .lq-mv hides it on the way) */
 :root[data-theme="halo"][data-theme][data-theme] .seg.seg.seg,:root[data-theme="halo"][data-theme][data-theme] .mask .mode-tabs.mode-tabs.mode-tabs{padding:4px;gap:0;border-radius:16px;background:var(--hx-fill),var(--card);border:1px solid var(--hx-rim);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge)}
-:root[data-theme="halo"][data-theme][data-theme] .seg.seg.seg button,:root[data-theme="halo"][data-theme][data-theme] .mask .mode-tabs.mode-tabs.mode-tabs button{border-radius:16px;border:0;color:var(--muted);text-shadow:none;transition:background .2s,box-shadow .2s,color .2s}
+:root[data-theme="halo"][data-theme][data-theme] .seg.seg.seg button,:root[data-theme="halo"][data-theme][data-theme] .mask .mode-tabs.mode-tabs.mode-tabs button{border-radius:12px;border:0;color:var(--muted);text-shadow:none;transition:background .2s,box-shadow .2s,color .2s}
 :root[data-theme="halo"][data-theme][data-theme] .seg.seg.seg button+button,:root[data-theme="halo"][data-theme][data-theme] .mask .mode-tabs.mode-tabs.mode-tabs button+button{border-left:0}
 :root[data-theme="halo"][data-theme][data-theme] .seg.seg.seg button[aria-pressed="true"],:root[data-theme="halo"][data-theme][data-theme] .mask .mode-tabs.mode-tabs.mode-tabs button.active{background:linear-gradient(180deg,rgba(255,253,250,.66),rgba(255,248,236,.34));color:var(--ink);box-shadow:var(--hx-in),0 0 0 1px var(--hx-edge),var(--hx-glow2)}
 :root[data-theme="halo"][data-mode="dark"][data-theme] :is(.seg.seg.seg button[aria-pressed="true"],.mask .mode-tabs.mode-tabs.mode-tabs button.active){background:linear-gradient(180deg,rgba(255,240,220,.24),color-mix(in srgb,color-mix(in srgb,var(--lamp) 55%,white) 10%,transparent))}
