@@ -2,7 +2,8 @@
    Chromium; html.lqt when the theme sets --lq-theme:1). Always on in such a theme, not the Effects glass switch.
    The dock and the music bar are clear slabs that bend what scrolls under their rim, with a frosted middle holding the
    icons and words (drawn inside the rim, edge softened); the dock box itself has no backdrop-filter, so its highlight
-   can see the page and the icons. While the highlight travels (.dk-lens, js/p1.js dockLens) it swells past the dock
+   can see the page and the icons. While the highlight travels (.dk-lens, js/p1.js dockLens) it grows past the dock
+   (its size only: the corners stay those of the dock, which has the same corner as its highlight)
    into a clear lens over the icons and springs back when it lands. A segmented control's choice and a switch's knob
    travel as a lens (.lqfly) when pressed. Only for glass themes (now 暖光玻璃): elsewhere it isn't used.
    Knobs a theme sets (light and dark): --lq-theme:1 · --lqt-slab (the clear slab's faint tint) · --lqt-fill (the
@@ -21,8 +22,8 @@ html:root.lq.lqt.lqt.lqt.lqt .dock::before{content:"";position:absolute;inset:0;
   box-shadow:var(--lqt-hi),var(--lqt-ring)}
 html:root.lq.lqt.lqt.lqt.lqt .dock::after{content:"";position:absolute;inset:10px;z-index:-1;border-radius:16px;pointer-events:none;
   background:var(--lqt-fill);box-shadow:0 0 12px 6px var(--lqt-fill)}
-html:root.lq.lqt.lqt.lqt.lqt .dock .pc{transition:var(--dock-pc-move),scale .45s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s}
-html:root.lq.lqt.lqt.lqt.lqt .dock.dk-lens .pc{z-index:2;pointer-events:none;scale:1.16 1.45;border-radius:999px;background:var(--lqt-lens);
+html:root.lq.lqt.lqt.lqt.lqt .dock .pc{box-sizing:content-box;padding:0;margin-left:0;transition:var(--dock-pc-move),top .45s cubic-bezier(.34,1.56,.64,1),height .45s cubic-bezier(.34,1.56,.64,1),padding .45s cubic-bezier(.34,1.56,.64,1),margin .45s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s}
+html:root.lq.lqt.lqt.lqt.lqt .dock.dk-lens .pc{z-index:2;pointer-events:none;top:-6px;height:72px;padding:0 12px;margin-left:-12px;background:var(--lqt-lens);
   -webkit-backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);box-shadow:var(--lqt-lens-hi)}
 html:root.lq.lqt.lqt.lqt.lqt .dock.dk-lens .pc::before{opacity:0}
 /* the music bar */
@@ -32,5 +33,5 @@ html:root.lq.lqt.lqt.lqt.lqt .mini-pl{--mp-bg:var(--lqt-slab);--mp-border:0;
 html:root.lq.lqt.lqt.lqt.lqt .mini-pl::before{content:"";position:absolute;inset:10px;z-index:-1;border-radius:16px;pointer-events:none;
   background:var(--lqt-fill);box-shadow:0 0 12px 6px var(--lqt-fill)}
 /* the travelling lens */
-.lqfly{position:fixed;z-index:95;pointer-events:none;border-radius:999px;background:var(--lqt-lens);
+.lqfly{position:fixed;z-index:95;pointer-events:none;background:var(--lqt-lens);
   -webkit-backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);box-shadow:var(--lqt-lens-hi)}
