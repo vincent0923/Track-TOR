@@ -1454,18 +1454,23 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
 const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"),still=matchMedia("(prefers-reduced-motion: reduce)");
   let x=0,w=0,vx=0,vw=0,tx=0,tw=0,g=0,vg=0,sv=0,drag=false,raf=0,lt=0,init=false;pc.style.transition="none";pc.style.left="6px";
   const rim=document.createElement("i");rim.className="pcr";rim.setAttribute("aria-hidden","true");pc.appendChild(rim);
-  const paint=()=>{pc.style.transform="translateX("+x.toFixed(2)+"px)";pc.style.width=w.toFixed(2)+"px";const G=Math.max(0,g);d.classList.toggle("dk-lens",G>.03);
-    pc.style.setProperty("--lv",((1-G)*12+G*3*sv).toFixed(2)+"px");pc.style.setProperty("--lh",((1-G)*16+G*7*(1-sv)).toFixed(2)+"px");
-    pc.style.setProperty("--la",Math.min(1,G*2.5).toFixed(3));pc.style.setProperty("--lp",Math.max(0,1-G*1.8).toFixed(3))};
+  /* with the liquid lens (html.lqt) the box keeps one width (the widest tab), so nothing is laid out again and the lens's
+     filter keeps its size: the pane and the lens are narrowed inside it (--le); elsewhere the box itself is the pane */
+  let W=0;const put={},set=(k,v)=>{if(put[k]!==v){put[k]=v;if(k[0]==="-")pc.style.setProperty(k,v);else pc.style[k]=v}};
+  const paint=()=>{const G=Math.max(0,g),lq=document.documentElement.classList.contains("lqt");
+    if(lq){const e=(W-w)/2;set("width",W+"px");set("transform","translateX("+(x-e).toFixed(1)+"px)");set("--le",e.toFixed(1)+"px")}
+    else{set("width",w.toFixed(1)+"px");set("transform","translateX("+x.toFixed(1)+"px)");set("--le","0px")}
+    d.classList.toggle("dk-lens",G>.12);set("--lv",((1-G)*12+G*3*sv).toFixed(1)+"px");set("--lh",((1-G)*16+G*7*(1-sv)).toFixed(1)+"px");
+    set("--la",Math.min(1,G*2.5).toFixed(2));set("--lp",Math.max(0,1-G*1.8).toFixed(2))};
   const step=t=>{raf=0;const dt=lt?Math.min(.032,(t-lt)/1000):.016;lt=t;
     const k=drag?700:190,c=2*Math.sqrt(k)*(drag?.9:.62);vx+=(k*(tx-x)-c*vx)*dt;x+=vx*dt;
     vw+=(190*(tw-w)-2*Math.sqrt(190)*.72*vw)*dt;w+=vw*dt;
-    const gt=drag||Math.abs(tx-x)>3||Math.abs(vx)>60?1:0,kg=gt?200:85,cg=2*Math.sqrt(kg)*(gt?.55:.26);vg+=(kg*(gt-g)-cg*vg)*dt;g+=vg*dt;
+    const gt=drag||Math.abs(tx-x)>3||Math.abs(vx)>60?1:0,kg=gt?200:110,cg=2*Math.sqrt(kg)*(gt?.55:.34);vg+=(kg*(gt-g)-cg*vg)*dt;g+=vg*dt;
     sv+=(Math.min(1,Math.abs(vx)/900)-sv)*Math.min(1,dt*14);paint();
-    if(drag||Math.abs(tx-x)>.2||Math.abs(vx)>3||Math.abs(tw-w)>.2||Math.abs(vw)>3||Math.abs(g)>.004||Math.abs(vg)>.03)raf=requestAnimationFrame(step);
+    if(drag||Math.abs(tx-x)>.3||Math.abs(vx)>6||Math.abs(tw-w)>.3||Math.abs(vw)>6||Math.abs(g)>.02||Math.abs(vg)>.15)raf=requestAnimationFrame(step);
     else{x=tx;w=tw;vx=vw=g=vg=sv=0;lt=0;paint()}};
   const go=()=>{if(!raf){lt=0;raf=requestAnimationFrame(step)}};
-  return {to(nx,nw,snap){tx=nx;tw=nw;if(snap||!init||still.matches){x=tx;w=tw;vx=vw=0;init=true;paint();return}go()},
+  return {to(nx,nw,snap){tx=nx;tw=nw;W=Math.max(...[...d.querySelectorAll("[data-v]")].map(b=>b.offsetWidth));if(snap||!init||still.matches){x=tx;w=tw;vx=vw=0;init=true;paint();return}go()},
     drag(nx){drag=true;tx=nx;go()},release(){drag=false;go()},get x(){return x},get w(){return tw}}})();
 function placePc(anim){const b=document.querySelector('.dock [aria-selected="true"]');if(b)PCS.to(b.offsetLeft-6,b.offsetWidth,!anim)}
 let cur="train";

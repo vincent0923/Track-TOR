@@ -1,8 +1,9 @@
 /* Liquid glass, only in glass themes (now 暖光玻璃; a theme says so with --lq-theme:1, css/parts/liquid.css): the bar
    and the music bar bend what is behind them like a thick pane of glass. Inside a band along the edge (the bezel) the page
    behind is pulled in from further inside, more the nearer the edge (a quarter-circle profile, like a rounded glass
-   rim), so the edge magnifies and curves the picture while the middle stays clear; red, green and blue are bent by
-   slightly different amounts, a thin rainbow fringe like real glass.
+   rim), so the edge magnifies and curves the picture while the middle stays clear. (Red, green and blue
+   bent by different amounts, spread > 0, gives a rainbow fringe, but three bends per frame drop a phone to 40-50 fps
+   while the highlight moves: every lens uses spread 0, and no blur on top.)
    How: an SVG filter per element (feDisplacementMap driven by a map drawn here for the element's size and corner
    radius) used as its backdrop-filter through --lq (css/parts/liquid.css). Only Chromium (the
    app's WebView, Chrome) can use an SVG filter as a backdrop-filter; elsewhere html.lq is never set and the plain
@@ -30,10 +31,11 @@
   function lens(el,o){if(el._lq)return;el._lq=1;const id="lq"+(++uid),sp=o.spread;
     const f=mk("filter",{id,filterUnits:"userSpaceOnUse",primitiveUnits:"userSpaceOnUse",x:0,y:0,width:1,height:1,"color-interpolation-filters":"sRGB"}),
       img=mk("feImage",{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"map"});
-    f.append(img);[["r",1+sp],["g",1],["b",1-sp]].forEach(([ch,m])=>{
+    f.append(img);if(!sp)f.append(mk("feDisplacementMap",{in:"SourceGraphic",in2:"map",scale:o.bend*2,xChannelSelector:"R",yChannelSelector:"G"}));
+    else[["r",1+sp],["g",1],["b",1-sp]].forEach(([ch,m])=>{
       f.append(mk("feDisplacementMap",{in:"SourceGraphic",in2:"map",scale:o.bend*2*m,xChannelSelector:"R",yChannelSelector:"G",result:"d"+ch}),
         mk("feColorMatrix",{in:"d"+ch,type:"matrix",values:ONLY[ch],result:ch}))});
-    f.append(mk("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"}),mk("feBlend",{in:"rg",in2:"b",mode:"screen"}));host().appendChild(f);
+    if(sp)f.append(mk("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"}),mk("feBlend",{in:"rg",in2:"b",mode:"screen"}));host().appendChild(f);
     /* redrawn when the size changes (after it settles) or the corners change (at once: a theme turning the shape into
        a pill for a moment) */
     let lw=0,lh=0,lr=-1,tm=0;const fit=()=>{const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(w<4||h<4)return;
@@ -45,7 +47,7 @@
   /* filters of elements that left the page go with them */
   function drop(){for(let i=reg.length-1;i>=0;i--){const r=reg[i];if(r.el.isConnected)continue;r.ro.disconnect();r.f.remove();r.el._lq=0;reg.splice(i,1)}}
   /* the dock's highlight, for themes that turn it into a lens while it travels (.dk-lens): a deep rim, strong colour split */
-  const watch=()=>{if(!themed)return;const d=document.querySelector(".dock");if(d){lens(d,{bezel:16,bend:13,spread:.32});const pc=d.querySelector(".pc");if(pc&&!pc._lq){lens(pc,{bezel:15,bend:20,spread:.55});new MutationObserver(()=>pc._lqFit()).observe(d,{attributes:true,attributeFilter:["class"]})}}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:.28})};
+  const watch=()=>{if(!themed)return;const d=document.querySelector(".dock");if(d){lens(d,{bezel:16,bend:13,spread:0});const pc=d.querySelector(".pc");if(pc&&!pc._lq){lens(pc,{bezel:15,bend:20,spread:0});new MutationObserver(()=>pc._lqFit()).observe(d,{attributes:true,attributeFilter:["class"]})}}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:0})};
   /* html gets lqt in such a theme. A segmented control's chosen piece (shaped like the dock's highlight there) or a
      switch's knob travels as a lens when pressed; the control's own highlight is hidden while it travels (.lq-mv) */
   const root=document.documentElement;let themed=false,fq=0;
@@ -57,16 +59,16 @@
      changes, never its corners (r, the corner of the frame it runs in) */
   function fly(a,b,r){if(still.matches||a.width<4||b.width<4)return 0;const e=document.createElement("i");e.className="lqfly";e.setAttribute("aria-hidden","true");
     e.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px;border-radius:"+r+"px";document.body.appendChild(e);
-    lens(e,{bezel:Math.min(14,r),bend:14,spread:.5});
+    lens(e,{bezel:Math.min(14,r),bend:14,spread:0});
     const box=(f,gw,gh)=>{const w=(a.width+(b.width-a.width)*f)*gw,h=(a.height+(b.height-a.height)*f)*gh,
         cx=a.left+a.width/2+(b.left+b.width/2-a.left-a.width/2)*f,cy=a.top+a.height/2+(b.top+b.height/2-a.top-a.height/2)*f;
       return {left:cx-w/2+"px",top:cy-h/2+"px",width:w+"px",height:h+"px"}};
     /* the same springs as the dock's highlight (js/p1.js PCS): the way there overshoots a touch, the swelling is softer
        and wobbles as it lands; sampled every frame into keyframes */
     const K=[],dt=1/60;let p=0,v=0,g=0,vg=0,land=0;for(let i=0;i<150;i++){v+=(190*(1-p)-2*Math.sqrt(190)*.62*v)*dt;p+=v*dt;
-      const gt=Math.abs(1-p)>.04||Math.abs(v)>.4?1:0;if(!gt&&!land)land=i;const kg=gt?200:85;vg+=(kg*(gt-g)-2*Math.sqrt(kg)*(gt?.55:.26)*vg)*dt;g+=vg*dt;
+      const gt=Math.abs(1-p)>.04||Math.abs(v)>.4?1:0;if(!gt&&!land)land=i;const kg=gt?200:110;vg+=(kg*(gt-g)-2*Math.sqrt(kg)*(gt?.55:.34)*vg)*dt;g+=vg*dt;
       const G=Math.max(-.08,g);K.push({...box(p,1+.14*G,1+.24*G),opacity:Math.min(1,Math.max(0,G)*3)});
-      if(i>20&&Math.abs(1-p)<.002&&Math.abs(g)<.01&&Math.abs(vg)<.05)break}
+      if(i>20&&Math.abs(1-p)<.003&&Math.abs(g)<.02&&Math.abs(vg)<.15)break}
     K.push({...box(1,1,1),opacity:0});const an=e.animate(K,{duration:K.length*1000/60,easing:"linear"});
     an.onfinish=an.oncancel=()=>{e.remove();drop()};return land*1000/60}
   const rad=(el,h)=>Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2);
