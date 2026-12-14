@@ -21,3 +21,6 @@
   --push:#4396D9;--pull:#E8A04A;--cl-sh:0,0,0}
 :root[data-theme="ipclr"]{--pw-ok:radial-gradient(95% 95% at 44% 26%,#0A5B98 0%,#014D85 60%,#013F6E 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipclr"]{--t-top:rgba(45,140,225,.28);--t-bot:rgba(18,86,155,.22);--t-edge:rgba(96,178,248,.34);--t-stroke:rgba(8,34,62,.9)}
+/* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
+:root[data-theme="ipclr"][data-mode="light"][data-mode]{--good:#288551}
+:root[data-theme="ipclr"][data-mode="dark"][data-mode]{--bad:#DE544B}

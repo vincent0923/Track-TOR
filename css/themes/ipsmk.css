@@ -8,3 +8,6 @@
 :root.glass[data-theme="ipsmk"][data-mode="dark"]{--gl-dock:#1A1C20;--gl-mp:#1D2024}
 :root[data-theme="ipsmk"]{--pw-ok:radial-gradient(95% 95% at 44% 26%,#F2D13E 0%,#E7C42F 60%,#D6B222 100%);--pw-ink:#FFFFFF}
 :root[data-theme="ipsmk"]{--t-top:rgba(155,185,160,.24);--t-bot:rgba(120,140,125,.18);--t-edge:rgba(182,208,186,.30);--t-stroke:rgba(20,24,22,.9)}
+/* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
+:root[data-theme="ipsmk"][data-mode="light"][data-mode]{--good:#3A8554;--bad:#CE493B}
+:root[data-theme="ipsmk"][data-mode="dark"][data-mode]{--good:#4B9264;--bad:#D75E51}

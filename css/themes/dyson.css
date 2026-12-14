@@ -66,3 +66,6 @@
 /* the tick: the head seen end-on, a dark throat and the clear ring around it */
 :root[data-theme="dyson"] .tickb{background:radial-gradient(circle,var(--throat) 0 33%,rgba(0,0,0,.6) 34.5%,rgba(255,255,255,.35) 36%,rgba(255,255,255,.08) 38% 41%,rgba(0,0,0,.25) 42%,rgba(0,0,0,0) 44%),var(--fine),var(--metal);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal;color:#fff;box-shadow:0 0 0 1.5px var(--metal-edge),0 0 0 7px color-mix(in srgb,var(--bg) 80%,transparent),0 0 0 8px var(--line),0 18px 28px -8px var(--metal-sh),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -6px 12px rgba(60,20,0,.3)}
 :root[data-theme="dyson"] .tickb.done{background:var(--disc);color:var(--disc-ink);box-shadow:0 0 0 1.5px var(--rim),0 3px 0 1.5px var(--disc-edge)}
+/* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
+:root[data-theme="dyson"][data-mode="light"][data-mode]{--muted:#7E6863;--good:#4D7562;--bad:#B54A44}
+:root[data-theme="dyson"][data-mode="dark"][data-mode]{--muted:#CDD0E8}

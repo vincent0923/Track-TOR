@@ -18,7 +18,7 @@
 :root[data-theme="tm4"] .opt,:root[data-theme="tm4"] .seg,:root[data-theme="tm4"] .calpill,:root[data-theme="tm4"] .thc,:root[data-theme="tm4"] .preset{background:var(--sub);box-shadow:var(--well-sh);border-color:transparent}
 :root[data-theme="tm4"] .opt[aria-pressed="true"],:root[data-theme="tm4"] .preset.on,:root[data-theme="tm4"] .thc.on{background:var(--cap);color:#fff;box-shadow:var(--cap-sh);border-color:transparent}
 :root[data-theme="tm4"] .seg button[aria-pressed="true"]{background:var(--cap);color:#fff;box-shadow:0 2px 0 #113A6B,inset 1px 1.5px 1px rgba(255,255,255,.45)}
-:root[data-theme="tm4"] .dock{--dock-bg-blend:soft-light,normal;--dock-pc-bg-blend:normal,soft-light;--dock-ink:#6E98C9;--dock-ink-on:#fff;--dock-pc-move:transform .1s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
+:root[data-theme="tm4"] .dock{--dock-bg-blend:soft-light,normal;--dock-pc-bg-blend:normal,soft-light;--dock-ink:#6E98C9;--dock-ink-on:#0B2D57;--dock-pc-move:transform .1s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
 :root[data-theme="tm4"] .cal .dd.trn b{background:var(--cap);color:#fff;box-shadow:0 2px 0 #113A6B,inset 1px 1.5px 1px rgba(255,255,255,.45);text-shadow:0 0 6px var(--kc)}
 :root[data-theme="tm4"] .cal .dd.today b{background:#fff;color:#0B2D57;box-shadow:0 0 6px 2px #fff,0 0 16px 4px color-mix(in srgb,var(--lamp) 70%,#1F5FC0)}
 :root[data-theme="tm4"] .calpill .ci{box-shadow:0 0 8px var(--kc)}
@@ -69,3 +69,5 @@
 :root[data-theme="tm4"] .tickb.done svg{filter:drop-shadow(0 0 6px var(--lamp))}
 :root[data-theme="tm4"] .tickb{--cap:linear-gradient(150deg,#3683D6 0%,#2A6DBC 50%,#2261AA 100%)}
 :root[data-theme="tm4"] .tickb.done{background:var(--sub)}
+/* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
+:root[data-theme="tm4"][data-mode="dark"][data-mode]{--muted:#D2E3F5;--good:#A5F0D2;--bad:#FFD9C9}

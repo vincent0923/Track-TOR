@@ -48,8 +48,9 @@ h1,h2,h3,p{margin:0}
   --muted:rgba(255,255,255,.55);--sub:rgba(255,255,255,.08)}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--sub);white-space:nowrap}
 .pill.ac{background:var(--ac-soft);color:var(--ac-text)}
-.pill.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
-.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+/* the text on a tinted pill leans toward the ink so it stays readable on its own tint */
+.pill.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:color-mix(in srgb,var(--good) 70%,var(--ink))}
+.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:color-mix(in srgb,var(--bad) 70%,var(--ink))}
 .chev svg{transition:transform .35s var(--ease)}
 .chev[aria-expanded="true"] svg{transform:rotate(180deg)}
 .row{display:flex;align-items:center;gap:8px}
@@ -120,6 +121,8 @@ h1,h2,h3,p{margin:0}
 .goalcard .gshare{display:inline-grid;place-items:center;width:44px;height:44px;margin:-16px -12px -16px 0;color:var(--muted)}.goalcard .gshare svg{width:16px;height:16px}
 .mask .fatv{margin-top:12px}.mask .fatv .eyebrow{margin-bottom:8px}
 .goals4 .gq{font-size:12px;font-weight:600;color:var(--muted)}
+/* the goals card is a coloured card in some skins: its figures keep the card's own text colour (no green or red on it) */
+.goals4 .gv span[style]{color:inherit!important}
 /* the archive's column heads: what the two figures in each row are */
 .dl .dh{display:flex;gap:8px;padding:0 24px 4px 2px;font-size:12px;font-weight:600;color:var(--muted)}
 .dl .dh .dt{font-size:12px;font-weight:600}
@@ -717,7 +720,7 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 /* the gap card: the number stays on one line; the fat estimate is a two-line pill (amount, then how sure) */
 .gapcard .big{white-space:nowrap}
 .gpill{display:grid;justify-items:end;text-align:right;gap:1px;border-radius:16px;padding:4px 12px;line-height:1.2;flex:none;align-self:flex-start}
-.gpill small{font-size:12px;font-weight:700;opacity:.75}
+.gpill small{font-size:12px;font-weight:700}
 
 /* the main exercise stack (best set by day / weekly total): tile type, bricks, a readout top right while a finger reads */
 .bento .tile.tstack{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:block;position:relative}

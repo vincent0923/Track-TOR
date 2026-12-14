@@ -144,3 +144,5 @@
 :root[data-theme="braun"][data-gloss][data-gloss] .seg{--sg-bg:var(--sub);--sg-sh:none}
 /* the day's training pill stays sunken, tinted with that day's training colour (two kinds: one into the other) */
 :root[data-theme="braun"][data-gloss][data-gloss] .calpill:not([style*="muted"]){background:var(--grain-c),linear-gradient(90deg,color-mix(in srgb,var(--kc) 30%,#E2DFD3),color-mix(in srgb,var(--kc2,var(--kc)) 30%,#E2DFD3));background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal}
+/* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
+:root[data-theme="braun"][data-mode="light"][data-mode]{--muted:#6E6B62;--bad:#BE400C}

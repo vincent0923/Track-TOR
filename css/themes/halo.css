@@ -81,3 +81,5 @@
 /* 暖光玻璃: the tick key is clear glass, so its check is drawn in the warm accent and lights up as it fills */
 :root[data-theme="halo"] .tickb .tk :is(.bg,.fg){stroke:var(--ac)}
 :root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px var(--lamp))}
+/* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
+:root[data-theme="halo"][data-mode="light"][data-mode]{--good:#225937;--bad:#8D2F27}

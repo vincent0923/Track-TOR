@@ -109,3 +109,6 @@
 :root[data-theme="aqua"] .tickb.done{background:var(--gel);color:#fff;box-shadow:var(--gel-sh),0 10px 20px -8px rgba(20,60,130,.45)}
 :root[data-theme="aqua"][data-mode="dark"] .tickb::before{opacity:.4}
 :root[data-theme="aqua"][data-mode="dark"] .tickb{box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 0 0 1px #23272C,0 10px 20px -8px rgba(0,0,0,.6)}
+/* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
+:root[data-theme="aqua"][data-mode="light"][data-mode]{--good:#368126;--bad:#D3372C}
+:root[data-theme="aqua"][data-mode="dark"][data-mode]{--muted:#BDC3CB;--good:#89D577;--bad:#F9B1A8}
