@@ -1,0 +1,32 @@
+/* ---------- 敦煌 · 矿彩 (Dunhuang · Mineral): the default theme's build (base:"aurora") in the four mineral pigments of the
+   Dunhuang murals — azurite #315B78, ochre red #A64F3D, sand ochre #C5A16A, warm ivory #EAE0CE. The page is plaster
+   painted in slanting bands (azurite at the top left, then ochre red, sand, ivory to the bottom right) with a fine grain,
+   held still behind the page; light keeps the bands pale so text on them reads. Cards are matte swatches with small
+   corners, laid on the wall with a short soft shadow; keys are flat ---------- */
+:root[data-theme="dunh"]:not([data-mode="dark"]){--bg:#EAE0CE;--glow:none;--card:#F7F1E6;--line:rgba(90,60,30,.08);--sub:#EFE6D6;--seg:#E5DAC6;--dark:linear-gradient(160deg,#3A6888 0%,#2C5470 100%);--dark-solid:#315B78;--dark-line:rgba(234,224,206,.2);--track:#4D7898;--ink:#2B2420;--muted:#675C50;--ac:#315B78;--on-ac:#FFFFFF;--ac-soft:rgba(49,91,120,.12);--ac-text:#2D5470;--st1:rgba(197,161,106,.3);--st2:rgba(166,79,61,.6);--push:#315B78;--pull:#A64F3D;--third:#B08A4E;--good:#3B744B;--bad:#9E3B2C;--sleep:#5D5A8E;
+  --shadow:0 0 0 .5px rgba(90,60,30,.06),0 2px 4px rgba(60,40,20,.08),0 14px 22px -12px rgba(60,40,20,.4);--lit:inset 0 1px 0 rgba(255,255,255,.6);color-scheme:light}
+:root[data-theme="dunh"][data-mode="dark"]{--bg:#18212B;--glow:none;--card:#24303C;--line:rgba(234,224,206,.08);--sub:#2B3845;--seg:#293541;--dark:linear-gradient(160deg,#355F7E 0%,#284A64 100%);--dark-solid:#315B78;--dark-line:rgba(234,224,206,.16);--track:#4A7392;--ink:#F0E8DA;--muted:#BBB09F;--ac:#C5A16A;--on-ac:#2A2116;--ac-soft:rgba(197,161,106,.16);--ac-text:#D8B985;--st1:rgba(197,161,106,.3);--st2:rgba(217,138,115,.6);--push:#86AACA;--pull:#D98A73;--third:#D8B985;--good:#86CC98;--bad:#F09A86;--sleep:#ABA8EE;
+  --shadow:0 0 0 .5px rgba(234,224,206,.05),0 2px 4px rgba(0,0,0,.25),0 14px 22px -12px rgba(0,0,0,.6);--lit:inset 0 1px 0 rgba(255,255,255,.05);color-scheme:dark}
+/* the plaster wall: slanting pigment bands with a grain, still behind the page */
+:root[data-theme="dunh"] body{background:none}
+:root[data-theme="dunh"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url(../../img/tex-0.webp),linear-gradient(150deg,#9FB4C4 0%,#A8BBC9 18%,#D79E8C 20.5%,#D9A493 38%,#DEC08E 40.5%,#E2C79A 58%,#ECE2D0 60.5%,#F2EBDE 100%);
+  background-size:200px 200px,auto;background-blend-mode:soft-light,normal}
+:root[data-theme="dunh"][data-mode="dark"] body::before{background:url(../../img/tex-0.webp),linear-gradient(150deg,#1F3A52 0%,#22405A 18%,#4A2A22 20.5%,#4C2C24 38%,#4A3B23 40.5%,#463824 58%,#1C242E 60.5%,#18212B 100%);
+  background-size:200px 200px,auto;background-blend-mode:soft-light,normal}
+/* matte swatches: small corners */
+:root[data-theme="dunh"] :is(.card,.tile,.dark,.fs-peek i){border-radius:8px}
+:root[data-theme="dunh"] .mini-pl{--mp-radius:8px}
+/* the azurite cards (goals, the next session in dark) */
+:root[data-theme="dunh"] .dark{box-shadow:0 0 0 .5px rgba(30,50,70,.2),0 2px 4px rgba(30,50,70,.12),0 14px 22px -12px rgba(30,50,70,.55)}
+/* the goal rings on azurite: pigments light enough to stand off it */
+:root[data-theme="dunh"] .goalcard{--pull:#E79A84;--ac:#EAE0CE;--sleep:#C3BEF2}
+/* flat keys: one colour, no glow under them */
+:root[data-theme="dunh"] .hgo{box-shadow:none}
+/* the dock: an ochre-red bar with an ivory highlight (light), a deep azurite bar with a sand highlight (dark) */
+:root[data-theme="dunh"] .dock{--dock-bg:#A64F3D;--dock-ink:rgba(255,255,255,.8);--dock-ink-on:#7A3426;--dock-pc-bg:#EAE0CE;--dock-shadow:0 14px 22px -12px rgba(100,40,25,.6)}
+:root[data-theme="dunh"][data-mode="dark"] .dock{--dock-bg:#0F1820;--dock-ink:#BBB09F;--dock-ink-on:#2A2116;--dock-pc-bg:#C5A16A;--dock-shadow:0 14px 22px -12px rgba(0,0,0,.7)}
+:root.glass[data-theme="dunh"][data-mode="light"]{--gl-dock:#A64F3D;--gl-mp:#F7F1E6}
+:root.glass[data-theme="dunh"][data-mode="dark"]{--gl-dock:#0F1820;--gl-mp:#24303C}
+/* the date above the page sits on the azurite band: grey there is too faint, so it takes the text colour */
+:root[data-theme="dunh"]:not([data-mode="dark"]) .top .eyebrow{color:var(--ink)}

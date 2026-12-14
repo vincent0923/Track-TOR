@@ -1,5 +1,5 @@
 {
-"thv":21,
+"thv":22,
 "gone":["ember", "clay", "pocket", "mac", "nikon", "iplav", "md", "ipod", "skeuo", "ipice", "lidk", "bwby", "rwbr", "hicon", "eink", "sysbo", "toy", "ipu2", "ipylw", "ipgrn", "ipk"],
 "themes":[
 {"id":"aurora","zh":"草木 · 极光","en":"Meadow · Aurora","price":0,"dz":"默认主题：亮是石膏灰配绿，暗是夜空配青色极光","de":"The default: plaster grey with green; dark night sky with cyan aurora","sw":["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
@@ -17,5 +17,6 @@
 {"id":"blobe","base":"aurora","zh":"花开 · 莓果","en":"Blossom · Berry","price":120,"sw":["#FFE0F5","#C556B6","#3A3466","#8F87F0"],"dz":"亮：花瓣粉、紫红强调；暗：莓果紫、薰衣草强调","de":"Light: petal pink with magenta; dark: berry purple with lavender"},
 {"id":"mist","base":"aurora","zh":"雾霭 · 靛蓝","en":"Mist · Indigo","price":120,"sw":["#C9D5E8","#333173","#18173D","#E8D3CF"],"dz":"雾蓝、靛蓝、藕粉三色：底是从左上的雾蓝晕到右下的藕粉，按键扁平，卡片浮在同色的柔光影子上；暗是靛蓝夜色","de":"Mist blue, indigo and blush: a wash from mist blue at the top left to blush at the bottom right, flat keys, cards floating on a soft shadow of their own colour; dark is an indigo night"},
 {"id":"slate","base":"aurora","zh":"石板 · 鼠尾草","en":"Slate · Sage","price":120,"sw":["#C9D0DA","#415C7E","#171D25","#A1A89C"],"dz":"石板蓝、亚麻白、鼠尾草绿三色：底是从左上的石板蓝晕到右下的鼠尾草绿，按键扁平，卡片是亚麻白、浮在柔光影子上；暗是石板夜色","de":"Slate blue, linen and sage: a wash from slate blue at the top left to sage at the bottom right, flat keys, linen cards floating on a soft shadow; dark is a slate night"},
+{"id":"dunh","base":"aurora","zh":"敦煌 · 矿彩","en":"Dunhuang · Mineral","price":120,"sw":["#DDB8AB","#315B78","#18212B","#C5A16A"],"dz":"敦煌壁画的四种矿物颜料：石青、赭红、土黄、象牙白。底是斜着刷的几道颜料带，带细颗粒；卡片是哑光小圆角色块；暗是石青夜色","de":"The four mineral pigments of the Dunhuang murals — azurite, ochre red, sand ochre, warm ivory: slanting bands of pigment on grained plaster, matte swatch cards with small corners; dark is an azurite night"},
 {"id":"forest","base":"aurora","zh":"森林","en":"Forest","price":120,"fix":"dark","sw":["#1A4934","#2E9068","#1A4934","#2E9068"],"dz":"深林绿底、薄荷字、翠绿强调","de":"Deep forest green, mint text, emerald accent"}
 ]}
