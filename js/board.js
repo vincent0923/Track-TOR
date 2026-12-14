@@ -49,7 +49,9 @@ function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes
   /* a value with its unit after it, the unit smaller */
   const big=(v,u,x,y,size,col)=>{tx(v,x,y,"800 "+size+"px "+F,col||K.ink);if(u)tx(u,x+wd(v,"800 "+size+"px "+F)+10,y,"600 "+Math.round(size*.42)+"px "+F,K.muted)};
   const line=(pts,x,y,w,h,col)=>{if(!pts||pts.length<2)return;const xs=pts.map(p=>p.x||dnum(p.date)),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
-    const Q=pts.map((p,i)=>[x+(x1===x0?w/2:(xs[i]-x0)/(x1-x0)*w),y+6+(1-(ys[i]-lo)/sp)*(h-12)]);
+    const Q0=pts.map((p,i)=>[x+(x1===x0?w/2:(xs[i]-x0)/(x1-x0)*w),y+6+(1-(ys[i]-lo)/sp)*(h-12)]);
+    /* one number a day: steps, changing halfway between two points (like stepPath in js/p1.js) */
+    const Q=[Q0[0]];for(let i=1;i<Q0.length;i++){const m=(Q0[i-1][0]+Q0[i][0])/2;Q.push([m,Q0[i-1][1]],[m,Q0[i][1]])}Q.push(Q0[Q0.length-1]);
     const gr=c.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
     c.save();c.globalAlpha=.18;c.fillStyle=gr;c.beginPath();c.moveTo(Q[0][0],y+h);Q.forEach(q=>c.lineTo(q[0],q[1]));c.lineTo(Q[Q.length-1][0],y+h);c.closePath();c.fill();c.restore();
     c.strokeStyle=col;c.lineWidth=5;c.lineJoin="round";c.lineCap="round";c.beginPath();Q.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();
