@@ -1,17 +1,17 @@
-/* Liquid glass, only in glass themes (now 暖光玻璃; a theme says so with --lq-theme:1, css/parts/liquid.css): the bar
-   and the music bar bend what is behind them like a thick pane of glass. Inside a band along the edge (the bezel) the page
-   behind is pulled in from further inside, more the nearer the edge (a quarter-circle profile, like a rounded glass
-   rim), so the edge magnifies and curves the picture while the middle stays clear. The slabs (dock, music bar) bend deep
-   with a touch of blur first; they don't move, so it costs nothing while the highlight does. The travelling lenses split
-   red, green and blue a little (o.spread) and lay that half over the plain bend: a faint, muted fringe at the rim.
+/* Liquid glass: only the dock, only in glass themes (now 暖光玻璃; a theme says so with --lq-theme:1,
+   css/parts/liquid.css). The dock bends what is behind it like a thick pane of glass: inside a band along the edge (the
+   bezel) the page behind is pulled in from further inside, more the nearer the edge (a quarter-circle profile, like a
+   rounded glass rim), so the edge magnifies and curves the picture while the middle stays clear; deep, with a touch of
+   blur first (it doesn't move, so it costs nothing while the highlight does). Its highlight travels as a lens
+   (js/p1.js PCS) that splits red, green and blue a little (o.spread) and lays a third of that over the plain bend: a
+   faint, muted fringe at the rim. Nothing else uses it.
    Two ways, the same look where it matters (the travelling lens):
    - Chromium (the app's WebView, Chrome; html.lq): an SVG filter per element (feDisplacementMap driven by a map drawn
      here for its size and corner) used as its backdrop-filter through --lq, so it bends the real page behind it.
-   - Safari / iPhone and the rest (html.lqm), where a backdrop-filter can't be an SVG filter: the slabs are plain
-     frosted glass, and the travelling lens carries a picture of what it passes over (the dock's or the control's icons
-     and words, drawn here as one SVG image at their places), bent by the same filter as an ordinary filter on that
-     picture; the real icons under the lens are cut out (clip-path), so only the bent copy shows. (The way tg-music
-     does it.)
+   - Safari / iPhone and the rest (html.lqm), where a backdrop-filter can't be an SVG filter: the dock is plain frosted
+     glass, and the travelling lens carries a picture of the dock's icons and words (drawn here as one SVG image at
+     their places), bent by the same filter as an ordinary filter on that picture; the real icons under the lens are
+     cut out (clip-path), so only the bent copy shows. (The way tg-music does it.)
    A map is redrawn only when the element's size settles: while it changes the old one is stretched. */
 (()=>{
   const root=document.documentElement,
@@ -91,55 +91,13 @@
     const r=parseFloat(getComputedStyle(pc).borderTopLeftRadius)||h/2;dk.bs.forEach(b=>clip(b.el,hole(x-b.x,y-b.y,w,h,r)))};
 
   const watch=()=>{if(!themed)return;const d=document.querySelector(".dock"),pc=d&&d.querySelector(".pc");
-    if(ok){if(d){lens(d,{bezel:22,bend:38,blur:2.2});if(pc)lens(pc,{bezel:14,bend:12,spread:.22})}const m=document.getElementById("mini");if(m)lens(m,{bezel:18,bend:26,blur:2.2});return}
+    if(ok){if(d){lens(d,{bezel:22,bend:38,blur:2.2});if(pc)lens(pc,{bezel:14,bend:12,spread:.22})}return}
     if(pc&&!pc.querySelector(".lqin")){const i=document.createElement("i");i.className="lqin";i.setAttribute("aria-hidden","true");pc.appendChild(i);lens(i,{bezel:14,bend:12,box:1,spread:.14});
       new MutationObserver(()=>{dk.dirty=true}).observe(d,{attributes:true,subtree:true,attributeFilter:["aria-selected"]})}};
-  /* html gets lqt in such a theme. A segmented control's chosen piece (shaped like the dock's highlight there) or a
-     switch's knob travels as a lens when pressed; the control's own highlight is hidden while it travels (.lq-mv) */
+  /* html gets lqt in such a theme */
   let themed=false,fq=0;
   const floats=()=>{fq=0;watch();drop()};
   const gate=()=>{const on=getComputedStyle(root).getPropertyValue("--lq-theme").trim()==="1";if(on!==themed){themed=on;root.classList.toggle("lqt",on)}floats()};
-  const still=matchMedia("(prefers-reduced-motion: reduce)");
-  /* a lens from rect a to rect b, on the dock highlight's springs (js/p1.js PCS): one spring per edge, the edge in front
-     stiff and the one behind soft, so it stretches into a drop on the way and gathers as it lands; a quick lift spring
-     grows it while it moves (its real size: the corners, r, never change). Worked out first, three steps a frame,
-     then played frame by frame. On Safari it carries the picture of `ctl` (the control it runs over) and cuts the
-     control's buttons under it. Returns when it has landed (ms) */
-  function fly(a,b,r,ctl){const R=o=>({left:o.left,top:o.top,width:o.width,height:o.height,right:o.left+o.width,bottom:o.top+o.height});a=R(a);b=R(b);
-    if(still.matches||a.width<4||b.width<4)return 0;const e=document.createElement("i");e.className="lqfly";e.setAttribute("aria-hidden","true");
-    e.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px;border-radius:"+r+"px";document.body.appendChild(e);
-    let inn=null;if(ok)lens(e,{bezel:Math.min(14,r),bend:14,spread:.22});else if(ctl){inn=document.createElement("i");inn.className="lqin";e.appendChild(inn);lens(inn,{bezel:Math.min(14,r),bend:14,box:1,spread:.14})}
-    const LEAD=[460,29],TRAIL=[120,13],dt=1/180,F=[];let x1=a.left,x2=a.right,v1=0,v2=0,y1=a.top,y2=a.bottom,u1=0,u2=0,L=1,lv=0,land=0;
-    const sp=(x,v,t,k)=>{v+=(-k[0]*(x-t)-k[1]*v)*dt;return [x+v*dt,v]};
-    for(let i=0;i<180;i++){for(let n=0;n<3;n++){const fw=(b.left+b.right)/2>=(x1+x2)/2,fd=(b.top+b.bottom)/2>=(y1+y2)/2;
-        [x1,v1]=sp(x1,v1,b.left,fw?TRAIL:LEAD);[x2,v2]=sp(x2,v2,b.right,fw?LEAD:TRAIL);[y1,u1]=sp(y1,u1,b.top,fd?TRAIL:LEAD);[y2,u2]=sp(y2,u2,b.bottom,fd?LEAD:TRAIL);
-        const mv=Math.abs(x1-b.left)+Math.abs(x2-b.right)+Math.abs(y1-b.top)+Math.abs(y2-b.bottom)>3;lv+=(-260*(L-(mv?1.1:1))-24*lv)*dt;L+=lv*dt}
-      const w=x2-x1,h=y2-y1,rw=b.width,sy=Math.max(.8,Math.min(1.12,1-(w-rw)/rw*.2)),up=(L-1)*1.9,bw=w+up*h,bh=h*(1+up)*sy,cx=(x1+x2)/2,cy=(y1+y2)/2,
-        done=Math.abs(x1-b.left)<.5&&Math.abs(x2-b.right)<.5&&Math.abs(v1)+Math.abs(v2)<20;if(done&&!land)land=i;
-      F.push([cx-bw/2,cy-bh/2,bw,bh,land?Math.max(0,1-(i-land)/8):1]);if(land&&i-land>=8)break}
-    /* Safari: the picture and the buttons to cut, found once the tap has redrawn the control */
-    let pic=null,cut=[];const prep=()=>{if(!inn)return;let c=ctl.isConnected?ctl:null;if(!c){const n=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);c=n&&n.closest(".seg,.mode-tabs")}if(!c)return;pic=sheet(c,null);inn.style.backgroundImage=pic.url;inn.style.backgroundSize=pic.W+"px "+pic.H+"px";
-      cut=[...c.children].map(el=>({el,r:el.getBoundingClientRect()}))};
-    const t0=performance.now();let raf=0;const put=f=>{e.style.left=f[0]+"px";e.style.top=f[1]+"px";e.style.width=f[2]+"px";e.style.height=f[3]+"px";e.style.opacity=f[4];
-      if(pic){inn.style.backgroundPosition=(pic.ox-f[0]).toFixed(1)+"px "+(pic.oy-f[1]).toFixed(1)+"px";cut.forEach(c=>clip(c.el,f[4]>0?hole(f[0]-c.r.left,f[1]-c.r.top,f[2],f[3],r):""))}};
-    const tick=t=>{const i=Math.max(0,Math.floor((t-t0)/(1000/60)));if(i===1&&inn&&!pic)prep();if(i>=F.length){cut.forEach(c=>clip(c.el,""));e.remove();drop();return}put(F[i]);raf=requestAnimationFrame(tick)};
-    raf=requestAnimationFrame(tick);return land*1000/60}
-  window.lqFly=fly;
-  const rad=(el,h)=>Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2);
-  document.addEventListener("click",e=>{if(!themed)return;const t=e.target;
-    const sb=t.closest(".seg button,.mode-tabs button");
-    if(sb){const g=sb.parentElement;if(g.classList.contains("bdkinds"))return;
-      const on=[...g.children].filter(x=>x.getAttribute("aria-pressed")==="true"||x.classList.contains("active"));
-      if(on.length===1&&on[0]!==sb){const b=sb.getBoundingClientRect(),ms=fly(on[0].getBoundingClientRect(),b,rad(sb,b.height),g);
-        /* the control may be drawn anew by the tap: find it again where it was */
-        g.classList.add("lq-mv");requestAnimationFrame(()=>{const n=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2),c=(n&&n.closest(".seg,.mode-tabs"))||g;
-          c.classList.add("lq-mv");setTimeout(()=>{c.classList.remove("lq-mv");g.classList.remove("lq-mv")},ms)})}return}
-    const sw=t.closest(".opt[role=switch]"),k=sw&&sw.querySelector(".sw");
-    if(k){const r=k.getBoundingClientRect(),c=getComputedStyle(k,"::after"),w=parseFloat(c.width),h=parseFloat(c.height),l=parseFloat(c.left)||0,
-        knob=x=>({left:x-w*.3,top:r.top+(parseFloat(c.top)||0)-h*.15,width:w*1.6,height:h*1.3}),off=knob(r.left+l),on=knob(r.right-l-w);
-      const kr=rad(k,r.height);if(sw.getAttribute("aria-checked")==="true")fly(on,off,kr);else fly(off,on,kr);return}
-    const m=t.closest(".modesw"),kn=m&&m.querySelector(".kn");
-    if(kn){const r=m.getBoundingClientRect(),q=kn.getBoundingClientRect();const g=x=>({left:x-q.width*.3,top:q.top-q.height*.15,width:q.width*1.6,height:q.height*1.3});fly(g(q.left),g(r.left+r.right-q.right),rad(m,r.height))}},true);
   new MutationObserver(gate).observe(root,{attributes:true,attributeFilter:["data-theme","data-mode"]});
   document.addEventListener("load",e=>{if(e.target.tagName==="LINK")gate()},true);addEventListener("load",gate);
   gate();new MutationObserver(()=>{if(!fq)fq=requestAnimationFrame(floats)}).observe(document.body,{childList:true,subtree:true});

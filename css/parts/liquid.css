@@ -1,12 +1,12 @@
 /* ---------- liquid glass as a theme's own look (js/liquid.js; html.lq where an SVG filter can be a backdrop-filter,
    Chromium; html.lqm elsewhere, Safari and iPhone, where the travelling lens carries a bent picture instead;
    html.lqt when the theme sets --lq-theme:1). Always on in such a theme, not the Effects glass switch.
-   The dock and the music bar are clear slabs that bend what scrolls under their rim, with a frosted middle holding the
+   Only the dock: a clear slab that bends what scrolls under its rim, with a frosted middle holding the
    icons and words (drawn inside the rim, edge softened); the dock box itself has no backdrop-filter, so its highlight
    can see the page and the icons. While the highlight travels (.dk-lens, js/p1.js PCS) it grows past the dock
    (its size only: the corners stay those of the dock, which has the same corner as its highlight)
-   into a clear lens over the icons and springs back when it lands. A segmented control's choice and a switch's knob
-   travel as a lens (.lqfly) when pressed. Only for glass themes (now 暖光玻璃): elsewhere it isn't used.
+   into a clear lens over the icons and springs back when it lands. Only for glass themes (now 暖光玻璃), and nothing
+   but the dock: elsewhere it isn't used.
    Knobs a theme sets (light and dark): --lq-theme:1 · --lqt-slab (the clear slab's faint tint) · --lqt-fill (the
    frosted middle under icons) · --lqt-hi (rim light,
    inset shadows) · --lqt-ring (hairlines) · --lqt-drop (shadow below) · --lqt-lens (the travelling lens's tint) ·
@@ -31,17 +31,8 @@ html:root.lqt.lqt.lqt.lqt.lqt .dock .pc{background:none;border:0;box-shadow:none
 html:root.lqt.lqt.lqt.lqt.lqt .dock .pc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--dock-pc-bg);border:var(--dock-pc-border);box-shadow:var(--dock-pc-shadow);opacity:var(--lp,1)}
 html:root.lqt.lqt.lqt.lqt.lqt .dock .pc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--lqt-lens);box-shadow:var(--lqt-lens-hi);opacity:var(--la,0)}
 html:root.lqt.lqt.lqt.lqt.lqt .dock.dk-lens .pc{z-index:2;pointer-events:none}
-/* the music bar */
-html:root.lqt.lqt.lqt.lqt.lqt .mini-pl{--mp-bg:var(--lqt-slab);--mp-border:0;
-  -webkit-backdrop-filter:var(--lq,saturate(1)) saturate(1.5) brightness(1.05);backdrop-filter:var(--lq,saturate(1)) saturate(1.5) brightness(1.05);
-  box-shadow:var(--lqt-hi),var(--lqt-ring),var(--lqt-drop)}
-html:root.lqt.lqt.lqt.lqt.lqt .mini-pl::before{content:"";position:absolute;inset:10px;z-index:-1;border-radius:16px;pointer-events:none;
-  background:var(--lqt-fill);box-shadow:0 0 12px 6px var(--lqt-fill)}
-/* the travelling lens */
-.lqfly{position:fixed;z-index:95;pointer-events:none;background:var(--lqt-lens);
-  -webkit-backdrop-filter:var(--lq,saturate(1)) saturate(1.6) brightness(1.14);backdrop-filter:var(--lq,saturate(1)) saturate(1.6) brightness(1.14);box-shadow:var(--lqt-lens-hi)}
-/* Safari / iPhone (html.lqm): no SVG filter as a backdrop-filter, so the slabs are frosted, and a travelling lens shows
-   the picture it carries (.lqin, bent by its own filter; js/liquid.js), the same size as the lens and with no children */
+/* Safari / iPhone (html.lqm): no SVG filter as a backdrop-filter, so the dock is frosted, and the travelling highlight
+   shows the picture it carries (.lqin, bent by its own filter; js/liquid.js), the same size as it and with no children */
 .lqin{display:none}
-.lqfly .lqin,html:root.lqm.lqt.lqt.lqt.lqt .dock.dk-lens .pc .lqin{display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-repeat:no-repeat}
-html:root.lqm.lqt.lqt.lqt.lqt .dock::before,html:root.lqm.lqt.lqt.lqt.lqt .mini-pl{-webkit-backdrop-filter:blur(18px) saturate(1.5) brightness(1.05);backdrop-filter:blur(18px) saturate(1.5) brightness(1.05)}
+html:root.lqm.lqt.lqt.lqt.lqt .dock.dk-lens .pc .lqin{display:block;position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-repeat:no-repeat}
+html:root.lqm.lqt.lqt.lqt.lqt .dock::before{-webkit-backdrop-filter:blur(18px) saturate(1.5) brightness(1.05);backdrop-filter:blur(18px) saturate(1.5) brightness(1.05)}
