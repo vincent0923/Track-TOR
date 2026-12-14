@@ -1449,7 +1449,10 @@ function show(v,anim,keep){cur=v;dustApply();miniSize();document.querySelectorAl
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
-document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);pageFade(()=>show(b.dataset.v,true))}});
+/* while the highlight travels (a finger sliding it, or a tap sending it to another tab) the dock carries .dk-lens: a
+   theme can turn the highlight into a lens for that time (the warm-glass theme's liquid glass, css/themes/halo.css) */
+let dkLensT=0;function dockLens(on,ms){const d=document.querySelector(".dock");clearTimeout(dkLensT);d.classList.toggle("dk-lens",on);if(on&&ms)dkLensT=setTimeout(()=>d.classList.remove("dk-lens"),ms)}
+document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);dockLens(true,520);pageFade(()=>show(b.dataset.v,true))}});
 /* a page change cross-fades the page itself (a view transition named only on main, so the dock and the player go on
    moving live); not where it isn't supported, on e-ink, or with reduced motion */
 function pageFade(fn){const de=document.documentElement;if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}
@@ -1460,10 +1463,10 @@ const dockDrag={x0:0,on:false,done:false,base:0};
   const near=x=>{let best=null,bd=1e9;bs().forEach(b=>{const c=b.offsetLeft+b.offsetWidth/2,k=Math.abs(c-x);if(k<bd){bd=k;best=b}});return best};
   d.addEventListener("pointerdown",e=>{id=e.pointerId;dockDrag.x0=e.clientX;dockDrag.on=false;const m=/translateX\(([-\d.]+)px/.exec(pc.style.transform);dockDrag.base=m?+m[1]:0});
   d.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-dockDrag.x0;
-    if(!dockDrag.on){if(Math.abs(dx)<8)return;dockDrag.on=true;d.setPointerCapture(id);pc.style.transition="none";last=null}
+    if(!dockDrag.on){if(Math.abs(dx)<8)return;dockDrag.on=true;d.setPointerCapture(id);pc.style.transition="scale .4s cubic-bezier(.34,1.56,.64,1)";dockLens(true);last=null}
     const L=bs(),lo=L[0].offsetLeft-6,hi=L[L.length-1].offsetLeft+L[L.length-1].offsetWidth-pc.offsetWidth-6,x=Math.max(lo,Math.min(hi,dockDrag.base+dx));
     pc.style.transform="translateX("+x+"px)";const b=near(x+6+pc.offsetWidth/2);if(b!==last){if(last)buzz(5);last=b}});
-  const end=e=>{if(e.pointerId!==id)return;id=null;if(!dockDrag.on)return;dockDrag.on=false;dockDrag.done=true;setTimeout(()=>{dockDrag.done=false},350);pc.style.transition="";
+  const end=e=>{if(e.pointerId!==id)return;id=null;if(!dockDrag.on)return;dockDrag.on=false;dockDrag.done=true;setTimeout(()=>{dockDrag.done=false},350);pc.style.transition="";dockLens(true,380);
     const m=/translateX\(([-\d.]+)px/.exec(pc.style.transform),b=near((m?+m[1]:0)+6+pc.offsetWidth/2);
     if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}else placePc(true)};
   d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)})();

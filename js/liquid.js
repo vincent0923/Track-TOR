@@ -34,11 +34,15 @@
       f.append(mk("feDisplacementMap",{in:"SourceGraphic",in2:"map",scale:o.bend*2*m,xChannelSelector:"R",yChannelSelector:"G",result:"d"+ch}),
         mk("feColorMatrix",{in:"d"+ch,type:"matrix",values:ONLY[ch],result:ch}))});
     f.append(mk("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"}),mk("feBlend",{in:"rg",in2:"b",mode:"screen"}));host().appendChild(f);
-    let last="",tm=0;const fit=()=>{const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(w<4||h<4)return;
+    /* redrawn when the size changes (after it settles) or the corners change (at once: a theme turning the shape into
+       a pill for a moment) */
+    let lw=0,lh=0,lr=-1,tm=0;const fit=()=>{const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(w<4||h<4)return;
       [f,img].forEach(e=>{e.setAttribute("width",w);e.setAttribute("height",h)});
-      const k=w+"x"+h;if(k===last)return;const draw=()=>{last=k;const r=parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2;img.setAttribute("href",bendMap(w,h,Math.min(r,h/2),o.bezel))};
-      clearTimeout(tm);if(!last)draw();else tm=setTimeout(draw,120)};
-    new ResizeObserver(fit).observe(el);fit();el.style.setProperty("--lq","url(#"+id+")")}
-  const watch=()=>{const d=document.querySelector(".dock");if(d)lens(d,{bezel:16,bend:13,spread:.32});const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:.28})};
+      const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2);if(w===lw&&h===lh&&r===lr)return;
+      const draw=()=>{lw=w;lh=h;lr=r;img.setAttribute("href",bendMap(w,h,r,o.bezel))};
+      clearTimeout(tm);if(!lw||(w===lw&&h===lh))draw();else tm=setTimeout(draw,120)};
+    el._lqFit=fit;new ResizeObserver(fit).observe(el);fit();el.style.setProperty("--lq","url(#"+id+")")}
+  /* the dock's highlight, for themes that turn it into a lens while it travels (.dk-lens): a deep rim, strong colour split */
+  const watch=()=>{const d=document.querySelector(".dock");if(d){lens(d,{bezel:16,bend:13,spread:.32});const pc=d.querySelector(".pc");if(pc&&!pc._lq){lens(pc,{bezel:15,bend:20,spread:.55});new MutationObserver(()=>pc._lqFit()).observe(d,{attributes:true,attributeFilter:["class"]})}}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:.28})};
   watch();new MutationObserver(watch).observe(document.body,{childList:true});
 })();

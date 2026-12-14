@@ -83,3 +83,32 @@
 :root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px var(--lamp))}
 /* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
 :root[data-theme="halo"][data-mode="light"][data-mode]{--good:#225937;--bad:#8D2F27}
+/* liquid glass (js/liquid.js; only where an SVG filter can be a backdrop-filter, Chromium: html.lq). The dock is a
+   clear slab that bends what scrolls under its rim (::before, the lens) with a frosted middle holding the icons
+   (::after, drawn inside the rim, edge softened); the dock box itself has no backdrop-filter, so the highlight can see
+   the page and the icons. While the highlight travels (.dk-lens, js/p1.js dockLens) it swells past the dock into a
+   clear lens over the icons, bending and splitting them, and springs back when it lands. The music bar gets the same
+   rim. A theme look, always on in this theme (not the Effects glass switch) */
+:root[data-theme="halo"][data-theme][data-theme][data-theme].lq.lq .dock{--dock-bg:transparent;--dock-border:0 solid transparent;background:none;box-shadow:var(--hx-drop);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme="halo"][data-theme][data-theme][data-theme].lq.lq .dock::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,248,236,.06));
+  -webkit-backdrop-filter:var(--lq,saturate(1)) blur(1.5px) saturate(1.5) brightness(1.05);backdrop-filter:var(--lq,saturate(1)) blur(1.5px) saturate(1.5) brightness(1.05);
+  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.9),inset 2px 3px 6px -2px rgba(255,255,255,.7),inset -2px -3px 6px -1px rgba(70,45,20,.16),inset -1px -1px 0 -.5px rgba(255,255,255,.45),inset 0 0 0 1px var(--hx-rim),0 0 0 1px var(--hx-edge)}
+:root[data-theme="halo"][data-theme][data-theme][data-theme].lq.lq .dock::after{content:"";position:absolute;inset:10px;z-index:-1;border-radius:16px;pointer-events:none;
+  background:color-mix(in srgb,var(--card) 58%,transparent);box-shadow:0 0 12px 6px color-mix(in srgb,var(--card) 58%,transparent)}
+:root[data-theme="halo"][data-mode="dark"][data-theme][data-theme].lq.lq .dock::before{background:linear-gradient(180deg,rgba(255,240,220,.1),rgba(0,0,0,.08));
+  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,244,228,.5),inset 2px 3px 6px -2px rgba(255,240,220,.22),inset -2px -3px 6px -1px rgba(0,0,0,.3),inset -1px -1px 0 -.5px rgba(255,236,210,.2),inset 0 0 0 1px var(--hx-rim),0 0 0 1px var(--hx-edge)}
+/* the highlight: at rest the bright pane it always was; travelling, a lens */
+:root[data-theme="halo"].lq .dock .pc{transition:var(--dock-pc-move),scale .45s cubic-bezier(.34,1.56,.64,1),background .25s,box-shadow .25s}
+:root[data-theme="halo"].lq .dock.dk-lens .pc{z-index:2;pointer-events:none;scale:1.16 1.45;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02));
+  -webkit-backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);
+  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.95),inset -1px -1px 0 -.5px rgba(255,255,255,.5),0 0 0 1px rgba(255,255,255,.4),0 10px 24px -8px rgba(60,40,20,.38),0 0 18px -4px color-mix(in srgb,var(--lamp) 50%,transparent)}
+:root[data-theme="halo"][data-mode="dark"].lq .dock.dk-lens .pc{background:linear-gradient(180deg,rgba(255,240,220,.08),rgba(255,240,220,0));
+  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,244,228,.7),inset -1px -1px 0 -.5px rgba(255,236,210,.3),0 0 0 1px rgba(255,236,210,.25),0 12px 26px -8px rgba(0,0,0,.6),0 0 20px -4px color-mix(in srgb,var(--lamp) 60%,transparent)}
+/* the music bar: the same bent rim, a frosted middle under the words */
+:root[data-theme="halo"][data-theme][data-theme][data-theme].lq.lq .mini-pl{--mp-bg:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,248,236,.05));
+  -webkit-backdrop-filter:var(--lq,saturate(1)) blur(1.5px) saturate(1.5) brightness(1.05);backdrop-filter:var(--lq,saturate(1)) blur(1.5px) saturate(1.5) brightness(1.05);
+  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.85),inset 2px 3px 6px -2px rgba(255,255,255,.6),inset -2px -3px 6px -1px rgba(70,45,20,.14),inset 0 0 0 1px var(--hx-rim),var(--hx-drop)}
+:root[data-theme="halo"][data-theme][data-theme][data-theme].lq.lq .mini-pl::before{content:"";position:absolute;inset:10px;z-index:-1;border-radius:16px;pointer-events:none;
+  background:color-mix(in srgb,var(--card) 58%,transparent);box-shadow:0 0 12px 6px color-mix(in srgb,var(--card) 58%,transparent)}
