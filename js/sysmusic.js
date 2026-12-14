@@ -96,8 +96,8 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
     +'<div data-allbox style="margin-top:12px"><button class="btn ghost wide" type="button" data-all>'+ICON.plus+T("添加别的 App","Add another app")+'</button></div></div>','<span></span>');
   const meta=p=>{const M=sysFavMeta();if(p&&!M[p.pkg]){M[p.pkg]={app:p.app,icon:p.icon};try{localStorage.setItem(sysFavMK,JSON.stringify(M))}catch(e){}}};
   const icon=p=>p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note;
-  const top=(p,n)=>'<button class="opt" type="button" data-fv="'+esc(p.pkg)+'" role="checkbox" aria-checked="true"><span class="lygrip" aria-label="'+T("拖动排序","Drag to reorder")+'">'+ICON.grip+'</span>'+icon(p)+'<span class="sp">'+esc(p.app)+'</span><b class="favn">'+n+'</b></button>';
-  const rest=p=>{const off=sysSkip(p.pkg);return '<button class="opt" type="button" data-fv="'+esc(p.pkg)+'" role="checkbox" aria-checked="false"'+(off?' aria-disabled="true"':'')+'>'+icon(p)+'<span class="sp">'+esc(p.app)+'</span>'+(off?'':'<i class="favo"></i>')+'</button>'};
+  const top=p=>'<button class="opt" type="button" data-fv="'+esc(p.pkg)+'" role="switch" aria-checked="true"><span class="lygrip" aria-label="'+T("拖动排序","Drag to reorder")+'">'+ICON.grip+'</span>'+icon(p)+'<span class="sp">'+esc(p.app)+'</span><span class="sw" aria-hidden="true"></span></button>';
+  const rest=p=>{const off=sysSkip(p.pkg);return '<button class="opt" type="button" data-fv="'+esc(p.pkg)+'" role="switch" aria-checked="false"'+(off?' aria-disabled="true"':'')+'>'+icon(p)+'<span class="sp">'+esc(p.app)+'</span>'+(off?'':'<span class="sw" aria-hidden="true"></span>')+'</button>'};
   /* the three, kept with Spotify's place while it's hidden (connected inside bG) */
   const save=F=>{const raw=sysFavRaw(),hid=raw.indexOf(SYS_SP);if(hid>=0&&sysSkip(SYS_SP)&&!F.includes(SYS_SP))F.splice(Math.min(hid,F.length),0,SYS_SP);
     try{localStorage.setItem(sysFavK,JSON.stringify(F))}catch(e){}if(SP.sys){if(!SP.st||!SP.st.playing)sysIdle();spPaint()}};
@@ -114,7 +114,7 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
     if(sysSkip(SYS_SP))put(sysApp(SYS_SP));
     return out};
   const draw=()=>{const F=sysFav(),tb=S.q("[data-favtop]"),box=S.q("[data-favlist]");if(!box)return;
-    tb.innerHTML=F.map(sysApp).filter(Boolean).map((p,i)=>top(p,i+1)).join("");tb.hidden=!F.length;
+    tb.innerHTML=F.map(sysApp).filter(Boolean).map(p=>top(p)).join("");tb.hidden=!F.length;
     const L=others();
     box.innerHTML=L.map(rest).join("")||(F.length?'':'<p class="muted">'+T("手机上没找到放音乐或有声书的 App","No music or audiobook app found on the phone")+'</p>');
     S.m.querySelectorAll("[data-fv]").forEach(b=>{b.onclick=e=>{if(e.target.closest(".lygrip")||Date.now()-(b._held||0)<600||Date.now()-(b._dragged||0)<400)return;tick(b.dataset.fv)};
@@ -125,7 +125,7 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
     const all=S.q("[data-alllist]");if(all){const shown=new Set(F.concat(L.map(p=>p.pkg))),k=q.trim().toLowerCase();
       all.innerHTML=(every||[]).filter(p=>!shown.has(p.pkg)&&(!k||String(p.app).toLowerCase().includes(k)||p.pkg.includes(k))).slice(0,k?60:30).map(p=>'<button class="opt" type="button" data-add="'+esc(p.pkg)+'">'+icon(p)+'<span class="sp">'+esc(p.app)+'</span>'+ICON.plus+'</button>').join("")||'<p class="muted">'+T("没有找到","Nothing found")+'</p>';
       all.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>add(b.dataset.add))}};
-  gripSort(S.q("[data-favtop]"),"data-fv",ids=>{save(ids);buzz(8);S.q("[data-favtop]").querySelectorAll(".favn").forEach((n,i)=>n.textContent=i+1)});
+  gripSort(S.q("[data-favtop]"),"data-fv",ids=>{save(ids);buzz(8)});
   /* the chevron: the rest opens and closes by growing, nothing jumps */
   const more=S.q("[data-favmore]"),restBox=S.q("[data-favrest]");
   const openRest=o=>{more.setAttribute("aria-expanded",o);growBox(restBox,()=>{restBox.hidden=!o})};
