@@ -1,8 +1,9 @@
 /* Liquid glass, only in glass themes (now 暖光玻璃; a theme says so with --lq-theme:1, css/parts/liquid.css): the bar
    and the music bar bend what is behind them like a thick pane of glass. Inside a band along the edge (the bezel) the page
    behind is pulled in from further inside, more the nearer the edge (a quarter-circle profile, like a rounded glass
-   rim), so the edge magnifies and curves the picture while the middle stays clear. One bend per lens, no colour split
-   and no blur on top: more drops a phone to 40-50 fps while the highlight moves.
+   rim), so the edge magnifies and curves the picture while the middle stays clear. The slabs (dock, music bar) bend deep
+   with a touch of blur first; they don't move, so it costs nothing while the highlight does. The travelling lenses bend
+   once, no colour split (o.spread, a prism fringe: three bends per frame).
    Two ways, the same look where it matters (the travelling lens):
    - Chromium (the app's WebView, Chrome; html.lq): an SVG filter per element (feDisplacementMap driven by a map drawn
      here for its size and corner) used as its backdrop-filter through --lq, so it bends the real page behind it.
@@ -18,6 +19,7 @@
   root.classList.add(ok?"lq":"lqm");
   const NS="http://www.w3.org/2000/svg",mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
   let defs=null,uid=0;const maps=new Map(),reg=[];
+  const ONLY={r:"1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0",g:"0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0",b:"0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"};
   const host=()=>{if(defs)return defs;const s=mk("svg",{width:0,height:0,"aria-hidden":"true"});s.style.cssText="position:absolute;width:0;height:0;pointer-events:none";
     defs=mk("defs",{});s.appendChild(defs);document.body.appendChild(s);return defs};
   /* the bend map for a w×h rounded rectangle (corner r, bezel b): red is the sideways pull, green the up-down one, 128 none */
@@ -36,7 +38,12 @@
     const f=box?mk("filter",{id,x:0,y:0,width:1,height:1,"color-interpolation-filters":"sRGB"})
         :mk("filter",{id,filterUnits:"userSpaceOnUse",primitiveUnits:"userSpaceOnUse",x:0,y:0,width:1,height:1,"color-interpolation-filters":"sRGB"}),
       img=mk("feImage",box?{preserveAspectRatio:"none",result:"map"}:{x:0,y:0,width:1,height:1,preserveAspectRatio:"none",result:"map"});
-    f.append(img,mk("feDisplacementMap",{in:"SourceGraphic",in2:"map",scale:o.bend*2,xChannelSelector:"R",yChannelSelector:"G"}));host().appendChild(f);
+    const src=o.blur?"soft":"SourceGraphic";f.append(img);if(o.blur)f.append(mk("feGaussianBlur",{in:"SourceGraphic",stdDeviation:o.blur,result:"soft"}));
+    /* o.spread: red, green and blue bent by different amounts (a prism fringe at the rim) */
+    if(!o.spread)f.append(mk("feDisplacementMap",{in:src,in2:"map",scale:o.bend*2,xChannelSelector:"R",yChannelSelector:"G"}));
+    else{[["r",1+o.spread],["g",1],["b",1-o.spread]].forEach(([c,m])=>f.append(mk("feDisplacementMap",{in:src,in2:"map",scale:o.bend*2*m,xChannelSelector:"R",yChannelSelector:"G",result:"d"+c}),
+        mk("feColorMatrix",{in:"d"+c,type:"matrix",values:ONLY[c],result:c})));f.append(mk("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"}),mk("feBlend",{in:"rg",in2:"b",mode:"screen"}))}
+    host().appendChild(f);
     /* redrawn when the size settles (the stretched old map serves meanwhile) or at once when the corners change */
     let lw=0,lh=0,lr=-1,tm=0;const fit=()=>{const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(w<4||h<4)return;
       if(!box)[f,img].forEach(e=>{e.setAttribute("width",w);e.setAttribute("height",h)});
@@ -82,7 +89,7 @@
     const r=parseFloat(getComputedStyle(pc).borderTopLeftRadius)||h/2;dk.bs.forEach(b=>clip(b.el,hole(x-b.x,y-b.y,w,h,r)))};
 
   const watch=()=>{if(!themed)return;const d=document.querySelector(".dock"),pc=d&&d.querySelector(".pc");
-    if(ok){if(d){lens(d,{bezel:16,bend:13});if(pc)lens(pc,{bezel:14,bend:12})}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10});return}
+    if(ok){if(d){lens(d,{bezel:22,bend:38,blur:2.2});if(pc)lens(pc,{bezel:14,bend:12})}const m=document.getElementById("mini");if(m)lens(m,{bezel:18,bend:26,blur:2.2});return}
     if(pc&&!pc.querySelector(".lqin")){const i=document.createElement("i");i.className="lqin";i.setAttribute("aria-hidden","true");pc.appendChild(i);lens(i,{bezel:14,bend:12,box:1});
       new MutationObserver(()=>{dk.dirty=true}).observe(d,{attributes:true,subtree:true,attributeFilter:["aria-selected"]})}};
   /* html gets lqt in such a theme. A segmented control's chosen piece (shaped like the dock's highlight there) or a
