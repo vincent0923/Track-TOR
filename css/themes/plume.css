@@ -1,0 +1,25 @@
+/* ---------- 栖羽 · 灰蓝 (Bird Plume): the default theme's build (base:"aurora") in the Bird Plume palette — plume blue
+   #7B818F, white plume #BBB6B4, barring brown #837569, down grey #999798, dark plume #403E3B. The page is the photo of a
+   backlit feather, held still behind the page (light: a pale veil over it; dark: a deep one); cards float well off it
+   on a long soft shadow; keys are flat ---------- */
+:root[data-theme="plume"]:not([data-mode="dark"]){--bg:#E6E2DE;--glow:none;--card:#F4F1EE;--line:rgba(64,62,59,.08);--sub:#ECE8E4;--seg:#E2DDD8;--dark:linear-gradient(160deg,#4C4A46 0%,#3A3835 100%);--dark-solid:#403E3B;--dark-line:rgba(187,182,180,.2);--track:#5E5B57;--ink:#2D2B29;--muted:#605B56;--ac:#4E5565;--on-ac:#FFFFFF;--ac-soft:rgba(123,129,143,.14);--ac-text:#4A5161;--st1:rgba(153,151,152,.3);--st2:rgba(64,62,59,.55);--push:#5C6374;--pull:#75685C;--third:#8E8C8D;--good:#3B734B;--bad:#A8473B;--sleep:#5F5C8C;
+  --shadow:0 0 0 .5px rgba(70,60,50,.06),0 8px 16px -8px rgba(70,60,50,.3),22px 48px 52px -12px rgba(70,60,50,.75);--lit:inset 0 1px 0 rgba(255,255,255,.6);color-scheme:light}
+:root[data-theme="plume"][data-mode="dark"]{--bg:#22211F;--glow:none;--card:#302E2B;--line:rgba(187,182,180,.08);--sub:#383532;--seg:#35322F;--dark:linear-gradient(160deg,#55534F 0%,#43413D 100%);--dark-solid:#4A4844;--dark-line:rgba(187,182,180,.16);--track:#6A6763;--ink:#EEEBE7;--muted:#B9B4AE;--ac:#AEB5C5;--on-ac:#22211F;--ac-soft:rgba(174,181,197,.16);--ac-text:#B8BECD;--st1:rgba(153,151,152,.3);--st2:rgba(187,182,180,.55);--push:#AEB5C5;--pull:#C7B6A6;--third:#BBB6B4;--good:#86CC98;--bad:#F09A8C;--sleep:#ABA8EE;
+  --shadow:0 0 0 .5px rgba(255,255,255,.05),0 8px 16px -8px rgba(0,0,0,.45),22px 48px 52px -12px rgba(0,0,0,.8);--lit:inset 0 1px 0 rgba(255,255,255,.05);color-scheme:dark}
+/* the photo, still behind the page, under a veil that is most solid at the top where the date and keys sit */
+:root[data-theme="plume"] body{background:none}
+:root[data-theme="plume"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(240,236,232,.85) 0%,rgba(240,236,232,.5) 22%,rgba(240,236,232,.3) 55%,rgba(60,52,44,.2) 100%),url(../../img/bg-plume.webp) center/cover no-repeat,#E6E2DE}
+:root[data-theme="plume"][data-mode="dark"] body::before{background:linear-gradient(180deg,rgba(34,33,31,.85) 0%,rgba(34,33,31,.55) 25%,rgba(34,33,31,.45) 60%,rgba(34,33,31,.6) 100%),url(../../img/bg-plume.webp) center/cover no-repeat,#22211F}
+:root[data-theme="plume"]:not([data-mode="dark"]) .top .eyebrow{color:var(--ink)}
+/* the dark cards (goals, the next session in dark) float on a deep shadow */
+:root[data-theme="plume"] .dark{box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 8px 16px -8px rgba(0,0,0,.4),22px 48px 52px -12px rgba(70,60,50,.85)}
+:root[data-theme="plume"][data-mode="dark"] .dark{box-shadow:0 0 0 .5px rgba(255,255,255,.08),0 8px 16px -8px rgba(0,0,0,.5),22px 48px 52px -12px rgba(0,0,0,.85)}
+/* the goal rings: light enough to stand off the goals card */
+:root[data-theme="plume"] .goalcard{--pull:#D9C8B8;--ac:#C3C9D8;--sleep:#C3BEF2;--push:#C3C9D8}
+/* flat keys: one colour, no glow under them */
+:root[data-theme="plume"] .hgo{box-shadow:none}
+/* the dock */
+:root[data-theme="plume"] .dock{--dock-bg:#403E3B;--dock-ink:rgba(255,255,255,.75);--dock-ink-on:#2D2B29;--dock-pc-bg:#D6D1CE;--dock-shadow:14px 30px 38px -14px rgba(50,40,30,.85)}
+:root[data-theme="plume"][data-mode="dark"] .dock{--dock-bg:#151412;--dock-ink:#B9B4AE;--dock-ink-on:#22211F;--dock-pc-bg:#AEB5C5;--dock-shadow:14px 30px 38px -14px rgba(0,0,0,.85)}
+:root.glass[data-theme="plume"][data-mode="light"]{--gl-dock:#403E3B;--gl-mp:#F4F1EE}
+:root.glass[data-theme="plume"][data-mode="dark"]{--gl-dock:#151412;--gl-mp:#302E2B}

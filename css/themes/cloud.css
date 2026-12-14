@@ -1,0 +1,25 @@
+/* ---------- 云海 · 山巅 (Cloud Cap): the default theme's build (base:"aurora") in the Cloud Cap palette — peak white
+   #E4D3C6, distant blue #959AA6, veil grey #B4B2B8, peak slate #1D2224, dark wood #131610. The page is the photo of a
+   sea of clouds below a sunrise, held still behind the page (light: a pale veil over it; dark: a deep one); cards
+   float well off it on a long soft shadow; keys are flat ---------- */
+:root[data-theme="cloud"]:not([data-mode="dark"]){--bg:#E9E2DC;--glow:none;--card:#F5EFEA;--line:rgba(29,34,36,.07);--sub:#EEE6E0;--seg:#E4DBD4;--dark:linear-gradient(160deg,#2B3235 0%,#1D2224 100%);--dark-solid:#1D2224;--dark-line:rgba(228,211,198,.18);--track:#3E474A;--ink:#1D2224;--muted:#5A5F66;--ac:#1D2224;--on-ac:#F5EFEA;--ac-soft:rgba(29,34,36,.08);--ac-text:#1D2224;--st1:rgba(149,154,166,.3);--st2:rgba(29,34,36,.55);--push:#5F6676;--pull:#94705C;--third:#8C8A93;--good:#3B734B;--bad:#A8473B;--sleep:#5F5C8C;
+  --shadow:0 0 0 .5px rgba(110,100,95,.06),0 8px 16px -8px rgba(110,100,95,.3),22px 48px 52px -12px rgba(110,100,95,.75);--lit:inset 0 1px 0 rgba(255,255,255,.6);color-scheme:light}
+:root[data-theme="cloud"][data-mode="dark"]{--bg:#131610;--glow:none;--card:#1F2426;--line:rgba(228,211,198,.08);--sub:#272D30;--seg:#252B2D;--dark:linear-gradient(160deg,#333B3F 0%,#262C2F 100%);--dark-solid:#2A3134;--dark-line:rgba(228,211,198,.14);--track:#465055;--ink:#EFE6DE;--muted:#B3B4BA;--ac:#E4D3C6;--on-ac:#1D2224;--ac-soft:rgba(228,211,198,.14);--ac-text:#E4D3C6;--st1:rgba(149,154,166,.3);--st2:rgba(228,211,198,.55);--push:#AAB0BE;--pull:#D9B9A4;--third:#C3C1C8;--good:#86CC98;--bad:#F09A8C;--sleep:#ABA8EE;
+  --shadow:0 0 0 .5px rgba(255,255,255,.05),0 8px 16px -8px rgba(0,0,0,.45),22px 48px 52px -12px rgba(0,0,0,.8);--lit:inset 0 1px 0 rgba(255,255,255,.05);color-scheme:dark}
+/* the photo, still behind the page, under a veil that is most solid at the top where the date and keys sit */
+:root[data-theme="cloud"] body{background:none}
+:root[data-theme="cloud"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(240,233,227,.82) 0%,rgba(240,233,227,.35) 22%,rgba(240,233,227,.12) 50%,rgba(19,22,16,.15) 100%),url(../../img/bg-cloud.webp) center/cover no-repeat,#E9E2DC}
+:root[data-theme="cloud"][data-mode="dark"] body::before{background:linear-gradient(180deg,rgba(19,22,16,.85) 0%,rgba(19,22,16,.55) 25%,rgba(19,22,16,.45) 60%,rgba(19,22,16,.6) 100%),url(../../img/bg-cloud.webp) center/cover no-repeat,#131610}
+:root[data-theme="cloud"]:not([data-mode="dark"]) .top .eyebrow{color:var(--ink)}
+/* the dark cards (goals, the next session in dark) float on a deep shadow */
+:root[data-theme="cloud"] .dark{box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 8px 16px -8px rgba(0,0,0,.4),22px 48px 52px -12px rgba(110,100,95,.85)}
+:root[data-theme="cloud"][data-mode="dark"] .dark{box-shadow:0 0 0 .5px rgba(255,255,255,.08),0 8px 16px -8px rgba(0,0,0,.5),22px 48px 52px -12px rgba(0,0,0,.85)}
+/* the goal rings: light enough to stand off the goals card */
+:root[data-theme="cloud"] .goalcard{--pull:#E4C3AE;--ac:#E4D3C6;--sleep:#C3BEF2;--push:#C0C6D4}
+/* flat keys: one colour, no glow under them */
+:root[data-theme="cloud"] .hgo{box-shadow:none}
+/* the dock */
+:root[data-theme="cloud"] .dock{--dock-bg:#1D2224;--dock-ink:rgba(255,255,255,.72);--dock-ink-on:#1D2224;--dock-pc-bg:#E4D3C6;--dock-shadow:14px 30px 38px -14px rgba(19,22,16,.85)}
+:root[data-theme="cloud"][data-mode="dark"] .dock{--dock-bg:#0B0D09;--dock-ink:#B3B4BA;--dock-ink-on:#1D2224;--dock-pc-bg:#E4D3C6;--dock-shadow:14px 30px 38px -14px rgba(0,0,0,.85)}
+:root.glass[data-theme="cloud"][data-mode="light"]{--gl-dock:#1D2224;--gl-mp:#F5EFEA}
+:root.glass[data-theme="cloud"][data-mode="dark"]{--gl-dock:#0B0D09;--gl-mp:#1F2426}
