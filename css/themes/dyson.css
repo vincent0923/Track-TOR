@@ -72,3 +72,9 @@
 /* the goal rings: a colour that stands off the goals card (the colours here are too close to the card's own) */
 :root[data-theme="dyson"]:not([data-mode="dark"]) .goalcard{--ac:#FFE3DC}
 :root[data-theme="dyson"][data-mode="dark"] .goalcard{--ac:#FFF0DC}
+/* icons and text that were too close to the key or card under them (at least 3:1) */
+:root[data-theme="dyson"]:not([data-mode="dark"]) .dock{--dock-ink:#FFFFFF}
+:root[data-theme="dyson"][data-mode="dark"] .dock{--dock-ink:#3A2614;--dock-ink-on:#3A2614}
+:root[data-theme="dyson"][data-mode="dark"][data-mode][data-mode] .hgo.hgo.hgo{color:#3A2614;--btn-ic:#3A2614}
+:root[data-theme="dyson"][data-theme] .goalcard .ghead .eyebrow{color:#fff}
+:root[data-theme="dyson"] .goalcard .gnone{color:#fff}

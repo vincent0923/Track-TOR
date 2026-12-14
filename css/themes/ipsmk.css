@@ -11,3 +11,6 @@
 /* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
 :root[data-theme="ipsmk"][data-mode="light"][data-mode]{--good:#3A8554;--bad:#CE493B}
 :root[data-theme="ipsmk"][data-mode="dark"][data-mode]{--good:#4B9264;--bad:#D75E51}
+/* icons and text that were too close to the key or card under them (at least 3:1) */
+:root[data-theme="ipsmk"][data-mode="dark"] .dock{--dock-ink-on:#10180F}
+:root[data-theme="ipsmk"][data-mode="dark"][data-mode][data-mode] .hgo.hgo.hgo{color:#10180F;--btn-ic:#10180F}
