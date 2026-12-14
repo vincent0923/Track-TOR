@@ -1,0 +1,23 @@
+/* ---------- 雾霭 · 靛蓝 (Mist · Indigo): the default theme's build (base:"aurora") in three colours — mist blue #7094C0,
+   indigo #333173, blush #E8D3CF. The page is a soft wash (blue from the top left, white through the middle, blush at
+   the bottom right) held still behind the page; keys are flat; cards float on a soft shadow in their own colour, the
+   way the swatches in the reference hover over a blurred copy of themselves ---------- */
+:root[data-theme="mist"]:not([data-mode="dark"]){--bg:#F3F5F9;--glow:none;--card:#FCFCFE;--line:rgba(51,49,115,.06);--sub:#EEF1F7;--seg:#E5E9F2;--dark:linear-gradient(145deg,#3C3A84 0%,#2B2966 100%);--dark-solid:#333173;--dark-line:rgba(112,148,192,.28);--track:#4D4B8E;--ink:#262556;--muted:#5D6485;--ac:#333173;--on-ac:#FFFFFF;--ac-soft:rgba(112,148,192,.18);--ac-text:#333173;--st1:rgba(112,148,192,.26);--st2:rgba(51,49,115,.6);--push:#7094C0;--pull:#333173;--third:#C2928A;--good:#2D7A55;--bad:#B5463E;--sleep:#6E66AE;
+  --shadow:0 0 0 .5px rgba(51,49,115,.05),0 2px 6px rgba(51,49,115,.04),0 30px 40px -20px rgba(112,148,192,.85);--lit:inset 0 1px 0 rgba(255,255,255,.9);color-scheme:light}
+:root[data-theme="mist"][data-mode="dark"]{--bg:#18173D;--glow:none;--card:#25245A;--line:rgba(232,211,207,.08);--sub:#2E2D64;--seg:#2A2960;--dark:linear-gradient(145deg,#3A3A86 0%,#2A2968 100%);--dark-solid:#333173;--dark-line:rgba(232,211,207,.16);--track:#4B4A90;--ink:#EEF0F8;--muted:#B3BAD6;--ac:#E8D3CF;--on-ac:#2A2862;--ac-soft:rgba(232,211,207,.16);--ac-text:#EBD9D5;--st1:rgba(112,148,192,.3);--st2:rgba(232,211,207,.6);--push:#8FB0D8;--pull:#E8D3CF;--third:#B6A4E2;--good:#7FD6A8;--bad:#F4A094;--sleep:#ABA5F2;
+  --shadow:0 0 0 .5px rgba(232,211,207,.06),0 2px 6px rgba(0,0,0,.25),0 30px 40px -20px rgba(112,148,192,.5);--lit:inset 0 1px 0 rgba(255,255,255,.06);color-scheme:dark}
+/* the wash: still behind the page (a fixed layer, not background-attachment:fixed) */
+:root[data-theme="mist"] body{background:none}
+:root[data-theme="mist"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(70% 45% at 0% 0%,rgba(112,148,192,.55),rgba(112,148,192,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(232,211,207,.85),rgba(232,211,207,0) 70%),linear-gradient(155deg,#B3C3DD 0%,#D3DCEB 30%,#F6F7FA 55%,#FBF8F7 75%,#F0E3E0 100%)}
+:root[data-theme="mist"][data-mode="dark"] body::before{background:radial-gradient(70% 45% at 0% 0%,rgba(112,148,192,.35),rgba(112,148,192,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(232,211,207,.16),rgba(232,211,207,0) 70%),linear-gradient(155deg,#2C3A66 0%,#22234F 35%,#18173D 65%,#241F45 100%)}
+/* the indigo cards (goals, the next session in dark) float on an indigo shadow */
+:root[data-theme="mist"] .dark{box-shadow:0 0 0 .5px rgba(51,49,115,.2),0 28px 38px -22px rgba(51,49,115,.75)}
+:root[data-theme="mist"][data-mode="dark"] .dark{box-shadow:0 0 0 .5px rgba(232,211,207,.1),0 28px 38px -22px rgba(0,0,0,.7)}
+/* flat keys: one colour, no glow under them */
+:root[data-theme="mist"] .hgo{box-shadow:none}
+/* the dock: an indigo bar with a blush highlight (light), a deep bar with a blush highlight (dark) */
+:root[data-theme="mist"] .dock{--dock-bg:#333173;--dock-ink:rgba(255,255,255,.72);--dock-ink-on:#333173;--dock-pc-bg:#E8D3CF;--dock-shadow:0 22px 34px -18px rgba(51,49,115,.7)}
+:root[data-theme="mist"][data-mode="dark"] .dock{--dock-bg:#100F2C;--dock-ink:#B3BAD6;--dock-ink-on:#2A2862;--dock-pc-bg:#E8D3CF;--dock-shadow:0 22px 34px -18px rgba(0,0,0,.7)}
+:root.glass[data-theme="mist"][data-mode="light"]{--gl-dock:#333173;--gl-mp:#FCFCFE}
+:root.glass[data-theme="mist"][data-mode="dark"]{--gl-dock:#100F2C;--gl-mp:#25245A}

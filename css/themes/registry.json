@@ -1,5 +1,5 @@
 {
-"thv":19,
+"thv":20,
 "gone":["ember", "clay", "pocket", "mac", "nikon", "iplav", "md", "ipod", "skeuo", "ipice", "lidk", "bwby", "rwbr", "hicon", "eink", "sysbo", "toy", "ipu2", "ipylw", "ipgrn", "ipk"],
 "themes":[
 {"id":"aurora","zh":"草木 · 极光","en":"Meadow · Aurora","price":0,"dz":"默认主题：亮是石膏灰配绿，暗是夜空配青色极光","de":"The default: plaster grey with green; dark night sky with cyan aurora","sw":["#F1F1EC","#4FAF6A","#070A10","#00F5D4"]},
@@ -15,5 +15,6 @@
 {"id":"ipsmk","ipod":1,"zh":"磨砂烟灰","en":"Frosted Smoke","price":120,"sw":["#55585D","#75937A","#E7C42F","#EEF0F2"],"dz":"亮：薄磨砂烟灰透明壳透出电路板、鼠尾草绿转盘、柠黄中键；暗：夜间护眼压暗平衡","de":"Light: Frosted smoke translucent shell over a circuit board, sage wheel and yellow centre button; dark: balanced night mode"},
 {"id":"sunoc","base":"aurora","zh":"日落 · 海洋","en":"Sunset · Ocean","price":120,"sw":["#FDDDD8","#C8402C","#12385E","#4FA8F2"],"dz":"亮：日落桃粉、砖红强调；暗：深海蓝、天蓝强调","de":"Light: sunset peach with brick red; dark: deep ocean blue with sky blue"},
 {"id":"blobe","base":"aurora","zh":"花开 · 莓果","en":"Blossom · Berry","price":120,"sw":["#FFE0F5","#C556B6","#3A3466","#8F87F0"],"dz":"亮：花瓣粉、紫红强调；暗：莓果紫、薰衣草强调","de":"Light: petal pink with magenta; dark: berry purple with lavender"},
+{"id":"mist","base":"aurora","zh":"雾霭 · 靛蓝","en":"Mist · Indigo","price":120,"sw":["#C9D5E8","#333173","#18173D","#E8D3CF"],"dz":"雾蓝、靛蓝、藕粉三色：底是从左上的雾蓝晕到右下的藕粉，按键扁平，卡片浮在同色的柔光影子上；暗是靛蓝夜色","de":"Mist blue, indigo and blush: a wash from mist blue at the top left to blush at the bottom right, flat keys, cards floating on a soft shadow of their own colour; dark is an indigo night"},
 {"id":"forest","base":"aurora","zh":"森林","en":"Forest","price":120,"fix":"dark","sw":["#1A4934","#2E9068","#1A4934","#2E9068"],"dz":"深林绿底、薄荷字、翠绿强调","de":"Deep forest green, mint text, emerald accent"}
 ]}
