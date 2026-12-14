@@ -23,3 +23,6 @@
 :root[data-theme="cloud"][data-mode="dark"] .dock{--dock-bg:#0B0D09;--dock-ink:#B3B4BA;--dock-ink-on:#1D2224;--dock-pc-bg:#E4D3C6;--dock-shadow:14px 30px 38px -14px rgba(0,0,0,.85)}
 :root.glass[data-theme="cloud"][data-mode="light"]{--gl-dock:#1D2224;--gl-mp:#F5EFEA}
 :root.glass[data-theme="cloud"][data-mode="dark"]{--gl-dock:#0B0D09;--gl-mp:#1F2426}
+/* the focus page lies on a blurred copy of the wallpaper */
+:root[data-theme="cloud"]:not([data-mode="dark"]){--wall-blur:linear-gradient(rgba(240,233,227,.55),rgba(240,233,227,.55)),url(../../img/bg-cloud-blur.webp) center/cover no-repeat}
+:root[data-theme="cloud"][data-mode="dark"]{--wall-blur:linear-gradient(rgba(19,22,16,.6),rgba(19,22,16,.6)),url(../../img/bg-cloud-blur.webp) center/cover no-repeat}
