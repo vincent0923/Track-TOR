@@ -2,8 +2,8 @@
    and the music bar bend what is behind them like a thick pane of glass. Inside a band along the edge (the bezel) the page
    behind is pulled in from further inside, more the nearer the edge (a quarter-circle profile, like a rounded glass
    rim), so the edge magnifies and curves the picture while the middle stays clear. The slabs (dock, music bar) bend deep
-   with a touch of blur first; they don't move, so it costs nothing while the highlight does. The travelling lenses bend
-   once, no colour split (o.spread, a prism fringe: three bends per frame).
+   with a touch of blur first; they don't move, so it costs nothing while the highlight does. The travelling lenses split
+   red, green and blue a little (o.spread) and lay that half over the plain bend: a faint, muted fringe at the rim.
    Two ways, the same look where it matters (the travelling lens):
    - Chromium (the app's WebView, Chrome; html.lq): an SVG filter per element (feDisplacementMap driven by a map drawn
      here for its size and corner) used as its backdrop-filter through --lq, so it bends the real page behind it.
@@ -42,7 +42,9 @@
     /* o.spread: red, green and blue bent by different amounts (a prism fringe at the rim) */
     if(!o.spread)f.append(mk("feDisplacementMap",{in:src,in2:"map",scale:o.bend*2,xChannelSelector:"R",yChannelSelector:"G"}));
     else{[["r",1+o.spread],["g",1],["b",1-o.spread]].forEach(([c,m])=>f.append(mk("feDisplacementMap",{in:src,in2:"map",scale:o.bend*2*m,xChannelSelector:"R",yChannelSelector:"G",result:"d"+c}),
-        mk("feColorMatrix",{in:"d"+c,type:"matrix",values:ONLY[c],result:c})));f.append(mk("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"}),mk("feBlend",{in:"rg",in2:"b",mode:"screen"}))}
+        mk("feColorMatrix",{in:"d"+c,type:"matrix",values:ONLY[c],result:c})));f.append(mk("feBlend",{in:"r",in2:"g",mode:"screen",result:"rg"}),mk("feBlend",{in:"rg",in2:"b",mode:"screen",result:"rgb"}),
+        /* muted: half the split picture over the plain bend, so the fringe is a faint tint, not a rainbow */
+        mk("feComposite",{in:"rgb",in2:"dg",operator:"arithmetic",k1:0,k2:.3,k3:.7,k4:0}))}
     host().appendChild(f);
     /* redrawn when the size settles (the stretched old map serves meanwhile) or at once when the corners change */
     let lw=0,lh=0,lr=-1,tm=0;const fit=()=>{const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(w<4||h<4)return;
@@ -89,8 +91,8 @@
     const r=parseFloat(getComputedStyle(pc).borderTopLeftRadius)||h/2;dk.bs.forEach(b=>clip(b.el,hole(x-b.x,y-b.y,w,h,r)))};
 
   const watch=()=>{if(!themed)return;const d=document.querySelector(".dock"),pc=d&&d.querySelector(".pc");
-    if(ok){if(d){lens(d,{bezel:22,bend:38,blur:2.2});if(pc)lens(pc,{bezel:14,bend:12})}const m=document.getElementById("mini");if(m)lens(m,{bezel:18,bend:26,blur:2.2});return}
-    if(pc&&!pc.querySelector(".lqin")){const i=document.createElement("i");i.className="lqin";i.setAttribute("aria-hidden","true");pc.appendChild(i);lens(i,{bezel:14,bend:12,box:1});
+    if(ok){if(d){lens(d,{bezel:22,bend:38,blur:2.2});if(pc)lens(pc,{bezel:14,bend:12,spread:.22})}const m=document.getElementById("mini");if(m)lens(m,{bezel:18,bend:26,blur:2.2});return}
+    if(pc&&!pc.querySelector(".lqin")){const i=document.createElement("i");i.className="lqin";i.setAttribute("aria-hidden","true");pc.appendChild(i);lens(i,{bezel:14,bend:12,box:1,spread:.14});
       new MutationObserver(()=>{dk.dirty=true}).observe(d,{attributes:true,subtree:true,attributeFilter:["aria-selected"]})}};
   /* html gets lqt in such a theme. A segmented control's chosen piece (shaped like the dock's highlight there) or a
      switch's knob travels as a lens when pressed; the control's own highlight is hidden while it travels (.lq-mv) */
@@ -103,9 +105,10 @@
      grows it while it moves (its real size: the corners, r, never change). Worked out first, three steps a frame,
      then played frame by frame. On Safari it carries the picture of `ctl` (the control it runs over) and cuts the
      control's buttons under it. Returns when it has landed (ms) */
-  function fly(a,b,r,ctl){if(still.matches||a.width<4||b.width<4)return 0;const e=document.createElement("i");e.className="lqfly";e.setAttribute("aria-hidden","true");
+  function fly(a,b,r,ctl){const R=o=>({left:o.left,top:o.top,width:o.width,height:o.height,right:o.left+o.width,bottom:o.top+o.height});a=R(a);b=R(b);
+    if(still.matches||a.width<4||b.width<4)return 0;const e=document.createElement("i");e.className="lqfly";e.setAttribute("aria-hidden","true");
     e.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px;border-radius:"+r+"px";document.body.appendChild(e);
-    let inn=null;if(ok)lens(e,{bezel:Math.min(14,r),bend:14});else if(ctl){inn=document.createElement("i");inn.className="lqin";e.appendChild(inn);lens(inn,{bezel:Math.min(14,r),bend:14,box:1})}
+    let inn=null;if(ok)lens(e,{bezel:Math.min(14,r),bend:14,spread:.22});else if(ctl){inn=document.createElement("i");inn.className="lqin";e.appendChild(inn);lens(inn,{bezel:Math.min(14,r),bend:14,box:1,spread:.14})}
     const LEAD=[460,29],TRAIL=[120,13],dt=1/180,F=[];let x1=a.left,x2=a.right,v1=0,v2=0,y1=a.top,y2=a.bottom,u1=0,u2=0,L=1,lv=0,land=0;
     const sp=(x,v,t,k)=>{v+=(-k[0]*(x-t)-k[1]*v)*dt;return [x+v*dt,v]};
     for(let i=0;i<180;i++){for(let n=0;n<3;n++){const fw=(b.left+b.right)/2>=(x1+x2)/2,fd=(b.top+b.bottom)/2>=(y1+y2)/2;
@@ -119,7 +122,7 @@
       cut=[...c.children].map(el=>({el,r:el.getBoundingClientRect()}))};
     const t0=performance.now();let raf=0;const put=f=>{e.style.left=f[0]+"px";e.style.top=f[1]+"px";e.style.width=f[2]+"px";e.style.height=f[3]+"px";e.style.opacity=f[4];
       if(pic){inn.style.backgroundPosition=(pic.ox-f[0]).toFixed(1)+"px "+(pic.oy-f[1]).toFixed(1)+"px";cut.forEach(c=>clip(c.el,f[4]>0?hole(f[0]-c.r.left,f[1]-c.r.top,f[2],f[3],r):""))}};
-    const tick=t=>{const i=Math.floor((t-t0)/(1000/60));if(i===1&&inn&&!pic)prep();if(i>=F.length){cut.forEach(c=>clip(c.el,""));e.remove();drop();return}put(F[i]);raf=requestAnimationFrame(tick)};
+    const tick=t=>{const i=Math.max(0,Math.floor((t-t0)/(1000/60)));if(i===1&&inn&&!pic)prep();if(i>=F.length){cut.forEach(c=>clip(c.el,""));e.remove();drop();return}put(F[i]);raf=requestAnimationFrame(tick)};
     raf=requestAnimationFrame(tick);return land*1000/60}
   window.lqFly=fly;
   const rad=(el,h)=>Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2);
