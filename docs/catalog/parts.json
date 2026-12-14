@@ -255,7 +255,10 @@
    "fatv",
    "lk",
    "lnk",
-   "wide"
+   "wide",
+   "fside",
+   "split",
+   "dtiles"
   ]
  },
  "bricks": {

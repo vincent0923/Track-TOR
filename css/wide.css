@@ -1,0 +1,67 @@
+/* Wide screens. Sizes follow Android's window classes: under 600 wide is a phone (the rest of the css); 600 and more is
+   an open foldable (Galaxy Z Fold, vivo X Fold), a tablet (iPad) or a phone on its side.
+   - 600+ wide: the pages go two columns (Train, Diet: cards side by side; Stats: four tiles a row).
+   - A phone on its side (under 480 tall): dock left and music bar right on one row; the focus page puts the records on
+     the left and the sets, count and tick on the right; panels may use the whole height.
+   - 600+ wide and 480+ tall (html.split, js/p1music.js): the focus page takes the left half. The right half is the song
+     playing with a big cover (#fside), or with no music the app itself, all of it usable except starting a second
+     workout (js/p1focus.js startRun). */
+
+@media (min-width:600px){
+  .wrap{max-width:min(980px,100%);padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
+  .dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
+  .bento{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bento .tile.wide{grid-column:span 2}
+}
+
+/* ---------- a phone on its side ---------- */
+@media (min-width:600px) and (max-height:479px){
+  .dock{left:calc(16px + env(safe-area-inset-left));transform:none}
+  .mini-pl{left:auto;right:calc(16px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:min(400px,calc(100vw - 300px));transform:translateX(var(--sx,0px))}
+  .has-mini .wrap{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .sheet .panel,.mask .sheet{max-height:calc(100dvh - 16px)}
+  .sheet .panel{margin-bottom:8px}
+
+  /* focus: the records (and the music bar above them) left; the workout's name, sets, count and tick right. The iPod
+     focus page stays as it is */
+  html:not([data-ipod]) .focus{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto minmax(0,1fr);column-gap:24px;
+    padding:calc(8px + var(--sat)) calc(16px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+  html:not([data-ipod]) .focus .f-top{grid-column:2;grid-row:1;max-width:none;min-height:50px}
+  html:not([data-ipod]) #fBody{display:contents}
+  html:not([data-ipod]) #fBody>.cflow{grid-column:1;grid-row:2/-1;align-self:center;--cf:min(170px,40dvh);margin:0;clip-path:inset(-100vh 0)}
+  html:not([data-ipod]) #fBody>.f-rsrow{grid-column:2;grid-row:2;align-self:end}
+  html:not([data-ipod]) #fBody>.f-setrow{grid-column:2;grid-row:3}
+  html:not([data-ipod]) #fBody>.f-num{grid-column:2;grid-row:4;justify-self:center}
+  html:not([data-ipod]) .focus .f-bottom{grid-column:2;grid-row:5;min-height:112px;align-content:center;margin:10px auto 0}
+  html:not([data-ipod]) .focus .f-body:not(#fBody){grid-column:1/-1;grid-row:2/-1}
+  html:not([data-ipod]) .focus.on ~ .mini-pl{left:calc(16px + env(safe-area-inset-left));right:auto;top:calc(8px + var(--sat));width:calc(50vw - 28px - env(safe-area-inset-left));transform:translateX(var(--sx,0px))}
+}
+
+/* ---------- open foldable, tablet: the focus page beside the app or the song ---------- */
+html.split .focus{right:auto;width:50%;box-shadow:1px 0 0 var(--line)}
+html.split:not([data-ipod]) .cflow{--cf:min(260px,24vw)}
+.fside{display:none}
+html.split.infocus .fside{position:fixed;top:0;bottom:0;left:50%;right:0;z-index:30;display:grid;place-items:center;
+  padding:calc(24px + var(--sat)) calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) 24px;
+  background:linear-gradient(var(--wall-veil,transparent),var(--wall-veil,transparent)),var(--wall-img,none) center/cover no-repeat,var(--glow,none) var(--bg)}
+html.split.infocus .fside .sp-full{width:min(440px,100%);gap:16px}
+html.split.infocus .fside .sp-art{width:min(100%,52dvh)}
+html.split.infocus .fside .sp-meta b{font-size:20px}
+html.split.infocus .fside .sp-time{margin-top:-12px}
+html.split.infocus .mini-pl{display:none}
+
+/* no music: the app in the right half */
+html.split.infocus body:not(.has-mini){overflow:auto!important}
+html.split.infocus body:not(.has-mini) .wrap{visibility:visible;content-visibility:visible!important;margin:0 0 0 50%;max-width:50%;
+  padding-left:calc(16px + env(safe-area-inset-left));padding-right:calc(16px + env(safe-area-inset-right))}
+html.split.infocus body:not(.has-mini) .dock{visibility:visible;content-visibility:visible!important;left:75%}
+html.split.infocus body:not(.has-mini) :is(.wrap,.dock) *{animation-play-state:running}
+html.split.infocus .dtiles{display:block}
+html.split.infocus .bento{grid-template-columns:1fr 1fr}
+html.split.infocus .bento .tile.wide{grid-column:1/-1}
+html.split.infocus .hgo[data-act="start"]{opacity:.4}
+/* panels open over the right half only; the workout stays sharp */
+html.split.infocus :is(#sheet,body>.mask){left:50%}
+html.split.infocus.dim .focus.on{filter:none}
+html.split.infocus #dimShot{left:50%;background-position:-50vw 0!important}
+html.split.infocus.snap .focus.on{visibility:visible}

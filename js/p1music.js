@@ -291,7 +291,7 @@ function spOwn(){const bm=IN_APP&&window.Capacitor&&Capacitor.Plugins&&Capacitor
     if(c==="next"||c==="prev")spCmd(c);else if(c==="play"&&!p||c==="pause"&&p)spCmd("toggle")})}
   try{bm.own(on?{on:true,playing:!!s.playing,title:s.title||"",artist:s.artist||""}:{on:false})}catch(e){}}
 function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync();let el=document.getElementById("mini");const on=SP.demo||SP.free||SP.sys||(spMode()==="on"&&SP.tok);
-  document.body.classList.toggle("has-mini",!!on);if(!on){if(el)el.remove();if(window.LS_SUB&&LS_SUB.el)lySub();return}
+  document.body.classList.toggle("has-mini",!!on);fsidePaint();if(!on){if(el)el.remove();if(window.LS_SUB&&LS_SUB.el)lySub();return}
   if(!el){el=document.createElement("div");el.id="mini";el.className="mini-pl";document.body.appendChild(el);
     el.addEventListener("click",e=>{if(el.dataset.swiped){delete el.dataset.swiped;return}const b=e.target.closest("[data-sp]");if(b){e.stopPropagation();if(b.dataset.sp==="lysub"){if(Date.now()-(LS_SUB.held||0)<700)return;lySubToggle();return}if(Date.now()-(SP.chHeld||0)<600)return;spCmd(b.dataset.sp);return}
       spOpen()});
@@ -322,7 +322,21 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
   if(el._h!==h){el._h=h;el.innerHTML=h;const ly=el.querySelector(".mp-ly");if(ly&&typeof holdBind==="function")holdBind(ly,()=>{LS_SUB.held=Date.now();lyrSrcOpen()})}
   el.classList.toggle("playing",!!(s&&s.playing));if(window.LS_SUB&&LS_SUB.on&&!LS_SUB.el)lySub();spTick();if(spSheetOpen()&&SP.view!=="pl")spPaintSheet();else if(SP.view==="pl")spMarkPl()}
 function spTick(){const s=SP.st,el=document.getElementById("mini");if(!el||!s)return;const p=s.dur?spNow()/s.dur:0;el.style.setProperty("--p",p);
-  const f=document.querySelector(".sp-full");if(f&&!f.querySelector(".sp-prog.drag")){f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):SP.sys?"":T("直播","Live")}}}
+  document.querySelectorAll(".sp-full").forEach(f=>{if(f.querySelector(".sp-prog.drag"))return;f.style.setProperty("--p",p);const t=f.querySelectorAll(".sp-time span");if(t.length===2){t[0].textContent=spFmt(spNow());t[1].textContent=s.dur?"-"+spFmt(s.dur-spNow()):SP.sys?"":T("直播","Live")}})}
+/* a wide screen (an open foldable or a tablet: 600 wide and more, not a phone on its side) splits the focus page:
+   the workout on the left, and on the right the song playing with a big cover, or, with no music, the app itself
+   (css/wide.css, html.split) */
+const SPLIT_MQ=matchMedia("(min-width:600px) and (min-height:480px)");
+function splitSet(){document.documentElement.classList.toggle("split",SPLIT_MQ.matches);fsidePaint()}
+function fsidePaint(){let el=document.getElementById("fside");if(!SPLIT_MQ.matches||!document.body.classList.contains("has-mini")){if(el)el.remove();return}
+  if(!el){el=document.createElement("div");el.id="fside";el.className="fside";document.body.appendChild(el);
+    el.addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(b){spCmd(b.dataset.sp);SFX.tap();buzz(6)}})}
+  const s=SP.st||{},last=!s.title&&spLast(),
+    h='<div class="sp-full">'+spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||(SP.free?frLast().name:last?last.name:T("没在播放","Nothing playing")))+'</b><span class="muted">'+esc(s.artist||"")+'</span></div>'
+    +'<div class="sp-prog"><i></i></div><div class="sp-time n muted"><span></span><span></span></div>'
+    +'<div class="sp-ctl"><button class="mp-b" data-sp="prev" aria-label="'+T("上一首","Previous")+'">'+SPI.prev+'</button><button class="mp-b hgo sp-big" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s.playing?SPI.pause:SPI.play)+'</button><button class="mp-b" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button></div></div>';
+  if(el._h!==h){el._h=h;el.innerHTML=h}}
+SPLIT_MQ.addEventListener("change",splitSet);splitSet();
 /* jump to a point in the song: the phone's player (when it allows seeking), a free song from Audius (not live radio), or
    Spotify. Returns false when this one can't be moved */
 function spCanSeek(){const s=SP.st;if(!s||!s.dur||SP.demo)return false;if(SP.sys)return s.canSeek!==false;if(SP.free)return !!(FR.a&&isFinite(FR.a.duration));return true}

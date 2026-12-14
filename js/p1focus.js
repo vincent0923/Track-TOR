@@ -19,7 +19,10 @@ let run=null,clockT=0;
 /* how a move felt, four bricks: 1 easy … 4 hard (the engine reads the key) */
 const FEEL4=[["easy","轻松","Easy"],["ok","还行","OK"],["tough","有点难","Tough"],["hard","难","Hard"]];
 /* the sets are the session's own arrays (sessionDoc), so every tick, change and finish is saved as it happens */
-function startRun(sid){const p=BYID[sid],doc=sessionDoc(sid),pb=pullSeries();
+function startRun(sid){
+  /* a wide screen shows the app beside the focus page (css/wide.css); one workout at a time */
+  if(run&&$("#focus").classList.contains("on")){buzz(12);return}
+  const p=BYID[sid],doc=sessionDoc(sid),pb=pullSeries();
   run={sid,p,doc,sets:p.ex.map(e=>doc.sets[e.id]),ex:0,t0:Date.now(),best0:pb.length?Math.max(...pb.map(x=>x.y)):0,coins0:coinTotal()};
   run.ex=Math.max(0,run.sets.findIndex(a=>a.some(x=>!x.d)));
   const f=$("#focus");f.classList.add("on");document.documentElement.classList.add("infocus");f.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";

@@ -484,7 +484,9 @@ function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;box.add
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(!t||e.target.closest(".tx")||e.target.closest("#protRing"))return;
     if(arrEdit!==id){if(blankHold(e,t))arrangeHold(e,()=>{arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);ARR[id].render()});return}
     go(e)});
-  const go=dragSort(box,".dtiles .dtile",{y:1,before:(ot,x,y)=>{const rb=ot.getBoundingClientRect();return y<rb.top+rb.height/2},
+  /* one column on a phone; two side by side on a wide screen (css/wide.css), where a card can move sideways too */
+  const two=()=>getComputedStyle(box).display==="grid";
+  const go=dragSort(box,".dtiles .dtile",{get y(){return !two()},before:(ot,x,y)=>{const rb=ot.getBoundingClientRect();return two()?y<rb.top+rb.height/3||y<rb.bottom&&x<rb.left+rb.width/2:y<rb.top+rb.height/2},
     done:()=>{const c=arrCfg(id),keys=[...box.querySelectorAll(".dtile")].map(x=>x.dataset.k);c.order=keys.concat(c.order.filter(k=>!keys.includes(k)));arrSave(id,c)}})}
 function renderDietView(){const v=$("#v-diet"),t=today();
   const tin=intakeOf(t),tb=burnOfDate(t),gap=tin!=null&&tb!=null?tb-tin:null;
