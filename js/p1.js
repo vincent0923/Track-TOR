@@ -962,18 +962,18 @@ const etaDays=n=>n>365?'365+':fmt(n);
 function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><b class="tv">'+(n==null?'–':etaDays(n)+'<small>'+T('日','d')+'</small>')+'</b><small>'+lab+'</small></span>';
   return '<span class="tl">'+mIco("wtfat")+T('估算','Estimate')+'</span>'+row(etaNow(14),m.c,T('后达成体重目标','to the weight goal'))+row(etaFat(14),"var(--push)",T('后达成减脂目标','to the fat-loss goal'))}
 /* one countdown chart: what happened (solid), the line it's on carried forward to the goal (dashed), the goal (dashed rule) */
-function etaChart(pts,from,days,rate,goal,col,dec,unit,body){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
+function etaChart(pts,from,days,rate,goal,col,dec,unit,body,avg){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
   const x0=pts[0].x,xl=pts[pts.length-1].x,end=days!=null&&days>0?xl+Math.min(days,365):xl,ys=pts.map(q=>q.y).concat(goal!=null?[goal]:[]),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
   const X=x=>(x-x0)/((end-x0)||1)*W,Y=v=>pad+(1-(v-lo)/sp)*(H-2*pad),P=pts.map(q=>[X(q.x),Y(q.y)]);
   const proj=days!=null&&days>0?'<path d="M'+X(from[0]).toFixed(1)+' '+Y(from[1]).toFixed(1)+'L'+X(end).toFixed(1)+' '+Y(from[1]+rate*(end-from[0])).toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".7"/>':'';
   const gl=goal!=null?'<span class="mtick"'+(body?' data-priv=""':'')+' style="top:'+(Y(goal)/H*100).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+(+goal).toFixed(dec)+' '+unit+'</b></span>':'';
-  return '<div class="chart mchart" role="img" aria-label="'+T('走势','Trend')+'">'+gl+'<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+stepPath(P)+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+proj+'</svg></div>'
+  return '<div class="chart mchart" role="img" aria-label="'+T('走势','Trend')+'">'+gl+'<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+(avg?smoothPath:stepPath)(P)+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+proj+'</svg></div>'
     +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+(end>xl?'≈ '+dayLabel(ymdAdd(today(),Math.round(end-dnum(today())))):dayLabel(pts[pts.length-1].date))+'</span></div>'}
 function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=+state.settings.fat,tr=wtTrend(etaN),dw=etaNow(etaN),df=etaFat(etaN),g=gap7(etaN);
   const head=(lab,n,txt,sub)=>'<div class="mhead"><p class="eyebrow">'+lab+'</p><div class="big">'+(n==null?'–':fmt(n))+'<small>'+T(' 日',' days')+'</small></div><span class="td muted">'+sub+'</span></div>';
   const wk=tr?arrV(tr.k*7,2)+T(' kg/周',' kg/week'):'–';
   let s1=head(T('到目标体重','To goal weight'),dw,'',T('体重走势 · ','Weight trend · ')+wk);
-  s1+=tr?etaChart(tr.pts,[tr.pts[tr.pts.length-1].x,tr.at(tr.pts[tr.pts.length-1].x)],dw,tr.k,w>0?w:null,m.c,1,'kg',1):'<p class="empty">'+T('这段时间的体重记录还不够','Not enough weight records in this period')+'</p>';
+  s1+=tr?etaChart(tr.pts,[tr.pts[tr.pts.length-1].x,tr.at(tr.pts[tr.pts.length-1].x)],dw,tr.k,w>0?w:null,m.c,1,'kg',1,1):'<p class="empty">'+T('这段时间的体重记录还不够','Not enough weight records in this period')+'</p>';
   const ks=Object.keys(state.diet).sort(),fs=[];if(ks.length){let c=0;for(let d=ks[0];d<today();d=ymdAdd(d,1)){const x=dietGapOf(d);if(x!=null)c+=x;fs.push({date:d,x:dnum(d),y:c/7700})}}
   let s2=head(T('达成减脂目标','To fat-loss goal'),df,'',T('日均缺口 · ','Average deficit · ')+(g==null?'–':gapV(g)+T(' kcal/日',' kcal/day')));
   s2+=fs.length>1?etaChart(fs,[fs[fs.length-1].x,fs[fs.length-1].y],df,(g||0)/7700,ft>0?ft:null,"var(--push)",1,'kg'):'<p class="empty">'+T('饮食记录还不够','Not enough food logs yet')+'</p>';
@@ -995,14 +995,14 @@ function fatSeries(){const ks=Object.keys(state.diet).sort(),out=[];if(!ks.lengt
 function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(),t=dnum(today()),cut=p=>bfR?p.filter(q=>q.x>=t-bfR):p,a=cut(A),b=cut(B);
   const span=a.length?a[a.length-1].x-a[0].x+1:0,lab=bfR?T('过去 '+bfR+' 日','Last '+bfR+' days'):T('全部','All time')+(span>0?T('（'+fmt(span)+' 日）',' ('+fmt(span)+' days)'):'');
   const base=(P,p)=>{if(!p.length)return 0;const i=P.indexOf(p[0]);return i>0?P[i-1].y:0};
-  const one=(pts,b0,col,u,name)=>{if(pts.length<2)return '<p class="eyebrow">'+name+'</p><p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
+  const one=(pts,b0,col,u,name,avg)=>{if(pts.length<2)return '<p class="eyebrow">'+name+'</p><p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
     const W=340,H=150,pad=14,ys=pts.map(q=>q.y),lo=Math.min(...ys),hi=Math.max(...ys),Y=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const ticks=[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+Y(v).toFixed(2)+'%"><b>'+arrV(v,2)+'</b></span>').join("");
     return '<div><p class="eyebrow">'+name+'</p><div class="big">'+arrV(pts[pts.length-1].y-b0,2,u)+'</div></div>'
-      +'<div class="chart mchart" role="img" aria-label="'+name+'">'+ticks+lineSvg(pts,W,H,col,"",pad,[lo,hi])+'</div>'
+      +'<div class="chart mchart" role="img" aria-label="'+name+'">'+ticks+lineSvg(pts,W,H,col,"",pad,[lo,hi],0,avg)+'</div>'
       +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'};
   panelBack=bfSheet;openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'
-    +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="u-mt16"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat')))}
+    +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="u-mt16"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat'),1))}
 function bfStep(){const p=fatSeries(),t=dnum(today()),R=M_RANGES;let i=R.indexOf(bfR);do i=(i+1)%R.length;while(R[i]&&R[i]>R[0]&&!(p.length&&t-p[0].x>=R[i]));bfR=R[i];bfSheet()}
 function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><b class="tv">'+arrV(v,2,u)+'<small>'+lab+'</small></b></span>';
   const gap=gapAllTime(),bf=bfSeries();
@@ -1021,14 +1021,20 @@ function bfSeries(){const ks=Object.keys(state.diet).sort();if(!ks.length)return
   const fat0=f.y*Math.min(45,Math.max(5,1.2*f.y/(h*h)+.23*ageAtDate(f.date)-10.8*sx-5.4))/100,last=ymdAdd(today(),-1);
   let d=ks[0],cum=0;return wt.map(q=>{while(d<q.date&&d<=last){const g=dietGapOf(d);if(g!=null)cum+=g;d=ymdAdd(d,1)}
     return {date:q.date,x:q.x,y:((fat0-cum/7700)/q.y-fat0/f.y)*100}})}
-/* every series here is one number a day (or a day's average), so it is drawn as steps: flat across each point's day,
-   changing halfway to the next point; never a slope or curve between two days */
+/* a raw daily series (one number a day) is drawn as steps: flat across each point's day, changing halfway to the next
+   point; a moving average (7-day weight, MA of sleep/HRV/resting HR, what is computed from them) is a smooth curve
+   (monotone cubic, never overshooting) */
+function smoothPath(P){if(!P.length)return "";let d="M"+P[0][0].toFixed(1)+" "+P[0][1].toFixed(1);if(P.length<2)return d;
+  const n=P.length,s=[],t=new Array(n).fill(0);for(let i=0;i<n-1;i++){const h=P[i+1][0]-P[i][0];s.push(h?(P[i+1][1]-P[i][1])/h:0)}
+  t[0]=s[0];t[n-1]=s[n-2];for(let i=1;i<n-1;i++)t[i]=s[i-1]*s[i]<=0?0:3*(s[i-1]+s[i])/((2*s[i]+s[i-1])/s[i-1]+(s[i]+2*s[i-1])/s[i]);
+  for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;d+="C"+(P[i][0]+h).toFixed(1)+" "+(P[i][1]+t[i]*h).toFixed(1)+" "+(P[i+1][0]-h).toFixed(1)+" "+(P[i+1][1]-t[i+1]*h).toFixed(1)+" "+P[i+1][0].toFixed(1)+" "+P[i+1][1].toFixed(1)}
+  return d}
 function stepPath(P){if(!P.length)return "";const f=v=>v.toFixed(1);let d="M"+f(P[0][0])+" "+f(P[0][1]);
   for(let i=1;i<P.length;i++)d+="H"+f((P[i-1][0]+P[i][0])/2)+"V"+f(P[i][1]);return d+"H"+f(P[P.length-1][0])}
 let GID=0;
-function lineSvg(pts,W,H,col,cls,pad,rng,xr){pad=pad||4;if(pts.length<2)return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'"></svg>';
+function lineSvg(pts,W,H,col,cls,pad,rng,xr,avg){pad=pad||4;if(pts.length<2)return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'"></svg>';
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=xr?xr[0]:Math.min(...xs),x1=xr?xr[1]:Math.max(...xs),lo=rng?rng[0]:Math.min(...ys),hi=rng?rng[1]:Math.max(...ys),sp=(hi-lo)||1;
-  const P=pts.map(p=>[(x1===x0?W/2:(p.x-x0)/(x1-x0)*W),pad+(1-(p.y-lo)/sp)*(H-2*pad)]);const id="g"+(++GID),line=stepPath(P),last=P[P.length-1];
+  const P=pts.map(p=>[(x1===x0?W/2:(p.x-x0)/(x1-x0)*W),pad+(1-(p.y-lo)/sp)*(H-2*pad)]);const id="g"+(++GID),line=(avg?smoothPath:stepPath)(P),last=P[P.length-1];
   return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
     +'<path d="'+line+'L'+last[0].toFixed(1)+' '+H+'L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#'+id+')"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
     +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
@@ -1089,7 +1095,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
     return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"><span class="tl">'+mIco(m.k,m.c)+m.name+(m.sub?' · '+m.sub:'')+'</span>'
       +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
       +(m.plain?'':m.ma?maTrend(m,30,0):m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>')
-      +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark")+'</span>':'')
+      +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark",0,0,0,m.ma||m.raw)+'</span>':'')
       +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+tag+'>'}).join("");
   v.innerHTML=goalsHtml()+'<div class="bento'+(tileEdit?' editing':'')+'">'+tiles+'</div>'
     +(tileEdit?'<div class="tilebar">'+(hidden.length?'<button class="fsreset" data-act="tadd" aria-label="'+T('加回图表','Add a chart back')+'">'+ICON.plus+'</button>':'')+'<button class="fsreset" data-act="tdone" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'');
@@ -1143,7 +1149,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
       chgTxt=chg==null?'–':Math.abs(chg)<.05?T('持平','Flat'):(chg<0?'↓':'↑')+Math.abs(chg).toFixed(m.dec)+' '+m.unit;
     panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+PSHARE()+'</div>'
       +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig"'+pv(esc(chgTxt))+'>'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
-      +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1])+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
+      +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1],m.ma||m.raw)+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
         +'<div class="row mfoot"><span class="pill"'+pv("")+'>'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill"'+pv("")+'>'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');

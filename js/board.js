@@ -48,10 +48,15 @@ function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes
   const sgn=v=>(v>0?"+":v<0?"−":"±")+dec(Math.abs(v));
   /* a value with its unit after it, the unit smaller */
   const big=(v,u,x,y,size,col)=>{tx(v,x,y,"800 "+size+"px "+F,col||K.ink);if(u)tx(u,x+wd(v,"800 "+size+"px "+F)+10,y,"600 "+Math.round(size*.42)+"px "+F,K.muted)};
-  const line=(pts,x,y,w,h,col)=>{if(!pts||pts.length<2)return;const xs=pts.map(p=>p.x||dnum(p.date)),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
+  const line=(pts,x,y,w,h,col,avg)=>{if(!pts||pts.length<2)return;const xs=pts.map(p=>p.x||dnum(p.date)),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
     const Q0=pts.map((p,i)=>[x+(x1===x0?w/2:(xs[i]-x0)/(x1-x0)*w),y+6+(1-(ys[i]-lo)/sp)*(h-12)]);
-    /* one number a day: steps, changing halfway between two points (like stepPath in js/p1.js) */
-    const Q=[Q0[0]];for(let i=1;i<Q0.length;i++){const m=(Q0[i-1][0]+Q0[i][0])/2;Q.push([m,Q0[i-1][1]],[m,Q0[i][1]])}Q.push(Q0[Q0.length-1]);
+    /* one number a day: steps, changing halfway between two points (like stepPath in js/p1.js); an average (the 7-day
+       weight) a smooth curve, sampled from the same monotone cubic as smoothPath */
+    let Q;if(avg){Q=[Q0[0]];const n=Q0.length,s=[],t=new Array(n).fill(0);for(let i=0;i<n-1;i++){const d=Q0[i+1][0]-Q0[i][0];s.push(d?(Q0[i+1][1]-Q0[i][1])/d:0)}
+      t[0]=s[0];t[n-1]=s[n-2];for(let i=1;i<n-1;i++)t[i]=s[i-1]*s[i]<=0?0:3*(s[i-1]+s[i])/((2*s[i]+s[i-1])/s[i-1]+(s[i]+2*s[i-1])/s[i]);
+      for(let i=0;i<n-1;i++){const [x0,y0]=Q0[i],[x1,y1]=Q0[i+1],d=x1-x0;for(let k=1;k<=8;k++){const u=k/8,h00=2*u*u*u-3*u*u+1,h10=u*u*u-2*u*u+u,h01=-2*u*u*u+3*u*u,h11=u*u*u-u*u;
+        Q.push([x0+d*u,h00*y0+h10*d*t[i]+h01*y1+h11*d*t[i+1]])}}}
+    else{Q=[Q0[0]];for(let i=1;i<Q0.length;i++){const m=(Q0[i-1][0]+Q0[i][0])/2;Q.push([m,Q0[i-1][1]],[m,Q0[i][1]])}Q.push(Q0[Q0.length-1])}
     const gr=c.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
     c.save();c.globalAlpha=.18;c.fillStyle=gr;c.beginPath();c.moveTo(Q[0][0],y+h);Q.forEach(q=>c.lineTo(q[0],q[1]));c.lineTo(Q[Q.length-1][0],y+h);c.closePath();c.fill();c.restore();
     c.strokeStyle=col;c.lineWidth=5;c.lineJoin="round";c.lineCap="round";c.beginPath();Q.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();
@@ -91,8 +96,8 @@ function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes
   if(has("body")&&body.length){const bw=body.length>1?(CW-G)/2:CW;S.push({h:320,draw:y=>body.forEach(([l,s,u,col],i)=>{const x=P+i*(bw+G);card(x,y,bw,320);head(l,x+32,y+60);
     const dv=s.b-s.a;
     /* private: the change is the big number, where it stands isn't shown */
-    if(priv){big(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv)):T("持平","Flat"),dv?u:"",x+32,y+140,64,dv<0?K.good:dv>0?K.bad:K.muted);line(s.pts,x+32,y+170,bw-64,118,col);return}
-    big(dec(s.b),u,x+32,y+140,64);tx(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv))+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col)})})}
+    if(priv){big(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv)):T("持平","Flat"),dv?u:"",x+32,y+140,64,dv<0?K.good:dv>0?K.bad:K.muted);line(s.pts,x+32,y+170,bw-64,118,col,s===D.wt);return}
+    big(dec(s.b),u,x+32,y+140,64);tx(dv?(dv<0?"↓":"↑")+dec(Math.abs(dv))+" "+u:T("持平","Flat"),x+bw-32,y+60,"800 30px "+F,dv<0?K.good:dv>0?K.bad:K.muted,"right");line(s.pts,x+32,y+170,bw-64,118,col,s===D.wt)})})}
   /* food: what was logged and the deficit it adds up to */
   if(has("food")&&D.food.n){const cells=[[T("记了","Logged"),fmt(D.food.n),T("日","days")],[T("平均摄入","Avg intake"),fmt(D.food.avg),"kcal"]];
     if(D.food.gap!=null)cells.push([D.food.gap>=0?T("总缺口","Total deficit"):T("总盈余","Total surplus"),fmt(Math.abs(D.food.gap)),"kcal"],[D.food.gap>=0?T("约等于减脂","About this much fat"):T("约等于增重","About this much gained"),(Math.abs(D.food.gap)/7700).toFixed(2),"kg"]);
