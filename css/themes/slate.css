@@ -23,6 +23,6 @@
 :root.glass[data-theme="slate"][data-mode="dark"]{--gl-dock:#10151C;--gl-mp:#222B36}
 /* the goal rings: a colour that stands off the goals card (the colours here are too close to the card's own) */
 :root[data-theme="slate"]:not([data-mode="dark"]) .goalcard{--ac:#E9E5DB;--pull:#C3CBBB;--sleep:#BFC2F2}
-/* the focus page lies on a blurred copy of the wallpaper */
-:root[data-theme="slate"]:not([data-mode="dark"]){--wall-blur:radial-gradient(75% 45% at 0% 0%,rgba(122,140,168,.7),rgba(122,140,168,0) 70%),radial-gradient(65% 40% at 100% 100%,rgba(161,168,156,.75),rgba(161,168,156,0) 70%),linear-gradient(155deg,#A4B0C2 0%,#C9D0DA 30%,#F7F7F5 55%,#F8F8F5 72%,#DADDD5 100%)}
-:root[data-theme="slate"][data-mode="dark"]{--wall-blur:radial-gradient(75% 45% at 0% 0%,rgba(65,92,126,.55),rgba(65,92,126,0) 70%),radial-gradient(65% 40% at 100% 100%,rgba(161,168,156,.16),rgba(161,168,156,0) 70%),linear-gradient(155deg,#2A3A50 0%,#1E2632 38%,#171D25 65%,#1F241F 100%)}
+/* a blurred copy of the wallpaper and the veil over it: the focus page and share pictures lie on them */
+:root[data-theme="slate"]:not([data-mode="dark"]){--wall-img:url(../../img/bg-slate-light-blur.webp);--wall-veil:rgba(0,0,0,0)}
+:root[data-theme="slate"][data-mode="dark"]{--wall-img:url(../../img/bg-slate-dark-blur.webp);--wall-veil:rgba(0,0,0,0)}

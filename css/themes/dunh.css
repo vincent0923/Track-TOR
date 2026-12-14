@@ -29,6 +29,6 @@
 :root.glass[data-theme="dunh"][data-mode="dark"]{--gl-dock:#0F1820;--gl-mp:#24303C}
 /* the date above the page sits on the azurite band: grey there is too faint, so it takes the text colour */
 :root[data-theme="dunh"]:not([data-mode="dark"]) .top .eyebrow{color:var(--ink)}
-/* the focus page lies on a blurred copy of the wallpaper */
-:root[data-theme="dunh"]:not([data-mode="dark"]){--wall-blur:linear-gradient(rgba(234,224,206,.55),rgba(234,224,206,.55)),url(../../img/bg-dunh-blur.webp) center/cover no-repeat,#EAE0CE}
-:root[data-theme="dunh"][data-mode="dark"]{--wall-blur:linear-gradient(rgba(24,33,43,.6),rgba(24,33,43,.6)),url(../../img/bg-dunh-blur.webp) center/cover no-repeat,#18212B}
+/* a blurred copy of the wallpaper and the veil over it: the focus page and share pictures lie on them */
+:root[data-theme="dunh"]:not([data-mode="dark"]){--wall-img:url(../../img/bg-dunh-blur.webp);--wall-veil:rgba(234,224,206,.55)}
+:root[data-theme="dunh"][data-mode="dark"]{--wall-img:url(../../img/bg-dunh-blur.webp);--wall-veil:rgba(24,33,43,.6)}

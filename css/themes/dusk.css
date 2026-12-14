@@ -23,6 +23,6 @@
 :root[data-theme="dusk"][data-mode="dark"] .dock{--dock-bg:#1E1823;--dock-ink:#C6B8C5;--dock-ink-on:#2A2330;--dock-pc-bg:#DE9E89;--dock-shadow:14px 30px 38px -14px rgba(0,0,0,.85)}
 :root.glass[data-theme="dusk"][data-mode="light"]{--gl-dock:#635668;--gl-mp:#F8F0EC}
 :root.glass[data-theme="dusk"][data-mode="dark"]{--gl-dock:#1E1823;--gl-mp:#382F40}
-/* the focus page lies on a blurred copy of the wallpaper */
-:root[data-theme="dusk"]:not([data-mode="dark"]){--wall-blur:linear-gradient(rgba(246,236,232,.55),rgba(246,236,232,.55)),url(../../img/bg-dusk-blur.webp) center/cover no-repeat}
-:root[data-theme="dusk"][data-mode="dark"]{--wall-blur:linear-gradient(rgba(42,35,48,.6),rgba(42,35,48,.6)),url(../../img/bg-dusk-blur.webp) center/cover no-repeat}
+/* a blurred copy of the wallpaper and the veil over it: the focus page and share pictures lie on them */
+:root[data-theme="dusk"]:not([data-mode="dark"]){--wall-img:url(../../img/bg-dusk-blur.webp);--wall-veil:rgba(246,236,232,.55)}
+:root[data-theme="dusk"][data-mode="dark"]{--wall-img:url(../../img/bg-dusk-blur.webp);--wall-veil:rgba(42,35,48,.6)}

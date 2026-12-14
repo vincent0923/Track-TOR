@@ -192,8 +192,9 @@ h1,h2,h3,p{margin:0}
 /* focus mode */
 .focus{position:fixed;inset:0;z-index:30;overflow-x:clip;background-color:var(--bg);background-image:var(--glow);display:grid;grid-template-rows:auto 1fr auto;padding:calc(10px + var(--sat)) 18px calc(18px + env(safe-area-inset-bottom));
   transform:translateY(100%);transition:transform .5s var(--ease);max-width:100%}
-/* a theme with a wallpaper sets --wall-blur (a blurred copy of it under a veil): the focus page lies on that */
-.focus::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--wall-blur)}
+/* a theme with a wallpaper sets --wall-img (a blurred copy of it) and --wall-veil: the focus page lies on them
+   (js/p1.js wallPaint lays share pictures on the same) */
+.focus::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(var(--wall-veil),var(--wall-veil)),var(--wall-img) center/cover no-repeat}
 .focus.on{transform:none}
 .f-top{display:flex;align-items:center;gap:8px;max-width:480px;width:100%;margin:0 auto}
 .f-time{font-size:13px;font-weight:700;color:var(--muted);min-width:44px;min-height:44px;padding:0;background:none;border:0;text-align:right;font-family:inherit;cursor:pointer}

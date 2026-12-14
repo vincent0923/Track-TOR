@@ -102,8 +102,8 @@ function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes
     rc.forEach(([l,v,u],i)=>{const x=P+32+i*cw;tx(l,x,y+118,"600 28px "+F,K.muted);big(fmt(v),u,x,y+190,56)})}})}
   S.push({h:70,draw:y=>{const o=new Date();tx(T("薄g · ","bG · ")+o.getFullYear()+"."+(o.getMonth()+1)+"."+o.getDate(),W-P,y+44,"700 26px "+F,K.muted,"right")}});
   const H=P+S.reduce((h,s)=>h+s.h+G,0)+P-G;cv.width=W;cv.height=H;
-  const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,K.bg);bg.addColorStop(1,K.card);c.fillStyle=bg;c.fillRect(0,0,W,H);
-  c.save();c.globalAlpha=.2;const gl=c.createRadialGradient(W*.85,0,0,W*.85,0,W*.8);gl.addColorStop(0,K.ac);gl.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=gl;c.fillRect(0,0,W,H);c.restore();
+  if(!wallPaint(c,W,H)){const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,K.bg);bg.addColorStop(1,K.card);c.fillStyle=bg;c.fillRect(0,0,W,H);
+  c.save();c.globalAlpha=.2;const gl=c.createRadialGradient(W*.85,0,0,W*.85,0,W*.8);gl.addColorStop(0,K.ac);gl.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=gl;c.fillRect(0,0,W,H);c.restore();}
   let y=P;S.forEach(s=>{s.draw(y);y+=s.h+G});return cv}
 /* ---------- a one-page PDF holding the picture (JPEG inside, the page as wide as A4) ---------- */
 function pdfOf(cv){const jpg=Uint8Array.from(atob(cv.toDataURL("image/jpeg",.92).split(",")[1]),ch=>ch.charCodeAt(0));
