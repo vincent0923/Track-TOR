@@ -1458,10 +1458,10 @@ const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"
     pc.style.setProperty("--lv",((1-G)*12+G*3*sv).toFixed(2)+"px");pc.style.setProperty("--lh",((1-G)*16+G*7*(1-sv)).toFixed(2)+"px");
     pc.style.setProperty("--la",Math.min(1,G*2.5).toFixed(3));pc.style.setProperty("--lp",Math.max(0,1-G*1.8).toFixed(3))};
   const step=t=>{raf=0;const dt=lt?Math.min(.032,(t-lt)/1000):.016;lt=t;
-    const k=drag?900:260,c=2*Math.sqrt(k)*(drag?.92:.7);vx+=(k*(tx-x)-c*vx)*dt;x+=vx*dt;
-    vw+=(260*(tw-w)-2*Math.sqrt(260)*.8*vw)*dt;w+=vw*dt;
-    const gt=drag||Math.abs(tx-x)>3||Math.abs(vx)>60?1:0,kg=gt?260:120,cg=2*Math.sqrt(kg)*(gt?.6:.3);vg+=(kg*(gt-g)-cg*vg)*dt;g+=vg*dt;
-    sv+=(Math.min(1,Math.abs(vx)/1100)-sv)*Math.min(1,dt*14);paint();
+    const k=drag?700:190,c=2*Math.sqrt(k)*(drag?.9:.62);vx+=(k*(tx-x)-c*vx)*dt;x+=vx*dt;
+    vw+=(190*(tw-w)-2*Math.sqrt(190)*.72*vw)*dt;w+=vw*dt;
+    const gt=drag||Math.abs(tx-x)>3||Math.abs(vx)>60?1:0,kg=gt?200:85,cg=2*Math.sqrt(kg)*(gt?.55:.26);vg+=(kg*(gt-g)-cg*vg)*dt;g+=vg*dt;
+    sv+=(Math.min(1,Math.abs(vx)/900)-sv)*Math.min(1,dt*14);paint();
     if(drag||Math.abs(tx-x)>.2||Math.abs(vx)>3||Math.abs(tw-w)>.2||Math.abs(vw)>3||Math.abs(g)>.004||Math.abs(vg)>.03)raf=requestAnimationFrame(step);
     else{x=tx;w=tw;vx=vw=g=vg=sv=0;lt=0;paint()}};
   const go=()=>{if(!raf){lt=0;raf=requestAnimationFrame(step)}};

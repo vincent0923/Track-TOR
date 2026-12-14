@@ -63,8 +63,8 @@
       return {left:cx-w/2+"px",top:cy-h/2+"px",width:w+"px",height:h+"px"}};
     /* the same springs as the dock's highlight (js/p1.js PCS): the way there overshoots a touch, the swelling is softer
        and wobbles as it lands; sampled every frame into keyframes */
-    const K=[],dt=1/60;let p=0,v=0,g=0,vg=0,land=0;for(let i=0;i<120;i++){v+=(260*(1-p)-2*Math.sqrt(260)*.7*v)*dt;p+=v*dt;
-      const gt=Math.abs(1-p)>.04||Math.abs(v)>.4?1:0;if(!gt&&!land)land=i;const kg=gt?260:120;vg+=(kg*(gt-g)-2*Math.sqrt(kg)*(gt?.6:.3)*vg)*dt;g+=vg*dt;
+    const K=[],dt=1/60;let p=0,v=0,g=0,vg=0,land=0;for(let i=0;i<150;i++){v+=(190*(1-p)-2*Math.sqrt(190)*.62*v)*dt;p+=v*dt;
+      const gt=Math.abs(1-p)>.04||Math.abs(v)>.4?1:0;if(!gt&&!land)land=i;const kg=gt?200:85;vg+=(kg*(gt-g)-2*Math.sqrt(kg)*(gt?.55:.26)*vg)*dt;g+=vg*dt;
       const G=Math.max(-.08,g);K.push({...box(p,1+.14*G,1+.24*G),opacity:Math.min(1,Math.max(0,G)*3)});
       if(i>20&&Math.abs(1-p)<.002&&Math.abs(g)<.01&&Math.abs(vg)<.05)break}
     K.push({...box(1,1,1),opacity:0});const an=e.animate(K,{duration:K.length*1000/60,easing:"linear"});
