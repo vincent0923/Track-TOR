@@ -55,24 +55,29 @@
   /* a clear lens from rect a to rect b: it swells on the way and settles into b's shape, then fades */
   /* a clear lens from rect a to rect b: it grows on the way and settles into b's size, then fades. Only its size
      changes, never its corners (r, the corner of the frame it runs in) */
-  function fly(a,b,r){if(still.matches||a.width<4||b.width<4)return;const e=document.createElement("i");e.className="lqfly";e.setAttribute("aria-hidden","true");
+  function fly(a,b,r){if(still.matches||a.width<4||b.width<4)return 0;const e=document.createElement("i");e.className="lqfly";e.setAttribute("aria-hidden","true");
     e.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px;border-radius:"+r+"px";document.body.appendChild(e);
     lens(e,{bezel:Math.min(14,r),bend:14,spread:.5});
     const box=(f,gw,gh)=>{const w=(a.width+(b.width-a.width)*f)*gw,h=(a.height+(b.height-a.height)*f)*gh,
         cx=a.left+a.width/2+(b.left+b.width/2-a.left-a.width/2)*f,cy=a.top+a.height/2+(b.top+b.height/2-a.top-a.height/2)*f;
       return {left:cx-w/2+"px",top:cy-h/2+"px",width:w+"px",height:h+"px"}};
-    const an=e.animate([{...box(0,1,1),opacity:0},{...box(.1,1.12,1.2),opacity:1,offset:.12},{...box(.5,1.16,1.26),opacity:1,offset:.5},
-      {...box(1,1,1),opacity:1,offset:.82},{...box(1,1,1),opacity:0}],{duration:640,easing:"cubic-bezier(.3,.7,.4,1)"});
-    an.onfinish=an.oncancel=()=>{e.remove();drop()}}
+    /* the same springs as the dock's highlight (js/p1.js PCS): the way there overshoots a touch, the swelling is softer
+       and wobbles as it lands; sampled every frame into keyframes */
+    const K=[],dt=1/60;let p=0,v=0,g=0,vg=0,land=0;for(let i=0;i<120;i++){v+=(260*(1-p)-2*Math.sqrt(260)*.7*v)*dt;p+=v*dt;
+      const gt=Math.abs(1-p)>.04||Math.abs(v)>.4?1:0;if(!gt&&!land)land=i;const kg=gt?260:120;vg+=(kg*(gt-g)-2*Math.sqrt(kg)*(gt?.6:.3)*vg)*dt;g+=vg*dt;
+      const G=Math.max(-.08,g);K.push({...box(p,1+.14*G,1+.24*G),opacity:Math.min(1,Math.max(0,G)*3)});
+      if(i>20&&Math.abs(1-p)<.002&&Math.abs(g)<.01&&Math.abs(vg)<.05)break}
+    K.push({...box(1,1,1),opacity:0});const an=e.animate(K,{duration:K.length*1000/60,easing:"linear"});
+    an.onfinish=an.oncancel=()=>{e.remove();drop()};return land*1000/60}
   const rad=(el,h)=>Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2);
   document.addEventListener("click",e=>{if(!themed)return;const t=e.target;
     const sb=t.closest(".seg button,.mode-tabs button");
     if(sb){const g=sb.parentElement;if(g.classList.contains("bdkinds"))return;
       const on=[...g.children].filter(x=>x.getAttribute("aria-pressed")==="true"||x.classList.contains("active"));
-      if(on.length===1&&on[0]!==sb){const b=sb.getBoundingClientRect();fly(on[0].getBoundingClientRect(),b,rad(sb,b.height));
+      if(on.length===1&&on[0]!==sb){const b=sb.getBoundingClientRect(),ms=fly(on[0].getBoundingClientRect(),b,rad(sb,b.height));
         /* the control may be drawn anew by the tap: find it again where it was */
         g.classList.add("lq-mv");requestAnimationFrame(()=>{const n=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2),c=(n&&n.closest(".seg,.mode-tabs"))||g;
-          c.classList.add("lq-mv");setTimeout(()=>{c.classList.remove("lq-mv");g.classList.remove("lq-mv")},520)})}return}
+          c.classList.add("lq-mv");setTimeout(()=>{c.classList.remove("lq-mv");g.classList.remove("lq-mv")},ms)})}return}
     const sw=t.closest(".opt[role=switch]"),k=sw&&sw.querySelector(".sw");
     if(k){const r=k.getBoundingClientRect(),c=getComputedStyle(k,"::after"),w=parseFloat(c.width),h=parseFloat(c.height),l=parseFloat(c.left)||0,
         knob=x=>({left:x-w*.3,top:r.top+(parseFloat(c.top)||0)-h*.15,width:w*1.6,height:h*1.3}),off=knob(r.left+l),on=knob(r.right-l-w);
