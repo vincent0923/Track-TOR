@@ -2,7 +2,7 @@
    Chromium; html.lqt when the theme sets --lq-theme:1). Always on in such a theme, not the Effects glass switch.
    The dock and the music bar are clear slabs that bend what scrolls under their rim, with a frosted middle holding the
    icons and words (drawn inside the rim, edge softened); the dock box itself has no backdrop-filter, so its highlight
-   can see the page and the icons. While the highlight travels (.dk-lens, js/p1.js dockLens) it grows past the dock
+   can see the page and the icons. While the highlight travels (.dk-lens, js/p1.js PCS) it grows past the dock
    (its size only: the corners stay those of the dock, which has the same corner as its highlight)
    into a clear lens over the icons and springs back when it lands. A segmented control's choice and a switch's knob
    travel as a lens (.lqfly) when pressed. Only for glass themes (now 暖光玻璃): elsewhere it isn't used.
@@ -22,18 +22,13 @@ html:root.lq.lqt.lqt.lqt.lqt .dock::before{content:"";position:absolute;inset:0;
   box-shadow:var(--lqt-hi),var(--lqt-ring)}
 html:root.lq.lqt.lqt.lqt.lqt .dock::after{content:"";position:absolute;inset:10px;z-index:-1;border-radius:16px;pointer-events:none;
   background:var(--lqt-fill);box-shadow:0 0 12px 6px var(--lqt-fill)}
-/* the highlight is always the lens's full size (12px above and below the pane, 16px to the sides): the pane is ::after,
-   the lens ::before. js/p1.js (PCS) moves it on springs and sets the lens's inset (--lv, --lh: uncovered by
-   clip-path, so its corners stay those of the pane) and both opacities (--la, --lp) every frame; nothing here
-   transitions and nothing is laid out again */
-html:root.lq.lqt.lqt.lqt.lqt .dock .pc{box-sizing:content-box;top:-6px;height:72px;padding:0 16px;margin-left:-16px;background:none;border:0;box-shadow:none;overflow:visible;transition:none}
-html:root.lq.lqt.lqt.lqt.lqt .dock .pc::after{content:"";position:absolute;inset:12px calc(16px + var(--le,0px));border-radius:var(--dock-pc-radius);background:var(--dock-pc-bg);border:var(--dock-pc-border);box-shadow:var(--dock-pc-shadow);opacity:var(--lp,1)}
-html:root.lq.lqt.lqt.lqt.lqt .dock .pc::before{content:"";position:absolute;inset:0;border-radius:var(--dock-pc-radius);pointer-events:none;opacity:var(--la,0);background:var(--lqt-lens);
-  -webkit-backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);
-  clip-path:inset(var(--lv,12px) calc(var(--lh,16px) + var(--le,0px)) round var(--dock-pc-radius))}
-.dock .pcr{display:none}
-html:root.lq.lqt.lqt.lqt.lqt .dock .pc .pcr{display:block;position:absolute;top:var(--lv,12px);bottom:var(--lv,12px);left:calc(var(--lh,16px) + var(--le,0px));right:calc(var(--lh,16px) + var(--le,0px));border-radius:var(--dock-pc-radius);pointer-events:none;
-  opacity:var(--la,0);box-shadow:var(--lqt-lens-hi)}
+/* the highlight: its box is the pane's own size, the lens grows it (width, height and place set by js/p1.js PCS every
+   frame, so the corners stay the pane's). The box itself bends what is behind it; ::after is the resting pane, ::before
+   the lens's tint and rim, crossfaded by --lp / --la. Above the icons while it travels (.dk-lens) so it bends them too */
+html:root.lq.lqt.lqt.lqt.lqt .dock .pc{background:none;border:0;box-shadow:none;overflow:visible;transition:none;
+  -webkit-backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08);backdrop-filter:var(--lq,saturate(1)) saturate(1.35) brightness(1.08)}
+html:root.lq.lqt.lqt.lqt.lqt .dock .pc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--dock-pc-bg);border:var(--dock-pc-border);box-shadow:var(--dock-pc-shadow);opacity:var(--lp,1)}
+html:root.lq.lqt.lqt.lqt.lqt .dock .pc::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--lqt-lens);box-shadow:var(--lqt-lens-hi);opacity:var(--la,0)}
 html:root.lq.lqt.lqt.lqt.lqt .dock.dk-lens .pc{z-index:2;pointer-events:none}
 /* the music bar */
 html:root.lq.lqt.lqt.lqt.lqt .mini-pl{--mp-bg:var(--lqt-slab);--mp-border:0;

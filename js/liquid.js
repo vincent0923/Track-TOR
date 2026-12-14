@@ -46,8 +46,8 @@
     const ro=new ResizeObserver(fit);el._lqFit=fit;ro.observe(el,{box:"border-box"});fit();el.style.setProperty("--lq","url(#"+id+")");reg.push({el,f,ro})}
   /* filters of elements that left the page go with them */
   function drop(){for(let i=reg.length-1;i>=0;i--){const r=reg[i];if(r.el.isConnected)continue;r.ro.disconnect();r.f.remove();r.el._lq=0;reg.splice(i,1)}}
-  /* the dock's highlight, for themes that turn it into a lens while it travels (.dk-lens): a deep rim, strong colour split */
-  const watch=()=>{if(!themed)return;const d=document.querySelector(".dock");if(d){lens(d,{bezel:16,bend:13,spread:0});const pc=d.querySelector(".pc");if(pc&&!pc._lq){lens(pc,{bezel:15,bend:20,spread:0});new MutationObserver(()=>pc._lqFit()).observe(d,{attributes:true,attributeFilter:["class"]})}}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:0})};
+  /* the dock bends what is under its rim; its highlight (.pc) is a lens too, shown while it travels (.dk-lens) */
+  const watch=()=>{if(!themed)return;const d=document.querySelector(".dock");if(d){lens(d,{bezel:16,bend:13,spread:0});const pc=d.querySelector(".pc");if(pc)lens(pc,{bezel:14,bend:12,spread:0})}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:0})};
   /* html gets lqt in such a theme. A segmented control's chosen piece (shaped like the dock's highlight there) or a
      switch's knob travels as a lens when pressed; the control's own highlight is hidden while it travels (.lq-mv) */
   const root=document.documentElement;let themed=false,fq=0;

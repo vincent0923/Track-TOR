@@ -1446,32 +1446,33 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
   holdBind(t,()=>{if(cur!=="diet")return;const g=state.settings=state.settings||{};if(!(g.trip&&g.trip.on)){g.trip={on:1,kcal:(g.trip&&+g.trip.kcal)||tripDefault(),from:today()};lsSave();paintHeader("diet")}
     if(typeof p1Open==="function")p1Open("trip")});
   let ls="";try{ls=localStorage.getItem("tracktor-lastsync")||""}catch(e){}$("#syncDot").classList.toggle("ok",ls.startsWith(today()))}
-/* the dock's highlight moves on springs, not on fixed-length transitions: it keeps the speed a finger or a tap gives it,
-   overshoots a touch and settles (position and width). While it travels it grows into a lens (.dk-lens; css/parts/liquid.css
-   draws it in the warm-glass theme) on a softer, wobblier spring, stretched along the way it moves and a little
-   squeezed the faster it goes: --lv / --lh are the lens's inset (its corners never change), --la the lens's opacity (its rim is a child, .pcr, since the clip would cut a shadow on the lens itself),
-   --lp the resting pane's. Only transform, width and these numbers change per frame. */
+/* the dock's highlight runs on springs, one for each of its two edges (like tg-music's liquid pill): the edge in front
+   is stiff and arrives first, the one behind is soft and catches up, so on the move the highlight stretches into a drop
+   and gathers back as it lands (taller when squeezed, flatter when stretched). In the liquid-glass theme (html.lqt,
+   css/parts/liquid.css) a third, quick spring lifts it while it moves or is held: it grows into a lens (--la its
+   opacity, --lp the resting pane's) by its real width and height, so its corners never change. Each frame is worked
+   out in three small steps, so a slow frame doesn't change the feel. Only transform, width, height and two numbers
+   change per frame. */
 const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"),still=matchMedia("(prefers-reduced-motion: reduce)");
-  let x=0,w=0,vx=0,vw=0,tx=0,tw=0,g=0,vg=0,sv=0,drag=false,raf=0,lt=0,init=false;pc.style.transition="none";pc.style.left="6px";
-  const rim=document.createElement("i");rim.className="pcr";rim.setAttribute("aria-hidden","true");pc.appendChild(rim);
-  /* with the liquid lens (html.lqt) the box keeps one width (the widest tab), so nothing is laid out again and the lens's
-     filter keeps its size: the pane and the lens are narrowed inside it (--le); elsewhere the box itself is the pane */
-  let W=0;const put={},set=(k,v)=>{if(put[k]!==v){put[k]=v;if(k[0]==="-")pc.style.setProperty(k,v);else pc.style[k]=v}};
-  const paint=()=>{const G=Math.max(0,g),lq=document.documentElement.classList.contains("lqt");
-    if(lq){const e=(W-w)/2;set("width",W+"px");set("transform","translateX("+(x-e).toFixed(1)+"px)");set("--le",e.toFixed(1)+"px")}
-    else{set("width",w.toFixed(1)+"px");set("transform","translateX("+x.toFixed(1)+"px)");set("--le","0px")}
-    d.classList.toggle("dk-lens",G>.12);set("--lv",((1-G)*12+G*3*sv).toFixed(1)+"px");set("--lh",((1-G)*16+G*7*(1-sv)).toFixed(1)+"px");
-    set("--la",Math.min(1,G*2.5).toFixed(2));set("--lp",Math.max(0,1-G*1.8).toFixed(2))};
-  const step=t=>{raf=0;const dt=lt?Math.min(.032,(t-lt)/1000):.016;lt=t;
-    const k=drag?700:190,c=2*Math.sqrt(k)*(drag?.9:.62);vx+=(k*(tx-x)-c*vx)*dt;x+=vx*dt;
-    vw+=(190*(tw-w)-2*Math.sqrt(190)*.72*vw)*dt;w+=vw*dt;
-    const gt=drag||Math.abs(tx-x)>3||Math.abs(vx)>60?1:0,kg=gt?200:110,cg=2*Math.sqrt(kg)*(gt?.55:.34);vg+=(kg*(gt-g)-cg*vg)*dt;g+=vg*dt;
-    sv+=(Math.min(1,Math.abs(vx)/900)-sv)*Math.min(1,dt*14);paint();
-    if(drag||Math.abs(tx-x)>.3||Math.abs(vx)>6||Math.abs(tw-w)>.3||Math.abs(vw)>6||Math.abs(g)>.02||Math.abs(vg)>.15)raf=requestAnimationFrame(step);
-    else{x=tx;w=tw;vx=vw=g=vg=sv=0;lt=0;paint()}};
+  const LEAD={k:460,c:29},TRAIL={k:120,c:13},HOLD={k:700,c:40},PLAIN={k:190,c:17};
+  let x1=0,x2=0,v1=0,v2=0,t1=0,t2=0,L=1,lv=0,drag=false,raf=0,lt=0,init=false,H=48;pc.style.transition="none";pc.style.left="6px";
+  const put={},set=(k,v)=>{if(put[k]!==v){put[k]=v;if(k[0]==="-")pc.style.setProperty(k,v);else pc.style[k]=v}};
+  const lq=()=>document.documentElement.classList.contains("lqt");
+  const paint=()=>{const w=Math.max(10,x2-x1),c=(x1+x2)/2;
+    if(lq()){const rest=Math.max(10,t2-t1),sy=Math.max(.8,Math.min(1.12,1-(w-rest)/rest*.2)),up=(L-1)*1.9,G=Math.min(1,Math.max(0,(L-1)/.1)),
+        bw=w+up*H,bh=H*(1+up)*sy;set("width",bw.toFixed(1)+"px");set("height",bh.toFixed(1)+"px");
+      set("transform","translate("+(c-bw/2).toFixed(1)+"px,"+((H-bh)/2).toFixed(1)+"px)");
+      d.classList.toggle("dk-lens",G>.15);set("--la",Math.min(1,G*1.6).toFixed(2));set("--lp",Math.max(0,1-G*1.4).toFixed(2))}
+    else{set("width",w.toFixed(1)+"px");set("height","");set("transform","translateX("+(c-w/2).toFixed(1)+"px)");d.classList.remove("dk-lens")}};
+  const step=t=>{raf=0;const all=lt?Math.min(.034,(t-lt)/1000):.016;lt=t;const glass=lq();
+    for(let n=0;n<3;n++){const dt=all/3,right=(t1+t2)/2>=(x1+x2)/2,a=drag?HOLD:!glass?PLAIN:right?TRAIL:LEAD,b=drag?HOLD:!glass?PLAIN:right?LEAD:TRAIL;
+      v1+=(-a.k*(x1-t1)-a.c*v1)*dt;x1+=v1*dt;v2+=(-b.k*(x2-t2)-b.c*v2)*dt;x2+=v2*dt;
+      const mv=drag||Math.abs(x1-t1)+Math.abs(x2-t2)>3,goal=glass?(drag?1.2:mv?1.1:1):1;lv+=(-260*(L-goal)-24*lv)*dt;L+=lv*dt}
+    const done=!drag&&Math.abs(x1-t1)<.2&&Math.abs(x2-t2)<.2&&Math.abs(v1)+Math.abs(v2)<3&&Math.abs(L-1)<.003&&Math.abs(lv)<.02;
+    if(done){x1=t1;x2=t2;v1=v2=lv=0;L=1;lt=0}paint();if(!done)raf=requestAnimationFrame(step)};
   const go=()=>{if(!raf){lt=0;raf=requestAnimationFrame(step)}};
-  return {to(nx,nw,snap){tx=nx;tw=nw;W=Math.max(...[...d.querySelectorAll("[data-v]")].map(b=>b.offsetWidth));if(snap||!init||still.matches){x=tx;w=tw;vx=vw=0;init=true;paint();return}go()},
-    drag(nx){drag=true;tx=nx;go()},release(){drag=false;go()},get x(){return x},get w(){return tw}}})();
+  return {to(nx,nw,snap){t1=nx;t2=nx+nw;H=pc.offsetHeight&&!lq()?pc.offsetHeight:H;if(snap||!init||still.matches){x1=t1;x2=t2;v1=v2=lv=0;L=1;init=true;paint();return}go()},
+    drag(nx){const w=t2-t1;drag=true;t1=nx;t2=nx+w;go()},release(){drag=false;go()},get x(){return (x1+x2)/2-(t2-t1)/2},get w(){return t2-t1}}})();
 function placePc(anim){const b=document.querySelector('.dock [aria-selected="true"]');if(b)PCS.to(b.offsetLeft-6,b.offsetWidth,!anim)}
 let cur="train";
 /* with the calendar folded on the training page there is room: the mini player grows into a big card */
