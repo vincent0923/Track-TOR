@@ -40,6 +40,8 @@ function sheet(title,body,actions,about){const m=document.createElement("div");m
   const ib=m.querySelector("[data-shi]");if(ib)ib.addEventListener("click",()=>{const a=m.querySelector("[data-shabout]");a.hidden=!a.hidden;ib.setAttribute("aria-expanded",String(!a.hidden));buzz(6)});
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});m.addEventListener("click",e=>{if(e.target===m&&armed)close()});
   return {m,close,q:s=>m.querySelector(s)}}
+/* two boxes that fill each other in (waist cm ↔ waist-to-height, fat kg ↔ %): a chain link sits in the gap between them */
+const LINKED='<i class="lnk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><g transform="rotate(-45 12 12)"><path d="M15 8V5.5a3 3 0 0 0-6 0v6a3 3 0 0 0 4.6 2.5"/><path d="M9 16v2.5a3 3 0 0 0 6 0v-6a3 3 0 0 0-4.6-2.5"/></g></svg></i>';
 const num=(id,label,val,step,ph)=>'<label class="flabel">'+label+'<input id="'+id+'" type="number" inputmode="decimal" step="'+(step||0.1)+'" value="'+(val??"")+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'></label>';
 const st=()=>state.settings;
 function lastW(){const w=wtMerged();return w.length?w[w.length-1].y:null}
@@ -63,8 +65,8 @@ function mainBody(){const m=mainEx(),moves=planMoves(),cust=!!m.custom;
     +'<label class="flabel">'+T("单位","Unit")+'<select id="gmu">'+MAIN_UNITS.map(([v,z,e])=>'<option value="'+v+'"'+(cust&&m.unit===v?' selected':'')+'>'+T(z,e)+'</option>').join("")+'</select></label></div>'
     +'<p class="u-m0 calc-msg">'+T("按单组（或单次）最好的一次算。训练里的动作打勾就自动记，训练引擎也不会把它换成别的动作。","Counted by your best single set or effort. A move in your training is recorded as you tick it, and the engine won't swap it for another move.")+'</p></div>'}
 function goalsBody(){const s=st(),m=mainEx();
-  return mainBody()+'<div class="fgrid">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" class="u-fsn">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+'</div>'
-    +'<div class="fgrid">'+num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+num("gzr",T("目标腰高比","Target waist-to-height"),s.z&&+s.h>0?+(s.z/s.h).toFixed(2):"",0.01)+'</div>'+fatGoalHtml(s)}
+  return mainBody()+'<div class="fgrid wide">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" class="u-fsn">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+'</div>'
+    +'<div class="fgrid lk">'+num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+num("gzr",T("目标腰高比","Target waist-to-height"),s.z&&+s.h>0?+(s.z/s.h).toFixed(2):"",0.01)+LINKED+'</div>'+fatGoalHtml(s)}
 function saveProfile(q){const s=st();s.sex=q("#sx").value||null;s.b=q("#bm").value||null;if(typeof cycSave==="function")cycSave(q);
   const h=numOrNull(q("#hh").value);if(h==null||h<100||h>230){s.h=s.hC||null;s.hSrc="coros"}else{s.h=h;s.hSrc="manual"}
   const w=numOrNull(q("#cw").value);if(w!=null&&w>=20&&w<=300)saveMetric(today(),{weight:+w.toFixed(1)})}
@@ -83,7 +85,7 @@ function saveGoals(q){saveMain(q);const s=st(),dec=/km|kg/.test(mainEx().unit);[
 /* the fat-loss goal: kilograms of fat or points of body fat, typing one fills in the other (fatPctOf / fatKgOf, js/p1.js);
    which of the two the goals card shows is picked here (settings.fatv) */
 function fatGoalHtml(s){const p=s.fat?fatPctOf(+s.fat):null,pct=s.fatv==="pct";
-  return '<div class="fgrid">'+num("gf",T("目标减脂（kg）","Fat-loss goal (kg)"),s.fat,0.1)+num("gfp",T("体脂率下降（%）","Body-fat drop (%)"),p!=null?+p.toFixed(2):"",0.01)+'</div>'
+  return '<div class="fgrid lk">'+num("gf",T("目标减脂（kg）","Fat-loss goal (kg)"),s.fat,0.1)+num("gfp",T("体脂率下降（%）","Body-fat drop (%)"),p!=null?+p.toFixed(2):"",0.01)+LINKED+'</div>'
     +'<div class="fatv"><p class="eyebrow">'+T("目标卡显示","On the goals card")+'</p><div class="mode-tabs" role="group" aria-label="'+T("目标卡显示","On the goals card")+'"><button type="button" data-fv="kg" class="'+(pct?'':'active')+'" aria-pressed="'+!pct+'">'+T("kg 脂肪","kg of fat")+'</button><button type="button" data-fv="pct" class="'+(pct?'active':'')+'" aria-pressed="'+pct+'">'+T("% 体脂率","% body fat")+'</button></div></div>'}
 /* the waist goal in centimetres or as waist-to-height (the height from the profile): typing one fills in the other */
 function bindWaist(q){const a=q("#gz"),b=q("#gzr");if(!a||!b)return;

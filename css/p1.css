@@ -315,6 +315,10 @@ h1,h2,h3,p{margin:0}
 .mask .fd-more{border-radius:16px;border:1px solid var(--line);padding:12px;display:grid;gap:8px}
 .mask .fd-more summary{font-size:13px;font-weight:700;cursor:pointer}
 .mask .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mask .fgrid.lk{position:relative}
+.mask .fgrid.lk,.mask .fgrid.wide{column-gap:24px}
+.mask .fgrid.lk>.lnk{position:absolute;left:50%;bottom:0;width:24px;height:var(--lnk-h,51px);margin-left:-12px;display:grid;place-items:center;color:var(--muted)}
+.mask .fgrid.lk>.lnk svg{width:20px;height:20px}
 .mask .row{display:flex;align-items:center;gap:8px}
 .mask .btn{width:auto;height:auto;--btn-shadow:none;--btn-press-shadow:initial;font-size:13px}
 .mask .btn.ghost{--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-border:0!important;--btn-radius:999px;padding:8px 12px}
