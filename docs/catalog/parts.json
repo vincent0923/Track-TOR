@@ -258,7 +258,9 @@
    "wide",
    "fside",
    "split",
-   "dtiles"
+   "dtiles",
+   "lqfly",
+   "lqt"
   ]
  },
  "bricks": {

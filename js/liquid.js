@@ -12,7 +12,7 @@
   if(!ok)return;
   document.documentElement.classList.add("lq");
   const NS="http://www.w3.org/2000/svg",mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
-  let defs=null,uid=0;const maps=new Map();
+  let defs=null,uid=0;const maps=new Map(),reg=[];
   const host=()=>{if(defs)return defs;const s=mk("svg",{width:0,height:0,"aria-hidden":"true"});s.style.cssText="position:absolute;width:0;height:0;pointer-events:none";
     defs=mk("defs",{});s.appendChild(defs);document.body.appendChild(s);return defs};
   /* the bend map for a w×h rounded rectangle (corner r, bezel b): red is the sideways pull, green the up-down one, 128 none */
@@ -41,8 +41,39 @@
       const r=Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius)||h/2,h/2);if(w===lw&&h===lh&&r===lr)return;
       const draw=()=>{lw=w;lh=h;lr=r;img.setAttribute("href",bendMap(w,h,r,o.bezel))};
       clearTimeout(tm);if(!lw||(w===lw&&h===lh))draw();else tm=setTimeout(draw,120)};
-    el._lqFit=fit;new ResizeObserver(fit).observe(el);fit();el.style.setProperty("--lq","url(#"+id+")")}
+    const ro=new ResizeObserver(fit);el._lqFit=fit;ro.observe(el);fit();el.style.setProperty("--lq","url(#"+id+")");reg.push({el,f,ro})}
+  /* filters of elements that left the page go with them */
+  function drop(){for(let i=reg.length-1;i>=0;i--){const r=reg[i];if(r.el.isConnected)continue;r.ro.disconnect();r.f.remove();r.el._lq=0;reg.splice(i,1)}}
   /* the dock's highlight, for themes that turn it into a lens while it travels (.dk-lens): a deep rim, strong colour split */
   const watch=()=>{const d=document.querySelector(".dock");if(d){lens(d,{bezel:16,bend:13,spread:.32});const pc=d.querySelector(".pc");if(pc&&!pc._lq){lens(pc,{bezel:15,bend:20,spread:.55});new MutationObserver(()=>pc._lqFit()).observe(d,{attributes:true,attributeFilter:["class"]})}}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:.28})};
-  watch();new MutationObserver(watch).observe(document.body,{childList:true});
+  /* Themes that wear liquid glass as their own look (css/parts/liquid.css) say so with --lq-theme:1; html gets lqt.
+     Then the things that float over the page (the toast, the arrange keys, the set menu, the notes that drop from the
+     top) are lenses too, and a segmented control's chosen piece or a switch's knob travels as a lens when pressed. */
+  const root=document.documentElement,FLOAT=".toast,.tilebar .fsreset,.smenu,.plannote,.aicard";let themed=false,fq=0;
+  const floats=()=>{fq=0;watch();drop();if(themed)document.querySelectorAll(FLOAT).forEach(e=>lens(e,{bezel:12,bend:9,spread:.3}))};
+  const gate=()=>{const on=getComputedStyle(root).getPropertyValue("--lq-theme").trim()==="1";if(on!==themed){themed=on;root.classList.toggle("lqt",on)}floats()};
+  const still=matchMedia("(prefers-reduced-motion: reduce)");
+  /* a clear lens from rect a to rect b: it swells on the way and settles into b's shape, then fades */
+  function fly(a,b){if(still.matches||a.width<4||b.width<4)return;const e=document.createElement("i");e.className="lqfly";e.setAttribute("aria-hidden","true");
+    e.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px";document.body.appendChild(e);
+    lens(e,{bezel:Math.min(14,a.height/2),bend:14,spread:.5});
+    const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2,sx=b.width/a.width,sy=b.height/a.height,
+      at=(f,x,y)=>"translate("+dx*f+"px,"+dy*f+"px) scale("+x+","+y+")";
+    const an=e.animate([{transform:at(0,1,1),opacity:0},{transform:at(.1,1.15,1.25),opacity:1,offset:.12},{transform:at(.5,(1+sx)/2*1.12,(1+sy)/2*1.22),opacity:1,offset:.5},
+      {transform:at(1,sx,sy),opacity:1,offset:.82},{transform:at(1,sx,sy),opacity:0}],{duration:640,easing:"cubic-bezier(.3,.7,.4,1)"});
+    an.onfinish=an.oncancel=()=>{e.remove();drop()}}
+  document.addEventListener("click",e=>{if(!themed)return;const t=e.target;
+    const sb=t.closest(".seg button,.mode-tabs button");
+    if(sb){const g=sb.parentElement;if(g.classList.contains("bdkinds"))return;
+      const on=[...g.children].filter(x=>x.getAttribute("aria-pressed")==="true"||x.classList.contains("active"));
+      if(on.length===1&&on[0]!==sb)fly(on[0].getBoundingClientRect(),sb.getBoundingClientRect());return}
+    const sw=t.closest(".opt[role=switch]"),k=sw&&sw.querySelector(".sw");
+    if(k){const r=k.getBoundingClientRect(),c=getComputedStyle(k,"::after"),w=parseFloat(c.width),h=parseFloat(c.height),l=parseFloat(c.left)||0,
+        knob=x=>({left:x-w*.3,top:r.top+(parseFloat(c.top)||0)-h*.15,width:w*1.6,height:h*1.3}),off=knob(r.left+l),on=knob(r.right-l-w);
+      if(sw.getAttribute("aria-checked")==="true")fly(on,off);else fly(off,on);return}
+    const m=t.closest(".modesw"),kn=m&&m.querySelector(".kn");
+    if(kn){const r=m.getBoundingClientRect(),q=kn.getBoundingClientRect();const g=x=>({left:x-q.width*.3,top:q.top-q.height*.15,width:q.width*1.6,height:q.height*1.3});fly(g(q.left),g(r.left+r.right-q.right))}},true);
+  new MutationObserver(gate).observe(root,{attributes:true,attributeFilter:["data-theme","data-mode"]});
+  document.addEventListener("load",e=>{if(e.target.tagName==="LINK")gate()},true);addEventListener("load",gate);
+  gate();new MutationObserver(()=>{if(!fq)fq=requestAnimationFrame(floats)}).observe(document.body,{childList:true,subtree:true});
 })();

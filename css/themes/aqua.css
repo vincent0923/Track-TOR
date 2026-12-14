@@ -112,3 +112,14 @@
 /* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
 :root[data-theme="aqua"][data-mode="light"][data-mode]{--good:#368126;--bad:#D3372C}
 :root[data-theme="aqua"][data-mode="dark"][data-mode]{--muted:#BDC3CB;--good:#89D577;--bad:#F9B1A8}
+/* liquid glass is this theme's own look too (css/parts/liquid.css): clear Aqua glass with a gel-blue lens */
+:root[data-theme="aqua"]{--lq-theme:1;--lqt-slab:linear-gradient(180deg,rgba(255,255,255,.34),rgba(235,238,243,.1));
+  --lqt-fill:color-mix(in srgb,#F4F6F9 60%,transparent);--lqt-solid:color-mix(in srgb,#F4F6F9 88%,transparent);--lqt-ink:#22262C;
+  --lqt-hi:inset 0 1px 0 rgba(255,255,255,.95),inset 2px 3px 6px -2px rgba(255,255,255,.8),inset -2px -3px 6px -1px rgba(20,40,80,.16),inset -1px -1px 0 -.5px rgba(255,255,255,.5);
+  --lqt-ring:inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 1px rgba(40,55,80,.22);--lqt-drop:0 10px 20px -10px rgba(20,40,80,.45);
+  --lqt-lens:linear-gradient(180deg,rgba(150,200,255,.34),rgba(40,120,230,.3));
+  --lqt-lens-hi:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -2px 4px -1px rgba(180,225,255,.7),0 0 0 1px rgba(30,90,180,.45),0 10px 22px -8px rgba(20,60,140,.45)}
+:root[data-theme="aqua"][data-mode="dark"]{--lqt-slab:linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.1));
+  --lqt-fill:color-mix(in srgb,#3E434A 62%,transparent);--lqt-solid:color-mix(in srgb,#3E434A 90%,transparent);--lqt-ink:#F2F4F7;
+  --lqt-hi:inset 0 1px 0 rgba(255,255,255,.35),inset 2px 3px 6px -2px rgba(255,255,255,.14),inset -2px -3px 6px -1px rgba(0,0,0,.35),inset -1px -1px 0 -.5px rgba(255,255,255,.14);
+  --lqt-ring:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 1px rgba(0,0,0,.45);--lqt-drop:0 10px 20px -10px rgba(0,0,0,.7)}
