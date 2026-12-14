@@ -24,7 +24,7 @@ function startRun(sid){
   if(run&&$("#focus").classList.contains("on")){buzz(12);return}
   const p=BYID[sid],doc=sessionDoc(sid),pb=pullSeries();
   run={sid,p,doc,sets:p.ex.map(e=>doc.sets[e.id]),ex:0,t0:Date.now(),best0:pb.length?Math.max(...pb.map(x=>x.y)):0,coins0:coinTotal()};
-  run.ex=Math.max(0,run.sets.findIndex(a=>a.some(x=>!x.d)));
+  run.ex=Math.max(0,run.sets.findIndex(a=>a.some(x=>!x.d)));run.s0=JSON.stringify(run.sets);
   const f=$("#focus");f.classList.add("on");document.documentElement.classList.add("infocus");f.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
   clearInterval(clockT);clockT=setInterval(fiPaint,1000);
   renderFocus()}
@@ -287,6 +287,10 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
 }
 /* save and leave (the door key on every kind of focus page, a held key like any other: data-hold); everything ticked
    is already saved */
+/* the key that leaves the focus page (one tap: every change is already written): a door while the session is as it
+   was opened, a disk once anything in it was tried or changed (a set ticked, a number, a set or move added or dropped) */
+const runTouched=()=>!!run&&JSON.stringify(run.sets)!==run.s0;
+function leaveKey(cls){const t=runTouched();return '<button class="mini'+(cls||"")+'" data-act="fleave" aria-label="'+(t?T('存好退出','Save and leave'):T('退出','Leave'))+'">'+(t?SAVE_ICON:EXIT_ICON)+'</button>'}
 function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y=>y.d)))okTick();closeRun()}
 /* a move added in the middle of a session (+ at the bottom right; on the iPod next to the door): the moves practised
    before first, then the common ones, then one of the user's own. It joins this session for good (doc.ex, edited), so a

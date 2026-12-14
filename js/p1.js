@@ -252,7 +252,7 @@ function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=
     /* top right: the ✨ explanation (before it is started, or on a locked one) and the start key */
     +'<div class="htop">'+(lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.info+'</button>':'')+(lock?''
       :(dn?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
-      +'<button class="hgo" data-act="start" data-sid="'+p.sid+'" aria-label="'+(dn?T('接着练','Carry on'):T('开练','Grind'))+'">'+ICON.play+(dn?'<span>'+dn+'/'+tot+'</span>':'<i class="hgo-db" aria-hidden="true">'+ICON.dumbbell+'</i>')+'</button>')+'</div>'
+      +'<button class="hgo" data-act="start" data-hold data-sid="'+p.sid+'" aria-label="'+(dn?T('按住接着练','Hold to carry on'):T('按住开练','Hold to start'))+'">'+ICON.play+(dn?'<span>'+dn+'/'+tot+'</span>':'<i class="hgo-db" aria-hidden="true">'+ICON.dumbbell+'</i>')+'</button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
     +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,0)+'</p>'
     +'<h2><i class="kd" style="background:var(--'+p.kind+')"></i>'+LAB(p)+'</h2>'
@@ -1101,7 +1101,8 @@ function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>h
 /* a hold puts a page's cards into arranging from anywhere on a card (a tap still does what it always did), except
    what answers a hold or a drag of its own: a hold key, a ring or chip bound with holdBind, the bricks, a chart to
    scrub, a card stack's peek, a field */
-function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],input,select,textarea,.bricks,.fs-peek,.chart,.mchart,.ichart'))return false}return true}
+/* a hold that tidies the cards starts only on a card's blank parts: never on a key or anything else that does something */
+function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],button,a,[role=button],[role=switch],[role=tab],input,select,textarea,label,.bricks,.fs-peek,.chart,.mchart,.ichart'))return false}return true}
 /* the hold itself: half a second still. The browser's own long press (text selection, its menu) is kept off the
    cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or lifted */
 function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();buzz(18);SFX.tap();fsEatClick();fire()},HOLD_MS);
