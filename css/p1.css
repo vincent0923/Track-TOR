@@ -1549,8 +1549,8 @@ html.vt-page main{view-transition-name:page}
 .dkeys{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
 .dkeys .btn{height:52px;width:auto;margin:0;padding:0}
 .dkeys .btn svg{width:24px;height:24px;margin:0}
-.dkeys .btn{--btn-ic:var(--ink)}
-.dkeys .btn.off{--btn-ic:var(--muted)}
+.dkeys .btn{--btn-ic:var(--btn-ink)}
+.dkeys .btn.off{--btn-ic:color-mix(in srgb,var(--btn-ink) 62%,transparent)}
 .ai-keys .aibadge{--mini-ink:var(--muted)}
 .ai-keys .aibadge.on{color:var(--ac);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ac) 60%,transparent))}
 .ai-keys .aibadge.lit svg{animation:aiLit .9s var(--spring)}

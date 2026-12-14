@@ -1,0 +1,23 @@
+/* ---------- 石板 · 鼠尾草 (Slate · Sage): the default theme's build (base:"aurora") in three colours — slate blue #415C7E,
+   linen #E9E5DB, sage #A1A89C. The page is a soft wash (slate from the top left, white through the middle, sage at the
+   bottom right) held still behind the page; keys are flat; cards are linen-white and float on a soft shadow in the
+   page's colours, the way the swatches in the reference hover over a blurred copy of themselves ---------- */
+:root[data-theme="slate"]:not([data-mode="dark"]){--bg:#F4F4F1;--glow:none;--card:#FBFAF6;--line:rgba(65,92,126,.07);--sub:#EFEDE6;--seg:#E6E3DA;--dark:linear-gradient(145deg,#4B6890 0%,#3A5373 100%);--dark-solid:#415C7E;--dark-line:rgba(233,229,219,.22);--track:#5B7598;--ink:#26323F;--muted:#5C6570;--ac:#415C7E;--on-ac:#FFFFFF;--ac-soft:rgba(65,92,126,.12);--ac-text:#3A5373;--st1:rgba(161,168,156,.32);--st2:rgba(65,92,126,.6);--push:#415C7E;--pull:#7E8778;--third:#B59E72;--good:#3D7650;--bad:#AE4A3E;--sleep:#6A6FA6;
+  --shadow:0 0 0 .5px rgba(65,92,126,.05),0 8px 16px -8px rgba(65,92,126,.25),22px 48px 52px -12px rgba(98,114,138,.95);--lit:inset 0 1px 0 rgba(255,255,255,.9);color-scheme:light}
+:root[data-theme="slate"][data-mode="dark"]{--bg:#171D25;--glow:none;--card:#222B36;--line:rgba(233,229,219,.08);--sub:#2A3440;--seg:#28313C;--dark:linear-gradient(145deg,#3F5A7C 0%,#2F4560 100%);--dark-solid:#415C7E;--dark-line:rgba(233,229,219,.16);--track:#56708F;--ink:#ECEAE3;--muted:#AEB4AA;--ac:#E9E5DB;--on-ac:#2F4560;--ac-soft:rgba(233,229,219,.14);--ac-text:#E9E5DB;--st1:rgba(161,168,156,.3);--st2:rgba(233,229,219,.6);--push:#8FA8C8;--pull:#B5BCAE;--third:#D9C49A;--good:#86D0A0;--bad:#F2A296;--sleep:#A9ADEB;
+  --shadow:0 0 0 .5px rgba(255,255,255,.06),0 8px 16px -8px rgba(0,0,0,.4),22px 48px 52px -12px rgba(0,0,0,.75);--lit:inset 0 1px 0 rgba(255,255,255,.06);color-scheme:dark}
+/* the wash: still behind the page (a fixed layer, not background-attachment:fixed) */
+:root[data-theme="slate"] body{background:none}
+:root[data-theme="slate"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(75% 45% at 0% 0%,rgba(122,140,168,.7),rgba(122,140,168,0) 70%),radial-gradient(65% 40% at 100% 100%,rgba(161,168,156,.75),rgba(161,168,156,0) 70%),linear-gradient(155deg,#A4B0C2 0%,#C9D0DA 30%,#F7F7F5 55%,#F8F8F5 72%,#DADDD5 100%)}
+:root[data-theme="slate"][data-mode="dark"] body::before{background:radial-gradient(75% 45% at 0% 0%,rgba(65,92,126,.55),rgba(65,92,126,0) 70%),radial-gradient(65% 40% at 100% 100%,rgba(161,168,156,.16),rgba(161,168,156,0) 70%),linear-gradient(155deg,#2A3A50 0%,#1E2632 38%,#171D25 65%,#1F241F 100%)}
+/* the slate cards (goals, the next session in dark) float on a slate shadow */
+:root[data-theme="slate"] .dark{box-shadow:0 0 0 .5px rgba(65,92,126,.2),0 8px 16px -8px rgba(65,92,126,.35),22px 48px 52px -12px rgba(65,92,126,.9)}
+:root[data-theme="slate"][data-mode="dark"] .dark{box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 8px 16px -8px rgba(0,0,0,.45),22px 48px 52px -12px rgba(0,0,0,.8)}
+/* flat keys: one colour, no glow under them */
+:root[data-theme="slate"] .hgo{box-shadow:none}
+/* the dock: a slate bar with a linen highlight (light), a deep bar with a linen highlight (dark) */
+:root[data-theme="slate"] .dock{--dock-bg:#415C7E;--dock-ink:rgba(255,255,255,.75);--dock-ink-on:#2F4560;--dock-pc-bg:#E9E5DB;--dock-shadow:14px 30px 38px -14px rgba(65,92,126,.85)}
+:root[data-theme="slate"][data-mode="dark"] .dock{--dock-bg:#10151C;--dock-ink:#AEB4AA;--dock-ink-on:#2F4560;--dock-pc-bg:#E9E5DB;--dock-shadow:0 22px 34px -18px rgba(0,0,0,.7)}
+:root.glass[data-theme="slate"][data-mode="light"]{--gl-dock:#415C7E;--gl-mp:#FBFAF6}
+:root.glass[data-theme="slate"][data-mode="dark"]{--gl-dock:#10151C;--gl-mp:#222B36}
