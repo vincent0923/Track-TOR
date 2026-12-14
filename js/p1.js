@@ -1446,6 +1446,19 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
   holdBind(t,()=>{if(cur!=="diet")return;const g=state.settings=state.settings||{};if(!(g.trip&&g.trip.on)){g.trip={on:1,kcal:(g.trip&&+g.trip.kcal)||tripDefault(),from:today()};lsSave();paintHeader("diet")}
     if(typeof p1Open==="function")p1Open("trip")});
   let ls="";try{ls=localStorage.getItem("tracktor-lastsync")||""}catch(e){}$("#syncDot").classList.toggle("ok",ls.startsWith(today()))}
+/* the page follows the dock's highlight, so the eye sees what the hand does: the page sits off to the side by how far
+   the highlight is from its tab (one tab apart = 28% of the screen) and fades with it. A tap switches the page at once
+   and the new one slides in behind the highlight on the same spring; dragging switches it as the highlight passes
+   halfway to the next tab. Only main's transform and opacity change, and only while it moves. */
+let pageCs=[];const pageMain=document.querySelector("main");
+function pageTabs(){pageCs=[...document.querySelectorAll(".dock [data-v]")].map(b=>({v:b.dataset.v,c:b.offsetLeft-6+b.offsetWidth/2}))}
+function pageFollow(c){if(!pageCs.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  let f=0;const n=pageCs.length;if(c<=pageCs[0].c)f=(c-pageCs[0].c)/Math.max(1,pageCs[1]?pageCs[1].c-pageCs[0].c:1);
+  else if(c>=pageCs[n-1].c)f=n-1+(c-pageCs[n-1].c)/Math.max(1,n>1?pageCs[n-1].c-pageCs[n-2].c:1);
+  else for(let i=0;i<n-1;i++)if(c<pageCs[i+1].c){f=i+(c-pageCs[i].c)/(pageCs[i+1].c-pageCs[i].c);break}
+  const d=pageCs.findIndex(t=>t.v===cur)-f,s=pageMain.style;
+  if(Math.abs(d)<.003){if(s.transform){s.transform="";s.opacity="";s.willChange=""}return}
+  s.willChange="transform,opacity";s.transform="translate3d("+(d*innerWidth*.28).toFixed(1)+"px,0,0)";s.opacity=Math.max(0,1-Math.abs(d)*1.5).toFixed(3)}
 /* the dock's highlight runs on springs, one for each of its two edges (like tg-music's liquid pill): the edge in front
    is stiff and arrives first, the one behind is soft and catches up, so on the move the highlight stretches into a drop
    and gathers back as it lands (taller when squeezed, flatter when stretched). In the liquid-glass theme (html.lqt,
@@ -1458,12 +1471,12 @@ const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"
   let x1=0,x2=0,v1=0,v2=0,t1=0,t2=0,L=1,lv=0,drag=false,raf=0,lt=0,init=false,H=48;pc.style.transition="none";pc.style.left="6px";
   const put={},set=(k,v)=>{if(put[k]!==v){put[k]=v;if(k[0]==="-")pc.style.setProperty(k,v);else pc.style[k]=v}};
   const lq=()=>document.documentElement.classList.contains("lqt");
-  const paint=()=>{const w=Math.max(10,x2-x1),c=(x1+x2)/2;
+  const paint=()=>{const w=Math.max(10,x2-x1),c=(x1+x2)/2;pageFollow(c);
     if(lq()){const rest=Math.max(10,t2-t1),sy=Math.max(.8,Math.min(1.12,1-(w-rest)/rest*.2)),up=(L-1)*1.9,G=Math.min(1,Math.max(0,(L-1)/.1)),
         bw=w+up*H,bh=H*(1+up)*sy;set("width",bw.toFixed(1)+"px");set("height",bh.toFixed(1)+"px");
       set("transform","translate("+(c-bw/2).toFixed(1)+"px,"+((H-bh)/2).toFixed(1)+"px)");
-      d.classList.toggle("dk-lens",G>.15);set("--la",Math.min(1,G*1.6).toFixed(2));set("--lp",Math.max(0,1-G*1.4).toFixed(2))}
-    else{set("width",w.toFixed(1)+"px");set("height","");set("transform","translateX("+(c-w/2).toFixed(1)+"px)");d.classList.remove("dk-lens")}};
+      d.classList.toggle("dk-lens",G>.15);if(window.lqDock)lqDock(G>.15,6+c-bw/2,6+(H-bh)/2,bw,bh);set("--la",Math.min(1,G*1.6).toFixed(2));set("--lp",Math.max(0,1-G*1.4).toFixed(2))}
+    else{set("width",w.toFixed(1)+"px");set("height","");set("transform","translateX("+(c-w/2).toFixed(1)+"px)");d.classList.remove("dk-lens");if(window.lqDock)lqDock(false)}};
   const step=t=>{raf=0;const all=lt?Math.min(.034,(t-lt)/1000):.016;lt=t;const glass=lq();
     for(let n=0;n<3;n++){const dt=all/3,right=(t1+t2)/2>=(x1+x2)/2,a=drag?HOLD:!glass?PLAIN:right?TRAIL:LEAD,b=drag?HOLD:!glass?PLAIN:right?LEAD:TRAIL;
       v1+=(-a.k*(x1-t1)-a.c*v1)*dt;x1+=v1*dt;v2+=(-b.k*(x2-t2)-b.c*v2)*dt;x2+=v2*dt;
@@ -1471,9 +1484,9 @@ const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"
     const done=!drag&&Math.abs(x1-t1)<.2&&Math.abs(x2-t2)<.2&&Math.abs(v1)+Math.abs(v2)<3&&Math.abs(L-1)<.003&&Math.abs(lv)<.02;
     if(done){x1=t1;x2=t2;v1=v2=lv=0;L=1;lt=0}paint();if(!done)raf=requestAnimationFrame(step)};
   const go=()=>{if(!raf){lt=0;raf=requestAnimationFrame(step)}};
-  return {to(nx,nw,snap){t1=nx;t2=nx+nw;H=pc.offsetHeight&&!lq()?pc.offsetHeight:H;if(snap||!init||still.matches){x1=t1;x2=t2;v1=v2=lv=0;L=1;init=true;paint();return}go()},
+  return {to(nx,nw,snap){t1=nx;t2=nx+nw;pageTabs();H=pc.offsetHeight&&!lq()?pc.offsetHeight:H;if(snap||!init||still.matches){x1=t1;x2=t2;v1=v2=lv=0;L=1;init=true;paint();return}go()},
     drag(nx){const w=t2-t1;drag=true;t1=nx;t2=nx+w;go()},release(){drag=false;go()},get x(){return (x1+x2)/2-(t2-t1)/2},get w(){return t2-t1}}})();
-function placePc(anim){const b=document.querySelector('.dock [aria-selected="true"]');if(b)PCS.to(b.offsetLeft-6,b.offsetWidth,!anim)}
+function placePc(anim){if(dockDrag.on)return;const b=document.querySelector('.dock [aria-selected="true"]');if(b)PCS.to(b.offsetLeft-6,b.offsetWidth,!anim)}
 let cur="train";
 /* with the calendar folded on the training page there is room: the mini player grows into a big card */
 function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!monthOpen)}
@@ -1481,11 +1494,7 @@ function show(v,anim,keep){cur=v;dustApply();miniSize();document.querySelectorAl
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
-document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);pageFade(()=>show(b.dataset.v,true))}});
-/* a page change cross-fades the page itself (a view transition named only on main, so the dock and the player go on
-   moving live); not where it isn't supported, on e-ink, or with reduced motion */
-function pageFade(fn){const de=document.documentElement;if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}
-  try{de.classList.add("vt-page");const t=document.startViewTransition(fn);t.finished.finally(()=>de.classList.remove("vt-page"))}catch(e){de.classList.remove("vt-page");fn()}}
+document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);show(b.dataset.v,true)}});
 /* sliding a finger along the dock drags the highlight with it (rubber-banding past the ends); let go and it carries on
    with the finger's speed to the tab that speed throws it to */
 const dockDrag={x0:0,on:false,done:false,base:0};
@@ -1497,7 +1506,7 @@ const dockDrag={x0:0,on:false,done:false,base:0};
     if(!dockDrag.on){if(Math.abs(dx)<8)return;dockDrag.on=true;d.setPointerCapture(id);last=null;lx=e.clientX;lt=e.timeStamp;v=0}
     const [lo,hi]=lim(),raw=dockDrag.base+dx;x=raw<lo?lo-(lo-raw)*.3:raw>hi?hi+(raw-hi)*.3:raw;PCS.drag(x);
     const dt=(e.timeStamp-lt)/1000;if(dt>0){v=.65*(e.clientX-lx)/dt+.35*v;lx=e.clientX;lt=e.timeStamp}
-    const b=near(Math.max(lo,Math.min(hi,x))+6+PCS.w/2);if(b!==last){if(last)buzz(5);last=b}});
+    const b=near(Math.max(lo,Math.min(hi,x))+6+PCS.w/2);if(b!==last){if(last)buzz(5);last=b;if(b.getAttribute("aria-selected")!=="true")show(b.dataset.v,true)}});
   const end=e=>{if(e.pointerId!==id)return;id=null;if(!dockDrag.on)return;dockDrag.on=false;dockDrag.done=true;setTimeout(()=>{dockDrag.done=false},350);
     if(e.timeStamp-lt>90)v=0;const [lo,hi]=lim(),b=near(Math.max(lo,Math.min(hi,x+v*.12))+6+PCS.w/2);PCS.release();
     if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}else placePc(true)};
