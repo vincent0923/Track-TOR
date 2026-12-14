@@ -1,10 +1,10 @@
-/* Settings › Effects › see-through glass (html.glass, off unless the user turns it on), liquid version: the bar and the
-   music bar bend what is behind them like a thick pane of glass. Inside a band along the edge (the bezel) the page
+/* Liquid glass, only in glass themes (now 暖光玻璃; a theme says so with --lq-theme:1, css/parts/liquid.css): the bar
+   and the music bar bend what is behind them like a thick pane of glass. Inside a band along the edge (the bezel) the page
    behind is pulled in from further inside, more the nearer the edge (a quarter-circle profile, like a rounded glass
    rim), so the edge magnifies and curves the picture while the middle stays clear; red, green and blue are bent by
    slightly different amounts, a thin rainbow fringe like real glass.
    How: an SVG filter per element (feDisplacementMap driven by a map drawn here for the element's size and corner
-   radius) used as its backdrop-filter through --lq (css/parts/dock.css, css/native-polish.css). Only Chromium (the
+   radius) used as its backdrop-filter through --lq (css/parts/liquid.css). Only Chromium (the
    app's WebView, Chrome) can use an SVG filter as a backdrop-filter; elsewhere html.lq is never set and the plain
    frosted glass stays. The map is redrawn only when the element's size changes. */
 (()=>{
@@ -45,12 +45,11 @@
   /* filters of elements that left the page go with them */
   function drop(){for(let i=reg.length-1;i>=0;i--){const r=reg[i];if(r.el.isConnected)continue;r.ro.disconnect();r.f.remove();r.el._lq=0;reg.splice(i,1)}}
   /* the dock's highlight, for themes that turn it into a lens while it travels (.dk-lens): a deep rim, strong colour split */
-  const watch=()=>{const d=document.querySelector(".dock");if(d){lens(d,{bezel:16,bend:13,spread:.32});const pc=d.querySelector(".pc");if(pc&&!pc._lq){lens(pc,{bezel:15,bend:20,spread:.55});new MutationObserver(()=>pc._lqFit()).observe(d,{attributes:true,attributeFilter:["class"]})}}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:.28})};
-  /* Themes that wear liquid glass as their own look (css/parts/liquid.css) say so with --lq-theme:1; html gets lqt.
-     Then the things that float over the page (the toast, the arrange keys, the set menu, the notes that drop from the
-     top) are lenses too, and a segmented control's chosen piece or a switch's knob travels as a lens when pressed. */
-  const root=document.documentElement,FLOAT=".toast,.tilebar .fsreset,.smenu,.plannote,.aicard";let themed=false,fq=0;
-  const floats=()=>{fq=0;watch();drop();if(themed)document.querySelectorAll(FLOAT).forEach(e=>lens(e,{bezel:12,bend:9,spread:.3}))};
+  const watch=()=>{if(!themed)return;const d=document.querySelector(".dock");if(d){lens(d,{bezel:16,bend:13,spread:.32});const pc=d.querySelector(".pc");if(pc&&!pc._lq){lens(pc,{bezel:15,bend:20,spread:.55});new MutationObserver(()=>pc._lqFit()).observe(d,{attributes:true,attributeFilter:["class"]})}}const m=document.getElementById("mini");if(m)lens(m,{bezel:14,bend:10,spread:.28})};
+  /* html gets lqt in such a theme. A segmented control's chosen piece (shaped like the dock's highlight there) or a
+     switch's knob travels as a lens when pressed; the control's own highlight is hidden while it travels (.lq-mv) */
+  const root=document.documentElement;let themed=false,fq=0;
+  const floats=()=>{fq=0;watch();drop()};
   const gate=()=>{const on=getComputedStyle(root).getPropertyValue("--lq-theme").trim()==="1";if(on!==themed){themed=on;root.classList.toggle("lqt",on)}floats()};
   const still=matchMedia("(prefers-reduced-motion: reduce)");
   /* a clear lens from rect a to rect b: it swells on the way and settles into b's shape, then fades */
@@ -66,7 +65,10 @@
     const sb=t.closest(".seg button,.mode-tabs button");
     if(sb){const g=sb.parentElement;if(g.classList.contains("bdkinds"))return;
       const on=[...g.children].filter(x=>x.getAttribute("aria-pressed")==="true"||x.classList.contains("active"));
-      if(on.length===1&&on[0]!==sb)fly(on[0].getBoundingClientRect(),sb.getBoundingClientRect());return}
+      if(on.length===1&&on[0]!==sb){const b=sb.getBoundingClientRect();fly(on[0].getBoundingClientRect(),b);
+        /* the control may be drawn anew by the tap: find it again where it was */
+        g.classList.add("lq-mv");requestAnimationFrame(()=>{const n=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2),c=(n&&n.closest(".seg,.mode-tabs"))||g;
+          c.classList.add("lq-mv");setTimeout(()=>{c.classList.remove("lq-mv");g.classList.remove("lq-mv")},520)})}return}
     const sw=t.closest(".opt[role=switch]"),k=sw&&sw.querySelector(".sw");
     if(k){const r=k.getBoundingClientRect(),c=getComputedStyle(k,"::after"),w=parseFloat(c.width),h=parseFloat(c.height),l=parseFloat(c.left)||0,
         knob=x=>({left:x-w*.3,top:r.top+(parseFloat(c.top)||0)-h*.15,width:w*1.6,height:h*1.3}),off=knob(r.left+l),on=knob(r.right-l-w);
