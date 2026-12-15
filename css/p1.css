@@ -438,7 +438,11 @@ button.dd:active b{transform:scale(.9)}
 html.cfmove #wx,html.cfmove #wxs{opacity:0;transition:opacity .12s}
 .mask .wxnow{display:flex;align-items:center;gap:8px;margin:0;font-size:15px;font-weight:700}
 .mask .wxnow svg{width:22px;height:22px;color:var(--ac-text);flex:none}
-.mask .wxnow:has(span:empty){display:none}
+.mask .wxnow:has(.wxl:empty){display:none}
+/* °C / °F at the right of the weather line, the same segmented key as the effects below, just two narrow halves */
+.mask .wxnow .wxl{flex:1;min-width:0}
+.mask .wxnow .mode-tabs.wxu{flex:none;display:inline-flex;width:auto;margin:0;--sg-on:color-mix(in srgb,var(--ink) 16%,var(--card));--sg-on-ink:var(--ink)} /* not the accent: the effect row below has this screen's one accent */.mask .wxnow .wxu[hidden]{display:none}
+.mask .wxnow .wxu button{flex:none;min-width:48px;min-height:44px}
 .mask .wxres{display:grid;gap:4px}
 .mask .wxres .opt{text-align:left}
 /* fireworks over everything, never in the way */
@@ -1199,7 +1203,8 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 @keyframes armShake{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
 .mask .wxmode button svg{width:28px;height:28px;vertical-align:-9px;margin:-4px 0}
 /* the weather sign after the date: the colour icon of the weather where the city is */
-.wxbadge{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:4px;vertical-align:-5px;padding:0;background:none;border:0}
+.wxbadge{display:inline-flex;align-items:center;gap:2px;height:20px;margin-left:4px;vertical-align:-5px;padding:0;background:none;border:0;color:inherit;font:inherit}
+.wxbadge span{font-variant-numeric:tabular-nums}
 .wxbadge svg{width:20px;height:20px}
 .wxbadge[hidden]{display:none}
 @keyframes ipSlr{from{transform:translateX(26px);opacity:.2}to{transform:none;opacity:1}}

@@ -27,8 +27,12 @@ async function wxFetch(force){const w=wxSet();if(!w||w.lat==null)return null;con
     let pm=null;try{const a=await fetch("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+w.lat+"&longitude="+w.lon+"&current=pm2_5");if(a.ok){const q=await a.json();pm=q.current&&q.current.pm2_5}}catch(e){}
     const v={at:Date.now(),lat:w.lat,lon:w.lon,code:cur.weather_code,temp:cur.temperature_2m,day:cur.is_day!==0,pm};
     try{localStorage.setItem(WX_K,JSON.stringify(v))}catch(e){}return v}catch(e){return c}}
+/* the temperature unit, °C unless the user switched it in the weather panel (this phone only, tracktor-p1-wxunit) */
+const WXU_K="tracktor-p1-wxunit";
+function wxUnit(){try{return localStorage.getItem(WXU_K)==="f"?"f":"c"}catch(e){return "c"}}
+function wxDeg(t,unit){if(t==null)return "";return Math.round(wxUnit()==="f"?t*9/5+32:t)+(unit?(wxUnit()==="f"?"°F":"°C"):"°")}
 function wxLine(c){const w=wxSet();if(!w)return "";if(!c||c.code==null)return w.name;
-  const i=wxNow(c);return w.name+" · "+T(i.zh,i.en)+(c.temp!=null?" · "+Math.round(c.temp)+"°":"")}
+  const i=wxNow(c);return w.name+" · "+T(i.zh,i.en)+(c.temp!=null?" · "+wxDeg(c.temp,1):"")}
 
 /* ---------- the effect layer ----------
    Rain is water on the glass: beads of uneven shape sit still and slowly dry; when one grows heavy enough it runs
@@ -212,9 +216,10 @@ function wxKind(c){if(!c||c.code==null)return "";const x=+c.code,day=c.day!==fal
   if(x===0)return day?"sun":"moon";if(x<=2)return day?"sunc":"moonc";if(x===3)return "cloud";if(x===45||x===48)return "fog";
   if((x>=71&&x<=77)||x===85||x===86)return "snow";if(x===95)return "storm";if(x>=96)return "stormrain";if(x>=51)return "rain";
   return c.pm!=null&&c.pm>=75?"fog":"cloud"}
-/* the small weather sign right of the date: only the real weather where the city is, whatever effect is forced */
+/* the small weather sign right of the date, with the temperature now: only the real weather where the city is, whatever
+   effect is forced */
 function wxBadge(){const b=document.getElementById("wxBadge");if(!b)return;const w=wxSet(),c=wxCache(),k=w&&c&&c.lat===w.lat&&c.lon===w.lon?wxKind(c):"";
-  b.hidden=!k;if(k){b.innerHTML=wxIcon(k);b.setAttribute("aria-label",wxLine(c))}}
+  b.hidden=!k;if(k){b.innerHTML=wxIcon(k)+(c.temp!=null?'<span class="n">'+wxDeg(c.temp)+'</span>':'');b.setAttribute("aria-label",wxLine(c))}}
 /* the screen effect: off, auto (the weather where the city is), or rain or snow forced on whatever the weather */
 const WXM_K="tracktor-p1-wxmode";
 function wxMode(){let m=null;try{m=localStorage.getItem(WXM_K)}catch(e){}if(m==="off"||m==="auto"||m==="rain"||m==="snow")return m;return wxSet()?"auto":"off"}
@@ -249,23 +254,28 @@ function wxPick(name,lat,lon){state.settings.weather={name,lat:+(+lat).toFixed(3
   if(wxMode()==="off"){try{localStorage.setItem(WXM_K,"auto")}catch(e){}document.querySelectorAll("[data-wm]").forEach(x=>x.classList.toggle("active",x.dataset.wm==="auto"))}}
 function openWeather(){const w=wxSet(),on=!!(w&&w.lat!=null);
   const md=wxMode(),opt=(v,inner,al)=>'<button type="button" data-wm="'+v+'"'+(al?' aria-label="'+al+'"':'')+' class="'+(md===v?"active":"")+'">'+inner+'</button>';
-  const S=p1Sheet(T("天气","Weather"),'<p class="wxnow" id="wxn">'+(wxIcon(wxKind(wxCache()))||wxIcon("sunc"))+'<span>'+esc(wxLine(wxCache()))+'</span></p>'
+  const S=p1Sheet(T("天气","Weather"),'<div class="wxnow" id="wxn">'+(wxIcon(wxKind(wxCache()))||wxIcon("sunc"))+'<span class="wxl">'+esc(wxLine(wxCache()))+'</span>'
+    /* °C or °F: once there's a temperature to show */
+    +'<span class="mode-tabs wxu" role="group" aria-label="'+T("温度单位","Temperature unit")+'"'+(wxCache()&&wxCache().temp!=null?'':' hidden')+'>'+["c","f"].map(u=>'<button type="button" data-wu="'+u+'" aria-pressed="'+(wxUnit()===u)+'"'+(wxUnit()===u?' class="active"':'')+'>'+(u==="c"?"°C":"°F")+'</button>').join("")+'</span></div>'
     +'<button type="button" class="btn ghost wxhere" data-here>'+T("用我现在的位置","Use where I am")+'</button>'
     +'<label class="flabel">'+T("或者搜一个城市","Or search any city")+'<input id="wxq" type="search" autocomplete="off" placeholder="'+T("例如 上海、Tokyo、London","e.g. Shanghai, Tokyo, London")+'"></label><div class="wxres" id="wxr"></div>'
     +'<p class="eyebrow" style="margin-top:6px">'+T("屏幕效果","Screen effect")+'</p><div class="mode-tabs wxmode" role="group">'+opt("off",ICON.power,T("关","Off"))+opt("auto",ICON.pin,T("跟着城市的天气","Follow the city's weather"))+opt("rain",wxIcon("rain"),T("一直下雨","Always rain"))+opt("snow",wxIcon("snow"),T("一直下雪","Always snow"))+'</div>',
     '<span></span>');
-  const line=async(force)=>{const n=S.q("#wxn");n.classList.add("busy");const c=await wxRefresh(force);n.classList.remove("busy");S.q("#wxn span").textContent=wxLine(c||wxCache())};
+  const line=async(force)=>{const n=S.q("#wxn");n.classList.add("busy");const c=await wxRefresh(force);n.classList.remove("busy");S.q("#wxn .wxl").textContent=wxLine(c||wxCache());S.q(".wxu").hidden=!((c||wxCache()||{}).temp!=null)};
   S.q("[data-here]").addEventListener("click",()=>{if(!navigator.geolocation){toast(T("这台设备不能定位","This device can't locate"));return}
-    S.q("#wxn span").textContent=T("定位中…","Locating…");
+    S.q("#wxn .wxl").textContent=T("定位中…","Locating…");
     navigator.geolocation.getCurrentPosition(async p=>{const lat=p.coords.latitude,lon=p.coords.longitude;let name=T("我的位置","Where I am");
       try{const r=await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+lat+"&longitude="+lon+"&localityLanguage="+(LANG==="en"?"en":"zh"));const j=await r.json();name=j.city||j.locality||j.principalSubdivision||name}catch(e){}
-      wxPick(name,lat,lon);line(true)},()=>{S.q("#wxn span").textContent=wxLine(wxCache());toast(T("没拿到位置，可以搜城市","No location; search a city instead"))},{timeout:12e3,maximumAge:6e5})});
+      wxPick(name,lat,lon);line(true)},()=>{S.q("#wxn .wxl").textContent=wxLine(wxCache());toast(T("没拿到位置，可以搜城市","No location; search a city instead"))},{timeout:12e3,maximumAge:6e5})});
   let tm=0,seq=0;S.q("#wxq").addEventListener("input",e=>{clearTimeout(tm);const q=e.target.value.trim(),box=S.q("#wxr");if(q.length<1){box.innerHTML="";return}
     tm=setTimeout(async()=>{const my=++seq;try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language="+(LANG==="en"?"en":"zh")+"&name="+encodeURIComponent(q));const j=await r.json();if(my!==seq)return;
       box.innerHTML=(j.results||[]).map(x=>'<button type="button" class="opt" data-lat="'+x.latitude+'" data-lon="'+x.longitude+'" data-n="'+esc(x.name)+'"><span class="sp"><b>'+esc(x.name)+'</b> <span class="muted">'+esc([x.admin1,x.country].filter(Boolean).join(", "))+'</span></span></button>').join("")||'<p class="muted" style="font-size:13px">'+T("没找到","Nothing found")+'</p>'}
       catch(err){if(my===seq)box.innerHTML='<p class="muted" style="font-size:13px">'+T("连不上，稍后再试","Can't connect; try later")+'</p>'}},300)});
   S.q("#wxr").addEventListener("click",e=>{const b=e.target.closest("[data-lat]");if(!b)return;wxPick(b.dataset.n,b.dataset.lat,b.dataset.lon);S.q("#wxq").value="";S.q("#wxr").innerHTML="";line(true)});
   /* the effect: auto needs a city (it points to the search); rain and snow need none; off keeps the city for later */
+  S.q(".wxu").addEventListener("click",e=>{const b=e.target.closest("[data-wu]");if(!b||b.classList.contains("active"))return;try{localStorage.setItem(WXU_K,b.dataset.wu)}catch(err){}
+    S.m.querySelectorAll("[data-wu]").forEach(x=>{const on=x===b;x.classList.toggle("active",on);x.setAttribute("aria-pressed",on)});buzz(6);
+    S.q("#wxn .wxl").textContent=wxLine(wxCache());wxBadge()});
   S.m.addEventListener("click",e=>{const o=e.target.closest("[data-wm]");if(!o)return;const v=o.dataset.wm;
     if(v==="auto"&&!wxSet()){S.q("#wxq").focus();toast(T("选一个城市，就跟着那里的天气","Pick a city to follow its weather"));return}
     try{localStorage.setItem(WXM_K,v)}catch(err){}S.m.querySelectorAll("[data-wm]").forEach(x=>x.classList.toggle("active",x===o));wxRefresh(false);if(v==="rain"||v==="snow")wxTiltOn()})}
