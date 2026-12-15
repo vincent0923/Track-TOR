@@ -29,9 +29,13 @@ object Lyrics {
     /* ---- names: traditional to simplified, the bits a server leaves out ---- */
     private val t2s by lazy { runCatching { if (android.os.Build.VERSION.SDK_INT >= 29) android.icu.text.Transliterator.getInstance("Hant-Hans") else null }.getOrNull() }
     private fun simp(x: String) = runCatching { t2s?.transliterate(x) }.getOrNull() ?: x
-    private fun norm(x: String) = simp(x).lowercase().replace(Regex("[\\s()（）\\[\\]【】\\-–—'\"·.]"), "")
-    private val SPLIT = Regex("[\\s,，、&/;]+|(?<=[\\u3400-\\u9fff])(?=[A-Za-z])|(?<=[A-Za-z])(?=[\\u3400-\\u9fff])")
-    private fun parts(a: String) = a.split(SPLIT).map { norm(it) }.filter { it.length >= 2 }
+    private fun norm(x: String) = simp(x).lowercase().replace(Regex("[\\s()（）\\[\\]【】《》〈〉「」『』“”‘’\\-–—'\"·.,:!?！？：，。]"), "")
+    /* words too common to tell two artists apart ("of" in 《The Art of Explanation》); a part worth comparing is two
+       characters of Chinese, Japanese or Korean, or three letters that aren't one of them (the page's lyrPartOk) */
+    private val STOP = setOf("the","of","and","a","an","to","in","on","at","for","with","feat","ft","vs","by","my","me","you","de","la","le","el","los","das","der","die")
+    private fun partOk(x: String) = if (CJK.containsMatchIn(x)) x.length >= 2 else x.length >= 3 && x !in STOP
+    private val SPLIT = Regex("[\\s,，、&/;《》「」『』“”()（）\\[\\]【】]+|(?<=[\\u3400-\\u9fff])(?=[A-Za-z])|(?<=[A-Za-z])(?=[\\u3400-\\u9fff])")
+    private fun parts(a: String) = a.split(SPLIT).map { norm(it) }.filter { partOk(it) }
     fun clean(t: String) = t.replace(Regex("\\s*[(（\\[【][^)）\\]】]*[)）\\]】]\\s*"), " ").replace(Regex("(?i)\\s+-\\s+.*(remaster|live|version|edit|mix|版).*$"), "").trim().ifEmpty { t }
     fun mainArtist(a: String) = a.split(Regex("(?i)\\s*(?:,|，|、|&|/|;| feat\\.? | ft\\.? | x )\\s*"))[0].trim()
     private val CJK = Regex("[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af]")
@@ -44,7 +48,7 @@ object Lyrics {
         val a = if (want.isNotEmpty() && c.artists.any { x -> val xs = (parts(x) + norm(x)).filter { it.isNotEmpty() }; want.any { w -> xs.any { y -> y.contains(w) || w.contains(y) } } }) 3 else 0
         val d = if (dur > 0 && c.dur > 0) Math.abs(c.dur - dur) else Long.MAX_VALUE
         val dd = if (d < 1500) 3 else if (d < 3000) 2 else if (d < 5000) 1 else 0
-        val ok = t > 0 && (if (want.isNotEmpty()) (if (a > 0) t + a + dd >= 6 else t == 4 && d < 1000) else t + dd >= 6)
+        val ok = t > 0 && !(d != Long.MAX_VALUE && d > 10000) && (if (want.isNotEmpty()) (if (a > 0) t + a + dd >= 6 else t == 4 && d < 1000) else t + dd >= 6)
         return Fit(t + a + dd + c.pref * .5, t, ok) }
     private fun pick(cs: List<Cand>, title: String, artist: String, want: String, dur: Long) =
         cs.map { fit(it, title, artist, want, dur) to it }.filter { it.first.ok }.maxByOrNull { it.first.sc }?.second
@@ -96,7 +100,11 @@ object Lyrics {
 
     /* the lyrics of a song: a pick first, then the servers on (their order; none set, songs in Chinese ask the Chinese
        ones first), then the others; each with the name as it is, in simplified and traditional, and without the artist */
+    /* not a song, so nothing is looked up (the page's lyrNotSong): longer than 15 minutes, or named like a chapter */
+    private val NOT_SONG = Regex("^\\s*(?:(?:track|chapter|part|kapitel|disc|cd|ch\\.?)\\s*\\d+|0\\d+)(?:\\s*[-–—:._].*)?\\s*$|^\\s*第\\s*[\\d一二三四五六七八九十百千零〇两]+\\s*[章节集回部卷讲课]", RegexOption.IGNORE_CASE)
+    fun notSong(title: String, dur: Long) = dur > 15 * 60000 || NOT_SONG.containsMatchIn(title)
     fun find(ctx: Context, title0: String, artist0: String, dur: Long): Res? {
+        if (notSong(title0, dur)) return null
         val title = clean(title0); val artist = mainArtist(artist0); val cjk = CJK.containsMatchIn(title + artist)
         val src = Wg.lySrc(ctx); val on = src.on
         val ord = src.ord?.let { o -> compareBy<String> { o.indexOf(it).let { i -> if (i < 0) 99 else i } } } ?: compareBy { if ((it in ZH) == cjk) 0 else 1 }

@@ -1,9 +1,10 @@
 /* Many phones, one run: node tools/devices.mjs <folder> [theme]     (tools/check.mjs runs it with --quick: the two hardest
-   phones only, no pictures)
+   phones only, no pictures; ONLY=small-320-f130,vivo-384 runs just those phones)
    Opens the app (made-up data, tools/demo.cjs) as a row of phones: small old Androids to big ones, a foldable opened,
    a tablet, and the phone's own "font size" at its smallest and at 130% (the app's web view follows it up to 130%,
    MainActivity.textZoom). On each it
-   goes through the three pages, a chart, the settings and the focus page, and looks for what breaks on screens nobody
+   goes through the three pages, the charts, every settings panel, the music player and the focus page (SCREENS), and
+   looks for what breaks on screens nobody
    tried by hand:
      - the page scrolls sideways (something wider than the screen)
      - text sticking out of its card, key, panel or bar
@@ -43,6 +44,7 @@ const PHONES=[
   {id:"max-430-f130",n:"430 · 字体 130%",w:430,h:932,dpr:3,f:1.3},
   {id:"a-360-f085",n:"安卓 360 · 字体 85%",w:360,h:780,dpr:3,f:.85}];
 
+if(process.env.ONLY)PHONES.splice(0,PHONES.length,...PHONES.filter(p=>process.env.ONLY.split(",").includes(p.id)));
 if(QUICK)PHONES.splice(0,PHONES.length,...PHONES.filter(p=>p.id==="small-320-f130"||p.id==="fold-673"));
 const TYPES={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".webp":"image/webp",".png":"image/png",".jpg":"image/jpeg",".svg":"image/svg+xml",".woff2":"font/woff2",".webmanifest":"application/manifest+json"};
 const server=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split("?")[0]);if(u.endsWith("/"))u+="index.html";const p=path.join(ROOT,u.replace(/^\/+/,""));
@@ -62,23 +64,26 @@ const growFonts=([f,sheets])=>{if(f===1)return;const walk=rules=>{for(const r of
 /* what breaks: run in the page, returns a list of problems */
 const audit=()=>{const out=[],W=innerWidth,seen=new Set();
   /* only what is on top: the focus page or an open panel, else the page */
-  const top=document.querySelector(".focus.on")||document.querySelector("#sheet.on")||document.body;
+  const top=document.querySelector(".focus.on")||[...document.querySelectorAll("body>.mask")].pop()||document.querySelector("#sheet.on")||document.body;
   const vis=e=>{for(let x=e;x&&x.nodeType===1;x=x.parentElement){const c=getComputedStyle(x);if(c.display==="none"||c.visibility==="hidden"||+c.opacity===0)return false}return true};
   const where=e=>{const p=[];for(let x=e;x&&x!==document.body&&p.length<4;x=x.parentElement)p.unshift(x.tagName.toLowerCase()+(x.id?"#"+x.id:"")+(x.classList.length?"."+[...x.classList].slice(0,2).join("."):""));return p.join(" > ")};
   const add=(kind,e,t)=>{const k=kind+where(e)+t;if(seen.has(k))return;seen.add(k);out.push({kind,where:where(e),text:t.slice(0,40)})};
   if(document.scrollingElement.scrollWidth>W+1)add("页面能左右滚（有东西比屏幕宽）",document.body,"scrollWidth "+document.scrollingElement.scrollWidth+" > "+W);
   /* the boxes text has to stay inside: small ones (tiles, keys, bars) on every side, big ones (cards, panels) only left and
      right, since a panel scrolls up and down */
-  const SMALL=".tile,.btn,.seg,.pill,.chip,.dock,.mini-pl,.opt,.circ",BIG=".hcard,.mcard,.goalcard,.card,.cal,#sheet .panel";
-  /* the part of a box no scrolling or clipping parent hides; null when nothing of it shows */
-  const shown=(el,r)=>{let a={l:r.left,t:r.top,r:r.right,b:r.bottom};for(let x=el.parentElement;x&&x!==document.documentElement;x=x.parentElement){const c=getComputedStyle(x);
+  const SMALL=".tile,.btn,.seg,.pill,.chip,.dock,.mini-pl,.opt,.circ",BIG=".hcard,.mcard,.goalcard,.card,.cal,#sheet .panel,.mask .sheet";
+  /* the part of a box no scrolling or clipping parent (below stop) hides, as {l, t, r, b}; null when nothing of it shows */
+  const shown=(el,r,stop)=>{let a={l:r.left,t:r.top,r:r.right,b:r.bottom};for(let x=el;x&&x!==document.documentElement&&x!==stop;x=x.parentElement){const c=getComputedStyle(x);
       if(c.overflowX!=="visible"||c.overflowY!=="visible"){const q=x.getBoundingClientRect();a={l:Math.max(a.l,q.left),t:Math.max(a.t,q.top),r:Math.min(a.r,q.right),b:Math.min(a.b,q.bottom)};if(a.r-a.l<1||a.b-a.t<1)return null}}
     return a};
   const lines=[];const tw=document.createTreeWalker(top,NodeFilter.SHOW_TEXT);let n;
   while((n=tw.nextNode())){const t=n.textContent.replace(/\s+/g," ").trim();const el=n.parentElement;if(!t||!el||!vis(el)||el.closest("svg,script,style"))continue;
     const rg=document.createRange();rg.selectNodeContents(n);const rs=[...rg.getClientRects()].filter(r=>r.width>1&&r.height>1);if(!rs.length)continue;
     const sm=el.closest(SMALL),bg=el.closest(BIG);
-    for(const r of rs){if(!shown(el,r)||r.bottom<0||r.top>innerHeight)continue;
+    for(const r0 of rs){if(!shown(el,r0)||r0.bottom<0||r0.top>innerHeight)continue;
+      /* clipped by its own element or others inside its box (a name cut with "…"): only what still shows counts; the box
+         itself clipping it is the problem */
+      const c=shown(el,r0,sm||bg),r={left:c.l,top:c.t,right:c.r,bottom:c.b,width:c.r-c.l,height:c.b-c.t};
       if(r.right>W+1||r.left<-1)add("字超出屏幕",el,t);
       const tol=2;
       if(sm){const b=sm.getBoundingClientRect();if(r.right>b.right+tol||r.left<b.left-tol||r.bottom>b.bottom+tol||r.top<b.top-tol)add("字超出它的框",el,t)}
@@ -93,28 +98,58 @@ const audit=()=>{const out=[],W=innerWidth,seen=new Set();
     if(x>2&&y>Math.min(a.r.height,b.r.height)*.5)add("两行字叠在一起",a.el,a.t+" ／ "+b.t)}
   return out};
 
+/* each screen: a name and what to run in the page to get there (everything else is closed first) */
 const SCREENS=[
-  ["训练页",async pg=>{await pg.click('.dock button[data-v="train"]')}],
-  ["饮食页",async pg=>{await pg.click('.dock button[data-v="diet"]')}],
-  ["统计页",async pg=>{await pg.click('.dock button[data-v="prog"]')}],
-  ["统计页（往下）",async pg=>{await pg.evaluate(()=>scrollTo(0,document.body.scrollHeight))}],
-  ["热量盈缺大图",async pg=>{await pg.evaluate(()=>{scrollTo(0,0);metricSheet("dgap")})}],
-  ["估算",async pg=>{await pg.evaluate(()=>{closeSheet(true);document.querySelector('[data-act="eta"]').click()})}],
-  ["设定",async pg=>{await pg.evaluate(()=>{closeSheet(true);meSheet()})}],
-  ["专注页",async pg=>{await pg.evaluate(()=>{closeSheet(true);const d=heroDeck()[0];startRun(d.sid||d.p.sid)})}]];
+  ["训练页",'document.querySelector(\'.dock button[data-v="train"]\').click()'],
+  ["训练日",'p1OpenDay(today())'],
+  ["饮食页",'document.querySelector(\'.dock button[data-v="diet"]\').click()'],
+  ["饮食某天",'daySheet(today())'],
+  ["记饮食",'openDietEntryModal(today())'],
+  ["摄入与消耗",'openIntake()'],
+  ["归档",'archSheet()'],
+  ["统计页",'document.querySelector(\'.dock button[data-v="prog"]\').click()'],
+  ["统计页（往下）",'scrollTo(0,document.body.scrollHeight)'],
+  ["热量盈缺大图",'metricSheet("dgap")'],
+  ["体重大图",'metricSheet("wt")'],
+  ["蛋白质大图",'metricSheet("prot")'],
+  ["估算",'document.querySelector(\'[data-act="eta"]\').click()'],
+  ["设定",'meSheet()'],
+  ["G 商店",'coinSheet(true)'],
+  ["App 图标",'iconSheet()'],
+  ["特效",'fxSheet()'],
+  ["饮食菜单",'dietSheet()'],
+  ["训练计划",'p1Open("plan")'],
+  ["个人资料",'p1Open("profile")'],
+  ["目标",'p1Open("goals")'],
+  ["蛋白质目标",'openProtein()'],
+  ["数据来源",'p1Open("sources")'],
+  ["高驰",'p1Open("coros")'],
+  ["饮食表格",'p1Open("table")'],
+  ["AI 记账",'p1Open("aifmt")'],
+  ["备份",'p1Open("backup")'],
+  ["报告",'p1Open("report")'],
+  ["看板",'openBoard()'],
+  ["音乐",'openMusic()'],
+  ["播放器",'SP.demo=false;SP.free=true;SP.st={title:"Blinding Lights",artist:"Artist",dur:200000,pos:1000,playing:true,vol:50};SP.at=Date.now();spPaint();spOpen()'],
+  ["盲盒",'openBox()'],
+  ["专注页",'const d=heroDeck()[0];startRun(d.sid||d.p.sid)']];
+/* --quick (tools/check.mjs): the pages and the busiest panels */
+const QUICK_SCREENS=["训练页","饮食页","饮食某天","统计页","统计页（往下）","热量盈缺大图","估算","设定","G 商店","训练计划","个人资料","看板","专注页"];
+const CLOSE='try{if(document.querySelector(".focus.on"))closeRun()}catch(e){}try{closeSheet(true)}catch(e){}document.querySelectorAll("body>.mask").forEach(m=>m.remove());scrollTo(0,0)';
 
 const b=await pw.chromium.launch();const report=[];const shots={};
 for(const ph of PHONES){const ctx=await b.newContext({viewport:{width:ph.w,height:ph.h},deviceScaleFactor:1,isMobile:true,hasTouch:true});
   const pg=await ctx.newPage();const errs=[];pg.on("pageerror",e=>errs.push(e.message));
   await pg.goto(BASE);await pg.waitForTimeout(300);
-  await pg.evaluate(([D2,th])=>{localStorage.clear();localStorage.setItem("tracktor-data",JSON.stringify({sessions:{},metrics:D2.metrics,diet:D2.diet,settings:Object.assign({plan:"cyclist",sex:"m",height:178,birth:"1990-05-01",w:65,fat:4,buys:th?[{id:th}]:[]},th?{theme:th}:{})}));
+  await pg.evaluate(([D2,th])=>{localStorage.clear();localStorage.setItem("tracktor-data",JSON.stringify({sessions:{},metrics:D2.metrics,diet:D2.diet,settings:Object.assign({sex:"m",height:178,birth:"1990-05-01",w:65,fat:4,buys:th?[{id:th}]:[]},th?{theme:th}:{})}));
     localStorage.setItem("tracktor-p1-welcomed","1");localStorage.setItem("tracktor-p1-fx","0")},[{metrics:D.metrics,diet:D.diet},THEME]);
   await pg.reload();await pg.waitForTimeout(1200);await pg.evaluate(()=>document.querySelectorAll("body>.mask").forEach(m=>m.replaceWith()));
   await pg.addStyleTag({content:"*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}"});
   await pg.evaluate(growFonts,[ph.f,1]);
   shots[ph.id]=[];
-  for(const [name,go] of SCREENS){try{await go(pg)}catch(e){report.push(ph.n+" · "+name+"：打不开（"+e.message.split("\n")[0]+"）");continue}
-    await pg.waitForTimeout(600);await pg.evaluate(growFonts,[ph.f,0]);await pg.waitForTimeout(100);
+  for(const [name,go] of SCREENS){if(QUICK&&!QUICK_SCREENS.includes(name))continue;
+    try{if(name!=="统计页（往下）")await pg.evaluate(CLOSE);await pg.waitForTimeout(150);await pg.evaluate(go)}catch(e){report.push(ph.n+" · "+name+"：打不开（"+e.message.split("\n")[0]+"）");continue}
+    await pg.waitForTimeout(500);await pg.evaluate(growFonts,[ph.f,0]);await pg.waitForTimeout(100);
     const f=ph.id+"-"+SCREENS.findIndex(s=>s[0]===name)+".png";await pg.screenshot({path:path.join(OUT,f)});shots[ph.id].push(f);
     for(const p of await pg.evaluate(audit))report.push(ph.n+" · "+name+"：「"+p.kind+"」 "+p.text+"   ["+p.where+"]")}
   for(const e of errs)report.push(ph.n+"：脚本报错 "+e);

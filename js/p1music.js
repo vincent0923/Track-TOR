@@ -378,18 +378,27 @@ function lyrParse(j){if(!j)return null;if(j.syncedLyrics){const r=lyrLrc(j.synce
 let LY_T2S=null;
 function lyrT2S(x){x=String(x||"");if(typeof HANT_MAP==="undefined")return x;if(!LY_T2S){LY_T2S={};for(const k in HANT_MAP)if(!LY_T2S[HANT_MAP[k]])LY_T2S[HANT_MAP[k]]=k}return [...x].map(c=>LY_T2S[c]||c).join("")}
 function lyrS2T(x){x=String(x||"");return typeof s2t==="function"?s2t(x):x}
-const lyrNorm=x=>lyrT2S(x).toLowerCase().replace(/[\s()（）\[\]【】\-–—'"·.]/g,"");
+const lyrNorm=x=>lyrT2S(x).toLowerCase().replace(/[\s()（）\[\]【】《》〈〉「」『』“”‘’\-–—'"·.,:!?！？：，。]/g,"");
+/* words too common to tell two artists apart: "of" in 《The Art of Explanation》 is in many a singer's name */
+const LY_STOP=new Set(["the","of","and","a","an","to","in","on","at","for","with","feat","ft","vs","by","my","me","you","de","la","le","el","los","das","der","die"]);
+/* a name part worth comparing: two characters of Chinese, Japanese or Korean, or three letters that aren't a common word */
+const lyrPartOk=x=>/[぀-ヿ㐀-鿿가-힯]/.test(x)?x.length>=2:x.length>=3&&!LY_STOP.has(x);
 /* an artist can go by different names on different services (白浩贤BlueC here, 白浩贤 or 布鲁昔 there): any part of the
    name counts, split where Chinese meets Latin letters */
-const lyrParts=a=>String(a||"").split(/[\s,，、&\/;]+|(?<=[㐀-鿿])(?=[A-Za-z])|(?<=[A-Za-z])(?=[㐀-鿿])/).map(lyrNorm).filter(x=>x.length>=2);
+const lyrParts=a=>String(a||"").split(/[\s,，、&\/;《》「」『』“”()（）\[\]【】]+|(?<=[㐀-鿿])(?=[A-Za-z])|(?<=[A-Za-z])(?=[㐀-鿿])/).map(lyrNorm).filter(lyrPartOk);
 /* how well a search result fits the song playing: the name (4 the same, 2 one inside the other), the artist (3), the
    length (3 within 1.5 s, 2 within 3 s, 1 within 5 s), timed lyrics a little ahead. ok: good enough to use unasked.
    When the artist is known it has to match: many songs share a name. A song listed under another artist passes only
-   with the same name and the same length to the second (the same recording, the artist under another name there) */
+   with the same name and the same length to the second (the same recording, the artist under another name there). Both
+   lengths known and more than 10 s apart: another recording, never used unasked */
 function lyrFit(s,title,artist,dur){const tn=lyrNorm(title),n=lyrNorm(s.name),t=n===tn?4:n&&tn&&(n.includes(tn)||tn.includes(n))?2:0,want=lyrParts(artist||LY.wantA);
   const a=want.length&&(s.artists||[]).some(x=>{const xs=lyrParts(x.name).concat(lyrNorm(x.name)).filter(Boolean);return want.some(w=>xs.some(y=>y.includes(w)||w.includes(y)))})?3:0;
   const d=dur&&s.duration?Math.abs(s.duration-dur):1e9,dd=d<1500?3:d<3000?2:d<5000?1:0;
-  return {sc:t+a+dd+(s.pref||0)*.5,t,ok:!!t&&(want.length?(a?t+a+dd>=6:t===4&&d<1000):t+dd>=6)}}
+  return {sc:t+a+dd+(s.pref||0)*.5,t,ok:!!t&&!(d<1e9&&d>10000)&&(want.length?(a?t+a+dd>=6:t===4&&d<1000):t+dd>=6)}}
+/* not a song, so no lyrics are looked up: longer than 15 minutes (an audiobook chapter, a podcast, a mix), or named
+   like a chapter ("Track 1", "Chapter 3 - …", "第 12 章", "01"; a bare "22" or "1999" can be a song) */
+const LY_NOTSONG=/^\s*(?:(?:track|chapter|part|kapitel|disc|cd|ch\.?)\s*\d+|0\d+)(?:\s*[-–—:._].*)?\s*$|^\s*第\s*[\d一二三四五六七八九十百千零〇两]+\s*[章节集回部卷讲课]/i;
+const lyrNotSong=(title,dur)=>dur>15*60000||LY_NOTSONG.test(String(title||""));
 function lyrPickSong(songs,title,artist,dur){const best=(songs||[]).map(s=>[lyrFit(s,title,artist,dur),s]).filter(x=>x[0].ok).sort((x,y)=>y[0].sc-x[0].sc)[0];return best?best[1]:null}
 /* each lyric server lists what its search finds ({id, name, artists:[{name}], duration in ms, get() → the lyrics});
    lyrVia picks the one that fits and fetches its words, keeping which one it was (cid, nm, ar) */
@@ -444,7 +453,7 @@ function lySrcOn(){try{const a=JSON.parse(localStorage.getItem(LY_SRC_K));if(Arr
 /* the name as a lyric server knows it: no "(Live)", "(feat. …)", "- Remastered 2011"; the first of several artists */
 const lyrClean=t=>String(t||"").replace(/\s*[(（\[【][^)）\]】]*[)）\]】]\s*/g," ").replace(/\s+-\s+.*(remaster|live|version|edit|mix|版).*$/i,"").trim()||String(t||"");
 const lyrArtist=a=>String(a||"").split(/\s*(?:,|，|、|&|\/|;| feat\.? | ft\.? | x )\s*/i)[0].trim();
-async function lyrFetch(title0,artist0,dur){const title=lyrClean(title0),artist=lyrArtist(artist0),cjk=/[぀-ヿ㐀-鿿가-힯]/.test(title+artist),on=lySrcOn();
+async function lyrFetch(title0,artist0,dur){if(lyrNotSong(title0,dur)){LY.last={t:title0,from:"",tried:[],fail:{},notSong:1};return null}const title=lyrClean(title0),artist=lyrArtist(artist0),cjk=/[぀-ヿ㐀-鿿가-힯]/.test(title+artist),on=lySrcOn();
   const uo=lySrcOrd(),ord=uo?(a,b)=>uo.indexOf(a.id)-uo.indexOf(b.id):(a,b)=>((a.cov==="zh")===cjk?0:1)-((b.cov==="zh")===cjk?0:1),ok=x=>!x.app||IN_APP;
   /* the servers that are on first; only when none of them has the song are the others asked too, so a song counts as
      not found after every server has been tried */

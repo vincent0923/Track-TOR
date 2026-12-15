@@ -634,7 +634,7 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 .thc b{font-size:15px;font-weight:800}
 .thc .pill{flex:none}
 /* the folded training card is always the same height, whatever the day's name */
-.hcard:not(.open) h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.hcard:not(.open) h2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere}
 .hcard:not(.open) h2 .kd{display:inline-block;vertical-align:middle;margin-right:8px}
 /* custom plan: a row per move with a small day picker */
 .preset.custom{cursor:default}
@@ -772,13 +772,15 @@ html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
 .mp-b svg{width:22px;height:22px}
 .mp-n svg{width:19px;height:19px}
 .mp-bar{position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--ac) calc(var(--p,0)*100%),color-mix(in srgb,var(--ink) 10%,transparent) 0)}
-.sp-full{display:grid;justify-items:center;gap:8px;padding:0 0 4px}
+.sp-full{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;padding:0 0 4px}
 .sp-art{width:min(46vw,184px);aspect-ratio:1;border-radius:0;box-shadow:0 14px 30px -12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45);transform:scale(.94);transition:transform .5s var(--spring)}
 .sp-art.on{transform:none}
 .sp-art svg{width:64px;height:64px}
 .sp-meta{display:grid;justify-items:center;text-align:center;gap:2px;max-width:100%}
 .sp-meta b{font-size:20px;font-weight:800;letter-spacing:-.02em}
 .sp-meta b,.sp-meta span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* a song name that doesn't fit (a narrow phone, the font turned up) takes a second line before it is cut */
+.sp-meta b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .sp-prog{width:100%;height:5px;border-radius:4px;background:var(--sub);overflow:hidden}
 .sp-prog i{display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--ac);border-radius:4px}
 .sp-time{width:100%;display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-top:-8px}
@@ -822,7 +824,7 @@ html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
 .sp-eq i{width:3px;border-radius:2px;background:var(--ac);animation:spEq .9s ease-in-out infinite alternate}
 .sp-eq i:nth-child(2){animation-delay:-.3s}.sp-eq i:nth-child(3){animation-delay:-.6s}
 @keyframes spEq{from{height:3px}to{height:14px}}
-.sp-ctl{gap:12px}
+.sp-ctl{gap:clamp(4px,calc(8vw - 20px),12px)}
 .sp-ctl .sp-mode{width:40px;height:40px;color:var(--muted);position:relative}
 .sp-ctl .sp-mode svg{width:20px;height:20px}
 .sp-ctl .sp-mode.on{color:var(--ac-text)}
