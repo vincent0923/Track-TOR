@@ -805,7 +805,10 @@ async function panelCanvas(root,priv){const body=root||$("#sheetBody"),panel=roo
   const tw=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let n;
   while((n=tw.nextNode())){const t=n.textContent.replace(/\s+/g," ").trim();if(!t||skip(n.parentElement))continue;const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(!r.width)continue;
     const cs=getComputedStyle(n.parentElement),fs=parseFloat(cs.fontSize)*k;
-    const ls=parseFloat(cs.letterSpacing)||0;ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign="left";if("letterSpacing" in c)c.letterSpacing=(ls*k)+"px";c.fillText(t,X(r.left),Y(r.top+r.height/2));if("letterSpacing" in c)c.letterSpacing="0px"});bottom=Math.max(bottom,Y(r.bottom))}
+    /* the canvas knows neither tabular figures nor (everywhere) letter spacing: the text is spaced out or in to the width it has on the page */
+    const ls=parseFloat(cs.letterSpacing)||0,tw0=r.width*k;ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign="left";
+      const L="letterSpacing" in c,n=[...t].length;if(L){c.letterSpacing=(ls*k)+"px";const w=c.measureText(t).width;if(n>1&&Math.abs(w-tw0)>tw0*.02)c.letterSpacing=(ls*k+(tw0-w)/n)+"px"}
+      c.fillText(t,X(r.left),Y(r.top+r.height/2));if(L)c.letterSpacing="0px"});bottom=Math.max(bottom,Y(r.bottom))}
   /* both backgrounds are painted now (the styles read here are gone once the panel is): .alt is the other one */
   const make=on=>{const H=Math.ceil(bottom+pad+40),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   const pcs=getComputedStyle(panel);let bg=pcs.backgroundColor;if(!bg||/rgba\(.*,\s*0\)$/.test(bg)||bg==="transparent")bg=(pcs.backgroundImage.match(/(?:rgba?|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)||[])[0]||cv("--card")||cv("--bg")||"#fff";
@@ -850,7 +853,7 @@ const METRICS=[
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero), drawn as its
      7-day average over the days as dots; the days to the
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change from that fat loss over the real weight (a change only) */
-  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",zero:1,up:1,pts:()=>avg7(gapSeries()),raw:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const d=gapSeries().filter(q=>q.x>=p[0].x);if(!d.length)return null;const t=d.reduce((a,q)=>a+q.y,0),av=Math.round(t/d.length),pc=Math.round(d.filter(q=>q.y>0).length/d.length*100);return {side:'<div class="big'+(pc>=50?' good':'')+'">'+pc+'<small>%</small></div><span>'+T('日子里处于减脂状态','of days in a deficit')+'</span>',big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
+  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",zero:1,up:1,pts:()=>avg7(gapSeries()),raw:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const d=gapSeries().filter(q=>q.x>=p[0].x);if(!d.length)return null;const t=d.reduce((a,q)=>a+q.y,0),av=Math.round(t/d.length),pc=Math.round(d.filter(q=>q.y>0).length/d.length*100);return {side:'<div class="big'+(pc>=50?' good':'')+'">'+pc+'<small>%</small></div><span>'+T('日子里处于减脂状态','of days in a deficit')+'</span>',big:gapV(av)+'<small>'+T('kcal/日 · 平均','kcal/day · avg')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
   {k:"prot",why:"prot",name:T("蛋白质","Protein"),unit:"g",c:"var(--sleep)",up:1,pts:()=>protSeries(),dec:0,goal:()=>proteinNeed(today()),head:p=>{if(!p.length)return null;const av=Math.round(p.reduce((a,q)=>a+q.y,0)/p.length),g=Math.round(proteinNeed(today())||0);return {big:fmt(av)+'<small>'+T('g/日','g/day')+'</small>',delta:g?'<span class="td">'+T('目标 ','Goal ')+fmt(g)+' g/'+T('日','day')+'</span>':''}}},
   {k:"freq",name:T("训练频率","Training"),unit:"",c:"var(--pull)",plain:1,pts:()=>[]},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
@@ -928,11 +931,11 @@ function trainCount(n){const from=ymdAdd(today(),-(n-1)),t=today(),xs={};let c=0
   Object.values(state.dayx||{}).forEach(x=>{if(x&&inR(x.date))xs[x.date]=(xs[x.date]||0)+sets(x.xs)});
   return c+Object.values(xs).filter(v=>v>10).length}
 const CYC={
-  dgap:{ns:[3,7,14,30,60,90,0],def:7,pct:1,first:()=>Object.keys(state.diet).sort()[0],lab:n=>n?T(n+' 日均',n+'-day avg'):T('有史以来日均','All-time avg'),
-    val:n=>{const a=gapAvgN(n);return a==null?'–':'<span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>'+T('kcal/日','kcal/day')+'</small>'},
+  dgap:{ns:[3,7,14,30,60,90,0],def:7,pct:1,first:()=>Object.keys(state.diet).sort()[0],lab:n=>n?T('过去 '+n+' 日','Last '+n+' days'):T('有史以来','All time'),
+    val:n=>{const a=gapAvgN(n);return a==null?'–':'<span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>'+T('kcal/日 · 平均','kcal/day · avg')+'</small>'},
     sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="td muted">'+T('约 ','≈ ')+arrV(-a/7.7,0,'g')+T(' 脂肪/日',' fat/day')+'</span>'}},
-  prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T(n+' 日均',n+'-day avg'),
-    val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':fmt(Math.round(a))+'<small>'+T('g/日','g/day')+'</small>'}},
+  prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T('过去 '+n+' 日','Last '+n+' days'),
+    val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':fmt(Math.round(a))+'<small>'+T('g/日 · 平均','g/day · avg')+'</small>'}},
   freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T(n+' 日',n+' days'),
     val:n=>{const w=trainCount(n)/n*7;return (+w.toFixed(1))+'<small>'+T('练/周','/week')+'</small>'}}};
 const cycN={},cycBack={};
