@@ -179,7 +179,7 @@ window.INFO_BUILT={
    "zh": [
     "蛋白质用来修复和长肌肉。减脂时吃够，能在掉秤时保住肌肉，也更耐饿。",
     "**怎么改善**",
-    "- 目标用增肌减脂的标准：每天每公斤体重 1.6–2.2 g（按去脂体重每公斤 2.2 g 算，60 岁起多 10%），跟着当天的体重变；自己填了目标就用你的。",
+    "- 目标用增肌减脂的标准：每天每公斤体重 1.6–2.2 g（按去脂体重每公斤 2.3 g 算），跟着当天的体重变；自己填了目标就用你的。",
     "- 美国膳食指南（2025–2030）给一般人的是每公斤 1.2–1.6 g：够不生病，但又减脂又练的人偏少，所以不用它。",
     "- 分到 3–4 餐，每餐 20–40 g。",
     "- 练完几小时内吃一餐有蛋白质的。",
@@ -189,7 +189,7 @@ window.INFO_BUILT={
    "en": [
     "Protein repairs and builds muscle. Enough of it while cutting keeps muscle as the weight drops, and keeps hunger down.",
     "**What helps**",
-    "- The target follows the standard for building muscle while losing fat: 1.6–2.2 g per kg of body weight a day (2.2 g per kg of lean mass, 10% more from 60), moving with the weight of the day; a target of your own wins.",
+    "- The target follows the standard for building muscle while losing fat: 1.6–2.2 g per kg of body weight a day (2.3 g per kg of lean mass), moving with the weight of the day; a target of your own wins.",
     "- The Dietary Guidelines for Americans (2025–2030) give 1.2–1.6 g per kg for most people: enough for health, but low for someone cutting and training, so it isn't used here.",
     "- Spread over 3–4 meals, 20–40 g each.",
     "- A protein meal within a few hours of training.",
@@ -216,20 +216,18 @@ window.INFO_BUILT={
     "**双重递进**先在 5–10 次里加次数，到顶了先放慢下放（3 秒），再到顶就加一组，都到顶了才换更难的动作。自重练不能加杠铃片，就用动作难度、节奏和组数代替重量。",
     "**次数范围**每组练到接近做不动时，从低次数到高次数的增肌效果差不多（Schoenfeld 等 2017 年的荟萃分析）；5–10 次同时顾到力量。",
     "**训练量**增肌跟每周的有效组数成正比，每个肌群每周 10 组以上更好（Schoenfeld、Ogborn、Krieger 2017）。所以每次 5–12 组，一周练几次就够。",
-    "**看前 2 次**一次的状态受睡眠和吃饭影响大，连着 2 次到顶才加、连着 2 次没达标才减；上次觉得轻松直接加，觉得很难又没达标直接减。",
-    "**按做到的调**不用自己打分：每组都做完、最少的一组也超过目标，就算轻松，下次多加；有一组明显没做到（不到目标的七成），就算难，下次减次数或时间；其余照常加一点。",
-    "**减量**连着两次没达标说明疲劳在累积，下一次组数降到六成先恢复。",
-    "> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）。「看前 2 次」和「按做到的调」是薄g 自己的排法"
+    "**连着两次再加**一次的状态受睡眠和吃饭影响大，所以一次不算数：在范围里每次多做 1 个（或多撑 5 秒）；同一个动作连着两次都做到范围的顶，才往上一档（放慢、加一组、换更难的）。美国运动医学会的建议是连续两次训练都能比目标多做 1–2 次，才加负荷。",
+    "**减量**同一个动作连着两次没达标，就给它减一点（少做 1 个、少一组或退回容易一点的做法）；连着两次多个动作没达标，下一次组数降到六成先恢复。减量是降低训练量、保持强度，让疲劳退下去；减量期一般把训练量减 30–70%。",
+    "> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Plotkin 等《不加负荷的渐进超负荷？加重量和加次数对肌肉的影响》（PeerJ，2022）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）；Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）"
    ],
    "en": [
     "**Progressive overload**Muscles keep growing only when the load keeps creeping above last time.",
     "**Double progression**Add reps within 5–10 first; at the top, slow the lowering to 3 seconds, then add a set, and only then move to a harder variation. With body weight there are no plates to add, so difficulty, tempo and sets stand in for load.",
     "**Rep range**Taken close to failure, low and high reps build similar muscle (Schoenfeld et al., 2017 meta-analysis); 5–10 reps also builds strength.",
     "**Volume**Muscle growth tracks weekly hard sets, with 10 or more per muscle a week doing better (Schoenfeld, Ogborn & Krieger, 2017). Hence 5–12 sets a session, a few sessions a week.",
-    "**The last 2 sessions**One session swings with sleep and food, so it takes 2 in a row at the top to step up and 2 in a row short to ease off; a session that felt easy steps up at once, and one that felt hard and fell short eases off at once.",
-    "**From what you did**No rating to give: every set done with even the weakest above target counts as easy and adds more next time; a set well short (under 70% of the target) counts as hard and eases the reps or time back; otherwise it adds the usual step.",
-    "**Deload**Missing targets twice in a row means fatigue is piling up, so the next session drops to about 60% of the sets to recover.",
-    "> Sources: ACSM position stand, \"Progression models in resistance training for healthy adults\" (Medicine & Science in Sports & Exercise, 2009); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023). \"The last 2 sessions\" and \"From what you did\" are bG's own rules"
+    "**Two in a row**One session swings with sleep and food, so one alone doesn't count: within the range each session adds a rep (or 5 seconds); only two sessions in a row at the top of the range step up (slower, a set more, a harder move). The American College of Sports Medicine advises adding load once you beat the target by 1–2 reps in two sessions in a row.",
+    "**Deload**An exercise short of its target twice in a row is eased a little (a rep less, a set less or an easier version); several exercises short twice in a row make the next session about 60% of the sets, to recover. A deload cuts volume and keeps intensity so fatigue can clear; deloads usually cut volume by 30–70%.",
+    "> Sources: ACSM position stand, \"Progression models in resistance training for healthy adults\" (Medicine & Science in Sports & Exercise, 2009); Plotkin et al., \"Progressive overload without progressing load?\" (PeerJ, 2022); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015)"
    ]
   },
   "eta": {
@@ -251,7 +249,7 @@ window.INFO_BUILT={
     "**体重不等于脂肪**秤上的数还包括水、糖原（身体存的糖，每克连着约 3 克水）、肠胃里的食物和肌肉。刚开始少吃时糖原和水先掉，秤上掉得比脂肪快；练力量长了肌肉，秤上又掉得比脂肪慢。",
     "**为什么是 7700**1 kg 纯脂肪约 9000 kcal；身上的脂肪组织大约 87% 是脂肪，其余是水和细胞，所以 1 kg 约 7700 kcal。",
     "**选几日**每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右。看得越短越灵敏、越容易被波动带偏；看得越长越稳、越慢反映最近的变化。14 日是两者之间的折中。",
-    "**有多准**都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。",
+    "**有多准**都是按现在的速度往后推的估算。手表算的消耗常常偏差 20% 以上，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。",
     "> 出处：Wishnofsky《增减体重的热量当量》（American Journal of Clinical Nutrition，1958）；Hall《减 1 单位体重需要多少热量缺口》（International Journal of Obesity，2008）；Fernández-Elías 等，肌肉糖原与水（European Journal of Applied Physiology，2015）；Shcherbina 等，腕戴设备的心率和消耗准确度（Journal of Personalized Medicine，2017）"
    ],
    "en": [
@@ -259,7 +257,7 @@ window.INFO_BUILT={
     "**Weight isn't fat**The scale also weighs water, glycogen (stored carbohydrate, each gram holding about 3 g of water), food in the gut and muscle. Early in a diet glycogen and water go first, so the scale drops faster than fat; building muscle makes it drop slower.",
     "**Why 7700**A kg of pure fat holds about 9000 kcal; body fat tissue is about 87% fat, the rest water and cells, so a kg of it is about 7700 kcal.",
     "**How many days**Daily weight swings about a kilo with water, salt, sleep and the menstrual cycle. A short window reacts fast but gets thrown by the swings; a long one is steadier but slower to show recent change. 14 days sits between.",
-    "**How accurate**Both carry today's pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.",
+    "**How accurate**Both carry today's pace forward. Watches are often more than 20% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.",
     "> Sources: Wishnofsky, \"Caloric equivalents of gained or lost weight\" (American Journal of Clinical Nutrition, 1958); Hall, \"What is the required energy deficit per unit weight loss?\" (International Journal of Obesity, 2008); Fernández-Elías et al., muscle glycogen and water (European Journal of Applied Physiology, 2015); Shcherbina et al., accuracy of wrist-worn heart rate and energy expenditure (Journal of Personalized Medicine, 2017)"
    ]
   },
@@ -277,17 +275,17 @@ window.INFO_BUILT={
    ],
    "zh": [
     "**增肌同时减脂**每公斤体重每天 1.6–2.2 g。按你现在 {w} kg，是 {lo}–{hi} g。热量缺口越大、人越瘦，越该靠近上限。",
-    "**灰字怎么来的**用性别、年龄、身高、体重估出去脂体重，每公斤去脂体重 2.2 g，再保持在上面的范围里；60 岁以上多 10%。今天是 {rec} g（每公斤 {kg} g），体重变了每天跟着变。",
+    "**灰字怎么来的**用性别、年龄、身高、体重估出去脂体重，每公斤去脂体重 2.3 g（减脂期偏瘦的人建议 2.3–3.1 g，取下限），再保持在上面的范围里。今天是 {rec} g（每公斤 {kg} g），体重变了每天跟着变。",
     "**怎么吃**分到 3–4 餐，每餐 20–40 g，练完那餐别落下。",
     "~ 留空就用推荐值。",
-    "> 出处：Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Helms 等，减脂期的营养建议（JISSN，2014）；Deurenberg 等，用 BMI、年龄、性别估体脂（British Journal of Nutrition，1991）；Bauer 等 PROT-AGE 老年人蛋白质建议（JAMDA，2013）；Schoenfeld、Aragon《一餐能用多少蛋白质》（JISSN，2018）"
+    "> 出处：Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Helms 等，减脂期的营养建议（JISSN，2014）；Deurenberg 等，用 BMI、年龄、性别估体脂（British Journal of Nutrition，1991）；Schoenfeld、Aragon《一餐能用多少蛋白质》（JISSN，2018）"
    ],
    "en": [
     "**Building muscle while losing fat**1.6–2.2 g per kg of body weight a day. At {w} kg that is {lo}–{hi} g. The bigger the deficit and the leaner you are, the nearer the top.",
-    "**Where the grey number comes from**Lean mass estimated from sex, age, height and weight, 2.2 g per kg of it, kept inside the range above; 10% more from 60 on. Today that is {rec} g ({kg} g/kg); it moves with your weight.",
+    "**Where the grey number comes from**Lean mass estimated from sex, age, height and weight, 2.3 g per kg of it (2.3–3.1 g is advised for lean people in a deficit; this takes the low end), kept inside the range above. Today that is {rec} g ({kg} g/kg); it moves with your weight.",
     "**How to eat it**Spread over 3–4 meals of 20–40 g each, including the one after training.",
     "~ Leave blank to follow the recommendation.",
-    "> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Helms et al., nutrition for contest preparation (JISSN, 2014); Deurenberg et al., body fat from BMI, age and sex (British Journal of Nutrition, 1991); Bauer et al., PROT-AGE recommendations for older adults (JAMDA, 2013); Schoenfeld & Aragon, \"How much protein can the body use in a single meal?\" (JISSN, 2018)"
+    "> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Helms et al., nutrition for contest preparation (JISSN, 2014); Deurenberg et al., body fat from BMI, age and sex (British Journal of Nutrition, 1991); Schoenfeld & Aragon, \"How much protein can the body use in a single meal?\" (JISSN, 2018)"
    ]
   },
   "icons": {

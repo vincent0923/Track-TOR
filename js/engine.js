@@ -1,8 +1,9 @@
 /* ---------- training engine: plans the next session of each kind from the last two ----------
-   No AI, just rules from proven methods: double progression (add reps up to the top of the range, then make the
-   exercise harder and drop back), autoregulation from how each exercise felt (easy / right / hard) and how much the
-   reps fell from the first set to the last, bodyweight progression ladders, a session cap of 5–12 working sets, and a
-   lighter session after two rough ones in a row. Sessions already started (a tick or an edited number) are left alone.
+   No AI, only published rules (the sources are in the plan's i, js/infodata.js "plan"): add reps within the range
+   (repetition progression, Plotkin et al. 2022), step up only after two sessions in a row at the top (ACSM 2009: two
+   consecutive sessions above the target before adding load), bodyweight progression ladders, 5–12 working sets a
+   session (Schoenfeld, Ogborn & Krieger 2017), and less work after two sessions in a row short of the target (a deload:
+   volume cut, intensity kept; Bell et al. 2023, Pritchard et al. 2015). One session alone never moves a number. Sessions already started (a tick or an edited number) are left alone.
    Planned sessions keep their exercises in doc.ex and the reasons in doc.why (see registerPlanned in js/core.js). */
 const ENG_SETS_MIN=2,ENG_SETS_MAX=4,ENG_SESSION_MIN=5,ENG_SESSION_MAX=12,ENG_LOOK=2,ENG_AHEAD=1;
 /* easier → harder; each step keeps its own id, so history follows the exercise actually done */
@@ -79,19 +80,13 @@ const engCustom=()=>!!(state.settings.plan&&(state.settings.plan.id==="custom"||
 function engDayXs(d){if(!d)return [];const out=[];Object.values(state.sessions).forEach(s=>{if(s&&s.done&&s.date===d&&s.xs)out.push(...s.xs)});
   if(state.dayx&&state.dayx[d]&&state.dayx[d].xs)out.push(...state.dayx[d].xs);return out}
 function engResult(p,id){const doc=state.sessions[p.sid],e=p.ex.find(x=>x.id===id);if(!e)return null;const a=(doc.sets&&doc.sets[id])||[];
-  const r={target:e.target,planned:a.length||e.sets,got:a.filter(x=>x.d).map(x=>+x.v||0),feel:doc.feel&&doc.feel[id]||null,tempo:engTempo(e)};
-  /* no feel asked any more: it is read from what was done. Every planned set done and the fewest reps above the target
-     is easy (adds more); a set that fell well short (under 70% of the target) is hard (eases back) */
-  if(!r.feel&&r.got.length){const lo=Math.min(...r.got);if(r.got.length>=r.planned&&lo>r.target)r.feel="easy";else if(lo<r.target*0.7)r.feel="hard"}
-  return r}
+  /* how a session felt (old records have it) is not used: only what was done counts */
+  return {target:e.target,planned:a.length||e.sets,got:a.filter(x=>x.d).map(x=>+x.v||0),tempo:engTempo(e)}}
 /* the old programme wrote the tempo into the name */
 function engTempo(e){return e.tempo||(/慢速\s*3-1-1/.test(e.name||"")?"3-1-1":null)}
 const engMin=a=>a.length?Math.min(...a):0;
 function engVerdict(h,lo,hi){const full=h.got.length>=h.planned&&h.got.length>0,mn=engMin(h.got);
-  return {top:full&&mn>=hi,ok:full&&mn>=h.target,miss:!full||h.got.filter(v=>v<=h.target-2).length>=Math.ceil(h.planned/2),
-    drop:h.got.length>=2&&h.got[0]>=5&&h.got[h.got.length-1]<h.got[0]*0.7}}
-/* four levels: easy pushes harder, ok adds the usual step, tough holds, hard steps back sooner */
-const ENG_FEEL={easy:"轻松",ok:"还行",tough:"有点难",hard:"难"};
+  return {top:full&&mn>=hi,ok:full&&mn>=h.target,miss:!full||h.got.filter(v=>v<=h.target-2).length>=Math.ceil(h.planned/2)}}
 function engHist(h){return h.got.length?h.got.join("·"):"没做"}
 /* plan one exercise from its history (oldest first); returns the new definition and why */
 function engPlanEx(e,H,inSession){
@@ -122,17 +117,16 @@ function engPlanEx(e,H,inSession){
     if(e.sets>ENG_SETS_MIN){n.sets=e.sets-1;n.target=lo;return say("最近几次没达标，少一组","Missed recently: one set fewer")}
     n.target=lo;return say("最近几次没达标，回到 "+lo,"Missed recently: back to "+lo)};
   const step=e.unit==="秒"?5:1;
-  const heavy=last.feel==="hard"||last.feel==="tough";
-  if((tops>=2&&!heavy)||(lv.top&&last.feel==="easy"))return levelUp();
-  if(lv.ok&&!heavy&&!lv.drop){
-    /* fast progress: start from the fewest reps actually done, not the old target */
-    const t=Math.max(e.target,engMin(last.got))+step*(last.feel==="easy"?2:1);
-    if(t>hi)return levelUp();
-    n.target=t;const u=e.unit==="秒"?" 秒":" 个";return say("上次 "+hist+(last.feel?"（"+ENG_FEEL[last.feel]+"）":"")+"，下次每组 "+t+u,"Last time "+histE+": "+t+(e.unit==="秒"?" s":"")+" per set next")}
-  if(misses>=2||(lv.miss&&last.feel==="hard")){const t=e.target-step;if(t<lo)return levelDown();n.target=t;return say("最近几次没达标（"+hist+"），下次每组 "+t+(e.unit==="秒"?" 秒":" 个"),"Missed recently ("+histE+"): "+t+" per set next")}
+  /* a harder step (slower, a set more, a harder move) needs two sessions in a row at the top of the range */
+  if(tops>=2)return levelUp();
+  if(lv.ok){
+    /* within the range, one more rep (or 5 s) a set, from the fewest actually done */
+    const t=Math.max(e.target,engMin(last.got))+step;
+    if(t>hi){n.target=hi;return say("上次 "+hist+"，到顶了，再到顶一次就往上加","Last time "+histE+", at the top: once more and it steps up")}
+    n.target=t;const u=e.unit==="秒"?" 秒":" 个";return say("上次 "+hist+"，下次每组 "+t+u,"Last time "+histE+": "+t+(e.unit==="秒"?" s":"")+" per set next")}
+  if(misses>=2){const t=e.target-step;if(t<lo)return levelDown();n.target=t;return say("最近几次没达标（"+hist+"），下次每组 "+t+(e.unit==="秒"?" 秒":" 个"),"Missed recently ("+histE+"): "+t+" per set next")}
   const keep=()=>{if(lv.ok)n.target=Math.min(hi,Math.max(e.target,engMin(last.got)))};
-  if(lv.drop){keep();return say("上次后面几组掉得多（"+hist+"），先保持","Reps fell off last time ("+histE+"); kept")}
-  keep();const u0=e.unit==="秒"?" 秒":" 个";return say("上次 "+hist+(heavy?"（"+ENG_FEEL[last.feel]+"）":"")+"，保持每组 "+n.target+u0,"Last time "+histE+"; kept at "+n.target+(e.unit==="秒"?" s":""))}
+  keep();const u0=e.unit==="秒"?" 秒":" 个";return say("上次 "+hist+"，保持每组 "+n.target+u0,"Last time "+histE+"; kept at "+n.target+(e.unit==="秒"?" s":""))}
 /* the session cap: 5–12 working sets (stretching doesn't count) */
 const ENG_CORE=new Set(["situp","kneeraise","legraise","bridge","slbridge"]);
 function engTrimRank(e){return isMain(e)?4:e.unit==="秒"?0:ENG_CORE.has(e.id)?1:e.id==="pullup"?3:2}
