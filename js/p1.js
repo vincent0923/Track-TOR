@@ -937,9 +937,9 @@ const CYC={
     per:1,val:n=>{const a=gapAvgN(n);return a==null?'–':'<small class="lead">'+T('日均','Daily')+'</small><span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>kcal</small>'},
     sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="tv">'+arrV(-a/7.7,0,T('g 脂肪/日','g fat/day'))+'</span>'}},
   prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T('过去 '+n+' 日','Last '+n+' days'),
-    val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':fmt(Math.round(a))+'<small>'+T('g/日 · 平均','g/day · avg')+'</small>'}},
-  freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T(n+' 日',n+' days'),
-    val:n=>{const w=trainCount(n)/n*7;return (+w.toFixed(1))+'<small>'+T('练/周','/week')+'</small>'}}};
+    per:1,val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':'<small class="lead">'+T('日均','Daily')+'</small>'+fmt(Math.round(a))+'<small>g</small>'}},
+  freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T('过去 '+n+' 日','Last '+n+' days'),
+    per:1,val:n=>{const w=trainCount(n)/n*7;return '<small class="lead">'+T('每周','Weekly')+'</small>'+(+w.toFixed(1))+'<small>'+T('练','sessions')+'</small>'}}};
 const cycN={},cycBack={};
 /* "all" (0) when the data goes back further than the longest period it fills (53 days of data: 3, 7, 14, 30 and all) */
 function cycOk(k,n){const c=CYC[k];if(n===c.ns[0])return true;const f=c.first();if(!f)return false;const span=dnum(today())-dnum(f)+1;return n?span>=n:span>Math.max(...c.ns.filter(x=>x&&x<=span))}
