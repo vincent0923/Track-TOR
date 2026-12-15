@@ -537,10 +537,11 @@ function gapData(){const t=today(),to=ymdAdd(t,-1),first=Object.keys(state.diet)
    chart gets an accessibility label) */
 function bricksSay(cols){return cols.map(c=>{const l=String(c.l||"").replace(/<[^>]*>|&nbsp;/g,"").trim(),t=String(c.t||"").trim();return (t||l)+(t?"":" "+(c.n||0))}).filter(x=>x.trim()).join(", ")}
 /* a value in bricks of a unit, to the nearest half brick (never less than half for anything above 0): the last brick
-   of a column is then a half one (c.h), so 9 and 10 at two a brick don't stand the same height */
+   of a column is then a half one (c.h), so 9 and 10 at two a brick don't stand the same height. c.bare: a column of 0
+   shows nothing (no grey stand-in brick) */
 function brickN(v,unit){if(!(v>0))return {n:0,h:0};const q=Math.max(.5,Math.round(v/unit*2)/2),f=Math.floor(q);return {n:f+(q>f?1:0),h:q>f?1:0}}
 function bricksHtml(cols,still){return '<div class="bricks'+(still?' still':'')+'" role="img" aria-label="'+esc(bricksSay(cols))+'" style="--cols:'+cols.length+'">'+cols.map((c,i)=>'<div class="bk" aria-hidden="true" data-i="'+i+'"'+(c.t?' data-t="'+esc(c.t)+'"':'')+' style="--i:'+i+';--c:'+(c.c||'var(--ac)')+'"><div class="bks">'
-  +(c.n?Array.from({length:c.n},(_,j)=>'<i'+(c.h&&j===c.n-1?' class="half"':'')+' style="--j:'+j+';--d:'+(i*16+j*26)+'ms"></i>').join(""):'<i class="ghost"></i>')+'</div><span class="bl">'+(c.l||'&nbsp;')+'</span></div>').join("")+'</div>'}
+  +(c.n?Array.from({length:c.n},(_,j)=>'<i'+(c.h&&j===c.n-1?' class="half"':'')+' style="--j:'+j+';--d:'+(i*16+j*26)+'ms"></i>').join(""):c.bare?'':'<i class="ghost"></i>')+'</div><span class="bl">'+(c.l||'&nbsp;')+'</span></div>').join("")+'</div>'}
 (function(){let box=null,last=null,hits=0,tm=0;
   const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),col=el&&el.closest(".bk");if(!col||col===last||!box||!box.contains(col))return;last=col;hits++;
     col.classList.remove("hot");void col.offsetWidth;col.classList.add("hot");const n=col.querySelectorAll("i:not(.ghost)").length;
@@ -607,7 +608,7 @@ function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],d
     /* many days: one column per week, its best */
     if(cols.length>30){const w={};cols.forEach(c=>{const k=wkMon(c.d);if(!w[k]||c.v>w[k].v)w[k]={d:k,v:c.v}});cols=Object.values(w).sort((a,b)=>a.d<b.d?-1:1)}
     const mx=Math.max(...cols.map(c=>c.v)),unit=brickUnit(mx),bi=cols.map(c=>c.v).lastIndexOf(mx);
-    body='<div class="mbody" data-act="metric" data-k="pull" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+bricksHtml(cols.map((c,k)=>({...brickN(c.v,unit),c:k===bi?"var(--push)":"var(--pull)",t:dayLabel(c.d)+' · '+f(c.v)+' '+u})))+'</div>'+foot(dayLabel(cols[0].d),unit,dayLabel(cols[cols.length-1].d))}
+    body='<div class="mbody" data-act="metric" data-k="pull" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+bricksHtml(cols.map((c,k)=>({...brickN(c.v,unit),bare:1,c:k===bi?"var(--push)":"var(--pull)",t:dayLabel(c.d)+' · '+f(c.v)+' '+u})))+'</div>'+foot(dayLabel(cols[0].d),unit,dayLabel(cols[cols.length-1].d))}
 /* only two places answer a finger: the head (title, figure, line under it) switches the view, the bricks open
    the chart; the card's padding, the gap between them and the dates under the bricks do nothing */
   return '<section class="card mcard"><span class="bkread n" aria-live="polite"></span><div class="mview" data-act="mainv" role="button" tabindex="0" aria-label="'+T('换视图','Change the view')+'">'+head+'</div>'+body+'</section>'}
