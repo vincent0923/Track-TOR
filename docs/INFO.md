@@ -3,7 +3,7 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 24 条，85 个标签。
+共 24 条（科普 9、操作说明 15），85 个标签。
 
 ## 标签
 
@@ -93,7 +93,9 @@
 - **#iPhone**：[icons](#i-icons)
 - **#Spotify**：[cloud.priv](#i-cloud-priv)
 
-## 条目
+## 科普
+
+健康和训练的知识，要谨慎、要有出处，改字先给用户看。
 
 <a id="i-why-sleep"></a>
 ### why.sleep
@@ -304,6 +306,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 标签：#训练 #渐进超负荷 #双重递进 #次数 #训练量 #组数 #减量 #增肌 #疲劳
 
+出处：没有单列（正文里提到的研究除外）
+
 **渐进超负荷**：肌肉要一直面对比上次稍高一点的负担才会继续长。
 
 **双重递进**：先在 5–10 次里加次数，到顶了先放慢下放（3 秒），再到顶就加一组，都到顶了才换更难的动作。自重练不能加杠铃片，就用动作难度、节奏和组数代替重量。
@@ -343,6 +347,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 标签：#体重 #减脂 #热量缺口 #7700 #糖原 #水分 #估算 #手表热量 #趋势
 
+出处：没有单列（正文里提到的研究除外）
+
 **两个数，两种依据**：到目标体重看秤：把这段时间（默认 14 日）的 7 日均体重拟合成一条直线，照这个速度往后推。达成减脂目标看热量：按同一段时间的日均缺口，7700 kcal 约等于 1 kg 脂肪。
 
 **体重不等于脂肪**：秤上的数还包括水、糖原（身体存的糖，每克连着约 3 克水）、肠胃里的食物和肌肉。刚开始少吃时糖原和水先掉，秤上掉得比脂肪快；练力量长了肌肉，秤上又掉得比脂肪慢。
@@ -374,6 +380,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 标签：#蛋白质 #增肌 #减脂 #去脂体重 #目标 #餐次 #年龄
 
+出处：没有单列（正文里提到的研究除外）
+
 **增肌同时减脂**：每公斤体重每天 1.6–2.2 g。按你现在 {w} kg，是 {lo}–{hi} g。热量缺口越大、人越瘦，越该靠近上限。
 
 **灰字怎么来的**：用性别、年龄、身高、体重估出去脂体重，每公斤去脂体重 2.2 g，再保持在上面的范围里；60 岁以上多 10%。今天是 {rec} g（每公斤 {kg} g），体重变了每天跟着变。
@@ -394,6 +402,10 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 </details>
 
+## 操作说明
+
+App 怎么用、数据怎么走，以 App 现在的设计为准，App 改了就跟着改。
+
 <a id="i-icons"></a>
 ### icons
 
@@ -401,11 +413,11 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 标签：#App 图标 #G #主屏幕 #安卓 #iPhone
 
-图案自己选，不跟主题走；第一张免费，其他的用 G 换，点两下买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把薄g从主屏幕删掉、再重新添加一次。在薄g App 里换，桌面图标马上就变。
+图案自己选，不跟主题走；第一张免费，其他的用 G 换，长按买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把薄g从主屏幕删掉、再重新添加一次。在薄g App 里换，桌面图标马上就变。
 
 <details><summary>English</summary>
 
-Pick the picture; it doesn't follow the theme. The first is free, the others cost G (two taps to buy). An icon already on the home screen doesn't change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once.
+Pick the picture; it doesn't follow the theme. The first is free, the others cost G (hold to buy). An icon already on the home screen doesn't change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once.
 
 </details>
 
@@ -495,11 +507,11 @@ Sleep, HRV, resting heart rate, active calories, steps and weight sync when the 
 
 标签：#Strava #同步 #运动 #消耗 #热量 #高驰 #断开
 
-每次同步读最近 60 日的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算。断开要长按，Strava 算进来的运动会去掉。
+每次同步读最近 60 日的运动，热量全部算进每天的消耗。连着高驰时，高驰手表记的运动不重复算。断开要长按，Strava 算进来的运动会去掉。
 
 <details><summary>English</summary>
 
-Each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting needs a long press and takes Strava's workouts out of the burn.
+Each sync reads the last 60 days of workouts, their calories counted in full in each day's burn. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting needs a long press and takes Strava's workouts out of the burn.
 
 </details>
 

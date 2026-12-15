@@ -1,8 +1,9 @@
-/* every i's text: edit here; js/info.js renders it and fetches newer copies (docs/DEV.md「i 科普」) */
+/* every i's text: edit here; js/info.js renders it and fetches newer copies (docs/DEV.md「i 的文字和空中更新」) */
 window.INFO_BUILT={
  "schema": 1,
  "items": {
   "why.sleep": {
+   "kind": "sci",
    "where": "统计页 › 睡眠大图 › 趋势后的 i",
    "tags": [
     "睡眠",
@@ -42,6 +43,7 @@ window.INFO_BUILT={
    ]
   },
   "why.hrv": {
+   "kind": "sci",
    "where": "统计页 › HRV 大图 › 趋势后的 i",
    "tags": [
     "HRV",
@@ -73,6 +75,7 @@ window.INFO_BUILT={
    ]
   },
   "why.rhr": {
+   "kind": "sci",
    "where": "统计页 › 静息心率大图 › 趋势后的 i",
    "tags": [
     "静息心率",
@@ -102,6 +105,7 @@ window.INFO_BUILT={
    ]
   },
   "why.wt": {
+   "kind": "sci",
    "where": "统计页 › 体重大图 › 趋势后的 i",
    "tags": [
     "体重",
@@ -132,6 +136,7 @@ window.INFO_BUILT={
    ]
   },
   "why.waist": {
+   "kind": "sci",
    "where": "统计页 › 腰围大图 › 趋势后的 i",
    "tags": [
     "腰围",
@@ -160,6 +165,7 @@ window.INFO_BUILT={
    ]
   },
   "why.prot": {
+   "kind": "sci",
    "where": "统计页 › 蛋白质大图 › 趋势后的 i",
    "tags": [
     "蛋白质",
@@ -192,6 +198,7 @@ window.INFO_BUILT={
    ]
   },
   "plan": {
+   "kind": "sci",
    "where": "训练页 › 训练卡右上角 ✨ › 依据",
    "tags": [
     "训练",
@@ -224,6 +231,7 @@ window.INFO_BUILT={
    ]
   },
   "eta": {
+   "kind": "sci",
    "where": "统计页 › 估算 › 依据",
    "tags": [
     "体重",
@@ -252,6 +260,7 @@ window.INFO_BUILT={
    ]
   },
   "protein": {
+   "kind": "sci",
    "where": "饮食页 › 蛋白质目标 › i",
    "tags": [
     "蛋白质",
@@ -276,6 +285,7 @@ window.INFO_BUILT={
    ]
   },
   "icons": {
+   "kind": "app",
    "where": "设定 › App 图标 › i",
    "tags": [
     "App 图标",
@@ -285,13 +295,14 @@ window.INFO_BUILT={
     "iPhone"
    ],
    "zh": [
-    "图案自己选，不跟主题走；第一张免费，其他的用 G 换，点两下买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把薄g从主屏幕删掉、再重新添加一次。在薄g App 里换，桌面图标马上就变。"
+    "图案自己选，不跟主题走；第一张免费，其他的用 G 换，长按买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把薄g从主屏幕删掉、再重新添加一次。在薄g App 里换，桌面图标马上就变。"
    ],
    "en": [
-    "Pick the picture; it doesn't follow the theme. The first is free, the others cost G (two taps to buy). An icon already on the home screen doesn't change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once."
+    "Pick the picture; it doesn't follow the theme. The first is free, the others cost G (hold to buy). An icon already on the home screen doesn't change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once."
    ]
   },
   "table": {
+   "kind": "app",
    "where": "设定 › 饮食表格 › i",
    "tags": [
     "饮食表格",
@@ -310,6 +321,7 @@ window.INFO_BUILT={
    ]
   },
   "report": {
+   "kind": "app",
    "where": "设定 › 给 AI 的报告 › i",
    "tags": [
     "AI",
@@ -326,6 +338,7 @@ window.INFO_BUILT={
    ]
   },
   "backup": {
+   "kind": "app",
    "where": "设定 › 备份进度 › i",
    "tags": [
     "备份",
@@ -343,6 +356,7 @@ window.INFO_BUILT={
    ]
   },
   "aifmt": {
+   "kind": "app",
    "where": "设定 › 饮食表格 › 记账 AI 的格式 › i",
    "tags": [
     "AI",
@@ -358,6 +372,7 @@ window.INFO_BUILT={
    ]
   },
   "coros": {
+   "kind": "app",
    "where": "设定 › 数据来源 › 高驰 › i",
    "tags": [
     "高驰",
@@ -378,6 +393,7 @@ window.INFO_BUILT={
    ]
   },
   "strava": {
+   "kind": "app",
    "where": "设定 › 数据来源 › Strava › i",
    "tags": [
     "Strava",
@@ -389,13 +405,14 @@ window.INFO_BUILT={
     "断开"
    ],
    "zh": [
-    "每次同步读最近 60 日的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算。断开要长按，Strava 算进来的运动会去掉。"
+    "每次同步读最近 60 日的运动，热量全部算进每天的消耗。连着高驰时，高驰手表记的运动不重复算。断开要长按，Strava 算进来的运动会去掉。"
    ],
    "en": [
-    "Each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting needs a long press and takes Strava's workouts out of the burn."
+    "Each sync reads the last 60 days of workouts, their calories counted in full in each day's burn. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting needs a long press and takes Strava's workouts out of the burn."
    ]
   },
   "hc": {
+   "kind": "app",
    "where": "设定 › 数据来源 › Health Connect › i",
    "tags": [
     "Health Connect",
@@ -416,6 +433,7 @@ window.INFO_BUILT={
    ]
   },
   "cloud.priv": {
+   "kind": "app",
    "where": "设定 › 备份进度 › 云备份（连上后）› i 的开头",
    "tags": [
     "云备份",
@@ -436,6 +454,7 @@ window.INFO_BUILT={
    ]
   },
   "cloud.pin.new": {
+   "kind": "app",
    "where": "cloud.priv 里的 {pin}：要另设密码时",
    "tags": [
     "云备份",
@@ -450,6 +469,7 @@ window.INFO_BUILT={
    ]
   },
   "cloud.pin.same": {
+   "kind": "app",
    "where": "cloud.priv 里的 {pin}：用数据库密码时",
    "tags": [
     "云备份",
@@ -465,6 +485,7 @@ window.INFO_BUILT={
    ]
   },
   "cloud.gd": {
+   "kind": "app",
    "where": "设定 › 备份进度 › Google Drive（连上后）› i",
    "tags": [
     "云备份",
@@ -480,6 +501,7 @@ window.INFO_BUILT={
    ]
   },
   "cloud.fb": {
+   "kind": "app",
    "where": "设定 › 备份进度 › Firebase（连上后）› i",
    "tags": [
     "云备份",
@@ -495,6 +517,7 @@ window.INFO_BUILT={
    ]
   },
   "cloud.setup.fb": {
+   "kind": "app",
    "where": "设定 › 备份进度 › Firebase（连接步骤）› i",
    "tags": [
     "云备份",
@@ -510,6 +533,7 @@ window.INFO_BUILT={
    ]
   },
   "cloud.setup": {
+   "kind": "app",
    "where": "设定 › 备份进度 › Google Drive（连接步骤）› i",
    "tags": [
     "云备份",
