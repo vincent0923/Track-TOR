@@ -140,7 +140,7 @@ function render(){const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
   const head=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dt.getDay()]+", "+MON_EN[dt.getMonth()]+" "+dt.getDate():(dt.getMonth()+1)+"月"+dt.getDate()+"日 周"+WD[dt.getDay()];
   const any=ss.length||(xDocFor(d,false)&&(xDocFor(d,false).xs||[]).some(it=>it.sets.some(x=>x.d)));
   const ed=(editSid&&ss.some(p=>p.sid===editSid))||(editX&&!ss.length&&state.dayx[d]),mv=ed?datePick("day",null,d):'';
-  const html='<div class="sh-h"><h3>'+(d===today()?T('今天','Today'):head)+'</h3>'+mv+(typeof cycOn==="function"&&cycOn()&&d<=today()?'<button class="mini cyck" data-act="cyc" aria-pressed="'+cycPeriod(d)+'" aria-label="'+T('经期','Period')+'">'+CYC_ICON+'</button>':'')+(any&&!editSid&&!editX?SHWALL()+'<button class="mini" data-act="tshare" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>':'')+'</div>'
+  const html='<div class="sh-h"><h3>'+(d===today()?T('今天','Today'):head)+'</h3>'+mv+(typeof cycOn==="function"&&cycOn()&&d<=today()?'<button class="mini cyck" data-act="cyc" aria-pressed="'+cycPeriod(d)+'" aria-label="'+T('经期','Period')+'">'+CYC_ICON+'</button>':'')+(any&&!editSid&&!editX?'<button class="mini" data-act="tshare" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>':'')+'</div>'
     +(d===today()?'<p class="muted" style="font-size:12px;margin:-8px 0 12px">'+head+'</p>':'')
     +(ss.length?ss.map(sessHtml).join(''):'<p class="muted" style="font-size:13px">'+T('这天没有完成的训练','No finished session this day')+'</p>')
     +extrasHtml(d)+(editSid||editX?'':'<div class="sh-foot"><button class="mini" data-act="close" aria-label="'+T('保存并关闭','Save and close')+'">'+SAVE_ICON+'</button></div>');

@@ -103,21 +103,21 @@ const WALL={u:"",im:null};
 function wallLoad(){const raw=getComputedStyle(document.documentElement).getPropertyValue("--wall-img").trim(),m=raw.match(/url\(\s*["']?([^"')]+)["']?\s*\)/);
   let u="";try{u=m?new URL(m[1],new URL("css/themes/",document.baseURI)).href:""}catch(e){}
   if(u===WALL.u)return;WALL.u=u;WALL.im=null;if(!u)return;const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{if(WALL.u===u)WALL.im=im};im.src=u}
-/* share pictures lie on the theme's wallpaper, blurred, or on the plain colour: the key beside every share key (SHWALL,
-   only where the theme has a wallpaper; one switch kept in tracktor-p1-shwall, wallpaper by default), so a busy
-   wallpaper never has to hide the numbers */
+/* share pictures lie on the theme's wallpaper, blurred, or on the plain colour (the key on every share panel, SHWALL;
+   one switch kept in tracktor-p1-shwall, wallpaper by default) so a busy wallpaper never hides the numbers */
 const SHW_K=PK+"shwall",shWallOn=()=>{try{return localStorage.getItem(SHW_K)!=="0"}catch(e){return true}};
 const BG_SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="15" height="15" rx="2.5" stroke-dasharray="1.6 3.1"/><path d="M5 6.5h-.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V20M9.5 6.5h6a2 2 0 0 1 2 2v7"/></svg>';
-const SHWALL=()=>{wallLoad();return WALL.u?'<button class="mini bdpriv" type="button" data-act="pwall" aria-pressed="'+shWallOn()+'" aria-label="'+T('分享的底：模糊壁纸或底色','Share background: blurred wallpaper or plain')+'">'+BG_SWAP+'</button>':''};
+/* the key: only where the theme has a wallpaper; paint() redraws the preview */
+const SHWALL=()=>WALL.u?'<button class="mini bdpriv" type="button" data-shw aria-pressed="'+shWallOn()+'" aria-label="'+T('背景：模糊壁纸或底色','Background: blurred wallpaper or plain')+'">'+BG_SWAP+'</button>':'';
+function shWallBind(paint){const b=$("#sheet [data-shw]");if(b)b.addEventListener("click",()=>{const on=!shWallOn();try{localStorage.setItem(SHW_K,on?"1":"0")}catch(e){}b.setAttribute("aria-pressed",String(on));buzz(8);paint()})}
 /* lays the wallpaper, blurred, over a share picture's whole canvas; false when the theme has none (or it is not loaded
    yet) or the plain colour was chosen. The blur is a shrink and a stretch back (works where canvas filters don't) */
-function wallPaint(c,W,H){wallLoad();const im=WALL.im;if(!im||!im.naturalWidth||!shWallOn())return false;const r=getComputedStyle(document.documentElement);
+function wallPaint(c,W,H,on){wallLoad();const im=WALL.im;if(!im||!im.naturalWidth||!(on==null?shWallOn():on))return false;const r=getComputedStyle(document.documentElement);
   c.fillStyle=r.getPropertyValue("--bg").trim()||"#fff";c.fillRect(0,0,W,H);
   const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,cv=(cw,ch)=>{const e=document.createElement("canvas");e.width=Math.max(1,Math.round(cw));e.height=Math.max(1,Math.round(ch));return e};
   const a=cv(W/4,H/4),b=cv(W/12,H/12),ax=a.getContext("2d"),bx=b.getContext("2d");ax.drawImage(im,(W-w)/8,(H-h)/8,w/4,h/4);bx.drawImage(a,0,0,b.width,b.height);
   ax.clearRect(0,0,a.width,a.height);ax.imageSmoothingQuality="high";ax.drawImage(b,0,0,a.width,a.height);c.imageSmoothingQuality="high";c.drawImage(a,0,0,W,H);
-  const v=r.getPropertyValue("--wall-veil").trim();if(v){c.fillStyle=v;c.fillRect(0,0,W,H)}
-  return true}
+  const v=r.getPropertyValue("--wall-veil").trim();if(v){c.fillStyle=v;c.fillRect(0,0,W,H)}return true}
 applyMode();matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyMode);
 setTimeout(wallLoad,0);
 /* the light on the materials stays where it is (the tilt-following light was dropped); its old setting goes */
@@ -399,7 +399,11 @@ function drawTrain(t){const {out,xs}=finToday(t),K=shColors(),d=dateObj(t),W=108
       tx(r.n,P,y-18,"500 36px "+F,K.ink);tx(r.v,W-P,y-18,"700 38px "+F,K.ink,"right");if(r.pr){c.font="500 36px "+F;const w=c.measureText(HANT?s2t(r.n):r.n).width;tx(T("新纪录","Best"),P+w+20,y-20,"800 26px "+F,K.ac)}});y+=30});
   if(typeof wxPaint==="function")wxPaint(c,W,H,t);
   return cv}
-function finShare(t){t=t||today();shareCanvas(drawTrain(t),T("训练","training")+"-"+t+".png")}
+function finShare(t){t=t||today();const back=$("#sheet").classList.contains("on")&&$("#sheetBody").dataset.day===t;
+  const name=T("训练","training")+"-"+t+".png",blobOf=()=>new Promise(res=>drawTrain(t).toBlob(res,"image/png"));
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+SHGO()+'</div><img class="shimg" alt="">');
+  if(back)SHEET_UP=()=>p1OpenDay(t);
+  const paint=()=>{$("#sheet .shimg").src=drawTrain(t).toDataURL("image/jpeg",.85)};paint();shWallBind(paint);shareImgBind(blobOf,name)}
 
 /* ---------- diet view ---------- */
 /* food records, seven days to a card, older ones stacked underneath (finger right goes back) */
@@ -717,7 +721,7 @@ const pageTop=()=>scrollY;
   document.addEventListener("touchend",()=>{lastH=-1;if(y0==null)return;const p=$("#ptr"),go=dy*.5>=lim-4;y0=null;if(p){p.style.height="";p.classList.remove("ready")}if(go){buzz(12);dietPull(true)}})})();
 function daySheet(d){const day=state.diet[d]||{},items=day.items||[],tt=dietTotals(day),a=intakeOf(d),b=burnOfDate(d),g=dietGapOf(d);
   const f1=x=>x==null||x===""?"–":(+x).toFixed(0);
-  openSheet('<div class="sh-h"><h3>'+dayLabel(d)+(/^\d/.test(dayLabel(d))?"":' · '+(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate())+'</h3>'+(items.length?SHWALL()+'<button class="mini bdpriv" type="button" data-act="dburn" aria-pressed="'+shBurn()+'" aria-label="'+T('分享时带上消耗和缺口','Share with burn and deficit')+'">'+ICON.flame+'</button><button class="mini" data-act="dshare" data-d="'+d+'" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'
+  openSheet('<div class="sh-h"><h3>'+dayLabel(d)+(/^\d/.test(dayLabel(d))?"":' · '+(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate())+'</h3>'+(items.length?'<button class="mini" data-act="dshare" data-d="'+d+'" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'
     +'<div class="u-mb16 row"><div class="sp"><p class="eyebrow">'+T('摄入','Intake')+'</p><b class="u-f24 u-w8 n">'+fmt(a)+'</b></div><div class="sp"><p class="eyebrow">'+T('消耗','Burn')+'</p><b class="u-f24 u-w8 n">'+fmt(b)+'</b></div>'
     +'<div class="sp"><p class="eyebrow">'+(g==null||g>=0?T("缺口","Deficit"):T("盈余","Surplus"))+'</p><b class="n" style="font-size:24px;font-weight:800;color:'+(g==null?"inherit":g>=0?"var(--good)":"var(--bad)")+'">'+(g==null?"–":fmt(Math.abs(g)))+'</b></div></div>'
     +(!items.length&&d===today()&&intakeOf(d)==null?'<p class="empty">'+T('今天还没记','Nothing logged today')+'</p>':items.length?'<table class="tbl"><tr><th>'+T('食物','Food')+'</th><th>'+T('蛋白','Prot.')+'</th><th>'+T('脂肪','Fat')+'</th><th>'+T('碳水','Carbs')+'</th><th>'+T('蔬菜','Veg')+'</th><th>kcal</th></tr>'+items.map(it=>'<tr><td>'+escHtml(it.name||"")+'</td><td>'+f1(it.p)+'</td><td>'+f1(it.f)+'</td><td>'+f1(it.c)+'</td><td>'+f1(it.veg)+'</td><td>'+f1(it.kcal)+'</td></tr>').join("")
@@ -761,16 +765,23 @@ function drawShare(d,burn){const day=state.diet[d]||{},items=day.items||[],tt=di
   y+=18;rows.forEach(r=>{c.save();c.globalAlpha=.14;c.fillStyle=K.ink;c.fillRect(P,y,W-2*P,2);c.restore();y+=lh;const f=r.tot?'800 32px '+F:rowFont;
     r.name.forEach((ln,k)=>tx(ln,P,y+k*lh-4,f,K.ink));r.v.forEach((v,i)=>tx(v,W-P-(cols.length-1-i)*cw,y-4,(r.tot?"800 ":"600 ")+"32px "+F,K.ink,"right"));y+=(r.name.length-1)*lh+28});
   tx(T("薄g","bG"),W-P,H-44,"700 26px "+F,K.muted,"right",.8);return cv}
-/* the food of a day as a picture; burn and deficit go with it unless switched off (the flame key beside the share key) */
-const shBurn=()=>{try{return localStorage.getItem(SHB_K)!=="0"}catch(e){return true}};
-function shareDay(d){shareCanvas(drawShare(d,shBurn()),T("饮食","food")+"-"+d+".png")}
+async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!=="0"}catch(e){}
+  const name=T("饮食","food")+"-"+d+".png",blobOf=()=>new Promise(res=>drawShare(d,burn).toBlob(res,"image/png"));
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+SHGO()+'</div>'
+    +'<img class="shimg" alt="">'
+    +'<div class="u-mt12 setlist"><button class="opt" type="button" data-shb role="switch" aria-checked="'+burn+'"><span class="sp">'+T('带上消耗和缺口','Include burn and deficit')+'</span><span class="sw" aria-hidden="true"></span></button></div>');
+  SHEET_UP=()=>daySheet(d);
+  const im=$("#sheet .shimg"),paint=()=>{im.src=drawShare(d,burn).toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
+  $("#sheet [data-shb]").addEventListener("click",e=>{burn=!burn;e.currentTarget.setAttribute("aria-checked",burn);try{localStorage.setItem(SHB_K,burn?"1":"0")}catch(err){}buzz(8);paint()});
+  /* saving: a download, which phones put where the gallery finds it; where the browser can't download (iOS), the share sheet's "Save image" */
+  shareImgBind(blobOf,name)}
 /* any data panel as a picture: what the panel shows, drawn as laid out (texts in their own colours and sizes, the
    charts' SVG with the theme's colours filled in, the dots and pills), on the panel's own colour; keys are left out */
 let panelBack=null;
 /* shared pictures can be private: weight and waist only as how far they moved (the eye on the share panel and on the
    board, one switch kept in tracktor-p1-boardp) */
 const PRIV_BODY=["wt","waist"],PRIV_K=PK+"boardp",privGet=()=>{try{return localStorage.getItem(PRIV_K)==="1"}catch(e){return false}},privSet=v=>{try{localStorage.setItem(PRIV_K,v?"1":"0")}catch(e){}};
-const PSHARE=pv=>SHWALL()+(pv?'<button class="mini bdpriv" type="button" data-act="ppriv" aria-pressed="'+privGet()+'" aria-label="'+T('分享时体重腰围只给变化','Share weight and waist as changes only')+'">'+EYE_OFF+'</button>':'')+'<button class="mini" data-act="pshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>';
+const PSHARE=()=>'<button class="mini" data-act="pshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>';
 /* root: what to draw (the open panel, or a card on the page); a button marked data-pshow (a goal, a day in the archive)
    is drawn with what it holds, other buttons are left out */
 async function panelCanvas(root,priv){const body=root||$("#sheetBody"),panel=root||body.closest(".panel")||body,O=body.getBoundingClientRect(),W=1080,pad=72,k=(W-2*pad)/O.width;
@@ -794,33 +805,36 @@ async function panelCanvas(root,priv){const body=root||$("#sheetBody"),panel=roo
   const tw=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let n;
   while((n=tw.nextNode())){const t=n.textContent.replace(/\s+/g," ").trim();if(!t||skip(n.parentElement))continue;const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(!r.width)continue;
     const cs=getComputedStyle(n.parentElement),fs=parseFloat(cs.fontSize)*k;
-    /* the canvas knows neither tabular figures nor (everywhere) letter spacing: the text is spaced out or in to the width it has on the page */
-    const ls=parseFloat(cs.letterSpacing)||0,tw0=r.width*k;ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign="left";
-      const L="letterSpacing" in c,n=[...t].length;if(L){c.letterSpacing=(ls*k)+"px";const w=c.measureText(t).width;if(n>1&&Math.abs(w-tw0)>tw0*.02)c.letterSpacing=(ls*k+(tw0-w)/n)+"px"}
-      c.fillText(t,X(r.left),Y(r.top+r.height/2));if(L)c.letterSpacing="0px"});bottom=Math.max(bottom,Y(r.bottom))}
-  const H=Math.ceil(bottom+pad+40),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+    const ls=parseFloat(cs.letterSpacing)||0;ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign="left";if("letterSpacing" in c)c.letterSpacing=(ls*k)+"px";c.fillText(t,X(r.left),Y(r.top+r.height/2));if("letterSpacing" in c)c.letterSpacing="0px"});bottom=Math.max(bottom,Y(r.bottom))}
+  /* both backgrounds are painted now (the styles read here are gone once the panel is): .alt is the other one */
+  const make=on=>{const H=Math.ceil(bottom+pad+40),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   const pcs=getComputedStyle(panel);let bg=pcs.backgroundColor;if(!bg||/rgba\(.*,\s*0\)$/.test(bg)||bg==="transparent")bg=(pcs.backgroundImage.match(/(?:rgba?|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)||[])[0]||cv("--card")||cv("--bg")||"#fff";
-  if(!wallPaint(g,W,H)){g.fillStyle=cv("--bg")||"#fff";g.fillRect(0,0,W,H);g.fillStyle=bg;g.fillRect(0,0,W,H)}ops.forEach(f=>f(g));
-  g.font="700 26px "+getComputedStyle(document.body).fontFamily;g.fillStyle=root?pcs.color:cv("--muted")||"#888";if(root)g.globalAlpha=.6;g.textAlign="right";g.textBaseline="alphabetic";g.fillText(T("薄g","bG"),W-pad,H-40);g.globalAlpha=1;return c}
-/* the share key goes straight to the share sheet (which shows the picture); private (weight and waist only as changes)
-   follows the eye beside the key, or the goal card's private face */
-async function sharePanel(root,title){const src=root||$("#sheetBody"),h=$("#sheet h3"),
-    pv=!!src.querySelector("[data-priv]")&&(root?root.classList.contains("priv"):privGet()),
-    name=((title||(h&&h.textContent))||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png";
-  shareCanvas(await panelCanvas(root,pv),name)}
+  if(!wallPaint(g,W,H,on)){g.fillStyle=cv("--bg")||"#fff";g.fillRect(0,0,W,H);g.fillStyle=bg;g.fillRect(0,0,W,H)}ops.forEach(f=>f(g));
+  g.font="700 26px "+getComputedStyle(document.body).fontFamily;g.fillStyle=root?pcs.color:cv("--muted")||"#888";if(root)g.globalAlpha=.6;g.textAlign="right";g.textBaseline="alphabetic";g.fillText(T("薄g","bG"),W-pad,H-40);g.globalAlpha=1;return c};
+  const c=make(shWallOn());if(WALL.u){c.alt=make(!shWallOn());c.alt.alt=c}return c}
+async function sharePanel(root,title){const back=root?null:panelBack,src=root||$("#sheetBody"),hasPv=!!src.querySelector("[data-priv]"),
+    CVS=[await panelCanvas(root,false),hasPv?await panelCanvas(root,true):null],h=$("#sheet h3"),name=((title||(h&&h.textContent))||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png";
+  let cvs=CVS,pv=hasPv&&privGet();const cur=()=>cvs[pv?1:0],blobOf=()=>new Promise(res=>cur().toBlob(res,"image/png"));
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+(hasPv?'<button class="mini bdpriv" type="button" data-shp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button>':'')+SHGO()+'</div><img class="shimg" alt="">');
+  const im=$("#sheet .shimg"),paint=()=>{im.src=cur().toDataURL("image/jpeg",.88)};
+  if(hasPv)$("#sheet [data-shp]").addEventListener("click",e=>{pv=!pv;privSet(pv);e.currentTarget.setAttribute("aria-pressed",String(pv));buzz(8);paint()});
+  shWallBind(()=>{cvs=cvs.map(c=>c&&c.alt||c);paint()});
+  if(back)SHEET_UP=back;paint();shareImgBind(blobOf,name)}
 function blobB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(blob)})}
-/* a picture to the system share sheet. In the app that sheet also offers "Save to photos" (BgNative.share's save entry,
-   which reports back with shareSaved: the tick); on iPhone the sheet has its own "Save image"; where a browser can't
-   share files, the picture is downloaded */
+/* the one share key (top right of every share panel, like the panels' own share key): the system share sheet. In the app
+   that sheet also offers "Save to photos" (BgNative.share's save entry, which reports back with shareSaved: the tick);
+   on iPhone the sheet has its own "Save image"; where a browser can't share files, the picture is downloaded */
+const SHGO=()=>'<button class="mini" type="button" data-shgo aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>';
 let shSavedOn=false;
 function nativeShare(data,name,mime){const B=window.Capacitor.Plugins.BgNative;
   if(!shSavedOn){shSavedOn=true;try{B.addListener("shareSaved",e=>{if(e&&e.ok)okTick();else toast(T("存不了，请再试一次","Couldn't save; try again"))})}catch(e){}}
   return B.share({data,name,mime,save:/^image\//.test(mime)?T("存到相册","Save to photos"):""})}
-async function shareCanvas(cv,name){buzz(10);const blob=await new Promise(res=>cv.toBlob(res,"image/png"));
-  if(IN_APP){try{await nativeShare(await blobB64(blob),name,"image/png")}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
-  const file=new File([blob],name,{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}}
-  const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);okTick()}
+function shareImgBind(blobOf,name){
+  $("#sheet [data-shgo]").addEventListener("click",async()=>{buzz(10);const blob=await blobOf();
+    if(IN_APP){try{await nativeShare(await blobB64(blob),name,"image/png")}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
+    const file=new File([blob],name,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
+    const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);okTick()})}
 
 /* ---------- progress view ---------- */
 const METRICS=[
@@ -1175,7 +1189,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     /* weight and waist: a private picture shows only the change over the period (data-priv, panelCanvas) */
     const body=PRIV_BODY.includes(k),pv=v=>body?' data-priv="'+v+'"':'',chg=ax.length>1?ax[ax.length-1].y-ax[0].y:null,
       chgTxt=chg==null?'–':Math.abs(chg)<.05?T('持平','Flat'):(chg<0?'↓':'↑')+Math.abs(chg).toFixed(m.dec)+' '+m.unit;
-    panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+PSHARE(PRIV_BODY.includes(k))+'</div>'
+    panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+PSHARE()+'</div>'
       +'<div class="mhead'+(hf&&hf.side?' hasside':'')+'" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+(hf&&hf.side?'<div class="mside" id="mSide">'+hf.side+'</div>':'')+'<p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig"'+pv(esc(chgTxt))+'>'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
       +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1],m.ma||m.raw,m.zero)+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
@@ -1593,9 +1607,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="theory"){const t=document.querySelector("#sheet .theory");if(t){t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden)}}
   else if(a==="why")planSheet();
   else if(a==="dshare")shareDay(b.dataset.d);
-  else if(a==="dburn"){const on=!shBurn();try{localStorage.setItem(SHB_K,on?"1":"0")}catch(e){}b.setAttribute("aria-pressed",String(on));buzz(8)}
-  else if(a==="pwall"){const on=!shWallOn();try{localStorage.setItem(SHW_K,on?"1":"0")}catch(e){}b.setAttribute("aria-pressed",String(on));buzz(8);if(typeof window.boardPaint==="function"&&$("#sheet .bdimg"))window.boardPaint()}
-  else if(a==="ppriv"){const on=!privGet();privSet(on);b.setAttribute("aria-pressed",String(on));buzz(8)}
   else if(a==="freekeep"){const f=freePattern();if(f&&window.p1Custom)p1Custom(f.groups.length,false,f.groups)}
   else if(a==="freeoff"){const f=freePattern();if(f){state.settings.freeHintOff=f.id;lsSave();renderTrainView()}}
   else if(a==="box")openBox(b);

@@ -258,8 +258,8 @@ h1,h2,h3,p{margin:0}
 .fb-h{font-size:17px!important;margin-bottom:2px}
 .fb-h b{font-weight:800}
 .fb-h .kd{width:10px;height:10px;border-radius:50%;flex:none}
-.fb-share,.fb-h [data-act=pwall]{width:34px;height:34px}
-.fb-share svg,.fb-h [data-act=pwall] svg{width:16px;height:16px}
+.fb-share{width:34px;height:34px}
+.fb-share svg{width:16px;height:16px}
 .fb-x{margin-top:8px}
 .fb-pr{font-style:normal;font-size:12px;padding:2px 8px;vertical-align:2px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:16px}
@@ -865,6 +865,7 @@ img.brand{width:22px;height:22px;flex:none;border-radius:8px;filter:none!importa
 .sp-pill img.brand{width:48px;height:48px;border-radius:50%;box-shadow:0 4px 12px -4px rgba(0,0,0,.4)!important}
 .eyebrow img.brand{width:18px;height:18px;border-radius:4px}
 
+.shimg{display:block;width:100%;max-height:46dvh;object-fit:contain;border-radius:16px;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
 /* easter egg: the brick charts (calories, the main exercise) move with the music (a gentle wave across the columns) and glow faintly in the cover's colour */
 html.groove .bricks .bks{animation:grooveBeat var(--beat,.52s) cubic-bezier(.2,.7,.3,1) infinite;animation-delay:calc(var(--bd,0s) - var(--i,0) * 30ms);transform-origin:bottom;will-change:transform}
 /* the song's colour glows around each brick's edge; the brick keeps its own colour and the theme's look */
