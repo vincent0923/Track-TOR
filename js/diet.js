@@ -8,9 +8,10 @@ function svOf(date){ const m = state.metrics[date], s = m && m.sv; return s && +
 function watchBurn(date, act){ return act; }
 
 function numVal(v){ return (v===null||v===undefined||v===""||!isFinite(+v)) ? null : +v; }
-/* one food can't be more than these (a mistyped or pasted number would otherwise swamp every chart and the G) */
-const ITEM_MAX={kcal:10000,p:1000,f:1000,c:1000,veg:50};
-function itemVal(it,k){const v=numVal(it[k]);return v==null?null:Math.min(ITEM_MAX[k],Math.max(0,v))}
+/* one food can't be more than these either way (a mistyped or pasted number would otherwise swamp every chart and the
+   G); below zero is fine: a correction row takes off what wasn't eaten (oil poured away). veg is grams, like the 400 g a day */
+const ITEM_MAX={kcal:10000,p:1000,f:1000,c:1000,veg:5000};
+function itemVal(it,k){const v=numVal(it[k]);return v==null?null:Math.min(ITEM_MAX[k],Math.max(-ITEM_MAX[k],v))}
 function f1Dec(v){ return v===null ? "–" : (Math.round(v*10)/10).toFixed(1).replace("-","−"); }
 function f0Dec(v){ return v===null ? "–" : String(Math.round(v)).replace("-","−"); }
 function escHtml(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
@@ -26,6 +27,8 @@ function dietTotals(day){
     t.kcal += itemVal(it,"kcal")||0;
     t.veg += itemVal(it,"veg")||0;
   }
+  /* corrections can't take a day below nothing */
+  for(const k in t) t[k] = Math.max(0, t[k]);
   return t;
 }
 
