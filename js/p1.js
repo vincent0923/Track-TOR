@@ -919,11 +919,12 @@ const WHY={
       T('睡够、少喝酒：两者都和肚子长肉有关。','Sleep enough, drink less: both are tied to belly fat.')],
     ref:T('Ashwell 等，Obesity Reviews（2012）：腰高比 0.5；世界卫生组织《腰围与腰臀比》报告（2008）','Ashwell et al., Obesity Reviews (2012): waist-to-height 0.5; WHO, Waist Circumference and Waist–Hip Ratio (2008)')},
   prot:{p:T('蛋白质用来修复和长肌肉。减脂时吃够，能在掉秤时保住肌肉，也更耐饿。','Protein repairs and builds muscle. Enough of it while cutting keeps muscle as the weight drops, and keeps hunger down.'),
-    items:[T('每天每公斤体重 1.6–2.2 g。','1.6–2.2 g per kg of body weight a day.'),
+    items:[T('目标用增肌减脂的标准：每天每公斤体重 1.6–2.2 g（按去脂体重每公斤 2.2 g 算，60 岁起多 10%），跟着当天的体重变；自己填了目标就用你的。','The target follows the standard for building muscle while losing fat: 1.6–2.2 g per kg of body weight a day (2.2 g per kg of lean mass, 10% more from 60), moving with the weight of the day; a target of your own wins.'),
+      T('美国膳食指南（2025–2030）给一般人的是每公斤 1.2–1.6 g：够不生病，但又减脂又练的人偏少，所以不用它。','The Dietary Guidelines for Americans (2025–2030) give 1.2–1.6 g per kg for most people: enough for health, but low for someone cutting and training, so it isn\'t used here.'),
       T('分到 3–4 餐，每餐 20–40 g。','Spread over 3–4 meals, 20–40 g each.'),
       T('练完几小时内吃一餐有蛋白质的。','A protein meal within a few hours of training.'),
       T('肉、蛋、奶、豆制品轮着吃。','Rotate meat, eggs, dairy and soy.')],
-    ref:T('Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Jäger 等，国际运动营养学会立场声明（JISSN，2017）','Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017)')}};
+    ref:T('Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Jäger 等，国际运动营养学会立场声明（JISSN，2017）；美国农业部、卫生部《美国膳食指南 2025–2030》','Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017); USDA & HHS, Dietary Guidelines for Americans 2025–2030')}};
 function whyHtml(k){const w=WHY[k];return '<div class="theory" hidden><p>'+w.p+'</p><p><b>'+T('怎么改善','What helps')+'</b></p><ol class="whyl">'+w.items.map(x=>'<li>'+x+'</li>').join("")+'</ol><p class="muted u-f12">'+T('出处：','Sources: ')+w.ref+'</p></div>'}
 function maOf(src,w){if(!src.length)return [];const x0=src[0].x;return src.filter(p=>p.x-x0>=w-1).map(p=>{let s=0,n=0;for(const q of src)if(q.x>p.x-w&&q.x<=p.x){s+=q.y;n++}return {date:p.date,x:p.x,y:s/n}})}
 function maW(m,days){const src=m.pts();return src.length?Math.max(2,Math.round((days||(dnum(today())-src[0].x+1))/4)):2}
