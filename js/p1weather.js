@@ -109,7 +109,10 @@ function wxRain(dt,noNew){const lv=WX.lv-1,D=WX.drops,m=Math.hypot(WX.gx,WX.gy),
    picked at random, and that bead no longer dries, stops for gusts or melts under a finger; tilt the phone to roll it
    in for 500 G (settings.eggs: the days it was won, once a day; coinBadges). It's lost when the bead leaves the screen
    or after two minutes */
-const WX_BUCKET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9h15l-1.8 11.2a1 1 0 0 1-1 .8H7.3a1 1 0 0 1-1-.8z"/><ellipse cx="12" cy="9" rx="7.5" ry="1.8"/><path d="M5.2 9C5.2 3.4 18.8 3.4 18.8 9"/></svg>';
+const WX_BUCKET='<svg viewBox="0 0 24 24" fill="currentColor"><defs><mask id="wxeggm"><rect width="24" height="24" fill="#fff"/><rect x="3" y="10.6" width="18" height=".9" fill="#000"/><path d="M3.2 10.2C2.4 12.6 3.6 15 6.4 15.8Q12 17.6 17.6 15.8C20.4 15 21.6 12.6 20.8 10.2" fill="none" stroke="#000" stroke-width="2.6"/><rect x="9.2" y="14.2" width="5.6" height="2.8" rx="1.4" fill="#000"/></mask></defs>'
+  +'<g mask="url(#wxeggm)"><path d="M7.4 8.6C6.6 6.6 5.4 4.1 6.5 2.9 7.5 1.9 8.9 2.9 9.5 4.5 9.9 5.6 10.6 5.5 11 4.4 11.6 2.8 13.5 2.5 13.7 3.9 13.9 5.2 12.6 5.8 13.4 6.8 14.4 7.8 16.2 7.2 17 8.6z"/><path d="M18.4 1.8c1 1.3 1.6 2.2 1.6 2.9a1.5 1.5 0 0 1-3 0c0-.8.5-1.7 1.4-2.9z"/>'
+  +'<rect x="3.6" y="8.2" width="16.8" height="2.6" rx="1.2"/><path d="M5 11.2h14l-1.5 9.6a1.3 1.3 0 0 1-1.3 1.1H7.8a1.3 1.3 0 0 1-1.3-1.1z"/></g>'
+  +'<path d="M3.2 10.2C2.4 12.6 3.6 15 6.4 15.8Q12 17.6 17.6 15.8C20.4 15 21.6 12.6 20.8 10.2" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/><rect x="9.9" y="14.8" width="4.2" height="1.6" rx=".8"/></svg>';
 function wxRealRain(){const w=wxSet(),c=wxCache();return !!(w&&c&&c.lat===w.lat&&c.lon===w.lon&&wxNow(c).fx==="rain")}
 function wxEggStart(d){if(WX.egg||WX.fx!=="rain"||!wxRealRain()||((state.settings||{}).eggs||[]).includes(today()))return;
   const k=Math.random()*4|0,x=k&1?WX.W-32:32,y=k&2?WX.H-32:32,b=document.createElement("i");b.className="wxegg";b.setAttribute("aria-hidden","true");b.innerHTML=WX_BUCKET;

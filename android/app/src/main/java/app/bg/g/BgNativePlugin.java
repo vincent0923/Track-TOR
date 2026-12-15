@@ -196,7 +196,13 @@ public class BgNativePlugin extends Plugin {
         String data = call.getString("data"), name = call.getString("name", "bG.png"), mime = call.getString("mime", "image/png");
         if (data == null || name.contains("/") || name.contains("..")) { call.reject("bad file"); return; }
         try {
-            java.io.File dir = new java.io.File(getContext().getCacheDir(), "share"); dir.mkdirs();
+            /* each share gets a folder of its own, so its address is new: share sheets keep a thumbnail per address, and
+               the same name twice a day showed the earlier picture. Older folders are cleared */
+            java.io.File root = new java.io.File(getContext().getCacheDir(), "share"); root.mkdirs();
+            java.io.File[] old = root.listFiles();
+            if (old != null) for (java.io.File o : old) { java.io.File[] in = o.listFiles(); if (in != null) for (java.io.File x : in) x.delete(); o.delete(); }
+            String sub = String.valueOf(System.currentTimeMillis());
+            java.io.File dir = new java.io.File(root, sub); dir.mkdirs();
             java.io.File f = new java.io.File(dir, name);
             try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) { out.write(android.util.Base64.decode(data, android.util.Base64.DEFAULT)); }
             android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
@@ -206,7 +212,7 @@ public class BgNativePlugin extends Plugin {
             android.content.Intent ch = android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
             String save = call.getString("save", "");
             if (save != null && !save.isEmpty() && android.os.Build.VERSION.SDK_INT >= 29) {
-                android.content.Intent si = new android.content.Intent(getContext(), SaveShot.class).putExtra("f", name).putExtra("m", mime);
+                android.content.Intent si = new android.content.Intent(getContext(), SaveShot.class).putExtra("f", name).putExtra("d", sub).putExtra("m", mime);
                 if (android.os.Build.VERSION.SDK_INT >= 34) {
                     android.app.PendingIntent pi = android.app.PendingIntent.getActivity(getContext(), 71, si, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
                     ch.putExtra(android.content.Intent.EXTRA_CHOOSER_CUSTOM_ACTIONS, new android.service.chooser.ChooserAction[]{

@@ -833,9 +833,15 @@ let shSavedOn=false;
 function nativeShare(data,name,mime){const B=window.Capacitor.Plugins.BgNative;
   if(!shSavedOn){shSavedOn=true;try{B.addListener("shareSaved",e=>{if(e&&e.ok)okTick();else toast(T("存不了，请再试一次","Couldn't save; try again"))})}catch(e){}}
   return B.share({data,name,mime,save:/^image\//.test(mime)?T("存到相册","Save to photos"):""})}
-function shareImgBind(blobOf,name){
-  $("#sheet [data-shgo]").addEventListener("click",async()=>{buzz(10);const blob=await blobOf();
-    if(IN_APP){try{await nativeShare(await blobB64(blob),name,"image/png")}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
+/* the picture to share is made ahead, while the panel sits idle (and again whenever the preview changes), so the tap
+   itself only hands it over; a tap before it's ready waits on it, the key turning meanwhile */
+function shareImgBind(blobOf,name){const btn=$("#sheet [data-shgo]"),im=$("#sheet .shimg");let job=null;
+  const prep=()=>{const p=(async()=>{const blob=await blobOf();return {blob,b64:IN_APP?await blobB64(blob):null}})();p.catch(()=>{});return p};
+  const later=()=>{job=null;(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{if(!job&&btn.isConnected)job=prep()},{timeout:1500})};
+  if(im)new MutationObserver(later).observe(im,{attributes:true,attributeFilter:["src"]});later();
+  btn.addEventListener("click",async()=>{buzz(10);btn.classList.add("busy");let r;try{r=await(job||(job=prep()))}catch(e){r=null}btn.classList.remove("busy");
+    if(!r||!r.blob){toast(T("分享不了，请再试一次","Couldn't share; try again"));return}const blob=r.blob;
+    if(IN_APP){try{await nativeShare(r.b64,name,"image/png")}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
     const file=new File([blob],name,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
     const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);okTick()})}
