@@ -69,7 +69,7 @@ window.appIcon=id=>{try{window.Capacitor.Plugins.BgNative.icon({id})}catch(e){}}
 /* its own panel under Settings › Data sources */
 if(window.p1Reg)p1Reg("hc",()=>{const S=p1Sheet("Health Connect","",'<span></span>'),box=document.createElement("div");S.q(".form-body").appendChild(box);
   const draw=async()=>{let s={available:false,granted:0};try{s=await HC.status()}catch(e){}
-    const on=hcOn()&&s.granted,about=T("同步时读最近 30 日的体重、步数、活动热量、睡眠时长、静息心率和 HRV，只补高驰和手动没记的天。断开后读进来的数据都保留。","Each sync reads the last 30 days of weight, steps, active calories, sleep, resting HR and HRV, filling only days COROS and you left empty. Disconnecting keeps what it brought in.");
+    const on=hcOn()&&s.granted,about=infoHtml("hc");
     if(on){box.innerHTML=srcHead(BRAND.hc,"Health Connect",SRC_ON(),about)+srcKeys([["data-hcsync",ICON.sync,T("现在读一次","Read now"),1],["data-hc data-hold",ICON.unlink,T("断开","Disconnect")]]);srcBind({q:x=>box.querySelector(x)});
       box.querySelector("[data-hcsync]").addEventListener("click",async()=>{buzz(8);toast(await hcFill(true)||T("没有要补的数据","Nothing to fill in"))})}
     else box.innerHTML='<p class="calc-msg">'

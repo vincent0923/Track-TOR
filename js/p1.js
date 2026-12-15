@@ -359,16 +359,9 @@ function renderTrainView(){heroCloseStale();const v=$("#v-train");v.innerHTML=fr
 /* what the engine planned: the next session of a kind (or of each kind), each exercise with its reason */
 /* ✨ on the card: one line on where the suggestion comes from, and the reasoning behind "i" (the sessions themselves are the deck) */
 function planSheet(){
-  const th=[[T('渐进超负荷','Progressive overload'),T('肌肉要一直面对比上次稍高一点的负担才会继续长。','Muscles keep growing only when the load keeps creeping above last time.')],
-    [T('双重递进','Double progression'),T('先在 5–10 次里加次数，到顶了先放慢下放（3 秒），再到顶就加一组，都到顶了才换更难的动作。自重练不能加杠铃片，就用动作难度、节奏和组数代替重量。','Add reps within 5–10 first; at the top, slow the lowering to 3 seconds, then add a set, and only then move to a harder variation. With body weight there are no plates to add, so difficulty, tempo and sets stand in for load.')],
-    [T('次数范围','Rep range'),T('每组练到接近做不动时，从低次数到高次数的增肌效果差不多（Schoenfeld 等 2017 年的荟萃分析）；5–10 次同时顾到力量。','Taken close to failure, low and high reps build similar muscle (Schoenfeld et al., 2017 meta-analysis); 5–10 reps also builds strength.')],
-    [T('训练量','Volume'),T('增肌跟每周的有效组数成正比，每个肌群每周 10 组以上更好（Schoenfeld、Ogborn、Krieger 2017）。所以每次 5–12 组，一周练几次就够。','Muscle growth tracks weekly hard sets, with 10 or more per muscle a week doing better (Schoenfeld, Ogborn & Krieger, 2017). Hence 5–12 sets a session, a few sessions a week.')],
-    [T('看前 2 次','The last 2 sessions'),T('一次的状态受睡眠和吃饭影响大，连着 2 次到顶才加、连着 2 次没达标才减；上次觉得轻松直接加，觉得很难又没达标直接减。','One session swings with sleep and food, so it takes 2 in a row at the top to step up and 2 in a row short to ease off; a session that felt easy steps up at once, and one that felt hard and fell short eases off at once.')],
-    [T('按做到的调','From what you did'),T('不用自己打分：每组都做完、最少的一组也超过目标，就算轻松，下次多加；有一组明显没做到（不到目标的七成），就算难，下次减次数或时间；其余照常加一点。','No rating to give: every set done with even the weakest above target counts as easy and adds more next time; a set well short (under 70% of the target) counts as hard and eases the reps or time back; otherwise it adds the usual step.')],
-    [T('减量','Deload'),T('连着两次没达标说明疲劳在累积，下一次组数降到六成先恢复。','Missing targets twice in a row means fatigue is piling up, so the next session drops to about 60% of the sets to recover.')]];
   openSheet('<div class="sh-h"><h3>'+T('建议练（可手动调整）','Suggested (adjust as you like)')+'</h3></div>'
     +'<div class="planlead"><p class="muted">'+T('根据你前 2 次训练的表现建议，每练完一次重新算。','Suggested from how your last 2 sessions went; it updates after every session.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
-    +'<div class="theory" hidden>'+th.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join("")+'</div>')}
+    +'<div class="theory" hidden>'+infoHtml("plan")+'</div>')}
 /* the note that what lies ahead changed, read in a glance: one big sign and one short line. Done well, the next
    session steps up; struggled, it eases off and holds steady. The reasons stay behind ✨ on the card; tap to close,
    it goes by itself after a few seconds */
@@ -432,10 +425,7 @@ function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+
   const kg=v=>(v/w).toFixed(1);
   const S=p1Sheet(T("蛋白质目标","Protein target"),'<div class="u-ai-e u-g8 row"><label class="flabel sp">'+T("每天（g）","Per day (g)")+'<input id="pg" type="number" inputmode="numeric" step="1" min="0" value="'+own+'" placeholder="'+rec+'"></label>'
     +'<button class="u-mb12 hwhy info" type="button" aria-expanded="false" aria-label="'+T("推荐范围","Recommended range")+'">'+ICON.info+'</button></div>'
-    +'<div class="theory" hidden><p><b>'+T("增肌同时减脂","Building muscle while losing fat")+'</b>'+T("每公斤体重每天 1.6–2.2 g。按你现在 "+w.toFixed(1)+" kg，是 "+Math.round(1.6*w)+"–"+Math.round(2.2*w)+" g。热量缺口越大、人越瘦，越该靠近上限。","1.6–2.2 g per kg of body weight a day. At "+w.toFixed(1)+" kg that is "+Math.round(1.6*w)+"–"+Math.round(2.2*w)+" g. The bigger the deficit and the leaner you are, the nearer the top.")+'</p>'
-    +'<p><b>'+T("灰字怎么来的","Where the grey number comes from")+'</b>'+T("用性别、年龄、身高、体重估出去脂体重，每公斤去脂体重 2.2 g，再保持在上面的范围里；60 岁以上多 10%。今天是 "+rec+" g（每公斤 "+kg(rec)+" g），体重变了每天跟着变。","Lean mass estimated from sex, age, height and weight, 2.2 g per kg of it, kept inside the range above; 10% more from 60 on. Today that is "+rec+" g ("+kg(rec)+" g/kg); it moves with your weight.")+'</p>'
-    +'<p><b>'+T("怎么吃","How to eat it")+'</b>'+T("分到 3–4 餐，每餐 20–40 g，练完那餐别落下。","Spread over 3–4 meals of 20–40 g each, including the one after training.")+'</p>'
-    +'<p class="muted">'+T("留空就用推荐值。","Leave blank to follow the recommendation.")+'</p></div>');
+    +'<div class="theory" hidden>'+infoHtml("protein",{w:w.toFixed(1),lo:Math.round(1.6*w),hi:Math.round(2.2*w),rec,kg:kg(rec)})+'</div>');
   const ib=S.q(".info"),th=S.q(".theory");ib.addEventListener("click",()=>{th.hidden=!th.hidden;ib.setAttribute("aria-expanded",!th.hidden);buzz(6)});
   S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#pg").value);if(v>0)state.settings.pg=v;else delete state.settings.pg;lsSave();S.close();renderAll();okTick()})}
 /* the ring on the Today card: a short tap steps protein → carbs → fat → veg → calories (remembered), a hold sets that
@@ -886,46 +876,7 @@ function gapV(v){return '<span style="color:'+(v>=0?'var(--good)':'var(--bad)')+
    moving average over a third of the period shown (MA(range/3), drawn only from the day its window is full), and the change is the average's. From 14 days up the
    change gets a short reading (note[0] when it rises, note[1] when it falls; less than m.flat is flat) */
 /* behind the i after a trend's reading: what the number means and what helps, with where it comes from */
-const WHY={
-  sleep:{p:T('睡眠时身体修复肌肉、巩固记忆、调节食欲激素；长期睡不够，恢复变差，也更容易多吃。分数综合了时长、深睡和醒来次数。','Sleep is when the body repairs muscle, files memories and balances appetite hormones; short sleep slows recovery and makes overeating easier. The score blends duration, deep sleep and waking.'),
-    items:[T('每天同一时间睡、同一时间起，周末也一样。','Same bedtime and wake time every day, weekends too.'),
-      T('卧室暗、凉快，不放手机。','A dark, cool bedroom, no phone.'),
-      T('白天晒太阳至少 30 分钟。','At least 30 minutes of daylight.'),
-      T('下午起不喝咖啡、浓茶。','No coffee or strong tea after midday.'),
-      T('睡前不喝酒、不吃大餐。','No alcohol or big meals before bed.'),
-      T('睡前 2–3 小时内不剧烈运动；睡前洗个热水澡。','No hard exercise in the last 2–3 hours; a hot bath before bed.'),
-      T('下午 3 点后不午睡。','No naps after 3 pm.'),
-      T('躺 20 分钟睡不着就起来，困了再回床。','Awake after 20 minutes? Get up until sleepy.')],
-    ref:T('Matthew Walker《我们为什么要睡觉》（2017）附录「健康睡眠的 12 条建议」（源自美国国立卫生研究院 NIH）','Matthew Walker, Why We Sleep (2017), appendix "Twelve tips for healthy sleep" (from the US NIH)')},
-  hrv:{p:T('HRV 是心跳间隔的细微变化，反映身体是在「应激」还是在「恢复」。越高通常恢复越好；只和自己的长期趋势比，不和别人比。','HRV is the tiny variation between heartbeats, a read on stress versus recovery. Higher usually means better recovered; compare only with your own trend.'),
-    items:[T('睡够 7–9 小时。','Sleep 7–9 hours.'),
-      T('趋势往下时减量，安排休息日。','When the trend falls, train lighter and take rest days.'),
-      T('少喝酒：一晚的酒就能压低当晚的 HRV。','Less alcohol: one evening of drinks lowers that night\'s HRV.'),
-      T('规律的有氧训练让趋势慢慢往上。','Regular aerobic training lifts the trend over time.')],
-    ref:T('欧洲心脏病学会工作组《心率变异性：测量标准》（Circulation，1996）；Plews 等，Sports Medicine（2013）','ESC/NASPE Task Force, "Heart rate variability: standards of measurement" (Circulation, 1996); Plews et al., Sports Medicine (2013)')},
-  rhr:{p:T('静息心率是安静时每分钟的心跳数。心肺越强，每跳泵血越多，静息心率越低；比平常高出 5 下以上，常是疲劳、没睡好或快要生病。','Resting heart rate is beats per minute at rest. A fitter heart pumps more per beat, so it runs lower; 5 or more above your usual often means fatigue, poor sleep or oncoming illness.'),
-    items:[T('每周 150 分钟以上中等强度有氧。','150+ minutes of moderate aerobic exercise a week.'),
-      T('偏高时减量、多睡、多喝水。','When it runs high, ease off, sleep more, drink water.'),
-      T('少喝酒、少熬夜。','Less alcohol, fewer late nights.')],
-    ref:T('美国运动医学会《ACSM 运动测试与运动处方指南》第 11 版（2021）；Buchheit，Frontiers in Physiology（2014）','American College of Sports Medicine, ACSM\'s Guidelines for Exercise Testing and Prescription, 11th ed. (2021); Buchheit, Frontiers in Physiology (2014)')},
-  wt:{p:T('每天的体重会随水分、盐、碳水和肠胃内容上下 1–2 kg，所以看 7 日均。减重时体重里还有水和糖原，脂肪要看长期趋势。','Daily weight swings 1–2 kg with water, salt, carbs and gut contents, so watch the 7-day average. Early losses include water and glycogen; fat shows in the long trend.'),
-    items:[T('每天早上起床、上完厕所后称。','Weigh every morning after the bathroom.'),
-      T('每周减体重的 0.5–1% 最能保住肌肉。','Losing 0.5–1% of body weight a week keeps the most muscle.'),
-      T('蛋白质吃够，坚持力量训练。','Enough protein, steady strength training.')],
-    ref:T('Hall 等《能量失衡对体重影响的量化》（Lancet，2011）；Helms 等，国际运动营养学会期刊 JISSN（2014）','Hall et al., "Quantification of the effect of energy imbalance on bodyweight" (Lancet, 2011); Helms et al., JISSN (2014)')},
-  waist:{p:T('腰围反映肚子里的脂肪（内脏脂肪），比体重更能说明代谢健康。腰围小于身高的一半是健康范围。','Waist reflects belly (visceral) fat and says more about metabolic health than weight. Under half your height is the healthy range.'),
-    items:[T('在肚脐高度、正常呼气后量，每次同一时间。','Measure at the navel after a normal breath out, same time each day.'),
-      T('稳定的热量缺口加力量训练，腰围会比体重先变。','A steady deficit plus strength training often moves the waist before the scale.'),
-      T('睡够、少喝酒：两者都和肚子长肉有关。','Sleep enough, drink less: both are tied to belly fat.')],
-    ref:T('Ashwell 等，Obesity Reviews（2012）：腰高比 0.5；世界卫生组织《腰围与腰臀比》报告（2008）','Ashwell et al., Obesity Reviews (2012): waist-to-height 0.5; WHO, Waist Circumference and Waist–Hip Ratio (2008)')},
-  prot:{p:T('蛋白质用来修复和长肌肉。减脂时吃够，能在掉秤时保住肌肉，也更耐饿。','Protein repairs and builds muscle. Enough of it while cutting keeps muscle as the weight drops, and keeps hunger down.'),
-    items:[T('目标用增肌减脂的标准：每天每公斤体重 1.6–2.2 g（按去脂体重每公斤 2.2 g 算，60 岁起多 10%），跟着当天的体重变；自己填了目标就用你的。','The target follows the standard for building muscle while losing fat: 1.6–2.2 g per kg of body weight a day (2.2 g per kg of lean mass, 10% more from 60), moving with the weight of the day; a target of your own wins.'),
-      T('美国膳食指南（2025–2030）给一般人的是每公斤 1.2–1.6 g：够不生病，但又减脂又练的人偏少，所以不用它。','The Dietary Guidelines for Americans (2025–2030) give 1.2–1.6 g per kg for most people: enough for health, but low for someone cutting and training, so it isn\'t used here.'),
-      T('分到 3–4 餐，每餐 20–40 g。','Spread over 3–4 meals, 20–40 g each.'),
-      T('练完几小时内吃一餐有蛋白质的。','A protein meal within a few hours of training.'),
-      T('肉、蛋、奶、豆制品轮着吃。','Rotate meat, eggs, dairy and soy.')],
-    ref:T('Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Jäger 等，国际运动营养学会立场声明（JISSN，2017）；美国农业部、卫生部《美国膳食指南 2025–2030》','Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017); USDA & HHS, Dietary Guidelines for Americans 2025–2030')}};
-function whyHtml(k){const w=WHY[k];return '<div class="theory" hidden><p>'+w.p+'</p><p><b>'+T('怎么改善','What helps')+'</b></p><ol class="whyl">'+w.items.map(x=>'<li>'+x+'</li>').join("")+'</ol><p class="muted u-f12">'+T('出处：','Sources: ')+w.ref+'</p></div>'}
+function whyHtml(k){return '<div class="theory" hidden>'+infoHtml("why."+k)+'</div>'}
 function maOf(src,w){if(!src.length)return [];const x0=src[0].x;return src.filter(p=>p.x-x0>=w-1).map(p=>{let s=0,n=0;for(const q of src)if(q.x>p.x-w&&q.x<=p.x){s+=q.y;n++}return {date:p.date,x:p.x,y:s/n}})}
 function maW(m,days){const src=m.pts();return src.length?Math.max(2,Math.round((days||(dnum(today())-src[0].x+1))/4)):2}
 function maTrend(m,days,note){const src=m.pts();if(src.length<2)return "";const all=maOf(src,maW(m,days)),win=recent(all,days),a=win[0],b=all[all.length-1];if(!a||a===b)return "";
@@ -1035,14 +986,9 @@ function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=
   const ks=Object.keys(state.diet).sort(),fs=[];if(ks.length){let c=0;for(let d=ks[0];d<today();d=ymdAdd(d,1)){const x=dietGapOf(d);if(x!=null)c+=x;fs.push({date:d,x:dnum(d),y:c/7700})}}
   let s2=head(T('达成减脂目标','To fat-loss goal'),df,'',T('日均缺口 · ','Average deficit · ')+(g==null?'–':gapV(g)+T(' kcal/日',' kcal/day')));
   s2+=fs.length>1?etaChart(fs,[fs[fs.length-1].x,fs[fs.length-1].y],df,(g||0)/7700,ft>0?ft:null,"var(--push)",1,'kg'):'<p class="empty">'+T('饮食记录还不够','Not enough food logs yet')+'</p>';
-  const th=[[T('两个数，两种依据','Two numbers, two grounds'),T('到目标体重看秤：把这段时间（默认 14 日）的 7 日均体重拟合成一条直线，照这个速度往后推。达成减脂目标看热量：按同一段时间的日均缺口，7700 kcal 约等于 1 kg 脂肪。','The goal weight follows the scale: a straight line through this period\'s (14 days by default) 7-day average weight, carried forward. The fat-loss goal follows calories: the same period\'s average deficit, about 7700 kcal to a kg of fat.')],
-    [T('体重不等于脂肪','Weight isn\'t fat'),T('秤上的数还包括水、糖原（身体存的糖，每克连着约 3 克水）、肠胃里的食物和肌肉。刚开始少吃时糖原和水先掉，秤上掉得比脂肪快；练力量长了肌肉，秤上又掉得比脂肪慢。','The scale also weighs water, glycogen (stored carbohydrate, each gram holding about 3 g of water), food in the gut and muscle. Early in a diet glycogen and water go first, so the scale drops faster than fat; building muscle makes it drop slower.')],
-    [T('为什么是 7700','Why 7700'),T('1 kg 纯脂肪约 9000 kcal；身上的脂肪组织大约 87% 是脂肪，其余是水和细胞，所以 1 kg 约 7700 kcal。','A kg of pure fat holds about 9000 kcal; body fat tissue is about 87% fat, the rest water and cells, so a kg of it is about 7700 kcal.')],
-    [T('选几日','How many days'),T('每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右。看得越短越灵敏、越容易被波动带偏；看得越长越稳、越慢反映最近的变化。14 日是两者之间的折中。','Daily weight swings about a kilo with water, salt, sleep and the menstrual cycle. A short window reacts fast but gets thrown by the swings; a long one is steadier but slower to show recent change. 14 days sits between.')],
-    [T('有多准','How accurate'),T('都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。','Both carry today\'s pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.')]];
   panelBack=etaSheet;openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+(p=>T('按过去 '+p.zh+'估算','From the last '+p.en))(spanOf(etaN||nd))+'</p>'+s1+'<div class="u-mt16"></div>'+s2
     +'<div class="planlead u-mt16"><p class="muted">'+T('两个数的依据不一样。','The two rest on different grounds.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
-    +'<div class="theory" hidden>'+th.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join("")+'</div>')}
+    +'<div class="theory" hidden>'+infoHtml("eta")+'</div>')}
 /* the fat-loss tile, both estimates: fat lost from the all-time calorie gap (7700 kcal a kg, as on the goal ring) and the
    body-fat change from the weight */
 /* the fat-loss sheet: the same two estimates as charts, one above the other on one time axis (two charts, not two y
@@ -1294,7 +1240,7 @@ const fxOwned=id=>(state.settings.buys||[]).some(b=>b&&b.id===id);
 function boxLeft(){return THEMES.filter(t=>!themeOwned(t.id)).map(th=>({th})).concat(BOX_FX.filter(f=>!fxOwned(f.id)).map(fx=>({fx})))}
 function iconSheet(){const cur=iconCur(),bal=coinTotal();
   openSheet('<div class="sh-h"><h3>'+T('App 图标','App icon')+'</h3><span class="coinchip">'+COIN+'<b class="n">'+fmt(bal)+'</b></span><button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button></div>'
-    +'<div class="theory" hidden><p>'+T('图案自己选，不跟主题走；第一张免费，其他的用 G 换，点两下买下。主屏幕上已经装好的图标不会马上变：安卓一般过一两天自己换，iPhone 要把薄g从主屏幕删掉、再重新添加一次。在薄g App 里换，桌面图标马上就变。','Pick the picture; it doesn\'t follow the theme. The first is free, the others cost G (two taps to buy). An icon already on the home screen doesn\'t change at once: Android usually swaps it within a day or two; on iPhone remove bG from the home screen and add it again. In the bG app the home-screen icon changes at once.')+'</p></div>'
+    +'<div class="theory" hidden>'+infoHtml("icons")+'</div>'
     +'<div class="icgrid">'+ICONS.map(([k,zh,en])=>{const own=iconOwned(k);return '<button class="icopt'+(own?'':' locked')+'" data-act="iconpick"'+(own?'':' data-hold')+' data-k="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+T(zh,en)+'"><img src="'+iconSrc(k)+'" alt="">'
       +(own?'':'<span class="pill pprice'+(bal>=iconPrice(k)?' ac':'')+'">'+COIN+' '+iconPrice(k)+'</span>')+'</button>'}).join("")+'</div>')}
 /* one gift box for every skin; the number on its corner is how many things are left to win, shown while there is G

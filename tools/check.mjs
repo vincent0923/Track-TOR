@@ -57,6 +57,8 @@ if(!bad)ok(js.length+" js files parse");
   if(sbad.length)fail("css: shared style files out of step with the manifest or missing data-css (run python3 tools/stamp.py): "+sbad.join(", "));else ok("shared style files and manifest in step")}
 
 /* 2d. parts: every style rule belongs to a part registered in docs/catalog/parts.json, and the parts library has them */
+try{ok(execFileSync(process.execPath,[path.join(ROOT,"tools/info-register.mjs"),"--check"],{cwd:ROOT,stdio:"pipe"}).toString().trim())}
+catch(e){fail("tools/info-register.mjs --check (the i texts in js/infodata.js): "+((e.stdout||"")+(e.stderr||"")).toString().trim())}
 try{ok(execFileSync("python3",[path.join(ROOT,"tools/parts.py"),"--check"],{cwd:ROOT,stdio:"pipe"}).toString().trim())}
 catch(e){fail("tools/parts.py --check: "+((e.stdout||"")+(e.stderr||"")).toString().trim())}
 

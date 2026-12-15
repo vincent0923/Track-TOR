@@ -110,7 +110,7 @@ function sheetStatusTxt(){let s=null;try{s=JSON.parse(localStorage.getItem(SHEET
 function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}catch(e){}
   const S=sheet(T("饮食表格","Food table"),'<label class="flabel">'+T("表格的分享链接","The table's share link")+'<span class="pastef"><input id="tu" data-sel type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="'+T("粘贴表格的分享链接","Paste your sheet's share link")+'" value="'+esc(url)+'"><button type="button" class="pastebtn" data-paste aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span></label>'
     +'<p class="calc-msg" id="ts">'+esc(sheetStatusTxt())+'</p>',
-    '<button class="btn ghost" type="button" data-pull>'+T("保存并拉取","Save and pull")+'</button>','<p>'+T("表格设成知道链接的人都能查看，要有「日期」和「食物」两列，一行一种食物。打开饮食页会自动拉，往下拉饮食页立刻拉。","Share the table so anyone with the link can view; it needs Date and Food columns, one food per row. Opening Diet pulls it; pull the Diet page down to pull now.")+'</p><p>'+T("不要告诉别人这个链接哦，不然别人会知道你每天吃什么。","Keep this link to yourself, or others can see what you eat every day.")+'</p>');
+    '<button class="btn ghost" type="button" data-pull>'+T("保存并拉取","Save and pull")+'</button>',infoHtml("table"));
   const tu=S.q("#tu"),save=()=>{const v=extractUrl(tu.value);tu.value=v;try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}};
   /* tapping the box selects the link that's there, so pasting replaces it */
   tu.addEventListener("focus",()=>setTimeout(()=>tu.select(),0));
@@ -168,8 +168,7 @@ const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function openReport(){
   const S=sheet(T("给 AI 的报告","Report for your AI"),archSwHtml(archCatsGet()),
     '<button class="btn recsave" type="button" data-exgo aria-label="'+T("导出 MD","Export MD")+'">'+DL_ICON+'<i class="aitag" aria-hidden="true">'+ICON.spark+'AI</i></button>',
-    T("导出一份 MD 文件，直接发给你自己的 AI 聊天机器人（ChatGPT、Claude、Gemini、豆包……）就行，不用另外打字：文件开头已经写好了请它当教练、评价你的记录，说出做得好的和可以加强的地方，并给接下来两周的建议。它只给 AI 读，不是备份；备份在 设定 › 备份进度。",
-      "Export an MD file and send it straight to your own AI chatbot (ChatGPT, Claude, Gemini…), nothing to type: its first lines already ask it to act as your coach, review your records, say what went well and what could be stronger, and suggest the next two weeks. It's for the AI only, not a backup; backups are in Settings › Backup."));
+    infoHtml("report"));
   archSwBind(S.q("[data-expc]"),null,true);
   S.q("[data-exgo]").addEventListener("click",()=>saveReport())}
 function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBackupTs();
@@ -179,7 +178,7 @@ function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBack
     +'<button class="u-b48 btn ghost" type="button" data-bkload aria-label="'+T("从存档恢复","Restore from archive")+'">'+UP_ICON+'</button></div>'
     +'<input type="file" accept=".csv,.md,.txt,text/csv,text/markdown,text/plain" data-bkfile hidden>'
     +(typeof cloudRows==="function"?'<p class="u-mt16 u-mb8 eyebrow">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
-    ,'<span></span>',T("训练、身体数据、饮食全在一份表格里，Excel、Numbers、Google 表格都能打开。换手机或出问题时选它恢复，旧的进度文件也能恢复。高驰授权不在里面，换手机后重新连一次高驰。","Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers or Google Sheets. Pick it to restore on a new phone or after a problem; older progress files restore too. Your COROS sign-in isn't in it; connect COROS again on a new phone."));
+    ,'<span></span>',infoHtml("backup"));
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;S.m.remove();P1_BACK=()=>openBackup(back);OPEN[b.dataset.cloud]()});
   S.q("[data-bksave]").addEventListener("click",()=>saveBackup());
   S.q("[data-bkload]").addEventListener("click",()=>S.q("[data-bkfile]").click());
@@ -308,7 +307,7 @@ const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里�
 7. No total rows needed; if you add one, write "Total" in the Food column.
 8. Share the sheet so anyone with the link can view it.`);
 function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<textarea id="aif" readonly rows="12" class="u-f13 u-lh15">'+esc(AI_FMT())+'</textarea>',
-    '<button class="btn wide" type="button" data-cp>'+T("复制","Copy")+'</button>',T("把下面这段发给帮你记饮食的 AI，它记出来的表格这里就能直接读。","Give this to the AI that logs your food; the sheet it keeps will read straight in here."));
+    '<button class="btn wide" type="button" data-cp>'+T("复制","Copy")+'</button>',infoHtml("aifmt"));
   S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;okTick();buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
 /* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.
    Each row says whether it's connected and opens its own panel; closing that panel comes back here. */
@@ -322,7 +321,7 @@ function openSources(prev){const back=prev||P1_BACK;P1_BACK=back;
     S.m.remove();P1_BACK=()=>openSources(back);OPEN[b.dataset.src]()})}
 /* COROS: connect, or sync now and sign out (two taps; with or without what it synced) */
 function openCoros(){if(!readCorosToken()){const back=P1_BACK;P1_BACK=null;promptCorosToken();P1_BACK=back;return}
-  const S=sheet(T("高驰","COROS"),srcHead(BRAND.co,T("高驰","COROS"),SRC_ON(),T("打开 App 时和点同步键时同步睡眠、HRV、静息心率、活动热量、步数和体重。断开（链条）留下同步来的数据；删除（垃圾桶）断开并清掉高驰同步来的数据，手动记的不动。两样都要长按。","Sleep, HRV, resting heart rate, active calories, steps and weight sync when the app opens and when you tap sync. Disconnect (the chain) keeps what was synced; delete (the bin) disconnects and removes what COROS synced, keeping what you logged yourself. Hold either to use it."))
+  const S=sheet(T("高驰","COROS"),srcHead(BRAND.co,T("高驰","COROS"),SRC_ON(),infoHtml("coros"))
     +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\" data-hold",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\" data-hold",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]])+syncChipsHtml(),'<span></span>');srcBind(S);syncChipsBind(S);
   S.q("[data-cosync]").addEventListener("click",()=>{S.close();p1Sync()});
   S.m.querySelectorAll("[data-co]").forEach(c=>c.addEventListener("click",()=>{const wipe=c.dataset.co==="wipe";
