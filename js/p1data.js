@@ -174,8 +174,9 @@ function waistDrop(){const z=series("waist");if(z.length<2)return 0;const last=z
 /* advanced setup: each outside service connected for the first time is worth 1000 G (settings.adv, kept in backups) */
 function advDone(k){const s=state.settings,a=s.adv=s.adv||{};if(a[k])return;a[k]=today();lsSave();
   setTimeout(()=>{toast(T("进阶设置完成 +1000 G","Advanced setup done +1000 G"));if(typeof celebrate==="function")celebrate(6,1)},600)}
+/* the rain egg (js/p1weather.js wxEggWin) shows here only once won, so it stays a surprise */
 function coinBadges(){
-  const st=state.settings,done=PROGRAM.filter(p=>state.sessions[p.sid]&&state.sessions[p.sid].done).length;
+  const st=state.settings,eggN=(st.eggs||[]).length,done=PROGRAM.filter(p=>state.sessions[p.sid]&&state.sessions[p.sid].done).length;
   /* weeks with 3+ training days, and the run of such weeks each belongs to */
   const days=Object.keys(dayMarks()).sort(),wk={};days.forEach(d=>{const k=coinWeekKey(d);wk[k]=(wk[k]||0)+1});
   let weekPts=0,run=0,weeks=0,prev=null;Object.keys(wk).sort().forEach(k=>{if(wk[k]<3){run=0;prev=k;return}
@@ -191,7 +192,7 @@ function coinBadges(){
     {k:"plan",ic:"flag",name:T("累计训练","Sessions"),what:T("累计练完 10、20、40 次","10, 20 and 40 sessions finished"),pts:(done>=10?100:0)+(done>=20?200:0)+(done>=40?400:0),have:done,unit:T("次",""),tiers:[10,20,40]},
     {k:"goal",ic:"target",name:T("达成目标","Goals reached"),what:T(mainEx().zh+"、腰围、体重、减脂，每达成一个自己设的目标","Each goal you set and reach: "+(mainEx().en||mainEx().zh)+", waist, weight, fat loss"),pts:500*[+st.p>0&&mb>=+st.p,+st.z>0&&zNow!=null&&zNow<=+st.z,+st.w>0&&wNow!=null&&wNow<=+st.w,+st.fat>0&&fatNow>=+st.fat].filter(Boolean).length,
       have:[+st.p>0&&mb>=+st.p,+st.z>0&&zNow!=null&&zNow<=+st.z,+st.w>0&&wNow!=null&&wNow<=+st.w,+st.fat>0&&fatNow>=+st.fat].filter(Boolean).length,unit:T("个",""),tiers:[1,2,3,4]},
-    {k:"adv",ic:"flag",name:T("进阶设置","Advanced setup"),what:T("每连好一项：饮食表格、Spotify","Each one you connect: food table, Spotify"),pts:1000*Object.keys(st.adv||{}).length,have:Object.keys(st.adv||{}).length,unit:T("项",""),tiers:[1,2]}]}
+    {k:"adv",ic:"flag",name:T("进阶设置","Advanced setup"),what:T("每连好一项：饮食表格、Spotify","Each one you connect: food table, Spotify"),pts:1000*Object.keys(st.adv||{}).length,have:Object.keys(st.adv||{}).length,unit:T("项",""),tiers:[1,2]}].concat(eggN?[{k:"egg",ic:"drop",name:T("雨中彩蛋","Rain egg"),what:T("下雨时把水珠滚进桶里","A raindrop rolled into the bucket while it rained"),pts:500*eggN,have:eggN,unit:T("次",""),step:1,per:500}]:[])}
 /* G earned minus G spent on themes (settings.buys) */
 /* themes taken out of the app: what was spent on them counts as given back (the records themselves stay) */
 const GONE_THEMES=new Set((typeof themeRegNow==="function"?themeRegNow():THEME_REG).gone||[]);

@@ -55,7 +55,7 @@ function wxOrient(e){if(e.beta==null||e.gamma==null)return;const rad=Math.PI/180
 function wxTiltOn(){if(wxTiltOn.done)return;const D=window.DeviceOrientationEvent;if(!D)return;
   if(typeof D.requestPermission==="function"){wxTiltOn.done=true;D.requestPermission().then(r=>{if(r==="granted")addEventListener("deviceorientation",wxOrient)}).catch(()=>{wxTiltOn.done=false})}
   else{wxTiltOn.done=true;addEventListener("deviceorientation",wxOrient)}}
-function wxApply(fx,lv){fx=fx||"none";if(fx!==WX.fx){WX.drops=[];WX.flakes=[]}WX.fx=fx;WX.lv=lv||1;
+function wxApply(fx,lv){fx=fx||"none";if(fx!==WX.fx){WX.drops=[];WX.flakes=[];wxEggEnd()}WX.fx=fx;WX.lv=lv||1;
   if(fx==="none"){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0;if(WX.cv){[WX.ctx,WX.cx].forEach(g=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,WX.cv.width,WX.cv.height)});WX.cv.hidden=WX.cs.hidden=true;WX.sSig=null}return}
   wxCanvas();WX.cv.hidden=WX.cs.hidden=false;WX.sSig=null;WX.dyn=1;WX.dirty=null;if(!window.DeviceOrientationEvent||typeof DeviceOrientationEvent.requestPermission!=="function")wxTiltOn();
   if(fx==="rain"&&!WX.drops.length){const n=[8,13,18][WX.lv-1];for(let i=0;i<n;i++)WX.drops.push(wxDrop())}
@@ -76,7 +76,7 @@ const wxY=(H,r)=>(r=r||Math.random)()<1/6?r()*H/2:H/2+r()*H/2;
 function wxGust(dt,D){if(WX.lv<3){WX.gust=null;return}const now=performance.now();if(!WX.nextGust)WX.nextGust=now+8e3+Math.random()*10e3;
   if(!WX.gust&&now>WX.nextGust){WX.gust={dir:Math.random()<.5?-1:1,x:0,v:WX.W*1.6};WX.gust.x=WX.gust.dir>0?-40:WX.W+40;WX.nextGust=now+9e3+Math.random()*12e3}
   const G=WX.gust;if(!G)return;G.x+=G.dir*G.v*dt;
-  for(let i=D.length-1;i>=0;i--){const d=D[i];if(d.melt||d.blow)continue;if(G.dir>0?d.x>G.x:d.x<G.x)continue;
+  for(let i=D.length-1;i>=0;i--){const d=D[i];if(d.melt||d.blow||d.egg)continue;if(G.dir>0?d.x>G.x:d.x<G.x)continue;
     if(Math.random()<.18)continue;                       // a few cling on
     const sp=G.dir*(420+Math.random()*520);d.slide=false;d.blow=sp;d.trail=[];
     if(d.r>3.4){const k=2+(Math.random()*2|0);for(let j=0;j<k;j++){const b=wxDrop(1+Math.random()*1.6,d.x+(Math.random()-.5)*d.r*2,d.y+(Math.random()-.5)*d.r*2);b.blow=sp*(.6+Math.random()*.7);b.lift=(Math.random()-.5)*160;D.push(b)}d.r*=.7;d.k=wxShape(d.r)}
@@ -92,16 +92,33 @@ function wxRain(dt,noNew){const lv=WX.lv-1,D=WX.drops,m=Math.hypot(WX.gx,WX.gy),
     if(d.melt){d.melt+=dt*4;if(d.melt>=1)D.splice(i,1);continue}
     if(d.blow){d.x+=d.blow*dt;d.y+=(d.lift||0)*dt+uy*30*dt;d.blow*=Math.pow(.12,dt);d.lift*=Math.pow(.2,dt);d.trail.push({x:d.x,y:d.y});if(d.trail.length>14)d.trail.shift();
       if(Math.abs(d.blow)<30){d.blow=0;d.trail=[];d.life=0}if(d.x<-30||d.x>WX.W+30||d.y<-30||d.y>WX.H+30)D.splice(i,1);continue}
-    if(!d.slide){d.life+=dt;if(d.r>4.6&&m>.3&&sliders<WX_SLIDERS[lv]&&Math.random()<dt*.9*m){d.slide=true;sliders++}
-      if(d.life>d.max){d.r-=dt*.25;if(d.r<.8)D.splice(i,1)}continue}
+    if(!d.slide){d.life+=dt;if(d.egg?m>.25:d.r>4.6&&m>.3&&sliders<WX_SLIDERS[lv]&&Math.random()<dt*.9*m){d.slide=true;sliders++}
+      if(d.life>d.max&&!d.egg){d.r-=dt*.25;if(d.r<.8)D.splice(i,1)}continue}
     if(m<.2){d.v*=.8;if(d.v<2){d.slide=false;d.life=0}continue}
     /* stop-and-go: drops stick, then let go; heavier and steeper runs faster */
     const vmax=(30+d.r*22)*m;d.v=Math.random()<dt*1.5?d.v*.15:Math.min(vmax,d.v+dt*(120+d.r*30)*m);
     const step=d.v*dt,wob=Math.sin((d.x+d.y)*.05+d.r)*.15;d.x+=ux*step-uy*wob;d.y+=uy*step+ux*wob;
     d.trail.push({x:d.x,y:d.y});if(d.trail.length>40)d.trail.shift();d.r=Math.max(3.6,d.r-step*.004);
+    if(d.egg&&wxEggIn(d)){D.splice(D.indexOf(d),1);wxEggWin();continue}
     if(WX.fx==="rain"&&Math.random()<step*.02){const b=wxDrop(.9+Math.random()*1.1,d.x-ux*d.r*1.8+(Math.random()-.5)*2,d.y-uy*d.r*1.8);b.max=6+Math.random()*10;D.push(b)}
-    for(let j=D.length-1;j>=0;j--){const o=D[j];if(o===d||o.slide||o.melt)continue;if(Math.hypot(o.x-d.x,o.y-d.y)<d.r+o.r*.8){d.r=Math.min(10,Math.hypot(d.r,o.r));D.splice(j,1);if(j<i)i--}}
-    if(d.x<-30||d.x>WX.W+30||d.y<-30||d.y>WX.H+30)D.splice(D.indexOf(d),1)}}
+    for(let j=D.length-1;j>=0;j--){const o=D[j];if(o===d||o.slide||o.melt)continue;if(Math.hypot(o.x-d.x,o.y-d.y)<d.r+o.r*.8){d.r=Math.min(10,Math.hypot(d.r,o.r));D.splice(j,1);if(j<i)i--;d.ate=(d.ate||0)+1;if(d.ate>=2)wxEggStart(d)}}
+    if(d.x<-30||d.x>WX.W+30||d.y<-30||d.y>WX.H+30)D.splice(D.indexOf(d),1)}
+  if(WX.egg&&(!D.includes(WX.egg.d)||performance.now()-WX.egg.t>120e3))wxEggEnd()}
+/* the rain's hidden game, only while it really rains where the city is (a rain effect forced on in Settings never
+   counts): a running bead that swallows two or more beads on its way down starts it. A faint bucket shows in one corner,
+   picked at random, and that bead no longer dries, stops for gusts or melts under a finger; tilt the phone to roll it
+   in for 500 G (settings.eggs: the days it was won, once a day; coinBadges). It's lost when the bead leaves the screen
+   or after two minutes */
+const WX_BUCKET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9h15l-1.8 11.2a1 1 0 0 1-1 .8H7.3a1 1 0 0 1-1-.8z"/><ellipse cx="12" cy="9" rx="7.5" ry="1.8"/><path d="M5.2 9C5.2 3.4 18.8 3.4 18.8 9"/></svg>';
+function wxRealRain(){const w=wxSet(),c=wxCache();return !!(w&&c&&c.lat===w.lat&&c.lon===w.lon&&wxNow(c).fx==="rain")}
+function wxEggStart(d){if(WX.egg||WX.fx!=="rain"||!wxRealRain()||((state.settings||{}).eggs||[]).includes(today()))return;
+  const k=Math.random()*4|0,x=k&1?WX.W-32:32,y=k&2?WX.H-32:32,b=document.createElement("i");b.className="wxegg";b.setAttribute("aria-hidden","true");b.innerHTML=WX_BUCKET;
+  b.style.left=(x-16)+"px";b.style.top=(y-16)+"px";document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add("on"));d.egg=1;d.slide=true;WX.egg={d,x,y,b,t:performance.now()}}
+function wxEggIn(d){const e=WX.egg;return !!e&&Math.hypot(d.x-e.x,d.y-e.y)<18}
+function wxEggWin(){const e=WX.egg;if(!e)return;const s=state.settings;s.eggs=(s.eggs||[]).concat(today()).slice(-400);lsSave();
+  e.b.classList.add("win");if(typeof buzz==="function")buzz(30);
+  setTimeout(()=>{toast(T("彩蛋 +500 G","Easter egg +500 G"));if(typeof celebrate==="function")celebrate(6,1)},350);wxEggEnd(1200)}
+function wxEggEnd(ms){const e=WX.egg;if(!e)return;WX.egg=null;if(e.d)e.d.egg=0;setTimeout(()=>{e.b.classList.remove("on");setTimeout(()=>e.b.remove(),450)},ms||0)}
 /* a closed smooth path through the bead's outline; running beads stretch into a teardrop behind them */
 function wxPath(g,d,run){const n=d.k.length;const pts=d.k.map((k,i)=>{const a=i/n*Math.PI*2;let x=Math.cos(a)*d.r*k,y=Math.sin(a)*d.r*k;
     if(y>0)y*=1.1;else y*=run?1.7:.92;if(run&&y<0)x*=1+y/(d.r*3.2);return [x,y]});
@@ -158,7 +175,7 @@ function wxLand(f){const r=1.6+f.r*.6,D=WX.drops,hit=D.find(d=>!d.slide&&!d.melt
   if(into){into.r=Math.min(9,Math.hypot(into.r,r));into.k=wxShape(into.r);into.life=0}else D.push(wxDrop(r,f.x,f.y))}
 /* tapping melts what's under the finger; the tap itself still reaches the page */
 document.addEventListener("pointerdown",e=>{if(WX.fx==="none")return;if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")wxTiltOn();
-  const x=e.clientX,y=e.clientY;WX.drops.forEach(d=>{if(!d.melt&&Math.hypot(d.x-x,d.y-y)<d.r+16)d.melt=.01});
+  const x=e.clientX,y=e.clientY;WX.drops.forEach(d=>{if(!d.melt&&!d.egg&&Math.hypot(d.x-x,d.y-y)<d.r+16)d.melt=.01});
   WX.flakes.forEach(f=>{if(!f.melt&&Math.hypot(f.x-x,f.y-y)<f.r+18)f.melt=.01})},{capture:true,passive:true});
 /* smooth sprite-cached weather loop: keeps flowing at ~30fps during Cover Flow scroll/touch without pausing,
    and uses dirty-rect clearing on the dynamic rain layer to save GPU bandwidth */
