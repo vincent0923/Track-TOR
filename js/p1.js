@@ -589,9 +589,10 @@ function wkMon(d){return ymdAdd(d,-((dateObj(d).getDay()+6)%7))}
 /* one brick is a round amount (1, 2, 2.5, 5 × a power of ten) so no column passes 9 bricks, however big the number */
 function brickUnit(mx){for(let e=1;e<1e12;e*=10)for(const s of [1,2,2.5,5]){const u=s*e;if(!(mx/u>9))return u}return 1e12}
 function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],dec=M.dec,S=mainStats(R);
-  const lab=R?T('过去 '+R+' 日','Last '+R+' days'):T('有史以来','All time'),f=v=>(+v).toFixed(dec);
+  /* the whole history reads as the days it covers, from the first record to today */
+  const N=R||dnum(today())-dnum(S.from)+1,lab=T('过去 '+N+' 日','Last '+N+' days'),f=v=>(+v).toFixed(dec);
   const rate=S.per!=null?(S.per<1.5?T('每天 +'+f(1/S.per)+' '+u,'+'+f(1/S.per)+' '+u+' a day'):T('平均 '+Math.round(S.per)+' 日 +1','+1 every '+Math.round(S.per)+' days')):S.dir<0?T('在下降','Going down'):S.days.length>=3?T('持平','Holding'):'';
-  const head='<span class="tl">'+mIco("pull","var(--pull)")+mainName()+' · '+lab+gestHtml(1)+'</span>'
+  const head='<span class="tl">'+mIco("freq","var(--pull)")+mainName()+' · '+lab+gestHtml(1)+'</span>'
     +'<span class="tv">'+(S.top!=null?f(S.top)+'<small>'+u+'</small>':'–')+'</span>'
     +'<span class="td'+(S.dir>0?' u-c-good"':S.dir<0?' u-c-bad"':' muted"')+'>'+[S.total!=null&&S.days.length?T('共 '+fmt(S.total)+' '+u,fmt(S.total)+' '+u+' in all'):'',rate].filter(Boolean).join(' · ')+(S.days.length?'':T('这段时间还没有记录','Nothing logged in this time'))+'</span>';
   let body='';const foot=(a,unit,b)=>'<div class="row muted bkf"><span>'+a+'</span><span class="u-tc sp"><i class="u-bg-pull kd"></i>= '+unit+' '+u+'</span><span>'+b+'</span></div>';
