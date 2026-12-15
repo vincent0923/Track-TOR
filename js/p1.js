@@ -574,6 +574,11 @@ function knobHtml(opts,cur,attr,label){const n=opts.length,i=Math.max(0,opts.fin
    average to add one rep (from the trend of the best set per session); the bricks are each day's best set */
 const MAIN_VIEWS=[7,14,30,60,0];
 let mainView=2;try{const v=localStorage.getItem(PK+"mainr");if(v!==null&&+v>=0&&+v<MAIN_VIEWS.length)mainView=+v}catch(e){}
+/* a stretch of days as words: N days, or past 999 days years to one decimal. Every "all time" in the app reads as the
+   days it really covers (from the first record to today), never as "all time" */
+function spanOf(n){n=Math.max(1,Math.round(n));const y=+(n/365.25).toFixed(1);return n>999?{zh:y+' 年',en:y+' years'}:{zh:n+' 日',en:n+' days'}}
+function lastLab(n){const p=spanOf(n);return T('过去 '+p.zh,'Last '+p.en)}
+function daysSince(d){return d?dnum(today())-dnum(d)+1:1}
 function mainStats(R){const m=mainEx(),t=today(),sets=m.custom?[]:setsOfMove(m.id),man={};
   Object.values(state.metrics).forEach(r=>{const v=r.date&&mainManualOf(r);if(v!=null)man[r.date]=+v});
   const dates=sets.map(x=>x[0]).concat(Object.keys(man)).sort(),first=dates[0]||t,from=R?ymdAdd(t,-(R-1)):first;
@@ -589,8 +594,7 @@ function wkMon(d){return ymdAdd(d,-((dateObj(d).getDay()+6)%7))}
 /* one brick is a round amount (1, 2, 2.5, 5 × a power of ten) so no column passes 9 bricks, however big the number */
 function brickUnit(mx){for(let e=1;e<1e12;e*=10)for(const s of [1,2,2.5,5]){const u=s*e;if(!(mx/u>9))return u}return 1e12}
 function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],dec=M.dec,S=mainStats(R);
-  /* the whole history reads as the days it covers, from the first record to today */
-  const N=R||dnum(today())-dnum(S.from)+1,lab=T('过去 '+N+' 日','Last '+N+' days'),f=v=>(+v).toFixed(dec);
+    const lab=lastLab(R||daysSince(S.from)),f=v=>(+v).toFixed(dec);
   const rate=S.per!=null?(S.per<1.5?T('每天 +'+f(1/S.per)+' '+u,'+'+f(1/S.per)+' '+u+' a day'):T('平均 '+Math.round(S.per)+' 日 +1','+1 every '+Math.round(S.per)+' days')):S.dir<0?T('在下降','Going down'):S.days.length>=3?T('持平','Holding'):'';
   const head='<span class="tl">'+mIco("freq","var(--pull)")+mainName()+' · '+lab+gestHtml(1)+'</span>'
     +'<span class="tv">'+(S.top!=null?f(S.top)+'<small>'+u+'</small>':'–')+'</span>'
@@ -918,7 +922,7 @@ function whyHtml(k){const w=WHY[k];return '<div class="theory" hidden><p>'+w.p+'
 function maOf(src,w){if(!src.length)return [];const x0=src[0].x;return src.filter(p=>p.x-x0>=w-1).map(p=>{let s=0,n=0;for(const q of src)if(q.x>p.x-w&&q.x<=p.x){s+=q.y;n++}return {date:p.date,x:p.x,y:s/n}})}
 function maW(m,days){const src=m.pts();return src.length?Math.max(2,Math.round((days||(dnum(today())-src[0].x+1))/4)):2}
 function maTrend(m,days,note){const src=m.pts();if(src.length<2)return "";const all=maOf(src,maW(m,days)),win=recent(all,days),a=win[0],b=all[all.length-1];if(!a||a===b)return "";
-  const span=days?days+T(' 日',' days'):T('全部','all time'),nd=days||(dnum(today())-src[0].x+1),d=b.y-a.y,dr=Math.round(d);
+  const nd=days||(dnum(today())-src[0].x+1),sp=spanOf(nd),span=T(sp.zh,sp.en),d=b.y-a.y,dr=Math.round(d);
   if(Math.abs(d)<m.flat)return '<span class="td muted">'+span+T(' 持平',' flat')+'</span>';
   const good=(d>0)===!!m.up;return '<span class="td" style="color:'+(good?"var(--good)":"var(--bad)")+'">'+(d>0?"↑ ":"↓ ")+Math.abs(dr)+' '+m.unit+' · '+span+(note&&nd>=14?T('，',', ')+m.note[d>0?0:1]:'')+'</span>'}
 function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
@@ -939,7 +943,7 @@ function trainCount(n){const from=ymdAdd(today(),-(n-1)),t=today(),xs={};let c=0
   Object.values(state.dayx||{}).forEach(x=>{if(x&&inR(x.date))xs[x.date]=(xs[x.date]||0)+sets(x.xs)});
   return c+Object.values(xs).filter(v=>v>10).length}
 const CYC={
-  dgap:{ns:[3,7,14,30,60,90,0],def:7,pct:1,first:()=>Object.keys(state.diet).sort()[0],lab:n=>n?T('过去 '+n+' 日','Last '+n+' days'):T('有史以来','All time'),
+  dgap:{ns:[3,7,14,30,60,90,0],def:7,pct:1,first:()=>Object.keys(state.diet).sort()[0],lab:n=>lastLab(n||daysSince(CYC.dgap.first())),
     /* the period on a line of its own under the name; the daily average, the fat it comes to and (cycChart) the share of
        days in a deficit, all three figures the same size */
     per:1,val:n=>{const a=gapAvgN(n);return a==null?'–':'<small class="lead">'+T('日均','Daily')+'</small><span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>kcal</small>'},
@@ -1029,7 +1033,7 @@ function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=
     [T('为什么是 7700','Why 7700'),T('1 kg 纯脂肪约 9000 kcal；身上的脂肪组织大约 87% 是脂肪，其余是水和细胞，所以 1 kg 约 7700 kcal。','A kg of pure fat holds about 9000 kcal; body fat tissue is about 87% fat, the rest water and cells, so a kg of it is about 7700 kcal.')],
     [T('选几日','How many days'),T('每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右。看得越短越灵敏、越容易被波动带偏；看得越长越稳、越慢反映最近的变化。14 日是两者之间的折中。','Daily weight swings about a kilo with water, salt, sleep and the menstrual cycle. A short window reacts fast but gets thrown by the swings; a long one is steadier but slower to show recent change. 14 days sits between.')],
     [T('有多准','How accurate'),T('都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。','Both carry today\'s pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.')]];
-  panelBack=etaSheet;openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+(etaN?T('按过去 '+etaN+' 日估算','From the last '+etaN+' days'):T('按有史以来估算','From all time'))+'</p>'+s1+'<div class="u-mt16"></div>'+s2
+  panelBack=etaSheet;openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+(p=>T('按过去 '+p.zh+'估算','From the last '+p.en))(spanOf(etaN||nd))+'</p>'+s1+'<div class="u-mt16"></div>'+s2
     +'<div class="planlead u-mt16"><p class="muted">'+T('两个数的依据不一样。','The two rest on different grounds.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
     +'<div class="theory" hidden>'+th.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join("")+'</div>')}
 /* the fat-loss tile, both estimates: fat lost from the all-time calorie gap (7700 kcal a kg, as on the goal ring) and the
@@ -1040,7 +1044,7 @@ function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=
 let bfR=0;
 function fatSeries(){const ks=Object.keys(state.diet).sort(),out=[];if(!ks.length)return out;let c=0;for(let d=ks[0];d<today();d=ymdAdd(d,1)){const g=dietGapOf(d);if(g!=null)c+=g;out.push({date:d,x:dnum(d),y:-c/7700})}return out}
 function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(),t=dnum(today()),cut=p=>bfR?p.filter(q=>q.x>=t-bfR):p,a=cut(A),b=cut(B);
-  const span=a.length?a[a.length-1].x-a[0].x+1:0,lab=bfR?T('过去 '+bfR+' 日','Last '+bfR+' days'):T('全部','All time')+(span>0?T('（'+fmt(span)+' 日）',' ('+fmt(span)+' days)'):'');
+  const span=a.length?a[a.length-1].x-a[0].x+1:0,lab=lastLab(bfR||span);
   const base=(P,p)=>{if(!p.length)return 0;const i=P.indexOf(p[0]);return i>0?P[i-1].y:0};
   const one=(pts,b0,col,u,name,avg)=>{if(pts.length<2)return '<p class="eyebrow">'+name+'</p><p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
     const W=340,H=150,pad=14,ys=pts.map(q=>q.y),lo=Math.min(...ys),hi=Math.max(...ys),Y=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
@@ -1106,7 +1110,7 @@ function recent(pts,days){const t=dnum(today());return days?pts.filter(p=>p.x>t-
 /* bare: the period is said elsewhere (a tile's "last 30 days" line), so only the change */
 function deltaOf(m,pts,days,bare){days=days==null?30:days;if(pts.length<2)return "";const win=recent(pts,days),last=pts[pts.length-1],ref=win.length?win[0]:null;
   if(!ref||ref===last)return "";
-  const span=days?days+T(' 日',' days'):T('全部','all time');
+  const sp=spanOf(days||dnum(today())-pts[0].x+1),span=T(sp.zh,sp.en);
   const d=last.y-ref.y;if(Math.abs(d)<(m.dec?.05:.5))return '<span class="td muted">'+(bare?T('持平','Flat'):span+T(' 持平',' flat'))+'</span>';
   const good=(d>0)===!!m.up;return '<span class="td" style="color:'+(good?"var(--good)":"var(--bad)")+'">'+(d>0?"↑ ":"↓ ")+Math.abs(d).toFixed(m.dec)+' '+m.unit+(bare?'':' · '+span)+'</span>'}
 /* privacy: a tap on the goal card's head flips it; the back shows BMI and waist-to-height instead of weight and
@@ -1206,7 +1210,7 @@ function mVal(m,p){return m.val?m.val(p):p.y.toFixed(m.dec)}
 function metricSheet(k){const m=METRICS.find(x=>x.k===k);
   const draw=()=>{const src=m.pts(),all=m.ma?maOf(src,m._w=maW(m,chartRange)):src,pts=recent(all,chartRange),last=m.ma?src[src.length-1]:all[all.length-1],W=340,H=200,pad=14;
     const raw=m.ma?recent(src,chartRange):m.raw?recent(m.raw(),chartRange):null,ax=m.ma?raw:pts;
-    const hf=m.head?m.head(chartRange?all.filter(p=>p.x>=dnum(today())-chartRange):all):null,nd=ax.length?dnum(today())-ax[0].x+1:0,lab=chartRange?T('过去 '+chartRange+' 日','Last '+chartRange+' days'):T('全部','All time')+(nd>0?T('（'+fmt(nd)+' 日）',' ('+fmt(nd)+' days)'):'');
+    const hf=m.head?m.head(chartRange?all.filter(p=>p.x>=dnum(today())-chartRange):all):null,nd=ax.length?dnum(today())-ax[0].x+1:0,lab=lastLab(chartRange||nd);
     const gv=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(raw?raw.map(p=>p.y):[]).concat(gv>0?[gv]:[]).concat(m.zero?[0]:[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=ax.length?ax[0].x:0,px1=ax.length?ax[ax.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw'+(m.ma?' faint':'')+'" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+(m.zero?(p.y>=0?'var(--good)':'var(--bad)'):m.c)+'"></i>').join(""):'';
     const ticks=ax.length>1?[hi,m.zero?0:(hi+lo)/2,lo].map(v=>'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
