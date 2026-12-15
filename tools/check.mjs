@@ -3,9 +3,11 @@
    2. parses every js file for syntax errors, and checks css/p1.css keeps to the size scale (tools/scale.mjs)
    3. opens the app in a headless browser (Playwright) with made-up data (tools/demo.cjs), goes through the three pages,
       today's day sheet, a training session in the focus page and the full music player, and fails on any page error.
+   4. opens it again on a 320-wide phone with the font at 130% and on an opened foldable (tools/devices.mjs --quick), and
+      fails on text cut off, lines drawn over each other or a page wider than the screen.
    Serves the repo itself on a free port; needs no other server. Without Playwright, step 3 is skipped with a warning
    (say so in the PR). Exit code 0 = all passed. */
-import {execFileSync} from "node:child_process";
+import {execFileSync,spawnSync} from "node:child_process";
 import {createRequire} from "node:module";
 import fs from "node:fs";
 import http from "node:http";
@@ -83,4 +85,7 @@ await step("focus page: tick, add a set, leave",async()=>{await pg.evaluate(()=>
 await step("full music player",async()=>{await pg.evaluate(()=>{SP.demo=false;SP.free=true;SP.st={title:"Song",artist:"Artist",dur:200000,pos:1000,playing:true,vol:50};SP.at=Date.now();spPaint();spOpen()});
   await pg.waitForTimeout(400);await pg.evaluate(()=>closeSheet(true))});
 await b.close();server.close();
+/* narrow phone with the font turned up, and an opened foldable: nothing cut off, squeezed or wider than the screen */
+{const r=spawnSync(process.execPath,[path.join(ROOT,"tools/devices.mjs"),"--quick"],{encoding:"utf8"});
+  if(r.status===0)ok("other phones (tools/devices.mjs)");else fail("other phones (tools/devices.mjs: run it with a folder to see the pictures)\n"+(r.stdout+r.stderr).trimEnd())}
 console.log(bad?"\n"+bad+" problem(s): fix before committing.":"\nAll checks passed.");process.exit(bad?1:0);

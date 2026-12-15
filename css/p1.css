@@ -542,8 +542,8 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .addrow{display:flex;justify-content:flex-end;margin-top:8px}
 /* progress tiles in edit mode */
 .tile.plain{align-content:start}
-.tile.eta{aspect-ratio:1;gap:8px}
-.tile.cyc{aspect-ratio:1;align-content:start}
+.tile.eta{aspect-ratio:1;gap:8px;display:flex;flex-direction:column}
+.tile.cyc{aspect-ratio:1;display:flex;flex-direction:column;gap:2px}
 .tile.cyc .tchart{margin-top:auto}
 .tile.cyc .tchart.tpct{display:block;margin-top:0}
 .tile .tper{font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}.tile .tv small.lead{margin:0 4px 0 0}.tile .tpct .tv.good{color:var(--good)}
@@ -1244,7 +1244,7 @@ label:has(>select),.field:has(select){cursor:pointer}
 /* a metric's panel: the head switches the period; the chart has its scale and, under a finger, a line and a dot */
 .mhead{cursor:pointer;-webkit-user-select:none;user-select:none;margin-bottom:8px;min-height:84px;border-radius:12px}
 .mhead:active{opacity:.75}
-.mhead.hasside{position:relative}.mside{position:absolute;right:0;top:20px;display:flex;flex-direction:column;align-items:flex-end;text-align:right;pointer-events:none}.mside .big.good{color:var(--good)}.mside span{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.mhead.hasside{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}.mhead.hasside>*{grid-column:1}.mhead.hasside>.mside{grid-column:2;grid-row:2/span 2}.mside{display:flex;flex-direction:column;align-items:flex-end;text-align:right;pointer-events:none}.mside .big.good{color:var(--good)}.mside span{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .mchart{touch-action:none;-webkit-user-select:none;user-select:none}
 .mchart .mtick{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--line);pointer-events:none}
 .mchart .mtick b{position:absolute;left:0;top:-15px;font:600 10px/1 var(--num);color:var(--muted);background:var(--card);padding:1px 4px 1px 0}
@@ -1489,6 +1489,11 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .mp-del{flex:none}
 /* a tile's title and figures stay on one line; anything too long ends in … instead of pushing the card wider */
 :is(.tile,.mcard) :is(.tl,.tv){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* a half-width tile on a narrow phone or with the phone's font turned up: lines wrap and the tile grows instead of cutting
+   text short or squeezing lines into each other (the square tiles are flex columns: a grid kept them square and squeezed
+   the rows) */
+.tile :is(.tl,.tv,.tper,small){min-height:min-content}
+.tile:not(.wide) :is(.tl,.tv),.tile.cyc .tv,.tile .etar>small{white-space:normal;overflow-wrap:anywhere}
 .mp-row small{color:var(--muted);font-size:13px;font-weight:600}
 .mp-row small svg{width:16px;height:16px;vertical-align:-3px}
 .mp-new{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 4px;color:var(--ac);font-size:15px;font-weight:700}

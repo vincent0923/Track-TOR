@@ -51,6 +51,7 @@ public class MainActivity extends BridgeActivity {
         /* an app doesn't zoom: no pinch, no double-tap zoom, no zoom buttons (the page's viewport says the same) */
         WebSettings ws = wv.getSettings();
         ws.setSupportZoom(false); ws.setBuiltInZoomControls(false); ws.setDisplayZoomControls(false);
+        textZoom();
         /* Spotify plays inside the page (Web Playback SDK, an iframe from sdk.scdn.co with its own cookies): sound may
            start from a Web API call rather than a touch. Its DRM (protected media) is granted by Capacitor's own
            BridgeWebChromeClient, which allows every request that isn't the camera or microphone */
@@ -76,10 +77,17 @@ public class MainActivity extends BridgeActivity {
         lp.preferredRefreshRate = best.getRefreshRate();
         getWindow().setAttributes(lp);
     }
+    /* the page's text follows the phone's font size, up to 130%: past that the big numbers (the focus page's count, a
+       chart's head) no longer fit a phone screen. tools/devices.mjs checks every page at 130% */
+    private void textZoom() {
+        float f = getResources().getConfiguration().fontScale;
+        getBridge().getWebView().getSettings().setTextZoom(Math.round(Math.max(0.85f, Math.min(f, 1.3f)) * 100));
+    }
     @Override
     public void onResume() {
         super.onResume();
         fastest();
+        textZoom();
         /* the page shows its own lyrics subtitles while it's on screen; the ones over other apps wait */
         LyricOverlay.INSTANCE.front(this, true);
     }
