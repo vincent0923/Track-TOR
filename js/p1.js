@@ -844,8 +844,8 @@ const METRICS=[
   {k:"pull",get name(){return mainName()},get unit(){return mainUnit()},c:"var(--pull)",up:1,wide:1,pts:()=>mainSeries(),get dec(){return /km|kg/.test(mainEx().unit)?1:0},rec:"rec:pullups",
     /* the figure is the best single set or effort of the period, and says so */
     head(p){if(!p.length)return null;const m=METRICS[0],b=Math.max(...p.map(q=>q.y)),all=m.pts();return {big:(+b).toFixed(m.dec)+'<small>'+m.unit+'</small><small>'+T('（单组最高）',' (best set)')+'</small>',delta:deltaOf(m,all,chartRange)}}},
-  {k:"wt",why:"wt",name:T("体重","Weight"),unit:"kg",c:"var(--push)",up:0,pts:()=>avg7(wtMerged()),raw:()=>wtMerged(),dec:1,sub:T("7 日均","7-day avg"),rec:"rec:weight",sync:1},
-  {k:"waist",why:"waist",name:T("腰围","Waist"),sub:T("最近","latest"),unit:"cm",c:"var(--ac-text)",up:0,pts:()=>series("waist"),dec:1,rec:"rec:waist"},
+  {k:"wt",why:"wt",name:T("体重","Weight"),unit:"kg",c:"var(--push)",up:0,pts:()=>avg7(wtMerged()),raw:()=>wtMerged(),dec:1,sub:T("7 日均","7-day avg"),per:1,rec:"rec:weight",sync:1},
+  {k:"waist",why:"waist",name:T("腰围","Waist"),sub:T("最近","latest"),per:1,unit:"cm",c:"var(--ac-text)",up:0,pts:()=>series("waist"),dec:1,rec:"rec:waist"},
   {k:"sleep",ma:1,flat:3,note:[T("睡得越来越好了","sleeping better and better"),T("请注意提高睡眠质量","look after your sleep")],why:"sleep",sub:T("上次","last night"),name:T("睡眠","Sleep"),unit:T("分","pts"),head:()=>{const src=series("sleep");if(!src.length)return null;const t0=dnum(today()),r=chartRange?src.filter(q=>q.x>=t0-chartRange):src;if(!r.length)return null;const nd=chartRange||t0-src[0].x+1,av=Math.round(r.reduce((a,q)=>a+q.y,0)/r.length);
     return {big:'<small class="lead">'+T('上次睡眠','Last night')+'</small>'+fmt(Math.round(src[src.length-1].y))+'<small>'+T('分','pts')+'</small><small>'+T('（'+fmt(nd)+' 日平均 '+fmt(av)+' 分）',' ('+fmt(nd)+'-day avg '+fmt(av)+')')+'</small>',delta:maTrend(sleepM(),chartRange,1)}},c:"var(--sleep)",up:1,pts:()=>series("sleep"),dec:0,rec:"sync"},
   {k:"hrv",ma:1,flat:3,note:[T("恢复能力在提升","recovering better"),T("请多休息恢复","rest and recover")],why:"hrv",sub:T("最近","latest"),name:"HRV",unit:"ms",c:"#38BDF8",up:1,pts:()=>series("hrv"),dec:0,rec:"sync"},
@@ -1088,11 +1088,12 @@ function lineSvg(pts,W,H,col,cls,pad,rng,xr,avg,zero){pad=pad||4;if(pts.length<2
 function recent(pts,days){const t=dnum(today());return days?pts.filter(p=>p.x>t-days):pts}
 /* the change over the period shown: the latest value against the first one inside the same window the chart draws
    (recent()), so the arrow always agrees with the line */
-function deltaOf(m,pts,days){days=days==null?30:days;if(pts.length<2)return "";const win=recent(pts,days),last=pts[pts.length-1],ref=win.length?win[0]:null;
+/* bare: the period is said elsewhere (a tile's "last 30 days" line), so only the change */
+function deltaOf(m,pts,days,bare){days=days==null?30:days;if(pts.length<2)return "";const win=recent(pts,days),last=pts[pts.length-1],ref=win.length?win[0]:null;
   if(!ref||ref===last)return "";
   const span=days?days+T(' 日',' days'):T('全部','all time');
-  const d=last.y-ref.y;if(Math.abs(d)<(m.dec?.05:.5))return '<span class="td muted">'+span+T(' 持平',' flat')+'</span>';
-  const good=(d>0)===!!m.up;return '<span class="td" style="color:'+(good?"var(--good)":"var(--bad)")+'">'+(d>0?"↑ ":"↓ ")+Math.abs(d).toFixed(m.dec)+' '+m.unit+' · '+span+'</span>'}
+  const d=last.y-ref.y;if(Math.abs(d)<(m.dec?.05:.5))return '<span class="td muted">'+(bare?T('持平','Flat'):span+T(' 持平',' flat'))+'</span>';
+  const good=(d>0)===!!m.up;return '<span class="td" style="color:'+(good?"var(--good)":"var(--bad)")+'">'+(d>0?"↑ ":"↓ ")+Math.abs(d).toFixed(m.dec)+' '+m.unit+(bare?'':' · '+span)+'</span>'}
 /* privacy: a tap on the goal card's head flips it; the back shows BMI and waist-to-height instead of weight and
    waist (same rings, same progress), so the page can be shown or shared; remembered in PK+"priv" */
 let goalPriv=false;try{goalPriv=localStorage.getItem(PK+"priv")==="1"}catch(e){}
@@ -1139,9 +1140,13 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
     const ch=pts.length>1,tag=ch||m.plain?'div':'button';
     if(CYC[m.k]){const op=!m.plain;return '<'+(op?'button':'div')+' class="tile cyc"'+(op?' data-act="metric"':'')+' data-k="'+m.k+'"><span class="dgh" data-act="cyc" data-k="'+m.k+'" role="button" aria-label="'+T('换天数','Change the period')+'">'+cycHead(m)+'</span>'+cycChart(m,cycCur(m.k))
       +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+(op?'button':'div')+'>'}
-    return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'"><span class="tl">'+mIco(m.k,m.c)+m.name+(m.sub?' · '+m.sub:'')+'</span>'
+    return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'">'+(m.per
+        /* weight and waist: the name, the period on its own line, what the figure is in small type before it, then the change */
+        ?'<span class="tl">'+mIco(m.k,m.c)+m.name+'</span><span class="tper">'+T('过去 30 日','Last 30 days')+'</span><span class="tv">'+(last?'<small class="lead">'+m.sub+'</small>'+(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
+          +(last?deltaOf(m,all,30,1):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>')
+        :'<span class="tl">'+mIco(m.k,m.c)+m.name+(m.sub?' · '+m.sub:'')+'</span>'
       +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
-      +(m.plain?'':m.ma?maTrend(m,30,0):m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>')
+      +(m.plain?'':m.ma?maTrend(m,30,0):m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>'))
       +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark",0,0,0,m.ma||m.raw)+'</span>':'')
       +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+tag+'>'}).join("");
   v.innerHTML=goalsHtml()+'<div class="bento'+(tileEdit?' editing':'')+'">'+tiles+'</div>'
