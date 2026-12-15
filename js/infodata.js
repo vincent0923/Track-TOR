@@ -389,10 +389,10 @@ window.INFO_BUILT={
     "断开"
    ],
    "zh": [
-    "每次同步读最近 60 日的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算。断开（链条）要点两下，Strava 算进来的运动会去掉。"
+    "每次同步读最近 60 日的运动，算进每天的消耗：普通运动七折，散步、徒步、瑜伽五折，有功率计的骑行全算。连着高驰时，高驰手表记的运动不重复算。断开要长按，Strava 算进来的运动会去掉。"
    ],
    "en": [
-    "Each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting (the chain) takes two taps and takes Strava's workouts out of the burn."
+    "Each sync reads the last 60 days of workouts into each day's burn: workouts at 70%, walks, hikes and yoga at 50%, power-meter rides in full. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting needs a long press and takes Strava's workouts out of the burn."
    ]
   },
   "hc": {
