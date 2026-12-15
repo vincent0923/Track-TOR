@@ -8,7 +8,8 @@ def bgVer = (file("../../index.html").text =~ /id="ver"[^>]*>v([^<]+)</)[0][1]
    and a package that won't install: refuse to build until the history is complete */
 if ("git rev-parse --is-shallow-repository".execute(null, file("../..")).text.trim() == "true")
     throw new GradleException("Shallow clone: the version code would be too low. Run: git fetch --unshallow origin")
-def bgCode = "git rev-list --count HEAD".execute(null, file("../..")).text.trim().toInteger()
+/* plus 10000: a build with a higher code was once installed from elsewhere, so the count alone no longer installed over it */
+def bgCode = "git rev-list --count HEAD".execute(null, file("../..")).text.trim().toInteger() + 10000
 
 /* the app's own signing key (~/.bgc/keystore.properties: storeFile, storePassword, keyAlias, keyPassword; kept out
    of the repository). Debug and release both use it, so any build installs over any other; without it the build
