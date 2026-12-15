@@ -401,8 +401,7 @@ function drawTrain(t){const {out,xs}=finToday(t),K=shColors(),d=dateObj(t),W=108
   return cv}
 function finShare(t){t=t||today();const back=$("#sheet").classList.contains("on")&&$("#sheetBody").dataset.day===t;
   const name=T("训练","training")+"-"+t+".png",blobOf=()=>new Promise(res=>drawTrain(t).toBlob(res,"image/png"));
-  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+'</div><img class="shimg" alt="">'
-    +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+SHGO()+'</div><img class="shimg" alt="">');
   if(back)SHEET_UP=()=>p1OpenDay(t);
   const paint=()=>{$("#sheet .shimg").src=drawTrain(t).toDataURL("image/jpeg",.85)};paint();shWallBind(paint);shareImgBind(blobOf,name)}
 
@@ -768,10 +767,9 @@ function drawShare(d,burn){const day=state.diet[d]||{},items=day.items||[],tt=di
   tx(T("薄g","bG"),W-P,H-44,"700 26px "+F,K.muted,"right",.8);return cv}
 async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!=="0"}catch(e){}
   const name=T("饮食","food")+"-"+d+".png",blobOf=()=>new Promise(res=>drawShare(d,burn).toBlob(res,"image/png"));
-  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+'</div>'
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+SHGO()+'</div>'
     +'<img class="shimg" alt="">'
-    +'<div class="u-mt12 setlist"><button class="opt" type="button" data-shb role="switch" aria-checked="'+burn+'"><span class="sp">'+T('带上消耗和缺口','Include burn and deficit')+'</span><span class="sw" aria-hidden="true"></span></button></div>'
-    +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
+    +'<div class="u-mt12 setlist"><button class="opt" type="button" data-shb role="switch" aria-checked="'+burn+'"><span class="sp">'+T('带上消耗和缺口','Include burn and deficit')+'</span><span class="sw" aria-hidden="true"></span></button></div>');
   SHEET_UP=()=>daySheet(d);
   const im=$("#sheet .shimg"),paint=()=>{im.src=drawShare(d,burn).toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
   $("#sheet [data-shb]").addEventListener("click",e=>{burn=!burn;e.currentTarget.setAttribute("aria-checked",burn);try{localStorage.setItem(SHB_K,burn?"1":"0")}catch(err){}buzz(8);paint()});
@@ -817,26 +815,26 @@ async function panelCanvas(root,priv){const body=root||$("#sheetBody"),panel=roo
 async function sharePanel(root,title){const back=root?null:panelBack,src=root||$("#sheetBody"),hasPv=!!src.querySelector("[data-priv]"),
     CVS=[await panelCanvas(root,false),hasPv?await panelCanvas(root,true):null],h=$("#sheet h3"),name=((title||(h&&h.textContent))||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png";
   let cvs=CVS,pv=hasPv&&privGet();const cur=()=>cvs[pv?1:0],blobOf=()=>new Promise(res=>cur().toBlob(res,"image/png"));
-  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+(hasPv?'<button class="mini bdpriv" type="button" data-shp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button>':'')+'</div><img class="shimg" alt="">'
-    +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+(hasPv?'<button class="mini bdpriv" type="button" data-shp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button>':'')+SHGO()+'</div><img class="shimg" alt="">');
   const im=$("#sheet .shimg"),paint=()=>{im.src=cur().toDataURL("image/jpeg",.88)};
   if(hasPv)$("#sheet [data-shp]").addEventListener("click",e=>{pv=!pv;privSet(pv);e.currentTarget.setAttribute("aria-pressed",String(pv));buzz(8);paint()});
   shWallBind(()=>{cvs=cvs.map(c=>c&&c.alt||c);paint()});
   if(back)SHEET_UP=back;paint();shareImgBind(blobOf,name)}
 function blobB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(blob)})}
+/* the one share key (top right of every share panel, like the panels' own share key): the system share sheet. In the app
+   that sheet also offers "Save to photos" (BgNative.share's save entry, which reports back with shareSaved: the tick);
+   on iPhone the sheet has its own "Save image"; where a browser can't share files, the picture is downloaded */
+const SHGO=()=>'<button class="mini" type="button" data-shgo aria-label="'+T('分享','Share')+'">'+ICON.share+'</button>';
+let shSavedOn=false;
+function nativeShare(data,name,mime){const B=window.Capacitor.Plugins.BgNative;
+  if(!shSavedOn){shSavedOn=true;try{B.addListener("shareSaved",e=>{if(e&&e.ok)okTick();else toast(T("存不了，请再试一次","Couldn't save; try again"))})}catch(e){}}
+  return B.share({data,name,mime,save:/^image\//.test(mime)?T("存到相册","Save to photos"):""})}
 function shareImgBind(blobOf,name){
-  /* in the app the web view can neither download nor share files: the native plugin does both */
-  if(IN_APP){const B=window.Capacitor.Plugins.BgNative;
-    $("#sheet [data-shsave]").addEventListener("click",async()=>{buzz(10);const data=await blobB64(await blobOf());
-      try{await B.saveFile({data,name,mime:"image/png"});okTick()}catch(e){try{await B.share({data,name,mime:"image/png"})}catch(e2){toast(T("存不了，请再试一次","Couldn't save; try again"))}}});
-    $("#sheet [data-shgo]").addEventListener("click",async()=>{buzz(10);try{await B.share({data:await blobB64(await blobOf()),name,mime:"image/png"})}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}});
-    return}
-  $("#sheet [data-shsave]").addEventListener("click",async()=>{const blob=await blobOf(),file=new File([blob],name,{type:"image/png"});buzz(10);
-    if(/iP(hone|ad|od)/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
-    const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);okTick()});
-  $("#sheet [data-shgo]").addEventListener("click",async()=>{const blob=await blobOf(),file=new File([blob],name,{type:"image/png"});buzz(10);
+  $("#sheet [data-shgo]").addEventListener("click",async()=>{buzz(10);const blob=await blobOf();
+    if(IN_APP){try{await nativeShare(await blobB64(blob),name,"image/png")}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
+    const file=new File([blob],name,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
-    toast(T("这个浏览器不能直接分享，先存到相册再发","This browser can't share directly; save it first"))})}
+    const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);okTick()})}
 
 /* ---------- progress view ---------- */
 const METRICS=[

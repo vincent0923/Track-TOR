@@ -13,6 +13,20 @@ import java.net.URL;
    carrying the code; in the app that would leave for the browser, so the page reads the code from here instead. */
 @CapacitorPlugin(name = "BgNative")
 public class BgNativePlugin extends Plugin {
+    /* the live plugin, so SaveShot (the share sheet's "Save to photos") can tell the page it saved */
+    static BgNativePlugin live;
+    @Override public void load() { live = this; }
+    static void shotSaved(boolean ok) { BgNativePlugin p = live; if (p == null) return; JSObject r = new JSObject(); r.put("ok", ok); p.notifyListeners("shareSaved", r, true); }
+    /* bytes into the phone's gallery (Pictures/薄g) or Downloads/薄g; Android 10 and later */
+    static void toGallery(android.content.Context ctx, byte[] bytes, String name, String mime) throws Exception {
+        boolean img = mime.startsWith("image/");
+        android.content.ContentValues v = new android.content.ContentValues();
+        v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+        v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, (img ? "Pictures" : "Download") + "/薄g");
+        android.net.Uri uri = ctx.getContentResolver().insert(img ? android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI : android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        if (uri == null) throw new Exception("no uri");
+        try (java.io.OutputStream out = ctx.getContentResolver().openOutputStream(uri)) { out.write(bytes); }
+    }
     /* full screen (Settings › Look): the status and navigation bars hidden, a swipe from the edge shows them for a
        moment; the web view's insets follow (MainActivity), so the page takes the whole screen but the camera cut-out */
     @PluginMethod
@@ -170,18 +184,13 @@ public class BgNativePlugin extends Plugin {
         if (data == null) { call.reject("no data"); return; }
         if (android.os.Build.VERSION.SDK_INT < 29) { call.reject("old android"); return; }
         try {
-            byte[] bytes = android.util.Base64.decode(data, android.util.Base64.DEFAULT);
-            boolean img = mime.startsWith("image/");
-            android.content.ContentValues v = new android.content.ContentValues();
-            v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
-            v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, (img ? "Pictures" : "Download") + "/薄g");
-            android.net.Uri uri = getContext().getContentResolver().insert(img ? android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI : android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
-            if (uri == null) { call.reject("no uri"); return; }
-            try (java.io.OutputStream out = getContext().getContentResolver().openOutputStream(uri)) { out.write(bytes); }
+            toGallery(getContext(), android.util.Base64.decode(data, android.util.Base64.DEFAULT), name, mime);
             call.resolve();
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }
-    /* the system share sheet with a file made in the page (the web view's navigator.share can't take files) */
+    /* the system share sheet with a file made in the page (the web view's navigator.share can't take files); with
+       "save" (its label) the sheet also offers saving the picture to the gallery: Android 14's own action row, before
+       that an entry of ours at the front of the list (SaveShot) */
     @PluginMethod
     public void share(PluginCall call) {
         String data = call.getString("data"), name = call.getString("name", "bG.png"), mime = call.getString("mime", "image/png");
@@ -195,6 +204,18 @@ public class BgNativePlugin extends Plugin {
                 .putExtra(android.content.Intent.EXTRA_STREAM, uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
             send.setClipData(android.content.ClipData.newRawUri("", uri));
             android.content.Intent ch = android.content.Intent.createChooser(send, null).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            String save = call.getString("save", "");
+            if (save != null && !save.isEmpty() && android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.Intent si = new android.content.Intent(getContext(), SaveShot.class).putExtra("f", name).putExtra("m", mime);
+                if (android.os.Build.VERSION.SDK_INT >= 34) {
+                    android.app.PendingIntent pi = android.app.PendingIntent.getActivity(getContext(), 71, si, android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+                    ch.putExtra(android.content.Intent.EXTRA_CHOOSER_CUSTOM_ACTIONS, new android.service.chooser.ChooserAction[]{
+                        new android.service.chooser.ChooserAction.Builder(android.graphics.drawable.Icon.createWithResource(getContext(), R.drawable.ic_save_shot), save, pi).build()});
+                } else {
+                    ch.putExtra(android.content.Intent.EXTRA_INITIAL_INTENTS, new android.os.Parcelable[]{
+                        new android.content.pm.LabeledIntent(si, getContext().getPackageName(), save, R.drawable.ic_save_shot)});
+                }
+            }
             getActivity().startActivity(ch);
             call.resolve();
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }

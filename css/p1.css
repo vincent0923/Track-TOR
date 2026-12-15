@@ -1629,7 +1629,6 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .sh-h .bdpriv[aria-pressed="false"]{color:var(--muted)}.sh-h .bdpriv[aria-pressed="true"]{color:var(--ac)}
 .bdseg button{flex:1;min-height:44px;display:grid;place-items:center}
 .bdkinds button svg{width:20px;height:20px}
-.bdkeys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .bdimg{display:block;width:100%;height:auto}
 /* small helpers the pages' html uses in place of inline styles (on the size scale; !important so they hold over a
    part's own rule, as the inline style did) */

@@ -129,24 +129,23 @@ function pdfOf(cv){const jpg=Uint8Array.from(atob(cv.toDataURL("image/jpeg",.92)
 window.drawBoard=drawBoard;window.boardPdf=pdfOf;
 /* ---------- the panel ---------- */
 async function send(blob,name,how){const mime=blob.type;
-  if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(blob);
-    if(how==="save"){try{await B.saveFile({data,name,mime});okTick();return}catch(e){}}
-    try{await B.share({data,name,mime})}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
+  if(IN_APP){const data=await blobB64(blob);
+    try{await nativeShare(data,name,mime)}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}return}
   const file=new File([blob],name,{type:mime});
   if((how!=="save"||/iP(hone|ad|od)/.test(navigator.userAgent))&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4)}
+/* a page with its corner folded and a PDF band: the board as a PDF */
+const PDF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2.5H7a2 2 0 0 0-2 2V9M14 2.5V8h5.5M14 2.5 19.5 8v11.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V18"/><path d="M3 11h18v5H3z" stroke-width="1.6"/><path d="M6 14.6v-2.2h1a.9.9 0 0 1 0 1.8H6M10.5 12.4v3.2h.9a1.6 1.6 0 0 0 0-3.2h-.9zM15.3 15.6v-3.2h1.9M15.3 14h1.5" stroke-width="1.1"/></svg>';
 /* the board's kinds (the export's, js/archive.js, without activity: it has no section here); kept in tracktor-p1-boardk */
 const BK=LS+"-p1-boardk",KINDS=["train","body","sleep","food"];
 const getK=()=>{try{const a=JSON.parse(localStorage.getItem(BK));if(Array.isArray(a)&&a.length)return a.filter(k=>KINDS.includes(k))}catch(e){}return KINDS.slice()};
 /* the panel: the picture in a square window that scrolls, then the range, the kinds as icon toggles, and the keys */
 function openBoard(){let n=getR(),ks=getK(),pv=privGet(),cv=null;
   const nm=k=>{const c=ARCH_CATS.find(x=>x[0]===k);return T(c[1],c[2])};
-  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3>'+SHWALL()+'<button class="mini bdpriv" type="button" data-bdp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button></div>'
+  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3>'+SHWALL()+'<button class="mini bdpriv" type="button" data-bdp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button><button class="mini" type="button" data-bd="pdf" aria-label="PDF">'+PDF_IC+'</button><button class="mini" type="button" data-bd="share" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>'
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
     +'<div class="seg bdseg" data-bdr>'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
-    +'<div class="seg bdseg bdkinds" data-bdk>'+KINDS.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+ks.includes(k)+'" aria-label="'+nm(k)+'">'+ARCH_IC[k]()+'</button>').join("")+'</div>'
-    +'<div class="bdkeys"><button class="btn ghost" type="button" data-bd="save" aria-label="'+T('存图','Save')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>'
-    +'<button class="btn ghost" type="button" data-bd="pdf">PDF</button><button class="btn" type="button" data-bd="share" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>');
+    +'<div class="seg bdseg bdkinds" data-bdk>'+KINDS.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+ks.includes(k)+'" aria-label="'+nm(k)+'">'+ARCH_IC[k]()+'</button>').join("")+'</div>');
   const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});

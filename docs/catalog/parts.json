@@ -637,8 +637,7 @@
    "bdwrap",
    "bdimg",
    "bdseg",
-   "bdkinds",
-   "bdkeys"
+   "bdkinds"
   ],
   "screen": true
  },
