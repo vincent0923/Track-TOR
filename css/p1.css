@@ -1236,6 +1236,7 @@ label:has(>select),.field:has(select){cursor:pointer}
 /* a metric's panel: the head switches the period; the chart has its scale and, under a finger, a line and a dot */
 .mhead{cursor:pointer;-webkit-user-select:none;user-select:none;margin-bottom:8px;min-height:84px;border-radius:12px}
 .mhead:active{opacity:.75}
+.mhead.hasside{position:relative}.mside{position:absolute;right:0;top:20px;display:flex;flex-direction:column;align-items:flex-end;text-align:right;pointer-events:none}.mside .big.good{color:var(--good)}.mside span{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 .mchart{touch-action:none;-webkit-user-select:none;user-select:none}
 .mchart .mtick{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--line);pointer-events:none}
 .mchart .mtick b{position:absolute;left:0;top:-15px;font:600 10px/1 var(--num);color:var(--muted);background:var(--card);padding:1px 4px 1px 0}

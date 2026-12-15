@@ -260,7 +260,9 @@
    "split",
    "dtiles",
    "lqin",
-   "lqt"
+   "lqt",
+   "mside",
+   "hasside"
   ]
  },
  "bricks": {

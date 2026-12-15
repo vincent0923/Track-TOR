@@ -103,10 +103,20 @@ const WALL={u:"",im:null};
 function wallLoad(){const raw=getComputedStyle(document.documentElement).getPropertyValue("--wall-img").trim(),m=raw.match(/url\(\s*["']?([^"')]+)["']?\s*\)/);
   let u="";try{u=m?new URL(m[1],new URL("css/themes/",document.baseURI)).href:""}catch(e){}
   if(u===WALL.u)return;WALL.u=u;WALL.im=null;if(!u)return;const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{if(WALL.u===u)WALL.im=im};im.src=u}
-/* lays the wallpaper over a share picture's whole canvas; false when the theme has none (or it is not loaded yet) */
-function wallPaint(c,W,H){wallLoad();const im=WALL.im;if(!im||!im.naturalWidth)return false;const r=getComputedStyle(document.documentElement);
+/* share pictures lie on the theme's wallpaper, blurred, or on the plain colour (the key on every share panel, SHWALL;
+   one switch kept in tracktor-p1-shwall, wallpaper by default) so a busy wallpaper never hides the numbers */
+const SHW_K=PK+"shwall",shWallOn=()=>{try{return localStorage.getItem(SHW_K)!=="0"}catch(e){return true}};
+const BG_SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="15" height="15" rx="2.5" stroke-dasharray="1.6 3.1"/><path d="M5 6.5h-.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V20M9.5 6.5h6a2 2 0 0 1 2 2v7"/></svg>';
+/* the key: only where the theme has a wallpaper; paint() redraws the preview */
+const SHWALL=()=>WALL.u?'<button class="mini bdpriv" type="button" data-shw aria-pressed="'+shWallOn()+'" aria-label="'+T('背景：模糊壁纸或底色','Background: blurred wallpaper or plain')+'">'+BG_SWAP+'</button>':'';
+function shWallBind(paint){const b=$("#sheet [data-shw]");if(b)b.addEventListener("click",()=>{const on=!shWallOn();try{localStorage.setItem(SHW_K,on?"1":"0")}catch(e){}b.setAttribute("aria-pressed",String(on));buzz(8);paint()})}
+/* lays the wallpaper, blurred, over a share picture's whole canvas; false when the theme has none (or it is not loaded
+   yet) or the plain colour was chosen. The blur is a shrink and a stretch back (works where canvas filters don't) */
+function wallPaint(c,W,H,on){wallLoad();const im=WALL.im;if(!im||!im.naturalWidth||!(on==null?shWallOn():on))return false;const r=getComputedStyle(document.documentElement);
   c.fillStyle=r.getPropertyValue("--bg").trim()||"#fff";c.fillRect(0,0,W,H);
-  const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;c.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+  const k=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k,cv=(cw,ch)=>{const e=document.createElement("canvas");e.width=Math.max(1,Math.round(cw));e.height=Math.max(1,Math.round(ch));return e};
+  const a=cv(W/4,H/4),b=cv(W/12,H/12),ax=a.getContext("2d"),bx=b.getContext("2d");ax.drawImage(im,(W-w)/8,(H-h)/8,w/4,h/4);bx.drawImage(a,0,0,b.width,b.height);
+  ax.clearRect(0,0,a.width,a.height);ax.imageSmoothingQuality="high";ax.drawImage(b,0,0,a.width,a.height);c.imageSmoothingQuality="high";c.drawImage(a,0,0,W,H);
   const v=r.getPropertyValue("--wall-veil").trim();if(v){c.fillStyle=v;c.fillRect(0,0,W,H)}return true}
 applyMode();matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyMode);
 setTimeout(wallLoad,0);
@@ -391,10 +401,10 @@ function drawTrain(t){const {out,xs}=finToday(t),K=shColors(),d=dateObj(t),W=108
   return cv}
 function finShare(t){t=t||today();const back=$("#sheet").classList.contains("on")&&$("#sheetBody").dataset.day===t;
   const name=T("训练","training")+"-"+t+".png",blobOf=()=>new Promise(res=>drawTrain(t).toBlob(res,"image/png"));
-  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3></div><img class="shimg" alt="">'
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+'</div><img class="shimg" alt="">'
     +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
   if(back)SHEET_UP=()=>p1OpenDay(t);
-  $("#sheet .shimg").src=drawTrain(t).toDataURL("image/jpeg",.85);shareImgBind(blobOf,name)}
+  const paint=()=>{$("#sheet .shimg").src=drawTrain(t).toDataURL("image/jpeg",.85)};paint();shWallBind(paint);shareImgBind(blobOf,name)}
 
 /* ---------- diet view ---------- */
 /* food records, seven days to a card, older ones stacked underneath (finger right goes back) */
@@ -758,12 +768,12 @@ function drawShare(d,burn){const day=state.diet[d]||{},items=day.items||[],tt=di
   tx(T("薄g","bG"),W-P,H-44,"700 26px "+F,K.muted,"right",.8);return cv}
 async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!=="0"}catch(e){}
   const name=T("饮食","food")+"-"+d+".png",blobOf=()=>new Promise(res=>drawShare(d,burn).toBlob(res,"image/png"));
-  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3></div>'
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+'</div>'
     +'<img class="shimg" alt="">'
     +'<div class="u-mt12 setlist"><button class="opt" type="button" data-shb role="switch" aria-checked="'+burn+'"><span class="sp">'+T('带上消耗和缺口','Include burn and deficit')+'</span><span class="sw" aria-hidden="true"></span></button></div>'
     +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
   SHEET_UP=()=>daySheet(d);
-  const im=$("#sheet .shimg"),paint=()=>{im.src=drawShare(d,burn).toDataURL("image/jpeg",.85)};paint();
+  const im=$("#sheet .shimg"),paint=()=>{im.src=drawShare(d,burn).toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
   $("#sheet [data-shb]").addEventListener("click",e=>{burn=!burn;e.currentTarget.setAttribute("aria-checked",burn);try{localStorage.setItem(SHB_K,burn?"1":"0")}catch(err){}buzz(8);paint()});
   /* saving: a download, which phones put where the gallery finds it; where the browser can't download (iOS), the share sheet's "Save image" */
   shareImgBind(blobOf,name)}
@@ -790,25 +800,28 @@ async function panelCanvas(root,priv){const body=root||$("#sheetBody"),panel=roo
     const tf=sc.transform&&sc.transform!=="none"?new DOMMatrix(sc.transform):null,rr=tf?{left:r.left+r.width/2-svg.clientWidth/2,top:r.top+r.height/2-svg.clientHeight/2,width:svg.clientWidth||r.width,height:svg.clientHeight||r.height}:r;
     return new Promise(ok=>{const im=new Image();im.onload=()=>ok({im,r:rr,tf});im.onerror=()=>ok(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml)})});
   const got=(await Promise.all(imgs)).filter(Boolean);got.forEach(({im,r,tf})=>{ops.push(c=>{if(tf){const cx=X(r.left+r.width/2),cy=Y(r.top+r.height/2);c.save();c.translate(cx,cy);c.transform(tf.a,tf.b,tf.c,tf.d,0,0);c.drawImage(im,-r.width*k/2,-r.height*k/2,r.width*k,r.height*k);c.restore()}else c.drawImage(im,X(r.left),Y(r.top),r.width*k,r.height*k)});bottom=Math.max(bottom,Y(r.top+r.height))});
-  body.querySelectorAll(".mraw").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.globalAlpha=+cs.opacity||1;c.fillStyle=cs.backgroundColor;c.beginPath();c.arc(X(r.left+r.width/2),Y(r.top+r.height/2),r.width/2*k,0,7);c.fill();c.globalAlpha=1})});
+  body.querySelectorAll(".mraw").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);const bw=parseFloat(cs.borderTopWidth)||0,bc=cs.borderTopColor;ops.push(c=>{c.globalAlpha=+cs.opacity||1;c.fillStyle=cs.backgroundColor;c.beginPath();c.arc(X(r.left+r.width/2),Y(r.top+r.height/2),(r.width/2-bw/2)*k,0,7);c.fill();if(bw){c.lineWidth=bw*k;c.strokeStyle=bc;c.stroke()}c.globalAlpha=1})});
   /* private: what a data-priv element holds is left out and its text (if any) drawn in its place, in its own style */
   if(priv)body.querySelectorAll("[data-priv]").forEach(e=>{const t=e.dataset.priv;if(!t||!e.getClientRects().length)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e),fs=parseFloat(cs.fontSize)*k;
     ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign=cs.textAlign==="center"?"center":"left";c.fillText(t,cs.textAlign==="center"?X(r.left+r.width/2):X(r.left),Y(r.top+r.height/2))});bottom=Math.max(bottom,Y(r.bottom))});
   const tw=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let n;
   while((n=tw.nextNode())){const t=n.textContent.replace(/\s+/g," ").trim();if(!t||skip(n.parentElement))continue;const rg=document.createRange();rg.selectNodeContents(n);const r=rg.getBoundingClientRect();if(!r.width)continue;
     const cs=getComputedStyle(n.parentElement),fs=parseFloat(cs.fontSize)*k;
-    ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign="left";c.fillText(t,X(r.left),Y(r.top+r.height/2))});bottom=Math.max(bottom,Y(r.bottom))}
-  const H=Math.ceil(bottom+pad+40),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
+    const ls=parseFloat(cs.letterSpacing)||0;ops.push(c=>{c.font=cs.fontStyle+" "+cs.fontWeight+" "+fs+"px "+cs.fontFamily;c.fillStyle=cs.color;c.textBaseline="middle";c.textAlign="left";if("letterSpacing" in c)c.letterSpacing=(ls*k)+"px";c.fillText(t,X(r.left),Y(r.top+r.height/2));if("letterSpacing" in c)c.letterSpacing="0px"});bottom=Math.max(bottom,Y(r.bottom))}
+  /* both backgrounds are painted now (the styles read here are gone once the panel is): .alt is the other one */
+  const make=on=>{const H=Math.ceil(bottom+pad+40),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
   const pcs=getComputedStyle(panel);let bg=pcs.backgroundColor;if(!bg||/rgba\(.*,\s*0\)$/.test(bg)||bg==="transparent")bg=(pcs.backgroundImage.match(/(?:rgba?|color)\([^)]*\)|#[0-9a-f]{3,8}\b/i)||[])[0]||cv("--card")||cv("--bg")||"#fff";
-  if(!wallPaint(g,W,H)){g.fillStyle=cv("--bg")||"#fff";g.fillRect(0,0,W,H);g.fillStyle=bg;g.fillRect(0,0,W,H)}ops.forEach(f=>f(g));
-  g.font="700 26px "+getComputedStyle(document.body).fontFamily;g.fillStyle=root?pcs.color:cv("--muted")||"#888";if(root)g.globalAlpha=.6;g.textAlign="right";g.textBaseline="alphabetic";g.fillText(T("薄g","bG"),W-pad,H-40);g.globalAlpha=1;return c}
+  if(!wallPaint(g,W,H,on)){g.fillStyle=cv("--bg")||"#fff";g.fillRect(0,0,W,H);g.fillStyle=bg;g.fillRect(0,0,W,H)}ops.forEach(f=>f(g));
+  g.font="700 26px "+getComputedStyle(document.body).fontFamily;g.fillStyle=root?pcs.color:cv("--muted")||"#888";if(root)g.globalAlpha=.6;g.textAlign="right";g.textBaseline="alphabetic";g.fillText(T("薄g","bG"),W-pad,H-40);g.globalAlpha=1;return c};
+  const c=make(shWallOn());if(WALL.u){c.alt=make(!shWallOn());c.alt.alt=c}return c}
 async function sharePanel(root,title){const back=root?null:panelBack,src=root||$("#sheetBody"),hasPv=!!src.querySelector("[data-priv]"),
-    cvs=[await panelCanvas(root,false),hasPv?await panelCanvas(root,true):null],h=$("#sheet h3"),name=((title||(h&&h.textContent))||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png";
-  let pv=hasPv&&privGet();const cur=()=>cvs[pv?1:0],blobOf=()=>new Promise(res=>cur().toBlob(res,"image/png"));
-  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+(hasPv?'<button class="mini bdpriv" type="button" data-shp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button>':'')+'</div><img class="shimg" alt="">'
+    CVS=[await panelCanvas(root,false),hasPv?await panelCanvas(root,true):null],h=$("#sheet h3"),name=((title||(h&&h.textContent))||"bG").replace(/[\s·/\\]+/g,"-")+"-"+today()+".png";
+  let cvs=CVS,pv=hasPv&&privGet();const cur=()=>cvs[pv?1:0],blobOf=()=>new Promise(res=>cur().toBlob(res,"image/png"));
+  openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+(hasPv?'<button class="mini bdpriv" type="button" data-shp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button>':'')+'</div><img class="shimg" alt="">'
     +'<div class="u-g8 u-mt12 row"><button class="u-grow btn ghost" type="button" data-shsave>'+T('存到相册','Save to photos')+'</button><button class="u-grow btn" type="button" data-shgo>'+ICON.share+T('分享','Share')+'</button></div>');
   const im=$("#sheet .shimg"),paint=()=>{im.src=cur().toDataURL("image/jpeg",.88)};
   if(hasPv)$("#sheet [data-shp]").addEventListener("click",e=>{pv=!pv;privSet(pv);e.currentTarget.setAttribute("aria-pressed",String(pv));buzz(8);paint()});
+  shWallBind(()=>{cvs=cvs.map(c=>c&&c.alt||c);paint()});
   if(back)SHEET_UP=back;paint();shareImgBind(blobOf,name)}
 function blobB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(blob)})}
 function shareImgBind(blobOf,name){
@@ -839,7 +852,7 @@ const METRICS=[
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero), drawn as its
      7-day average over the days as dots; the days to the
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change from that fat loss over the real weight (a change only) */
-  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",zero:1,up:1,pts:()=>avg7(gapSeries()),raw:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const d=gapSeries().filter(q=>q.x>=p[0].x);if(!d.length)return null;const t=d.reduce((a,q)=>a+q.y,0),av=Math.round(t/d.length);return {big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
+  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",zero:1,up:1,pts:()=>avg7(gapSeries()),raw:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const d=gapSeries().filter(q=>q.x>=p[0].x);if(!d.length)return null;const t=d.reduce((a,q)=>a+q.y,0),av=Math.round(t/d.length),pc=Math.round(d.filter(q=>q.y>0).length/d.length*100);return {side:'<div class="big'+(pc>=50?' good':'')+'">'+pc+'<small>%</small></div><span>'+T('日子里处于减脂状态','of days in a deficit')+'</span>',big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
   {k:"prot",why:"prot",name:T("蛋白质","Protein"),unit:"g",c:"var(--sleep)",up:1,pts:()=>protSeries(),dec:0,goal:()=>proteinNeed(today()),head:p=>{if(!p.length)return null;const av=Math.round(p.reduce((a,q)=>a+q.y,0)/p.length),g=Math.round(proteinNeed(today())||0);return {big:fmt(av)+'<small>'+T('g/日','g/day')+'</small>',delta:g?'<span class="td">'+T('目标 ','Goal ')+fmt(g)+' g/'+T('日','day')+'</span>':''}}},
   {k:"freq",name:T("训练频率","Training"),unit:"",c:"var(--pull)",plain:1,pts:()=>[]},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
@@ -1052,13 +1065,12 @@ let GID=0;
 function lineSvg(pts,W,H,col,cls,pad,rng,xr,avg,zero){pad=pad||4;if(pts.length<2)return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'"></svg>';
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=xr?xr[0]:Math.min(...xs),x1=xr?xr[1]:Math.max(...xs),lo=rng?rng[0]:Math.min(...ys),hi=rng?rng[1]:Math.max(...ys),sp=(hi-lo)||1;
   const P=pts.map(p=>[(x1===x0?W/2:(p.x-x0)/(x1-x0)*W),pad+(1-(p.y-lo)/sp)*(H-2*pad)]);const id="g"+(++GID),line=(avg?smoothPath:stepPath)(P),last=P[P.length-1];
-  if(zero){const zy=pad+(1-(0-lo)/sp)*(H-2*pad),t=pad,b=H-pad,o=Math.max(0,Math.min(1,(zy-t)/((b-t)||1))).toFixed(4),f=v=>v.toFixed(1),G="var(--good)",R="var(--bad)",lc=pts[pts.length-1].y>=0?G:R;
+  if(zero){const zy=pad+(1-(0-lo)/sp)*(H-2*pad),t=pad,b=H-pad,o=Math.max(0,Math.min(1,(zy-t)/((b-t)||1))).toFixed(4),f=v=>v.toFixed(1),G="var(--good)",R="var(--bad)";
     return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs>'
-      +'<linearGradient id="'+id+'s" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="'+t+'" y2="'+b+'"><stop offset="'+o+'" style="stop-color:'+G+'"/><stop offset="'+o+'" style="stop-color:'+R+'"/></linearGradient>'
-      +'<linearGradient id="'+id+'f" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="'+t+'" y2="'+b+'"><stop offset="0" style="stop-color:'+G+';stop-opacity:.34"/><stop offset="'+o+'" style="stop-color:var(--muted);stop-opacity:0"/><stop offset="1" style="stop-color:'+R+';stop-opacity:.34"/></linearGradient></defs>'
+            +'<linearGradient id="'+id+'f" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="'+t+'" y2="'+b+'"><stop offset="0" style="stop-color:'+G+';stop-opacity:.51"/><stop offset="'+o+'" style="stop-color:var(--muted);stop-opacity:0"/><stop offset="1" style="stop-color:'+R+';stop-opacity:.51"/></linearGradient></defs>'
       +'<path d="M0 '+f(zy)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'
-      +'<path d="'+line+'L'+f(last[0])+' '+f(zy)+'L'+f(P[0][0])+' '+f(zy)+'Z" fill="url(#'+id+'f)"/><path d="'+line+'" fill="none" stroke="url(#'+id+'s)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
-      +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+lc+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+      +'<path d="'+line+'L'+f(last[0])+' '+f(zy)+'L'+f(P[0][0])+' '+f(zy)+'Z" fill="url(#'+id+'f)"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
+      +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
   return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
     +'<path d="'+line+'L'+last[0].toFixed(1)+' '+H+'L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#'+id+')"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
     +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
@@ -1172,7 +1184,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const body=PRIV_BODY.includes(k),pv=v=>body?' data-priv="'+v+'"':'',chg=ax.length>1?ax[ax.length-1].y-ax[0].y:null,
       chgTxt=chg==null?'–':Math.abs(chg)<.05?T('持平','Flat'):(chg<0?'↓':'↑')+Math.abs(chg).toFixed(m.dec)+' '+m.unit;
     panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+PSHARE()+'</div>'
-      +'<div class="mhead" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig"'+pv(esc(chgTxt))+'>'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
+      +'<div class="mhead'+(hf&&hf.side?' hasside':'')+'" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+(hf&&hf.side?'<div class="mside" id="mSide">'+hf.side+'</div>':'')+'<p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig"'+pv(esc(chgTxt))+'>'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
       +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1],m.ma||m.raw,m.zero)+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
         +'<div class="row mfoot"><span class="pill"'+pv("")+'>'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill"'+pv("")+'>'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
@@ -1184,7 +1196,7 @@ function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=o.xr?o.xr[0]:Math.min(
   const near=(arr,fx)=>{let best=arr[0];arr.forEach(p=>{if(Math.abs(p.x-fx)<Math.abs(best.x-fx))best=p});return best};
   const show=e=>{const r=el.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,fx=x0+(cx/r.width)*(x1-x0);
     const best=near(raw||pts,fx);if(best===shown)return;shown=best;clearTimeout(tm);
-    const px=(best.x-x0)/((x1-x0)||1)*100;cur.style.left=dot.style.left=px+"%";dot.style.top=o.yOf(best.y)+"%";if(m.zero)dot.style.setProperty("--c",best.y>=0?"var(--good)":"var(--bad)");el.classList.add("on");
+    const px=(best.x-x0)/((x1-x0)||1)*100;cur.style.left=dot.style.left=px+"%";dot.style.top=o.yOf(best.y)+"%";el.classList.add("on");
     L.textContent=dayLabel(best.date);B.innerHTML=mVal(m,best)+'<small>'+m.unit+'</small>';
     const a=raw&&pts.find(p=>p.x===best.x);if(a){D.innerHTML='<span class="td muted">'+T((m.ma?m._w:7)+' 日均 ',(m.ma?m._w:7)+'-day avg ')+a.y.toFixed(m.dec)+' '+m.unit+'</span>';D.style.visibility=""}else D.style.visibility="hidden";buzz(3)};
   const back=()=>{clearTimeout(tm);clearTimeout(hold);tm=setTimeout(()=>{shown=null;el.classList.remove("on");L.textContent=o.lab;B.innerHTML=o.hf?o.hf.big:(o.last?mVal(m,o.last):"–")+'<small>'+m.unit+'</small>';D.innerHTML=o.hf?o.hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(m.pts()):o.last?deltaOf(m,m.pts(),chartRange):'';D.style.visibility=""},1500)};

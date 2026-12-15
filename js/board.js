@@ -141,13 +141,13 @@ const getK=()=>{try{const a=JSON.parse(localStorage.getItem(BK));if(Array.isArra
 /* the panel: the picture in a square window that scrolls, then the range, the kinds as icon toggles, and the keys */
 function openBoard(){let n=getR(),ks=getK(),pv=privGet(),cv=null;
   const nm=k=>{const c=ARCH_CATS.find(x=>x[0]===k);return T(c[1],c[2])};
-  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3><button class="mini bdpriv" type="button" data-bdp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button></div>'
+  openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3>'+SHWALL()+'<button class="mini bdpriv" type="button" data-bdp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button></div>'
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
     +'<div class="seg bdseg" data-bdr>'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
     +'<div class="seg bdseg bdkinds" data-bdk>'+KINDS.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+ks.includes(k)+'" aria-label="'+nm(k)+'">'+ARCH_IC[k]()+'</button>').join("")+'</div>'
     +'<div class="bdkeys"><button class="btn ghost" type="button" data-bd="save" aria-label="'+T('存图','Save')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>'
     +'<button class="btn ghost" type="button" data-bd="pdf">PDF</button><button class="btn" type="button" data-bd="share" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>');
-  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();
+  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
   $("#sheet [data-bdp]").addEventListener("click",e=>{pv=!pv;e.currentTarget.setAttribute("aria-pressed",String(pv));privSet(pv);buzz(8);paint()});

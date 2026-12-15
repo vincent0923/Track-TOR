@@ -3,6 +3,7 @@
 `AGENTS.md` 是规矩，这里是细节：每个模块在哪、怎么做的、踩过的坑。动到哪一块，先读这里对应的段落（按标题搜），不用整份读。
 
 ## 界面约定（细节）
+- 分享图的底（`js/p1.js` 的 `wallPaint(c,W,H,on)`）：有壁纸时画缩小再放大的模糊壁纸，开关 `tracktor-p1-shwall`（`shWallOn`，默认开）；各分享面板标题里放 `SHWALL()`（没有壁纸返回空）并调 `shWallBind(paint)` 重画预览（训练 `finShare`、饮食某天 `shareDay`、数据面板 `sharePanel`、看板 `openBoard`）。`panelCanvas` 读的样式在面板换掉后就没了，所以打开时两种底都画好（返回的画布带 `.alt`）。大图的头部 `head()` 可以返回 `side`，画在右边（`.mside`，热量盈缺的减脂天数占比）。
 - 哑铃和音符是实心图形 `GLYPH.db(transform)`/`GLYPH.note(transform)`（`js/p1.js`，在 `ICON` 前面），返回 `<g fill="currentColor" stroke="none">`，放进任何 24×24 的线条图标里都不受外层 stroke 影响；要缩小放进复合图标就传 transform（例：`ICON.addMove`、`ICON_NOTE`、`ICON.covtrain`）。`index.html` 底栏和零件库 `docs/catalog/board.html` 里是写死的同一份输出，改形状时一起改。
 - **尺寸阶梯**（照苹果 HIG 和 Oura 的设计规范定的，`tools/scale.mjs`，`check.mjs` 会查 `css/p1.css`，不在阶梯上就不通过；`node tools/scale.mjs --snap` 自动对齐）：
   - 字号：12（最小，小标题和说明）/ 13 / 15（正文、列表）/ 17 / 20 / 24 / 28 / 34；40 以上是大数字，不限。js 里写的 `font-size` 也用这几档。
