@@ -902,6 +902,9 @@ function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
    through the periods the data reaches, and 15 seconds untouched it comes back to the default. A tap elsewhere on the
    tile opens its chart sheet, where there is one */
 function avgDays(n,f){const to=ymdAdd(today(),-1),k=[];for(let i=n-1;i>=0;i--){const v=f(ymdAdd(to,-i));if(v!=null)k.push(v)}return k.length?k.reduce((a,b)=>a+b,0)/k.length:null}
+/* the share of the logged days in the period (all of them for 0) that ran a deficit, in % */
+function gapPctN(n){if(!n){const f=Object.keys(state.diet).sort()[0];n=f?dnum(today())-dnum(f):0;if(n<1)return null}const to=ymdAdd(today(),-1);let a=0,c=0;
+  for(let i=0;i<n;i++){const v=dietGapOf(ymdAdd(to,-i));if(v!=null){c++;if(v>0)a++}}return c?Math.round(a/c*100):null}
 function gapAvgN(n){if(!n){const f=Object.keys(state.diet).sort()[0];n=f?dnum(today())-dnum(f):0;if(n<1)return null}const a=avgDays(n,dietGapOf);return a==null?null:Math.round(a)}
 /* training sessions in the last n days (today included): every finished training day counts one, two in a day two; a
    day's extra practice (on its own, in free practice or added to a session) counts one more when it has over 10 sets done */
@@ -911,7 +914,7 @@ function trainCount(n){const from=ymdAdd(today(),-(n-1)),t=today(),xs={};let c=0
   Object.values(state.dayx||{}).forEach(x=>{if(x&&inR(x.date))xs[x.date]=(xs[x.date]||0)+sets(x.xs)});
   return c+Object.values(xs).filter(v=>v>10).length}
 const CYC={
-  dgap:{ns:[3,7,14,30,60,90,0],def:7,spark:1,first:()=>Object.keys(state.diet).sort()[0],lab:n=>n?T(n+' 日均',n+'-day avg'):T('有史以来日均','All-time avg'),
+  dgap:{ns:[3,7,14,30,60,90,0],def:7,pct:1,first:()=>Object.keys(state.diet).sort()[0],lab:n=>n?T(n+' 日均',n+'-day avg'):T('有史以来日均','All-time avg'),
     val:n=>{const a=gapAvgN(n);return a==null?'–':'<span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>'+T('kcal/日','kcal/day')+'</small>'},
     sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="td muted">'+T('约 ','≈ ')+arrV(-a/7.7,0,'g')+T(' 脂肪/日',' fat/day')+'</span>'}},
   prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T(n+' 日均',n+'-day avg'),
@@ -925,7 +928,10 @@ function cycDef(k){const c=CYC[k];let n=c.def;while(n!==c.ns[0]&&!cycOk(k,n))n=c
 function cycCur(k){return k in cycN?cycN[k]:cycDef(k)}
 /* a one-number tile's chart: protein each day of the period shown with the target as a dashed rule; the calorie balance
    as its 7-day average */
-function cycChart(m,n){const c=CYC[m.k];if(!c.spark)return '';const t=dnum(today()),pts=m.pts().filter(p=>!n||p.x>=t-n);if(pts.length<2)return '';
+function cycChart(m,n){const c=CYC[m.k];
+  /* the calorie balance: instead of a line, how much of the period was spent in a deficit */
+  if(c.pct){const p=gapPctN(n);return p==null?'':'<span class="tchart tpct" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'"><span class="tv'+(p>=50?' good':'')+'">'+p+'<small>'+T('% 时间在减脂','% of days in a deficit')+'</small></span></span>'}
+  if(!c.spark)return '';const t=dnum(today()),pts=m.pts().filter(p=>!n||p.x>=t-n);if(pts.length<2)return '';
   const g=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(g>0?[g]:[]),lo=Math.min(...ys),hi=Math.max(...ys),W=150,H=44,pad=4,gy=g>0?pad+(1-(g-lo)/((hi-lo)||1))*(H-2*pad):null;
   let svg=lineSvg(pts,W,H,m.c,"spark",pad,[lo,hi],0,!!m.raw);if(gy!=null)svg=svg.replace('</svg>','<path d="M0 '+gy.toFixed(1)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>');
   return '<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+svg+'</span>'}
