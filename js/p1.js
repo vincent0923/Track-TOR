@@ -1578,8 +1578,8 @@ const dockDrag={x0:0,on:false,done:false,base:0};
     if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}else placePc(true)};
   d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)})();
 /* arranging the dock: a long hold (HOLD_LONG_MS) on it starts editing: the tabs wiggle and show only their icons, a
-   drag sideways moves one (the others slide aside), a tap closes a tab (its ×) or brings a closed one back (shown
-   faded, with +); one tab always stays. The disk key or a tap anywhere outside ends; if the page on screen lost its
+   drag sideways moves one (the others slide aside). Above each tab, clear of it so a drag never hits it, a small key:
+   − closes the tab, + brings a closed one back (shown faded); the tab itself only drags. One tab always stays. The disk key or a tap anywhere outside ends; if the page on screen lost its
    tab, the first tab's page comes up; the back key undoes it all. Kept in settings.dock {order, off} (so it travels in backups) */
 const DOCK_V=["diet","train","prog"];var dockEd={on:false,moved:false};
 function dockCfg(){const c=(state.settings||{}).dock||{},order=(Array.isArray(c.order)?c.order:[]).filter(v=>DOCK_V.includes(v));
@@ -1592,24 +1592,25 @@ function dockApply(){const d=document.querySelector(".dock"),c=dockCfg(),ed=dock
   if(now.join()!==c.order.join())c.order.forEach(v=>d.insertBefore(d.querySelector('[data-v="'+v+'"]'),d.querySelector(".dk-done")));
   d.classList.toggle("dk-max",c.off.length>=2);
   d.querySelectorAll("[data-v]").forEach(b=>{const o=c.off.includes(b.dataset.v),n=dockName(b.dataset.v);b.hidden=o&&!ed;b.classList.toggle("dk-off",o&&ed);
-    b.setAttribute("aria-label",ed?(o?T("加回","Add back: ")+n:T("关掉","Close: ")+n):n)})}
+    b.setAttribute("aria-label",n);const k=b.querySelector(".dk-b");if(k)k.setAttribute("aria-label",o?T("加回","Add back: ")+n:T("关掉","Close: ")+n)})}
+const DOCK_MINUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>';
 function dockSave(c){state.settings.dock={order:c.order,off:c.off};lsSave()}
 function dockEdit(on){const d=document.querySelector(".dock");if(dockEd.on===on)return;dockEd.on=on;d.classList.toggle("editing",on);
-  if(on){dockEd.snap=JSON.stringify(state.settings.dock||null);d.querySelectorAll("[data-v]").forEach(b=>b.insertAdjacentHTML("beforeend",'<i class="dk-b" aria-hidden="true">'+ICON.x+ICON.plus+'</i>'));
+  if(on){dockEd.snap=JSON.stringify(state.settings.dock||null);d.querySelectorAll("[data-v]").forEach(b=>{b.setAttribute("aria-selected","false");b.insertAdjacentHTML("beforeend",'<i class="dk-b" role="button">'+DOCK_MINUS+ICON.plus+'</i>')});
     d.insertAdjacentHTML("beforeend",'<button class="dk-done" aria-label="'+T("完成","Done")+'">'+SAVE_ICON+'</button>')}
-  else d.querySelectorAll(".dk-b,.dk-done").forEach(x=>x.remove());
+  else{d.querySelectorAll(".dk-b,.dk-done").forEach(x=>x.remove());d.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.v===cur)))}
   dockApply();if(!on){if(!dockOk(cur))show(dockFirst(),true);else requestAnimationFrame(()=>placePc(false))}}
 /* the back key while arranging: everything goes back to how it was before the hold */
 function dockCancel(){const o=JSON.parse(dockEd.snap||"null");if(o)state.settings.dock=o;else delete state.settings.dock;lsSave();dockEdit(false)}
 function dockEdClick(e){if(dockEd.moved){dockEd.moved=false;return}
   if(e.target.closest(".dk-done")){SFX.tap();buzz(6);dockEdit(false);return}
-  const b=e.target.closest("[data-v]");if(!b)return;const c=dockCfg(),v=b.dataset.v,i=c.off.indexOf(v);
+  const k=e.target.closest(".dk-b"),b=k&&k.closest("[data-v]");if(!b)return;const c=dockCfg(),v=b.dataset.v,i=c.off.indexOf(v);
   if(i>=0)c.off.splice(i,1);else if(c.off.length>=2){buzz(12);b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:240});return}
   else c.off.push(v);SFX.tap();buzz(6);dockSave(c);dockApply()}
 (()=>{const d=document.querySelector(".dock");let g=null;
   d.addEventListener("contextmenu",e=>e.preventDefault());
   d.addEventListener("pointerdown",e=>{if(!dockEd.on){if(e.button>0)return;arrangeHold(e,()=>dockEdit(true));return}
-    const b=e.target.closest("[data-v]");if(!b)return;g={b,id:e.pointerId,x0:e.clientX,on:false}});
+    const b=e.target.closest("[data-v]");if(!b||e.target.closest(".dk-b"))return;g={b,id:e.pointerId,x0:e.clientX,on:false}});
   d.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;let dx=e.clientX-g.x0;
     if(!g.on){if(Math.abs(dx)<6)return;g.on=true;try{d.setPointerCapture(g.id)}catch(_){}g.b.classList.add("drag");buzz(8)}
     const all=[...d.querySelectorAll("[data-v]")],i=all.indexOf(g.b),mid=g.b.offsetLeft+g.b.offsetWidth/2+dx,

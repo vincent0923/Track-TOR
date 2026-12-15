@@ -51,7 +51,8 @@ html:root.glass.glass.glass .dock{
 html:root.glass.glass.glass:not([data-mode="dark"]) .dock button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 66%,transparent);text-shadow:none}
 
 /* arranging the dock (js/p1.js dockEdit, after a long hold): no highlight, every tab just its icon in the idle ink,
-   wiggling; a closed tab shows faded with a +, an open one a ×; the disk key ends, drawn like the highlight */
+   wiggling; a small round key above each tab (clear of it, so a drag never hits it): − closes it, + brings a closed
+   one back (shown faded); the disk key ends, drawn like the highlight */
 .dock.editing .pc{opacity:0}
 .dock.editing button[data-v]{color:var(--dock-ink);text-shadow:var(--dock-emb);filter:none;padding:0 12px;touch-action:none;user-select:none;-webkit-user-select:none;
   animation:dk-wig .28s ease-in-out infinite alternate}
@@ -61,9 +62,10 @@ html:root.glass.glass.glass:not([data-mode="dark"]) .dock button:not([aria-selec
 .dock.editing button.drag{animation:none;z-index:2}
 .dock.editing .dk-off>svg{opacity:.35}
 .dock.editing .dk-off{outline:1px dashed var(--dock-ink);outline-offset:-4px}
-.dock .dk-b{position:absolute;top:0;right:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
-  background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}
-.dock .dk-b svg{width:12px;height:12px;color:var(--ink)}
+.dock .dk-b{position:absolute;left:50%;top:-40px;width:24px;height:24px;margin-left:-12px;border-radius:50%;display:grid;place-items:center;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.3);opacity:1;filter:none;text-shadow:none}
+.dock .dk-b::before{content:"";position:absolute;inset:-10px}
+.dock .dk-b svg{width:14px;height:14px;color:var(--ink);opacity:1}
 .dock .dk-b svg+svg,.dock .dk-off .dk-b svg:first-child{display:none}
 .dock .dk-off .dk-b svg+svg{display:block}
 .dock.dk-max button:not(.dk-off) .dk-b{display:none}
