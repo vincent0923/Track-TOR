@@ -50,7 +50,7 @@ function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes
   const big=(v,u,x,y,size,col)=>{tx(v,x,y,"800 "+size+"px "+F,col||K.ink);if(u)tx(u,x+wd(v,"800 "+size+"px "+F)+10,y,"600 "+Math.round(size*.42)+"px "+F,K.muted)};
   const line=(pts,x,y,w,h,col,avg)=>{if(!pts||pts.length<2)return;const xs=pts.map(p=>p.x||dnum(p.date)),ys=pts.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
     const Q0=pts.map((p,i)=>[x+(x1===x0?w/2:(xs[i]-x0)/(x1-x0)*w),y+6+(1-(ys[i]-lo)/sp)*(h-12)]);
-    /* one number a day: steps, changing halfway between two points (like stepPath in js/p1.js); an average (the 7-day
+    /* one number a day: steps with rounded turns, changing halfway between two points (like stepPath in js/p1.js); an average (the 7-day
        weight) a smooth curve, sampled from the same monotone cubic as smoothPath */
     let Q;if(avg){Q=[Q0[0]];const n=Q0.length,s=[],t=new Array(n).fill(0);for(let i=0;i<n-1;i++){const d=Q0[i+1][0]-Q0[i][0];s.push(d?(Q0[i+1][1]-Q0[i][1])/d:0)}
       t[0]=s[0];t[n-1]=s[n-2];for(let i=1;i<n-1;i++)t[i]=s[i-1]*s[i]<=0?0:3*(s[i-1]+s[i])/((2*s[i]+s[i-1])/s[i-1]+(s[i]+2*s[i-1])/s[i]);
@@ -58,8 +58,11 @@ function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes
         Q.push([x0+d*u,h00*y0+h10*d*t[i]+h01*y1+h11*d*t[i+1]])}}}
     else{Q=[Q0[0]];for(let i=1;i<Q0.length;i++){const m=(Q0[i-1][0]+Q0[i][0])/2;Q.push([m,Q0[i-1][1]],[m,Q0[i][1]])}Q.push(Q0[Q0.length-1])}
     const gr=c.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(0,0,0,0)");
-    c.save();c.globalAlpha=.18;c.fillStyle=gr;c.beginPath();c.moveTo(Q[0][0],y+h);Q.forEach(q=>c.lineTo(q[0],q[1]));c.lineTo(Q[Q.length-1][0],y+h);c.closePath();c.fill();c.restore();
-    c.strokeStyle=col;c.lineWidth=5;c.lineJoin="round";c.lineCap="round";c.beginPath();Q.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();
+    /* the steps' turns rounded (radius 14, less where a side is short), like roundPoly in js/p1.js */
+    const trace=()=>{for(let i=1;i<Q.length-1;i++){const a=Q[i-1],b=Q[i],d=Q[i+1],k=avg?0:Math.min(14,Math.hypot(b[0]-a[0],b[1]-a[1])/2,Math.hypot(d[0]-b[0],d[1]-b[1])/2);
+      if(k<.5)c.lineTo(b[0],b[1]);else c.arcTo(b[0],b[1],d[0],d[1],k)}c.lineTo(Q[Q.length-1][0],Q[Q.length-1][1])};
+    c.save();c.globalAlpha=.18;c.fillStyle=gr;c.beginPath();c.moveTo(Q[0][0],y+h);c.lineTo(Q[0][0],Q[0][1]);trace();c.lineTo(Q[Q.length-1][0],y+h);c.closePath();c.fill();c.restore();
+    c.strokeStyle=col;c.lineWidth=5;c.lineJoin="round";c.lineCap="round";c.beginPath();c.moveTo(Q[0][0],Q[0][1]);trace();c.stroke();
     const e=Q[Q.length-1];c.fillStyle=K.card;c.beginPath();c.arc(e[0],e[1],9,0,7);c.fill();c.lineWidth=5;c.stroke()};
   const rangeTxt=()=>{const f=d=>{const o=dateObj(d);return o.getFullYear()+"."+(o.getMonth()+1)+"."+o.getDate()};return f(D.from)+" – "+f(D.to)+" · "+D.days+T(" 日"," days")};
   /* the sections, each with its height and how it's drawn */

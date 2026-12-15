@@ -628,9 +628,9 @@ function intakeSvg(days,W,H){const L=34,R=10,TP=10,B=22,pts=days.map(d=>{const a
   const bw=Math.max(2,Math.min(10,step*.6));
   pts.forEach((p,i)=>{if(p.a!=null&&p.b!=null){const t=Math.min(y(p.a),y(p.b)),h=Math.abs(y(p.a)-y(p.b));g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+t.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,h).toFixed(1)+'" rx="1.5" fill="'+(p.b>=p.a?"var(--good)":"var(--bad)")+'" fill-opacity=".3"/>'}});
   /* a day's total is one number for the whole day, so the lines are steps: flat across each day (centred on its bar),
-     straight up or down where the next day starts; a day with no number breaks the line */
-  const path=vals=>{let d="",on=false;vals.forEach((v,i)=>{if(v==null){on=false;return}const a=Math.max(L,x(i)-step/2),b=Math.min(W-R,x(i)+step/2),yy=y(v).toFixed(1);
-    d+=(on?"L":"M")+a.toFixed(1)+" "+yy+"L"+b.toFixed(1)+" "+yy;on=true});return d};
+     up or down where the next day starts, the turns rounded; a day with no number breaks the line */
+  const path=vals=>{const runs=[];let q=null;vals.forEach((v,i)=>{if(v==null){q=null;return}const a=Math.max(L,x(i)-step/2),b=Math.min(W-R,x(i)+step/2),yy=y(v);
+    if(!q)runs.push(q=[]);q.push([a,yy],[b,yy])});return runs.map(r=>roundPoly(r,5)).join("")};
   g+='<path d="'+path(days.map(bmrOfDate))+'" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3"/>';
   g+='<path d="'+path(pts.map(p=>p.b))+'" fill="none" stroke="var(--good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="'+path(pts.map(p=>p.a))+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
   g+='<line class="ixh" x1="0" x2="0" y1="'+TP+'" y2="'+(H-B)+'" stroke="var(--ink)" stroke-opacity=".35" visibility="hidden"/>';
@@ -829,9 +829,10 @@ const METRICS=[
     return {big:'<small class="lead">'+T('上次睡眠','Last night')+'</small>'+fmt(Math.round(src[src.length-1].y))+'<small>'+T('分','pts')+'</small><small>'+T('（'+fmt(nd)+' 日平均 '+fmt(av)+' 分）',' ('+fmt(nd)+'-day avg '+fmt(av)+')')+'</small>',delta:maTrend(sleepM(),chartRange,1)}},c:"var(--sleep)",up:1,pts:()=>series("sleep"),dec:0,rec:"sync"},
   {k:"hrv",ma:1,flat:3,note:[T("恢复能力在提升","recovering better"),T("请多休息恢复","rest and recover")],why:"hrv",sub:T("最近","latest"),name:"HRV",unit:"ms",c:"#38BDF8",up:1,pts:()=>series("hrv"),dec:0,rec:"sync"},
   {k:"rhr",ma:1,flat:2,note:[T("请多休息恢复","rest and recover"),T("心肺体能在加强","heart and fitness improving")],why:"rhr",sub:T("最近","latest"),name:T("静息心率","Resting HR"),unit:"bpm",c:"var(--bad)",up:0,pts:()=>series("rhr"),dec:0,rec:"sync"},
-  /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero); the days to the
+  /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero), drawn as its
+     7-day average over the days as dots; the days to the
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change from that fat loss over the real weight (a change only) */
-  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",up:1,plain:1,pts:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const t=p.reduce((a,q)=>a+q.y,0),av=Math.round(t/p.length);return {big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
+  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",up:1,pts:()=>avg7(gapSeries()),raw:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const d=gapSeries().filter(q=>q.x>=p[0].x);if(!d.length)return null;const t=d.reduce((a,q)=>a+q.y,0),av=Math.round(t/d.length);return {big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'<span class="td">'+(t>=0?T('总缺口 ','Total deficit '):T('总盈余 ','Total surplus '))+fmt(Math.abs(Math.round(t)))+' kcal</span>'}},delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
   {k:"prot",why:"prot",name:T("蛋白质","Protein"),unit:"g",c:"var(--sleep)",up:1,pts:()=>protSeries(),dec:0,goal:()=>proteinNeed(today()),head:p=>{if(!p.length)return null;const av=Math.round(p.reduce((a,q)=>a+q.y,0)/p.length),g=Math.round(proteinNeed(today())||0);return {big:fmt(av)+'<small>'+T('g/日','g/day')+'</small>',delta:g?'<span class="td">'+T('目标 ','Goal ')+fmt(g)+' g/'+T('日','day')+'</span>':''}}},
   {k:"freq",name:T("训练频率","Training"),unit:"",c:"var(--pull)",plain:1,pts:()=>[]},
   {k:"eta",name:T("到目标体重","To goal weight"),unit:T("日","days"),c:"var(--sleep)",plain:1,pts:()=>[]},
@@ -897,7 +898,7 @@ function signK(v){return (v>=0?"−":"+")+fmt(Math.abs(Math.round(v)))}
    through the periods the data reaches, and 15 seconds untouched it comes back to the default. A tap elsewhere on the
    tile opens its chart sheet, where there is one */
 function avgDays(n,f){const to=ymdAdd(today(),-1),k=[];for(let i=n-1;i>=0;i--){const v=f(ymdAdd(to,-i));if(v!=null)k.push(v)}return k.length?k.reduce((a,b)=>a+b,0)/k.length:null}
-function gapAvgN(n){const a=avgDays(n,dietGapOf);return a==null?null:Math.round(a)}
+function gapAvgN(n){if(!n){const f=Object.keys(state.diet).sort()[0];n=f?dnum(today())-dnum(f):0;if(n<1)return null}const a=avgDays(n,dietGapOf);return a==null?null:Math.round(a)}
 /* training sessions in the last n days (today included): every finished training day counts one, two in a day two; a
    day's extra practice (on its own, in free practice or added to a session) counts one more when it has over 10 sets done */
 function trainDays(){const d=new Set();Object.values(state.sessions).forEach(s=>{if(s&&s.date&&(s.done||s.xs))d.add(s.date)});Object.values(state.dayx||{}).forEach(x=>{if(x&&x.date)d.add(x.date)});return [...d].sort()}
@@ -906,7 +907,7 @@ function trainCount(n){const from=ymdAdd(today(),-(n-1)),t=today(),xs={};let c=0
   Object.values(state.dayx||{}).forEach(x=>{if(x&&inR(x.date))xs[x.date]=(xs[x.date]||0)+sets(x.xs)});
   return c+Object.values(xs).filter(v=>v>10).length}
 const CYC={
-  dgap:{ns:[3,7,14,30],def:7,first:()=>Object.keys(state.diet).sort()[0],lab:n=>T(n+' 日均',n+'-day avg'),
+  dgap:{ns:[3,7,14,30,60,90,0],def:7,spark:1,first:()=>Object.keys(state.diet).sort()[0],lab:n=>n?T(n+' 日均',n+'-day avg'):T('有史以来日均','All-time avg'),
     val:n=>{const a=gapAvgN(n);return a==null?'–':'<span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>'+T('kcal/日','kcal/day')+'</small>'},
     sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="td muted">'+T('约 ','≈ ')+arrV(-a/7.7,0,'g')+T(' 脂肪/日',' fat/day')+'</span>'}},
   prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T(n+' 日均',n+'-day avg'),
@@ -914,13 +915,15 @@ const CYC={
   freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T(n+' 日',n+' days'),
     val:n=>{const w=trainCount(n)/n*7;return (+w.toFixed(1))+'<small>'+T('练/周','/week')+'</small>'}}};
 const cycN={},cycBack={};
-function cycOk(k,n){const c=CYC[k];if(n===c.ns[0])return true;const f=c.first();return !!f&&dnum(today())-dnum(f)+1>=n}
+/* "all" (0) only when the data goes back further than the longest period */
+function cycOk(k,n){const c=CYC[k];if(n===c.ns[0])return true;const f=c.first();if(!f)return false;const span=dnum(today())-dnum(f)+1;return n?span>=n:span>Math.max(...c.ns)}
 function cycDef(k){const c=CYC[k];let n=c.def;while(n!==c.ns[0]&&!cycOk(k,n))n=c.ns[c.ns.indexOf(n)-1];return n}
-function cycCur(k){return cycN[k]||cycDef(k)}
-/* the protein tile's chart: each day of the period shown, the target as a dashed rule */
-function cycChart(m,n){const c=CYC[m.k];if(!c.spark)return '';const t=dnum(today()),pts=m.pts().filter(p=>p.x>=t-n);if(pts.length<2)return '';
+function cycCur(k){return k in cycN?cycN[k]:cycDef(k)}
+/* a one-number tile's chart: protein each day of the period shown with the target as a dashed rule; the calorie balance
+   as its 7-day average */
+function cycChart(m,n){const c=CYC[m.k];if(!c.spark)return '';const t=dnum(today()),pts=m.pts().filter(p=>!n||p.x>=t-n);if(pts.length<2)return '';
   const g=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(g>0?[g]:[]),lo=Math.min(...ys),hi=Math.max(...ys),W=150,H=44,pad=4,gy=g>0?pad+(1-(g-lo)/((hi-lo)||1))*(H-2*pad):null;
-  let svg=lineSvg(pts,W,H,m.c,"spark",pad,[lo,hi]);if(gy!=null)svg=svg.replace('</svg>','<path d="M0 '+gy.toFixed(1)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>');
+  let svg=lineSvg(pts,W,H,m.c,"spark",pad,[lo,hi],0,!!m.raw);if(gy!=null)svg=svg.replace('</svg>','<path d="M0 '+gy.toFixed(1)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>');
   return '<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+svg+'</span>'}
 /* each number's icon in front of its label, in the label's grey (line icons like the rest of the app; no colour code) */
 const MI_P={pull:'<path d="M3 4h18"/><path d="M8 4v3l2.5 3M16 4v3l-2.5 3"/><circle cx="12" cy="9.5" r="1.8"/><path d="M12 11.5v5M9.5 21l2.5-4.5 2.5 4.5"/>',
@@ -1029,8 +1032,13 @@ function smoothPath(P){if(!P.length)return "";let d="M"+P[0][0].toFixed(1)+" "+P
   t[0]=s[0];t[n-1]=s[n-2];for(let i=1;i<n-1;i++)t[i]=s[i-1]*s[i]<=0?0:3*(s[i-1]+s[i])/((2*s[i]+s[i-1])/s[i-1]+(s[i]+2*s[i-1])/s[i]);
   for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;d+="C"+(P[i][0]+h).toFixed(1)+" "+(P[i][1]+t[i]*h).toFixed(1)+" "+(P[i+1][0]-h).toFixed(1)+" "+(P[i+1][1]-t[i+1]*h).toFixed(1)+" "+P[i+1][0].toFixed(1)+" "+P[i+1][1].toFixed(1)}
   return d}
-function stepPath(P){if(!P.length)return "";const f=v=>v.toFixed(1);let d="M"+f(P[0][0])+" "+f(P[0][1]);
-  for(let i=1;i<P.length;i++)d+="H"+f((P[i-1][0]+P[i][0])/2)+"V"+f(P[i][1]);return d+"H"+f(P[P.length-1][0])}
+/* a polyline with its corners rounded (radius r, less where a side is short: a small step becomes a soft S) */
+function roundPoly(Q,r){const f=v=>v.toFixed(1);if(!Q.length)return "";let d="M"+f(Q[0][0])+" "+f(Q[0][1]);
+  for(let i=1;i<Q.length-1;i++){const [ax,ay]=Q[i-1],[bx,by]=Q[i],[cx,cy]=Q[i+1],l1=Math.hypot(bx-ax,by-ay),l2=Math.hypot(cx-bx,cy-by),k=Math.min(r,l1/2,l2/2);
+    if(k<.3){d+="L"+f(bx)+" "+f(by);continue}d+="L"+f(bx+(ax-bx)/l1*k)+" "+f(by+(ay-by)/l1*k)+"Q"+f(bx)+" "+f(by)+" "+f(bx+(cx-bx)/l2*k)+" "+f(by+(cy-by)/l2*k)}
+  if(Q.length>1)d+="L"+f(Q[Q.length-1][0])+" "+f(Q[Q.length-1][1]);return d}
+/* one number a day: flat across each day, changing halfway to the next, the turns rounded */
+function stepPath(P){if(!P.length)return "";const Q=[P[0]];for(let i=1;i<P.length;i++){const m=(P[i-1][0]+P[i][0])/2;Q.push([m,P[i-1][1]],[m,P[i][1]])}Q.push(P[P.length-1]);return roundPoly(Q,6)}
 let GID=0;
 function lineSvg(pts,W,H,col,cls,pad,rng,xr,avg){pad=pad||4;if(pts.length<2)return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'"></svg>';
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=xr?xr[0]:Math.min(...xs),x1=xr?xr[1]:Math.max(...xs),lo=rng?rng[0]:Math.min(...ys),hi=rng?rng[1]:Math.max(...ys),sp=(hi-lo)||1;
