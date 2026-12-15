@@ -900,6 +900,9 @@ html.dim.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-state:pau
 #sheet:not(.on) .panel{transition:transform .45s var(--ease),visibility 0s .45s,filter .24s steps(3,jump-none)}
 .mask>.sheet{transition:filter .24s steps(3,jump-none)}
 html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
+/* the share-background key (pwall) on: the panel shows the background its picture will have, the theme's blurred wallpaper under its veil */
+#sheet .panel:has([data-act=pwall][aria-pressed=true]),#finBrief:has([data-act=pwall][aria-pressed=true]){background:linear-gradient(var(--wall-veil),var(--wall-veil)),var(--wall-img) center/cover no-repeat}
+#sheet .panel:has([data-act=pwall][aria-pressed=true]) .mtick b{background:none}
 @media (prefers-reduced-motion: reduce){.top,main,.dock,.mini-pl,.focus,#sheet .panel,.mask>.sheet{transition:none}}
 /* in the app: the still blurred picture of the page (js/p1.js dimShot) stands in for the live layers while a panel is open */
 #dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) left top/100% 100% no-repeat;display:none}
