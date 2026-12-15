@@ -38,6 +38,8 @@ class WidgetPlugin : Plugin() {
                 .put("fs", Wg.LY_SIZE[Wg.lySize(ctx)].toDouble()).put("side", Wg.lySide(ctx)).put("y", Wg.lyY(ctx).toDouble()) }
         /* the player switched to in the widget's settings, or started by its play key: the page takes it (tracktor-sysplayer) */
         fun playerChanged(pkg: String) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("player", JSObject().put("pkg", pkg)) } } }
+        /* the captions' lines or state changed (Captions): the page shows them in the lyrics */
+        fun captionChanged(o: org.json.JSONObject) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("caption", JSObject.fromJSONObject(o)) } } }
         fun lysubChanged(on: Boolean) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("lysub", JSObject().put("on", on)) } } }
     }
     override fun load() { self = this
@@ -65,6 +67,9 @@ class WidgetPlugin : Plugin() {
     @PluginMethod fun overlayAsk(call: PluginCall) { runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
             android.net.Uri.parse("package:" + context.packageName)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }; call.resolve() }
     /* the widget's settings, opened from the page (mFlow's home) */
+    /* the CC key in the page's player: captions on (through the system's screens) or off; capState: what they show now */
+    @PluginMethod fun cap(call: PluginCall) { Captions.toggle(context); call.resolve() }
+    @PluginMethod fun capState(call: PluginCall) { call.resolve(JSObject.fromJSONObject(Captions.json())) }
     @PluginMethod fun setup(call: PluginCall) { context.startActivity(android.content.Intent(context, WidgetSetup::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); call.resolve() }
     @PluginMethod fun state(call: PluginCall) {
         val mgr = AppWidgetManager.getInstance(context)

@@ -349,7 +349,8 @@ const spFmt=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)
 
 /* ---------- the full player (bottom sheet) ---------- */
 const spSheetOpen=()=>!!document.querySelector(".sheet.on .sp-full");
-function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span class="sp-srch" role="button" tabindex="0" aria-label="'+T('音乐设置（长按）','Music settings (hold)')+'">'+srcMark(1)+'</span></div><div class="sp-wrap'+(LY.on?' lyr':'')+'"><div class="sp-lyr" aria-live="off"></div><div class="sp-full"></div></div>');spPaintSheet();
+function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span class="sp-srch" role="button" tabindex="0" aria-label="'+T('音乐设置（长按）','Music settings (hold)')+'">'+srcMark(1)+'</span></div><div class="sp-wrap'+(LY.on?' lyr':'')+'"><div class="sp-lyr" aria-live="off"></div><div class="sp-full"></div><button class="mini sp-capb" type="button" hidden aria-pressed="false" aria-label="'+T('字幕','Captions')+'">'+CC_ICON+'</button></div>');
+  document.querySelector(".sheet.on .sp-capb").addEventListener("click",capTap);capHook();spPaintSheet();
   lyrPaint();const h=document.querySelector(".sheet.on .sp-srch");if(h&&typeof holdOpen==="function")holdOpen(h,()=>{closeSheet();setTimeout(()=>bridge("p1:music"),250)});
   /* the phone's player: a tap on its mark chooses which music app (js/sysmusic.js) */
   if(h)h.addEventListener("click",()=>{if(SP.sys&&typeof sysPick==="function")sysPick()})}
@@ -357,6 +358,26 @@ function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span class="sp-
    no key). Timed lyrics follow the song, the line being sung in the middle and bright; untimed ones just scroll.
    Remembered per song for this run; the view itself (on or off) is remembered (tracktor-p1-lyr) ---------- */
 const LY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-4.5 3.5v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"/><path d="M9 9.5v2.5M9 9.5h1.6M13.5 9.5V12M13.5 9.5h1.6" stroke-width="2.2"/></svg>';
+/* captions for what isn't a song (an audiobook, a video in YouTube, Audible…): the native side (Captions.kt) captures
+   the sound the other app plays and the phone's speech recognition writes it; the lines come as "caption" events and take
+   the lyrics' place, in the full player and in the lyrics strip. The CC key (bottom right of the lyrics, or of the
+   cover) shows only while the app playing isn't a favourite player, or what plays isn't a song (lyrNotSong) */
+const CC_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg>';
+const CAP={on:false,lines:[],err:"",hooked:false};
+const capBW=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.BgWidget;
+function capOk(){const s=SP.st||{};if(!IN_APP||!SP.sys||!s.ctx||!capBW()||!s.title)return false;const F=sysFav();return (F.length&&!F.includes(s.ctx))||lyrNotSong(s.title,s.dur)}
+async function capHook(){if(CAP.hooked||!capBW())return;CAP.hooked=true;try{capBW().addListener("caption",capSet);capSet(await capBW().capState())}catch(e){}}
+function capSet(e){const was=CAP.on;CAP.on=!!(e&&e.on);CAP.lines=(e&&e.lines)||[];CAP.err=(e&&e.err)||"";if(was!==CAP.on)LS_SUB.at=-2;capPaint()}
+function capPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)return;const b=w.querySelector(".sp-capb");
+  if(b){b.hidden=!CAP.on&&!capOk();b.classList.toggle("on",CAP.on);b.setAttribute("aria-pressed",CAP.on)}
+  const box=w.querySelector(".sp-lyr");if(!box||!LY.on)return;
+  if(!CAP.on){if(box.dataset.k==="cap"){box.dataset.k="";LY.key="";lyrPaint()}return}
+  if(box.dataset.k!=="cap"){clearInterval(LY.t);box.dataset.k="cap";LY.key="cap";box.classList.remove("sync");box.innerHTML='<div class="ly-in cap"></div>'}
+  const L=CAP.err?[CAP.err]:CAP.lines,inn=box.querySelector(".ly-in");
+  inn.innerHTML=L.length?L.map((l,i)=>'<p'+(i===L.length-1?' class="on"':'')+'>'+esc(l)+'</p>').join(""):'<p class="ly-msg ly-wait" aria-label="'+T('正在听','Listening')+'"><i></i><i></i><i></i></p>';
+  const p=inn.lastElementChild;if(p)box.scrollTo({top:p.offsetTop-box.clientHeight/2+p.offsetHeight/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
+/* the CC key: the lyrics view opens too, so the captions show where the lyrics were */
+function capTap(){const bw=capBW();if(!bw)return;buzz(6);if(!CAP.on&&!LY.on){LY.on=true;lyrPaint();const k=document.querySelector(".sheet.on .sp-lyb");if(k){k.classList.add("on");k.setAttribute("aria-pressed","true")}}bw.cap().catch(()=>{})}
 /* the grip's side: a phone with the tab on its left or right edge */
 const LY_GRIP_L='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5"/><path d="M5.5 9h3a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-3z" fill="currentColor"/></svg>';
 const LY_GRIP_R='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="2.5" width="13" height="19" rx="2.5"/><path d="M18.5 9h-3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3z" fill="currentColor"/></svg>';
@@ -519,6 +540,8 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
     cur.animate([{transform:"translate("+((r0.left+r0.width/2)-(r1.left+r1.width/2))+"px,"+(r0.top-r1.top)+"px) scale("+sc+")",opacity:.7},{transform:"none",opacity:1}],{duration:420,easing:E});
     nx.animate([{transform:"translateY(60%)",opacity:0},{transform:"none",opacity:1}],{duration:420,delay:80,easing:E,fill:"backwards"})};
   if(!s.title||SP.demo){put("","",-3);return}
+  /* captions on: the line being spoken, the one before stays out of the way */
+  if(CAP.on){const L=CAP.err?[CAP.err]:CAP.lines,a=L[L.length-1]||"";put(a,"","cap:"+L.length+":"+a);return}
   lyrLoad(s,key);const r=LY.cache.get(key);
   /* still looking: three dots breathing, so the key doesn't look broken */
   if(r===undefined){if(LS_SUB.at===-4&&LS_SUB.key===key)return;put("","",-4);el.classList.remove("quiet");
@@ -534,7 +557,7 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
   const nxt=r.lines.slice(i+1).find(l=>l.w);
   if(i<0){put("",nxt?nxt.w:"",-9);return}
   put(r.lines[i].w,nxt?nxt.w:"",i)}
-function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)return;w.classList.toggle("lyr",LY.on);clearInterval(LY.t);if(!LY.on)return;
+function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)return;w.classList.toggle("lyr",LY.on);clearInterval(LY.t);if(!LY.on)return;if(CAP.on){capPaint();return}
   const box=w.querySelector(".sp-lyr"),s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");
   /* a tap on a timed line jumps the song there */
   if(!box._seek){box._seek=1;box.addEventListener("click",e=>{const p=e.target.closest(".ly-in p");if(!p)return;const r=LY.cache.get(LY.key);if(!r||!r.sync)return;
@@ -549,7 +572,7 @@ function lyrSync(){const box=document.querySelector(".sheet.on .sp-lyr.sync");if
   const r=LY.cache.get(LY.key);if(!r||!r.sync)return;const now=(spNow()||0)+300;let i=-1;for(let k=0;k<r.lines.length&&r.lines[k].t<=now;k++)i=k;if(i===LY.at)return;LY.at=i;
   const ps=box.querySelectorAll(".ly-in p");ps.forEach((p,k)=>p.classList.toggle("on",k===i));const p=ps[Math.max(0,i)];
   if(p)box.scrollTo({top:p.offsetTop-box.clientHeight/2+p.offsetHeight/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
-function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(!f)return;if(LY.on)lyrPaint();SP.view="player";f.classList.toggle("sys",!!SP.sys);const s=SP.st||{};
+function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(!f)return;if(LY.on)lyrPaint();capPaint();SP.view="player";f.classList.toggle("sys",!!SP.sys);const s=SP.st||{};
   f.innerHTML=spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||T("Spotify 没在播放","Nothing playing"))+'</b><span class="muted">'+esc(s.artist||"")+'</span>'+'<button class="mini sp-lyb'+(LY.on?' on':'')+'" data-lyr aria-pressed="'+LY.on+'" aria-label="'+T('歌词','Lyrics')+'">'+LY_ICON+'</button></div>'
     +'<div class="sp-prog"><i></i></div><div class="sp-time n muted"><span></span><span></span></div>'
     +'<div class="sp-ctl">'+(SP.free?'<button class="mp-b sp-ch" data-sp="chprev" aria-label="'+T("上一个台","Previous channel")+'">'+SRC_I.ch(-1)+'</button>':'<button class="mp-b sp-mode'+(s.shuf||s.smart?' on':'')+'" data-sp="shuf" aria-pressed="'+!!(s.shuf||s.smart)+'" aria-label="'+(s.smart?T("智能随机（在 Spotify 里开的）","Smart shuffle (turned on in Spotify)"):T("随机播放","Shuffle"))+'">'+(s.smart?SPI.smart:SPI.shuf)+'</button>')+'<button class="mp-b" data-sp="prev" aria-label="'+T("上一首","Previous")+'">'+SPI.prev+'</button><button class="mp-b hgo sp-big" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s.playing?SPI.pause:SPI.play)+'</button><button class="mp-b" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button>'+(SP.free?'<button class="mp-b sp-ch" data-sp="chnext" aria-label="'+T("下一个台","Next channel")+'">'+SRC_I.ch(1)+'</button>':'<button class="mp-b sp-mode'+(s.rep&&s.rep!=="off"?' on':'')+'" data-sp="rep" aria-label="'+T("循环","Repeat")+'">'+(s.rep==="track"?SPI.rep1:SPI.rep)+'</button>')+'</div>'

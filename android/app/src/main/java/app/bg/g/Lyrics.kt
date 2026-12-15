@@ -29,6 +29,7 @@ object Lyrics {
     /* ---- names: traditional to simplified, the bits a server leaves out ---- */
     private val t2s by lazy { runCatching { if (android.os.Build.VERSION.SDK_INT >= 29) android.icu.text.Transliterator.getInstance("Hant-Hans") else null }.getOrNull() }
     private fun simp(x: String) = runCatching { t2s?.transliterate(x) }.getOrNull() ?: x
+    fun simpOf(x: String) = simp(x)
     private fun norm(x: String) = simp(x).lowercase().replace(Regex("[\\s()（）\\[\\]【】《》〈〉「」『』“”‘’\\-–—'\"·.,:!?！？：，。]"), "")
     /* words too common to tell two artists apart ("of" in 《The Art of Explanation》); a part worth comparing is two
        characters of Chinese, Japanese or Korean, or three letters that aren't one of them (the page's lyrPartOk) */

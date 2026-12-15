@@ -1460,7 +1460,11 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){.fin-rise{animation:finRiseRm 2s both}@keyframes finRiseRm{0%,70%{opacity:1;transform:translate(-50%,30vh)}100%{opacity:0;transform:translate(-50%,30vh)}}}
 /* lyrics in the full player: in place of the cover, the line being sung bright in the middle */
 .sp-lyb.on{--mini-bg:var(--ac);--mini-bg-size:initial;--mini-ink:var(--on-ac)}
-.sp-wrap{display:grid}
+.sp-wrap{display:grid;position:relative}
+/* the CC key (captions): bottom right of the lyrics, or of the cover */
+.sp-capb{position:absolute;right:0;top:calc(min(46vw,184px) - 44px)}.sp-capb[hidden]{display:none}
+.sp-wrap.lyr .sp-capb{top:calc(min(42dvh,320px) - 44px)}
+.sp-capb.on{--mini-bg:var(--ac);--mini-bg-size:initial;--mini-ink:var(--on-ac)}
 .sp-lyr{display:none}
 .sp-wrap.lyr .sp-lyr{display:block;height:min(42dvh,320px);overflow-y:auto;scrollbar-width:none;padding:0 8px;text-align:center;
   -webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
@@ -1470,6 +1474,8 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .ly-in p{margin:0;padding:8px 0;font-size:17px;font-weight:600;line-height:1.35;color:var(--ink)}
 .sp-lyr.sync .ly-in p{color:var(--muted);transform:scale(.94);transition:color .3s,transform .4s var(--spring)}
 .sp-lyr.sync .ly-in p.on{color:var(--ink);transform:none}
+/* captions: the line being spoken bright, the ones before grey */
+.ly-in.cap p{color:var(--muted)}.ly-in.cap p.on{color:var(--ink)}
 .ly-msg{display:grid;place-items:center;height:100%;margin:0;font-size:15px}
 /* lyrics being looked for: three faint lines that pulse, where the lines will be */
 .ly-wait{place-content:center;gap:12px}.ly-wait i{display:block;width:64%;height:12px;margin:0 auto;border-radius:8px;background:var(--sub);animation:aiPulse 1s ease-in-out infinite alternate}

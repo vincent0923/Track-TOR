@@ -12,4 +12,5 @@
     <string name="w_open">Open the player</string><string name="w_lyric">Lyrics</string><string name="w_sample_t">Now playing</string><string name="w_sample_a">bG</string>
     <string name="w_st_plain">Cover</string><string name="w_st_cd">CD</string><string name="w_st_md">MD</string><string name="w_st_vinyl">Vinyl</string>
     <string name="w_ly_again">Look this song up again</string><string name="w_ly_pick">Choose other lyrics</string><string name="w_ly_unknown">Unknown artist</string>
+    <string name="cap_name">Captions</string><string name="cap_note">Turning what plays into captions</string><string name="cap_stop">Stop</string><string name="cap_old">Captions need Android 13 or later</string><string name="cap_nomic">No microphone permission, so the sound playing can\'t be captured (the microphone itself isn\'t used)</string><string name="cap_norec">This phone has no speech recognition; Google\'s "Speech Recognition &amp; Synthesis" adds it</string><string name="cap_nolang">This phone\'s speech recognition doesn\'t know this language</string><string name="cap_fail">Captions went wrong; tap CC to try again</string>
 </resources>
