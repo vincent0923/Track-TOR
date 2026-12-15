@@ -62,7 +62,7 @@ window.INFO_BUILT={
     "- 趋势往下时减量，安排休息日。",
     "- 少喝酒：一晚的酒就能压低当晚的 HRV。",
     "- 规律的有氧训练让趋势慢慢往上。",
-    "> 出处：欧洲心脏病学会工作组《心率变异性：测量标准》（Circulation，1996）；Plews 等，Sports Medicine（2013）"
+    "> 出处：欧洲心脏病学会工作组《心率变异性：测量标准》（Circulation，1996）；Plews 等，Sports Medicine（2013）；Pietilä 等，饮酒对睡眠初期 HRV 的影响（JMIR Mental Health，2018）"
    ],
    "en": [
     "HRV is the tiny variation between heartbeats, a read on stress versus recovery. Higher usually means better recovered; compare only with your own trend.",
@@ -71,7 +71,7 @@ window.INFO_BUILT={
     "- When the trend falls, train lighter and take rest days.",
     "- Less alcohol: one evening of drinks lowers that night's HRV.",
     "- Regular aerobic training lifts the trend over time.",
-    "> Sources: ESC/NASPE Task Force, \"Heart rate variability: standards of measurement\" (Circulation, 1996); Plews et al., Sports Medicine (2013)"
+    "> Sources: ESC/NASPE Task Force, \"Heart rate variability: standards of measurement\" (Circulation, 1996); Plews et al., Sports Medicine (2013); Pietilä et al., alcohol and HRV in early sleep (JMIR Mental Health, 2018)"
    ]
   },
   "why.rhr": {
@@ -218,7 +218,8 @@ window.INFO_BUILT={
     "**训练量**增肌跟每周的有效组数成正比，每个肌群每周 10 组以上更好（Schoenfeld、Ogborn、Krieger 2017）。所以每次 5–12 组，一周练几次就够。",
     "**看前 2 次**一次的状态受睡眠和吃饭影响大，连着 2 次到顶才加、连着 2 次没达标才减；上次觉得轻松直接加，觉得很难又没达标直接减。",
     "**按做到的调**不用自己打分：每组都做完、最少的一组也超过目标，就算轻松，下次多加；有一组明显没做到（不到目标的七成），就算难，下次减次数或时间；其余照常加一点。",
-    "**减量**连着两次没达标说明疲劳在累积，下一次组数降到六成先恢复。"
+    "**减量**连着两次没达标说明疲劳在累积，下一次组数降到六成先恢复。",
+    "> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）。「看前 2 次」和「按做到的调」是薄g 自己的排法"
    ],
    "en": [
     "**Progressive overload**Muscles keep growing only when the load keeps creeping above last time.",
@@ -227,7 +228,8 @@ window.INFO_BUILT={
     "**Volume**Muscle growth tracks weekly hard sets, with 10 or more per muscle a week doing better (Schoenfeld, Ogborn & Krieger, 2017). Hence 5–12 sets a session, a few sessions a week.",
     "**The last 2 sessions**One session swings with sleep and food, so it takes 2 in a row at the top to step up and 2 in a row short to ease off; a session that felt easy steps up at once, and one that felt hard and fell short eases off at once.",
     "**From what you did**No rating to give: every set done with even the weakest above target counts as easy and adds more next time; a set well short (under 70% of the target) counts as hard and eases the reps or time back; otherwise it adds the usual step.",
-    "**Deload**Missing targets twice in a row means fatigue is piling up, so the next session drops to about 60% of the sets to recover."
+    "**Deload**Missing targets twice in a row means fatigue is piling up, so the next session drops to about 60% of the sets to recover.",
+    "> Sources: ACSM position stand, \"Progression models in resistance training for healthy adults\" (Medicine & Science in Sports & Exercise, 2009); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023). \"The last 2 sessions\" and \"From what you did\" are bG's own rules"
    ]
   },
   "eta": {
@@ -249,14 +251,16 @@ window.INFO_BUILT={
     "**体重不等于脂肪**秤上的数还包括水、糖原（身体存的糖，每克连着约 3 克水）、肠胃里的食物和肌肉。刚开始少吃时糖原和水先掉，秤上掉得比脂肪快；练力量长了肌肉，秤上又掉得比脂肪慢。",
     "**为什么是 7700**1 kg 纯脂肪约 9000 kcal；身上的脂肪组织大约 87% 是脂肪，其余是水和细胞，所以 1 kg 约 7700 kcal。",
     "**选几日**每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右。看得越短越灵敏、越容易被波动带偏；看得越长越稳、越慢反映最近的变化。14 日是两者之间的折中。",
-    "**有多准**都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。"
+    "**有多准**都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。",
+    "> 出处：Wishnofsky《增减体重的热量当量》（American Journal of Clinical Nutrition，1958）；Hall《减 1 单位体重需要多少热量缺口》（International Journal of Obesity，2008）；Fernández-Elías 等，肌肉糖原与水（European Journal of Applied Physiology，2015）；Shcherbina 等，腕戴设备的心率和消耗准确度（Journal of Personalized Medicine，2017）"
    ],
    "en": [
     "**Two numbers, two grounds**The goal weight follows the scale: a straight line through this period's (14 days by default) 7-day average weight, carried forward. The fat-loss goal follows calories: the same period's average deficit, about 7700 kcal to a kg of fat.",
     "**Weight isn't fat**The scale also weighs water, glycogen (stored carbohydrate, each gram holding about 3 g of water), food in the gut and muscle. Early in a diet glycogen and water go first, so the scale drops faster than fat; building muscle makes it drop slower.",
     "**Why 7700**A kg of pure fat holds about 9000 kcal; body fat tissue is about 87% fat, the rest water and cells, so a kg of it is about 7700 kcal.",
     "**How many days**Daily weight swings about a kilo with water, salt, sleep and the menstrual cycle. A short window reacts fast but gets thrown by the swings; a long one is steadier but slower to show recent change. 14 days sits between.",
-    "**How accurate**Both carry today's pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted."
+    "**How accurate**Both carry today's pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.",
+    "> Sources: Wishnofsky, \"Caloric equivalents of gained or lost weight\" (American Journal of Clinical Nutrition, 1958); Hall, \"What is the required energy deficit per unit weight loss?\" (International Journal of Obesity, 2008); Fernández-Elías et al., muscle glycogen and water (European Journal of Applied Physiology, 2015); Shcherbina et al., accuracy of wrist-worn heart rate and energy expenditure (Journal of Personalized Medicine, 2017)"
    ]
   },
   "protein": {
@@ -275,13 +279,15 @@ window.INFO_BUILT={
     "**增肌同时减脂**每公斤体重每天 1.6–2.2 g。按你现在 {w} kg，是 {lo}–{hi} g。热量缺口越大、人越瘦，越该靠近上限。",
     "**灰字怎么来的**用性别、年龄、身高、体重估出去脂体重，每公斤去脂体重 2.2 g，再保持在上面的范围里；60 岁以上多 10%。今天是 {rec} g（每公斤 {kg} g），体重变了每天跟着变。",
     "**怎么吃**分到 3–4 餐，每餐 20–40 g，练完那餐别落下。",
-    "~ 留空就用推荐值。"
+    "~ 留空就用推荐值。",
+    "> 出处：Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Helms 等，减脂期的营养建议（JISSN，2014）；Deurenberg 等，用 BMI、年龄、性别估体脂（British Journal of Nutrition，1991）；Bauer 等 PROT-AGE 老年人蛋白质建议（JAMDA，2013）；Schoenfeld、Aragon《一餐能用多少蛋白质》（JISSN，2018）"
    ],
    "en": [
     "**Building muscle while losing fat**1.6–2.2 g per kg of body weight a day. At {w} kg that is {lo}–{hi} g. The bigger the deficit and the leaner you are, the nearer the top.",
     "**Where the grey number comes from**Lean mass estimated from sex, age, height and weight, 2.2 g per kg of it, kept inside the range above; 10% more from 60 on. Today that is {rec} g ({kg} g/kg); it moves with your weight.",
     "**How to eat it**Spread over 3–4 meals of 20–40 g each, including the one after training.",
-    "~ Leave blank to follow the recommendation."
+    "~ Leave blank to follow the recommendation.",
+    "> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Helms et al., nutrition for contest preparation (JISSN, 2014); Deurenberg et al., body fat from BMI, age and sex (British Journal of Nutrition, 1991); Bauer et al., PROT-AGE recommendations for older adults (JAMDA, 2013); Schoenfeld & Aragon, \"How much protein can the body use in a single meal?\" (JISSN, 2018)"
    ]
   },
   "icons": {
@@ -546,6 +552,39 @@ window.INFO_BUILT={
    ],
    "en": [
     "The address and key stay on this phone and never go into the archive."
+   ]
+  },
+  "disclaimer": {
+   "kind": "legal",
+   "where": "设定菜单最下面，版本号下面",
+   "tags": [
+    "免责声明",
+    "健康",
+    "医疗",
+    "估算",
+    "医生"
+   ],
+   "zh": [
+    "薄g 是帮你记账的训练搭子，不是医生，也不是医疗器械：不诊断、不治疗任何病。里面的数大多是估算，科普只供参考。有伤病、慢性病、在怀孕或吃药的，换新的练法或吃法前先问问医生；练的时候胸痛、头晕、喘不上气，马上停。身体的事听医生的，薄g 只负责记得比你清楚。"
+   ],
+   "en": [
+    "bG is a training buddy that keeps the books, not a doctor or a medical device: it doesn't diagnose or treat anything. Most of its numbers are estimates and its explainers are general information. With an injury or a health condition, when pregnant or on medication, ask a doctor before changing how you train or eat; stop at once on chest pain, dizziness or breathlessness. Your doctor has the last word on your body; bG just keeps better notes than you do."
+   ]
+  },
+  "disclaimer.short": {
+   "kind": "legal",
+   "where": "每条健康科普（kind: sci）的最后一行，和第一次打开的欢迎面板",
+   "tags": [
+    "免责声明",
+    "健康",
+    "医疗",
+    "医生"
+   ],
+   "zh": [
+    "这些是科普，不能代替医生：有伤病、慢性病、在怀孕或吃药的，先问问医生。"
+   ],
+   "en": [
+    "General information, not a doctor: with an injury or a health condition, when pregnant or on medication, ask a doctor first."
    ]
   }
  }

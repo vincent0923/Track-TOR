@@ -3,7 +3,7 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 24 条（科普 9、操作说明 15），85 个标签。
+共 26 条（科普 9、操作说明 15、声明 2），89 个标签。
 
 ## 标签
 
@@ -26,15 +26,20 @@
 - **#备份**：[report](#i-report)、[backup](#i-backup)
 - **#步数**：[coros](#i-coros)、[hc](#i-hc)
 - **#餐次**：[why.prot](#i-why-prot)、[protein](#i-protein)
+- **#估算**：[eta](#i-eta)、[disclaimer](#i-disclaimer)
 - **#换手机**：[backup](#i-backup)、[cloud.priv](#i-cloud-priv)
 - **#活动热量**：[coros](#i-coros)、[hc](#i-hc)
 - **#加密**：[cloud.priv](#i-cloud-priv)、[cloud.setup.fb](#i-cloud-setup-fb)
 - **#减量**：[why.hrv](#i-why-hrv)、[plan](#i-plan)
+- **#健康**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
+- **#免责声明**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#疲劳**：[why.rhr](#i-why-rhr)、[plan](#i-plan)
 - **#趋势**：[why.wt](#i-why-wt)、[eta](#i-eta)
 - **#去脂体重**：[why.prot](#i-why-prot)、[protein](#i-protein)
 - **#水分**：[why.wt](#i-why-wt)、[eta](#i-eta)
 - **#糖原**：[why.wt](#i-why-wt)、[eta](#i-eta)
+- **#医疗**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
+- **#医生**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#饮食**：[why.prot](#i-why-prot)、[table](#i-table)
 - **#饮食表格**：[table](#i-table)、[aifmt](#i-aifmt)
 - **#隐私**：[table](#i-table)、[cloud.setup](#i-cloud-setup)
@@ -57,7 +62,6 @@
 - **#导出**：[report](#i-report)
 - **#分享链接**：[table](#i-table)
 - **#格式**：[aifmt](#i-aifmt)
-- **#估算**：[eta](#i-eta)
 - **#光照**：[why.sleep](#i-why-sleep)
 - **#记账**：[aifmt](#i-aifmt)
 - **#渐进超负荷**：[plan](#i-plan)
@@ -95,7 +99,7 @@
 
 ## 科普
 
-健康和训练的知识，要谨慎、要有出处，改字先给用户看。
+健康和训练的知识，要谨慎、要有出处，改字先给用户看。App 显示时每条最后自动加上 disclaimer.short 那句。
 
 <a id="i-why-sleep"></a>
 ### why.sleep
@@ -154,7 +158,7 @@ HRV 是心跳间隔的细微变化，反映身体是在「应激」还是在「�
 4. 规律的有氧训练让趋势慢慢往上。
 
 
-> 出处：欧洲心脏病学会工作组《心率变异性：测量标准》（Circulation，1996）；Plews 等，Sports Medicine（2013）
+> 出处：欧洲心脏病学会工作组《心率变异性：测量标准》（Circulation，1996）；Plews 等，Sports Medicine（2013）；Pietilä 等，饮酒对睡眠初期 HRV 的影响（JMIR Mental Health，2018）
 
 <details><summary>English</summary>
 
@@ -167,7 +171,7 @@ HRV is the tiny variation between heartbeats, a read on stress versus recovery. 
 4. Regular aerobic training lifts the trend over time.
 
 
-> Sources: ESC/NASPE Task Force, "Heart rate variability: standards of measurement" (Circulation, 1996); Plews et al., Sports Medicine (2013)
+> Sources: ESC/NASPE Task Force, "Heart rate variability: standards of measurement" (Circulation, 1996); Plews et al., Sports Medicine (2013); Pietilä et al., alcohol and HRV in early sleep (JMIR Mental Health, 2018)
 
 </details>
 
@@ -306,8 +310,6 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 标签：#训练 #渐进超负荷 #双重递进 #次数 #训练量 #组数 #减量 #增肌 #疲劳
 
-出处：没有单列（正文里提到的研究除外）
-
 **渐进超负荷**：肌肉要一直面对比上次稍高一点的负担才会继续长。
 
 **双重递进**：先在 5–10 次里加次数，到顶了先放慢下放（3 秒），再到顶就加一组，都到顶了才换更难的动作。自重练不能加杠铃片，就用动作难度、节奏和组数代替重量。
@@ -321,6 +323,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 **按做到的调**：不用自己打分：每组都做完、最少的一组也超过目标，就算轻松，下次多加；有一组明显没做到（不到目标的七成），就算难，下次减次数或时间；其余照常加一点。
 
 **减量**：连着两次没达标说明疲劳在累积，下一次组数降到六成先恢复。
+
+> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）。「看前 2 次」和「按做到的调」是薄g 自己的排法
 
 <details><summary>English</summary>
 
@@ -338,6 +342,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 **Deload**：Missing targets twice in a row means fatigue is piling up, so the next session drops to about 60% of the sets to recover.
 
+> Sources: ACSM position stand, "Progression models in resistance training for healthy adults" (Medicine & Science in Sports & Exercise, 2009); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023). "The last 2 sessions" and "From what you did" are bG's own rules
+
 </details>
 
 <a id="i-eta"></a>
@@ -346,8 +352,6 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 位置：统计页 › 估算 › 依据
 
 标签：#体重 #减脂 #热量缺口 #7700 #糖原 #水分 #估算 #手表热量 #趋势
-
-出处：没有单列（正文里提到的研究除外）
 
 **两个数，两种依据**：到目标体重看秤：把这段时间（默认 14 日）的 7 日均体重拟合成一条直线，照这个速度往后推。达成减脂目标看热量：按同一段时间的日均缺口，7700 kcal 约等于 1 kg 脂肪。
 
@@ -358,6 +362,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 **选几日**：每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右。看得越短越灵敏、越容易被波动带偏；看得越长越稳、越慢反映最近的变化。14 日是两者之间的折中。
 
 **有多准**：都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。
+
+> 出处：Wishnofsky《增减体重的热量当量》（American Journal of Clinical Nutrition，1958）；Hall《减 1 单位体重需要多少热量缺口》（International Journal of Obesity，2008）；Fernández-Elías 等，肌肉糖原与水（European Journal of Applied Physiology，2015）；Shcherbina 等，腕戴设备的心率和消耗准确度（Journal of Personalized Medicine，2017）
 
 <details><summary>English</summary>
 
@@ -371,6 +377,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 **How accurate**：Both carry today's pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.
 
+> Sources: Wishnofsky, "Caloric equivalents of gained or lost weight" (American Journal of Clinical Nutrition, 1958); Hall, "What is the required energy deficit per unit weight loss?" (International Journal of Obesity, 2008); Fernández-Elías et al., muscle glycogen and water (European Journal of Applied Physiology, 2015); Shcherbina et al., accuracy of wrist-worn heart rate and energy expenditure (Journal of Personalized Medicine, 2017)
+
 </details>
 
 <a id="i-protein"></a>
@@ -380,8 +388,6 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 标签：#蛋白质 #增肌 #减脂 #去脂体重 #目标 #餐次 #年龄
 
-出处：没有单列（正文里提到的研究除外）
-
 **增肌同时减脂**：每公斤体重每天 1.6–2.2 g。按你现在 {w} kg，是 {lo}–{hi} g。热量缺口越大、人越瘦，越该靠近上限。
 
 **灰字怎么来的**：用性别、年龄、身高、体重估出去脂体重，每公斤去脂体重 2.2 g，再保持在上面的范围里；60 岁以上多 10%。今天是 {rec} g（每公斤 {kg} g），体重变了每天跟着变。
@@ -389,6 +395,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 **怎么吃**：分到 3–4 餐，每餐 20–40 g，练完那餐别落下。
 
 *留空就用推荐值。*
+
+> 出处：Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Helms 等，减脂期的营养建议（JISSN，2014）；Deurenberg 等，用 BMI、年龄、性别估体脂（British Journal of Nutrition，1991）；Bauer 等 PROT-AGE 老年人蛋白质建议（JAMDA，2013）；Schoenfeld、Aragon《一餐能用多少蛋白质》（JISSN，2018）
 
 <details><summary>English</summary>
 
@@ -399,6 +407,8 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 **How to eat it**：Spread over 3–4 meals of 20–40 g each, including the one after training.
 
 *Leave blank to follow the recommendation.*
+
+> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Helms et al., nutrition for contest preparation (JISSN, 2014); Deurenberg et al., body fat from BMI, age and sex (British Journal of Nutrition, 1991); Bauer et al., PROT-AGE recommendations for older adults (JAMDA, 2013); Schoenfeld & Aragon, "How much protein can the body use in a single meal?" (JISSN, 2018)
 
 </details>
 
@@ -632,5 +642,39 @@ The archive is locked with the 6-digit code on the phone before it goes up; the 
 <details><summary>English</summary>
 
 The address and key stay on this phone and never go into the archive.
+
+</details>
+
+## 声明
+
+免责声明：合规、说人话，改字先给用户看。
+
+<a id="i-disclaimer"></a>
+### disclaimer
+
+位置：设定菜单最下面，版本号下面
+
+标签：#免责声明 #健康 #医疗 #估算 #医生
+
+薄g 是帮你记账的训练搭子，不是医生，也不是医疗器械：不诊断、不治疗任何病。里面的数大多是估算，科普只供参考。有伤病、慢性病、在怀孕或吃药的，换新的练法或吃法前先问问医生；练的时候胸痛、头晕、喘不上气，马上停。身体的事听医生的，薄g 只负责记得比你清楚。
+
+<details><summary>English</summary>
+
+bG is a training buddy that keeps the books, not a doctor or a medical device: it doesn't diagnose or treat anything. Most of its numbers are estimates and its explainers are general information. With an injury or a health condition, when pregnant or on medication, ask a doctor before changing how you train or eat; stop at once on chest pain, dizziness or breathlessness. Your doctor has the last word on your body; bG just keeps better notes than you do.
+
+</details>
+
+<a id="i-disclaimer-short"></a>
+### disclaimer.short
+
+位置：每条健康科普（kind: sci）的最后一行，和第一次打开的欢迎面板
+
+标签：#免责声明 #健康 #医疗 #医生
+
+这些是科普，不能代替医生：有伤病、慢性病、在怀孕或吃药的，先问问医生。
+
+<details><summary>English</summary>
+
+General information, not a doctor: with an injury or a health condition, when pregnant or on medication, ask a doctor first.
 
 </details>

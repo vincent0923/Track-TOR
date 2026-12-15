@@ -1449,7 +1449,8 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     +head(T('音乐','Music'))+'<div class="setlist">'+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"))+'</div>'
     +head(T('报告与分享','Reports & sharing'))+'<div class="setlist">'+row("p1:report",ICON.spark,T("给 AI 的报告","Report for your AI"))+menu("board",ICON.share,T("看板","Board"))+'</div>'
     +head(T('备份','Backup'))+'<div class="setlist">'+row("p1:backup",ICON.cloud,T("备份进度","Backup"))+'</div>'
-    +'<p class="u-f12 u-tc u-mt16 muted" data-fpsver>'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'<span data-build>'+(APP_BUILD?' · '+APP_BUILD:'')+'</span></p>');CUR_SHEET=meSheet;
+    +'<p class="u-f12 u-tc u-mt16 muted" data-fpsver>'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'<span data-build>'+(APP_BUILD?' · '+APP_BUILD:'')+'</span></p>'
+    +'<div class="u-f12 u-mt8 u-tc muted">'+infoHtml("disclaimer")+'</div>');CUR_SHEET=meSheet;
   if(!APP_BUILD)appBuild().then(b=>{const e=document.querySelector("#sheet [data-build]");if(b&&e)e.textContent=" · "+b})}
 /* the installed package's build number (757, 767…) after the version, in the App only: which package is on the phone */
 let APP_BUILD="";

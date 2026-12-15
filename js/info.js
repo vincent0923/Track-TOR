@@ -5,6 +5,8 @@
    Over the air (the App only): a few seconds after it opens, and when it comes back after an hour, it reads the web
    copy of js/infodata.js; when its schema matches it is kept in localStorage (tracktor-p1-info) and used from then on,
    item by item (an id the kept copy lacks falls back to the built-in one), so wording changes need no new App.
+   Every health-knowledge item (kind "sci") gets the short disclaimer (disclaimer.short) as its last line; the full one
+   (disclaimer) sits under the version in Settings.
    docs/INFO.md, the register with tags, is made from the same file (tools/info-register.mjs). */
 (function(){
 const KEY="tracktor-p1-info",URL_="https://vincent0923.github.io/Track-TOR/js/infodata.js",AGAIN=36e5;
@@ -15,7 +17,9 @@ const item=id=>(kept&&kept.items[id])||built().items[id]||null;
 const lang=()=>typeof LANG!=="undefined"&&LANG==="en"?"en":"zh";
 const blocks=(id,vars)=>{const it=item(id);if(!it)return [];
   /* traditional Chinese is made from zh on the page (js/hant.js) */
-  return (it[lang()]||it.zh||[]).map(b=>b.replace(/\{(\w+)\}/g,(m,k)=>vars&&vars[k]!=null?vars[k]:m))};
+  const bs=(it[lang()]||it.zh||[]).map(b=>b.replace(/\{(\w+)\}/g,(m,k)=>vars&&vars[k]!=null?vars[k]:m));
+  /* health knowledge always ends with the short disclaimer: whoever reads the advice reads that too */
+  return it.kind==="sci"&&id!=="disclaimer.short"?bs.concat(blocks("disclaimer.short").map(b=>"> "+b)):bs};
 /* the i as html: paragraphs, bold heads, numbered lists, grey lines */
 window.infoHtml=function(id,vars){let h="",ol=false;
   for(const b of blocks(id,vars)){const li=b.startsWith("- ");
