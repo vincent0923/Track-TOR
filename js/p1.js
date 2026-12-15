@@ -1002,7 +1002,8 @@ function etaChart(pts,from,days,rate,goal,col,dec,unit,body,avg){const W=340,H=1
   return '<div class="chart mchart" role="img" aria-label="'+T('走势','Trend')+'">'+gl+'<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+(avg?smoothPath:stepPath)(P)+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+proj+'</svg></div>'
     +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+(end>xl?'≈ '+dayLabel(ymdAdd(today(),Math.round(end-dnum(today())))):dayLabel(pts[pts.length-1].date))+'</span></div>'}
 function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=+state.settings.fat,tr=wtTrend(etaN),dw=etaNow(etaN),df=etaFat(etaN),g=gap7(etaN);
-  const head=(lab,n,txt,sub)=>'<div class="mhead"><p class="eyebrow">'+lab+'</p><div class="big">'+(n==null?'–':fmt(n))+'<small>'+T(' 日',' days')+'</small></div><span class="td muted">'+sub+'</span></div>';
+  /* each figure's head steps the period too (as the line above it does), like every chart head */
+  const head=(lab,n,txt,sub)=>'<div class="mhead" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'"><p class="eyebrow">'+lab+'</p><div class="big">'+(n==null?'–':fmt(n))+'<small>'+T(' 日',' days')+'</small></div><span class="td muted">'+sub+'</span></div>';
   const wk=tr?arrV(tr.k*7,2)+T(' kg/周',' kg/week'):'–';
   let s1=head(T('到目标体重','To goal weight'),dw,'',T('体重走势 · ','Weight trend · ')+wk);
   s1+=tr?etaChart(tr.pts,[tr.pts[tr.pts.length-1].x,tr.at(tr.pts[tr.pts.length-1].x)],dw,tr.k,w>0?w:null,m.c,1,'kg',1,1):'<p class="empty">'+T('这段时间的体重记录还不够','Not enough weight records in this period')+'</p>';
