@@ -600,7 +600,8 @@
  "weather": {
   "zh": "天气标志",
   "own": [
-   "wxbadge"
+   "wxbadge",
+   "wxegg"
   ],
   "screen": true
  },
