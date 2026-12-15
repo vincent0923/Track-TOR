@@ -184,15 +184,16 @@ function calPill(days){const d=calSel;if(!d||!days.includes(d))return "";const t
    away (or tap the edges peeking below) and the next comes up; tap a card to show its moves; ✨ opens the plan. */
 /* a data-hold key's click arrives only after the hold, so its action just runs (the old two-tap arming is gone) */
 const holdDone=(b,fn)=>fn();
-/* ---------- holds: the app's one long press ----------
-   Only two touches in the app: a tap, and a hold of HOLD_MS (0.5 s). A hold always ends with a sound and a buzz. On a
+/* ---------- holds ----------
+   Three touches in the app: a tap, a hold of HOLD_MS (0.5 s), and a long hold of HOLD_LONG_MS (1 s) that does one
+   thing only: it starts arranging (a page's cards, the dock; arrangeHold). Any hold ends with a sound and a buzz. On a
    key (a button, role=button, a set chip) a glowing accent fills it while it's held (.hfill); on anything else (a
    goal ring, a card) nothing fills. Two uses:
    - hold to confirm: a key marked data-hold doesn't answer a tap (it nudges); held, it fires its own click. For
      anything that throws records away, spends G, switches the plan, leaves a session, or undoes a change
    - hold to open: holdBind(el, fn) on things that also answer a tap (a goal ring, a set chip, the light switch)
    The tick key and the iPod's centre button hold the same 0.5 s with their own fill (the check). */
-const HOLD_MS=500;
+const HOLD_MS=500,HOLD_LONG_MS=1000;
 /* a ring (a goal ring, the food ring) is held like a card, not filled like a key: a fill is a rectangle and cuts across it */
 const holdIsKey=el=>el.matches("button,[role=button]")&&!el.matches(".ring");
 function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;let f=null;
@@ -1168,9 +1169,9 @@ function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>h
    scrub, a card stack's peek, a field */
 /* a hold that tidies the cards starts only on a card's blank parts: never on a key or anything else that does something */
 function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],button,a,[role=button],[role=switch],[role=tab],input,select,textarea,label,.bricks,.fs-peek,.chart,.mchart,.ichart'))return false}return true}
-/* the hold itself: half a second still. The browser's own long press (text selection, its menu) is kept off the
+/* the hold itself: a long hold (HOLD_LONG_MS, a second) still, so a short hold never starts arranging by accident. The browser's own long press (text selection, its menu) is kept off the
    cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or lifted */
-function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();buzz(18);SFX.tap();fsEatClick();fire()},HOLD_MS);
+function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();buzz(18);SFX.tap();fsEatClick();fire()},HOLD_LONG_MS);
   const far=(cx,cy)=>Math.hypot(cx-x,cy-y)>12;
   const pm=ev=>{if(far(ev.clientX,ev.clientY))stop()},tm2=ev=>{const t=ev.touches[0];if(t&&far(t.clientX,t.clientY))stop()},stop=()=>{clearTimeout(tm);off()};
   const L=[["pointermove",pm],["touchmove",tm2],["pointerup",stop],["touchend",stop]];
@@ -1510,7 +1511,7 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
    and the new one slides in behind the highlight on the same spring; dragging switches it as the highlight passes
    halfway to the next tab. Only main's transform and opacity change, and only while it moves. */
 let pageCs=[];const pageMain=document.querySelector("main");
-function pageTabs(){pageCs=[...document.querySelectorAll(".dock [data-v]")].map(b=>({v:b.dataset.v,c:b.offsetLeft-6+b.offsetWidth/2}))}
+function pageTabs(){pageCs=dockTabs().map(b=>({v:b.dataset.v,c:b.offsetLeft-6+b.offsetWidth/2}))}
 function pageFollow(c){if(!pageCs.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   let f=0;const n=pageCs.length;if(c<=pageCs[0].c)f=(c-pageCs[0].c)/Math.max(1,pageCs[1]?pageCs[1].c-pageCs[0].c:1);
   else if(c>=pageCs[n-1].c)f=n-1+(c-pageCs[n-1].c)/Math.max(1,n>1?pageCs[n-1].c-pageCs[n-2].c:1);
@@ -1549,18 +1550,18 @@ function placePc(anim){if(dockDrag.on)return;const b=document.querySelector('.do
 let cur="train";
 /* with the calendar folded on the training page there is room: the mini player grows into a big card */
 function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!monthOpen)}
-function show(v,anim,keep){cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
-document.querySelector(".dock").addEventListener("click",e=>{if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);show(b.dataset.v,true)}});
+document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockEdClick(e);return}if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);show(b.dataset.v,true)}});
 /* sliding a finger along the dock drags the highlight with it (rubber-banding past the ends); let go and it carries on
    with the finger's speed to the tab that speed throws it to */
 const dockDrag={x0:0,on:false,done:false,base:0};
-(()=>{const d=document.querySelector(".dock"),bs=()=>[...d.querySelectorAll("[data-v]")];let id=null,last=null,lx=0,lt=0,v=0,x=0;
+(()=>{const d=document.querySelector(".dock"),bs=dockTabs;let id=null,last=null,lx=0,lt=0,v=0,x=0;
   const near=c=>{let best=null,bd=1e9;bs().forEach(b=>{const m=b.offsetLeft+b.offsetWidth/2,k=Math.abs(m-c);if(k<bd){bd=k;best=b}});return best};
   const lim=()=>{const L=bs();return [L[0].offsetLeft-6,L[L.length-1].offsetLeft+L[L.length-1].offsetWidth-PCS.w-6]};
-  d.addEventListener("pointerdown",e=>{id=e.pointerId;dockDrag.x0=e.clientX;dockDrag.on=false;dockDrag.base=PCS.x});
+  d.addEventListener("pointerdown",e=>{if(dockEd.on)return;id=e.pointerId;dockDrag.x0=e.clientX;dockDrag.on=false;dockDrag.base=PCS.x});
   d.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-dockDrag.x0;
     if(!dockDrag.on){if(Math.abs(dx)<8)return;dockDrag.on=true;d.setPointerCapture(id);last=null;lx=e.clientX;lt=e.timeStamp;v=0}
     const [lo,hi]=lim(),raw=dockDrag.base+dx;x=raw<lo?lo-(lo-raw)*.3:raw>hi?hi+(raw-hi)*.3:raw;PCS.drag(x);
@@ -1570,6 +1571,52 @@ const dockDrag={x0:0,on:false,done:false,base:0};
     if(e.timeStamp-lt>90)v=0;const [lo,hi]=lim(),b=near(Math.max(lo,Math.min(hi,x+v*.12))+6+PCS.w/2);PCS.release();
     if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}else placePc(true)};
   d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)})();
+/* arranging the dock: a long hold (HOLD_LONG_MS) on it starts editing: the tabs wiggle and show only their icons, a
+   drag sideways moves one (the others slide aside), a tap closes a tab (its ×) or brings a closed one back (shown
+   faded, with +); one tab always stays. The disk key or a tap anywhere outside ends; if the page on screen lost its
+   tab, the first tab's page comes up; the back key undoes it all. Kept in settings.dock {order, off} (so it travels in backups) */
+const DOCK_V=["diet","train","prog"];var dockEd={on:false,moved:false};
+function dockCfg(){const c=(state.settings||{}).dock||{},order=(Array.isArray(c.order)?c.order:[]).filter(v=>DOCK_V.includes(v));
+  DOCK_V.forEach(v=>{if(!order.includes(v))order.push(v)});return {order,off:(Array.isArray(c.off)?c.off:[]).filter(v=>DOCK_V.includes(v)).slice(0,2)}}
+function dockTabs(){return [...document.querySelectorAll(".dock [data-v]:not([hidden])")]}
+function dockOk(v){return !dockCfg().off.includes(v)}
+function dockFirst(){return dockCfg().order.find(dockOk)||"train"}
+function dockName(v){return {diet:T("饮食","Diet"),train:T("训练","Train"),prog:T("统计","Stats")}[v]}
+function dockApply(){const d=document.querySelector(".dock"),c=dockCfg(),ed=dockEd.on,now=[...d.querySelectorAll("[data-v]")].map(b=>b.dataset.v);
+  if(now.join()!==c.order.join())c.order.forEach(v=>d.insertBefore(d.querySelector('[data-v="'+v+'"]'),d.querySelector(".dk-done")));
+  d.classList.toggle("dk-max",c.off.length>=2);
+  d.querySelectorAll("[data-v]").forEach(b=>{const o=c.off.includes(b.dataset.v),n=dockName(b.dataset.v);b.hidden=o&&!ed;b.classList.toggle("dk-off",o&&ed);
+    b.setAttribute("aria-label",ed?(o?T("加回","Add back: ")+n:T("关掉","Close: ")+n):n)})}
+function dockSave(c){state.settings.dock={order:c.order,off:c.off};lsSave()}
+function dockEdit(on){const d=document.querySelector(".dock");if(dockEd.on===on)return;dockEd.on=on;d.classList.toggle("editing",on);
+  if(on){dockEd.snap=JSON.stringify(state.settings.dock||null);d.querySelectorAll("[data-v]").forEach(b=>b.insertAdjacentHTML("beforeend",'<i class="dk-b" aria-hidden="true">'+ICON.x+ICON.plus+'</i>'));
+    d.insertAdjacentHTML("beforeend",'<button class="dk-done" aria-label="'+T("完成","Done")+'">'+SAVE_ICON+'</button>')}
+  else d.querySelectorAll(".dk-b,.dk-done").forEach(x=>x.remove());
+  dockApply();if(!on){if(!dockOk(cur))show(dockFirst(),true);else requestAnimationFrame(()=>placePc(false))}}
+/* the back key while arranging: everything goes back to how it was before the hold */
+function dockCancel(){const o=JSON.parse(dockEd.snap||"null");if(o)state.settings.dock=o;else delete state.settings.dock;lsSave();dockEdit(false)}
+function dockEdClick(e){if(dockEd.moved){dockEd.moved=false;return}
+  if(e.target.closest(".dk-done")){SFX.tap();buzz(6);dockEdit(false);return}
+  const b=e.target.closest("[data-v]");if(!b)return;const c=dockCfg(),v=b.dataset.v,i=c.off.indexOf(v);
+  if(i>=0)c.off.splice(i,1);else if(c.off.length>=2){buzz(12);b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:240});return}
+  else c.off.push(v);SFX.tap();buzz(6);dockSave(c);dockApply()}
+(()=>{const d=document.querySelector(".dock");let g=null;
+  d.addEventListener("contextmenu",e=>e.preventDefault());
+  d.addEventListener("pointerdown",e=>{if(!dockEd.on){if(e.button>0)return;arrangeHold(e,()=>dockEdit(true));return}
+    const b=e.target.closest("[data-v]");if(!b)return;g={b,id:e.pointerId,x0:e.clientX,on:false}});
+  d.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;let dx=e.clientX-g.x0;
+    if(!g.on){if(Math.abs(dx)<6)return;g.on=true;try{d.setPointerCapture(g.id)}catch(_){}g.b.classList.add("drag");buzz(8)}
+    const all=[...d.querySelectorAll("[data-v]")],i=all.indexOf(g.b),mid=g.b.offsetLeft+g.b.offsetWidth/2+dx,
+      nb=dx>0?all[i+1]:all[i-1];
+    if(nb){const c=nb.offsetLeft+nb.offsetWidth/2;if(dx>0?mid>c:mid<c){const r0=new Map(all.map(x=>[x,x.getBoundingClientRect()]));
+      d.insertBefore(g.b,dx>0?nb.nextSibling:nb);const a=r0.get(g.b),nr=g.b.getBoundingClientRect();g.x0+=nr.left-a.left;dx=e.clientX-g.x0;buzz(6);
+      all.forEach(x=>{if(x===g.b)return;const p=r0.get(x),k=p.left-x.getBoundingClientRect().left;if(k)x.animate([{transform:"translateX("+k+"px)"},{transform:"none"}],{duration:220,easing:"cubic-bezier(.2,.8,.2,1)"})})}}
+    g.b.style.transform="translateX("+dx+"px) scale(1.08)"});
+  const end=e=>{if(!g||e.pointerId!==g.id)return;const o=g;g=null;if(!o.on)return;o.b.classList.remove("drag");o.b.style.transform="";dockEd.moved=true;setTimeout(()=>{dockEd.moved=false},350);
+    const c=dockCfg();c.order=[...d.querySelectorAll("[data-v]")].map(x=>x.dataset.v);dockSave(c)};
+  d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end);
+  /* a touch anywhere outside the dock ends editing (and does nothing else) */
+  addEventListener("pointerdown",e=>{if(dockEd.on&&!e.target.closest(".dock")){fsEatClick();dockEdit(false)}},true)})();
 addEventListener("resize",()=>placePc(false));
 /* the highlight follows its tab whenever a tab changes size (the font arriving, a theme or language switch), not only on a tap */
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!dockDrag.on)placePc(true)}),d=document.querySelector(".dock");ro.observe(d);d.querySelectorAll("[data-v]").forEach(b=>ro.observe(b))}
@@ -1705,7 +1752,7 @@ function setLang(l){try{localStorage.setItem("tracktor-lang",l)}catch(e){}
   LANG=l==="en"?"en":"zh";HANT=l==="zht";if(HANT)hantOn();
   paintLang();renderAll();paintHeader(cur);meSheet();SFX.tap()}
 let start="train";try{start=localStorage.getItem(PK+"tab")||"train"}catch(e){}
-if(!["train","diet","prog"].includes(start))start="train";
+if(!["train","diet","prog"].includes(start))start="train";dockApply();if(!dockOk(start))start=dockFirst();
 show(start,false);
 /* travel mode: fill the empty days when the app opens, comes back, and each minute while it's open (for 22:30) */
 const tripTick=()=>{if(typeof tripFill==="function"&&tripFill())renderAll()};

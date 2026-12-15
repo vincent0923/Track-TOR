@@ -38,7 +38,8 @@ try{const A=window.Capacitor.Plugins.App;A.addListener("backButton",()=>{
   if(document.querySelector("#sheet.on")){closeSheet();return}
   if(typeof editCancel==="function"&&editCancel())return;
   if(document.querySelector(".focus.on")){if(typeof run!=="undefined"&&run&&!run.finished&&typeof focusLeave==="function")focusLeave();else if(typeof closeRun==="function")closeRun();return}
-  if(typeof cur!=="undefined"&&cur!=="train"){show("train",true);return}
+  if(typeof dockEd!=="undefined"&&dockEd.on){dockCancel();return}
+  if(typeof cur!=="undefined"&&cur!==dockFirst()){show(dockFirst(),true);return}
   /* nothing left to go back to: a second back within a second leaves; the first only shows the leave mark */
   const now=Date.now();if(now-backAt<1000){backAt=0;A.minimizeApp();return}backAt=now;buzz(8);
   if(typeof iconPop==="function")iconPop(LEAVE_SVG,1000,"leave")})}catch(e){}

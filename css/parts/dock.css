@@ -49,3 +49,26 @@ html:root.glass.glass.glass .dock{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 10px 28px -10px rgba(0,0,0,.22)}
 @media (prefers-reduced-transparency: reduce){html:root.glass.glass.glass .dock{background:var(--g-key,linear-gradient(transparent,transparent)),var(--gl-dock,#202024)}}
 html:root.glass.glass.glass:not([data-mode="dark"]) .dock button:not([aria-selected="true"]){color:color-mix(in srgb,var(--ink) 66%,transparent);text-shadow:none}
+
+/* arranging the dock (js/p1.js dockEdit, after a long hold): no highlight, every tab just its icon in the idle ink,
+   wiggling; a closed tab shows faded with a +, an open one a ×; the disk key ends, drawn like the highlight */
+.dock.editing .pc{opacity:0}
+.dock.editing button[data-v]{color:var(--dock-ink);text-shadow:var(--dock-emb);filter:none;padding:0 12px;touch-action:none;user-select:none;-webkit-user-select:none;
+  animation:dk-wig .28s ease-in-out infinite alternate}
+.dock.editing button[data-v]:nth-of-type(2n){animation-delay:-.14s}
+.dock.editing button[data-v]>svg{color:var(--dock-ink)}
+.dock.editing button[data-v] span{display:none}
+.dock.editing button.drag{animation:none;z-index:2}
+.dock.editing .dk-off>svg{opacity:.35}
+.dock.editing .dk-off{outline:1px dashed var(--dock-ink);outline-offset:-4px}
+.dock .dk-b{position:absolute;top:0;right:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;
+  background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}
+.dock .dk-b svg{width:12px;height:12px;color:var(--ink)}
+.dock .dk-b svg+svg,.dock .dk-off .dk-b svg:first-child{display:none}
+.dock .dk-off .dk-b svg+svg{display:block}
+.dock.dk-max button:not(.dk-off) .dk-b{display:none}
+.dock .dk-done{position:relative;z-index:1;height:48px;min-width:56px;padding:0 16px;display:grid;place-items:center;border-radius:var(--dock-pc-radius);
+  background:var(--dock-pc-bg);background-size:var(--dock-pc-bg-size);border:var(--dock-pc-border);box-shadow:var(--dock-pc-shadow);color:var(--dock-ink-on)}
+.dock .dk-done svg{width:21px;height:21px}
+@keyframes dk-wig{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@media (prefers-reduced-motion: reduce){.dock.editing button[data-v]{animation:none}}
