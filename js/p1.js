@@ -1122,12 +1122,12 @@ function gapAvg7(){const to=ymdAdd(today(),-1),k=[];for(let i=6;i>=0;i--){const 
   return k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length):null}
 function goalsHtml(){const st=state.settings,gap=gapAllTime();
   const pu=pullSeries(),wt=avg7(wtMerged()),wz=series("waist");
-  const G=[{k:mainEx().id==="pullup"?"pullups":"main:"+mainEx().id,rec:"pullups",n:mainName().replace(/^标准/,"").replace(/^Strict /,""),c:"var(--pull)",q:T("最近","latest"),cur:pu.length?pu[pu.length-1].y:null,start:0,tg:+st.p||null,u:mainUnit()},
-    {k:"waist",rec:"waist",n:T("腰围","Waist"),c:"var(--ac)",q:T("最近","latest"),cur:wz.length?wz[wz.length-1].y:null,start:wz.length?wz[0].y:null,tg:+st.z||null,u:"cm"},
-    {k:"weight",rec:"weight",n:T("体重","Weight"),c:"var(--sleep)",q:T("7 日均","7-day avg"),cur:wt.length?+wt[wt.length-1].y.toFixed(1):null,start:wt.length?wt[0].y:null,tg:+st.w||null,u:"kg"},
+  const G=[{k:mainEx().id==="pullup"?"pullups":"main:"+mainEx().id,rec:"pullups",n:mainName().replace(/^标准/,"").replace(/^Strict /,""),c:"var(--pull)",cur:pu.length?pu[pu.length-1].y:null,start:0,tg:+st.p||null,u:mainUnit()},
+    {k:"waist",rec:"waist",n:T("腰围","Waist"),c:"var(--ac)",cur:wz.length?wz[wz.length-1].y:null,start:wz.length?wz[0].y:null,tg:+st.z||null,u:"cm"},
+    {k:"weight",rec:"weight",n:T("体重","Weight"),c:"var(--sleep)",cur:wt.length?+wt[wt.length-1].y.toFixed(1):null,start:wt.length?wt[0].y:null,tg:+st.w||null,u:"kg"},
     /* the fat goal shows as kilograms of fat or as points of body fat (settings.fatv, picked with the goal) */
-    st.fatv==="pct"?(()=>{const b=bfSeries(),tp=+st.fat?fatPctOf(+st.fat):null;return {k:"fat",n:T("体脂率","Body fat"),c:"#FFB020",q:T("累计 · 估算","total · est."),cur:b.length>1?+(-b[b.length-1].y).toFixed(2):null,start:0,tg:tp?+tp.toFixed(2):null,u:"%",show:b.length>1?arrV(b[b.length-1].y,2,"%"):"–"}})()
-    :{k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",q:T("累计 · 估算","total · est."),cur:gap?+(gap.s/7700).toFixed(2):null,start:0,tg:+st.fat||null,u:"kg",show:gap?arrV(-gap.s/7700,2,"kg"):"–"}];
+    st.fatv==="pct"?(()=>{const b=bfSeries(),tp=+st.fat?fatPctOf(+st.fat):null;return {k:"fat",n:T("体脂率","Body fat"),c:"#FFB020",cur:b.length>1?+(-b[b.length-1].y).toFixed(2):null,start:0,tg:tp?+tp.toFixed(2):null,u:"%",show:b.length>1?arrV(b[b.length-1].y,2,"%"):"–"}})()
+    :{k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",cur:gap?+(gap.s/7700).toFixed(2):null,start:0,tg:+st.fat||null,u:"kg",show:gap?arrV(-gap.s/7700,2,"kg"):"–"}];
   const hm=(+st.h||0)/100;
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
@@ -1136,7 +1136,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
     return '<button data-pshow data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
-      +'<span><span class="gn">'+g.n+'</span><br><span class="gv n"'+(g.k==="waist"||g.k==="weight"?' data-priv="'+(g.cur!=null&&g.start!=null?(Math.abs(g.cur-g.start)<.05?T('持平','Flat'):(g.cur<g.start?'↓':'↑')+Math.abs(g.cur-g.start).toFixed(1)+' '+g.u):'–')+'"':'')+'>'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span><br><span class="gq">'+g.q+'</span></span></button>'}).join("")+'</div></section>'}
+      +'<span><span class="gn">'+g.n+'</span><br><span class="gv n"'+(g.k==="waist"||g.k==="weight"?' data-priv="'+(g.cur!=null&&g.start!=null?(Math.abs(g.cur-g.start)<.05?T('持平','Flat'):(g.cur<g.start?'↓':'↑')+Math.abs(g.cur-g.start).toFixed(1)+' '+g.u):'–')+'"':'')+'>'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span></span></button>'}).join("")+'</div></section>'}
 /* tiles: long-press one to edit (drag to reorder, × to hide; the floating + brings hidden ones back, ✓ finishes).
    settings.tiles = {order:[k…], hidden:[k…]}; a COROS item switched off in sync settings stays hidden too. */
 let tileEdit=false,tileSnap=null;
