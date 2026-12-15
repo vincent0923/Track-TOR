@@ -146,7 +146,7 @@ function openBoard(){let n=getR(),ks=getK(),pv=privGet(),cv=null;
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
     +'<div class="seg bdseg" data-bdr>'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
     +'<div class="seg bdseg bdkinds" data-bdk>'+KINDS.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+ks.includes(k)+'" aria-label="'+nm(k)+'">'+ARCH_IC[k]()+'</button>').join("")+'</div>');
-  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
+  const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();window.boardPaint=paint;
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
   $("#sheet [data-bdp]").addEventListener("click",e=>{pv=!pv;e.currentTarget.setAttribute("aria-pressed",String(pv));privSet(pv);buzz(8);paint()});
