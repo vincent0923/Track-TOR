@@ -976,11 +976,17 @@ function cycStep(k){const c=CYC[k];let i=c.ns.indexOf(cycCur(k));do i=(i+1)%c.ns
 function protSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const v=proteinOf(d);return v==null?null:{date:d,x:dnum(d),y:Math.round(v)}}).filter(Boolean)}
 function gapSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const g=dietGapOf(d);return g==null?null:{date:d,x:dnum(d),y:Math.round(g)}}).filter(Boolean)}
 /* the countdown tile, two estimates on two grounds: days to the goal weight from the weight's own trend (a straight line
-   fitted to the 7-day average weight of the last etaN days, 14 by default, 3/7/14/28 in the sheet; the scale also carries water, glycogen and muscle, so the calorie
+   fitted to the 7-day average weight of the last etaN days, 14 by default, 3/7/14/28/60/90 or all (0) in the sheet; the scale also carries water, glycogen and muscle, so the calorie
    gap can't stand in for it), and days to the fat-loss goal (settings.fat, kg) from the average calorie deficit of the same
    days to yesterday (7700 kcal a kg; the fat lost so far is the all-time calorie gap, as on the goal ring). A tap opens
    both as charts with a short why */
-let etaN=14;const ETA_NS=[3,7,14,28];
+let etaN=14;const ETA_NS=[3,7,14,28,60,90,0];
+/* how far back the data goes (weight or food, whichever is longer): 60/90 only when it reaches them, "all" when it goes
+   back further than the longest period it fills; 0 stands for all of it */
+function etaSpan(){const t=dnum(today()),w=wtMerged(),f=Object.keys(state.diet).sort()[0];return Math.max(w.length?t-w[0].x+1:0,f?t-dnum(f):0)}
+const etaDaysOf=n=>n||Math.max(1,etaSpan());
+function etaOk(n){const sp=etaSpan();if(n<=14)return true;return n?sp>=n:sp>Math.max(...ETA_NS.filter(x=>x&&x<=sp))}
+function etaStep(){let i=ETA_NS.indexOf(etaN);do i=(i+1)%ETA_NS.length;while(!etaOk(ETA_NS[i]));etaN=ETA_NS[i]}
 function gap7(n){n=n||7;const d=ymdAdd(today(),-1),k=[];for(let i=0;i<n;i++){const g=dietGapOf(ymdAdd(d,-i));if(g!=null)k.push(g)}return k.length?k.reduce((a,b)=>a+b,0)/k.length:null}
 function wtTrend(nd){const t=dnum(today()),pts=avg7(wtMerged()).filter(q=>q.x>t-nd);if(pts.length<2||pts[pts.length-1].x-pts[0].x<Math.max(1,Math.floor(nd/2)))return null;
   const n=pts.length,mx=pts.reduce((a,q)=>a+q.x,0)/n,my=pts.reduce((a,q)=>a+q.y,0)/n;let sxy=0,sxx=0;for(const q of pts){sxy+=(q.x-mx)*(q.y-my);sxx+=(q.x-mx)**2}
@@ -1001,7 +1007,7 @@ function etaChart(pts,from,days,rate,goal,col,dec,unit,body,avg){const W=340,H=1
   const gl=goal!=null?'<span class="mtick"'+(body?' data-priv=""':'')+' style="top:'+(Y(goal)/H*100).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+(+goal).toFixed(dec)+' '+unit+'</b></span>':'';
   return '<div class="chart mchart" role="img" aria-label="'+T('走势','Trend')+'">'+gl+'<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+(avg?smoothPath:stepPath)(P)+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+proj+'</svg></div>'
     +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+(end>xl?'≈ '+dayLabel(ymdAdd(today(),Math.round(end-dnum(today())))):dayLabel(pts[pts.length-1].date))+'</span></div>'}
-function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=+state.settings.fat,tr=wtTrend(etaN),dw=etaNow(etaN),df=etaFat(etaN),g=gap7(etaN);
+function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=+state.settings.fat,nd=etaDaysOf(etaN),tr=wtTrend(nd),dw=etaNow(nd),df=etaFat(nd),g=gap7(nd);
   /* each figure's head steps the period too (as the line above it does), like every chart head */
   const head=(lab,n,txt,sub)=>'<div class="mhead" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'"><p class="eyebrow">'+lab+'</p><div class="big">'+(n==null?'–':fmt(n))+'<small>'+T(' 日',' days')+'</small></div><span class="td muted">'+sub+'</span></div>';
   const wk=tr?arrV(tr.k*7,2)+T(' kg/周',' kg/week'):'–';
@@ -1015,7 +1021,7 @@ function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=
     [T('为什么是 7700','Why 7700'),T('1 kg 纯脂肪约 9000 kcal；身上的脂肪组织大约 87% 是脂肪，其余是水和细胞，所以 1 kg 约 7700 kcal。','A kg of pure fat holds about 9000 kcal; body fat tissue is about 87% fat, the rest water and cells, so a kg of it is about 7700 kcal.')],
     [T('选几日','How many days'),T('每天的体重会随喝水、吃盐、睡眠、生理周期上下波动 1 kg 左右。看得越短越灵敏、越容易被波动带偏；看得越长越稳、越慢反映最近的变化。14 日是两者之间的折中。','Daily weight swings about a kilo with water, salt, sleep and the menstrual cycle. A short window reacts fast but gets thrown by the swings; a long one is steadier but slower to show recent change. 14 days sits between.')],
     [T('有多准','How accurate'),T('都是按现在的速度往后推的估算。手表算的消耗常有 10–30% 的偏差，食物热量也是估的。长期下来两边对照：缺口折算的减脂明显多于秤上掉的体重，多半是吃的记少了，或者消耗算多了。','Both carry today\'s pace forward. Watches are often 10–30% off on burn, and food calories are estimates too. Compare the two over time: if the fat worked out from the deficit runs well ahead of what the scale lost, food is probably under-logged or burn over-counted.')]];
-  panelBack=etaSheet;openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+T('按过去 '+etaN+' 日估算','From the last '+etaN+' days')+'</p>'+s1+'<div class="u-mt16"></div>'+s2
+  panelBack=etaSheet;openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+(etaN?T('按过去 '+etaN+' 日估算','From the last '+etaN+' days'):T('按有史以来估算','From all time'))+'</p>'+s1+'<div class="u-mt16"></div>'+s2
     +'<div class="planlead u-mt16"><p class="muted">'+T('两个数的依据不一样。','The two rest on different grounds.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
     +'<div class="theory" hidden>'+th.map(([a,b])=>'<p><b>'+a+'</b>'+b+'</p>').join("")+'</div>')}
 /* the fat-loss tile, both estimates: fat lost from the all-time calorie gap (7700 kcal a kg, as on the goal ring) and the
@@ -1639,7 +1645,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="bfs"){if(tileEdit)return;bfR=0;bfSheet()}
   else if(a==="bfr"){SFX.tap();buzz(6);bfStep()}
   else if(a==="eta"){if(tileEdit)return;etaN=14;etaSheet()}
-  else if(a==="etan"){etaN=ETA_NS[(ETA_NS.indexOf(etaN)+1)%ETA_NS.length];SFX.tap();buzz(6);etaSheet()}
+  else if(a==="etan"){etaStep();SFX.tap();buzz(6);etaSheet()}
   else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=mk&&mk.all?0:30;if(!mRangeOk(mk,chartRange))chartRange=0;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
