@@ -539,7 +539,8 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .tile.eta{aspect-ratio:1;gap:8px}
 .tile.cyc{aspect-ratio:1;align-content:start}
 .tile.cyc .tchart{margin-top:auto}
-.tile.cyc .tchart.tpct{display:block;margin-top:12px}.tile .tpct .tv.good{color:var(--good)}
+.tile.cyc .tchart.tpct{display:block;margin-top:0}
+.tile .tper{font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}.tile .tv small.lead{margin:0 4px 0 0}.tile .tpct .tv.good{color:var(--good)}
 .tile .dgh{display:contents;cursor:pointer}
 .eyebrow.etan{display:flex;align-items:center;min-height:44px;margin:-12px 0 0;cursor:pointer}
 .arw{font-style:normal;font-size:.55em;font-weight:700;margin-right:2px;vertical-align:.25em}

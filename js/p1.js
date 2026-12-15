@@ -932,8 +932,10 @@ function trainCount(n){const from=ymdAdd(today(),-(n-1)),t=today(),xs={};let c=0
   return c+Object.values(xs).filter(v=>v>10).length}
 const CYC={
   dgap:{ns:[3,7,14,30,60,90,0],def:7,pct:1,first:()=>Object.keys(state.diet).sort()[0],lab:n=>n?T('过去 '+n+' 日','Last '+n+' days'):T('有史以来','All time'),
-    val:n=>{const a=gapAvgN(n);return a==null?'–':'<span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>'+T('kcal/日 · 平均','kcal/day · avg')+'</small>'},
-    sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="td muted">'+T('约 ','≈ ')+arrV(-a/7.7,0,'g')+T(' 脂肪/日',' fat/day')+'</span>'}},
+    /* the period on a line of its own under the name; the daily average, the fat it comes to and (cycChart) the share of
+       days in a deficit, all three figures the same size */
+    per:1,val:n=>{const a=gapAvgN(n);return a==null?'–':'<small class="lead">'+T('日均','Daily')+'</small><span style="color:'+(a>=0?'var(--good)':'var(--bad)')+'">'+fmt(Math.abs(a))+'</span><small>kcal</small>'},
+    sub:n=>{const a=gapAvgN(n);return a==null?'':'<span class="tv">'+arrV(-a/7.7,0,T('g 脂肪/日','g fat/day'))+'</span>'}},
   prot:{ns:[3,7,14,30,60,90],def:7,spark:1,first:()=>Object.keys(state.diet).sort().find(d=>proteinOf(d)!=null),lab:n=>T('过去 '+n+' 日','Last '+n+' days'),
     val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':fmt(Math.round(a))+'<small>'+T('g/日 · 平均','g/day · avg')+'</small>'}},
   freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T(n+' 日',n+' days'),
@@ -967,7 +969,7 @@ const MI_P={pull:'<path d="M3 4h18"/><path d="M8 4v3l2.5 3M16 4v3l-2.5 3"/><circ
   fatpct:'<path d="M12 2.5s7 7.2 7 12a7 7 0 0 1-14 0c0-4.8 7-12 7-12z"/><path d="M14.4 11.6l-4.8 6.3"/><circle cx="9.9" cy="12.4" r="1"/><circle cx="14.1" cy="17.1" r="1"/>',
   wtfat:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9a5 5 0 0 1 7 0"/><path d="M12 11.8s2.3 2.4 2.3 4a2.3 2.3 0 0 1-4.6 0c0-1.6 2.3-4 2.3-4z"/>'};
 function mIco(k,c){const p=MI_P[k];return p?'<i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></i>':'<i style="background:'+c+'"></i>'}
-function cycHead(m){const c=CYC[m.k],n=cycCur(m.k);return '<span class="tl">'+mIco(m.k,m.c)+m.name+' · '+c.lab(n)+'</span><span class="tv">'+c.val(n)+'</span>'+(c.sub?c.sub(n):'')}
+function cycHead(m){const c=CYC[m.k],n=cycCur(m.k);return '<span class="tl">'+mIco(m.k,m.c)+m.name+(c.per?'</span><span class="tper">'+c.lab(n):' · '+c.lab(n))+'</span><span class="tv">'+c.val(n)+'</span>'+(c.sub?c.sub(n):'')}
 function cycStep(k){const c=CYC[k];let i=c.ns.indexOf(cycCur(k));do i=(i+1)%c.ns.length;while(!cycOk(k,c.ns[i]));cycN[k]=c.ns[i];clearTimeout(cycBack[k]);
   const put=()=>{const m=METRICS.find(x=>x.k===k),h=$('.tile[data-k="'+k+'"] .dgh');if(!h)return;h.innerHTML=cycHead(m);const ch=h.parentNode.querySelector('.tchart'),nw=cycChart(m,cycCur(k));if(ch)ch.outerHTML=nw||'';else if(nw)h.insertAdjacentHTML('afterend',nw)};put();
   if(cycN[k]!==cycDef(k))cycBack[k]=setTimeout(()=>{delete cycN[k];put()},15000);else delete cycN[k]}
