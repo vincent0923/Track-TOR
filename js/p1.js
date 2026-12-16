@@ -1047,8 +1047,10 @@ let GID=0;
 function goalOn(svg,gl,W,H,pad,lo,hi,x0,x1){if(gl.length<2)return svg;const sp=(hi-lo)||1,P=gl.map(([x,v])=>[(x1===x0?W/2:(x-x0)/(x1-x0)*W),pad+(1-(v-lo)/sp)*(H-2*pad)]);
   return svg.replace(/<\/svg>$/,'<path d="'+stepPath(P)+'" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>')}
 function lineSvg(pts,W,H,col,cls,pad,rng,xr,avg,zero){pad=pad||4;if(pts.length<2)return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'"></svg>';
+  /* a tile's small line takes the theme's --spark (and its end dot --spark-dot) when the theme sets one, else the metric's colour */
+  let dot=col;if(cls==="spark"){dot="var(--spark-dot,"+col+")";col="var(--spark,"+col+")"}
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=xr?xr[0]:Math.min(...xs),x1=xr?xr[1]:Math.max(...xs),lo=rng?rng[0]:Math.min(...ys),hi=rng?rng[1]:Math.max(...ys),sp=(hi-lo)||1;
-  const P=pts.map(p=>[(x1===x0?W/2:(p.x-x0)/(x1-x0)*W),pad+(1-(p.y-lo)/sp)*(H-2*pad)]);const id="g"+(++GID),line=(avg?smoothPath:stepPath)(P),last=P[P.length-1];
+  const P=pts.map(p=>[(x1===x0?W/2:(p.x-x0)/(x1-x0)*W),hi===lo?H/2:pad+(1-(p.y-lo)/sp)*(H-2*pad)]);const id="g"+(++GID),line=(avg?smoothPath:stepPath)(P),last=P[P.length-1];
   if(zero){const zy=pad+(1-(0-lo)/sp)*(H-2*pad),t=pad,b=H-pad,o=Math.max(0,Math.min(1,(zy-t)/((b-t)||1))).toFixed(4),f=v=>v.toFixed(1),G="var(--good)",R="var(--bad)";
     /* the shading is strongest at the zero line and fades out toward where the line reaches furthest (up in green, down in red) */
     const ly=P.map(q=>q[1]),gt=Math.min(zy-1,...ly),gb=Math.max(zy+1,...ly),go=((zy-gt)/(gb-gt)).toFixed(4);
@@ -1056,10 +1058,10 @@ function lineSvg(pts,W,H,col,cls,pad,rng,xr,avg,zero){pad=pad||4;if(pts.length<2
             +'<linearGradient id="'+id+'f" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="'+f(gt)+'" y2="'+f(gb)+'"><stop offset="0" style="stop-color:'+G+';stop-opacity:0"/><stop offset="'+go+'" style="stop-color:'+G+';stop-opacity:.51"/><stop offset="'+go+'" style="stop-color:'+R+';stop-opacity:.51"/><stop offset="1" style="stop-color:'+R+';stop-opacity:0"/></linearGradient></defs>'
       +'<path d="M0 '+f(zy)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'
       +'<path d="'+line+'L'+f(last[0])+' '+f(zy)+'L'+f(P[0][0])+' '+f(zy)+'Z" fill="url(#'+id+'f)"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
-      +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+      +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+dot+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
   return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
     +'<path d="'+line+'L'+last[0].toFixed(1)+' '+H+'L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#'+id+')"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
-    +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+    +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+dot+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
 function recent(pts,days){const t=dnum(today());return days?pts.filter(p=>p.x>t-days):pts}
 /* the change over the period shown: the latest value against the first one inside the same window the chart draws
    (recent()), so the arrow always agrees with the line */
@@ -1093,7 +1095,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
   if(goalPriv){G[1].n=T("腰高比","WHtR");G[1].show=G[1].cur!=null&&hm?(G[1].cur/(hm*100)).toFixed(2):"–";G[2].n="BMI";G[2].show=G[2].cur!=null&&hm?(G[2].cur/hm/hm).toFixed(1):"–"}
-  return '<section class="dark goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="gnone"><span class="gn">'+T('还没定目标，点这里设','No goals yet; tap to set them')+'</span></button>')+GS.map(g=>{
+  return '<section class="'+(GS.length?'dark ':'card ')+'goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="mini gnone" type="button" aria-label="'+T('设目标','Set goals')+'">'+ICON.plus+'</button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
     return '<button data-pshow data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'

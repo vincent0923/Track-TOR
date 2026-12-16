@@ -5,3 +5,14 @@
 :root.glass[data-theme="aurora"][data-mode="dark"]{--gl-dock:#101B29;--gl-mp:#101520}
 /* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
 :root[data-theme="aurora"][data-mode="light"][data-mode]{--good:#388454;--bad:#BC5846}
+/* calm: nothing glows. No coloured wash behind the page, no halo on the training card, the start key and the dock's
+   selected tab sit flat, the dark card's rim is grey, not teal */
+:root[data-theme="aurora"]{--glow:none}
+:root[data-theme="aurora"][data-mode="dark"]{--dark-line:rgba(148,163,184,.14)}
+:root[data-theme="aurora"] .glowring{display:none}
+:root[data-theme="aurora"] .hgo{box-shadow:none}
+:root[data-theme="aurora"] .dock{--dock-pc-shadow:none}
+/* one ink for the small lines on the stat tiles; the accent only on today's dot (the open chart keeps each colour) */
+:root[data-theme="aurora"]{--spark:color-mix(in srgb,var(--ink) 45%,transparent);--spark-dot:var(--ac-text)}
+/* gains and losses are coloured words, not coloured pills */
+:root[data-theme="aurora"] :is(.pill.good,.pill.bad){background:none;padding-left:0;padding-right:0}

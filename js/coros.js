@@ -368,7 +368,7 @@ function promptCorosToken(){
         </select>
       </div>
       <button id="corosAuthBtn" type="button" class="btn" style="width:100%;background:var(--push);font-size:15px;padding:12px">${T("授权登录高驰账号","Authorize COROS account")}</button>
-      <p class="note" style="margin:10px 0 0">💡 ${T("授权失败的话，稍等一分钟再试，或换个区域。请不要连续点，太频繁会被高驰暂时拒绝。","If authorization fails, wait a minute and try again, or pick another region. Please don't tap repeatedly; COROS temporarily refuses rapid attempts.")}</p>
+      <p class="note" style="margin:10px 0 0">${T("授权失败的话，稍等一分钟再试，或换个区域。请不要连续点，太频繁会被高驰暂时拒绝。","If authorization fails, wait a minute and try again, or pick another region. Please don't tap repeatedly; COROS temporarily refuses rapid attempts.")}</p>
       <p class="note" id="corosAuthMsg" style="margin:6px 0 0;min-height:16px"></p>
     </div>
 
