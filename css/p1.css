@@ -2,7 +2,7 @@
    One token set, light and dark. The classic interface lives in classic.html with css/app.css. */
 @font-face{font-family:"Geist";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/geist-wght.woff2) format("woff2")}
 :root{--sat:max(env(safe-area-inset-top),var(--cut-top,0px));
-  --bg:#F1F1EC; --glow:radial-gradient(circle at 20% 0%,rgba(79,175,106,.07),transparent 50%);
+  --bg:#F1F1EC; --glow:none;
   --card:#FFFFFF; --line:rgba(0,0,0,.045); --lit:inset 0 1px 0 rgba(255,255,255,.85); --sub:#F4F4F1; --seg:#EAEAE5;
   --dark:linear-gradient(145deg,#1E1E22 0%,#141417 100%); --dark-solid:#18181B; --dark-line:rgba(255,255,255,.08); --track:#2A2A2E;
   --ink:#1C1D1F; --muted:#88898E; --ac:#4FAF6A; --on-ac:#FFFFFF; --ac-soft:rgba(79,175,106,.14); --ac-text:#2F7A48;
@@ -14,13 +14,15 @@
   --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
   color-scheme:light}
 :root[data-mode="dark"]{
-  --bg:#070A10; --glow:radial-gradient(circle at 20% 10%,rgba(0,245,212,.12),transparent 45%),radial-gradient(circle at 85% 85%,rgba(56,189,248,.08),transparent 45%);
+  --bg:#070A10; --glow:none;
   --card:#101520; --line:rgba(148,163,184,.11); --lit:inset 0 1px 0 rgba(255,255,255,.06); --sub:#182030; --seg:#151C2B;
-  --dark:linear-gradient(145deg,#16293B 0%,#0E1724 100%); --dark-solid:#162336; --dark-line:rgba(0,245,212,.22); --track:#22304A;
+  --dark:linear-gradient(145deg,#16293B 0%,#0E1724 100%); --dark-solid:#162336; --dark-line:rgba(148,163,184,.14); --track:#22304A;
   --ink:#F1F5F9; --muted:#8392A8; --ac:#00F5D4; --on-ac:#041311; --ac-soft:rgba(0,245,212,.14); --ac-text:#00F5D4;
   --st1:rgba(0,245,212,.2); --st2:rgba(0,245,212,.58);
   --push:#00E0C2; --pull:#A78BFA; --third:#60A5FA; --good:#34D399; --bad:#FB7185; --sleep:#818CF8;
   --shadow:0 12px 28px -8px rgba(0,0,0,.6); color-scheme:dark}
+/* the small lines on the stat tiles: one ink, the accent only on the end dot (a theme may set its own) */
+:root{--spark:color-mix(in srgb,var(--ink) 45%,transparent);--spark-dot:var(--ac-text)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg)}
@@ -49,8 +51,8 @@ h1,h2,h3,p{margin:0}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--sub);white-space:nowrap}
 .pill.ac{background:var(--ac-soft);color:var(--ac-text)}
 /* the text on a tinted pill leans toward the ink so it stays readable on its own tint */
-.pill.good{background:color-mix(in srgb,var(--good) 14%,transparent);color:color-mix(in srgb,var(--good) 70%,var(--ink))}
-.pill.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:color-mix(in srgb,var(--bad) 70%,var(--ink))}
+.pill.good{background:none;padding-left:0;padding-right:0;color:color-mix(in srgb,var(--good) 70%,var(--ink))}
+.pill.bad{background:none;padding-left:0;padding-right:0;color:color-mix(in srgb,var(--bad) 70%,var(--ink))}
 .chev svg{transition:transform .35s var(--ease)}
 .chev[aria-expanded="true"] svg{transform:rotate(180deg)}
 .row{display:flex;align-items:center;gap:8px}
@@ -87,7 +89,7 @@ h1,h2,h3,p{margin:0}
 .exl li{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:500}
 .exl li b{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8)}
 .exl li.dn{opacity:.4;text-decoration:line-through}
-.glowring{position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 22%,transparent),transparent);pointer-events:none}
+.glowring{display:none;position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 22%,transparent),transparent);pointer-events:none}
 
 /* plan ring */
 .ring{position:relative;display:grid;place-items:center;flex:none}
@@ -330,7 +332,7 @@ h1,h2,h3,p{margin:0}
 .mask .row{display:flex;align-items:center;gap:8px}
 .mask .btn{width:auto;height:auto;--btn-shadow:none;--btn-press-shadow:initial;font-size:13px}
 .mask .btn.ghost{--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-border:0!important;--btn-radius:999px;padding:8px 12px}
-.mask .btn.recsave{width:56px;height:48px;padding:0;--btn-radius:999px;--btn-bg:var(--ac);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-shadow:0 8px 20px -10px var(--ac);--btn-press-shadow:initial}
+.mask .btn.recsave{width:56px;height:48px;padding:0;--btn-radius:999px;--btn-bg:var(--ac);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-shadow:0 1px 2px rgba(0,0,0,.12);--btn-press-shadow:initial}
 .mask .btn.recsave:disabled{opacity:.35}
 .mask .btn.recsave svg{width:20px;height:20px}
 /* a second round key beside save (disconnect): same size and shape, the theme's quiet key instead of the accent */
@@ -637,7 +639,7 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 .thc.on{border-color:var(--ac)}
 /* theme chips: one per look (light, dark), dressed like that skin's keys — flat, toy or tactile */
 .thok{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--muted) 55%,transparent)}
-.thok.on{background:var(--ac);color:var(--on-ac);box-shadow:0 3px 8px -3px var(--ac)}
+.thok.on{background:var(--ac);color:var(--on-ac);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .thok svg{width:16px;height:16px}
 .thc b{font-size:15px;font-weight:700}
 .thc .pill{flex:none}
@@ -1046,7 +1048,7 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .aitag svg{width:12px;height:12px}
 .mask .btn.recsave:has(.aitag){width:auto;padding:0 16px}
 .mask .btn.recsave .aitag svg{width:12px;height:12px}
-.xhead::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--ac);box-shadow:0 0 10px color-mix(in srgb,var(--ac) 60%,transparent)}
+.xhead::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--ac)}
 .fbrief .xhead{margin:8px 0 2px;font-size:15px}
 /* the close key sits bottom right, under the thumb, and stays there while the panel scrolls */
 .sh-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding-top:16px;margin-top:4px;pointer-events:none}
@@ -1057,7 +1059,7 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .ovs-skin .ovs-content{filter:blur(18px) saturate(.6);opacity:.5}
 .ovs-skin.open .ovs-content{filter:none;opacity:1;transition:filter 1.4s var(--ease),opacity 1.4s var(--ease),transform .45s cubic-bezier(.2,0,0,1)}
 .ovs-skin .ovs-pad{aspect-ratio:auto;height:168px;border-radius:16px;background:var(--sub);box-shadow:var(--well-sh,inset 0 2px 6px rgba(0,0,0,.15))}
-.ovs-skin .ovs-hint span{border-radius:999px;background:var(--ac);color:var(--on-ac);padding:8px 16px;font-size:13px;font-weight:700;box-shadow:0 6px 16px -6px var(--ac)}
+.ovs-skin .ovs-hint span{border-radius:999px;background:var(--ac);color:var(--on-ac);padding:8px 16px;font-size:13px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .ovs-skin .ovs-track{height:4px;overflow:hidden;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
 .ovs-skin .ovs-track i{display:block;height:100%;background:var(--ac);transform-origin:left;transform:scaleX(var(--ovs-p,0));transition:transform .3s var(--ease)}
 .ovs-skin .ovs-content{gap:8px}
@@ -1285,9 +1287,8 @@ div.tile:active{transform:none}
    colour breathing round the button (transform and opacity only) */
 .tilebar [data-act=tdone],.tilebar [data-act=arrdone]{position:relative;isolation:isolate}
 .tilebar [data-act=tdone] svg,.tilebar [data-act=arrdone] svg{color:var(--ac);stroke-width:3;animation:doneTick 1.4s ease-in-out infinite alternate}
-.tilebar [data-act=tdone]::before,.tilebar [data-act=arrdone]::before{content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;pointer-events:none;box-shadow:0 0 16px 4px var(--ac),inset 0 0 0 2px var(--ac);opacity:.15;animation:doneGlow 1.4s ease-in-out infinite alternate}
+.tilebar [data-act=tdone]::before,.tilebar [data-act=arrdone]::before{content:"";position:absolute;inset:-3px;border-radius:50%;z-index:-1;pointer-events:none;box-shadow:inset 0 0 0 2px var(--ac);opacity:.4}
 @keyframes doneTick{from{transform:scale(.88);opacity:.7}to{transform:scale(1.1);opacity:1}}
-@keyframes doneGlow{from{opacity:.12}to{opacity:.6}}
 @media (prefers-reduced-motion:reduce){.tilebar [data-act=tdone] svg,.tilebar [data-act=arrdone] svg,.tilebar [data-act=tdone]::before,.tilebar [data-act=arrdone]::before{animation:none}}
 /* the note that the coming sessions changed */
 .plannote{position:fixed;left:12px;right:12px;top:calc(10px + var(--sat));z-index:70;max-width:460px;margin:0 auto!important;max-height:60dvh;overflow:auto;transform:translateY(-130%);transition:transform .45s var(--spring);cursor:pointer}
@@ -1583,7 +1584,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .dkeys .btn{--btn-ic:var(--btn-ink)}
 .dkeys .btn.off{--btn-ic:color-mix(in srgb,var(--btn-ink) 62%,transparent)}
 .ai-keys .aibadge{--mini-ink:var(--muted)}
-.ai-keys .aibadge.on{color:var(--ac);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--ac) 60%,transparent))}
+.ai-keys .aibadge.on{color:var(--ac)}
 .ai-keys .aibadge.lit svg{animation:aiLit .9s var(--spring)}
 @keyframes aiLit{0%{transform:scale(.6) rotate(-30deg)}60%{transform:scale(1.35) rotate(10deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.pastef.ai-busy::after,#aiModels .ai-skel,.ai-keys .aibadge.lit svg,.pastef.ai-ok::before{animation:none}}

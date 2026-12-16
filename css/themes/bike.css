@@ -46,8 +46,8 @@
 :root[data-theme="bike"] .btn{--btn-bg:radial-gradient(80% 70% at calc(var(--lx) - 10%) 20%,rgba(255,255,255,.4),rgba(255,255,255,0) 60%),var(--dot);--btn-bg-size:initial}
 :root[data-theme="bike"] .glowring{display:none}
 :root[data-theme="bike"]{--num:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--disp:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--body:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
-:root[data-theme="bike"] h1,:root[data-theme="bike"] .hero h2,:root[data-theme="bike"] .big,:root[data-theme="bike"] .tile .tv,:root[data-theme="bike"] .f-num b{font-weight:600;letter-spacing:-.035em}
-:root[data-theme="bike"] .f-num b{font-weight:300;letter-spacing:-.06em}
+:root[data-theme="bike"] h1,:root[data-theme="bike"] .hero h2,:root[data-theme="bike"] .big,:root[data-theme="bike"] .tile .tv,:root[data-theme="bike"] .f-num b{font-weight:600;letter-spacing:-.02em}
+:root[data-theme="bike"] .f-num b{font-weight:300;letter-spacing:-.02em}
 :root[data-theme="bike"] .opt .sw{width:52px;height:28px;border-radius:4px;background:linear-gradient(#0000 10px,#2F3F54 10px,#2F3F54 18px,#0000 18px);box-shadow:none}
 :root[data-theme="bike"] .opt .sw::after{top:1px;left:2px;width:18px;height:26px;border-radius:4px;background:linear-gradient(90deg,#F6F8F5 0%,#E3E6E0 46%,#B4BDAC 54%,#929A97 100%);box-shadow:0 6px 9px rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25),inset 0 1px 1px #fff}
 :root[data-theme="bike"] .opt[aria-checked="true"] .sw{background:linear-gradient(#0000 10px,#2F3F54 10px,#2F3F54 18px,#0000 18px);box-shadow:none}

@@ -14,7 +14,7 @@
    Left unset, .circ's --circ-ink falls back to the colour of what the key sits in. */
 .btn{
   --btn-bg:var(--ac);--btn-bg-size:auto;--btn-bg-blend:normal;--btn-ink:var(--on-ac);--btn-border:0;--btn-radius:999px;
-  --btn-shadow:0 10px 24px -10px var(--ac);--btn-clip:visible;--btn-pos:static;--btn-weight:800;
+  --btn-shadow:0 1px 2px rgba(0,0,0,.12);--btn-clip:visible;--btn-pos:static;--btn-weight:600;
   --btn-press:scale(.97);--btn-press-filter:none;--btn-move:transform .25s var(--spring);--btn-ic:currentColor;--btn-ic-filter:none;
   display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;font-size:17px;letter-spacing:-.01em;
   position:var(--btn-pos);overflow:var(--btn-clip);

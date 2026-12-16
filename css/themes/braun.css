@@ -47,8 +47,8 @@
 :root[data-theme="braun"] .glowring{display:none}
 /* braun */
 :root[data-theme="braun"]{--num:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--disp:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--body:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
-:root[data-theme="braun"] h1,:root[data-theme="braun"] .hero h2,:root[data-theme="braun"] .big,:root[data-theme="braun"] .tile .tv,:root[data-theme="braun"] .f-num b{font-weight:600;letter-spacing:-.035em}
-:root[data-theme="braun"] .f-num b{font-weight:300;letter-spacing:-.06em}
+:root[data-theme="braun"] h1,:root[data-theme="braun"] .hero h2,:root[data-theme="braun"] .big,:root[data-theme="braun"] .tile .tv,:root[data-theme="braun"] .f-num b{font-weight:600;letter-spacing:-.02em}
+:root[data-theme="braun"] .f-num b{font-weight:300;letter-spacing:-.02em}
 :root[data-theme="braun"] .opt .sw{width:52px;height:28px;border-radius:4px;background:linear-gradient(#0000 10px,#1C1B18 10px,#1C1B18 18px,#0000 18px);box-shadow:none}
 :root[data-theme="braun"] .opt .sw::after{top:1px;left:2px;width:18px;height:26px;border-radius:4px;background:linear-gradient(90deg,#FBF9F2 0%,#EAE7DC 46%,#BDB9AC 54%,#9E9A8E 100%);box-shadow:0 6px 9px rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25),inset 0 1px 1px #fff}
 :root[data-theme="braun"] .opt[aria-checked="true"] .sw{background:linear-gradient(#0000 10px,#1C1B18 10px,#1C1B18 18px,#0000 18px);box-shadow:none}

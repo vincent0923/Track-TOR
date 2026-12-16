@@ -17,7 +17,7 @@
   --dock-ink:rgba(255,255,255,.55);--dock-ink-on:var(--on-ac);--dock-ink-on-icon:var(--dock-ink-on);
   --dock-emb:none;--dock-emb-on:var(--dock-emb);--dock-on-filter:none;--dock-key-radius:999px;
   --dock-pc-bg:var(--ac);--dock-pc-bg-size:auto;--dock-pc-bg-blend:normal;--dock-pc-border:none;--dock-pc-radius:var(--dock-radius);
-  --dock-pc-shadow:0 6px 18px -6px var(--ac);--dock-pc-clip:visible;--dock-pc-move:transform .45s var(--spring),width .45s var(--spring);
+  --dock-pc-shadow:0 1px 2px rgba(0,0,0,.15);--dock-pc-clip:visible;--dock-pc-move:transform .45s var(--spring),width .45s var(--spring);
   position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;display:flex;gap:4px;padding:8px;
   touch-action:none;
   background:var(--dock-bg);background-size:var(--dock-bg-size);background-blend-mode:var(--dock-bg-blend);
