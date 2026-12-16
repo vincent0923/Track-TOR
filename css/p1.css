@@ -1450,15 +1450,17 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 .thc .bulb{width:20px;height:20px;flex:none;margin-right:4px}
 /* ---------- native feel (2026-12): the page never bounces or glows at its ends and doesn't zoom on a double tap
    (pinch stays, for whoever needs it); a panel scrolled to its end doesn't carry the page behind it along, and shows
-   no scrollbar; every figure has even-width digits; rows and chips that had no press of their own dip a little
+   a thin scrollbar; every figure has even-width digits; rows and chips that had no press of their own dip a little
    (the scale property, so an element's own transform and the themes' own presses are left alone) */
 /* the page stretches at its ends like the phone's own lists (Android 12+); contain still stops the browser's pull-to-refresh */
 html{overscroll-behavior:contain;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overscroll-behavior:contain}
 /* pictures and icons can't be dragged out or long-pressed into a "save image" menu */
 img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
-.sheet .panel,.mask .sheet,.mask .form-body{overscroll-behavior:contain;scrollbar-width:none}
-.sheet .panel::-webkit-scrollbar,.mask .sheet::-webkit-scrollbar,.mask .form-body::-webkit-scrollbar{display:none}
+/* a thin scrollbar, so a long panel (an i opened inside it) shows there is more below */
+.sheet .panel,.mask .sheet,.mask .form-body{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
+.sheet .panel::-webkit-scrollbar,.mask .sheet::-webkit-scrollbar,.mask .form-body::-webkit-scrollbar{width:4px}
+.sheet .panel::-webkit-scrollbar-thumb,.mask .sheet::-webkit-scrollbar-thumb,.mask .form-body::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 45%,transparent);border-radius:4px}
 .stats b,.mask .burn-preview b,.ovs-retro{font-variant-numeric:tabular-nums}
 :where(.opt,.chip,.preset,.thc,button.pill){transition:scale .1s ease-out}
 :where(.opt,.chip,.preset,.thc,button.pill):active{scale:.96}
