@@ -21,8 +21,8 @@
   --st1:rgba(0,245,212,.2); --st2:rgba(0,245,212,.58);
   --push:#00E0C2; --pull:#A78BFA; --third:#60A5FA; --good:#34D399; --bad:#FB7185; --sleep:#818CF8;
   --shadow:0 12px 28px -8px rgba(0,0,0,.6); color-scheme:dark}
-/* the small lines on the stat tiles: one ink, the accent only on the end dot (a theme may set its own) */
-:root{--spark:color-mix(in srgb,var(--ink) 45%,transparent);--spark-dot:var(--ac-text)}
+/* the small lines on the stat tiles: one ink (a theme may set its own) */
+:root{--spark:color-mix(in srgb,var(--ink) 45%,transparent)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg)}

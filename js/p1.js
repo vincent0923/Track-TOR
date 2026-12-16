@@ -1047,8 +1047,8 @@ let GID=0;
 function goalOn(svg,gl,W,H,pad,lo,hi,x0,x1){if(gl.length<2)return svg;const sp=(hi-lo)||1,P=gl.map(([x,v])=>[(x1===x0?W/2:(x-x0)/(x1-x0)*W),pad+(1-(v-lo)/sp)*(H-2*pad)]);
   return svg.replace(/<\/svg>$/,'<path d="'+stepPath(P)+'" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>')}
 function lineSvg(pts,W,H,col,cls,pad,rng,xr,avg,zero){pad=pad||4;if(pts.length<2)return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'"></svg>';
-  /* a tile's small line takes the theme's --spark (and its end dot --spark-dot) when the theme sets one, else the metric's colour */
-  let dot=col;if(cls==="spark"){dot="var(--spark-dot,"+col+")";col="var(--spark,"+col+")"}
+  /* a tile's small line takes --spark (one ink for every tile), else the metric's colour; no dot at the end of any line */
+  if(cls==="spark")col="var(--spark,"+col+")";
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=xr?xr[0]:Math.min(...xs),x1=xr?xr[1]:Math.max(...xs),lo=rng?rng[0]:Math.min(...ys),hi=rng?rng[1]:Math.max(...ys),sp=(hi-lo)||1;
   const P=pts.map(p=>[(x1===x0?W/2:(p.x-x0)/(x1-x0)*W),hi===lo?H/2:pad+(1-(p.y-lo)/sp)*(H-2*pad)]);const id="g"+(++GID),line=(avg?smoothPath:stepPath)(P),last=P[P.length-1];
   if(zero){const zy=pad+(1-(0-lo)/sp)*(H-2*pad),t=pad,b=H-pad,o=Math.max(0,Math.min(1,(zy-t)/((b-t)||1))).toFixed(4),f=v=>v.toFixed(1),G="var(--good)",R="var(--bad)";
@@ -1058,10 +1058,10 @@ function lineSvg(pts,W,H,col,cls,pad,rng,xr,avg,zero){pad=pad||4;if(pts.length<2
             +'<linearGradient id="'+id+'f" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="'+f(gt)+'" y2="'+f(gb)+'"><stop offset="0" style="stop-color:'+G+';stop-opacity:0"/><stop offset="'+go+'" style="stop-color:'+G+';stop-opacity:.51"/><stop offset="'+go+'" style="stop-color:'+R+';stop-opacity:.51"/><stop offset="1" style="stop-color:'+R+';stop-opacity:0"/></linearGradient></defs>'
       +'<path d="M0 '+f(zy)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>'
       +'<path d="'+line+'L'+f(last[0])+' '+f(zy)+'L'+f(P[0][0])+' '+f(zy)+'Z" fill="url(#'+id+'f)"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
-      +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+dot+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+      +'</svg>'}
   return '<svg class="'+cls+'" aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.28"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>'
     +'<path d="'+line+'L'+last[0].toFixed(1)+' '+H+'L'+P[0][0].toFixed(1)+' '+H+'Z" fill="url(#'+id+')"/><path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'
-    +'<circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.5" fill="var(--card)" stroke="'+dot+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'}
+    +'</svg>'}
 function recent(pts,days){const t=dnum(today());return days?pts.filter(p=>p.x>t-days):pts}
 /* the change over the period shown: the latest value against the first one inside the same window the chart draws
    (recent()), so the arrow always agrees with the line */
