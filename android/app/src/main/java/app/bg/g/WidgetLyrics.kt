@@ -35,7 +35,7 @@ object WidgetLyrics {
         when {
             ls != null -> for (i in 0..3) ls.getOrNull(w.k - 1 + i)?.let { out[i] = it.second }
             w.k == -4 -> out[1] = "···"
-            w.k == -5 -> out[1] = c.getString(R.string.w_ly_none)
+            w.k == -5 -> out[1] = "♪"  /* no lyrics: a note, no words */
         }
         val on = mc != null && MusicWidget.playing(mc); val st = mc?.playbackState
         var pos = st?.position ?: 0L

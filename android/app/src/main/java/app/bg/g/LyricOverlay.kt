@@ -162,7 +162,7 @@ object LyricOverlay {
         if (mc != null && MusicWidget.playing(mc)) { val w = now(c, mc); k = w.k
             if (w.lines == null && k == -5) { val t = SystemClock.uptimeMillis()
                 if (noneKey != key) { noneKey = key; noneUntil = t + 2500 }
-                if (t < noneUntil) a = c.getString(R.string.w_ly_none) else k = -3 }
+                if (t < noneUntil) a = "♪" else k = -3 /* no lyrics: a note, no words */ }
             else if (w.lines != null) { val ls = w.lines; if (k >= 0) { a = ls[k].second; n = ls.getOrNull(k + 1)?.second ?: "" } else n = ls[0].second } }
         if (k != at || key != atKey) { at = k; atKey = key
             cur?.text = a; cur?.visibility = if (a.isEmpty()) View.GONE else View.VISIBLE
