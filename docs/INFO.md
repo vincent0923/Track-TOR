@@ -3,26 +3,27 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 26 条（科普 9、操作说明 15、声明 2），89 个标签。
+共 27 条（科普 10、操作说明 15、声明 2），90 个标签。
 
 ## 标签
 
 - **#云备份**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)、[cloud.gd](#i-cloud-gd)、[cloud.fb](#i-cloud-fb)、[cloud.setup.fb](#i-cloud-setup-fb)、[cloud.setup](#i-cloud-setup)
 - **#断开**：[coros](#i-coros)、[strava](#i-strava)、[hc](#i-hc)、[cloud.gd](#i-cloud-gd)、[cloud.fb](#i-cloud-fb)
+- **#恢复**：[why.sleep](#i-why-sleep)、[why.hrv](#i-why-hrv)、[why.rhr](#i-why-rhr)、[backup](#i-backup)、[hrvlow](#i-hrvlow)
 - **#减脂**：[why.wt](#i-why-wt)、[why.waist](#i-why-waist)、[why.prot](#i-why-prot)、[eta](#i-eta)、[protein](#i-protein)
 - **#睡眠**：[why.sleep](#i-why-sleep)、[why.hrv](#i-why-hrv)、[why.waist](#i-why-waist)、[coros](#i-coros)、[hc](#i-hc)
 - **#高驰**：[backup](#i-backup)、[coros](#i-coros)、[strava](#i-strava)、[cloud.priv](#i-cloud-priv)
-- **#恢复**：[why.sleep](#i-why-sleep)、[why.hrv](#i-why-hrv)、[why.rhr](#i-why-rhr)、[backup](#i-backup)
 - **#酒精**：[why.sleep](#i-why-sleep)、[why.hrv](#i-why-hrv)、[why.rhr](#i-why-rhr)、[why.waist](#i-why-waist)
 - **#密码**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)、[cloud.setup.fb](#i-cloud-setup-fb)
 - **#体重**：[why.wt](#i-why-wt)、[eta](#i-eta)、[coros](#i-coros)、[hc](#i-hc)
 - **#同步**：[table](#i-table)、[coros](#i-coros)、[strava](#i-strava)、[hc](#i-hc)
+- **#HRV**：[why.hrv](#i-why-hrv)、[coros](#i-coros)、[hc](#i-hc)、[hrvlow](#i-hrvlow)
 - **#蛋白质**：[why.wt](#i-why-wt)、[why.prot](#i-why-prot)、[protein](#i-protein)
+- **#减量**：[why.hrv](#i-why-hrv)、[plan](#i-plan)、[hrvlow](#i-hrvlow)
 - **#静息心率**：[why.rhr](#i-why-rhr)、[coros](#i-coros)、[hc](#i-hc)
 - **#隐私备份**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)
 - **#增肌**：[why.prot](#i-why-prot)、[plan](#i-plan)、[protein](#i-protein)
 - **#Firebase**：[cloud.pin.same](#i-cloud-pin-same)、[cloud.fb](#i-cloud-fb)、[cloud.setup.fb](#i-cloud-setup-fb)
-- **#HRV**：[why.hrv](#i-why-hrv)、[coros](#i-coros)、[hc](#i-hc)
 - **#备份**：[report](#i-report)、[backup](#i-backup)
 - **#步数**：[coros](#i-coros)、[hc](#i-hc)
 - **#餐次**：[why.prot](#i-why-prot)、[protein](#i-protein)
@@ -30,7 +31,6 @@
 - **#换手机**：[backup](#i-backup)、[cloud.priv](#i-cloud-priv)
 - **#活动热量**：[coros](#i-coros)、[hc](#i-hc)
 - **#加密**：[cloud.priv](#i-cloud-priv)、[cloud.setup.fb](#i-cloud-setup-fb)
-- **#减量**：[why.hrv](#i-why-hrv)、[plan](#i-plan)
 - **#健康**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#免责声明**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#疲劳**：[why.rhr](#i-why-rhr)、[plan](#i-plan)
@@ -38,6 +38,8 @@
 - **#去脂体重**：[why.prot](#i-why-prot)、[protein](#i-protein)
 - **#水分**：[why.wt](#i-why-wt)、[eta](#i-eta)
 - **#糖原**：[why.wt](#i-why-wt)、[eta](#i-eta)
+- **#心率变异性**：[why.hrv](#i-why-hrv)、[hrvlow](#i-hrvlow)
+- **#休息**：[why.sleep](#i-why-sleep)、[hrvlow](#i-hrvlow)
 - **#医疗**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#医生**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#饮食**：[why.prot](#i-why-prot)、[table](#i-table)
@@ -81,10 +83,9 @@
 - **#午睡**：[why.sleep](#i-why-sleep)
 - **#消耗**：[strava](#i-strava)
 - **#心肺**：[why.rhr](#i-why-rhr)
-- **#心率变异性**：[why.hrv](#i-why-hrv)
-- **#休息**：[why.sleep](#i-why-sleep)
 - **#训练**：[plan](#i-plan)
 - **#训练量**：[plan](#i-plan)
+- **#训练强度**：[hrvlow](#i-hrvlow)
 - **#压力**：[why.hrv](#i-why-hrv)
 - **#腰高比**：[why.waist](#i-why-waist)
 - **#腰围**：[why.waist](#i-why-waist)
@@ -405,6 +406,49 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 *Leave blank to follow the recommendation.*
 
 > Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Helms et al., nutrition for contest preparation (JISSN, 2014); Deurenberg et al., body fat from BMI, age and sex (British Journal of Nutrition, 1991); Schoenfeld & Aragon, "How much protein can the body use in a single meal?" (JISSN, 2018)
+
+</details>
+
+<a id="i-hrvlow"></a>
+### hrvlow
+
+位置：训练页 › 开练键（HRV 偏低时弹出的面板）› 依据
+
+标签：#HRV #恢复 #减量 #休息 #心率变异性 #训练强度
+
+HRV（心率变异性）是心跳间隔里的细小变化。睡眠时测到的 HRV 明显低于自己最近的水平，常常说明身体还没从训练、熬夜、生病或压力里缓过来。
+
+**怎么算偏低**
+1. 拿今天的值和前 10 天比：低于前 10 天平均值再减一个标准差（你平时正常波动的下沿），就算偏低。
+2. 前 10 天里至少 7 天有数才判断，不够就不问。
+3. 只和你自己比，不和别人比：每个人的 HRV 高低差很多。
+
+
+**三个键**
+1. 练：照计划练。偶尔一天偏低不一定有事，你自己的感觉也算数。
+2. 减量：每个动作少四成的组，每组的数不变。这一次照样算练过，但不拿来排下一次：后面照原来的记录排。
+3. 改日：今天休息，下次再练。
+
+
+> 出处：Kiviniemi 等《按每天的心率变异性个别安排耐力训练》（European Journal of Applied Physiology，2007；研究的是耐力训练）；减量只减组数、不减每组的数：Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）、Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）
+
+<details><summary>English</summary>
+
+HRV (heart rate variability) is the small variation between heartbeats. A night's HRV well below your own recent level often means the body hasn't yet recovered from training, short sleep, illness or stress.
+
+**What counts as low**
+1. Today's value against the 10 days before: below their average minus one standard deviation (the bottom of your normal swing).
+2. Only judged when at least 7 of those 10 days have a value; otherwise you aren't asked.
+3. You're compared only with yourself: HRV differs a lot from person to person.
+
+
+**The three keys**
+1. Train: as planned. One low day isn't necessarily a problem, and how you feel counts too.
+2. Lighter: 40% fewer sets of every move, the same reps per set. It counts as a session, but isn't used to plan the next one: what follows is planned from your earlier records.
+3. Rest: take today off and train another day.
+
+
+> Sources: Kiviniemi et al., "Endurance training guided individually by daily heart rate variability measurements" (European Journal of Applied Physiology, 2007; a study of endurance training); cutting sets but not reps for a lighter session: Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015)
 
 </details>
 

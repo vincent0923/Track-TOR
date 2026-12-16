@@ -325,7 +325,10 @@ function staleMark(){try{if(localStorage.getItem(PK+"stmark"))return;let hit=0;c
   localStorage.setItem(PK+"stmark","1");lsSave();if(hit&&typeof engPlanAll==="function")engPlanAll()}catch(e){}}
 function heroCloseStale(){staleMark();const now=Date.now();let n=0;
   for(const [sid,doc] of Object.entries(state.sessions)){if(!doc||doc.done||!doc.sets||(typeof run!=="undefined"&&run&&run.doc===doc))continue;
-    const p=BYID[sid],arr=Object.values(doc.sets);if(!p||!arr.some(a=>Array.isArray(a)&&a.some(x=>x&&x.d)))continue;
+    const p=BYID[sid],arr=Object.values(doc.sets);
+    /* a lighter session chosen on an earlier day and never begun: back to the full plan */
+    if(p&&doc.lite&&doc.lite<today()&&!arr.some(a=>Array.isArray(a)&&a.some(x=>x&&x.d))){delete doc.lite;delete doc.ex;delete doc.edited;doc.sets={};registerPlanned({[sid]:doc});n++;continue}
+    if(!p||!arr.some(a=>Array.isArray(a)&&a.some(x=>x&&x.d)))continue;
     if(!doc.st){doc.st=doc.sd?new Date(doc.sd+"T23:59").getTime():now;delete doc.sd;n++;continue}
     if(now<staleAt(doc.st))continue;
     const t0=new Date(doc.st),d=t0.getFullYear()+"-"+pad(t0.getMonth()+1)+"-"+pad(t0.getDate()),xs=[];
@@ -334,7 +337,7 @@ function heroCloseStale(){staleMark();const now=Date.now();let n=0;
     const host=PROGRAM.map(q=>state.sessions[q.sid]).find(s2=>s2&&s2.done&&s2.date===d)||(state.dayx[d]=state.dayx[d]||{date:d,xs:null});
     const nDone=xs.reduce((a,it)=>a+it.sets.length,0);if(typeof inboxAdd==="function"&&nDone)inboxAdd({id:"stale:"+sid+":"+doc.st,k:"stale",kind:p.kind,day:p.day,n:nDone,d,free:typeof engFree==="function"&&engFree()});
     host.xs=host.xs||[];xs.forEach(it=>{const h=host.xs.find(y=>y.id===it.id);if(h)h.sets=h.sets.concat(it.sets);else host.xs.push(it)});
-    delete doc.xs;delete doc.feel;delete doc.edited;delete doc.st;delete doc.sd;doc.date=null;doc.sets={};
+    delete doc.xs;delete doc.feel;delete doc.edited;delete doc.lite;delete doc.st;delete doc.sd;doc.date=null;doc.sets={};
     p.ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});n++}
   if(n){lsSave();if(typeof engPlanAll==="function")engPlanAll()}return n}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!(typeof run!=="undefined"&&run)&&heroCloseStale()&&typeof renderAll==="function")renderAll()});
@@ -1634,7 +1637,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
       if(t){t.classList.remove("tpop");void t.offsetWidth;t.classList.add("tpop")}},away?280:0)}
   else if(a==="dietnow"){dietGrp=0;fsReset("diet")}
   else if(a==="calsel"){calSel=calSel===b.dataset.d?null:b.dataset.d;SFX.tap();fsRender("cal")}
-  else if(a==="start")startRun(b.dataset.sid);
+  else if(a==="start")(typeof readyStart==="function"?readyStart:startRun)(b.dataset.sid);
   else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}

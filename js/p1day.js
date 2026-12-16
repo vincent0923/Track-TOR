@@ -98,7 +98,7 @@ function reopenIfEmpty(sid){const doc=state.sessions[sid];if(!doc||!doc.done||Ob
    logged inside it moves to that day's extras so nothing practised is lost; the engine then re-plans what follows */
 function resetSession(sid){const doc=state.sessions[sid];if(!doc)return false;
   const p=BYID[sid],d=doc.date;if(doc.xs&&doc.xs.length&&d){const dx=state.dayx[d]=state.dayx[d]||{date:d,xs:[]};dx.xs=(dx.xs||[]).concat(doc.xs)}
-  delete doc.xs;delete doc.feel;delete doc.edited;doc.done=false;doc.date=null;doc.sets={};p.ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});
+  delete doc.xs;delete doc.feel;delete doc.edited;delete doc.lite;doc.done=false;doc.date=null;doc.sets={};p.ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});
   editSid=null;planWatch(engPlanAll);toast(LAB(p)+T(' 回到可练',' is ready again'));return true}
 /* a finished session moved to another day (logged late): its extras go with it; extras already on the new day, kept
    apart there for want of a session, join it; the sheet follows it to that day */

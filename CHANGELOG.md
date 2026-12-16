@@ -6,6 +6,20 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.21a] — 2026-12-16
+
+### 新增 / Added
+- 💓 **HRV 偏低时开练前问一句**：昨晚的 HRV 明显低于你自己前 10 天的水平时，按住开练会先弹出一个面板，三个键：照计划练、减量练（每个动作少四成的组，每组的数不变）、改日再练。减量练的那次照样算练过，但不拿来排下一次。规则来自发表过的研究，出处在面板的「依据」里。
+- 💓 **A check before training on a low-HRV morning**: when last night's HRV is well below your own previous 10 days, holding the start key first opens a panel with three keys: train as planned, train lighter (40% fewer sets of every move, same reps), or rest. A lighter session counts as trained but isn't used to plan the next one. The rule comes from published research; the sources are under the panel's reasoning.
+- 📬 **每周小结**：每周第一次打开时，信箱里来一封上周的小结：练了几次几组、主项最好成绩和上周比、哪些动作破了纪录、热量缺口、蛋白质达标几天、HRV 平均。
+- 📬 **Weekly summary**: the first time you open the app in a new week, the inbox gets last week in numbers: sessions and sets, your main exercise's best against the week before, new bests, calorie balance, days protein hit target, average HRV.
+
+### 移除 / Removed
+- 字幕功能（把别的 App 放的声音转成文字）：字常常出不来，要的权限多，用处也不大。
+- Captions (turning what other apps play into text): they often didn't appear, needed many permissions and weren't worth it.
+
+---
+
 ## [v2.20a] — 2026-12-08
 
 ### 新增 / Added

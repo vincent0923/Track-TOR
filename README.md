@@ -1,6 +1,6 @@
 # 博G · bG
 
-**骑行佬练就薄肌上身的爽感健身记录 App。**
+**练就薄肌上身的爽感健身记录 App。**
 
 腿和心肺交给骑车，上半身交给博G。每练完一组就放一朵烟花，把记录训练变成打游戏通关。
 
@@ -14,7 +14,7 @@
 
 ## 为什么做它
 
-骑车把腿和心肺练得很好，上半身却常年闲置。可上身力量对控车、摇车、爬坡和长时间低趴都有帮助，更重要的是，穿骑行服好看。
+想要的是一副线条利落的薄肌上身：不用很大块，但结实、好看，引体越做越多。最早是给骑行爱好者做的，现在谁都能用。
 
 很多人不缺训练计划，缺的是坚持。所以博G把重点放在“爽”上：练完就有反馈，进步看得见。
 
@@ -56,7 +56,7 @@
 
 产品定位、设计取向和现有功能见 [产品说明](docs/PRODUCT.md)，版本记录见 [更新日志](CHANGELOG.md)。
 
-当前版本 **v2.20a**。Alpha 表示已经在日常使用，还在持续打磨。
+当前版本 **v2.21a**。Alpha 表示已经在日常使用，还在持续打磨。
 
 © 2026 vincent0923，保留所有权利。见 [LICENSE](LICENSE)。数字字体 Geist 按 SIL Open Font License 附带，许可见 [fonts/GEIST-OFL.txt](fonts/GEIST-OFL.txt)。「玩具」皮肤照开源的 [Ovio UI](https://ovioui.vercel.app)（MIT）toy 风格用纯 CSS 重做。庆祝用的彩带和粒子来自 [canvas-confetti](https://github.com/catdad/canvas-confetti)（ISC，见 [docs/CANVAS-CONFETTI-LICENSE.txt](docs/CANVAS-CONFETTI-LICENSE.txt)）。部分图标来自 [Lucide](https://lucide.dev)（ISC 许可，见 [docs/LUCIDE-LICENSE.txt](docs/LUCIDE-LICENSE.txt)）。
 
@@ -66,9 +66,9 @@
 
 # track-TOR
 
-**The feel-good workout log that builds upper-body muscle for cyclists.**
+**The feel-good workout log for a lean, defined upper body.**
 
-Cycling already keeps you lean and takes care of your legs and lungs. track-TOR builds the upper body it leaves behind. Every set you finish gets its reward, so logging a workout feels like clearing a game level.
+track-TOR builds a lean, defined upper body. Every set you finish gets its reward, so logging a workout feels like clearing a game level.
 
 👉 **Open it now: https://vincent0923.github.io/Track-TOR/**
 
@@ -76,7 +76,7 @@ No install, no sign-up, and your data stays on your own phone.
 
 ## Why it exists
 
-Cycling builds great legs and cardio while the upper body sits idle. Yet upper-body strength helps with bike control, sprinting, climbing, and holding a low position. And it looks better in a jersey.
+What you're after is a lean, defined upper body: not bulky, but strong, good-looking, with more pull-ups every month. It started as an app for cyclists; now it's for anyone.
 
 Most people don't need another training plan. They need a reason to keep going. So track-TOR is built around how good it feels: instant rewards, and progress you can see.
 
@@ -120,6 +120,6 @@ Switch the language under the avatar › Language.
 
 See the [product notes](docs/PRODUCT.md) (in Chinese) for positioning, design principles, and how things work today, and the [changelog](CHANGELOG.md) for version history.
 
-Current version: **v2.20a**. Alpha means it's in daily use and still being refined.
+Current version: **v2.21a**. Alpha means it's in daily use and still being refined.
 
 © 2026 vincent0923. All rights reserved. See [LICENSE](LICENSE). The Geist number font is included under the SIL Open Font License; see [fonts/GEIST-OFL.txt](fonts/GEIST-OFL.txt). The Toy skin follows the toy look of the open-source [Ovio UI](https://ovioui.vercel.app) (MIT), redone in plain CSS. Celebration confetti comes from [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC; see [docs/CANVAS-CONFETTI-LICENSE.txt](docs/CANVAS-CONFETTI-LICENSE.txt)). Some icons come from [Lucide](https://lucide.dev) (ISC license; see [docs/LUCIDE-LICENSE.txt](docs/LUCIDE-LICENSE.txt)).

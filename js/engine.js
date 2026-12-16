@@ -36,7 +36,7 @@ const PRESETS=[
          {kind:"pull",zh:"拉",en:"Pull",ex:[E("pullup","标准引体","Strict pull-ups","个",3,3),E("row","反向划船","Inverted rows","个",3,10),E("hang","悬吊","Dead hang","秒",2,30),E("kneeraise","悬垂举膝","Hanging knee raises","个",2,10),STRETCH_E]},
          {kind:"third",zh:"腿",en:"Legs",ex:[E("squat","深蹲","Squats","个",3,10),E("splitsq","分腿蹲","Split squats","个",3,8),E("bridge","臀桥","Glute bridges","个",3,10),E("wallsit","靠墙静蹲","Wall sit","秒",2,30),STRETCH_E]}]}];
 /* the moves done so far, newest record of each: what a custom plan is built from */
-function engMoves(){const out={};engDoneAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(!got.length)return;
+function engMoves(){const out={};engRefAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(!got.length)return;
     out[e.id]={id:e.id,name:engBase(e),en:engBaseEn(e)||engBase(e),unit:e.unit,kind:p.kind,sets:Math.max(1,a.length),target:e.target,tempo:engTempo(e),got,date:doc.date||""}})});
   return Object.values(out)}
 /* every move done so far, from sessions and from extra practice (activities left out) */
@@ -72,6 +72,10 @@ function engDone(kind){return PROGRAM.filter(p=>p.kind===kind&&state.sessions[p.
 /* every finished session of any kind, oldest first: where a move's history is found when its own day has none
    (a custom plan can put a move on a different day than it used to be done on) */
 function engDoneAll(){return ["push","pull","third"].flatMap(engDone).sort((a,b)=>{const x=state.sessions[a.sid].date||"",y=state.sessions[b.sid].date||"";return x<y?-1:x>y?1:0})}
+/* a lighter session (chosen at the start on a low-HRV morning, js/ready.js; doc.lite) counts as trained, but its numbers
+   were cut on purpose, so the engine never learns from it: the next one is planned as if it hadn't happened */
+const engLite=p=>!!(state.sessions[p.sid]&&state.sessions[p.sid].lite);
+const engRef=kind=>engDone(kind).filter(p=>!engLite(p)),engRefAll=()=>engDoneAll().filter(p=>!engLite(p));
 /* a custom plan, and free training, keep the user's own moves: harder means more reps, slower, more sets, never another move */
 const engCustom=()=>!!(state.settings.plan&&(state.settings.plan.id==="custom"||state.settings.plan.id==="free"));
 /* one exercise's result in one finished session */
@@ -168,7 +172,7 @@ function engBaseFor(kind,hist){const pl=state.settings.plan,day=pl&&pl.days&&pl.
   const ld=last&&state.sessions[last.sid].date||"";
   if(day&&(!last||(pl.from&&ld<=pl.from)))return day.ex.map(e=>Object.assign({},e));
   return last?last.ex:(nextOf(kind)||PROGRAM.find(p=>p.kind===kind)).ex}
-function engStarted(doc){return !!(doc&&(doc.edited||Object.values(doc.sets||{}).some(a=>a.some(x=>x.d))))}
+function engStarted(doc){return !!(doc&&(doc.lite||doc.edited||Object.values(doc.sets||{}).some(a=>a.some(x=>x.d))))}
 function engWrite(sid,kind,ex){const m=/-(\d+)$/.exec(sid),day=+m[1];
   let doc=state.sessions[sid];if(!doc){doc=state.sessions[sid]={sid,done:false,date:null,sets:{},mig:1}}
   doc.ex=ex;doc.sets={};ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});
@@ -195,14 +199,14 @@ function setFreePlan(){state.settings.plan=freePlanDoc();
   registerPlanned(state.sessions);engPlanAll();lsSave()}
 /* one move's results, oldest first, from finished sessions */
 function engMoveHist(id){const out=[];
-  engDoneAll().forEach(p=>{const r=engResult(p,id);if(r&&r.got.length)out.push([state.sessions[p.sid].date||"",r])});
+  engRefAll().forEach(p=>{const r=engResult(p,id);if(r&&r.got.length)out.push([state.sessions[p.sid].date||"",r])});
   return out.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1])}
 /* the strength moves of the last 3 weeks, each with its newest record, and which moves each day had; from sessions only
    (extra practice never feeds the engine); withX also lists moves done as extras, for choosing moves (knownMoves) */
 function freeLog(withX){const cut=ymdAdd(today(),-21),mv={},days={};
   const gone=typeof mvGone==="function"?mvGone():[],note=(id,name,en,unit,d,got,sets)=>{if(!d||d<cut||gone.includes(id))return;const m={id,name,en:en||name,unit};if(engActivity(m)||m.unit==="分钟")return;
     const o=mv[id]=mv[id]||Object.assign(m,{last:"",n:0});if(d>=o.last){o.last=d;o.name=name;o.en=en||name;o.unit=unit;o.sets=sets;o.min=Math.min(...got)}o.n++;(days[d]=days[d]||new Set()).add(id)};
-  engDoneAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(got.length)note(e.id,engBase(e),engBaseEn(e),e.unit,doc.date,got,a.length)})});
+  engRefAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(got.length)note(e.id,engBase(e),engBaseEn(e),e.unit,doc.date,got,a.length)})});
   const xs=(d,items)=>(items||[]).forEach(it=>{const got=it.sets.filter(x=>x.d&&!x.st).map(x=>+x.v||0);if(got.length)note(it.id,typeof xName==="function"?xName(it):it.name,it.name,it.unit,d,got,got.length)});
   if(withX){Object.values(state.sessions).forEach(s=>{if(s&&s.date)xs(s.date,s.xs)});Object.values(state.dayx||{}).forEach(x=>{if(x&&x.date)xs(x.date,x.xs)})}
   return {pool:Object.values(mv),days}}
@@ -238,7 +242,7 @@ function engPlanAll(){const pid=()=>{const p=state.settings.plan;return typeof p
     Object.keys(b).forEach(sid=>{const A=a[sid],B=b[sid];if(!A)return;const ch=[],key=e=>[e.s,e.t,e.tp].join("|");
       B.ex.forEach((e,i)=>{const o=A.ex.find(x=>x.id===e.id)||(A.ex[i]&&!B.ex.some(y=>y.id===A.ex[i].id)?A.ex[i]:null);
         if(!o)ch.push({z:e.z,e:e.e,to:e});else if(o.id!==e.id||key(o)!==key(e))ch.push({z:o.id!==e.id?o.z+" → "+e.z:e.z,e:o.id!==e.id?o.e+" → "+e.e:e.e,from:o,to:e})});
-      A.ex.forEach(o=>{if(B.ex.some(e=>e.id===o.id)||B.ex.some((e,i)=>A.ex[i]===o))return;const sk=engSkipped(engDone(B.kind),o.id);
+      A.ex.forEach(o=>{if(B.ex.some(e=>e.id===o.id)||B.ex.some((e,i)=>A.ex[i]===o))return;const sk=engSkipped(engRef(B.kind),o.id);
         ch.push({z:o.z,e:o.e,from:o,wz:sk?"最近两次都没做，先拿掉":"",we:sk?"Skipped the last two times; left out for now":""})});
       if(ch.length)L.push({kind:B.kind,day:B.day,ch})});
     if(L.length)inboxAdd({id:"plan:"+Date.now(),k:"plan",L})}
@@ -254,7 +258,7 @@ function engDropBeyond(kind,d){let n=0;PROGRAM.filter(q=>q.kind===kind&&q.day>d)
 function engPlanCore(){let changed=false;
   /* a new user who never picked a plan trains free */
   if(!state.settings.plan&&!Object.values(state.sessions).some(s=>s&&s.done))state.settings.plan=freePlanDoc();
-  if(engFree()){const kind="push",hist=engDone(kind),virtual={};let d=hist.length?Math.max(...hist.map(p=>p.day)):0,sim=null;
+  if(engFree()){const kind="push",all=engDone(kind),hist=all.filter(p=>!engLite(p)),virtual={};let d=all.length?Math.max(...all.map(p=>p.day)):0,sim=null;
     for(let k=0;k<ENG_AHEAD;k++){d++;const sid=kind+"-"+pad(d),doc=state.sessions[sid],when=ymdAdd(today(),k+1);
       if(engStarted(doc)){BYID[sid].ex.forEach(e=>virtual[e.id]=when);continue}
       const ex=engPlanSession(kind,hist,sim,freeBase(virtual));
@@ -263,7 +267,7 @@ function engPlanCore(){let changed=false;
     if(engDropBeyond(kind,d))changed=true;
     if(changed)lsSave();return changed}
   planKinds().forEach(kind=>{
-    const hist=engDone(kind),lastDay=hist.length?Math.max(...hist.map(p=>p.day)):0;
+    const all=engDone(kind),hist=all.filter(p=>!engLite(p)),lastDay=all.length?Math.max(...all.map(p=>p.day)):0;
     let d=lastDay,sim=null,base=null;
     for(let k=0;k<ENG_AHEAD;k++){d++;const sid=kind+"-"+pad(d),doc=state.sessions[sid];
       if(engStarted(doc)){/* in progress: leave it, and plan the next one as if it goes to plan */

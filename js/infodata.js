@@ -584,6 +584,42 @@ window.INFO_BUILT={
    "en": [
     "General information, not a doctor: with an injury or a health condition, when pregnant or on medication, ask a doctor first."
    ]
+  },
+  "hrvlow": {
+   "kind": "sci",
+   "where": "训练页 › 开练键（HRV 偏低时弹出的面板）› 依据",
+   "tags": [
+    "HRV",
+    "恢复",
+    "减量",
+    "休息",
+    "心率变异性",
+    "训练强度"
+   ],
+   "zh": [
+    "HRV（心率变异性）是心跳间隔里的细小变化。睡眠时测到的 HRV 明显低于自己最近的水平，常常说明身体还没从训练、熬夜、生病或压力里缓过来。",
+    "**怎么算偏低**",
+    "- 拿今天的值和前 10 天比：低于前 10 天平均值再减一个标准差（你平时正常波动的下沿），就算偏低。",
+    "- 前 10 天里至少 7 天有数才判断，不够就不问。",
+    "- 只和你自己比，不和别人比：每个人的 HRV 高低差很多。",
+    "**三个键**",
+    "- 练：照计划练。偶尔一天偏低不一定有事，你自己的感觉也算数。",
+    "- 减量：每个动作少四成的组，每组的数不变。这一次照样算练过，但不拿来排下一次：后面照原来的记录排。",
+    "- 改日：今天休息，下次再练。",
+    "> 出处：Kiviniemi 等《按每天的心率变异性个别安排耐力训练》（European Journal of Applied Physiology，2007；研究的是耐力训练）；减量只减组数、不减每组的数：Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）、Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）"
+   ],
+   "en": [
+    "HRV (heart rate variability) is the small variation between heartbeats. A night's HRV well below your own recent level often means the body hasn't yet recovered from training, short sleep, illness or stress.",
+    "**What counts as low**",
+    "- Today's value against the 10 days before: below their average minus one standard deviation (the bottom of your normal swing).",
+    "- Only judged when at least 7 of those 10 days have a value; otherwise you aren't asked.",
+    "- You're compared only with yourself: HRV differs a lot from person to person.",
+    "**The three keys**",
+    "- Train: as planned. One low day isn't necessarily a problem, and how you feel counts too.",
+    "- Lighter: 40% fewer sets of every move, the same reps per set. It counts as a session, but isn't used to plan the next one: what follows is planned from your earlier records.",
+    "- Rest: take today off and train another day.",
+    "> Sources: Kiviniemi et al., \"Endurance training guided individually by daily heart rate variability measurements\" (European Journal of Applied Physiology, 2007; a study of endurance training); cutting sets but not reps for a lighter session: Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015)"
+   ]
   }
  }
 };

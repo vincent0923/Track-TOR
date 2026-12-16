@@ -1,0 +1,50 @@
+/* ---------- the weekly letter: last week (Monday to Sunday) in a few numbers, in the inbox ----------
+   Written the first time the app opens in a new week, once (its id is the Monday), only if last week has anything in
+   it. The figures are worked out then and kept in the letter, so it reads the same later: sessions and sets, the days
+   trained, the main exercise's best then and a week before, every move whose best set went up (the main one apart),
+   the calorie balance over the days logged, the days protein reached the target, and the average HRV against the
+   week before. */
+(function(){
+const d2=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const inW=(d,a,b)=>!!d&&d>=a&&d<=b;
+function weekFigures(from,to){const days=new Set();let n=0,sets=0;
+  Object.values(state.sessions).forEach(s=>{if(!s||!s.done||!inW(s.date,from,to))return;n++;days.add(s.date);
+    Object.values(s.sets||{}).forEach(a=>(a||[]).forEach(x=>{if(x&&x.d)sets++}));(s.xs||[]).forEach(it=>(it.sets||[]).forEach(x=>{if(x&&x.d)sets++}))});
+  Object.values(state.dayx||{}).forEach(x=>{if(!x||!inW(x.date,from,to))return;let k=0;(x.xs||[]).forEach(it=>(it.sets||[]).forEach(z=>{if(z&&z.d)k++}));if(k){sets+=k;days.add(x.date)}});
+  /* the main exercise: its personal best at the end of the week and at the end of the week before */
+  const ms=mainSeries(),at=d=>{let v=null;ms.forEach(p=>{if(p.date<=d)v=p.y});return v},m=mainEx();
+  const main=at(to)!=null?{z:m.zh,e:m.en||m.zh,u:m.unit==="秒"?1:0,v:at(to),w:at(ymdAdd(from,-1))}:null;
+  /* new bests: a move's best set this week above every set of it before */
+  const mv={};(typeof knownMoves==="function"?knownMoves():[]).forEach(x=>mv[x.id]=x);const pr=[];
+  Object.keys(typeof moveSetCounts==="function"?moveSetCounts():{}).forEach(id=>{const x=mv[id];if(!x||id===m.id||x.unit==="分钟")return;
+    let b=0,w=0;setsOfMove(id).forEach(([d,v])=>{if(inW(d,from,to))b=Math.max(b,v);else if(d<from)w=Math.max(w,v)});
+    if(w>0&&b>w)pr.push({z:x.name,e:x.en||x.name,u:x.unit==="秒"?1:0,v:b,w})});
+  const g=gapSeries().filter(p=>inW(p.date,from,to)),gap=g.length?{s:g.reduce((a,p)=>a+p.y,0),n:g.length}:null;
+  const pp=protSeries().filter(p=>inW(p.date,from,to)),prot=pp.length?{ok:pp.filter(p=>p.y>=Math.round(proteinNeed(p.date)||0)).length,n:pp.length}:null;
+  const hv=(a,b)=>{const v=series("hrv").filter(p=>inW(p.date,a,b)).map(p=>p.y);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
+  const ha=hv(from,to),hrv=ha!=null?{a:ha,b:hv(ymdAdd(from,-7),ymdAdd(from,-1))}:null;
+  return {n,days:days.size,sets,main,pr,gap,prot,hrv}}
+function weekCheck(){if(typeof inboxAdd!=="function"||typeof state==="undefined")return;
+  const mon=weekStart(new Date()),from=d2(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()-7)),to=ymdAdd(from,6);
+  const f=weekFigures(from,to);if(!f.n&&!f.sets&&!f.gap&&!f.prot)return;
+  inboxAdd(Object.assign({id:"week:"+from,k:"week",from,to},f))}
+const md=d=>{const o=dateObj(d);return (o.getMonth()+1)+"."+o.getDate()},mdEn=d=>{const o=dateObj(d);return MON_EN[o.getMonth()]+" "+o.getDate()};
+const row=(k,v)=>'<div class="row"><span class="sp">'+k+'</span><b class="n">'+v+'</b></div>';
+const arrow=(v,w,up)=>w==null||v===w?'':' <small class="'+((v>w)===up?'u-c-good':'u-c-bad')+'">'+(v>w?'↑':'↓')+fmt(Math.abs(v-w))+'</small>';
+const unitOf=x=>x.u?T(" 秒"," s"):"";
+window.INBOX_KINDS=window.INBOX_KINDS||{};
+window.INBOX_KINDS.week={
+  icon:()=>ICON.trophy,
+  title:m=>T("上周小结 "+md(m.from)+"–"+md(m.to),"Last week · "+mdEn(m.from)+"–"+mdEn(m.to)),
+  body:m=>{let h='<div class="setlist">'+row(T("训练","Training"),T(m.n+" 次 · "+m.sets+" 组",m.n+" session"+(m.n===1?"":"s")+" · "+m.sets+" sets"))
+      +(m.days!==m.n?row(T("练了几天","Days trained"),T(m.days+" 日",m.days+" day"+(m.days===1?"":"s"))):"");
+    if(m.main)h+=row(esc(T(m.main.z,m.main.e)),fmt(m.main.v)+unitOf(m.main)+arrow(m.main.v,m.main.w,true));
+    if(m.gap)h+=row(T("热量缺口 · "+m.gap.n+" 日","Calorie balance · "+m.gap.n+" day"+(m.gap.n===1?"":"s")),'<span class="'+(m.gap.s>=0?'u-c-good':'u-c-bad')+'">'+fmt(Math.abs(m.gap.s))+'</span> <small class="muted">kcal</small>');
+    if(m.prot)h+=row(T("蛋白质达标","Protein on target"),T(m.prot.ok+" / "+m.prot.n+" 日",m.prot.ok+" of "+m.prot.n+" days"));
+    if(m.hrv)h+=row("HRV",m.hrv.a+' <small class="muted">ms</small>'+arrow(m.hrv.a,m.hrv.b,true));
+    h+='</div>';
+    if(m.pr&&m.pr.length)h+='<p><b>'+T("新纪录","New bests")+'</b></p><div class="setlist">'+m.pr.map(x=>row(esc(T(x.z,x.e)),fmt(x.w)+" → "+fmt(x.v)+unitOf(x))).join("")+'</div>';
+    return h}};
+document.addEventListener("DOMContentLoaded",()=>setTimeout(weekCheck,1500));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)weekCheck()});
+})();
