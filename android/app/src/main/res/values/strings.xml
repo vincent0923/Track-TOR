@@ -19,5 +19,4 @@
     <string name="w_open">打开播放器</string><string name="w_lyric">歌词</string><string name="w_sample_t">正在放的歌</string><string name="w_sample_a">薄g</string>
     <string name="w_st_plain">封面</string><string name="w_st_cd">CD</string><string name="w_st_md">MD</string><string name="w_st_vinyl">黑胶</string>
     <string name="w_ly_again">重新找这首的歌词</string><string name="w_ly_pick">选别的歌词</string><string name="w_ly_unknown">歌手不详</string>
-    <string name="cap_name">字幕</string><string name="cap_note">正在把播放的声音转成字幕</string><string name="cap_stop">关掉</string><string name="cap_old">字幕要安卓 13 或更新的系统</string><string name="cap_nomic">没有麦克风权限，录不到播放的声音（麦克风本身不会用）</string><string name="cap_norec">这台手机没有语音识别，可以装 Google 的「语音识别和合成」</string><string name="cap_nolang">这台手机的语音识别不支持这种语言</string><string name="cap_fail">字幕出错了，再点一下 CC 试试</string>
 </resources>

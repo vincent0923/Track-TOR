@@ -180,8 +180,6 @@ object LyricOverlay {
     fun now(ctx: Context, mc: android.media.session.MediaController?): Now {
         val c = ctx.applicationContext; if (app == null) app = c
         val key = MusicWidget.songKey(mc); if (mc == null || key == "|") return Now(key, -3, null)
-        /* the captions, while they're on, take the lyrics' place (Captions) */
-        if (Captions.on) return Captions.now(key)
         val m = mc.metadata
         if (!known(key)) Lyrics.pick(c, key)?.let { put(key, it) } ?: run { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
         if (!known(key)) return Now(key, -4, null)

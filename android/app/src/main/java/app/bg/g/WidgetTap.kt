@@ -18,8 +18,6 @@ class WidgetTap : Activity() {
             if (on && !Settings.canDrawOverlays(this)) runCatching {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             WidgetPlugin.lysubChanged(on); MusicWidget.render(this, true); done() }
-        /* the CC key: captions on or off (Captions) */
-        "cap" -> { Captions.toggle(this); done() }
         /* only while 薄g really can't see what's playing (the widget may have been drawn before access was given) */
         "allow" -> { if (!MusicWidget.granted(this)) runCatching { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             MusicWidget.render(this, true); done() }

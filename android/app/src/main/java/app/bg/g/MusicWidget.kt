@@ -98,13 +98,12 @@ open class MusicWidget : AppWidgetProvider() {
             val title = title(m); val artist = artist(m)
             val art = m?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) }
             val on = c != null && playing(c); val sk = songKey(c)
-            val cap = Captions.on || (c != null && runCatching { Captions.eligible(ctx, c) }.getOrDefault(false))
-            val k = listOf(ok, c?.packageName, pk, title, artist, on, art?.let { System.identityHashCode(it) }, Wg.style(ctx), Wg.md(ctx, sk), Wg.lysub(ctx), cap, Captions.on,
+            val k = listOf(ok, c?.packageName, pk, title, artist, on, art?.let { System.identityHashCode(it) }, Wg.style(ctx), Wg.md(ctx, sk), Wg.lysub(ctx),
                 ctx.getSharedPreferences("bgw", 0).all.hashCode(), ctx.resources.configuration.uiMode, big.size, mini.size, tall.size).joinToString("|")
             if (!force && k == lastKey) return; lastKey = k
             val sq = art?.let { runCatching { val s = minOf(it.width, it.height); val b = Bitmap.createBitmap(it, (it.width - s) / 2, (it.height - s) / 2, s, s)
                 if (s > 400) Bitmap.createScaledBitmap(b, 400, 400, true) else b }.getOrNull() }
-            val S = Song(ok, title, artist, sq, on, sk, pk, cap)
+            val S = Song(ok, title, artist, sq, on, sk, pk)
             /* each size on its own: built, then put up; a failure is tried once more without the cover */
             fun put(ids: IntArray, make: (Song) -> RemoteViews) { if (ids.isEmpty()) return
                 val v = runCatching { make(S) }.getOrElse { fail(ctx, "build", it); runCatching { make(Song(S.ok, S.title, S.artist, null, S.playing, S.key, null)) }.getOrNull() } ?: return
@@ -114,7 +113,7 @@ open class MusicWidget : AppWidgetProvider() {
             put(tall) { s -> build(ctx, s, true, R.layout.widget_music_tall).also { v -> runCatching { WidgetLyrics.fill(ctx, v) }.onFailure { fail(ctx, "lines", it) } } }
             put(mini) { build(ctx, it, false) }
         }
-        private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String, val app: String?, val cap: Boolean = false)
+        private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String, val app: String?)
 
         /* a colour from the resources, kept as a reference on Android 12 and later so the launcher follows light / dark itself */
         private fun col(ctx: Context, v: RemoteViews, id: Int, method: String, res: Int) {
@@ -133,9 +132,6 @@ open class MusicWidget : AppWidgetProvider() {
             if (layout == R.layout.widget_music_tall) { set(R.id.w_lyfind, "setColorFilter", { it.muted }, cs.muted)
                 v.setOnClickPendingIntent(R.id.w_lyfind, PendingIntent.getActivity(ctx, 10, Intent(ctx, WidgetSetup::class.java).putExtra("lyfind", true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-                v.setViewVisibility(R.id.w_cap, if (s.cap) android.view.View.VISIBLE else android.view.View.GONE)
-                if (Captions.on) set(R.id.w_cap, "setColorFilter", { R.color.w_ac }, cs.ac) else set(R.id.w_cap, "setColorFilter", { it.muted }, cs.muted)
-                v.setOnClickPendingIntent(R.id.w_cap, tap(ctx, "cap"))
                 for (i in listOf(R.id.w_l1, R.id.w_l3, R.id.w_l4, R.id.w_pos, R.id.w_dur)) set(i, "setTextColor", { it.muted }, cs.muted)
                 set(R.id.w_l2, "setTextColor", { it.ink }, cs.ink) }
             val artPx = ((if (big) 114f else 84f) * minOf(d, 3f)).toInt()

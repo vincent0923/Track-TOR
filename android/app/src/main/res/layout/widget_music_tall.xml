@@ -43,10 +43,6 @@
             <ImageView android:id="@+id/w_lyfind" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="bottom|start"
                 android:layout_marginStart="6dp" android:layout_marginBottom="6dp" android:padding="11dp" android:src="@drawable/w_lyfind"
                 android:tint="@color/wp_muted" android:contentDescription="@string/w_ly_find" android:background="@drawable/w_key" />
-            <!-- captions in place of the lyrics (Captions): only while what plays isn't a song in a favourite player -->
-            <ImageView android:id="@+id/w_cap" android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="bottom|end"
-                android:layout_marginEnd="6dp" android:layout_marginBottom="6dp" android:padding="11dp" android:src="@drawable/w_cap"
-                android:tint="@color/wp_muted" android:contentDescription="@string/cap_name" android:background="@drawable/w_key" android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
     </FrameLayout>
