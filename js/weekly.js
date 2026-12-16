@@ -35,6 +35,7 @@ const unitOf=x=>x.u?T(" 秒"," s"):"";
 window.INBOX_KINDS=window.INBOX_KINDS||{};
 window.INBOX_KINDS.week={
   icon:()=>ICON.trophy,
+  preview:m=>T("练了 "+m.n+" 次 · "+m.sets+" 组","Trained "+m.n+"× · "+m.sets+" sets")+(m.pr&&m.pr.length?T(" · "+m.pr.length+" 项新纪录"," · "+m.pr.length+" new best"+(m.pr.length>1?"s":"")):"")+(m.gap?T(" · 缺口 "," · deficit ")+fmt(Math.abs(m.gap.s))+" kcal":""),
   title:m=>T("上周小结 "+md(m.from)+"–"+md(m.to),"Last week · "+mdEn(m.from)+"–"+mdEn(m.to)),
   body:m=>{let h='<div class="setlist">'+row(T("训练","Training"),T(m.n+" 次 · "+m.sets+" 组",m.n+" session"+(m.n===1?"":"s")+" · "+m.sets+" sets"))
       +(m.days!==m.n?row(T("练了几天","Days trained"),T(m.days+" 日",m.days+" day"+(m.days===1?"":"s"))):"");

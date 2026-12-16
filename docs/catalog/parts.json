@@ -621,7 +621,14 @@
    "ldot",
    "lbody",
    "inbox",
-   "letter"
+   "letter",
+   "lkind",
+   "lmain",
+   "lt",
+   "ld",
+   "lp",
+   "lhead",
+   "ldate"
   ],
   "screen": true
  },

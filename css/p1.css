@@ -1628,24 +1628,40 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .mchart .cycband{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--cyc,var(--bad)) 10%,transparent);pointer-events:none}
 .mini.cyck[aria-pressed="true"]{--mini-ink:var(--cyc,var(--bad))}
 .mini.cyck[aria-pressed="true"] svg path{fill:currentColor}
-/* the inbox (js/inbox.js): the number unread on the person key; letters that open in place */
+/* the inbox (js/inbox.js): the number unread on the person key; a list of letters, each opened on its own page */
 #meBtn{position:relative;overflow:visible}
 .ibadge{position:absolute;top:-4px;right:-4px;z-index:1;min-width:1.5em;padding:1px 4px;border-radius:999px;background:var(--ac);color:var(--on-ac);font-size:12px;font-weight:700;line-height:1.35;text-align:center;font-style:normal}
 .ibadge.in{position:static;margin-right:4px}
-.inbox{display:flex;flex-direction:column;gap:8px}
-.letter{border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
-.letter>.opt{width:100%;background:none}
-.letter .lic{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);flex:none}
-.letter .lic svg{width:16px;height:16px}
-.letter.new .lic{color:var(--ac-text)}
-.letter .sp{display:flex;flex-direction:column;gap:2px;text-align:left}
-.letter .sp small{font-size:12px;font-weight:500}
-.letter.new .sp{font-weight:700}
-.letter .ldot{width:8px;height:8px;border-radius:999px;background:var(--ac);opacity:0;flex:none}
-.letter.new:not(.open) .ldot{opacity:1}
-.letter .lbody{padding:0 16px 16px;font-size:15px;line-height:1.5}
-.letter .lbody p{margin:0 0 8px}
-.letter .lbody .setlist{margin:0 0 8px}
+.inbox{display:flex;flex-direction:column}
+/* a row of the list: the envelope, the title with its date, one grey line of what it says; hairlines between */
+.letter{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 4px;background:none;border:0;color:var(--ink);text-align:left;font:inherit;transition:transform .25s var(--spring)}
+.letter:active{transform:scale(.98)}
+.letter+.letter{border-top:1px solid var(--line)}
+.lic{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--sub);color:var(--muted);flex:none}
+.lic>svg{width:24px;height:24px}
+.letter.new .lic{color:var(--ink)}
+/* what the letter is about, in a disc on the envelope's corner */
+.lkind{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--muted);color:var(--card);box-shadow:0 0 0 2px var(--card)}
+.letter.new .lkind{background:var(--ac);color:var(--on-ac)}
+.lkind svg{width:12px;height:12px}
+.lmain{flex:1;min-width:0;display:grid;gap:2px}
+.lt{display:flex;align-items:baseline;gap:8px}
+.lt b{flex:1;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.letter.new .lt b{font-weight:700}
+.ld{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lp{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldot{width:8px;height:8px;border-radius:50%;background:var(--ac);flex:none;opacity:0}
+.letter.new .ldot{opacity:1}
+/* nothing in it: a faint envelope */
+.inbox.empty{align-items:center;padding:32px 0;opacity:.5}
+.inbox.empty .lkind{display:none}
+/* a letter open: ‹ back, the title, the full date, then what it says */
+.lhead{gap:8px}.lhead h3{font-size:17px}
+.ldate{margin:-4px 0 16px;font-size:12px}
+.lhead,.ldate,.lbody{touch-action:pan-y}
+.lbody{font-size:15px;line-height:1.55}
+.lbody p{margin:0 0 12px}
+.lbody .setlist{margin:0 0 12px}
 /* the small player's cover (square, plain or as an MD cartridge, CD case or LP sleeve) sits a size smaller than the
    bar's height with room on its left, so it doesn't crowd the bar */
 .mini-pl .mp-art{width:44px;height:44px;margin-left:8px}
