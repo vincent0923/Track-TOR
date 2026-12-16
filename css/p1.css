@@ -137,6 +137,10 @@ h1,h2,h3,p{margin:0}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow),var(--lit);padding:16px;text-align:left;display:grid;gap:2px;min-width:0;transition:transform .25s var(--spring)}
 .tile:active{transform:scale(.97)}
 .tile.wide{grid-column:1/-1}
+/* every small tile is a square: the words at the top, the chart (if any) takes what is left down to the bottom */
+.bento .tile:not(.wide):not(.tstack){aspect-ratio:1;display:flex;flex-direction:column}
+.bento .tile:not(.wide) .tchart:not(.tpct){flex:1 1 0;min-height:24px;margin-top:auto;display:flex;align-items:flex-end}
+.bento .tile:not(.wide) .tchart svg.spark{height:100%;max-height:96px}
 /* half-width tiles size their text to the tile (container units): a narrow phone gets smaller figures, a wide one larger,
    always on one line each; capped to the ladder's ends */
 .tile:not(.wide){container-type:inline-size}
