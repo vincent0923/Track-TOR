@@ -3,14 +3,14 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 27 条（科普 10、操作说明 15、声明 2），90 个标签。
+共 27 条（科普 10、操作说明 15、声明 2），93 个标签。
 
 ## 标签
 
 - **#云备份**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)、[cloud.gd](#i-cloud-gd)、[cloud.fb](#i-cloud-fb)、[cloud.setup.fb](#i-cloud-setup-fb)、[cloud.setup](#i-cloud-setup)
+- **#减脂**：[why.sleep](#i-why-sleep)、[why.wt](#i-why-wt)、[why.waist](#i-why-waist)、[why.prot](#i-why-prot)、[eta](#i-eta)、[protein](#i-protein)
 - **#断开**：[coros](#i-coros)、[strava](#i-strava)、[hc](#i-hc)、[cloud.gd](#i-cloud-gd)、[cloud.fb](#i-cloud-fb)
 - **#恢复**：[why.sleep](#i-why-sleep)、[why.hrv](#i-why-hrv)、[why.rhr](#i-why-rhr)、[backup](#i-backup)、[hrvlow](#i-hrvlow)
-- **#减脂**：[why.wt](#i-why-wt)、[why.waist](#i-why-waist)、[why.prot](#i-why-prot)、[eta](#i-eta)、[protein](#i-protein)
 - **#睡眠**：[why.sleep](#i-why-sleep)、[why.hrv](#i-why-hrv)、[why.waist](#i-why-waist)、[coros](#i-coros)、[hc](#i-hc)
 - **#高驰**：[backup](#i-backup)、[coros](#i-coros)、[strava](#i-strava)、[cloud.priv](#i-cloud-priv)
 - **#酒精**：[why.sleep](#i-why-sleep)、[why.hrv](#i-why-hrv)、[why.rhr](#i-why-rhr)、[why.waist](#i-why-waist)
@@ -53,6 +53,7 @@
 - **#Strava**：[strava](#i-strava)、[cloud.priv](#i-cloud-priv)
 - **#7700**：[eta](#i-eta)
 - **#7日均**：[why.wt](#i-why-wt)
+- **#安全**：[why.prot](#i-why-prot)
 - **#安卓**：[icons](#i-icons)
 - **#熬夜**：[why.rhr](#i-why-rhr)
 - **#报告**：[report](#i-report)
@@ -77,7 +78,9 @@
 - **#热量**：[strava](#i-strava)
 - **#热量缺口**：[eta](#i-eta)
 - **#膳食指南**：[why.prot](#i-why-prot)
+- **#肾**：[why.prot](#i-why-prot)
 - **#生病**：[why.rhr](#i-why-rhr)
+- **#食欲**：[why.sleep](#i-why-sleep)
 - **#手表热量**：[eta](#i-eta)
 - **#双重递进**：[plan](#i-plan)
 - **#午睡**：[why.sleep](#i-why-sleep)
@@ -107,9 +110,17 @@
 
 位置：统计页 › 睡眠大图 › 趋势后的 i
 
-标签：#睡眠 #休息 #恢复 #作息 #咖啡因 #酒精 #光照 #午睡
+标签：#睡眠 #休息 #恢复 #作息 #咖啡因 #酒精 #光照 #午睡 #食欲 #减脂
 
-睡眠时身体修复肌肉、巩固记忆、调节食欲激素；长期睡不够，恢复变差，也更容易多吃。分数综合了时长、深睡和醒来次数。
+睡眠时身体修复肌肉、巩固记忆、调节食欲激素。成年人每晚要睡 7 小时以上；长期睡不够，练完恢复得慢，也更容易饿、更容易多吃。
+
+**对减脂的影响**
+
+一项控制饮食的实验里，同样少吃，每晚只睡 5.5 小时的人比睡 8.5 小时的，减掉的脂肪少了一半多，掉的更多是肌肉。另一项实验里，连着几晚睡不够，管饱的激素（瘦素）变少、管饿的激素（胃饥饿素）变多，人更想吃高热量的东西。
+
+**分数怎么看**
+
+分数综合了时长、深睡和醒来次数。一晚睡得差不要紧，看几天连起来的趋势；趋势往下，先查作息，再看训练是不是排得太满、太晚。
 
 **怎么改善**
 1. 每天同一时间睡、同一时间起，周末也一样。
@@ -122,11 +133,19 @@
 8. 躺 20 分钟睡不着就起来，困了再回床。
 
 
-> 出处：Matthew Walker《我们为什么要睡觉》（2017）附录「健康睡眠的 12 条建议」（源自美国国立卫生研究院 NIH）
+> 出处：Matthew Walker《我们为什么要睡觉》（2017）附录「健康睡眠的 12 条建议」（源自美国国立卫生研究院 NIH）；Watson 等，美国睡眠医学会和睡眠研究会共识《健康成年人该睡多久》（Sleep，2015）；Nedeltcheva 等《睡眠不足削弱节食减脂的效果》（Annals of Internal Medicine，2010）；Spiegel 等《少睡与瘦素、胃饥饿素和食欲》（Annals of Internal Medicine，2004）
 
 <details><summary>English</summary>
 
-Sleep is when the body repairs muscle, files memories and balances appetite hormones; short sleep slows recovery and makes overeating easier. The score blends duration, deep sleep and waking.
+Sleep is when the body repairs muscle, files memories and balances appetite hormones. Adults need 7 hours or more a night; short sleep slows recovery after training and makes you hungrier and likelier to overeat.
+
+**What it does to fat loss**
+
+In a controlled diet study, people eating the same reduced amount lost less than half as much fat on 5.5 hours of sleep as on 8.5 hours, and lost more muscle instead. In another, a few short nights lowered the hormone that signals fullness (leptin), raised the one that signals hunger (ghrelin), and made high-calorie food more tempting.
+
+**Reading the score**
+
+The score blends duration, deep sleep and waking. One bad night doesn't matter; watch the trend over several days. If it's heading down, look at your sleep routine first, then at whether training is too much or too late.
 
 **What helps**
 1. Same bedtime and wake time every day, weekends too.
@@ -136,10 +155,10 @@ Sleep is when the body repairs muscle, files memories and balances appetite horm
 5. No alcohol or big meals before bed.
 6. No hard exercise in the last 2–3 hours; a hot bath before bed.
 7. No naps after 3 pm.
-8. Awake after 20 minutes? Get up until sleepy.
+8. If you can't sleep after 20 minutes, get up and come back when sleepy.
 
 
-> Sources: Matthew Walker, Why We Sleep (2017), appendix "Twelve tips for healthy sleep" (from the US NIH)
+> Sources: Matthew Walker, Why We Sleep (2017), appendix "Twelve tips for healthy sleep" (from the US NIH); Watson et al., AASM and SRS consensus on sleep duration for healthy adults (Sleep, 2015); Nedeltcheva et al., "Insufficient sleep undermines dietary efforts to reduce adiposity" (Annals of Internal Medicine, 2010); Spiegel et al., sleep curtailment, leptin, ghrelin and appetite (Annals of Internal Medicine, 2004)
 
 </details>
 
@@ -150,29 +169,51 @@ Sleep is when the body repairs muscle, files memories and balances appetite horm
 
 标签：#HRV #心率变异性 #恢复 #压力 #睡眠 #酒精 #有氧 #减量
 
-HRV 是心跳间隔的细微变化，反映身体是在「应激」还是在「恢复」。越高通常恢复越好；只和自己的长期趋势比，不和别人比。
+HRV（心率变异性）是心跳间隔里的细微变化。休息、放松时，管「恢复」的那半边神经（副交感神经）占上风，心跳间隔变化大，HRV 高；累了、病了、压力大时，管「应激」的那半边占上风，HRV 就低。
+
+**怎么看**
+1. 手表在睡眠中测，用的指标多半是 RMSSD，单位是毫秒。
+2. 每个人的正常值差别很大，只和自己比，不和别人比。
+3. 一天上下跳动很正常，看 7 天平均的走势比看单日更可靠。
+4. 单日明显低于自己最近 10 天的水平时，开练前薄g 会问你一句（开练面板的「依据」里有规则）。
+
+
+**什么会压低 HRV**
+
+高强度或量很大的训练、睡得少、喝酒、生病、心理压力。一晚的酒就能把当晚的 HRV 压下去，喝得越多压得越低。
 
 **怎么改善**
 1. 睡够 7–9 小时。
 2. 趋势往下时减量，安排休息日。
-3. 少喝酒：一晚的酒就能压低当晚的 HRV。
+3. 少喝酒。
 4. 规律的有氧训练让趋势慢慢往上。
 
 
-> 出处：欧洲心脏病学会工作组《心率变异性：测量标准》（Circulation，1996）；Plews 等，Sports Medicine（2013）；Pietilä 等，饮酒对睡眠初期 HRV 的影响（JMIR Mental Health，2018）
+> 出处：欧洲心脏病学会工作组《心率变异性：测量标准》（Circulation，1996）；Plews 等《用心率变异性监测精英耐力运动员的训练适应》（Sports Medicine，2013）；Pietilä 等，饮酒对睡眠初期 HRV 的影响（JMIR Mental Health，2018）；Kiviniemi 等《按每天的心率变异性个别安排耐力训练》（European Journal of Applied Physiology，2007）
 
 <details><summary>English</summary>
 
-HRV is the tiny variation between heartbeats, a read on stress versus recovery. Higher usually means better recovered; compare only with your own trend.
+HRV (heart rate variability) is the small variation between heartbeats. At rest the "recovery" half of the nervous system (parasympathetic) leads, the gaps between beats vary more and HRV is high; when you're tired, ill or stressed the "stress" half leads and HRV drops.
+
+**How to read it**
+1. Watches measure it during sleep, usually as RMSSD, in milliseconds.
+2. Normal values differ a lot between people: compare yourself only with yourself.
+3. Day-to-day jumps are normal; the 7-day average trend is more reliable than any single day.
+4. When a day is well below your last 10 days, bG asks before you train (the rule is under the start panel's reasoning).
+
+
+**What lowers HRV**
+
+Hard or very high-volume training, short sleep, alcohol, illness, mental stress. One evening's drinking can push that night's HRV down, and more drinks push it further.
 
 **What helps**
 1. Sleep 7–9 hours.
-2. When the trend falls, train lighter and take rest days.
-3. Less alcohol: one evening of drinks lowers that night's HRV.
-4. Regular aerobic training lifts the trend over time.
+2. When the trend falls, train lighter and add rest days.
+3. Drink less alcohol.
+4. Regular aerobic training lifts the trend slowly.
 
 
-> Sources: ESC/NASPE Task Force, "Heart rate variability: standards of measurement" (Circulation, 1996); Plews et al., Sports Medicine (2013); Pietilä et al., alcohol and HRV in early sleep (JMIR Mental Health, 2018)
+> Sources: ESC/NASPE Task Force, "Heart rate variability: standards of measurement" (Circulation, 1996); Plews et al., HRV and training adaptation in elite endurance athletes (Sports Medicine, 2013); Pietilä et al., alcohol and HRV in early sleep (JMIR Mental Health, 2018); Kiviniemi et al., "Endurance training guided individually by daily heart rate variability measurements" (European Journal of Applied Physiology, 2007)
 
 </details>
 
@@ -183,7 +224,13 @@ HRV is the tiny variation between heartbeats, a read on stress versus recovery. 
 
 标签：#静息心率 #心肺 #有氧 #恢复 #疲劳 #生病 #酒精 #熬夜
 
-静息心率是安静时每分钟的心跳数。心肺越强，每跳泵血越多，静息心率越低；比平常高出 5 下以上，常是疲劳、没睡好或快要生病。
+静息心率是安静时每分钟的心跳数，成年人一般在 60–100 下之间。心肺越强，每跳泵出的血越多，同样的需要跳得越少，所以常练有氧的人往往更低。
+
+**怎么看**
+1. 手表多半取睡眠中最低的一段，比白天随手量的低一些，也更稳。
+2. 和自己平时比：比平常高出 5 下以上，常是疲劳、没睡好、喝了酒或快要生病。
+3. 长期趋势往下，说明心肺在变好；变化很慢，按月看。
+
 
 **怎么改善**
 1. 每周 150 分钟以上中等强度有氧。
@@ -191,19 +238,25 @@ HRV is the tiny variation between heartbeats, a read on stress versus recovery. 
 3. 少喝酒、少熬夜。
 
 
-> 出处：美国运动医学会《ACSM 运动测试与运动处方指南》第 11 版（2021）；Buchheit，Frontiers in Physiology（2014）
+> 出处：美国运动医学会《ACSM 运动测试与运动处方指南》第 11 版（2021）；Buchheit《用心率监测训练状态》（Frontiers in Physiology，2014）；美国心脏协会《关于心率》
 
 <details><summary>English</summary>
 
-Resting heart rate is beats per minute at rest. A fitter heart pumps more per beat, so it runs lower; 5 or more above your usual often means fatigue, poor sleep or oncoming illness.
+Resting heart rate is how many times your heart beats a minute at rest; for adults it is usually 60–100. A fitter heart pumps more blood per beat, so it needs fewer beats: people who do regular cardio tend to sit lower.
+
+**How to read it**
+1. Watches usually take the lowest stretch during sleep, a little lower and steadier than a daytime check.
+2. Compare with your own normal: 5 or more beats above it often means fatigue, poor sleep, alcohol or an illness coming on.
+3. A trend down over time means your fitness is improving; it moves slowly, so look month by month.
+
 
 **What helps**
-1. 150+ minutes of moderate aerobic exercise a week.
-2. When it runs high, ease off, sleep more, drink water.
+1. 150+ minutes a week of moderate cardio.
+2. When it runs high: train lighter, sleep more, drink water.
 3. Less alcohol, fewer late nights.
 
 
-> Sources: American College of Sports Medicine, ACSM's Guidelines for Exercise Testing and Prescription, 11th ed. (2021); Buchheit, Frontiers in Physiology (2014)
+> Sources: American College of Sports Medicine, ACSM's Guidelines for Exercise Testing and Prescription, 11th ed. (2021); Buchheit, "Monitoring training status with HR measures" (Frontiers in Physiology, 2014); American Heart Association, "All about heart rate"
 
 </details>
 
@@ -214,10 +267,18 @@ Resting heart rate is beats per minute at rest. A fitter heart pumps more per be
 
 标签：#体重 #减脂 #水分 #糖原 #趋势 #7日均 #称重 #蛋白质 #力量训练
 
-每天的体重会随水分、盐、碳水和肠胃内容上下 1–2 kg，所以看 7 日均。减重时体重里还有水和糖原，脂肪要看长期趋势。
+每天的体重会随水分、盐、碳水和肠胃里的东西上下 1–2 kg，所以看 7 日均，不看单日。
+
+**为什么刚开始掉得快**
+
+少吃的头几周，身体先用掉储存的糖原，糖原连着水一起出去，体重掉得快；之后主要靠脂肪，速度慢下来是正常的，不是停滞。同样的热量缺口，体重掉得会越来越慢，因为人变轻了，消耗也跟着变少。
+
+**体重不等于脂肪**
+
+体重里有水、糖原、肌肉和脂肪。薄g 的减脂量按热量缺口算，不拿体重变化当减脂；边练边减时，体重降得慢、腰围先变小也很常见。
 
 **怎么改善**
-1. 每天早上起床、上完厕所后称。
+1. 每天早上起床、上完厕所后称，条件每次一样。
 2. 每周减体重的 0.5–1% 最能保住肌肉。
 3. 蛋白质吃够，坚持力量训练。
 
@@ -226,12 +287,20 @@ Resting heart rate is beats per minute at rest. A fitter heart pumps more per be
 
 <details><summary>English</summary>
 
-Daily weight swings 1–2 kg with water, salt, carbs and gut contents, so watch the 7-day average. Early losses include water and glycogen; fat shows in the long trend.
+Bodyweight swings 1–2 kg a day with water, salt, carbs and what's in your gut, so watch the 7-day average, not single days.
+
+**Why it drops fast at first**
+
+In the first weeks of eating less, the body uses its stored glycogen, which leaves with water, so the scale drops quickly; after that it's mostly fat and the pace slows. That's normal, not a plateau. The same calorie deficit also takes weight off more slowly over time, because a lighter body burns less.
+
+**Weight isn't fat**
+
+Weight is water, glycogen, muscle and fat. bG works out fat lost from the calorie deficit, never from the scale; while training and cutting, it's common for weight to fall slowly while your waist shrinks first.
 
 **What helps**
-1. Weigh every morning after the bathroom.
-2. Losing 0.5–1% of body weight a week keeps the most muscle.
-3. Enough protein, steady strength training.
+1. Weigh every morning after the bathroom, the same way each time.
+2. Losing 0.5–1% of bodyweight a week keeps the most muscle.
+3. Eat enough protein and keep strength training.
 
 
 > Sources: Hall et al., "Quantification of the effect of energy imbalance on bodyweight" (Lancet, 2011); Helms et al., JISSN (2014)
@@ -245,24 +314,42 @@ Daily weight swings 1–2 kg with water, salt, carbs and gut contents, so watch 
 
 标签：#腰围 #腰高比 #内脏脂肪 #代谢健康 #减脂 #睡眠 #酒精
 
-腰围反映肚子里的脂肪（内脏脂肪），比体重更能说明代谢健康。腰围小于身高的一半是健康范围。
+腰围反映肚子里的脂肪（内脏脂肪），比体重和 BMI 更能说明代谢健康：体重差不多的人，肚子大的那个患糖尿病和心脏病的风险更高。
+
+**健康范围**
+
+腰围小于身高的一半（腰高比 < 0.5）。这个比例男女、各个人种都能用；只看腰围的话，不同人种的切点不一样，所以薄g 用腰高比。
+
+**怎么量**
+1. 每次同一时间（早上空腹最好）、同一位置，正常呼气后量。
+2. 皮尺贴着皮肤、水平绕一圈，不勒紧。
+3. 肚脐高度最好找；世界卫生组织用的是最下面一根肋骨和胯骨顶端的中点。在哪量不要紧，每次一样就行。
+
 
 **怎么改善**
-1. 在肚脐高度、正常呼气后量，每次同一时间。
-2. 稳定的热量缺口加力量训练，腰围会比体重先变。
-3. 睡够、少喝酒：两者都和肚子长肉有关。
+1. 稳定的热量缺口加力量训练，腰围常常比体重先变。
+2. 睡够、少喝酒：两者都和肚子长肉有关。
 
 
 > 出处：Ashwell 等，Obesity Reviews（2012）：腰高比 0.5；世界卫生组织《腰围与腰臀比》报告（2008）
 
 <details><summary>English</summary>
 
-Waist reflects belly (visceral) fat and says more about metabolic health than weight. Under half your height is the healthy range.
+Waist size reflects the fat inside your belly (visceral fat) and says more about metabolic health than weight or BMI: of two people with similar weight, the one with the bigger waist has the higher risk of diabetes and heart disease.
+
+**Healthy range**
+
+A waist under half your height (waist-to-height ratio below 0.5). The ratio works for men and women and across ethnic groups; waist alone needs different cut-offs for different groups, which is why bG uses the ratio.
+
+**How to measure**
+1. Same time (ideally morning, before eating), same spot, after a normal breath out.
+2. Tape on the skin, level all round, snug but not tight.
+3. The navel is the easiest spot; the WHO uses the midpoint between the lowest rib and the top of the hip bone. Either is fine as long as it's the same every time.
+
 
 **What helps**
-1. Measure at the navel after a normal breath out, same time each day.
-2. A steady deficit plus strength training often moves the waist before the scale.
-3. Sleep enough, drink less: both are tied to belly fat.
+1. A steady calorie deficit plus strength training: the waist often changes before the scale.
+2. Enough sleep, less alcohol: both are linked to belly fat.
 
 
 > Sources: Ashwell et al., Obesity Reviews (2012): waist-to-height 0.5; WHO, Waist Circumference and Waist–Hip Ratio (2008)
@@ -274,33 +361,49 @@ Waist reflects belly (visceral) fat and says more about metabolic health than we
 
 位置：统计页 › 蛋白质大图 › 趋势后的 i
 
-标签：#蛋白质 #增肌 #减脂 #饮食 #去脂体重 #膳食指南 #餐次
+标签：#蛋白质 #增肌 #减脂 #饮食 #去脂体重 #膳食指南 #餐次 #安全 #肾
 
-蛋白质用来修复和长肌肉。减脂时吃够，能在掉秤时保住肌肉，也更耐饿。
+蛋白质用来修复和长肌肉。减脂时吃够，能在掉秤时保住肌肉，也更耐饿；力量训练加上足够的蛋白质，肌肉和力量都长得更多。
 
-**怎么改善**
+**吃多少**
 1. 目标用增肌减脂的标准：每天每公斤体重 1.6–2.2 g（按去脂体重每公斤 2.3 g 算），跟着当天的体重变；自己填了目标就用你的。
-2. 美国膳食指南（2025–2030）给一般人的是每公斤 1.2–1.6 g：够不生病，但又减脂又练的人偏少，所以不用它。
-3. 分到 3–4 餐，每餐 20–40 g。
-4. 练完几小时内吃一餐有蛋白质的。
-5. 肉、蛋、奶、豆制品轮着吃。
+2. 荟萃分析发现，过了每公斤 1.6 g，再多吃对增肌的帮助就不明显了；减脂期偏瘦又在练的人，按去脂体重算要高一些。
+3. 美国膳食指南（2025–2030）给一般人的是每公斤 1.2–1.6 g：够不生病，但又减脂又练的人偏少，所以不用它。
 
 
-> 出处：Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Jäger 等，国际运动营养学会立场声明（JISSN，2017）；美国农业部、卫生部《美国膳食指南 2025–2030》
+**怎么吃**
+1. 分到 3–4 餐，每餐 20–40 g，大约每公斤体重 0.4 g。
+2. 练完几小时内吃一餐有蛋白质的。
+3. 肉、蛋、奶、豆制品轮着吃。
+
+
+**安全吗**
+
+健康的人长期吃到这个量，研究没有发现伤身体；已经有肾病的人先问医生。
+
+> 出处：Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Jäger 等，国际运动营养学会立场声明（JISSN，2017）；Helms 等，减脂期的营养建议（JISSN，2014）；Schoenfeld、Aragon《一餐能用多少蛋白质》（JISSN，2018）；美国农业部、卫生部《美国膳食指南 2025–2030》
 
 <details><summary>English</summary>
 
-Protein repairs and builds muscle. Enough of it while cutting keeps muscle as the weight drops, and keeps hunger down.
+Protein repairs and builds muscle. Eating enough while cutting keeps muscle as the scale drops and keeps hunger down; strength training with enough protein builds more muscle and strength.
 
-**What helps**
-1. The target follows the standard for building muscle while losing fat: 1.6–2.2 g per kg of body weight a day (2.3 g per kg of lean mass), moving with the weight of the day; a target of your own wins.
-2. The Dietary Guidelines for Americans (2025–2030) give 1.2–1.6 g per kg for most people: enough for health, but low for someone cutting and training, so it isn't used here.
-3. Spread over 3–4 meals, 20–40 g each.
-4. A protein meal within a few hours of training.
-5. Rotate meat, eggs, dairy and soy.
+**How much**
+1. The target uses the build-and-cut standard: 1.6–2.2 g per kg of bodyweight a day (2.3 g per kg of lean mass), following the day's weight; your own target is used if you set one.
+2. A meta-analysis found little extra muscle gain beyond about 1.6 g/kg; lean people training while cutting need more, counted on lean mass.
+3. The US Dietary Guidelines (2025–2030) give 1.2–1.6 g/kg for most people: enough for health, but low for someone cutting and training, so bG doesn't use it.
 
 
-> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017); USDA & HHS, Dietary Guidelines for Americans 2025–2030
+**How to eat it**
+1. Over 3–4 meals, 20–40 g each, about 0.4 g per kg of bodyweight.
+2. A meal with protein within a few hours after training.
+3. Rotate meat, eggs, dairy and soy.
+
+
+**Is it safe**
+
+In healthy people, studies have found no harm from eating this much long term; if you have kidney disease, ask a doctor first.
+
+> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017); Helms et al., nutrition for contest preparation (JISSN, 2014); Schoenfeld & Aragon, "How much protein can the body use in a single meal?" (JISSN, 2018); USDA & HHS, Dietary Guidelines for Americans 2025–2030
 
 </details>
 
@@ -389,11 +492,15 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 **灰字怎么来的**：用性别、年龄、身高、体重估出去脂体重，每公斤去脂体重 2.3 g（减脂期偏瘦的人建议 2.3–3.1 g，取下限），再保持在上面的范围里。今天是 {rec} g（每公斤 {kg} g），体重变了每天跟着变。
 
-**怎么吃**：分到 3–4 餐，每餐 20–40 g，练完那餐别落下。
+**为什么按去脂体重**：肌肉需要蛋白质，脂肪基本不需要。同样 80 kg，体脂多的人按体重算会算多，按去脂体重算胖瘦都更准。
+
+**怎么吃**：分到 3–4 餐，每餐 20–40 g（大约每公斤体重 0.4 g），练完那餐别落下。只靠一两顿大餐补齐，效果不如分开吃。
+
+**安全吗**：健康的人长期吃到这个量，研究没有发现伤身体；已经有肾病的人先问医生。
 
 *留空就用推荐值。*
 
-> 出处：Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Helms 等，减脂期的营养建议（JISSN，2014）；Deurenberg 等，用 BMI、年龄、性别估体脂（British Journal of Nutrition，1991）；Schoenfeld、Aragon《一餐能用多少蛋白质》（JISSN，2018）
+> 出处：Morton 等荟萃分析（British Journal of Sports Medicine，2018）；Helms 等，减脂期的营养建议（JISSN，2014）；Deurenberg 等，用 BMI、年龄、性别估体脂（British Journal of Nutrition，1991）；Schoenfeld、Aragon《一餐能用多少蛋白质》（JISSN，2018）；Jäger 等，国际运动营养学会立场声明（JISSN，2017）
 
 <details><summary>English</summary>
 
@@ -401,11 +508,15 @@ Protein repairs and builds muscle. Enough of it while cutting keeps muscle as th
 
 **Where the grey number comes from**：Lean mass estimated from sex, age, height and weight, 2.3 g per kg of it (2.3–3.1 g is advised for lean people in a deficit; this takes the low end), kept inside the range above. Today that is {rec} g ({kg} g/kg); it moves with your weight.
 
-**How to eat it**：Spread over 3–4 meals of 20–40 g each, including the one after training.
+**Why lean mass**：Muscle needs protein; fat hardly does. Two people at 80 kg with different body fat would be over-counted by weight alone; lean mass fits both.
+
+**How to eat it**：Spread over 3–4 meals of 20–40 g each (about 0.4 g per kg of body weight), including the one after training. One or two big meals do less than the same amount spread out.
+
+**Is it safe**：In healthy people, studies have found no harm from eating this much long term; if you have kidney disease, ask a doctor first.
 
 *Leave blank to follow the recommendation.*
 
-> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Helms et al., nutrition for contest preparation (JISSN, 2014); Deurenberg et al., body fat from BMI, age and sex (British Journal of Nutrition, 1991); Schoenfeld & Aragon, "How much protein can the body use in a single meal?" (JISSN, 2018)
+> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Helms et al., nutrition for contest preparation (JISSN, 2014); Deurenberg et al., body fat from BMI, age and sex (British Journal of Nutrition, 1991); Schoenfeld & Aragon, "How much protein can the body use in a single meal?" (JISSN, 2018); Jäger et al., ISSN position stand (JISSN, 2017)
 
 </details>
 
