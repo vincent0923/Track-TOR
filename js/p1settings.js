@@ -13,7 +13,7 @@ async function clipCopy(t){try{await navigator.clipboard.writeText(t);return tru
 const SRC_ON=()=>'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>';window.SRC_ON=SRC_ON;
 function srcHead(mark,name,state,about){return '<div class="srchead">'+mark+'<span class="sp"><b>'+esc(name)+'</b><span class="muted">'+state+'</span></span><button class="hwhy info" type="button" data-srci aria-expanded="false" aria-label="'+T("说明","About")+'">'+ICON.info+'</button></div><p class="calc-msg theory" data-srcabout hidden>'+about+'</p>'}
 function srcKeys(keys){return '<div class="srckeys">'+keys.map(([a,ic,l,ac])=>'<button class="srckey'+(ac?' ac':'')+'" type="button" '+a+' aria-label="'+esc(l)+'" title="'+esc(l)+'">'+ic+'</button>').join("")+'</div>'}
-function srcBind(S){const b=S.q("[data-srci]"),p=S.q("[data-srcabout]");if(b&&p)b.addEventListener("click",()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",String(!p.hidden));buzz(6)})}
+function srcBind(S){const b=S.q("[data-srci]"),p=S.q("[data-srcabout]");if(b&&p)b.addEventListener("click",()=>infoFlip(b,p))}
 window.srcHead=srcHead;window.srcKeys=srcKeys;window.srcBind=srcBind;
 /* a list that reorders moves its rows, never jumps (FLIP): each row's place is noted, the list is redrawn, and each
    row slides from where it was to where it is on the house spring; new rows fade in. Rows are matched by an
@@ -37,7 +37,7 @@ function sheet(title,body,actions,about){const m=document.createElement("div");m
   /* closing a panel opened from a settings menu goes back to that menu */
   document.body.appendChild(m);const close=()=>{m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask")){const f=P1_BACK;P1_BACK=null;f()}};
   if(m.querySelector("[data-ok]"))m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
-  const ib=m.querySelector("[data-shi]");if(ib)ib.addEventListener("click",()=>{const a=m.querySelector("[data-shabout]");a.hidden=!a.hidden;ib.setAttribute("aria-expanded",String(!a.hidden));buzz(6)});
+  const ib=m.querySelector("[data-shi]");if(ib)ib.addEventListener("click",()=>infoFlip(ib,m.querySelector("[data-shabout]")));
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});m.addEventListener("click",e=>{if(e.target===m&&armed)close()});
   return {m,close,q:s=>m.querySelector(s)}}
 /* two boxes that fill each other in (waist cm ↔ waist-to-height, fat kg ↔ %): a chain link sits in the gap between them */

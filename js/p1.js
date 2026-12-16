@@ -246,7 +246,8 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
     st.side=x<r.left+r.width/2?-1:1;lean(card,5*st.side)},{passive:true,capture:true});
   addEventListener("touchmove",e=>{if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
     if(!st.lock&&(Math.abs(dx)>10||Math.abs(dy)>10)){st.lock=Math.abs(dx)>Math.abs(dy)*1.3?"x":"y";if(st.lock==="y")back(st.card)}
-    if(st.lock==="x"){const s=dx<0?-1:1;if(s!==st.side){st.side=s;lean(st.card,5*s)}}},{passive:true,capture:true});
+    /* sideways, the card turns with the finger (a third of a degree a pixel, up to 75°) */
+    if(st.lock==="x"&&!RM()&&!st.card._flip){const d=Math.max(-75,Math.min(75,dx*.3));st.card.style.transition="none";st.card.style.transform="perspective(1100px) rotateY("+d+"deg)";st.card._lean=1}},{passive:true,capture:true});
   addEventListener("touchcancel",()=>{if(st)back(st.card);st=null},{passive:true,capture:true});
   addEventListener("touchend",e=>{const s=st;st=null;if(!s)return;const dx=e.changedTouches[0].clientX-s.x,dt=Math.max(1,Date.now()-s.t);
     const swipe=s.lock==="x"&&(Math.abs(dx)>70||(Math.abs(dx)>30&&Math.abs(dx)/dt>.45));
@@ -429,7 +430,7 @@ function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+
   const S=p1Sheet(T("蛋白质目标","Protein target"),'<div class="u-ai-e u-g8 row"><label class="flabel sp">'+T("每天（g）","Per day (g)")+'<input id="pg" type="number" inputmode="numeric" step="1" min="0" value="'+own+'" placeholder="'+rec+'"></label>'
     +'<button class="u-mb12 hwhy info" type="button" aria-expanded="false" aria-label="'+T("推荐范围","Recommended range")+'">'+ICON.info+'</button></div>'
     +'<div class="theory" hidden>'+infoHtml("protein",{w:w.toFixed(1),lo:Math.round(1.6*w),hi:Math.round(2.2*w),rec,kg:kg(rec)})+'</div>');
-  const ib=S.q(".info"),th=S.q(".theory");ib.addEventListener("click",()=>{th.hidden=!th.hidden;ib.setAttribute("aria-expanded",!th.hidden);buzz(6)});
+  const ib=S.q(".info"),th=S.q(".theory");ib.addEventListener("click",()=>infoFlip(ib,th));
   S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#pg").value);if(v>0)state.settings.pg=v;else delete state.settings.pg;lsSave();S.close();renderAll();okTick()})}
 /* the ring on the Today card: a short tap steps protein → carbs → fat → veg → calories (remembered), a hold sets that
    one's daily target (settings.pg for protein, settings.dg[k] for the rest; blank follows the default where there is one).
@@ -1233,8 +1234,14 @@ function thView(id){const th=THEMES.find(t=>t.id===id);if(!th)return;const ps=th
   const paint=()=>{box.innerHTML=ps.map((p,j)=>{const d=(j-k+ps.length)%ps.length;return d>3?'':'<i style="--d:'+d+';'+thPage(th,p)+'"></i>'}).join("");
     m.querySelectorAll(".thv-d i").forEach((x,j)=>x.classList.toggle("on",j===k));const sm=ps[k].m;m.querySelector(".thv-p").dataset.m=sm};
   const go=dir=>{const top=box.querySelector('i[style*="--d:0"]');if(top){top.classList.add("fly");top.style.setProperty("--fx",dir)}SFX.tap();buzz(6);setTimeout(()=>{k=(k+(dir<0?1:-1)+ps.length)%ps.length;paint()},180)};
-  let x0=null;box.addEventListener("pointerdown",e=>{x0=e.clientX;box.setPointerCapture(e.pointerId)});
-  box.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;go(Math.abs(dx)>30?(dx<0?-1:1):-1)});
+  /* the top page follows the finger; let go far enough (or flicked) it flies off that way, a tap turns to the next */
+  let x0=null,t0=0,top=null;box.addEventListener("pointerdown",e=>{x0=e.clientX;t0=Date.now();top=box.querySelector('i[style*="--d:0"]');box.setPointerCapture(e.pointerId)});
+  box.addEventListener("pointermove",e=>{if(x0==null||!top)return;const dx=e.clientX-x0;if(Math.abs(dx)<4)return;top.style.transition="none";top.style.transform="translateX("+dx+"px) rotate("+dx/20+"deg)"});
+  const up=e=>{if(x0==null)return;const dx=e.clientX-x0,fast=Math.abs(dx)/Math.max(1,Date.now()-t0)>.5;x0=null;const t=top;top=null;
+    if(t){t.style.transition="";t.style.transform=""}
+    if(Math.abs(dx)<=6){if(e.type==="pointerup")go(-1);return}
+    if(Math.abs(dx)>60||(fast&&Math.abs(dx)>20))go(dx<0?-1:1)};
+  box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
   const close=()=>{m.classList.remove("on");setTimeout(()=>m.remove(),300)};m.addEventListener("click",e=>{if(e.target===m)close()});paint()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-thv]");if(b){e.stopPropagation();thView(b.dataset.thv)}},true);
 /* the blind box: 100 G for something you don't have yet (a theme, or a cover style for the music player and Cover
@@ -1341,9 +1348,38 @@ function dimShot(){const P=IN_APP&&window.Capacitor&&window.Capacitor.Plugins.Bg
       el.style.backgroundImage="url("+url+")";el.style.backgroundSize=W0+"px "+H0+"px";document.documentElement.classList.add("snap")};im.src=url}).catch(()=>{})}
 function dimShotOff(){DIM_N++;document.documentElement.classList.remove("snap");const el=document.getElementById("dimShot");if(el)el.style.backgroundImage=""}
 if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim);const go=()=>{mo.observe(document.body,{childList:true});const sh=document.getElementById("sheet");if(sh)mo.observe(sh,{attributes:true,attributeFilter:["class"]});sheetDim()};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
-function openSheet(html){$("#sheetBody").innerHTML=html;$("#sheet").classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null}
+/* a panel opening rises with a soft note; going one level in (a different title) slides in from the right, going back
+   (SHEET_BACK, set by closeSheet) from the left, with the letter-box notes; a panel redrawn in place doesn't move */
+let SHEET_BACK=0;
+function sheetSlide(dir){const b=$("#sheetBody");SFX[dir>0?"open":"back"]();buzz(6);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
+function openSheet(html){const sh=$("#sheet"),b=$("#sheetBody"),was=sh.classList.contains("on"),h0=b.querySelector(".sh-h h3"),t0=was&&h0?h0.textContent:null,dir=SHEET_BACK?-1:1;SHEET_BACK=0;
+  b.innerHTML=html;sh.classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null;
+  if(!was){SFX.up();return}const h1=b.querySelector(".sh-h h3");if(t0!=null&&h1&&h1.textContent!==t0)sheetSlide(dir)}
 /* closing goes back up a level when the panel came from a menu; hard=true just closes (opening a separate panel) */
-function closeSheet(hard){if(!hard&&SHEET_UP&&$("#sheet").classList.contains("on")){const f=SHEET_UP;SHEET_UP=null;f();return}SHEET_UP=null;$("#sheet").classList.remove("on");if(!run)document.body.style.overflow=""}
+function closeSheet(hard){const sh=$("#sheet");if(!hard&&SHEET_UP&&sh.classList.contains("on")){const f=SHEET_UP;SHEET_UP=null;SHEET_BACK=1;f();SHEET_BACK=0;return}SHEET_UP=null;
+  const was=sh.classList.contains("on");sh.classList.remove("on");if(!run)document.body.style.overflow="";
+  /* settling away: a soft note, unless another panel took its place at once */
+  if(was)setTimeout(()=>{if(!sh.classList.contains("on"))SFX.down()},0)}
+/* one level in, a swipe to the right follows the finger and, let go far enough, goes back (like the back key) */
+(function(){let sw=null;const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.addEventListener("pointerdown",e=>{const b=document.getElementById("sheetBody");sw=null;if(!SHEET_UP||!b||!b.contains(e.target)||!$("#sheet").classList.contains("on"))return;
+    if(e.target.closest("input,textarea,select,.bricks,.fstack,.tchart,.chart,.ovs-pad,.knob,[data-noswipe]"))return;
+    for(let n=e.target;n&&n!==b;n=n.parentElement)if(n.scrollWidth>n.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(n).overflowX))return;sw={x:e.clientX,y:e.clientY,b,on:0,d:0}},{passive:true});
+  document.addEventListener("pointermove",e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+    if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(dx>10&&dx>Math.abs(dy)*1.3)sw.on=1;else return}
+    sw.d=Math.max(0,dx);sw.b.style.transform="translateX("+sw.d+"px)";sw.b.style.opacity=String(1-Math.min(sw.d/400,.5))},{passive:true});
+  const end=()=>{if(!sw)return;const s=sw;sw=null;if(!s.on)return;s.b.style.transform=s.b.style.opacity="";fsEatClick();
+    if(s.d>80&&SHEET_UP){closeSheet();return}
+    if(!RM())s.b.animate([{transform:"translateX("+s.d+"px)"},{transform:"none"}],{duration:220,easing:"cubic-bezier(.22,1,.36,1)"})};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
+/* an i (or "the grounds") opens its words: they grow in, never jump, with a light click */
+function infoFlip(btn,box){if(!btn||!box)return;const o=box.hidden;growBox(box,()=>{box.hidden=!o});btn.setAttribute("aria-expanded",String(o));SFX.tap();buzz(6)}
+/* the separate panels (.mask) rise and settle away with the same soft notes as the main one */
+if(typeof MutationObserver==="function"){const mk=n=>n.nodeType===1&&n.classList.contains("mask");
+  const mo=new MutationObserver(rs=>{let up=0,dn=0;rs.forEach(r=>{r.addedNodes.forEach(n=>{if(mk(n))up=1});r.removedNodes.forEach(n=>{if(mk(n))dn=1})});
+    if(up)SFX.up();else if(dn)SFX.down()});
+  const go=()=>mo.observe(document.body,{childList:true});if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 /* change what a box holds (or whether it shows) and let its height follow in 0.28 s instead of jumping */
 function growBox(box,fn){const P=box.closest(".mask .sheet,#sheet .panel");
   /* in a panel the panel itself follows (smoothPanel): the box only fades in */
@@ -1644,7 +1680,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
   else if(a==="pshare"){buzz(8);sharePanel()}
   else if(a==="cshare"){buzz(8);const c=b.closest(".goalcard");if(c)sharePanel(c,T("目标","Goals"))}
-  else if(a==="theory"){const t=document.querySelector("#sheet .theory");if(t){t.hidden=!t.hidden;b.setAttribute("aria-expanded",!t.hidden)}}
+  else if(a==="theory"){infoFlip(b,document.querySelector("#sheet .theory"))}
   else if(a==="why")planSheet();
   else if(a==="dshare")shareDay(b.dataset.d);
   else if(a==="freekeep"){const f=freePattern();if(f&&window.p1Custom)p1Custom(f.groups.length,false,f.groups)}

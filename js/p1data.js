@@ -95,6 +95,8 @@ const SFX_BASE={tick:()=>{tone(784,0,.09,"triangle",.2);tone(1175,.06,.16,"trian
   tap:()=>tone(1400,0,.04,"sine",.06),
   /* a letter opened (a soft slide up) and put back (down again) */
   open:()=>{tone(620,0,.09,"sine",.07,930);tone(1240,.05,.08,"sine",.03)},back:()=>tone(930,0,.08,"sine",.06,620),
+  /* a panel rising and settling away: the same slide, softer */
+  up:()=>tone(520,0,.1,"sine",.045,780),down:()=>tone(780,0,.1,"sine",.04,520),
   /* one notch of the move dial: a dry click, then the landing */
   detent:()=>{click(1900,.9,.08,170)},land:()=>{click(1300,.8,.1,120);tone(95,0,.07,"sine",.12,70)}};
 /* a real-sounding mechanical click: a short burst of band-passed noise (the snap) over a low knock (the body);

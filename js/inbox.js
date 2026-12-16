@@ -69,14 +69,5 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
   if(t.dataset.inday){const d=t.dataset.inday;closeSheet(true);p1OpenDay(d);return}
   openId=t.dataset.letter;read(openId);if(typeof SFX!=="undefined")SFX.open();if(typeof buzz==="function")buzz(6);render(1)});
 document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("[data-lback]")))return;openId=null;if(typeof SFX!=="undefined")SFX.back();if(typeof buzz==="function")buzz(6);render(-1)});
-/* in a letter, a swipe to the right follows the finger and lets go back to the list, like any phone's mail */
-let sw=null;document.addEventListener("pointerdown",e=>{const h=document.getElementById("sheetBody");if(!openId||!h||!h.contains(e.target)||!h.querySelector(".lhead"))return;sw={x:e.clientX,y:e.clientY,h,on:0}},{passive:true});
-document.addEventListener("pointermove",e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
-  if(!sw.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){sw=null;return}if(dx>10)sw.on=1;else return}
-  const d=Math.max(0,dx);sw.d=d;sw.h.style.transform="translateX("+d+"px)";sw.h.style.opacity=String(1-Math.min(d/400,.5))},{passive:true});
-const swEnd=()=>{if(!sw)return;const s=sw;sw=null;if(!s.on)return;s.h.style.transform=s.h.style.opacity="";
-  if(s.d>80){openId=null;if(typeof SFX!=="undefined")SFX.back();if(typeof buzz==="function")buzz(6);render(-1)}
-  else if(!matchMedia("(prefers-reduced-motion: reduce)").matches)s.h.animate([{transform:"translateX("+s.d+"px)"},{transform:"none"}],{duration:220,easing:"cubic-bezier(.22,1,.36,1)"})};
-document.addEventListener("pointerup",swEnd);document.addEventListener("pointercancel",swEnd);
 document.addEventListener("DOMContentLoaded",paint);addEventListener("storage",e=>{if(e.key===KEY)paint()});
 })();

@@ -1662,7 +1662,8 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* a letter open: ‹ back, the title, the full date, then what it says */
 .lhead{gap:8px}.lhead h3{font-size:17px}
 .ldate{margin:-4px 0 16px;font-size:12px}
-.lhead,.ldate,.lbody{touch-action:pan-y}
+/* a swipe to the right goes back a level (js/p1.js): the panel lets the page scroll up and down only */
+#sheetBody{touch-action:pan-y}
 .lbody{font-size:15px;line-height:1.55}
 .lbody p{margin:0 0 12px}
 .lbody .setlist{margin:0 0 12px}
