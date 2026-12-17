@@ -14,10 +14,13 @@ function fsEatClick(){const stop=e=>{e.stopPropagation();e.preventDefault()};add
 function fsHost(id){return document.querySelector('.fstack[data-fs="'+id+'"]')}
 function fsUnder(host,html){const t=document.createElement("div");t.innerHTML=html;const u=t.firstElementChild;u.classList.add("fs-under");u.setAttribute("inert","");u.setAttribute("aria-hidden","true");
   host.insertBefore(u,host.firstElementChild.nextSibling);return u}
+/* a finger put down on the top or bottom 24 px of a stack's top card belongs to the page (a sideways swipe there changes
+   tab, js/p1.js), so the narrow gaps between cards are easier to hit */
+const FS_EDGE=24;function fsEdge(card,y){const r=card.getBoundingClientRect();return y<r.top+FS_EDGE||y>r.bottom-FS_EDGE}
 function fsBind(id,o){FS[id]=o;const host=fsHost(id);if(!host)return;const top=host.firstElementChild;top.classList.add("fs-top");
   let x0=null,y0=0,dx=0,lock=null,under=null,udir=0;
   const drop=()=>{if(under){const u=under;u.classList.remove("clear");setTimeout(()=>u.remove(),300)}under=null;udir=0};
-  top.addEventListener("touchstart",e=>{host.classList.add("fs-touch");x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=null;top.style.transition="none"},{passive:true});
+  top.addEventListener("touchstart",e=>{if(fsEdge(top,e.touches[0].clientY)){x0=null;return}host.classList.add("fs-touch");x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=null;top.style.transition="none"},{passive:true});
   top.addEventListener("touchmove",e=>{if(x0==null)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
     if(lock==null&&(Math.abs(mx)>8||Math.abs(my)>8))lock=Math.abs(mx)>Math.abs(my)?"x":"y";if(lock!=="x")return;
     e.preventDefault();dx=mx;const dir=dx<0?-1:1;

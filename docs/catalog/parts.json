@@ -496,7 +496,8 @@
    "view",
    "vt-page",
    "selectable",
-   "muted"
+   "muted",
+   "warm"
   ],
   "screen": true
  },

@@ -1573,32 +1573,40 @@ let cur="train";
 function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!monthOpen)}
 function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
-  ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
-  try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
+  if(!(VPRE[v]===VDV&&VPRE.cur!==v))VIEWS[v]();VPRE[v]=VDV;VPRE.cur=v;if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
+  try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0});viewsAhead()}
+/* the tabs beside the open one are drawn ahead while the phone is idle, so going to one (a swipe, a tap on the dock)
+   only shows it; anything saved (lsSave) or redrawn (renderAll) makes them stale and they are drawn again */
+const VIEWS={train:()=>renderTrainView(),diet:()=>renderDietView(),prog:()=>renderProgView()},VPRE={};let VDV=0,VAT=0;
+(function(){const ls=window.lsSave;if(typeof ls==="function")window.lsSave=function(){VDV++;return ls.apply(this,arguments)};
+  const ra=window.renderAll;window.renderAll=function(){VDV++;return ra.apply(this,arguments)}})();
+function viewsAhead(){clearTimeout(VAT);VAT=setTimeout(()=>{const go=()=>{if(typeof run!=="undefined"&&run)return;dockTabs().forEach(b=>{const v=b.dataset.v;if(v!==cur&&VPRE[v]!==VDV&&VIEWS[v]){try{VIEWS[v]();VPRE[v]=VDV;const el=$("#v-"+v);if(el){el.classList.add("warm");void el.offsetHeight;el.classList.remove("warm")}}catch(e){}}})};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else go()},400)}
 document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockEdClick(e);return}if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);show(b.dataset.v,true)}});
 /* a sideways swipe on a page goes to the tab beside it (left: the next one). The page follows the finger a little
-   (a third, rubber-banded at the ends); it changes only past a third of the screen, or a quick flick past 64 px, and
+   (a third, rubber-banded at the ends; transform only); it changes only past a third of the screen, or a quick flick past 64 px, and
    only when the swipe is clearly sideways (twice as far across as down). Not from anything that swipes or drags
-   itself: the training card stack, flip cards, bricks, charts, knobs, the music bar, the dock, fields, sideways
+   itself: the top card of a stack (training cards, calendar; its peeks and the gaps between cards do swipe), flip cards, bricks, charts, knobs, the music bar, the dock, fields, sideways
    scrollers; not with a panel open, in the focus page or while arranging cards */
-(function(){let st=null;const NO=".fstack,.bricks,.chart,.tchart,.mchart,.knob,.dock,#mini,.goals4,input,textarea,select,[data-noswipe],.feelbar";
+(function(){let st=null;const NO=".fstack>.fs-top,.bricks,.chart,.tchart,.mchart,.knob,.dock,#mini,.goals4,input,textarea,select,[data-noswipe],.feelbar";
   const flipCard=t=>{const c=t.closest(".hcard,.goalcard,.mcard,#gapCard");return c&&c.querySelector(".gflip")};
   const scroller=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if((o==="auto"||o==="scroll")&&e.scrollWidth>e.clientWidth+2)return true}return false};
   const view=()=>document.querySelector(".view.on");
   const busy=()=>(typeof run!=="undefined"&&run)||$("#sheet").classList.contains("on")||document.querySelector(".mask")||(typeof arrEdit!=="undefined"&&arrEdit)||(dockEd&&dockEd.on);
-  const reset=(v,anim)=>{if(!v)return;v.style.transition=anim?"transform .35s var(--spring),opacity .25s":"";v.style.transform="";v.style.opacity="";if(anim)setTimeout(()=>{v.style.transition=""},360)};
-  addEventListener("touchstart",e=>{st=null;if(e.touches.length!==1||busy())return;const t=e.target;if(!t.closest||!(t.closest(".view.on")||t.closest(".hdr,header"))||t.closest(NO)||flipCard(t)||scroller(t))return;
+  const reset=(v,anim)=>{if(!v)return;v.style.transition=anim?"transform .35s var(--spring)":"";v.style.transform="";setTimeout(()=>{v.style.transition="";v.style.willChange=""},anim?360:0)};
+  addEventListener("touchstart",e=>{st=null;if(e.touches.length!==1||busy())return;const t=e.target;const y=e.touches[0].clientY,top=t.closest&&t.closest(".fstack>.fs-top"),edge=top&&typeof fsEdge==="function"&&fsEdge(top,y);
+    if(!t.closest||!(t.closest(".view.on")||t.closest(".hdr,header"))||(t.closest(NO)&&!edge)||flipCard(t)||scroller(t))return;
     st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0}},{passive:true});
   addEventListener("touchmove",e=>{if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
     if(!st.lock){if(Math.abs(dx)<12&&Math.abs(dy)<12)return;st.lock=Math.abs(dx)>Math.abs(dy)*2?"x":"y";if(st.lock==="y"){st=null;return}}
     st.dx=dx;const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),end=(dx<0&&i>=tabs.length-1)||(dx>0&&i<=0),v=view();
-    if(v){v.style.transition="none";v.style.transform="translateX("+(end?dx/8:dx/3).toFixed(1)+"px)";v.style.opacity=String(1-Math.min(.35,Math.abs(dx)/innerWidth*.5))}},{passive:true});
+    if(v){if(!v.style.willChange)v.style.willChange="transform";v.style.transition="none";v.style.transform="translate3d("+(end?dx/8:dx/3).toFixed(1)+"px,0,0)"}},{passive:true});
   addEventListener("touchend",()=>{if(!st||st.lock!=="x"){st=null;return}const dx=st.dx,ms=Date.now()-st.t,v=view();st=null;
     const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),j=i+(dx<0?1:-1),far=Math.abs(dx)>innerWidth/3,flick=Math.abs(dx)>64&&Math.abs(dx)/ms>.5;
     if(!(far||flick)||j<0||j>=tabs.length){reset(v,true);return}
     if(typeof fsEatClick==="function")fsEatClick();reset(v,false);SFX.tap();buzz(6);show(tabs[j].dataset.v,true);
-    const n=view();if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches){n.style.transition="none";n.style.transform="translateX("+(dx<0?40:-40)+"px)";n.style.opacity=".4";
-      void n.offsetWidth;n.style.transition="transform .35s var(--spring),opacity .25s";n.style.transform="";n.style.opacity="";setTimeout(()=>{n.style.transition=""},360)}},{passive:true});
+    const n=view();if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches){n.style.animation="none";n.style.willChange="transform";n.style.transition="none";n.style.transform="translate3d("+(dx<0?48:-48)+"px,0,0)";
+      requestAnimationFrame(()=>{n.style.transition="transform .38s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.willChange="";n.style.animation=""},400)})}},{passive:true});
   addEventListener("touchcancel",()=>{if(st)reset(view(),true);st=null},{passive:true})})();
 /* sliding a finger along the dock drags the highlight with it (rubber-banding past the ends); let go and it carries on
    with the finger's speed to the tab that speed throws it to */

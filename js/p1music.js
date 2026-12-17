@@ -304,10 +304,12 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
     ["pointerup","pointercancel","pointerleave"].forEach(k=>el.addEventListener(k,()=>{if(hT)hEnd()}));
     /* a sideways swipe on the bar changes the song: right for the next, left for the previous (like turning a page forward) */
     let x0=null,y0=0,dx=0;
-    el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;el.style.transition="none"},{passive:true});
-    el.addEventListener("touchmove",e=>{if(x0==null)return;dx=e.touches[0].clientX-x0;if(Math.abs(dx)>Math.abs(e.touches[0].clientY-y0)&&Math.abs(dx)>8)el.style.setProperty("--sx",Math.max(-60,Math.min(60,dx*.5))+"px")},{passive:true});
-    el.addEventListener("touchend",()=>{if(x0==null)return;x0=null;el.style.transition="";el.style.setProperty("--sx","0px");
-      if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");spCmd(dx>0?"next":"prev")}})}
+    /* the bar follows with the independent translate property (composited, no restyle of what's inside); the song
+       changes once the bar has sprung back, so redrawing it doesn't stall the spring */
+    el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0},{passive:true});
+    el.addEventListener("touchmove",e=>{if(x0==null)return;dx=e.touches[0].clientX-x0;if(Math.abs(dx)>Math.abs(e.touches[0].clientY-y0)&&Math.abs(dx)>8){el.style.transition="none";el.style.translate=Math.max(-60,Math.min(60,dx*.5)).toFixed(1)+"px 0"}},{passive:true});
+    el.addEventListener("touchend",()=>{if(x0==null)return;x0=null;el.style.transition="translate .4s var(--spring)";el.style.translate="";setTimeout(()=>{el.style.transition=""},420);
+      if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");const c=dx>0?"next":"prev";setTimeout(()=>spCmd(c),260)}})}
   const s=SP.st;
   const last=(!s||!s.title)&&spLast();
   /* the bar is rebuilt only when what it shows changes: a stream fires status events often, and every rebuild

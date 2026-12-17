@@ -62,8 +62,11 @@ h1,h2,h3,p{margin:0}
 .empty{padding:16px 4px;text-align:center;color:var(--muted);font-size:13px}
 
 /* views */
-.view{display:none}
-.view.on{display:block;animation:viewIn .45s var(--ease)}
+/* the tabs not shown keep their drawn layout (content-visibility: hidden skips them but keeps what was laid out),
+   so going back to one, or one drawn ahead (js/p1.js viewsAhead), doesn't lay the whole page out again */
+.view{display:block;content-visibility:hidden;height:0;overflow:hidden;pointer-events:none}
+.view.warm{content-visibility:visible;visibility:hidden}
+.view.on{content-visibility:visible;height:auto;overflow:visible;pointer-events:auto;animation:viewIn .45s var(--ease)}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
 
 /* week strip and month */
