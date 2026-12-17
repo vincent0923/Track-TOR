@@ -231,7 +231,9 @@ function planAsk(id,go){const p=PRESETS.find(x=>x.id===id),nd=id==="free"?[{kind
     +'<button class="btn recsave" type="button" data-hold data-go aria-label="'+T("换成这个模板","Switch to this template")+'">'+ICON.check+'</button>',
     T("换了以后，还没开始的训练按新模板的动作重排，你现在练的动作和顺序不再保留；已经练过的记录都不动，同一个动作的次数接着你上次的练。","After switching, sessions not started are planned again from the new template's moves, and the moves you train now aren't kept; finished records stay as they are, and a move you've done carries on from your last numbers."));
   S.q("[data-keep]").addEventListener("click",()=>S.m.remove());S.q("[data-go]").addEventListener("click",()=>{S.m.remove();go()})}
-function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(state.sessions).some(s=>s&&s.done)?"cyclist":"free"),mine=!first&&planChanged(),now=mine?"_now":curId;let pick=now;
+function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(state.sessions).some(s=>s&&s.done)?"cyclist":"free");
+  /* following a template it is the one picked (js/tpl.js TPL.current) */
+  const tnow=!first&&typeof TPL!=="undefined"?TPL.current():null,mine=!tnow&&!first&&planChanged(),now=tnow?"tpl:"+tnow:mine?"_now":curId;let pick=now;
   const src=mine?PRESETS.find(x=>x.id===curId):null;
   const names=(cur?cur.days:PRESETS[0].days).map(d=>'<label class="flabel">'+T("第 "+"ABC"[["push","pull","third"].indexOf(d.kind)]+" 天叫什么","Name of day "+"ABC"[["push","pull","third"].indexOf(d.kind)])+'<input data-dn="'+d.kind+'" value="'+esc(T(d.zh,d.en||d.zh))+'"></label>').join("");
   const S=sheet(T("起步模板","Starting template"),(first?'<p class="u-m0 calc-msg">'+T("选一个开个头，以后在设定 › 起步模板里换或改名。引擎会按你每次的表现调整次数和组数。","Pick one to start from; change or rename it later in Settings › Starting template. The engine tunes reps and sets to how you do.")+'</p>':'')
@@ -242,8 +244,8 @@ function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(sta
     +'<button type="button" class="preset'+(now==="free"?' on':'')+'" aria-pressed="'+(now==="free")+'" data-pre="free"><b>'+T("自由练：练什么都行","Free: train however you like")+'</b><span class="muted">'+T("不用选模板。按你最近 3 周练过的动作排，轮换部位，每个动作从上次接着加；每次至少 2 个动作、5 组。散步、骑车这类只记录，不排进去。","No template needed. Built from the moves you've done in the last 3 weeks, rotating body parts, each move carrying on from last time; at least 2 moves and 5 sets. Walks, rides and the like are recorded, not planned.")+'</span></button>'
     +PRESETS.map(p=>'<button type="button" class="preset'+(p.id===now?' on':'')+(planOwned(p.id)?'':' locked')+'" aria-pressed="'+(p.id===now)+'" data-pre="'+p.id+'"><b>'+T(p.zh,p.en)+(planOwned(p.id)?'':'<span class="pill pprice'+(coinTotal()>=PLAN_G?' ac':'')+'">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="muted">'+T(p.dz,p.de)+'</span><span class="pdays">'+p.days.map(d=>'<i style="background:var(--k'+d.kind+')"></i>'+T(d.zh,d.en)).join("")+'</span></button>').join("")
     /* your own plan: pick how many training days, then put your moves on them */
-    +'<div class="preset custom'+(curId==="custom"&&!mine?' on':'')+'"><b>'+T("自定义：用你练过的动作","Your own: the moves you already do")+'</b><span class="muted">'+T("按你以前的组数、次数和时间接着练，一点点加难度，不加新动作。","Carries on from your own sets, reps and times and makes them a little harder each time; no new moves.")+'</span>'
-      +'<span class="cdays">'+[1,2,3].map(n=>'<button type="button" class="chip" data-cust="'+n+'" aria-pressed="'+(curId==="custom"&&cur.days.length===n)+'">'+T(n+" 日",n+(n>1?" days":" day"))+'</button>').join("")+'</span>'
+    +'<div class="preset custom'+(curId==="custom"&&!mine&&!tnow?' on':'')+'"><b>'+T("自定义：用你练过的动作","Your own: the moves you already do")+'</b><span class="muted">'+T("按你以前的组数、次数和时间接着练，一点点加难度，不加新动作。","Carries on from your own sets, reps and times and makes them a little harder each time; no new moves.")+'</span>'
+      +'<span class="cdays">'+[1,2,3].map(n=>'<button type="button" class="chip" data-cust="'+n+'" aria-pressed="'+(curId==="custom"&&!tnow&&cur.days.length===n)+'">'+T(n+" 日",n+(n>1?" days":" day"))+'</button>').join("")+'</span>'
       /* training-day templates kept from a day's training (js/tpl.js): pick one to train from, the pen edits it */
       +(typeof TPL!=="undefined"?TPL.rowsHtml(pick):'')+'</div>'
     +(cur?'<p class="u-mt4 eyebrow">'+T("训练日的名字","Day names")+'</p><div class="fgrid">'+names+'</div>':''));

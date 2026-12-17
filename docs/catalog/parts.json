@@ -722,7 +722,9 @@
    "tplk",
    "tplok",
    "dtpl",
-   "tplgo"
+   "tplgo",
+   "tplempty",
+   "tplwarn"
   ],
   "screen": true
  }

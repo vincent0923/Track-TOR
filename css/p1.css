@@ -1746,3 +1746,8 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .xitem .xname{display:flex;align-items:center;gap:4px;min-height:44px;margin:-8px 0;padding:0;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .xitem .xname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xitem .xname svg{flex:none;width:16px;height:16px;color:var(--muted)}
+/* the five template places: an empty one is a dashed outline with a + (js/tpl.js pickSlot); a name another template
+   has is said under the name field */
+.tpll .tplempty{display:grid;place-items:center;min-height:64px;background:none;border:2px dashed var(--line);color:var(--muted)}
+.tpll .tplempty svg{width:20px;height:20px}
+.tplwarn{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--bad)}
