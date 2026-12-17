@@ -10,6 +10,8 @@ const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const list=()=>state.settings.tpls||(state.settings.tpls=[]);
 const defName=d=>(d||today()).replace(/-/g,"")+T("训练模板"," template");
 const nameOf=t=>t.zh||defName(t.d);
+/* a name left as the date's default is kept empty, so it reads in the language the app is in */
+const isDef=(n,d)=>{const k=(d||today()).replace(/-/g,"");return n===k+"训练模板"||n===k+" template"};
 const work=ex=>(ex||[]).filter(e=>e.unit!=="分钟");
 const sig=ex=>work(ex).map(e=>e.id+"x"+e.sets).sort().join();
 /* the session's content in full (each done set's value too): a template keeps it (ss) with the session it came from
@@ -31,7 +33,7 @@ function apply(t){let pl=state.settings.plan;const day={kind:t.kind,zh:"",en:"",
   if(!pl||!pl.days||pl.id==="free")state.settings.plan={id:"custom",days:[day],from:null};
   else{const i=pl.days.findIndex(x=>x.kind===t.kind);if(i>=0)pl.days[i]=day;else pl.days.push(day)}
   Object.entries(state.sessions).forEach(([sid,doc])=>{const p=BYID[sid];if(doc&&!doc.done&&doc.ex&&!engStarted(doc)&&p&&p.kind===t.kind){delete doc.ex;doc.sets={}}});
-  state.settings.plan.lastTpl=t.id;registerPlanned(state.sessions);engPlanAll();lsSave()}
+  state.settings.plan.lastTpl=t.id;registerPlanned(state.sessions);engPlanAll();lsSave();if(window.planMergeCheck)planMergeCheck()}
 const following=t=>{const pl=state.settings.plan;return !!(pl&&pl.days&&pl.days.some(d=>d.tpl===t.id))};
 /* five places, like game saves: each template keeps its place (t.s, 0–4); ones saved before places get the free ones */
 const MAX=5;
@@ -76,7 +78,7 @@ function edit(t0,isNew,done,slot,occ){const t=JSON.parse(JSON.stringify(t0));if(
       if(k==="sets")x.sets=Math.max(1,Math.min(ENG_SETS_MAX,x.sets+d));else x.target=Math.max(step(x),x.target+d*step(x));SFX.tap();buzz(6);paint();return}
     const r=e.target.closest("[data-tx]");if(r){t.ex.splice(+r.dataset.tx,1);SFX.tap();buzz([10,30,10]);growBox(box,paint);return}
     if(e.target.closest("[data-tdel]")){drop(t.id);S.close();okTick();if(done)done(null)}});
-  ok.addEventListener("click",()=>{t.zh=nm();const c=clash();if(c)drop(c.id);const l=list();
+  ok.addEventListener("click",()=>{t.zh=isDef(nm(),t.d)?"":nm();const c=clash();if(c)drop(c.id);const l=list();
     if(!isNew){const i=l.findIndex(x=>x.id===t.id);if(i>=0)l[i]=t;else l.push(t);if(following(t))apply(t);else lsSave();S.close();renderAll();okTick();if(done)done(t);return}
     if(occ)drop(occ.id);t.id="t"+Date.now().toString(36);t.s=slot;list().push(t);lsSave();askFollow(t,done);S.close()})}
 /* the save key: with a green tick while this session's content is saved as a template it opens that template;

@@ -148,7 +148,8 @@ function setsTxt(vals,unit){const v=(vals||[]).map(x=>+x||0),s=v.join("·");if(v
   const sum=Math.round(v.reduce((a,b)=>a+b,0)*10)/10,u=unit&&unit!=="个"?" "+U(unit):"";return T(v.length+" 组 共 "+sum+u,v.length+" sets · "+sum+u)}
 /* a training day's name: the chosen plan names its days (settings.plan, see js/engine.js); otherwise push and pull */
 function dayName(kind){const pl=typeof state!=="undefined"&&state.settings&&state.settings.plan,d=pl&&pl.days&&pl.days.find(x=>x.kind===kind);
-  if(d)return {zh:d.zh,en:d.en||d.zh};return kind==="push"?{zh:"推练",en:"Push"}:kind==="pull"?{zh:"拉练",en:"Pull"}:{zh:"C 练",en:"Day C"}}
+  /* a day named only in Chinese (an English name never given, or copied from the Chinese) reads Day A/B/C in English */
+  if(d){const cj=/[\u3400-\u9fff]/,en=d.en&&!(d.en===d.zh&&cj.test(d.zh))?d.en:cj.test(d.zh||"")?"Day "+"ABC"[Math.max(0,pl.days.indexOf(d))]:d.zh;return {zh:d.zh,en}}return kind==="push"?{zh:"推练",en:"Push"}:kind==="pull"?{zh:"拉练",en:"Pull"}:{zh:"C 练",en:"Day C"}}
 const LAB=p=>{const n=dayName(p.kind);return T(n.zh+" D"+p.day,n.en+" D"+p.day)};
 function today(){const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 /* ---------- state & storage ---------- */

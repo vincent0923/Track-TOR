@@ -35,6 +35,9 @@ const PRESETS=[
    days:[{kind:"push",zh:"推",en:"Push",ex:[E("std","标准俯卧撑","Push-ups","个",3,10),E("pike","派克俯卧撑","Pike push-ups","个",3,8),E("incline","斜板俯卧撑","Incline push-ups","个",2,10),E("plank","平板支撑","Plank","秒",2,45),STRETCH_E]},
          {kind:"pull",zh:"拉",en:"Pull",ex:[E("pullup","标准引体","Strict pull-ups","个",3,3),E("row","反向划船","Inverted rows","个",3,10),E("hang","悬吊","Dead hang","秒",2,30),E("kneeraise","悬垂举膝","Hanging knee raises","个",2,10),STRETCH_E]},
          {kind:"third",zh:"腿",en:"Legs",ex:[E("squat","深蹲","Squats","个",3,10),E("splitsq","分腿蹲","Split squats","个",3,8),E("bridge","臀桥","Glute bridges","个",3,10),E("wallsit","靠墙静蹲","Wall sit","秒",2,30),STRETCH_E]}]}];
+/* a move's English name from the templates and the 20-day plan, for records kept with only the Chinese one */
+function engEnOf(id){for(const p of PRESETS)for(const d of p.days)for(const e of d.ex)if(e.id===id&&e.en)return engBaseEn(e)||e.en;
+  for(const p of (typeof PROGRAM!=="undefined"?PROGRAM:[]))for(const e of p.ex)if(e.id===id&&e.en)return String(e.en).replace(/\s*\(.*\)/,"");return null}
 /* the moves done so far, newest record of each: what a custom plan is built from */
 function engMoves(){const out={};engRefAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(!got.length)return;
     out[e.id]={id:e.id,name:engBase(e),en:engBaseEn(e)||engBase(e),unit:e.unit,kind:p.kind,sets:Math.max(1,a.length),target:e.target,tempo:engTempo(e),got,date:doc.date||""}})});
@@ -209,7 +212,7 @@ function freeLog(withX){const cut=ymdAdd(today(),-21),mv={},days={};
   const gone=typeof mvGone==="function"?mvGone():[],note=(id,name,en,unit,d,got,sets)=>{if(!d||d<cut||gone.includes(id))return;const m={id,name,en:en||name,unit};if(engActivity(m)||m.unit==="分钟")return;
     const o=mv[id]=mv[id]||Object.assign(m,{last:"",n:0});if(d>=o.last){o.last=d;o.name=name;o.en=en||name;o.unit=unit;o.sets=sets;o.min=Math.min(...got)}o.n++;(days[d]=days[d]||new Set()).add(id)};
   engRefAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(got.length)note(e.id,engBase(e),engBaseEn(e),e.unit,doc.date,got,a.length)})});
-  const xs=(d,items)=>(items||[]).forEach(it=>{const got=it.sets.filter(x=>x.d&&!x.st).map(x=>+x.v||0);if(got.length)note(it.id,typeof xName==="function"?xName(it):it.name,it.name,it.unit,d,got,got.length)});
+  const xs=(d,items)=>(items||[]).forEach(it=>{const got=it.sets.filter(x=>x.d&&!x.st).map(x=>+x.v||0);if(got.length)note(it.id,window.p1XZh?p1XZh(it):it.name,window.p1XEn?p1XEn(it):it.en||engEnOf(it.id)||it.name,it.unit,d,got,got.length)});
   if(withX){Object.values(state.sessions).forEach(s=>{if(s&&s.date)xs(s.date,s.xs)});Object.values(state.dayx||{}).forEach(x=>{if(x&&x.date)xs(x.date,x.xs)})}
   return {pool:Object.values(mv),days}}
 /* the moves for one free session; virtual = moves already planned in the sessions before it (treated as done then) */

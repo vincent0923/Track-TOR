@@ -65,7 +65,7 @@ function mainBody(){const m=mainEx(),moves=planMoves(),cust=!!m.custom;
     +'<label class="flabel">'+T("单位","Unit")+'<select id="gmu">'+MAIN_UNITS.map(([v,z,e])=>'<option value="'+v+'"'+(cust&&m.unit===v?' selected':'')+'>'+T(z,e)+'</option>').join("")+'</select></label></div>'
     +'<p class="u-m0 calc-msg">'+T("按单组（或单次）最好的一次算。训练里的动作打勾就自动记，训练引擎也不会把它换成别的动作。","Counted by your best single set or effort. A move in your training is recorded as you tick it, and the engine won't swap it for another move.")+'</p></div>'}
 function goalsBody(){const s=st(),m=mainEx();
-  return mainBody()+'<div class="fgrid wide">'+num("gp",'<span>'+T("目标","Goal")+'（<i id="gpu" class="u-fsn">'+mainUnit()+'</i>）</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+'</div>'
+  return mainBody()+'<div class="fgrid wide">'+num("gp",'<span>'+T("目标","Goal")+T("（"," (")+'<i id="gpu" class="u-fsn">'+mainUnit()+'</i>'+T("）",")")+'</span>',s.p,m.unit==="km"||m.unit==="kg"?0.1:1)+num("gw",T("目标体重（kg）","Target weight (kg)"),s.w,0.1)+'</div>'
     +'<div class="fgrid lk">'+num("gz",T("目标腰围（cm）","Target waist (cm)"),s.z,0.1)+num("gzr",T("目标腰高比","Target waist-to-height"),s.z&&+s.h>0?+(s.z/s.h).toFixed(2):"",0.01)+LINKED+'</div>'+fatGoalHtml(s)}
 function saveProfile(q){const s=st();s.sex=q("#sx").value||null;s.b=q("#bm").value||null;if(typeof cycSave==="function")cycSave(q);
   const h=numOrNull(q("#hh").value);if(h==null||h<100||h>230){s.h=s.hC||null;s.hSrc="coros"}else{s.h=h;s.hSrc="manual"}
@@ -231,7 +231,7 @@ function planAsk(id,go){const p=PRESETS.find(x=>x.id===id),nd=id==="free"?[{kind
     +'<button class="btn recsave" type="button" data-hold data-go aria-label="'+T("换成这个模板","Switch to this template")+'">'+ICON.check+'</button>',
     T("换了以后，还没开始的训练按新模板的动作重排，你现在练的动作和顺序不再保留；已经练过的记录都不动，同一个动作的次数接着你上次的练。","After switching, sessions not started are planned again from the new template's moves, and the moves you train now aren't kept; finished records stay as they are, and a move you've done carries on from your last numbers."));
   S.q("[data-keep]").addEventListener("click",()=>S.m.remove());S.q("[data-go]").addEventListener("click",()=>{S.m.remove();go()})}
-function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(state.sessions).some(s=>s&&s.done)?"cyclist":"free");
+function openPlan(first){const p0=st().plan,cur=p0&&p0.days?p0:null,curId=cur?cur.id:typeof p0==="string"?p0:(Object.values(state.sessions).some(s=>s&&s.done)?"cyclist":"free");
   /* following a template it is the one picked (js/tpl.js TPL.current) */
   const tnow=!first&&typeof TPL!=="undefined"?TPL.current():null,mine=!tnow&&!first&&planChanged(),now=tnow?"tpl:"+tnow:mine?"_now":curId;let pick=now;
   const src=mine?PRESETS.find(x=>x.id===curId):null;
@@ -277,25 +277,43 @@ function openCustom(n,first,preset){const cur=st().plan,isC=cur&&cur.id==="custo
   let moves=knownMoves().filter(m=>m.unit!=="分钟");const fresh=!moves.length;
   if(fresh){const seen={};PRESETS.forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>{if(!seen[e.id]&&e.unit!=="分钟"){seen[e.id]=1;moves.push({id:e.id,name:e.name,en:e.en,unit:e.unit,kind:d.kind})}})))}
   const core=m=>m.unit==="秒"||ENG_CORE.has(m.id);
-  const pick={};moves.forEach(m=>{let d=-1;
+  /* a move can go on several days (A and B both): pick[id] is the set of days it is on, empty = left out */
+  const pick={};moves.forEach(m=>{let d=-1;const on=new Set();
     if(preset){d=preset.findIndex(gs=>gs.includes(freeGroup(m.id)))}
-    else if(same){d=cur.days.findIndex(x=>x.ex.some(e=>e.id===m.id))}
+    else if(same){cur.days.forEach((x,i)=>{if(x.ex.some(e=>e.id===m.id))on.add(i)})}
     else if(!fresh){d=n===1?0:n===2?(m.kind==="pull"?1:m.kind==="third"?1:0):(core(m)?2:m.kind==="pull"?1:m.kind==="third"?2:0)}
-    pick[m.id]=d});
-  const defN=i=>same&&cur.days[i]?T(cur.days[i].zh,cur.days[i].en||cur.days[i].zh):n===1?T("全身","Full body"):[T("A 日","Day A"),T("B 日","Day B"),T("C 日","Day C")][i];
+    if(d>=0)on.add(d);pick[m.id]=on});
+  /* a day's name in both languages: the one it has, or the default; a name typed in only replaces the current language's */
+  const defZ=i=>same&&cur.days[i]?[cur.days[i].zh,cur.days[i].en||cur.days[i].zh]:n===1?["全身","Full body"]:[["A 日","Day A"],["B 日","Day B"],["C 日","Day C"]][i],defN=i=>T(...defZ(i));
   const unit=m=>m.unit==="个"?"":" "+U(m.unit),last=m=>m.got?T("上次 ","Last ")+m.got.length+"×"+Math.min(...m.got)+unit(m):"";
   const row=m=>'<div class="crow"><span class="sp"><b>'+esc(T(m.name,m.en||m.name))+'</b><span class="muted">'+last(m)+'</span></span><span class="cpick">'
-    +kinds.map((k,i)=>'<button type="button" data-mv="'+m.id+'" data-day="'+i+'" style="--kc:var(--k'+k+')" aria-pressed="'+(pick[m.id]===i)+'">'+"ABC"[i]+'</button>').join("")
-    +'<button type="button" data-mv="'+m.id+'" data-day="-1" aria-pressed="'+(pick[m.id]===-1)+'" aria-label="'+T("不练","Leave out")+'">–</button></span></div>';
+    +kinds.map((k,i)=>'<button type="button" data-mv="'+m.id+'" data-day="'+i+'" style="--kc:var(--k'+k+')" aria-pressed="'+pick[m.id].has(i)+'">'+"ABC"[i]+'</button>').join("")
+    +'<button type="button" data-mv="'+m.id+'" data-day="-1" aria-pressed="'+!pick[m.id].size+'" aria-label="'+T("不练","Leave out")+'">–</button></span></div>';
   const S=sheet(T("自定义 · ","Your own · ")+T(n+" 日",n+(n>1?" days":" day")),'<div class="fgrid cnames">'+kinds.map((k,i)=>'<label class="flabel"><span><i class="kd" style="background:var(--k'+k+');display:inline-block;margin-right:6px"></i>'+"ABC"[i]+'</span><input data-cn="'+i+'" value="'+esc(defN(i))+'" maxlength="12"></label>').join("")+'</div>'
-    +'<p class="u-m0 calc-msg">'+(fresh?T("还没有训练记录：挑几个动作放到每天，从常用的起点开始。","No training on record yet: put a few moves on each day; they start from usual numbers."):T("每个动作放到哪天；「–」是不练。拉伸自动加在每天最后。","Put each move on a day; – leaves it out. Stretching goes at the end of every day."))+'</p>'
+    +'<p class="u-m0 calc-msg">'+(fresh?T("还没有训练记录：挑几个动作放到每天，从常用的起点开始。","No training on record yet: put a few moves on each day; they start from usual numbers."):T("每个动作放到哪天，可以几天都练；「–」是不练。拉伸自动加在每天最后。","Put each move on a day, or on more than one; – leaves it out. Stretching goes at the end of every day."))+'</p>'
     +'<div class="clist">'+moves.map(row).join("")+'</div>');
-  S.m.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;pick[b.dataset.mv]=+b.dataset.day;
-    S.m.querySelectorAll('[data-mv="'+b.dataset.mv+'"]').forEach(x=>x.setAttribute("aria-pressed",x===b));if(typeof buzz==="function")buzz(6)});
+  S.m.addEventListener("click",e=>{const b=e.target.closest("[data-mv]");if(!b)return;const on=pick[b.dataset.mv],d=+b.dataset.day;
+    if(d<0)on.clear();else if(on.has(d))on.delete(d);else on.add(d);
+    S.m.querySelectorAll('[data-mv="'+b.dataset.mv+'"]').forEach(x=>{const k=+x.dataset.day;x.setAttribute("aria-pressed",String(k<0?!on.size:on.has(k)))});if(typeof buzz==="function")buzz(6)});
   if(!first&&!isC&&!preset)S.q("[data-ok]").setAttribute("data-hold","");
-  S.q("[data-ok]").addEventListener("click",()=>{const days=kinds.map((k,i)=>{const v=nameCap((S.q('[data-cn="'+i+'"]').value||"").trim())||defN(i);return {zh:v,en:v,ids:moves.filter(m=>pick[m.id]===i).map(m=>m.id)}});
-    const empty=days.findIndex(d=>!d.ids.length);if(empty>=0){toast(T(days[empty].zh+" 还没有动作",days[empty].zh+" has no moves yet"));return}
-    setCustomPlan(days);S.close();renderAll();toast(T("起步模板：自定义","Template: your own"))})}
+  S.q("[data-ok]").addEventListener("click",()=>{const days=kinds.map((k,i)=>{const typed=nameCap((S.q('[data-cn="'+i+'"]').value||"").trim()),v=typed&&typed!==defN(i)?typed:null,dz=defZ(i);return {zh:v&&LANG!=="en"?v:dz[0],en:v&&LANG==="en"?v:dz[1],ids:moves.filter(m=>pick[m.id].has(i)).map(m=>m.id)}});
+    const empty=days.findIndex(d=>!d.ids.length);if(empty>=0){toast(T(days[empty].zh+" 还没有动作",days[empty].en+" has no moves yet"));return}
+    setCustomPlan(days);S.close();renderAll();planMergeCheck();toast(T("起步模板：自定义","Template: your own"))})}
+/* a plan of two or three days whose days have the same moves: a letter offers to make it one day (js/inbox.js kind
+   "merge"); merged, it is a custom plan of one day with those moves */
+const planSig=d=>d.ex.filter(e=>e.unit!=="分钟").map(e=>e.id).sort().join();
+function planSame(){const pl=st().plan;if(!pl||!pl.days||pl.days.length<2||pl.id==="free")return null;const s0=planSig(pl.days[0]);
+  return s0&&pl.days.every(d=>planSig(d)===s0)?pl:null}
+function planMergeCheck(){const pl=planSame();if(pl&&typeof inboxAdd==="function")inboxAdd({id:"merge:"+pl.days.length+":"+planSig(pl.days[0])+":"+today(),k:"merge",n:pl.days.length})}
+window.planMergeCheck=planMergeCheck;
+window.INBOX_KINDS=window.INBOX_KINDS||{};
+window.INBOX_KINDS.merge={icon:()=>ICON.sliders,
+  title:m=>T(m.n+" 个训练日练的一样",m.n+" training days, the same moves"),
+  preview:()=>T("合成一天？","Make them one day?"),
+  body:m=>'<p>'+T("你的 "+m.n+" 个训练日现在练的动作一模一样。合成一天，每次都练这一天，组数和次数接着现在的往上加。","Your "+m.n+" training days now have exactly the same moves. Made into one day, every session is that day, and sets and reps carry on from where they are.")+'</p>'
+    +(planSame()?'<div class="u-jc-e row"><button class="btn" type="button" data-pmerge>'+T("合成一天","Make it one day")+'</button></div>':'')};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pmerge]");if(!b)return;const pl=planSame();if(!pl)return;const d=pl.days[0];
+  const dflt=/^[ABC] 日$/.test(d.zh||"");setCustomPlan([{zh:dflt?"全身":d.zh,en:dflt?"Full body":d.en||d.zh,ids:d.ex.filter(x=>x.unit!=="分钟").map(x=>x.id)}]);renderAll();b.remove();if(typeof SFX!=="undefined")SFX.tap();okTick()});
 /* the rules to hand an AI that keeps the food table, so the table reads cleanly here (see js/sheetcore.js) */
 const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里，格式这样：
 1. 第一行是表头：日期 | 食物 | 蛋白质 | 脂肪 | 碳水 | 蔬菜 | 热量

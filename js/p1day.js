@@ -4,7 +4,10 @@
 (function(){
 const QUICK=[["pullup","引体向上","Pull-ups","个"],["pushup","俯卧撑","Push-ups","个"],["squat","深蹲","Squats","个"],["plank","平板支撑","Plank","秒"],["hang","悬吊","Dead hang","秒"]];
 const qOf=id=>QUICK.find(q=>q[0]===id);
-const xName=it=>{const q=qOf(it.id);return q?T(q[1],q[2]):T(it.name,it.en||it.name)};
+const xName=it=>{const q=qOf(it.id);return q?T(q[1],q[2]):T(it.name,it.en||(typeof engEnOf==="function"&&engEnOf(it.id))||it.name)};
+/* an extra's name in each language, for code that keeps both (js/engine.js freeLog) */
+window.p1XZh=it=>{const q=qOf(it.id);return q?q[1]:it.name};
+window.p1XEn=it=>{const q=qOf(it.id);return q?q[2]:it.en||(typeof engEnOf==="function"&&engEnOf(it.id))||it.name};
 /* moves to add, in the order a person reaches for them: what they have practised (most recent first), then the common
    ones (the quick five, every move the engine knows and every preset's), then a move of their own. Each is
    [id, zh, en, unit, last value, practised?] */

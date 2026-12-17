@@ -146,7 +146,7 @@ function dustApply(){const de=document.documentElement,d=dustOn()?dustDays():0,l
 /* skins with one look have no light/dark switch: a theme key takes its place */
 (function(){const b=$("#themeBtn");if(!b)return;b.innerHTML=ICON.palette;b.addEventListener("click",()=>{buzz(8);SFX.tap();coinSheet(true)})})();
 /* the header switch: tap flips light and dark; hold it for the themes */
-(function(){const b=$("#modeBtn");if(!b)return;let held=0;
+(function(){const b=$("#modeBtn");if(!b)return;b.setAttribute("aria-label",T("亮 / 暗","Light / dark"));let held=0;
   holdBind(b,()=>{held=Date.now();coinSheet(true)});
   b.addEventListener("click",()=>{if(Date.now()-held<800)return;const dark=document.documentElement.dataset.mode==="dark";
     try{localStorage.setItem(PK+"mode",dark?"light":"dark")}catch(e){}applyMode();SFX.tap();buzz(8)})})();
@@ -172,7 +172,7 @@ function calPill(days){const d=calSel;if(!d||!days.includes(d))return "";const t
   const names=[],add=n=>{if(n&&!names.includes(n))names.push(n)};
   ss.forEach(p=>p.ex.forEach(e=>{const a=state.sessions[p.sid].sets[e.id];if(e.unit!=="分钟"&&a&&a.some(x=>x.d))add(NS(e))}));
   const xs=[].concat(...ss.map(p=>state.sessions[p.sid].xs||[]),(state.dayx[d]&&state.dayx[d].xs)||[]);
-  xs.forEach(it=>{if(it.sets&&it.sets.some(x=>x.d))add(typeof xName==="function"?xName(it):it.name)});
+  xs.forEach(it=>{if(it.sets&&it.sets.some(x=>x.d))add(typeof p1XName==="function"?p1XName(it):it.name)});
   /* the day's kinds of training (push, pull…): --kc is the first, --kc2 the second when there were two, data-k lists them,
      so a theme can tint the pill with them */
   const ks=[...new Set(ss.map(p=>p.kind))];
@@ -1576,6 +1576,30 @@ function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=
   ({train:renderTrainView,diet:renderDietView,prog:renderProgView})[v]();if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0})}
 document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockEdClick(e);return}if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);show(b.dataset.v,true)}});
+/* a sideways swipe on a page goes to the tab beside it (left: the next one). The page follows the finger a little
+   (a third, rubber-banded at the ends); it changes only past a third of the screen, or a quick flick past 64 px, and
+   only when the swipe is clearly sideways (twice as far across as down). Not from anything that swipes or drags
+   itself: the training card stack, flip cards, bricks, charts, knobs, the music bar, the dock, fields, sideways
+   scrollers; not with a panel open, in the focus page or while arranging cards */
+(function(){let st=null;const NO=".fstack,.bricks,.chart,.tchart,.mchart,.knob,.dock,#mini,.goals4,input,textarea,select,[data-noswipe],.feelbar";
+  const flipCard=t=>{const c=t.closest(".hcard,.goalcard,.mcard,#gapCard");return c&&c.querySelector(".gflip")};
+  const scroller=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if((o==="auto"||o==="scroll")&&e.scrollWidth>e.clientWidth+2)return true}return false};
+  const view=()=>document.querySelector(".view.on");
+  const busy=()=>(typeof run!=="undefined"&&run)||$("#sheet").classList.contains("on")||document.querySelector(".mask")||(typeof arrEdit!=="undefined"&&arrEdit)||(dockEd&&dockEd.on);
+  const reset=(v,anim)=>{if(!v)return;v.style.transition=anim?"transform .35s var(--spring),opacity .25s":"";v.style.transform="";v.style.opacity="";if(anim)setTimeout(()=>{v.style.transition=""},360)};
+  addEventListener("touchstart",e=>{st=null;if(e.touches.length!==1||busy())return;const t=e.target;if(!t.closest||!(t.closest(".view.on")||t.closest(".hdr,header"))||t.closest(NO)||flipCard(t)||scroller(t))return;
+    st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0}},{passive:true});
+  addEventListener("touchmove",e=>{if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
+    if(!st.lock){if(Math.abs(dx)<12&&Math.abs(dy)<12)return;st.lock=Math.abs(dx)>Math.abs(dy)*2?"x":"y";if(st.lock==="y"){st=null;return}}
+    st.dx=dx;const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),end=(dx<0&&i>=tabs.length-1)||(dx>0&&i<=0),v=view();
+    if(v){v.style.transition="none";v.style.transform="translateX("+(end?dx/8:dx/3).toFixed(1)+"px)";v.style.opacity=String(1-Math.min(.35,Math.abs(dx)/innerWidth*.5))}},{passive:true});
+  addEventListener("touchend",()=>{if(!st||st.lock!=="x"){st=null;return}const dx=st.dx,ms=Date.now()-st.t,v=view();st=null;
+    const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),j=i+(dx<0?1:-1),far=Math.abs(dx)>innerWidth/3,flick=Math.abs(dx)>64&&Math.abs(dx)/ms>.5;
+    if(!(far||flick)||j<0||j>=tabs.length){reset(v,true);return}
+    if(typeof fsEatClick==="function")fsEatClick();reset(v,false);SFX.tap();buzz(6);show(tabs[j].dataset.v,true);
+    const n=view();if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches){n.style.transition="none";n.style.transform="translateX("+(dx<0?40:-40)+"px)";n.style.opacity=".4";
+      void n.offsetWidth;n.style.transition="transform .35s var(--spring),opacity .25s";n.style.transform="";n.style.opacity="";setTimeout(()=>{n.style.transition=""},360)}},{passive:true});
+  addEventListener("touchcancel",()=>{if(st)reset(view(),true);st=null},{passive:true})})();
 /* sliding a finger along the dock drags the highlight with it (rubber-banding past the ends); let go and it carries on
    with the finger's speed to the tab that speed throws it to */
 const dockDrag={x0:0,on:false,done:false,base:0};
