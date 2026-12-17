@@ -1732,3 +1732,9 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .tplrw .preset{flex:1;min-width:0;padding:8px 12px;background:var(--card)}
 .tplrw .preset .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tplrw .mini{flex:none}
+/* the save-as-template key: a green tick on its corner while the session is saved as a template (js/tpl.js keyHtml) */
+.tplk{position:relative}
+.plan1 .row .dtpl{margin-right:8px}
+.tplk .tplok{position:absolute;right:-2px;top:-2px;width:16px;height:16px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--card);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.tplk .tplok::after{content:"";position:absolute;left:5px;top:3px;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tplk.saved .tplok{transform:scale(1)}

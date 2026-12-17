@@ -12,13 +12,17 @@ const defName=d=>(d||today()).replace(/-/g,"")+T("训练模板"," template");
 const nameOf=t=>t.zh||defName(t.d);
 const work=ex=>(ex||[]).filter(e=>e.unit!=="分钟");
 const sig=ex=>work(ex).map(e=>e.id+"x"+e.sets).sort().join();
+/* the session's content in full (each done set's value too): a template keeps it (ss) with the session it came from
+   (src), so the save key shows a tick until that session is changed */
+const full=sid=>{const doc=state.sessions[sid];if(!doc||!doc.sets)return "";return Object.keys(doc.sets).sort().map(k=>k+":"+doc.sets[k].filter(x=>x.d).map(x=>+x.v||0).join(".")).join("|")};
+const savedOf=sid=>{const f=full(sid);return f&&list().find(x=>x.src===sid&&x.ss===f)||null};
 /* what a finished session did: its moves with at least one set done, as many sets as were done, from the smallest */
 function fromSid(sid){const p=BYID[sid],doc=state.sessions[sid];if(!p||!doc)return null;const ex=[];
   (p.ex||[]).forEach(e=>{const got=((doc.sets&&doc.sets[e.id])||[]).filter(x=>x.d).map(x=>+x.v||0);if(!got.length)return;
     ex.push({id:e.id,name:engBase(e),en:engBaseEn(e)||engBase(e),unit:e.unit,sets:got.length,target:Math.max(1,Math.min(...got)),tempo:e.tempo||null})});
   return work(ex).length?{kind:p.kind,d:doc.date||today(),ex}:null}
 /* worth offering: the moves or sets differ from the last session of the same kind, and no template has them already */
-function differs(sid){const t=fromSid(sid);if(!t)return false;const s=sig(t.ex),doc=state.sessions[sid];
+function differs(sid){if(savedOf(sid))return true;const t=fromSid(sid);if(!t)return false;const s=sig(t.ex),doc=state.sessions[sid];
   const prev=engDone(t.kind).filter(p=>p.sid!==sid&&(state.sessions[p.sid].date||"")<=(doc.date||today())).pop(),ps=prev&&fromSid(prev.sid);
   if(ps&&sig(ps.ex)===s)return false;return !list().some(x=>x.kind===t.kind&&sig(x.ex)===s)}
 /* follow a template: it becomes its kind's training day from today; sessions of that kind not started are planned again */
@@ -50,7 +54,9 @@ function edit(t0,isNew,done){const t=JSON.parse(JSON.stringify(t0));
   S.q("[data-ok]").addEventListener("click",()=>{t.zh=nameCap((S.q("[data-tn]").value||"").trim())||defName(t.d);
     const l=list();if(isNew){t.id="t"+Date.now().toString(36);l.push(t)}else{const i=l.findIndex(x=>x.id===t.id);if(i>=0)l[i]=t;else l.push(t)}
     if(isNew||following(t))apply(t);else lsSave();S.close();renderAll();okTick();if(done)done(t)})}
-function saveFrom(sid,done){const t=fromSid(sid);if(!t)return;t.zh="";edit(t,true,done)}
+/* the save key: with a green tick while this session's content is saved as a template; then it opens that template */
+function saveFrom(sid,done){const had=savedOf(sid);if(had){edit(had,false,done);return}const t=fromSid(sid);if(!t)return;t.zh="";t.src=sid;t.ss=full(sid);edit(t,true,done)}
+const keyHtml=(sid,cls,act)=>{const on=!!savedOf(sid);return '<button type="button" class="mini tplk'+(cls?" "+cls:"")+(on?" saved":"")+'" data-act="'+act+'" data-sid="'+sid+'" aria-label="'+(on?T("已存成训练模板","Saved as a template"):T("存成训练模板","Save as a template"))+'">'+TPL_ICON+'<i class="tplok" aria-hidden="true"></i></button>'};
 /* the saved ones in the starting-template panel: a row each (its day's colour, name, moves), a pen to edit it */
 function rowsHtml(pick){const l=list();if(!l.length)return "";
   return '<span class="tpll">'+l.map(t=>'<span class="tplrw"><button type="button" class="preset tpl'+(pick==="tpl:"+t.id?' on':'')+'" aria-pressed="'+(pick==="tpl:"+t.id)+'" data-pre="tpl:'+t.id+'"><b class="pdk"><i style="background:var(--k'+t.kind+')"></i>'+esc(nameOf(t))+'</b>'
@@ -60,5 +66,5 @@ function rowsHtml(pick){const l=list();if(!l.length)return "";
 /* a template deleted (held): gone from the list; a day that followed it keeps its moves */
 function drop(id){const l=list(),i=l.findIndex(x=>x.id===id);if(i<0)return;l.splice(i,1);const pl=state.settings.plan;if(pl&&pl.days)pl.days.forEach(d=>{if(d.tpl===id)delete d.tpl});lsSave()}
 const byId=id=>list().find(t=>t.id===id);
-window.TPL={icon:TPL_ICON,differs,saveFrom,edit,apply,rowsHtml,byId,drop,name:nameOf};
+window.TPL={icon:TPL_ICON,keyHtml,savedOf,differs,saveFrom,edit,apply,rowsHtml,byId,drop,name:nameOf};
 })();
