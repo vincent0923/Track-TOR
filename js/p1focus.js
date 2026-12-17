@@ -176,7 +176,7 @@ function dropRunSet(i){const arr=run.sets[run.ex],x=arr[i];if(!x)return;
   renderFocus(true)}
 /* a set chip; from three sets on they stack like cards around the set being done, six at most to see (more look the same) */
 function chipHtml(x,i,ci){
-  return x.d?'<i class="dn" role="button" tabindex="0" data-act="untick" data-i="'+i+'" aria-label="'+T('撤销第 '+(i+1)+' 组','Undo set '+(i+1))+'">'+ICON.check+x.v+'</i>'
+  return x.d?'<i class="dn" role="button" tabindex="0" data-act="speek" data-i="'+i+'" aria-label="'+T('第 '+(i+1)+' 组 '+x.v,'Set '+(i+1)+': '+x.v)+'">'+ICON.check+x.v+'</i>'
     :'<i class="'+(i===ci?"cur":"")+'" data-i="'+i+'">'+(i===ci?T("第 "+(i+1)+" 组","Set "+(i+1)):i+1)+'</i>'}
 /* the set menu: the chip lifts above a dimmed screen, the menu springs open under it. chipMenu is shared (the day
    sheet's extra practice uses it too): keys is [[id, icon, label, bad?]], pick(id) runs after the menu closes */
@@ -237,9 +237,14 @@ const SET_MAX=15;
 let tickBuzzed=0;
 /* a set chip held: a little menu lifts out of it (reset the set, or drop it), as Superlist does for a list held */
 function setsHold(){document.querySelectorAll(".fs-track i[data-i]").forEach(ch=>holdBind(ch,()=>{run.held=Date.now();setMenu(ch,+ch.dataset.i)}))}
-function untick(i){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.ex][i];if(!x||!x.d)return;x.d=false;
-  if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(arr=>arr.forEach(y=>{if(y.o>o)y.o--}))}
-  lsSave();SFX.tap();renderFocus(true)}
+/* a done set tapped: only a look. The chip pops and the big number shows that set's count for a moment, then the set
+   being done comes back; nothing is undone (a hold opens the set's menu to reset or drop it) */
+let peekT=0;
+function peekSet(i,b){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.ex][i];if(!x||!x.d)return;SFX.tap();buzz(6);
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;if(b&&!RM)b.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:300,easing:"cubic-bezier(.22,1,.36,1)"});
+  const v=document.getElementById("fVal");if(!v)return;if(v._v==null)v._v=v.textContent;clearTimeout(peekT);
+  v.textContent=x.v;v.style.color="var(--muted)";v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop");
+  peekT=setTimeout(()=>{if(!v.isConnected)return;v.textContent=v._v;v._v=null;v.style.color="";v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop")},1600)}
 function finishRun(){run.finished=1;clearInterval(clockT);focusStop();const p=run.p,secs=Math.floor((Date.now()-run.t0)/1000);
   run.doc.done=true;run.doc.date=today();delete run.doc.sd;delete run.doc.st;lsSave();heroSid=null;heroI=null;planWatch(engPlanAll);
   let reps=0,sets=0,pu=0;run.sets.forEach((a,i)=>a.forEach(x=>{if(!x.d)return;sets++;if(p.ex[i].unit==="个")reps+=x.v;if(isMain(p.ex[i]))pu=Math.max(pu,x.v)}));
@@ -275,7 +280,7 @@ function finFit(){const b=$("#finBrief");if(b)b.classList.toggle("long",b.scroll
 function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     if(a==="fclose")closeRun();
     else if(a==="fleave")focusLeave();
-    else if(a==="untick")untick(+b.dataset.i);
+    else if(a==="speek")peekSet(+b.dataset.i,b);
     else if(a==="feel"){const id=run.p.ex[run.askFeel].id;if(b.dataset.f){run.doc.feel=run.doc.feel||{};run.doc.feel[id]=b.dataset.f;lsSave()}
       run.askFeel=null;SFX.tap();const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true)}
     else if(a==="tick")tickSet();
