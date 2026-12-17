@@ -33,13 +33,28 @@ function apply(t){let pl=state.settings.plan;const day={kind:t.kind,zh:"",en:"",
   Object.entries(state.sessions).forEach(([sid,doc])=>{const p=BYID[sid];if(doc&&!doc.done&&doc.ex&&!engStarted(doc)&&p&&p.kind===t.kind){delete doc.ex;doc.sets={}}});
   registerPlanned(state.sessions);engPlanAll();lsSave()}
 const following=t=>{const pl=state.settings.plan;return !!(pl&&pl.days&&pl.days.some(d=>d.tpl===t.id))};
+const MAX=5;
+const sumOf=t=>work(t.ex).map(e=>esc(T(e.name,e.en||e.name))+" "+e.sets+"×"+e.target).join(T("、",", "));
+const rowBtn=(t,attr,on)=>'<button type="button" class="preset tpl'+(on?' on':'')+'" '+attr+'><b class="pdk"><i style="background:var(--k'+t.kind+')"></i>'+esc(nameOf(t))+'</b><span class="muted">'+sumOf(t)+'</span></button>';
+/* asked once a new one is saved, in a small panel of its own: train by it from the next session of its kind, or just
+   keep it (pulling the panel away keeps it too) */
+function askFollow(t,done){const S=p1Sheet(T("以后照这个模板练？","Train by this template from now on?"),'<p class="u-m0 muted">'+esc(nameOf(t))+'</p>',
+    '<button class="btn ghost recsave tplgo" type="button" data-keep>'+T("只存起来","Just keep it")+'</button><button class="btn recsave tplgo" type="button" data-follow>'+T("以后照它练","Train by it")+'</button>');
+  let did=false;const end=f=>{if(did)return;did=true;if(f)apply(t);renderAll();if(done)done(t)};
+  S.q("[data-keep]").addEventListener("click",()=>{SFX.tap();S.close();okTick();end(false)});
+  S.q("[data-follow]").addEventListener("click",()=>{SFX.tap();S.close();okTick();end(true)});
+  new MutationObserver((_,o)=>{if(!S.m.isConnected){o.disconnect();end(false)}}).observe(document.body,{childList:true})}
+/* at most five: with five saved, a new one first asks which to replace (held, it is gone for good) */
+function pickSlot(then){const S=p1Sheet(T("模板满了，换掉哪一个？","Five templates saved: replace which one?"),
+    '<span class="tpll">'+list().map((t,i)=>rowBtn(t,'data-hold data-slot="'+i+'" aria-label="'+T("长按：换掉","Hold: replace")+' '+esc(nameOf(t))+'"',false)).join("")+'</span>'," ");
+  S.m.addEventListener("click",e=>{const r=e.target.closest("[data-slot]");if(!r)return;const i=+r.dataset.slot;S.close();then(i)})}
 /* the editor: a name (left empty, the date's name), each move's sets and reps (or seconds) with − +, a held × to take a
-   move out. A new one is saved and followed; an old one is saved (and followed again if its day follows it) or deleted */
+   move out. A new one is saved (into a free place or one picked to replace), then asks whether to train by it; an old
+   one is saved (and followed again if its day follows it) or deleted */
 function edit(t0,isNew,done){const t=JSON.parse(JSON.stringify(t0));
   const S=p1Sheet(isNew?T("存成训练模板","Save as a template"):T("训练模板","Template"),
     '<label class="flabel">'+T("名字","Name")+'<input data-tn maxlength="20" value="'+esc(t.zh||"")+'" placeholder="'+esc(defName(t.d))+'"></label><div class="tplx"></div>',
-    isNew?'<button class="btn ghost recsave tplgo" type="button" data-ok data-keep>'+T("只存起来","Just keep it")+'</button><button class="btn recsave tplgo" type="button" data-ok data-follow>'+T("以后照它练","Train by it")+'</button>'
-    :'<button class="btn ghost recsave" type="button" data-hold data-tdel aria-label="'+T("删掉这个模板（长按）","Delete this template (hold)")+'">'+ICON.trash+'</button>'
+    (isNew?'':'<button class="btn ghost recsave" type="button" data-hold data-tdel aria-label="'+T("删掉这个模板（长按）","Delete this template (hold)")+'">'+ICON.trash+'</button>')
     +'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button>');
   const box=S.q(".tplx"),step=e=>e.unit==="秒"?5:1,u=e=>e.unit==="个"?"":" "+U(e.unit);
   const sed=(i,k,v,lab)=>'<span class="sed on"><button type="button" data-tv="'+i+'" data-k="'+k+'" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n" aria-label="'+lab+'">'+v+'</span><button type="button" data-tv="'+i+'" data-k="'+k+'" data-d="1" aria-label="'+T("加","More")+'">+</button></span>';
@@ -50,19 +65,19 @@ function edit(t0,isNew,done){const t=JSON.parse(JSON.stringify(t0));
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){const x=t.ex[+b.dataset.tv],k=b.dataset.k,d=+b.dataset.d;
       if(k==="sets")x.sets=Math.max(1,Math.min(ENG_SETS_MAX,x.sets+d));else x.target=Math.max(step(x),x.target+d*step(x));SFX.tap();buzz(6);paint();return}
     const r=e.target.closest("[data-tx]");if(r){t.ex.splice(+r.dataset.tx,1);SFX.tap();buzz([10,30,10]);growBox(box,paint);return}
-    if(e.target.closest("[data-tdel]")){const l=list(),i=l.findIndex(x=>x.id===t.id);if(i>=0)l.splice(i,1);
-      const pl=state.settings.plan;if(pl&&pl.days)pl.days.forEach(d=>{if(d.tpl===t.id)delete d.tpl});lsSave();S.close();okTick();if(done)done(null)}});
-  /* a new one: kept only, or followed from the next session of its kind; an old one: saved */
-  S.m.querySelectorAll("[data-ok]").forEach(k=>k.addEventListener("click",()=>{t.zh=nameCap((S.q("[data-tn]").value||"").trim())||defName(t.d);
-    const l=list();if(isNew){t.id="t"+Date.now().toString(36);l.push(t)}else{const i=l.findIndex(x=>x.id===t.id);if(i>=0)l[i]=t;else l.push(t)}
-    if(isNew?k.hasAttribute("data-follow"):following(t))apply(t);else lsSave();S.close();renderAll();okTick();if(done)done(t)}))}
+    if(e.target.closest("[data-tdel]")){drop(t.id);S.close();okTick();if(done)done(null)}});
+  S.q("[data-ok]").addEventListener("click",()=>{t.zh=nameCap((S.q("[data-tn]").value||"").trim())||defName(t.d);const l=list();
+    if(!isNew){const i=l.findIndex(x=>x.id===t.id);if(i>=0)l[i]=t;else l.push(t);if(following(t))apply(t);else lsSave();S.close();renderAll();okTick();if(done)done(t);return}
+    t.id="t"+Date.now().toString(36);
+    const put=i=>{if(i==null)l.push(t);else{drop(l[i].id);l.splice(i,0,t)}lsSave();askFollow(t,done);S.close()};
+    if(l.length<MAX)put(null);else pickSlot(i=>put(i))})}
 /* the save key: with a green tick while this session's content is saved as a template; then it opens that template */
 function saveFrom(sid,done){const had=savedOf(sid);if(had){edit(had,false,done);return}const t=fromSid(sid);if(!t)return;t.zh="";t.src=sid;t.ss=full(sid);edit(t,true,done)}
 const keyHtml=(sid,cls,act)=>{const on=!!savedOf(sid);return '<button type="button" class="mini tplk'+(cls?" "+cls:"")+(on?" saved":"")+'" data-act="'+act+'" data-sid="'+sid+'" aria-label="'+(on?T("已存成训练模板","Saved as a template"):T("存成训练模板","Save as a template"))+'">'+TPL_ICON+'<i class="tplok" aria-hidden="true"></i></button>'};
 /* the saved ones in the starting-template panel: a row each (its day's colour, name, moves), a pen to edit it */
 function rowsHtml(pick){const l=list();if(!l.length)return "";
   return '<span class="tpll">'+l.map(t=>'<span class="tplrw"><button type="button" class="preset tpl'+(pick==="tpl:"+t.id?' on':'')+'" aria-pressed="'+(pick==="tpl:"+t.id)+'" data-pre="tpl:'+t.id+'"><b class="pdk"><i style="background:var(--k'+t.kind+')"></i>'+esc(nameOf(t))+'</b>'
-    +'<span class="muted">'+work(t.ex).map(e=>esc(T(e.name,e.en||e.name))+" "+e.sets+"×"+e.target).join(T("、",", "))+'</span></button>'
+    +'<span class="muted">'+sumOf(t)+'</span></button>'
     +'<button type="button" class="mini" data-tedit="'+t.id+'" aria-label="'+T("改这个模板","Edit this template")+'">'+PEN+'</button>'
     +'<button type="button" class="mini" data-hold data-tgone="'+t.id+'" aria-label="'+T("长按：删掉这个模板","Hold: delete this template")+'">'+ICON.trash+'</button></span>').join("")+'</span>'}
 /* a template deleted (held): gone from the list; a day that followed it keeps its moves */
