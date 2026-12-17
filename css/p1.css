@@ -1496,6 +1496,8 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 @media (prefers-reduced-motion:reduce){.sp-lyr.sync .ly-in p{transition:none;transform:none}}
 /* the move picker: a search box, then the list (practised, then common); typed names narrow it */
 .mpick-mask .sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:min(78dvh,620px)}
+/* pulled down to close: the handle takes a row of its own on top */
+.mpick-mask .sheet.pull{grid-template-rows:auto auto auto minmax(0,1fr)}
 .mpick-mask .mp-q input{height:44px}
 .mpick-mask .mp-list{display:block;gap:0;align-content:start}
 .mp-h{margin:8px 2px 2px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
