@@ -256,7 +256,9 @@ function finishRun(){run.finished=1;clearInterval(clockT);focusStop();const p=ru
     +'<p class="eyebrow">'+LAB(p)+'</p><h2>'+T('练完了','Done')+'</h2>'
     +'<div class="fbrief" id="finBrief">'+finBriefHtml()+'</div></div></div>'
     +'<div class="f-bottom"><button class="mini f-x" data-act="cal" data-d="today" aria-label="'+T('加练','Extra practice')+'">'+ICON.plus+'</button><div class="f-bc"><button class="btn" data-act="fclose">'+T('练完','Finish')+'</button>'
-    +'<p class="f-hint">'+(firstOpen()?T('下一次：','Next: ')+LAB(firstOpen()):T('计划全部完成','Plan complete'))+'</p></div><span class="f-x"></span></div>';
+    +'<p class="f-hint">'+(firstOpen()?T('下一次：','Next: ')+LAB(firstOpen()):T('计划全部完成','Plan complete'))+'</p></div>'
+    /* trained differently from last time: a key to keep today as a template to train from */
+    +(typeof TPL!=="undefined"&&TPL.differs(run.sid)?'<button class="mini f-x ftpl" data-act="ftpl" aria-label="'+T('存成训练模板','Save as a template')+'">'+TPL.icon+'</button>':'<span class="f-x"></span>')+'</div>';
   const fb=$("#finBrief");finFit();fb.addEventListener("click",e=>{if(e.target.closest("[data-act]")||!fb.classList.contains("long"))return;fb.classList.toggle("open");finFit();buzz(6)});
   finRise(earn)}
 /* the G earned rises from the foot of the screen, past the trophy, and fades away (the balance itself isn't shown here:
@@ -286,6 +288,7 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     else if(a==="tick")tickSet();
     else if(a==="addset"){const arr=run.sets[run.ex],l=arr[arr.length-1];if(arr.length>=SET_MAX)return;arr.push({v:l?l.v:run.p.ex[run.ex].target,d:false});run.doc.edited=true;lsSave();run.askFeel=null;SFX.tap();buzz(8);renderFocus(true)}
     else if(a==="fshare"){SFX.tap();finShare()}
+    else if(a==="ftpl"){SFX.tap();TPL.saveFrom(run.sid,t=>{if(t&&b.isConnected){const s=document.createElement("span");s.className="f-x";b.replaceWith(s)}})}
     else if(a==="fmove"){SFX.tap();focusAddMove()}
     else if(a==="rsback")rsBack();
     else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();buzz(8);renderFocus(true)}

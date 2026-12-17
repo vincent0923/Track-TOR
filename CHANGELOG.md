@@ -6,6 +6,20 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.22a] — 2026-12-17
+
+### 新增 / Added
+- 📄 **把一天的训练存成模板**：练完时如果这次的动作或组数和上一次同类训练日不一样，练完页右下角多一个模板键；在日历里点开任何一天，正式训练旁边也有这个键。可以起名字（不起就按日期叫，例如「20261217训练模板」），改每个动作的组数和次数，拿掉不要的动作。存好以后，那个训练日从今天起按这个模板练，引擎接着往上加。存过的模板都在 设定 › 起步模板 的「自定义」里，可以再选，每个模板旁边有改和删（删要长按）的键，多了可以往下滚。
+- 📄 **Save a day's training as a template**: when a session's moves or sets differ from the last one of the same kind, the finish page shows a template key at the bottom right; any day opened from the calendar has it beside the session too. Name it (or leave it to be named by the date), change each move's sets and reps, take moves out. Once saved, that training day follows it from today and the engine builds on it. Saved templates are listed under "Your own" in Settings › Starting template, to pick again; each has an edit key and a delete key (hold), and the list scrolls when it grows long.
+
+### 改动 / Changed
+- 同一个动作，练的时候做了几组、事后又在加练里补了几组，现在算成同一个动作：补的组并进正式训练那一行（例如 9·5·5·4·4），排下一次时也按这一天一共做了几组算。
+- The same move done in the session and again as extra practice that day is now one move: the extra sets join the session's row (e.g. 9·5·5·4·4), and the next session is planned from the day's total.
+- 点专注页上做过的组只是看一眼那组的数，不再撤销；日历里改一天的记录时，切换做没做、删掉一组都改成长按，减到最少不再删组。
+- Tapping a done set on the focus page only shows its count; it no longer undoes it. When editing a day's record, switching a set done / not done and deleting a set now take a hold, and stepping a count down no longer deletes the set.
+
+---
+
 ## [v2.21a] — 2026-12-16
 
 ### 新增 / Added

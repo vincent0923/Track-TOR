@@ -170,7 +170,9 @@ function engPlanSession(kind,hist,sim,base){
   return ex.map(e=>({id:e.id,name:e.name,en:e.en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:e.tempo||null,why:e.why,whyEn:e.whyEn}))}
 function engBaseFor(kind,hist){const pl=state.settings.plan,day=pl&&pl.days&&pl.days.find(d=>d.kind===kind),last=hist[hist.length-1];
   const ld=last&&state.sessions[last.sid].date||"";
-  if(day&&(!last||(pl.from&&ld<=pl.from)))return day.ex.map(e=>Object.assign({},e));
+  /* a day can start over on its own date (a template put on it, js/tpl.js) without the other days starting over */
+  const fr=day&&(day.from||pl.from);
+  if(day&&(!last||(fr&&ld<=fr)))return day.ex.map(e=>Object.assign({},e));
   return last?last.ex:(nextOf(kind)||PROGRAM.find(p=>p.kind===kind)).ex}
 function engStarted(doc){return !!(doc&&(doc.lite||doc.edited||Object.values(doc.sets||{}).some(a=>a.some(x=>x.d))))}
 function engWrite(sid,kind,ex){const m=/-(\d+)$/.exec(sid),day=+m[1];

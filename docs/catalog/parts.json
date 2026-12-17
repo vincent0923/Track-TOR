@@ -708,5 +708,17 @@
    "mfglass",
    "mf-wall"
   ]
+ },
+ "tpl": {
+  "zh": "训练模板",
+  "own": [
+   "tplx",
+   "tplr",
+   "tpls",
+   "tpll",
+   "tplrw",
+   "ftpl"
+  ],
+  "screen": true
  }
 }

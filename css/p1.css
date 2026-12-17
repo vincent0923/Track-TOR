@@ -1721,3 +1721,14 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* the head of a worked-out tile steps its period: a touch area of 44 around the small words */
 .tile .tl[data-act]{position:relative;cursor:pointer}
 .tile .tl[data-act]::after{content:"";position:absolute;inset:-12px -8px}
+/* training-day templates (js/tpl.js): the editor's moves with sets and reps steppers, and the saved ones under
+   "your own" in the starting templates */
+.tplx{display:grid}
+.tplr{padding:8px 0;border-bottom:1px solid var(--line)}
+.tplr .row{align-items:center;gap:8px}
+.tplr .tpls{justify-content:flex-start;margin-top:4px}
+.tpll{display:grid;gap:8px;margin-top:12px}
+.tplrw{display:flex;align-items:center;gap:8px}
+.tplrw .preset{flex:1;min-width:0;padding:8px 12px;background:var(--card)}
+.tplrw .preset .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tplrw .mini{flex:none}

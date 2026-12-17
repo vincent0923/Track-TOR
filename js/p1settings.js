@@ -243,23 +243,29 @@ function openPlan(first){const cur=st().plan,curId=cur?cur.id:(Object.values(sta
     +PRESETS.map(p=>'<button type="button" class="preset'+(p.id===now?' on':'')+(planOwned(p.id)?'':' locked')+'" aria-pressed="'+(p.id===now)+'" data-pre="'+p.id+'"><b>'+T(p.zh,p.en)+(planOwned(p.id)?'':'<span class="pill pprice'+(coinTotal()>=PLAN_G?' ac':'')+'">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="muted">'+T(p.dz,p.de)+'</span><span class="pdays">'+p.days.map(d=>'<i style="background:var(--k'+d.kind+')"></i>'+T(d.zh,d.en)).join("")+'</span></button>').join("")
     /* your own plan: pick how many training days, then put your moves on them */
     +'<div class="preset custom'+(curId==="custom"&&!mine?' on':'')+'"><b>'+T("自定义：用你练过的动作","Your own: the moves you already do")+'</b><span class="muted">'+T("按你以前的组数、次数和时间接着练，一点点加难度，不加新动作。","Carries on from your own sets, reps and times and makes them a little harder each time; no new moves.")+'</span>'
-      +'<span class="cdays">'+[1,2,3].map(n=>'<button type="button" class="chip" data-cust="'+n+'" aria-pressed="'+(curId==="custom"&&cur.days.length===n)+'">'+T(n+" 日",n+(n>1?" days":" day"))+'</button>').join("")+'</span></div>'
+      +'<span class="cdays">'+[1,2,3].map(n=>'<button type="button" class="chip" data-cust="'+n+'" aria-pressed="'+(curId==="custom"&&cur.days.length===n)+'">'+T(n+" 日",n+(n>1?" days":" day"))+'</button>').join("")+'</span>'
+      /* training-day templates kept from a day's training (js/tpl.js): pick one to train from, the pen edits it */
+      +(typeof TPL!=="undefined"?TPL.rowsHtml(pick):'')+'</div>'
     +(cur?'<p class="u-mt4 eyebrow">'+T("训练日的名字","Day names")+'</p><div class="fgrid">'+names+'</div>':''));
   /* with records, a different plan is shown against the training now before it replaces it (planAsk); a first pick,
      with nothing trained yet, just applies, held when it spends G */
   const trained=!first&&Object.values(state.sessions).some(s=>s&&s.done);
   S.m.addEventListener("click",e=>{const c=e.target.closest("[data-cust]");if(c){S.close();setTimeout(()=>openCustom(+c.dataset.cust,first),250);return}
+    const tg=e.target.closest("[data-tgone]");if(tg){const r=tg.closest(".tplrw");TPL.drop(tg.dataset.tgone);if(pick==="tpl:"+tg.dataset.tgone)pick=now;SFX.tap();buzz([10,30,10]);if(r)growBox(r.parentNode,()=>r.remove());okTick();return}
+    const te=e.target.closest("[data-tedit]");if(te){const t=TPL.byId(te.dataset.tedit);if(!t)return;S.close();setTimeout(()=>TPL.edit(t,false),250);return}
     /* a tap only marks the pick; nothing changes until the save key, and closing with × keeps everything as it was */
     const b=e.target.closest("[data-pre]");if(!b)return;const id=b.dataset.pre;
-    if(id!==curId&&id!=="free"&&id!=="_now"&&!planOwned(id)&&coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
+    if(id!==curId&&id!=="free"&&id!=="_now"&&!id.startsWith("tpl:")&&!planOwned(id)&&coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
     pick=id;S.m.querySelectorAll("[data-pre]").forEach(x=>{const on=x.dataset.pre===pick;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});
     const ok=S.q("[data-ok]");if(ok){if(pick!==now&&!trained&&!first)ok.setAttribute("data-hold","");else ok.removeAttribute("data-hold")}buzz(8)});
-  const apply=()=>{if(pick==="free"){setFreePlan();S.close();renderAll();toast(T("起步模板：自由练","Template: free training"));return}
+  const apply=()=>{if(pick.startsWith("tpl:")){const t=TPL.byId(pick.slice(4));if(t){TPL.apply(t);S.close();renderAll();toast(T("起步模板：","Template: ")+TPL.name(t))}return}
+    if(pick==="free"){setFreePlan();S.close();renderAll();toast(T("起步模板：自由练","Template: free training"));return}
     const p=PRESETS.find(x=>x.id===pick);
     if(!planOwned(pick)){if(coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
       st().buys=(st().buys||[]).concat([{id:"plan:"+pick,g:PLAN_G,d:today()}]);if(typeof celebrate==="function")celebrate(6,1)}
     setPlan(pick);S.close();renderAll();toast(T("起步模板：","Template: ")+T(p.zh,p.en))};
   if(S.q("[data-ok]"))S.q("[data-ok]").addEventListener("click",()=>{
+    if(pick.startsWith("tpl:")){apply();return}
     if(pick!==now&&(pick!=="free"||cur)){if(trained)planAsk(pick,apply);else apply();return}
     const pl=st().plan;if(pl)S.m.querySelectorAll("[data-dn]").forEach(i=>{const d=pl.days.find(x=>x.kind===i.dataset.dn),v=i.value.trim();if(d&&v){if(LANG==="en")d.en=v;else d.zh=v}});
     if(!pl&&!first)setPlan("cyclist");lsSave();S.close();renderAll();okTick()})}
