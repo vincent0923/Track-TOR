@@ -146,5 +146,6 @@
 :root[data-theme="braun"][data-gloss][data-gloss] .calpill:not([style*="muted"]){background:var(--grain-c),linear-gradient(90deg,color-mix(in srgb,var(--kc) 30%,#E2DFD3),color-mix(in srgb,var(--kc2,var(--kc)) 30%,#E2DFD3));background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal}
 /* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
 :root[data-theme="braun"][data-mode="light"][data-mode]{--muted:#6E6B62;--bad:#BE400C}
-/* the i on the dark training card sits on a light key: it stays dark like the key's other marks */
-:root[data-theme="braun"] .dark .hdisc.circ:not(#x){--circ-ink:#282622}
+/* the i on the dark training and goal cards: a disc of the card's own black with a light i, so it melts into the
+   card as it does in every other theme (not the light key of the page) */
+:root[data-theme="braun"] .dark .hdisc.circ:not(#x){--circ-bg:radial-gradient(circle at 45% 40%,#2E2C27 0%,#1F1E1A 100%);--circ-bg-size:initial;--circ-border:0;--circ-ink:#F2F0E8;--circ-shadow:0 0 0 1px rgba(255,255,255,.06);--circ-emb:none}
