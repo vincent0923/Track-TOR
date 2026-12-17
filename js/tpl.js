@@ -38,7 +38,8 @@ const following=t=>{const pl=state.settings.plan;return !!(pl&&pl.days&&pl.days.
 function edit(t0,isNew,done){const t=JSON.parse(JSON.stringify(t0));
   const S=p1Sheet(isNew?T("存成训练模板","Save as a template"):T("训练模板","Template"),
     '<label class="flabel">'+T("名字","Name")+'<input data-tn maxlength="20" value="'+esc(t.zh||"")+'" placeholder="'+esc(defName(t.d))+'"></label><div class="tplx"></div>',
-    (isNew?'':'<button class="btn ghost recsave" type="button" data-hold data-tdel aria-label="'+T("删掉这个模板（长按）","Delete this template (hold)")+'">'+ICON.trash+'</button>')
+    isNew?'<button class="btn ghost recsave tplgo" type="button" data-ok data-keep>'+T("只存起来","Just keep it")+'</button><button class="btn recsave tplgo" type="button" data-ok data-follow>'+T("以后照它练","Train by it")+'</button>'
+    :'<button class="btn ghost recsave" type="button" data-hold data-tdel aria-label="'+T("删掉这个模板（长按）","Delete this template (hold)")+'">'+ICON.trash+'</button>'
     +'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button>');
   const box=S.q(".tplx"),step=e=>e.unit==="秒"?5:1,u=e=>e.unit==="个"?"":" "+U(e.unit);
   const sed=(i,k,v,lab)=>'<span class="sed on"><button type="button" data-tv="'+i+'" data-k="'+k+'" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n" aria-label="'+lab+'">'+v+'</span><button type="button" data-tv="'+i+'" data-k="'+k+'" data-d="1" aria-label="'+T("加","More")+'">+</button></span>';
@@ -51,9 +52,10 @@ function edit(t0,isNew,done){const t=JSON.parse(JSON.stringify(t0));
     const r=e.target.closest("[data-tx]");if(r){t.ex.splice(+r.dataset.tx,1);SFX.tap();buzz([10,30,10]);growBox(box,paint);return}
     if(e.target.closest("[data-tdel]")){const l=list(),i=l.findIndex(x=>x.id===t.id);if(i>=0)l.splice(i,1);
       const pl=state.settings.plan;if(pl&&pl.days)pl.days.forEach(d=>{if(d.tpl===t.id)delete d.tpl});lsSave();S.close();okTick();if(done)done(null)}});
-  S.q("[data-ok]").addEventListener("click",()=>{t.zh=nameCap((S.q("[data-tn]").value||"").trim())||defName(t.d);
+  /* a new one: kept only, or followed from the next session of its kind; an old one: saved */
+  S.m.querySelectorAll("[data-ok]").forEach(k=>k.addEventListener("click",()=>{t.zh=nameCap((S.q("[data-tn]").value||"").trim())||defName(t.d);
     const l=list();if(isNew){t.id="t"+Date.now().toString(36);l.push(t)}else{const i=l.findIndex(x=>x.id===t.id);if(i>=0)l[i]=t;else l.push(t)}
-    if(isNew||following(t))apply(t);else lsSave();S.close();renderAll();okTick();if(done)done(t)})}
+    if(isNew?k.hasAttribute("data-follow"):following(t))apply(t);else lsSave();S.close();renderAll();okTick();if(done)done(t)}))}
 /* the save key: with a green tick while this session's content is saved as a template; then it opens that template */
 function saveFrom(sid,done){const had=savedOf(sid);if(had){edit(had,false,done);return}const t=fromSid(sid);if(!t)return;t.zh="";t.src=sid;t.ss=full(sid);edit(t,true,done)}
 const keyHtml=(sid,cls,act)=>{const on=!!savedOf(sid);return '<button type="button" class="mini tplk'+(cls?" "+cls:"")+(on?" saved":"")+'" data-act="'+act+'" data-sid="'+sid+'" aria-label="'+(on?T("已存成训练模板","Saved as a template"):T("存成训练模板","Save as a template"))+'">'+TPL_ICON+'<i class="tplok" aria-hidden="true"></i></button>'};

@@ -720,7 +720,8 @@
    "ftpl",
    "tplk",
    "tplok",
-   "dtpl"
+   "dtpl",
+   "tplgo"
   ],
   "screen": true
  }
