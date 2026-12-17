@@ -135,13 +135,14 @@ function openRecord(key,date,done){
     +'<h3><span>'+esc(def.name)+'</span><button class="mini" type="button" data-close aria-label="'+T("取消","Cancel")+'">'+CLOSE_ICON+'</button></h3>'
     +'<div class="form-body"><label class="flabel">'+T("日期","Date")+'<input id="recDate" type="date" value="'+(date||today())+'" max="'+today()+'"></label>'
     +'<label class="flabel">'+esc(def.name)+'（'+def.unit+'）<input id="recVal" type="number" inputmode="'+def.mode+'" min="0" step="'+def.step+'" placeholder="'+esc(def.hint)+'"></label><p class="recerr" id="recErr" role="alert" hidden></p></div>'
-    +'<div class="row" style="justify-content:flex-end"><button class="btn recsave" type="button" data-recsave aria-label="'+T("保存并关闭","Save and close")+'">'+SAVE_ICON+'</button></div></div>';
+    +'<div class="row u-g8" style="justify-content:flex-end"><button class="btn ghost recsave" type="button" data-recdel data-hold hidden aria-label="'+T("删掉这天的记录（长按）","Delete this day's entry (hold)")+'">'+ICON.trash+'</button><button class="btn recsave" type="button" data-recsave aria-label="'+T("保存并关闭","Save and close")+'">'+SAVE_ICON+'</button></div></div>';
   document.body.appendChild(m);
   const dateEl=m.querySelector("#recDate"),valEl=m.querySelector("#recVal");
   /* the main exercise's hand-logged number: metrics.pullups for pull-ups, metrics.gm[id] for any other move */
   const gm=key==="pullups"&&mainEx().id!=="pullup"?mainEx().id:null;
   const getV=r=>!r?null:gm?(r.gm&&r.gm[gm]):key==="weight"?(r.weight??r.weightC):r[key];
-  const load=()=>{const r=state.metrics[dateEl.value],v=getV(r);valEl.value=v!=null?v:""};
+  const delBtn=m.querySelector("[data-recdel]");
+  const load=()=>{const r=state.metrics[dateEl.value],v=getV(r);valEl.value=v!=null?v:"";delBtn.hidden=v==null};
   load();dateEl.addEventListener("change",load);
   m.querySelector("[data-close]").addEventListener("click",()=>m.remove());
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});m.addEventListener("click",e=>{if(e.target===m&&armed)m.remove()});
@@ -157,6 +158,10 @@ function openRecord(key,date,done){
     else if(v!=null)saveMetric(date,{[key]:v});
     else if(r&&r[key]!=null){delete r[key];if(Object.keys(r).every(k=>k==="date"))delete state.metrics[date];lsSave()}
     m.remove();renderAll();if(done)done();okTick()});
+  /* a day already logged can be deleted outright (a hold, as it loses a record); weight also drops the synced reading */
+  holdBind(delBtn,()=>{const date=dateEl.value||today(),r=state.metrics[date];if(!r)return;
+    if(gm){if(r.gm){delete r.gm[gm];if(!Object.keys(r.gm).length)delete r.gm}}else{delete r[key];if(key==="weight")delete r.weightC}
+    if(Object.keys(r).every(k=>k==="date"))delete state.metrics[date];lsSave();m.remove();renderAll();if(done)done();okTick()});
   check();valEl.focus();
 }
 

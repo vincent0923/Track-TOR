@@ -1075,15 +1075,15 @@ function deltaOf(m,pts,days,bare){days=days==null?30:days;if(pts.length<2)return
   const sp=spanOf(days||dnum(today())-pts[0].x+1),span=T(sp.zh,sp.en);
   const d=last.y-ref.y;if(Math.abs(d)<(m.dec?.05:.5))return '<span class="td muted">'+(bare?T('持平','Flat'):span+T(' 持平',' flat'))+'</span>';
   const good=(d>0)===!!m.up;return '<span class="td" style="color:'+(good?"var(--good)":"var(--bad)")+'">'+(d>0?"↑ ":"↓ ")+Math.abs(d).toFixed(m.dec)+' '+m.unit+(bare?'':' · '+span)+'</span>'}
-/* privacy: a tap on the goal card's head flips it; the back shows BMI and waist-to-height instead of weight and
-   waist (same rings, same progress), so the page can be shown or shared; remembered in PK+"priv" */
-let goalPriv=false;try{goalPriv=localStorage.getItem(PK+"priv")==="1"}catch(e){}
+/* the words under a ring: a tap steps through what they show (waist: now, change, waist-to-height; weight: now,
+   change, BMI; fat: kilograms lost, points of body fat), remembered per goal in PK+"gview"; sharing draws what shows */
+/* an eye shut: the board's privacy switch (js/board.js) */
 const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-3.2 4.2M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 4.6-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
-function goalFlip(){const sc=$(".goalcard");if(!sc){goalPriv=!goalPriv;return}SFX.tap();buzz(8);const D=FLIP_DIR;
-  const out="transform .2s cubic-bezier(.4,0,1,1)";sc.style.transition=out;sc.style.transform="perspective(1000px) rotateY("+90*D+"deg)";
-  setTimeout(()=>{goalPriv=!goalPriv;try{localStorage.setItem(PK+"priv",goalPriv?"1":"0")}catch(e){}
-    const k=document.createElement("div");k.innerHTML=goalsHtml();const n=k.firstElementChild;n.style.transition="none";n.style.transform="perspective(1000px) rotateY("+(-90*D)+"deg)";sc.replaceWith(n);goalHolds(n);n.querySelectorAll("circle.rv").forEach(c=>c.style.strokeDashoffset=c.dataset.off);
-    void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.transform=""},520)},200)}
+let goalView={};try{goalView=JSON.parse(localStorage.getItem(PK+"gview")||"{}")||{}}catch(e){}
+function goalStep(b){let vs;try{vs=JSON.parse(b.dataset.gvs||"[]")}catch(e){return}if(vs.length<2)return;const k=b.dataset.gk,i=((goalView[k]||0)+1)%vs.length;
+  goalView[k]=i;try{localStorage.setItem(PK+"gview",JSON.stringify(goalView))}catch(e){}SFX.tap();buzz(6);
+  const w=b.querySelector(".gtx");if(!w)return;w.querySelector(".gn").textContent=vs[i][0];w.querySelector(".gv").innerHTML=vs[i][1];
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)w.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:220,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* the average daily deficit over the last 7 days with a food log (yesterday back; null with none logged) */
 function gapAvg7(){const to=ymdAdd(today(),-1),k=[];for(let i=6;i>=0;i--){const g=dietGapOf(ymdAdd(to,-i));if(g!=null)k.push(g)}
   return k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length):null}
@@ -1098,12 +1098,20 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   const hm=(+st.h||0)/100;
   /* a goal with no target isn't a goal: its ring is left out */
   const GS=G.filter(g=>g.tg);
-  if(goalPriv){G[1].n=T("腰高比","WHtR");G[1].show=G[1].cur!=null&&hm?(G[1].cur/(hm*100)).toFixed(2):"–";G[2].n="BMI";G[2].show=G[2].cur!=null&&hm?(G[2].cur/hm/hm).toFixed(1):"–"}
-  return '<section class="'+(GS.length?'dark ':'card ')+'goalcard'+(goalPriv?' priv':'')+'"><div class="row ghead" data-act="gpriv" role="button" tabindex="0" aria-pressed="'+goalPriv+'" aria-label="'+T('隐私模式','Privacy mode')+'"><p class="eyebrow sp">'+T('目标','Goals')+'<span class="hdots"><i'+(goalPriv?'':' class="on"')+'></i><i'+(goalPriv?' class="on"':'')+'></i></span>'+gestHtml(1)+'</p>'+(goalPriv?'<span class="gpriv">'+EYE_OFF+'</span>':'')+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="mini gnone" type="button" aria-label="'+T('设目标','Set goals')+'">'+ICON.plus+'</button>')+GS.map(g=>{
+  /* what each ring's words can show, in tap order: [name, value] */
+  const chg=g=>g.cur!=null&&g.start!=null?(Math.abs(g.cur-g.start)<.05?T('持平','Flat'):(g.cur<g.start?'↓':'↑')+Math.abs(g.cur-g.start).toFixed(1)+' '+g.u):"–",
+    now=g=>g.cur==null?"–":g.cur+" "+g.u;
+  const b=bfSeries(),fkg=gap?arrV(-gap.s/7700,2,"kg"):"–",fpc=b.length>1?arrV(b[b.length-1].y,2,"%"):"–";
+  G[0].vs=[[G[0].n,now(G[0])]];
+  G[1].vs=[[G[1].n,now(G[1])],[G[1].n,chg(G[1])]].concat(hm&&G[1].cur!=null?[[T("腰高比","WHtR"),(G[1].cur/(hm*100)).toFixed(2)]]:[]);
+  G[2].vs=[[G[2].n,now(G[2])],[G[2].n,chg(G[2])]].concat(hm&&G[2].cur!=null?[["BMI",(G[2].cur/hm/hm).toFixed(1)]]:[]);
+  G[3].vs=st.fatv==="pct"?[[T("体脂率","Body fat"),fpc],[T("减脂","Fat loss"),fkg]]:[[T("减脂","Fat loss"),fkg],[T("体脂率","Body fat"),fpc]];
+  return '<section class="'+(GS.length?'dark ':'card ')+'goalcard"><div class="row ghead"><p class="eyebrow sp">'+T('目标','Goals')+'</p>'+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="mini gnone" type="button" aria-label="'+T('设目标','Set goals')+'">'+ICON.plus+'</button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
-    return '<button data-pshow data-act="goal"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
-      +'<span><span class="gn">'+g.n+'</span><br><span class="gv n"'+(g.k==="waist"||g.k==="weight"?' data-priv="'+(g.cur!=null&&g.start!=null?(Math.abs(g.cur-g.start)<.05?T('持平','Flat'):(g.cur<g.start?'↓':'↑')+Math.abs(g.cur-g.start).toFixed(1)+' '+g.u):'–')+'"':'')+'>'+(g.show!=null?g.show:g.cur==null?"–":g.cur+" "+g.u)+'</span></span></button>'}).join("")+'</div></section>'}
+    const vi=Math.min(goalView[g.k]||0,g.vs.length-1),v=g.vs[vi];
+    return '<button data-pshow data-act="goal" data-gk="'+g.k+'" data-gvs="'+esc(JSON.stringify(g.vs))+'"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
+      +'<span class="gtx"><span class="gn">'+v[0]+'</span><br><span class="gv n">'+v[1]+'</span></span></button>'}).join("")+'</div></section>'}
 /* tiles: long-press one to edit (drag to reorder, × to hide; the floating + brings hidden ones back, ✓ finishes).
    settings.tiles = {order:[k…], hidden:[k…]}; a COROS item switched off in sync settings stays hidden too. */
 let tileEdit=false,tileSnap=null;
@@ -1721,9 +1729,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="arradd"){const id=b.dataset.arr,{hidden}=arrList(id);openSheet('<div class="sh-h"><h3>'+T('加回卡片','Add a card back')+'</h3></div><div class="setlist">'+hidden.map(m=>'<button class="opt" data-act="arrshow" data-arr="'+id+'" data-k="'+m.k+'"><span class="sp">'+T(m.zh,m.en)+'</span>'+ICON.plus+'</button>').join("")+'</div>')}
   else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();ARR[id].render()}
   else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)ARR[id].render()}
-  else if(a==="gpriv"){goalFlip()}
-  /* only the ring itself (circle and inside) opens anything; the words under it are part of the card's swipe area */
-  else if(a==="goal"){if(Date.now()-goalHeld<800)return;if(b.querySelector(".ring")&&!e.target.closest(".ring"))return;if(b.dataset.rec)openRecord(b.dataset.rec);else bridge("goals")}
+  /* only the ring itself (circle and inside) opens anything; a tap on the words under it steps what they show */
+  else if(a==="goal"){if(Date.now()-goalHeld<800)return;if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}if(b.dataset.rec)openRecord(b.dataset.rec);else bridge("goals")}
   else if(a==="coins")coinSheet(false);
   else if(a==="shop"){const up=b.closest("#sheet")?CUR_SHEET:null;coinSheet(true);SHEET_UP=up}
   else if(a==="go"){if(b.closest("#sheet")&&CUR_SHEET){const cur=CUR_SHEET,up=SHEET_UP;P1_BACK=()=>{cur();SHEET_UP=up}}bridge(b.dataset.to)}
