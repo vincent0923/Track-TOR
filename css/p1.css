@@ -45,8 +45,8 @@ h1,h2,h3,p{margin:0}
 .syncdot.ok{background:var(--ac);box-shadow:0 0 0 3px var(--ac-soft)}
 
 /* surfaces */
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow),var(--lit);padding:16px;margin-bottom:12px;position:relative}
-.dark{background:var(--dark);border:1px solid var(--dark-line);border-radius:24px;box-shadow:var(--shadow);color:var(--on-dark,#fff);padding:16px;margin-bottom:12px;position:relative;overflow:hidden;
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow),var(--lit);padding:16px;margin-bottom:16px;position:relative}
+.dark{background:var(--dark);border:1px solid var(--dark-line);border-radius:24px;box-shadow:var(--shadow);color:var(--on-dark,#fff);padding:16px;margin-bottom:16px;position:relative;overflow:hidden;
   --muted:rgba(255,255,255,.55);--sub:rgba(255,255,255,.08)}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--sub);white-space:nowrap}
 .pill.ac{background:var(--ac-soft);color:var(--ac-text)}
@@ -136,7 +136,7 @@ h1,h2,h3,p{margin:0}
 .goals4 button{display:grid;justify-items:center;gap:8px}
 .goals4 .gn{font-size:12px;font-weight:600;color:var(--muted)}
 .goals4 .gv{font-size:12px;font-weight:700;margin-top:-4px}
-.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow),var(--lit);padding:16px;text-align:left;display:grid;gap:2px;min-width:0;transition:transform .25s var(--spring)}
 .tile:active{transform:scale(.97)}
 .tile.wide{grid-column:1/-1}
@@ -594,7 +594,7 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 /* the deck (after codefronts "classic deck"): the cards behind sit square, each one a small step further right and
    down, a shade deeper, with a thin hard edge below, so the stack reads as having thickness; a finger on the top card
    spreads the deck a little */
-.fstack{position:relative;margin-bottom:calc(14px + var(--n,0)*6px)}
+.fstack{position:relative;margin-bottom:calc(16px + var(--n,0)*6px)}
 .fs-peek{position:absolute;inset:0;z-index:0;padding:0;background:none;border:0}
 .fs-peek i{position:absolute;inset:0;border-radius:24px;background:color-mix(in srgb,var(--card) 90%,var(--ink));border:1px solid var(--line);
   box-shadow:0 2px 0 var(--line),0 12px 24px -16px rgba(0,0,0,.45);transform:translate(calc(var(--i)*4px),calc(var(--i)*6px));transition:transform .4s cubic-bezier(.3,.9,.3,1)}
@@ -933,7 +933,7 @@ html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
 /* in the app: the still blurred picture of the page (js/p1.js dimShot) stands in for the live layers while a panel is open */
 #dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) left top/100% 100% no-repeat;display:none}
 html.snap #dimShot{display:block}
-html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot){visibility:hidden;filter:none!important}
+html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot):not(.fpsm){visibility:hidden;filter:none!important}
 /* …and the start key: a soft swell and a glow in the cover's colour (scale/filter, so the skins' own transforms stay) */
 html.groove .hero .hgo{animation:grooveKey calc(var(--beat,.52s) * 2) ease-in-out infinite;animation-delay:var(--bd,0s);will-change:transform}
 @keyframes grooveKey{0%,50%{transform:scale(1.024)}25%,75%,100%{transform:none}}

@@ -9,7 +9,7 @@
 
 @media (min-width:600px){
   .wrap{max-width:min(980px,100%);padding-left:calc(20px + env(safe-area-inset-left));padding-right:calc(20px + env(safe-area-inset-right))}
-  .dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:start}
+  .dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}
   .bento{grid-template-columns:repeat(4,minmax(0,1fr))}
   .bento .tile.wide{grid-column:span 2}
 }

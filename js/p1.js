@@ -1580,25 +1580,34 @@ function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=
 const VIEWS={train:()=>renderTrainView(),diet:()=>renderDietView(),prog:()=>renderProgView()},VPRE={};let VDV=0,VAT=0;
 (function(){const ls=window.lsSave;if(typeof ls==="function")window.lsSave=function(){VDV++;return ls.apply(this,arguments)};
   const ra=window.renderAll;window.renderAll=function(){VDV++;return ra.apply(this,arguments)}})();
-function viewsAhead(){clearTimeout(VAT);VAT=setTimeout(()=>{const go=()=>{if(typeof run!=="undefined"&&run)return;dockTabs().forEach(b=>{const v=b.dataset.v;if(v!==cur&&VPRE[v]!==VDV&&VIEWS[v]){try{VIEWS[v]();VPRE[v]=VDV;const el=$("#v-"+v);if(el){el.classList.add("warm");void el.offsetHeight;el.classList.remove("warm")}}catch(e){}}})};
-  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else go()},400)}
+/* one tab per quiet moment, never while a finger is down or just after (a swipe, a scroll), nor while a panel or
+   the focus page is up; a busy moment tries again a little later */
+let VTOUCH=0;const VFAIL={};addEventListener("touchstart",()=>{VTOUCH=Date.now()},{passive:true,capture:true});addEventListener("touchend",()=>{VTOUCH=Date.now()},{passive:true,capture:true});
+function viewsAhead(){clearTimeout(VAT);VAT=setTimeout(()=>{const go=d=>{const quiet=Date.now()-VTOUCH>900&&!(typeof run!=="undefined"&&run)&&!$("#sheet").classList.contains("on")&&!document.querySelector(".mask");
+    if(!quiet||(d&&d.timeRemaining&&d.timeRemaining()<8)){viewsAhead();return}
+    const b=dockTabs().find(b=>{const v=b.dataset.v;return v!==cur&&VPRE[v]!==VDV&&VFAIL[v]!==VDV&&VIEWS[v]});if(!b)return;const v=b.dataset.v;
+    try{VIEWS[v]();VPRE[v]=VDV;const el=$("#v-"+v);if(el){el.classList.add("warm");void el.offsetHeight;el.classList.remove("warm")}}catch(e){VFAIL[v]=VDV}viewsAhead()};
+  if(window.requestIdleCallback)requestIdleCallback(go);else go()},900)}
 document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockEdClick(e);return}if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);show(b.dataset.v,true)}});
 /* a sideways swipe on a page goes to the tab beside it (left: the next one). The page follows the finger a little
    (a third, rubber-banded at the ends; transform only); it changes only past a third of the screen, or a quick flick past 64 px, and
    only when the swipe is clearly sideways (twice as far across as down). Not from anything that swipes or drags
    itself: the top card of a stack (training cards, calendar; its peeks and the gaps between cards do swipe), flip cards, bricks, charts, knobs, the music bar, the dock, fields, sideways
-   scrollers; not with a panel open, in the focus page or while arranging cards */
+   scrollers; not with a panel open, in the focus page or while arranging cards. Whether the finger is on a sideways
+   scroller is asked only once a swipe turns out sideways (reading styles at every touch cost frames) */
 (function(){let st=null;const NO=".fstack>.fs-top,.bricks,.chart,.tchart,.mchart,.knob,.dock,#mini,.goals4,input,textarea,select,[data-noswipe],.feelbar";
   const flipCard=t=>{const c=t.closest(".hcard,.goalcard,.mcard,#gapCard");return c&&c.querySelector(".gflip")};
   const scroller=t=>{for(let e=t;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if((o==="auto"||o==="scroll")&&e.scrollWidth>e.clientWidth+2)return true}return false};
   const view=()=>document.querySelector(".view.on");
+  /* the empty page around the cards: below the last one, beside and between the music bar and the dock */
+  const bare=t=>t===document.body||t===document.documentElement||t.matches("main,.wrap");
   const busy=()=>(typeof run!=="undefined"&&run)||$("#sheet").classList.contains("on")||document.querySelector(".mask")||(typeof arrEdit!=="undefined"&&arrEdit)||(dockEd&&dockEd.on);
   const reset=(v,anim)=>{if(!v)return;v.style.transition=anim?"transform .35s var(--spring)":"";v.style.transform="";setTimeout(()=>{v.style.transition="";v.style.willChange=""},anim?360:0)};
   addEventListener("touchstart",e=>{st=null;if(e.touches.length!==1||busy())return;const t=e.target;const y=e.touches[0].clientY,top=t.closest&&t.closest(".fstack>.fs-top"),edge=top&&typeof fsEdge==="function"&&fsEdge(top,y);
-    if(!t.closest||!(t.closest(".view.on")||t.closest(".hdr,header"))||(t.closest(NO)&&!edge)||flipCard(t)||scroller(t))return;
-    st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0}},{passive:true});
+    if(!t.closest||!(t.closest(".view.on")||t.closest(".hdr,header")||bare(t))||(t.closest(NO)&&!edge)||flipCard(t))return;
+    st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0,el:t}},{passive:true});
   addEventListener("touchmove",e=>{if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
-    if(!st.lock){if(Math.abs(dx)<12&&Math.abs(dy)<12)return;st.lock=Math.abs(dx)>Math.abs(dy)*2?"x":"y";if(st.lock==="y"){st=null;return}}
+    if(!st.lock){if(Math.abs(dx)<12&&Math.abs(dy)<12)return;st.lock=Math.abs(dx)>Math.abs(dy)*2?"x":"y";if(st.lock==="y"||scroller(st.el)){st=null;return}}
     st.dx=dx;const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),end=(dx<0&&i>=tabs.length-1)||(dx>0&&i<=0),v=view();
     if(v){if(!v.style.willChange)v.style.willChange="transform";v.style.transition="none";v.style.transform="translate3d("+(end?dx/8:dx/3).toFixed(1)+"px,0,0)"}},{passive:true});
   addEventListener("touchend",()=>{if(!st||st.lock!=="x"){st=null;return}const dx=st.dx,ms=Date.now()-st.t,v=view();st=null;

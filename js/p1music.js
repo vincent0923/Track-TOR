@@ -150,14 +150,19 @@ function frLayers(c,song){const L=[],q=u=>"url('"+esc(u)+"')";
 const MD_K="tracktor-md-covers";
 /* a cover the phone's own player handed over (a data: picture, js/sysmusic.js): shrunk to 480 px first (sharp on
    a CD case or a sleeve, small enough that a handful fit in storage) and survive a restart */
-function frCoverData(u){if(!/^data:image\//.test(u||"")||frCoverData.last===u)return;frCoverData.last=u;const im=new Image();
+/* the phone's player hands over a 480 px jpeg already: kept as it is (decoding and encoding it again cost a frame or
+   more on every song change); anything else is scaled down first */
+function frCoverData(u){if(!/^data:image\//.test(u||"")||frCoverData.last===u)return;frCoverData.last=u;if(/^data:image\/jpeg/.test(u)&&u.length<160000){frCovers(u);return}const im=new Image();
   im.onload=()=>{try{const c=document.createElement("canvas"),k=Math.min(1,480/Math.max(im.naturalWidth,im.naturalHeight,1));c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);frCovers(c.toDataURL("image/jpeg",.8))}catch(e){}};im.src=u}
 function frCovers(u,keep){if(typeof MD_COVERS==="undefined"||!u||!/^(https:|data:image\/)/.test(u)||MD_COVERS.some(m=>m.src===u))return;const im=new Image();if(/^https:/.test(u))im.crossOrigin="anonymous";
   const drop=()=>{const i=MD_COVERS.indexOf(im);if(i>=0)MD_COVERS.splice(i,1);frCoversSave()};im.onerror=drop;
   /* the tiny copies kept before (96 px) look blurred beside the others: let them go */
   if(/^data:/.test(u))im.onload=()=>{if(Math.max(im.naturalWidth,im.naturalHeight)<200)drop()};im.src=u;MD_COVERS.push(im);if(MD_COVERS.length>24)MD_COVERS.shift();if(keep!==false)frCoversSave()}
-function frCoversSave(){try{const L=MD_COVERS.map(m=>m.src),d=L.filter(x=>/^data:/.test(x)).slice(-8);localStorage.setItem(MD_K,JSON.stringify(L.filter(x=>/^https:/.test(x)||d.includes(x))))}catch(e){}}
+/* written once things are quiet: the list carries a few pictures, and writing it while a song changes or a page
+   slides cost frames */
+let FRC_T=0;function frCoversSave(){clearTimeout(FRC_T);FRC_T=setTimeout(()=>{const go=frCoversWrite;if(window.requestIdleCallback)requestIdleCallback(go,{timeout:8000});else go()},1500)}
+function frCoversWrite(){try{const L=MD_COVERS.map(m=>m.src),d=L.filter(x=>/^data:/.test(x)).slice(-8);localStorage.setItem(MD_K,JSON.stringify(L.filter(x=>/^https:/.test(x)||d.includes(x))))}catch(e){}}
 try{(JSON.parse(localStorage.getItem(MD_K)||"[]")||[]).forEach(u=>frCovers(u,false))}catch(e){}
 /* each channel's last song cover (tracktor-fr-art), shown on its card in the channel list; a station that never
    names its songs keeps its drawn card */
