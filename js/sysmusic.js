@@ -37,6 +37,7 @@ const sysBM=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plu
 const sysOn=()=>IN_APP&&spMode()==="sys"&&!!sysBM();
 function sysIdle(msg){const pr=sysApp(sysPref());
   SP.st={title:msg||(pr?pr.app:T("没有在放的歌","Nothing playing")),artist:SYS.granted?T("点 ▶ 开始播放","Tap ▶ to play"):T("点这里，允许薄g 看到正在放的歌","Tap to let bG see what's playing"),art:"",dur:0,pos:0,playing:false,vol:70,device:pr?pr.app:"",ctx:"",shuf:false,rep:"off",id:""};SYS.pkg=pr?pr.pkg:null;SP.at=Date.now()}
+/* a song change arrives as a few events at once (title, cover, playing): drawn once, 80 ms after the first */
 function sysApply(np){
   if(np&&sysSkip(np.pkg))np=null;
   if(!np){sysIdle()}
@@ -47,7 +48,7 @@ function sysApply(np){
   SP.at=Date.now();spPaint();if(SP.view==="player"&&document.querySelector(".sheet.on .sp-full"))spPaintSheet()}
 async function sysStart(){const bm=sysBM();sysIdle();spPaint();SYS.players=null;await sysPlayers();
   try{const r=await bm.watch({pref:sysPref()||undefined});SYS.granted=!!r.granted}catch(e){SYS.granted=false}
-  if(!SYS.hooked&&SYS.granted){SYS.hooked=true;bm.addListener("media",e=>{if(SP.sys)sysApply(e&&e.np)})}
+  if(!SYS.hooked&&SYS.granted){SYS.hooked=true;bm.addListener("media",e=>{if(!SP.sys)return;SYS.next=e&&e.np;if(SYS.evT)return;SYS.evT=setTimeout(()=>{SYS.evT=0;if(SP.sys)sysApply(SYS.next)},80)})}
   try{const n=await bm.now({pref:sysPref()||undefined});SYS.granted=!!n.granted;sysApply(n.np)}catch(e){sysIdle()}
   /* the phone asked again every few seconds and on coming back: a change the player's events didn't bring (a new
      session taking over, events lost while the app slept) still shows */

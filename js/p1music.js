@@ -84,7 +84,10 @@ function spOpenApp(then){SP.pending={f:then,at:Date.now()};location.href="spotif
 async function spResume(){const p=SP.pending;SP.pending=null;if(!p||Date.now()-p.at>120000)return;
   try{const j=await spApi("/me/player");if(j&&j.is_playing){spPull();return}}catch(e){}p.f()}
 async function spPhoneWait(){for(let i=0;i<(IN_APP?12:5);i++){const ph=await spPhone();if(ph)return ph;await new Promise(r=>setTimeout(r,800))}return null}
-async function spCmd(kind,back){const s=SP.st;buzz(8);spwWake();if(typeof SFX!=="undefined")SFX.tap();
+/* changing songs goes at most once every 0.3 s: a burst of taps or swipes made the phone redraw the bar, the cover and
+   the lyrics for every song it skipped past */
+const SP_SKIP_MS=300;
+async function spCmd(kind,back){if(/^(next|prev)$/.test(kind)){const n=Date.now();if(n-(spCmd.at||0)<SP_SKIP_MS)return;spCmd.at=n}const s=SP.st;buzz(8);spwWake();if(typeof SFX!=="undefined")SFX.tap();
   if(SP.sys){sysCmd(kind);return}
   if(SP.free){if(kind==='shuf'||kind==='rep')return;frCmd(kind);return}if(kind==='chprev'||kind==='chnext')return;
   if(kind==="shuf"||kind==="rep"){if(!s)return;if(kind==="shuf"){if(s.smart){s.smart=false;s.shuf=true}s.shuf=!s.shuf;try{localStorage.setItem(SP_K+"-shuf",s.shuf?"1":"0")}catch(e){}}else s.rep={off:"context",context:"track",track:"off"}[s.rep||"off"];
