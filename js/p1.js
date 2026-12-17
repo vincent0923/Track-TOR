@@ -381,6 +381,8 @@ function planNote(lines){const old=$(".plannote");if(old)old.remove();const all=
     +'<span class="pn-c n">'+(up?'<em class="u">↑'+up+'</em>':'')+(dn?'<em class="d">↓'+dn+'</em>':'')+'</span>';
   document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};n.addEventListener("click",bye);setTimeout(bye,4500)}
 /* the day's training as a picture (what people post): drawn on a canvas in the skin's colours, previewed, then saved or shared */
+/* a name cut to the width it has on a canvas, with … (a long move name in a share picture) */
+function fitTxt(c,s,font,w){c.save();c.font=font;s=HANT?s2t(s):s;if(c.measureText(s).width>w){while(s.length>1&&c.measureText(s+"…").width>w)s=s.slice(0,-1);s+="…"}c.restore();return s}
 function drawTrain(t){const {out,xs}=finToday(t),K=shColors(),d=dateObj(t),W=1080,P=72,cv=document.createElement("canvas"),c=cv.getContext("2d");
   const pr=document.createElement("i");pr.style.display="none";document.body.appendChild(pr);const kc=k=>{pr.style.color="var(--"+k+")";return getComputedStyle(pr).color};
   const F=(getComputedStyle(document.documentElement).getPropertyValue("--disp").trim()||'"Geist"')+',-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif',lh=64;
@@ -394,7 +396,7 @@ function drawTrain(t){const {out,xs}=finToday(t),K=shColors(),d=dateObj(t),W=108
     else{c.fillStyle=b.col;c.beginPath();c.arc(P+12,y-13,12,0,7);c.fill();tx(b.h,P+40,y,"800 40px "+F,K.ink)}
     tx(T("组","Sets"),W-P,y,"600 28px "+F,K.muted,"right");
     y+=12;b.rows.forEach(r=>{c.save();c.globalAlpha=.14;c.fillStyle=K.ink;c.fillRect(P,y,W-2*P,2);c.restore();y+=lh;
-      tx(r.n,P,y-18,"500 36px "+F,K.ink);tx(r.v,W-P,y-18,"700 38px "+F,K.ink,"right");if(r.pr){c.font="500 36px "+F;const w=c.measureText(HANT?s2t(r.n):r.n).width;tx(T("新纪录","Best"),P+w+20,y-20,"800 26px "+F,K.ac)}});y+=30});
+      c.font="700 38px "+F;const vw=c.measureText(r.v).width,nw=W-2*P-vw-40-(r.pr?140:0);tx(fitTxt(c,r.n,"500 36px "+F,nw),P,y-18,"500 36px "+F,K.ink);tx(r.v,W-P,y-18,"700 38px "+F,K.ink,"right");if(r.pr){c.font="500 36px "+F;const w=c.measureText(fitTxt(c,r.n,"500 36px "+F,nw)).width;tx(T("新纪录","Best"),P+w+20,y-20,"800 26px "+F,K.ac)}});y+=30});
   if(typeof wxPaint==="function")wxPaint(c,W,H,t);
   return cv}
 function finShare(t){t=t||today();const back=$("#sheet").classList.contains("on")&&$("#sheetBody").dataset.day===t;

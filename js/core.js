@@ -141,6 +141,11 @@ let LANG="zh";try{LANG=localStorage.getItem(LS+"-lang")==="en"?"en":"zh"}catch(e
 const T=(zh,en)=>LANG==="en"?en:zh;
 const N=e=>T(e.name,e.en), NS=e=>T(e.name.replace(/（.*）/,""),e.en.replace(/\s*\(.*\)/,"")), NOTE=e=>T(e.note,e.noteEn);
 const U=u=>T(u,{"个":"reps","秒":"s","分钟":"min"}[u]||u);
+/* a move's done sets on one line: 9·5·5·4; past 15 sets or 24 characters, "15 组 共 70" instead, so a record (panel,
+   finish page, share picture) never runs off the edge */
+const SETS_MAX_SHOWN=15,SETS_MAX_CH=24;
+function setsTxt(vals,unit){const v=(vals||[]).map(x=>+x||0),s=v.join("·");if(v.length<=SETS_MAX_SHOWN&&s.length<=SETS_MAX_CH)return s;
+  const sum=Math.round(v.reduce((a,b)=>a+b,0)*10)/10,u=unit&&unit!=="个"?" "+U(unit):"";return T(v.length+" 组 共 "+sum+u,v.length+" sets · "+sum+u)}
 /* a training day's name: the chosen plan names its days (settings.plan, see js/engine.js); otherwise push and pull */
 function dayName(kind){const pl=typeof state!=="undefined"&&state.settings&&state.settings.plan,d=pl&&pl.days&&pl.days.find(x=>x.kind===kind);
   if(d)return {zh:d.zh,en:d.en||d.zh};return kind==="push"?{zh:"推练",en:"Push"}:kind==="pull"?{zh:"拉练",en:"Pull"}:{zh:"C 练",en:"Day C"}}

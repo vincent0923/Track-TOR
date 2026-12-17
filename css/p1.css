@@ -1739,3 +1739,6 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .tplk .tplok::after{content:"";position:absolute;left:5px;top:3px;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .tplk.saved .tplok{transform:scale(1)}
 .mask .btn.recsave.tplgo{flex:1;width:auto;padding:0 16px}
+/* a long move name ends in … and the sets stay whole on one line (day record, finish page) */
+.pex .row>.sp,.fb-in .row>.sp,.tplr .row>.sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pex .row>b.n,.fb-in .row>b.n{flex:none;white-space:nowrap}
