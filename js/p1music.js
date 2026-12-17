@@ -84,10 +84,12 @@ function spOpenApp(then){SP.pending={f:then,at:Date.now()};location.href="spotif
 async function spResume(){const p=SP.pending;SP.pending=null;if(!p||Date.now()-p.at>120000)return;
   try{const j=await spApi("/me/player");if(j&&j.is_playing){spPull();return}}catch(e){}p.f()}
 async function spPhoneWait(){for(let i=0;i<(IN_APP?12:5);i++){const ph=await spPhone();if(ph)return ph;await new Promise(r=>setTimeout(r,800))}return null}
-/* changing songs goes at most once every 0.3 s: a burst of taps or swipes made the phone redraw the bar, the cover and
-   the lyrics for every song it skipped past */
-const SP_SKIP_MS=300;
-async function spCmd(kind,back){if(/^(next|prev)$/.test(kind)){const n=Date.now();if(n-(spCmd.at||0)<SP_SKIP_MS)return;spCmd.at=n}const s=SP.st;buzz(8);spwWake();if(typeof SFX!=="undefined")SFX.tap();
+/* changing songs goes at most once every 0.5 s, the length of the cover's slide and the bar's wobble: a key or a swipe
+   inside that time does nothing at all, no sound, no movement (a burst of skips made the phone redraw everything for
+   every song it passed) */
+const SP_SKIP_MS=500;
+function spSkipLocked(){return Date.now()-(spCmd.at||0)<SP_SKIP_MS}
+async function spCmd(kind,back,force){if(/^(next|prev)$/.test(kind)&&!force){if(spSkipLocked())return;spCmd.at=Date.now()}const s=SP.st;buzz(8);spwWake();if(typeof SFX!=="undefined")SFX.tap();
   if(SP.sys){sysCmd(kind);return}
   if(SP.free){if(kind==='shuf'||kind==='rep')return;frCmd(kind);return}if(kind==='chprev'||kind==='chnext')return;
   if(kind==="shuf"||kind==="rep"){if(!s)return;if(kind==="shuf"){if(s.smart){s.smart=false;s.shuf=true}s.shuf=!s.shuf;try{localStorage.setItem(SP_K+"-shuf",s.shuf?"1":"0")}catch(e){}}else s.rep={off:"context",context:"track",track:"off"}[s.rep||"off"];
@@ -314,10 +316,10 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
     let x0=null,y0=0,dx=0;
     /* the bar follows with the independent translate property (composited, no restyle of what's inside); the song
        changes once the bar has sprung back, so redrawing it doesn't stall the spring */
-    el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0},{passive:true});
+    el.addEventListener("touchstart",e=>{if(spSkipLocked()){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0},{passive:true});
     el.addEventListener("touchmove",e=>{if(x0==null)return;dx=e.touches[0].clientX-x0;if(Math.abs(dx)>Math.abs(e.touches[0].clientY-y0)&&Math.abs(dx)>8){el.style.transition="none";el.style.translate=Math.max(-60,Math.min(60,dx*.5)).toFixed(1)+"px 0"}},{passive:true});
-    el.addEventListener("touchend",()=>{if(x0==null)return;x0=null;el.style.transition="translate .4s var(--spring)";el.style.translate="";setTimeout(()=>{el.style.transition=""},420);
-      if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");const c=dx>0?"next":"prev";setTimeout(()=>spCmd(c),260)}})}
+    el.addEventListener("touchend",()=>{if(x0==null)return;x0=null;el.style.transition="translate "+SP_SKIP_MS+"ms var(--spring)";el.style.translate="";setTimeout(()=>{el.style.transition=""},SP_SKIP_MS+20);
+      if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");const c=dx>0?"next":"prev";spCmd.at=Date.now();setTimeout(()=>spCmd(c,undefined,true),260)}})}
   const s=SP.st;
   const last=(!s||!s.title)&&spLast();
   /* the bar is rebuilt only when what it shows changes: a stream fires status events often, and every rebuild
@@ -340,7 +342,7 @@ const SPLIT_MQ=matchMedia("(min-width:600px) and (min-height:480px)");
 function splitSet(){document.documentElement.classList.toggle("split",SPLIT_MQ.matches);fsidePaint()}
 function fsidePaint(){let el=document.getElementById("fside");if(!SPLIT_MQ.matches||!document.body.classList.contains("has-mini")){if(el)el.remove();return}
   if(!el){el=document.createElement("div");el.id="fside";el.className="fside";document.body.appendChild(el);
-    el.addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(b){spCmd(b.dataset.sp);SFX.tap();buzz(6)}})}
+    el.addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(b){if(/^(next|prev)$/.test(b.dataset.sp)&&spSkipLocked())return;spCmd(b.dataset.sp);SFX.tap();buzz(6)}})}
   const s=SP.st||{},last=!s.title&&spLast(),
     h='<div class="sp-full">'+spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||(SP.free?frLast().name:last?last.name:T("没在播放","Nothing playing")))+'</b><span class="muted">'+esc(s.artist||"")+'</span></div>'
     +'<div class="sp-prog"><i></i></div><div class="sp-time n muted"><span></span><span></span></div>'

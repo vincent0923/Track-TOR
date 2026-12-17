@@ -852,7 +852,7 @@ html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
   --mp-radius:16px;--mp-bg:var(--card);--mp-shadow:0 6px 18px -10px rgba(0,0,0,.35);--mp-border:1px solid transparent;--mp-bg-size:initial}
 .focus.on ~ .mini-pl .mp-art{width:38px;height:38px;border-radius:0}
 .focus.on ~ .mini-pl .mp-t b{font-size:13px}
-.mini-pl.flick .mp-art{animation:mpFlick .45s var(--spring)}
+.mini-pl.flick .mp-art{animation:mpFlick .5s var(--spring)}
 @keyframes mpFlick{40%{transform:scale(.85) rotate(-6deg)}}
 
 /* responsiveness: moving pieces get their own layer so dragging them doesn't repaint what's around; cards keep their

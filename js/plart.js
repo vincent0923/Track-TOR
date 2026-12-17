@@ -64,6 +64,8 @@
   }
   /* where an element is in its slide right now, so a new song mid-slide carries on from there instead of jumping */
   function now(el){ const cs = getComputedStyle(el); return { translate: cs.translate === "none" ? "0px 0px" : cs.translate, opacity: +cs.opacity }; }
+  /* the slide lasts as long as songs are kept apart (js/p1music.js SP_SKIP_MS), so one change ends as the next may start */
+  const SLIDE_MS = typeof SP_SKIP_MS === "number" ? SP_SKIP_MS : 500;
   function slide(st, old, neu){
     const d = dir; dir = 1;
     /* a cover still leaving from the song before: frozen where it is, then it leaves with this one */
@@ -88,15 +90,15 @@
     const rest = Math.max(0, 1 - from.opacity - (gFrom ? gFrom.opacity : 0));
     ready(neu).then(() => {
       hold.cancel(); stay.cancel();
-      if(gone){ gone.getAnimations().forEach(a => a.cancel()); gone.animate([gFrom, { translate: (-d * 100) + "% 0", opacity: 0 }], { duration: 300, easing: "cubic-bezier(.32,.72,.24,1)", fill: "forwards" }).onfinish = () => { gone._live = false; gone.remove(); }; }
+      if(gone){ gone.getAnimations().forEach(a => a.cancel()); gone.animate([gFrom, { translate: (-d * 100) + "% 0", opacity: 0 }], { duration: SLIDE_MS, easing: "cubic-bezier(.32,.72,.24,1)", fill: "forwards" }).onfinish = () => { gone._live = false; gone.remove(); }; }
       if(st.out !== old) return;
       if(calm){
-        old.animate([{ opacity: from.opacity }, { opacity: 0 }], { duration: 300, fill: "forwards" }).onfinish = done;
-        neu.animate([{ opacity: rest }, { opacity: 1 }], { duration: 300, fill: "backwards" });
+        old.animate([{ opacity: from.opacity }, { opacity: 0 }], { duration: SLIDE_MS, fill: "forwards" }).onfinish = done;
+        neu.animate([{ opacity: rest }, { opacity: 1 }], { duration: SLIDE_MS, fill: "backwards" });
         return;
       }
       /* a carousel: the old one slides out to one side and the new one slides in from the other, quickly */
-      const t = { duration: 300, easing: "cubic-bezier(.32,.72,.24,1)" };
+      const t = { duration: SLIDE_MS, easing: "cubic-bezier(.32,.72,.24,1)" };
       old.animate([from, { opacity: from.opacity, offset: .3 }, { translate: (-d * 100) + "% 0", opacity: 0 }], Object.assign({ fill: "forwards" }, t)).onfinish = done;
       neu.animate([{ translate: (d * 100) + "% 0", opacity: rest }, { opacity: 1, offset: .55 }, { translate: "0 0", opacity: 1 }], Object.assign({ fill: "backwards" }, t));
     });
