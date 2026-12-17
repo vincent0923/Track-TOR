@@ -133,7 +133,7 @@ function dropSet(doc,id,i){const arr=doc.sets[id],x=arr[i];if(!x)return;arr.spli
 function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=new Set(items.map(i=>i.id));
   const moving=(editSid&&sessionsOn(d).some(p=>p.sid===editSid))||editX;
   const rows=items.map((it,k)=>{const unit=it.unit==="秒"?T(" 秒"," s"):"",v=pending[it.id]!=null?pending[it.id]:(lastVal(it.id)??(it.id==="pullup"?1:10));pending[it.id]=v;
-    return '<div class="xitem"><div class="row"><b class="sp">'+esc(xName(it))+'</b>'+(moving&&it.sets.some(x=>x.d)?datePick("x",k,d):'')+'</div>'
+    return '<div class="xitem"><div class="row"><button type="button" class="sp xname" data-act="xren" data-k="'+k+'" aria-label="'+T('换动作','Change the move')+'"><b>'+esc(xName(it))+'</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>'+(moving&&it.sets.some(x=>x.d)?datePick("x",k,d):'')+'</div>'
       +'<div class="xsets">'+it.sets.filter(x=>x.d).map((x,i)=>'<span class="pill ac xchip" tabindex="0" data-k="'+k+'" data-i="'+i+'" aria-label="'+T('长按：删掉这一组','Hold: delete this set')+'">'+x.v+unit+'</span>').join('')+'</div>'
       +'<div class="row xstep"><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="-1" aria-label="'+T('减','Less')+'">−</button><b class="n">'+v+'</b><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="1" aria-label="'+T('加','More')+'">+</button>'
       +'<span class="sp"></span><button class="pill ac xlog" data-act="xlog" data-k="'+k+'"'+(v>0?'':' disabled')+'>'+T('记一组','Log a set')+'</button></div></div>'}).join('');
@@ -184,6 +184,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     lsSave();render();return}
   if(a==="xv"){const id=b.dataset.id,it=(xDocFor(curDay,false).xs||[]).find(i=>i.id===id),st=it&&it.unit==="秒"?5:1;pending[id]=Math.max(0,(pending[id]||0)+(+b.dataset.dv)*st);render();return}
   if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(typeof buzz==="function")buzz(16);if(curDay===today())celebrate(1,0);changed();return}
+  /* an extra picked by mistake: tap its name to pick the right move; its sets stay (a move the day's session has
+     takes them in, xFold) */
+  if(a==="xren"){const doc=xDocFor(curDay,false),k=+b.dataset.k,it=doc&&doc.xs&&doc.xs[k],d=curDay;if(!it)return;
+    const have=new Set(doc.xs.filter(x=>x!==it).map(i=>i.id));
+    movePick(have,mv=>{if(curDay!==d||!doc.xs.includes(it))return;const old=it.id;it.id=mv.id;it.name=mv.name;it.unit=mv.unit;delete it.en;if(mv.en&&mv.en!==mv.name&&!qOf(mv.id))it.en=mv.en;
+      if(pending[old]!=null){pending[mv.id]=pending[old];delete pending[old]}if(typeof SFX!=="undefined")SFX.tap();changed()},T('换动作','Change the move'));return}
   if(a==="xpick"){const doc=xDocFor(curDay,false),have=new Set(((doc&&doc.xs)||[]).map(i=>i.id)),d=curDay;
     movePick(have,mv=>{if(curDay!==d)return;const doc=xDocFor(d,true);doc.xs=doc.xs||[];const it={id:mv.id,name:mv.name,unit:mv.unit,sets:[]};if(mv.en&&mv.en!==mv.name&&!qOf(mv.id))it.en=mv.en;
       doc.xs.push(it);pending[mv.id]=lastVal(mv.id)??(mv.last>0?mv.last:(mv.id==="pullup"?1:mv.unit==="秒"?30:10));lsSave();render()});return}

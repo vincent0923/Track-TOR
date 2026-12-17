@@ -1742,3 +1742,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* a long move name ends in … and the sets stay whole on one line (day record, finish page) */
 .pex .row>.sp,.fb-in .row>.sp,.tplr .row>.sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pex .row>b.n,.fb-in .row>b.n{flex:none;white-space:nowrap}
+/* an extra's name is a key: tap to change the move (js/p1day.js xren) */
+.xitem .xname{display:flex;align-items:center;gap:4px;min-height:44px;margin:-8px 0;padding:0;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.xitem .xname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xitem .xname svg{flex:none;width:16px;height:16px;color:var(--muted)}

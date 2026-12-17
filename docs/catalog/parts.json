@@ -580,7 +580,8 @@
    "sed",
    "pex",
    "srow",
-   "sx"
+   "sx",
+   "xname"
   ],
   "screen": true
  },
