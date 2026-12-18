@@ -847,13 +847,13 @@ function shareImgBind(blobOf,name){const btn=$("#sheet [data-shgo]"),im=$("#shee
   const prep=()=>{const p=(async()=>{const blob=await blobOf();return {blob,b64:IN_APP?await blobB64(blob):null}})();p.catch(()=>{});return p};
   const later=()=>{job=null;(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{if(!job&&btn.isConnected)job=prep()},{timeout:1500})};
   if(im)new MutationObserver(later).observe(im,{attributes:true,attributeFilter:["src"]});later();
-  btn.addEventListener("click",async()=>{if(btn.classList.contains("busy"))return;buzz(10);btn.classList.add("busy");btn.setAttribute("aria-busy","true");const off=()=>{btn.classList.remove("busy");btn.removeAttribute("aria-busy")};
+  btn.addEventListener("click",()=>waitKey(btn,async()=>{buzz(10);const off=()=>{};
     let r;try{r=await(job||(job=prep()))}catch(e){r=null}
     if(!r||!r.blob){off();toast(T("分享不了，请再试一次","Couldn't share; try again"));return}const blob=r.blob;
     if(IN_APP){try{await nativeShare(r.b64,name,"image/jpeg")}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}off();return}
     off();const file=new File([blob],name,{type:"image/jpeg"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
-    const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);okTick()})}
+    const url=URL.createObjectURL(blob),el=document.createElement("a");el.href=url;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(url),1e4);okTick()}))}
 
 /* ---------- progress view ---------- */
 const METRICS=[
@@ -1748,11 +1748,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
-  else if(a==="pshare"){buzz(8);sharePanel()}
-  else if(a==="cshare"){buzz(8);const c=b.closest(".goalcard");if(c)sharePanel(c,T("目标","Goals"))}
+  else if(a==="pshare"){buzz(8);waitKey(b,()=>sharePanel())}
+  else if(a==="cshare"){buzz(8);const c=b.closest(".goalcard");if(c)waitKey(b,()=>sharePanel(c,T("目标","Goals")))}
   else if(a==="theory"){infoFlip(b,document.querySelector("#sheet .theory"))}
   else if(a==="why")planSheet();
-  else if(a==="dshare")shareDay(b.dataset.d);
+  else if(a==="dshare")waitKey(b,()=>shareDay(b.dataset.d));
   else if(a==="freekeep"){const f=freePattern();if(f&&window.p1Custom)p1Custom(f.groups.length,false,f.groups)}
   else if(a==="freeoff"){const f=freePattern();if(f){state.settings.freeHintOff=f.id;lsSave();renderTrainView()}}
   else if(a==="box")openBox(b);

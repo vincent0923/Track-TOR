@@ -121,8 +121,8 @@ function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}ca
     try{t=await clipRead()}catch(e){tu.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"));return}
     if(!String(t).trim()){toast(T("剪贴板是空的","The clipboard is empty"));return}
     tu.value=extractUrl(t);save();buzz(10)});
-  S.q("[data-pull]").addEventListener("click",async()=>{const v=extractUrl(S.q("#tu").value);try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}
-    S.q("#ts").textContent=T("拉取中…","Pulling…");const r=await pullSheetQuiet({});S.q("#ts").textContent=r.ok?r.note:sheetStatusTxt();if(r.ok){renderAll();if(typeof burnAfterSheet==="function")burnAfterSheet()}})}
+  const pl=S.q("[data-pull]");pl.addEventListener("click",()=>waitKey(pl,async()=>{const v=extractUrl(S.q("#tu").value);try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}
+    S.q("#ts").textContent=T("拉取中…","Pulling…");const r=await pullSheetQuiet({});S.q("#ts").textContent=r.ok?r.note:sheetStatusTxt();if(r.ok){renderAll();if(typeof burnAfterSheet==="function")burnAfterSheet()}}))}
 const SYNCS=[["sleep","睡眠","Sleep"],["hrv","HRV","HRV"],["rhr","静息心率","Resting HR"],["weight","体重","Weight"]];
 function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 /* Settings › Food log › Watch calories: whether the watch's calories count in full or discounted */
@@ -132,9 +132,9 @@ function syncChipsBind(S){S.m.addEventListener("click",e=>{const c=e.target.clos
 /* files out: the archive CSV is the backup (older progress files and Markdown exports still restore), the Markdown is a
    report for an AI; iPhone home-screen apps save through the share sheet */
 /* backup: the whole archive CSV, always all kinds; it counts as backed up */
-function saveBackup(){saveFile(archiveCsv({}),archiveName("csv",false),"text/csv",markBackedUp)}
+function saveBackup(){return saveFile(archiveCsv({}),archiveName("csv",false),"text/csv",markBackedUp)}
 /* the report for an AI (js/archive.js archiveMd): only the picked kinds; not a backup */
-function saveReport(){const cats=archCatsGet();saveFile(archiveMd({cats}),archiveName("md",cats.length<ARCH_CATS.length),"text/markdown",()=>{})}
+function saveReport(){const cats=archCatsGet();return saveFile(archiveMd({cats}),archiveName("md",cats.length<ARCH_CATS.length),"text/markdown",()=>{})}
 async function saveFile(text,name,mime,done){const file=new File([text],name,{type:mime});
   if(IN_APP){const B=window.Capacitor.Plugins.BgNative,data=await blobB64(file);
     try{await B.saveFile({data,name,mime});done();toast(T("已存到 下载/薄g："+name,"Saved to Download/薄g: "+name))}
@@ -170,7 +170,7 @@ function openReport(){
     '<button class="btn recsave" type="button" data-exgo aria-label="'+T("导出 MD","Export MD")+'">'+DL_ICON+'<i class="aitag" aria-hidden="true">'+ICON.spark+'AI</i></button>',
     infoHtml("report"));
   archSwBind(S.q("[data-expc]"),null,true);
-  S.q("[data-exgo]").addEventListener("click",()=>saveReport())}
+  S.q("[data-exgo]").addEventListener("click",e=>waitKey(e.currentTarget,saveReport))}
 function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBackupTs();
   const S=sheet(T("备份进度","Backup"),''
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
@@ -180,7 +180,7 @@ function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBack
     +(typeof cloudRows==="function"?'<p class="u-mt16 u-mb8 eyebrow">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
     ,'<span></span>',infoHtml("backup"));
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;S.m.remove();P1_BACK=()=>openBackup(back);OPEN[b.dataset.cloud]()});
-  S.q("[data-bksave]").addEventListener("click",()=>saveBackup());
+  S.q("[data-bksave]").addEventListener("click",e=>waitKey(e.currentTarget,saveBackup));
   S.q("[data-bkload]").addEventListener("click",()=>S.q("[data-bkfile]").click());
   S.q("[data-bkfile]").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value="";
     if(txt.trim().startsWith("PP2g:")){giftImport(txt.trim());return}

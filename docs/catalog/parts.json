@@ -737,5 +737,14 @@
    "crt"
   ],
   "screen": true
+ },
+ "wait": {
+  "zh": "等待中的键",
+  "own": [
+   "wait",
+   "waitw",
+   "waitrel"
+  ],
+  "screen": false
  }
 }

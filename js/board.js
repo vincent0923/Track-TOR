@@ -155,8 +155,8 @@ function openBoard(){let n=getR(),ks=getK(),pv=privGet(),cv=null;
     if(!on&&ks.length<2){buzz(20);return}b.setAttribute("aria-pressed",String(on));ks=KINDS.filter(k=>$('#sheet [data-k="'+k+'"]').getAttribute("aria-pressed")==="true");
     try{localStorage.setItem(BK,JSON.stringify(ks))}catch(err){}buzz(8);paint()});
   const stamp=()=>{const o=new Date();return o.getFullYear()+pad(o.getMonth()+1)+pad(o.getDate())};
-  $("#sheet").querySelectorAll("[data-bd]").forEach(b=>b.addEventListener("click",async()=>{buzz(10);const how=b.dataset.bd,nm=T("薄g看板","bG-board")+"-"+stamp();
+  $("#sheet").querySelectorAll("[data-bd]").forEach(b=>b.addEventListener("click",()=>waitKey(b,async()=>{buzz(10);const how=b.dataset.bd,nm=T("薄g看板","bG-board")+"-"+stamp();
     if(how==="pdf"){await send(pdfOf(cv),nm+".pdf","share");return}
-    const blob=await new Promise(res=>cv.toBlob(res,"image/png"));await send(blob,nm+".png",how)}))}
+    const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",SH_Q));await send(blob,nm+".jpg",how)})))}
 window.openBoard=openBoard;
 })();

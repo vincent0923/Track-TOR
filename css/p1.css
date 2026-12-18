@@ -1273,15 +1273,16 @@ label:has(>select),.field:has(select){cursor:pointer}
 .mchart .mcur{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--ink);opacity:0;pointer-events:none;transform:translateX(-.75px)}
 .mchart .mdot{position:absolute;width:12px;height:12px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--card);border:2.5px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.25);opacity:0;pointer-events:none}
 .mchart.on .mcur{opacity:.35}.mchart.on .mdot{opacity:1}
-.mini.busy:not([data-shgo]) svg{animation:spin .8s linear infinite}
-/* the share key while its picture is being made: a ring of twelve dots, fading round, turning in steps (transform only) */
-[data-shgo]{position:relative}
-[data-shgo].busy{pointer-events:none}
-[data-shgo].busy::after{content:"";position:absolute;inset:-8px;border-radius:50%;background:var(--ink);pointer-events:none;
+.mini.busy svg{animation:spin .8s linear infinite}
+/* a key at work (js/p1data.js waitKey): a ring of twelve dots, fading round, turning in steps (transform only); round
+   around a round key, small on the right end of a wide one */
+.waitrel{position:relative}
+.wait::after{content:"";position:absolute;inset:-8px;border-radius:50%;background:var(--ink);pointer-events:none;
   -webkit-mask:var(--shdots) center/100% 100% no-repeat;mask:var(--shdots) center/100% 100% no-repeat;animation:shdots 1s steps(12) infinite}
+.wait.waitw::after{inset:auto;right:12px;top:calc(50% - 12px);width:24px;height:24px;background:currentColor}
 :root{--shdots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg%3E%3Ccircle cx='24' cy='3' r='2.6'/%3E%3Ccircle cx='34.5' cy='5.8' r='2.5' opacity='.92'/%3E%3Ccircle cx='42.2' cy='13.5' r='2.4' opacity='.84'/%3E%3Ccircle cx='45' cy='24' r='2.3' opacity='.76'/%3E%3Ccircle cx='42.2' cy='34.5' r='2.2' opacity='.68'/%3E%3Ccircle cx='34.5' cy='42.2' r='2.1' opacity='.6'/%3E%3Ccircle cx='24' cy='45' r='2' opacity='.52'/%3E%3Ccircle cx='13.5' cy='42.2' r='1.9' opacity='.44'/%3E%3Ccircle cx='5.8' cy='34.5' r='1.8' opacity='.36'/%3E%3Ccircle cx='3' cy='24' r='1.7' opacity='.28'/%3E%3Ccircle cx='5.8' cy='13.5' r='1.6' opacity='.2'/%3E%3Ccircle cx='13.5' cy='5.8' r='1.5' opacity='.14'/%3E%3C/g%3E%3C/svg%3E")}
 @keyframes shdots{from{transform:scale(-1,1) rotate(0deg)}to{transform:scale(-1,1) rotate(-360deg)}}
-@media (prefers-reduced-motion:reduce){[data-shgo].busy::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.wait::after{animation:none}}
 .btn.busy{animation:busyGlow .9s ease-in-out infinite alternate}
 @keyframes busyGlow{from{opacity:1}to{opacity:.55}}
 .mchart .mraw{position:absolute;width:6px;height:6px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--card);border:1.5px solid var(--c);pointer-events:none;opacity:.85}

@@ -5,6 +5,13 @@ let toastT=0;
 /* something went fine (saved, copied, connected): a tick pops up where a message would, no words */
 function iconPop(svg,ms,cls){const el=document.getElementById("toast");if(!el)return;el.classList.remove("on","leave");el.innerHTML=svg;el.classList.add("ok");if(cls)el.classList.add(cls);void el.offsetWidth;el.classList.add("on");
   clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),ms||1300)}
+/* a key whose work takes a moment (making a picture, reading a phone's data, a file): from the tap until it's done it
+   wears a ring of turning dots (round keys inside it, wide ones on their right end) and takes no more taps (the capture
+   listener below swallows them), so it can't be set off twice. waitKey(key, () => promise) */
+function waitKey(b,fn){if(!b)return Promise.resolve().then(fn);if(b.classList.contains("wait"))return Promise.resolve();
+  const wide=b.offsetWidth>72;b.classList.add("wait");b.classList.toggle("waitw",wide);if(getComputedStyle(b).position==="static")b.classList.add("waitrel");b.setAttribute("aria-busy","true");
+  return Promise.resolve().then(fn).catch(e=>{console.error(e)}).finally(()=>{b.classList.remove("wait","waitw","waitrel");b.removeAttribute("aria-busy")})}
+document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".wait");if(w){e.stopImmediatePropagation();e.preventDefault()}},true);
 function okTick(){iconPop(typeof ICON!=="undefined"?ICON.check:"✓");if(typeof buzz==="function")buzz(10)}
 function toast(t){const el=document.getElementById("toast");if(!el)return;el.classList.remove("ok","leave");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2200)}
 /* v1.02a kept extras by date: move each day into the session done that day, else the latest one before it, else the
