@@ -149,11 +149,9 @@ class MediaPlugin : Plugin() {
             /* the player has no session yet: its own play key, sent to it alone; failing that, the app opens */
             if (pkg != null && (action == "play" || action == "toggle")) { start(pkg); call.resolve(); return }
             call.reject("nothing playing"); return }
-        val t = c.transportControls
-        when (call.getString("action")) {
-            "play" -> t.play(); "pause" -> t.pause(); "next" -> t.skipToNext(); "prev" -> t.skipToPrevious()
-            "toggle" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
-            "seek" -> t.seekTo((call.getDouble("ms") ?: 0.0).toLong())
+        when (action) {
+            "play", "pause", "next", "prev", "toggle" -> Players.command(context, c, action)
+            "seek" -> c.transportControls.seekTo((call.getDouble("ms") ?: 0.0).toLong())
         }
         call.resolve()
     }

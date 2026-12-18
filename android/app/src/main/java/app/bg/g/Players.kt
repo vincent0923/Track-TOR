@@ -11,6 +11,7 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.media.AudioManager
 import android.media.session.MediaController
+import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -109,7 +110,7 @@ object Players {
        hasn't begun in 1.5 s); with nothing chosen and no default app, the system's own play key (the last media app).
        Runs in WidgetTap, which may open an app; done() when finished */
     fun play(a: Activity, done: () -> Unit) {
-        target(a)?.let { c -> if (MusicWidget.playing(c)) c.transportControls.pause() else c.transportControls.play(); return done() }
+        target(a)?.let { c -> command(a, c, "toggle") { done() }; return }
         val pkg = pref(a)
         if (pkg == null) { val am = a.getSystemService(AudioManager::class.java); val t = SystemClock.uptimeMillis()
             runCatching { am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY, 0))
@@ -123,6 +124,35 @@ object Players {
             if (s == null || !MusicWidget.playing(s)) open()
             done() }, 1500)
     }
+    /* a key for a player (widget, the page's mini player, play): told through its session; some players (Apple Music,
+       its newer versions, or a session it left behind) ignore what other apps tell their session, so a moment later,
+       if nothing moved (play / pause: not in the state asked for; a skip: still the same song, not skipping), the
+       same key as the phone's own media key: to the app playing (the system passes it on as from itself), or with
+       nothing playing to that app's media-key receiver. Play and pause are sent as themselves, never as a toggle, so
+       a late answer can't undo them. after: when it's settled */
+    fun command(ctx: Context, c: MediaController, what: String, after: (() -> Unit)? = null) {
+        val was = MusicWidget.playing(c); val song = MusicWidget.songKey(c)
+        val want = when (what) { "toggle" -> if (was) "pause" else "play"; else -> what }
+        runCatching { val t = c.transportControls
+            when (want) { "prev" -> t.skipToPrevious(); "next" -> t.skipToNext(); "pause" -> t.pause(); "play" -> t.play(); else -> {} } }
+        Handler(Looper.getMainLooper()).postDelayed({ try {
+            val now = MusicWidget.sessions(ctx).firstOrNull { it.sessionToken == c.sessionToken }
+            val st = now?.playbackState?.state
+            val moved = now != null && when (want) {
+                "pause" -> !MusicWidget.playing(now); "play" -> MusicWidget.playing(now)
+                else -> MusicWidget.songKey(now) != song || st == PlaybackState.STATE_SKIPPING_TO_NEXT || st == PlaybackState.STATE_SKIPPING_TO_PREVIOUS || st == PlaybackState.STATE_BUFFERING || st == PlaybackState.STATE_CONNECTING }
+            if (!moved) { val code = when (want) { "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS; "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+                    "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE; else -> KeyEvent.KEYCODE_MEDIA_PLAY }
+                if (was || !keyTo(ctx, c.packageName, code)) systemKey(ctx, code) }
+        } catch (_: Throwable) {} finally { after?.invoke() } }, 1000)
+    }
+    private fun systemKey(ctx: Context, code: Int) { runCatching { val am = ctx.getSystemService(AudioManager::class.java); val t = SystemClock.uptimeMillis()
+        am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0)); am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0)) } }
+    private fun keyTo(ctx: Context, pkg: String, code: Int): Boolean = runCatching {
+        val r = ctx.packageManager.queryBroadcastReceivers(Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(pkg), 0).firstOrNull() ?: return false
+        val cn = ComponentName(r.activityInfo.packageName, r.activityInfo.name)
+        listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP).forEach { act -> ctx.sendBroadcast(Intent(Intent.ACTION_MEDIA_BUTTON).setComponent(cn).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(act, code))) }
+        true }.getOrDefault(false)
     private fun mediaKey(ctx: Context, pkg: String): Boolean = runCatching {
         val r = ctx.packageManager.queryBroadcastReceivers(Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(pkg), 0).firstOrNull() ?: return false
         val cn = ComponentName(r.activityInfo.packageName, r.activityInfo.name)
