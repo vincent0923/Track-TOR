@@ -138,19 +138,8 @@ function gapAllTime(){
   for(let d = ks[0]; d <= last; d = ymdAdd(d, 1)){ const g = dietGapOf(d); if(g !== null){ s += g; c++; } }
   return c ? { s, c } : null;
 }
-/* cross-check against the scale: the 7-day average weight on a day (null when no weight in those 7 days) */
+/* the 7-day average weight on a day (null when no weight in those 7 days) */
 function wtMA7(date){ const w = wtMerged().filter(p=>p.date<=date && p.date>=ymdAdd(date,-6)); return w.length ? w.reduce((a,p)=>a+p.y,0)/w.length : null; }
-/* how the fat estimate compares with what the 7-day average weight did over the same days: within 15% of it →
-   "about", more than 15% above → "aggressive estimate", more than 15% below → "conservative estimate". Only for
-   windows of 14 days or more; over a few days water and food in the gut swamp the fat. */
-const XCHECK_TOL = 0.15, XCHECK_MIN_DAYS = 14;
-function fatWord(estKg, from, to){
-  const days = dnum(to) - dnum(from) + 1, a = wtMA7(ymdAdd(from, -1)), b = wtMA7(to);
-  if(days < XCHECK_MIN_DAYS || a === null || b === null) return "about";
-  const seen = a - b;                                   /* kg lost on the scale (negative = gained) */
-  if(Math.abs(estKg - seen) <= XCHECK_TOL * Math.abs(seen)) return "about";
-  return estKg > seen ? "high" : "low";
-}
 
 
 

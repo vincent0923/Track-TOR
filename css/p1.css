@@ -752,10 +752,9 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 .top h1{white-space:nowrap}
 .goals4 .gn{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 
-/* the gap card: the number stays on one line; the fat estimate is a two-line pill (amount, then how sure) */
+/* the gap card: the number stays on one line, and so does the fat it comes to */
 .gapcard .big{white-space:nowrap}
-.gpill{display:grid;justify-items:end;text-align:right;gap:1px;border-radius:16px;padding:4px 12px;line-height:1.2;flex:none;align-self:flex-start}
-.gpill small{font-size:12px;font-weight:700}
+.gpill{white-space:nowrap;flex:none;align-self:flex-start}
 
 /* the main exercise stack (best set by day / weekly total): tile type, bricks, a readout top right while a finger reads */
 .bento .tile.tstack{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:block;position:relative}
