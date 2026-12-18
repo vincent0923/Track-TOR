@@ -17,8 +17,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   The gap card's corner shows just "x kg fat", from the calories alone, without grading it against the scale.
 - 主页卡片间距统一加大；最后一张卡下面、音乐条和底栏旁边的空白也能左右划换页。
   Even, wider gaps between the home cards; the blank space under the last card and around the music bar and dock swipes tabs too.
-- 切歌最快 0.5 秒一次，歌名一律一行，换歌时播放器不再跳动、更顺。
-  Songs change at most every 0.5 s and names stay on one line, so the player no longer jumps and runs smoother.
+- 切歌最快 0.7 秒一次，歌名一律一行，换歌时播放器不再跳动、更顺。
+  Songs change at most every 0.7 s and names stay on one line, so the player no longer jumps and runs smoother.
 
 ---
 

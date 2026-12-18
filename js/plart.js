@@ -65,7 +65,7 @@
   /* where an element is in its slide right now, so a new song mid-slide carries on from there instead of jumping */
   function now(el){ const cs = getComputedStyle(el); return { translate: cs.translate === "none" ? "0px 0px" : cs.translate, opacity: +cs.opacity }; }
   /* the slide lasts as long as songs are kept apart (js/p1music.js SP_SKIP_MS), so one change ends as the next may start */
-  const SLIDE_MS = typeof SP_SKIP_MS === "number" ? SP_SKIP_MS : 500;
+  const SLIDE_MS = typeof SP_SKIP_MS === "number" ? SP_SKIP_MS : 700;
   function slide(st, old, neu){
     const d = dir; dir = 1;
     /* a new song while the last change is still sliding: no second slide on top of it, the new cover is just put up

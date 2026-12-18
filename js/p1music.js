@@ -84,10 +84,10 @@ function spOpenApp(then){SP.pending={f:then,at:Date.now()};location.href="spotif
 async function spResume(){const p=SP.pending;SP.pending=null;if(!p||Date.now()-p.at>120000)return;
   try{const j=await spApi("/me/player");if(j&&j.is_playing){spPull();return}}catch(e){}p.f()}
 async function spPhoneWait(){for(let i=0;i<(IN_APP?12:5);i++){const ph=await spPhone();if(ph)return ph;await new Promise(r=>setTimeout(r,800))}return null}
-/* changing songs goes at most once every 0.5 s, the length of the cover's slide and the bar's wobble: a key or a swipe
+/* changing songs goes at most once every 0.7 s, the length of the cover's slide and the bar's wobble: a key or a swipe
    inside that time does nothing at all, no sound, no movement (a burst of skips made the phone redraw everything for
    every song it passed) */
-const SP_SKIP_MS=500;
+const SP_SKIP_MS=700;
 function spSkipLocked(){return Date.now()-(spCmd.at||0)<SP_SKIP_MS}
 async function spCmd(kind,back,force){if(/^(next|prev)$/.test(kind)&&!force){if(spSkipLocked())return;spCmd.at=Date.now()}const s=SP.st;buzz(8);spwWake();if(typeof SFX!=="undefined")SFX.tap();
   if(SP.sys){sysCmd(kind);return}
