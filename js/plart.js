@@ -68,6 +68,14 @@
   const SLIDE_MS = typeof SP_SKIP_MS === "number" ? SP_SKIP_MS : 500;
   function slide(st, old, neu){
     const d = dir; dir = 1;
+    /* a new song while the last change is still sliding: no second slide on top of it, the new cover is just put up
+       (quick skipping stays smooth; the look of it matters less than not stalling) */
+    if(st.out && st.outLive){
+      [st.gone, st.out, old].forEach(n => { if(n && n !== neu){ n._live = false; n.getAnimations().forEach(a => a.cancel()); n.remove(); } });
+      st.gone = null; st.out = null; st.outLive = false;
+      neu.getAnimations().forEach(a => a.cancel());
+      return;
+    }
     /* a cover still leaving from the song before: frozen where it is, then it leaves with this one */
     const gone = st.out && st.outLive ? st.out : null;
     if(st.gone && st.gone !== gone){ st.gone._live = false; st.gone.remove(); }
