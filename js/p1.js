@@ -1723,8 +1723,9 @@ function burnTs(){try{return +localStorage.getItem(PK+"burnts")||0}catch(e){retu
 function sheetLinked(){try{return !!extractUrl(localStorage.getItem(SHEET_URL_K)||"")}catch(e){return false}}
 function sheetTs(){try{return (JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"{}")||{}).ts||0}catch(e){return 0}}
 function burnAfterSheet(){if(burnSource()&&Date.now()-burnTs()>6e5)p1Sync(true,true)}
-/* the ring on Today: tapped when either half is over an hour old, both are fetched */
-function pairStale(){const h=36e5,n=Date.now();return burnSource()&&n-burnTs()>h||sheetLinked()&&n-sheetTs()>h}
+/* the ring on Today: every tap fetches both in the background (the food table and the burn), unless they were
+   fetched in the last 20 s (a few taps in a row to step what the ring shows) */
+function pairStale(){const h=2e4,n=Date.now();return burnSource()&&n-burnTs()>h||sheetLinked()&&n-sheetTs()>h}
 function pairSync(){if(burnSource())p1Sync(true);else if(sheetLinked())dietPull(true,true)}
 window.p1Sync=p1Sync;
 /* panel copies of the sync button (.msyncb) show exactly what the header's shows: its light, its turning or breathing */
