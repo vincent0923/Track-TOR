@@ -36,15 +36,15 @@ open class MusicWidget : AppWidgetProvider() {
         val what = a.removePrefix(ACT); if (what !in listOf("prev", "next", "toggle")) return
         val c = runCatching { Players.target(ctx) ?: controller(ctx) }.getOrNull() ?: return
         /* sent to the session shown; some players (Apple Music) leave that one deaf at times while another of theirs
-           plays: if nothing about it has moved a moment later, the system's own media key, which goes to the app the
-           phone is really playing */
+           plays: if it was playing and nothing about it has moved a moment later, the system's own media key, which goes
+           to the app the phone is really playing (that one, then) */
         val before = stamp(c); val res = goAsync()
         runCatching { val t = c.transportControls
             when (what) { "prev" -> t.skipToPrevious(); "next" -> t.skipToNext()
                 else -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play() } }.onFailure { fail(ctx, "key", it) }
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ try {
             val now = sessions(ctx).firstOrNull { it.sessionToken == c.sessionToken }
-            if (now == null || stamp(now) == before) runCatching {
+            if (playing(c) && (now == null || stamp(now) == before)) runCatching {
                 val code = when (what) { "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS; "next" -> KeyEvent.KEYCODE_MEDIA_NEXT; else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE }
                 val am = ctx.getSystemService(android.media.AudioManager::class.java); val t = android.os.SystemClock.uptimeMillis()
                 am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0)); am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0)) }
@@ -59,8 +59,11 @@ open class MusicWidget : AppWidgetProvider() {
         private var lastKey = ""
 
         fun granted(ctx: Context) = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
+        /* the sessions it may follow: with favourite players chosen, only theirs (and 薄g's own); the others playing are
+           only noted (Players.saw), to be offered first among the favourites to choose */
         fun sessions(ctx: Context): List<MediaController> = if (!granted(ctx)) emptyList() else runCatching {
-            ctx.getSystemService(MediaSessionManager::class.java).getActiveSessions(ComponentName(ctx, MediaListener::class.java)) }.getOrDefault(emptyList())
+            val l = ctx.getSystemService(MediaSessionManager::class.java).getActiveSessions(ComponentName(ctx, MediaListener::class.java))
+            Players.saw(ctx, l); l.filter { Players.allowed(ctx, it.packageName) } }.getOrDefault(emptyList())
         /* playing: and not a left-behind session. Apple Music (and others) can leave an old session behind that keeps
            saying "playing" the song it had when a new one took over; its clock then runs past the song's end */
         fun playing(c: MediaController): Boolean { val st = c.playbackState ?: return false

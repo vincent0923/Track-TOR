@@ -31,6 +31,21 @@ object Players {
     fun setFrom(ctx: Context, fav: List<String>, list: List<String>, last: String?) {
         p(ctx).edit().putString("pfav", JSONArray(fav).toString()).putString("plist", JSONArray(list).toString()).putString("plast", last).apply() }
     fun setLast(ctx: Context, pkg: String) { p(ctx).edit().putString("plast", pkg).apply() }
+    /* with favourites chosen, only they (and 薄g's own player) are followed and controlled; none chosen: any */
+    fun allowed(ctx: Context, pkg: String): Boolean { if (pkg == ctx.packageName) return true; val f = fav(ctx); return f.isEmpty() || pkg in f }
+    /* players seen playing, with when (prefs bgw pseen): the page lists those not chosen first among the ones to pick.
+       Kept in memory, written when one is new or a minute has passed; a month at most, twelve at most */
+    private var seenMem: MutableMap<String, Long>? = null
+    fun seen(ctx: Context): Map<String, Long> { seenMem?.let { return it }
+        val m = mutableMapOf<String, Long>(); runCatching { val o = org.json.JSONObject(p(ctx).getString("pseen", "{}") ?: "{}"); o.keys().forEach { m[it] = o.getLong(it) } }
+        seenMem = m; return m }
+    @Synchronized fun saw(ctx: Context, all: List<MediaController>) { val now = System.currentTimeMillis(); val m = seen(ctx) as MutableMap; var dirty = false
+        for (c in all) { val k = c.packageName; if (k == ctx.packageName || !MusicWidget.playing(c)) continue
+            val was = m[k]; m[k] = now; if (was == null || now - was > 60_000) dirty = true }
+        if (!dirty) return
+        val keep = m.entries.filter { now - it.value < 30L * 86_400_000 }.sortedByDescending { it.value }.take(12)
+        m.clear(); keep.forEach { m[it.key] = it.value }
+        p(ctx).edit().putString("pseen", org.json.JSONObject(m as Map<*, *>).toString()).apply() }
     private fun installed(ctx: Context, pkg: String) = ctx.packageManager.getLaunchIntentForPackage(pkg) != null
 
     /* the phone's default music app (none chosen as default: the only one, else nothing) */

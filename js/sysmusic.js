@@ -2,7 +2,8 @@
    phone (Apple Music, Spotify, QQ 音乐, 网易云…) shows in the mini player and answers its keys, through the native
    plugin BgMedia (android/…/MediaPlugin.kt, media sessions; needs notification access, asked for once).
    The user's own three players (Settings › Advanced › Favourite players, tracktor-sysfav): the player's mark at the
-   top left switches among them. Which one: the one playing; else the one last switched to (tracktor-sysplayer); else
+   top left switches among them. With any chosen, only they are followed and answer the keys, here and on the widget
+   (the phone leaves the others out: Players.allowed). Which one: the one playing; else the one last switched to (tracktor-sysplayer); else
    the first favourite; with no favourites yet, the best on the phone by sysRank (music apps, then audiobooks and
    podcasts, then anything else, then sleep sounds, the phone maker's own player last). A play key with nothing
    playing starts that player itself. */
@@ -86,7 +87,8 @@ async function sysPick(){await sysPlayers();const F=sysFav().map(sysApp).filter(
     try{const n=await sysBM().now({pref:pk});sysApply(n.np&&n.np.pkg===pk?n.np:null)}catch(e){sysIdle()}spPaint();if(document.querySelector(".sheet.on .sp-full"))spPaintSheet();const h=document.querySelector(".sheet.on .sp-srch");if(h)h.innerHTML=srcMark(1)}))}
 /* Settings › Music › Favourite players: the three chosen on top, in their order, each with a grip on the left to drag it
    up or down (like the lyric servers); a tap takes one out. Under them a chevron opens the rest: the music and
-   audiobook apps on the phone (known by package or by name), any the user added by hand first, then by sysRank, and
+   audiobook apps on the phone (known by package or by name): those seen playing lately but not chosen first, latest
+   on top (the phone notes them: Players.saw), then any the user added by hand, then by sysRank, and
    "Add another app", which searches all the phone's apps for one that doesn't say it plays audio (Tide); an added one
    stays in the list until it's held to take it out again. A tap there puts it among the three. Nothing chosen yet:
    the rest is open. Spotify stays listed while it's connected inside bG, greyed out (sysSkip) */
@@ -110,6 +112,7 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
   const add=k=>{const p=(every||[]).find(x=>x.pkg===k);if(!p)return;meta(p);const A=sysAdded();if(!A.includes(k)){A.push(k);try{localStorage.setItem(sysAddK,JSON.stringify(A))}catch(e){}}
     SYS.players=null;if(sysFav().length<3&&!sysFav().includes(k))tick(k);else{buzz(8);moved()}};
   const others=()=>{const F=sysFav(),seen=new Set(F),out=[],put=p=>{if(p&&!seen.has(p.pkg)){seen.add(p.pkg);out.push(p)}};
+    (SYS.all||[]).filter(p=>p.seen).sort((a,b)=>b.seen-a.seen).forEach(put);
     sysAdded().map(sysApp).forEach(put);
     (SYS.all||[]).filter(sysAudio).sort((a,b)=>sysRank(a)-sysRank(b)||String(a.app).localeCompare(String(b.app))).forEach(put);
     if(sysSkip(SYS_SP))put(sysApp(SYS_SP));

@@ -37,7 +37,9 @@ class MediaPlugin : Plugin() {
     private val msm get() = context.getSystemService(MediaSessionManager::class.java)
     private val listener get() = ComponentName(context, MediaListener::class.java)
     private fun granted() = NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
-    private fun controllers(): List<MediaController> = if (!granted()) emptyList() else runCatching { msm.getActiveSessions(listener).filter { it.packageName != context.packageName } }.getOrDefault(emptyList())
+    /* only the favourite players' sessions when some are chosen (Players.allowed), like the widget */
+    private fun controllers(): List<MediaController> = if (!granted()) emptyList() else runCatching { val l = msm.getActiveSessions(listener); Players.saw(context, l)
+        l.filter { it.packageName != context.packageName && Players.allowed(context, it.packageName) } }.getOrDefault(emptyList())
     private fun label(pkg: String) = runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
     private fun png(d: Drawable?, size: Int = 96): String? { d ?: return null
         val b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888); val c = Canvas(b); d.setBounds(0, 0, size, size); d.draw(c)
@@ -193,6 +195,10 @@ class MediaPlugin : Plugin() {
             if (pm.getLaunchIntentForPackage(pkg) == null) return@forEach
             out.put(JSObject().put("pkg", pkg).put("app", label(pkg)).put("icon", icon(pkg))) }
         controllers().forEach { c -> if (seen.add(c.packageName)) out.put(JSObject().put("pkg", c.packageName).put("app", label(c.packageName)).put("icon", icon(c.packageName))) }
+        /* those seen playing lately, with when: offered first among the ones to choose */
+        val saw = Players.seen(context)
+        saw.keys.forEach { pkg -> if (pkg != context.packageName && pm.getLaunchIntentForPackage(pkg) != null && seen.add(pkg)) out.put(JSObject().put("pkg", pkg).put("app", label(pkg)).put("icon", icon(pkg))) }
+        for (i in 0 until out.length()) { val o = out.getJSONObject(i); saw[o.getString("pkg")]?.let { o.put("seen", it) } }
         call.resolve(JSObject().put("players", out))
     }
 
