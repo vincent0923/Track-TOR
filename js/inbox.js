@@ -64,7 +64,7 @@ function render(dir){const l=list(),host=document.getElementById("sheetBody");if
 function open(){openId=null;openSheet("");render()}
 function read(id){const l=load(),m=l.find(x=>x.id===id);if(m&&!m.r){m.r=1;save(l);paint()}}
 window.inboxAdd=m=>{const l=load();if(l.some(x=>x.id===m.id))return;l.push(Object.assign({t:Date.now()},m));save(l.sort((a,b)=>b.t-a.t).slice(0,KEEP));paint()};
-window.inboxOpen=open;window.inboxCount=()=>list().length;window.inboxUnread=unread;window.INBOX_ICON=ENV;
+window.inboxOpen=open;window.inboxList=load;window.inboxCount=()=>list().length;window.inboxUnread=unread;window.INBOX_ICON=ENV;
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-letter],[data-inday]");if(!t)return;
   if(t.dataset.inday){const d=t.dataset.inday;closeSheet(true);p1OpenDay(d);return}
   openId=t.dataset.letter;read(openId);if(typeof SFX!=="undefined")SFX.open();if(typeof buzz==="function")buzz(6);render(1)});
