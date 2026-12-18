@@ -6,22 +6,6 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
-## [v2.23a] — 2026-12-18
-
-### 新增 / Added
-- 📏 **腰围对照热量的提醒**：最近 28 天里记了 20 天以上、按热量算减了 1.5 kg 以上脂肪，腰围却小了不到 0.5 cm 时，信箱里来一封信，列出两边的数，说明多半是吃的记少了、手表算多了消耗，或量腰的位置不一样。28 天最多一封。
-  **Waist against the calories**: when the last 28 days have 20 or more days logged and the calories say 1.5 kg or more of fat, but the waist is down less than 0.5 cm, a letter arrives with both figures and the likely reasons (food logged short, a watch's burn too high, the tape in another place). At most one in 28 days.
-
-### 改动 / Changed
-- 缺口卡右上角只写一行「x kg 脂肪」，只按热量算，不再拿体重变化标「激进 / 保守估计」。
-  The gap card's corner shows just "x kg fat", from the calories alone, without grading it against the scale.
-- 主页卡片之间的间距统一加大；最后一张卡下面、音乐条和底栏旁边的空白也能左右划换页。
-  Even, wider gaps between the home cards; the blank space under the last card and around the music bar and dock swipes tabs too.
-- 切歌最快 0.5 秒一次，歌名一律一行，换歌时播放器不再跳动、更顺。
-  Songs change at most every 0.5 s and their names stay on one line, so the player no longer jumps and runs smoother.
-
----
-
 ## [v2.22a] — 2026-12-17
 
 ### 新增 / Added

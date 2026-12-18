@@ -9,7 +9,9 @@
 const KEY="tracktor-p1-inbox",KEEP=100,DAYS=400;
 const load=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}};
 const save=l=>{try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}};
-function list(){const cut=Date.now()-DAYS*864e5;return load().filter(m=>m&&m.id&&m.t>cut).sort((a,b)=>b.t-a.t).slice(0,KEEP)}
+/* kinds of letter no longer written (and not readable any more): left out */
+const GONE=new Set(["waist"]);
+function list(){const cut=Date.now()-DAYS*864e5;return load().filter(m=>m&&m.id&&m.t>cut&&!GONE.has(m.k)).sort((a,b)=>b.t-a.t).slice(0,KEEP)}
 const unread=()=>list().filter(m=>!m.r).length;
 const ENV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>';
 /* other files add kinds of their own: window.INBOX_KINDS[k] = {icon(m), title(m), body(m)} ("week": js/weekly.js) */
@@ -64,7 +66,7 @@ function render(dir){const l=list(),host=document.getElementById("sheetBody");if
 function open(){openId=null;openSheet("");render()}
 function read(id){const l=load(),m=l.find(x=>x.id===id);if(m&&!m.r){m.r=1;save(l);paint()}}
 window.inboxAdd=m=>{const l=load();if(l.some(x=>x.id===m.id))return;l.push(Object.assign({t:Date.now()},m));save(l.sort((a,b)=>b.t-a.t).slice(0,KEEP));paint()};
-window.inboxOpen=open;window.inboxList=load;window.inboxCount=()=>list().length;window.inboxUnread=unread;window.INBOX_ICON=ENV;
+window.inboxOpen=open;window.inboxCount=()=>list().length;window.inboxUnread=unread;window.INBOX_ICON=ENV;
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-letter],[data-inday]");if(!t)return;
   if(t.dataset.inday){const d=t.dataset.inday;closeSheet(true);p1OpenDay(d);return}
   openId=t.dataset.letter;read(openId);if(typeof SFX!=="undefined")SFX.open();if(typeof buzz==="function")buzz(6);render(1)});

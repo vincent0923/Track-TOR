@@ -46,30 +46,6 @@ window.INBOX_KINDS.week={
     h+='</div>';
     if(m.pr&&m.pr.length)h+='<p><b>'+T("新纪录","New bests")+'</b></p><div class="setlist">'+m.pr.map(x=>row(esc(T(x.z,x.e)),fmt(x.w)+" → "+fmt(x.v)+unitOf(x))).join("")+'</div>';
     return h}};
-/* ---------- the waist against the calories: the fat lost by the calorie count should show on the waist, roughly
-   1 cm for every kg. Checked with the weekly letter over the last 28 days (to yesterday): at least 20 days logged
-   and 1.5 kg or more of fat by the calories, and the waist measured near both ends (the average of the week before
-   the start's first week and of the last week). Less than 0.5 cm off the waist and a letter says the count is
-   likely too kind (food logged short, a watch's burn too high, or the tape in another place). One letter in 28 days;
-   the figures are kept in it. ---------- */
-const WAIST_DAYS=28,WAIST_MIN_LOGGED=20,WAIST_MIN_KG=1.5,WAIST_MIN_CM=.5;
-function waistCheck(){if(typeof inboxAdd!=="function"||typeof state==="undefined")return;
-  const to=ymdAdd(today(),-1),from=ymdAdd(to,-(WAIST_DAYS-1));
-  const g=gapSeries().filter(p=>inW(p.date,from,to));if(g.length<WAIST_MIN_LOGGED)return;
-  const kg=g.reduce((a,p)=>a+p.y,0)/7700;if(kg<WAIST_MIN_KG)return;
-  const w=series("waist"),avg=(a,b)=>{const v=w.filter(p=>inW(p.date,a,b)).map(p=>p.y);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
-  const a=avg(ymdAdd(from,-7),ymdAdd(from,6)),b=avg(ymdAdd(to,-6),to);if(a==null||b==null||a-b>=WAIST_MIN_CM)return;
-  const L=typeof inboxList==="function"?inboxList():[];if(L.some&&L.some(m=>m.k==="waist"&&m.to>ymdAdd(to,-WAIST_DAYS)))return;
-  inboxAdd({id:"waist:"+to,k:"waist",from,to,kg:Math.round(kg*100)/100,a:Math.round(a*10)/10,b:Math.round(b*10)/10})}
-window.INBOX_KINDS.waist={
-  icon:()=>ICON.target,
-  preview:m=>T("热量算出减了 "+m.kg+" kg 脂肪，腰围 "+m.a+" → "+m.b+" cm","The calories say "+m.kg+" kg of fat; waist "+m.a+" → "+m.b+" cm"),
-  title:m=>T("腰围没跟上热量","The waist didn't follow the calories"),
-  body:m=>'<div class="setlist">'+row(T("按热量算的减脂 · "+md(m.from)+"–"+md(m.to),"Fat by the calories · "+mdEn(m.from)+"–"+mdEn(m.to)),m.kg+' <small class="muted">kg</small>')
-    +row(T("腰围","Waist"),m.a+" → "+m.b+' <small class="muted">cm</small>')+'</div>'
-    +'<p>'+T("真减掉这么多脂肪，腰围一般会小差不多同样多的厘米（每减 1 kg 约小 1 cm）。腰围几乎没动，多半是热量算得太乐观：","Losing that much fat usually takes about as many centimetres off the waist (roughly 1 cm per kg). With the waist barely moving, the count is most likely too kind:")+'</p>'
-    +'<p>'+T("· 吃的记少了：油、酱、饮料、零食最容易漏<br>· 手表把消耗算多了：手表算的消耗常常偏高 20% 以上<br>· 量腰的位置或时间不一样：每次早上空腹、在肚脐那一圈量","· Food logged short: oil, sauces, drinks and snacks slip by most<br>· The watch counts too much burn: watches often overshoot by 20% or more<br>· The tape went elsewhere: measure each time in the morning before eating, round the navel")+'</p>'
-    +'<p class="muted">'+T("出处：Han 等《减重时腰围的减少和心血管获益》（International Journal of Obesity，1997）。只是估算，不是医疗建议。","Source: Han et al., Waist circumference reduction and cardiovascular benefits during weight loss in women (International Journal of Obesity, 1997). An estimate, not medical advice.")+'</p>'};
-document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{weekCheck();waistCheck()},1500));
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){weekCheck();waistCheck()}});
+document.addEventListener("DOMContentLoaded",()=>setTimeout(weekCheck,1500));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)weekCheck()});
 })();
