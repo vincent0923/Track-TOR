@@ -14,6 +14,7 @@ import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.widget.RemoteViews
 import androidx.core.app.NotificationManagerCompat
 
@@ -32,13 +33,26 @@ open class MusicWidget : AppWidgetProvider() {
         super.onReceive(ctx, intent)
         val a = intent.action ?: return
         if (!a.startsWith(ACT)) return
-        val c = Players.target(ctx) ?: controller(ctx) ?: return
-        val t = c.transportControls
-        when (a.removePrefix(ACT)) {
-            "prev" -> t.skipToPrevious(); "next" -> t.skipToNext()
-            "toggle" -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play()
-        }
+        val what = a.removePrefix(ACT); if (what !in listOf("prev", "next", "toggle")) return
+        val c = runCatching { Players.target(ctx) ?: controller(ctx) }.getOrNull() ?: return
+        /* sent to the session shown; some players (Apple Music) leave that one deaf at times while another of theirs
+           plays: if nothing about it has moved a moment later, the system's own media key, which goes to the app the
+           phone is really playing */
+        val before = stamp(c); val res = goAsync()
+        runCatching { val t = c.transportControls
+            when (what) { "prev" -> t.skipToPrevious(); "next" -> t.skipToNext()
+                else -> if (c.playbackState?.state == PlaybackState.STATE_PLAYING) t.pause() else t.play() } }.onFailure { fail(ctx, "key", it) }
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ try {
+            val now = sessions(ctx).firstOrNull { it.sessionToken == c.sessionToken }
+            if (now == null || stamp(now) == before) runCatching {
+                val code = when (what) { "prev" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS; "next" -> KeyEvent.KEYCODE_MEDIA_NEXT; else -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE }
+                val am = ctx.getSystemService(android.media.AudioManager::class.java); val t = android.os.SystemClock.uptimeMillis()
+                am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0)); am.dispatchMediaKeyEvent(KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0)) }
+                .onFailure { fail(ctx, "mediakey", it) }
+            render(ctx, true) } finally { res.finish() } }, 900)
     }
+    /* what a session says about itself: a key that worked changes it (state, clock or song) */
+    private fun stamp(c: MediaController) = listOf(c.playbackState?.state, c.playbackState?.lastPositionUpdateTime, songKey(c)).joinToString("|")
 
     companion object {
         private const val ACT = "app.bg.g.widget."
