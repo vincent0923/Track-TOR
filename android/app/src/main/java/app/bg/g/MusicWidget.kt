@@ -33,6 +33,8 @@ open class MusicWidget : AppWidgetProvider() {
         val a = intent.action ?: return
         if (!a.startsWith(ACT)) return
         val what = a.removePrefix(ACT); if (what !in listOf("prev", "next", "toggle")) return
+        /* skips at most one per 0.7 s, like the app's player (SP_SKIP_MS): taps in between are dropped, not queued */
+        if (what != "toggle") { val n = android.os.SystemClock.elapsedRealtime(); if (n - lastSkip < SKIP_MS) return; lastSkip = n }
         val c = runCatching { Players.target(ctx) ?: controller(ctx) }.getOrNull() ?: return
         val res = goAsync()
         runCatching { Players.command(ctx, c, what) { runCatching { render(ctx, true) }; res.finish() } }.onFailure { fail(ctx, "key", it); res.finish() }
@@ -41,6 +43,7 @@ open class MusicWidget : AppWidgetProvider() {
     companion object {
         private const val ACT = "app.bg.g.widget."
         private var lastKey = ""
+        private const val SKIP_MS = 700L; private var lastSkip = 0L
 
         fun granted(ctx: Context) = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
         /* the sessions it may follow: with favourite players chosen, only theirs (and 薄g's own); the others playing are
