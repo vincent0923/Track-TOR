@@ -1438,17 +1438,32 @@ function sheetPull(m,close){const s=m.querySelector(".sheet");if(!s)return;const
 let SHEET_UP=null,CUR_SHEET=null,P1_BACK=null;
 /* the services' own app icons, as images so no skin can recolour them */
 const BRAND={hc:'<img class="brand" alt="" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%233E86F5%22%2F%3E%3Cpath%20d%3D%22M12%2018.5s-6-3.8-6-8.6A3.4%203.4%200%200%201%2012%207.7a3.4%203.4%200%200%201%206%202.2c0%204.8-6%208.6-6%208.6z%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fsvg%3E">',strava:'<img class="brand" alt="Strava" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%23FC4C02%22%2F%3E%3Cpath%20d%3D%22M10.2%204%205.6%2013h2.8l1.8-3.5L12%2013h2.8z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M14.8%2013l-1.4%202.8L12%2013h-2.1l3.5%207%203.5-7z%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.7%22%2F%3E%3C%2Fsvg%3E">',sp:'<img class="brand" alt="Spotify" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2212%22%20fill%3D%22%231ED760%22%2F%3E%3Cpath%20d%3D%22M6.2%209.2c4-1.2%208.3-.9%2011.6%201.1M6.9%2012.4c3.3-.9%206.9-.6%209.6%201M7.6%2015.4c2.6-.6%205.2-.4%207.4.8%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">',co:'<img class="brand" alt="COROS" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%225.5%22%20fill%3D%22%23000%22%2F%3E%3Cpath%20d%3D%22M12%204.6%2018.4%208.3v7.4L12%2019.4%205.6%2015.7V8.3z%22%20fill%3D%22none%22%20stroke%3D%22%23F0202E%22%20stroke-width%3D%222.3%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%208.6%2015%2010.3v3.4L12%2015.4%209%2013.7v-3.4z%22%20fill%3D%22none%22%20stroke%3D%22%23F0202E%22%20stroke-width%3D%221.6%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E">'};
-/* Effects: ray-traced light (a knob), weather, dust after days off, celebrations */
+/* the corners of every card on the pages: four steps (CR_STEPS, px), kept in tracktor-p1-cr on this phone; never set,
+   each theme keeps its own (html[data-cr] in css/p1.css overrides the themes) */
+const CR_STEPS=[4,8,16,24],CR_K=PK+"cr";
+function crGet(){try{const v=localStorage.getItem(CR_K);return v==null||v===""?null:Math.max(0,Math.min(3,+v))}catch(e){return null}}
+function crApply(){const v=crGet(),de=document.documentElement;if(v==null)delete de.dataset.cr;else de.dataset.cr=v}
+crApply();
+/* the step nearest to what the cards have now (a theme's own corners when none was picked) */
+function crNow(){const v=crGet();if(v!=null)return v;const c=document.querySelector(".view.on .card,.view.on .dark,.view.on .tile");const r=c?parseFloat(getComputedStyle(c).borderTopLeftRadius)||24:24;
+  let b=0;CR_STEPS.forEach((x,i)=>{if(Math.abs(x-r)<Math.abs(CR_STEPS[b]-r))b=i});return b}
+function crHtml(){const v=crNow();return '<div class="setlist"><div class="opt crrow"><input class="crs" type="range" min="0" max="3" step="1" value="'+v+'" aria-label="'+T('卡片圆角','Card corners')+'" aria-valuetext="'+CR_STEPS[v]+' px">'
+  +'<span class="crt" aria-hidden="true">'+CR_STEPS.map((r,i)=>'<button type="button" tabindex="-1" data-cr="'+i+'" aria-current="'+(i===v)+'"><i style="border-radius:'+[1,3,5,8][i]+'px"></i></button>').join("")+'</span></div></div>'}
+function crBind(){const r=document.querySelector("#sheet .crs"),t=document.querySelector("#sheet .crt");if(!r)return;
+  const set=i=>{i=Math.max(0,Math.min(3,+i));if(String(crGet())===String(i))return;try{localStorage.setItem(CR_K,String(i))}catch(e){}r.value=i;r.setAttribute("aria-valuetext",CR_STEPS[i]+" px");t.querySelectorAll("[data-cr]").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.cr===i)));crApply();buzz(6);SFX.tap()};
+  r.addEventListener("input",()=>set(r.value));t.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(b)set(b.dataset.cr)})}
+/* Appearance: the cards' corners, the light (a knob), weather, dust after days off, celebrations */
 function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
-  openSheet('<div class="sh-h"><h3>'+T('特效','Effects')+'</h3></div>'
-    +'<div class="setlist">'
+  openSheet('<div class="sh-h"><h3>'+T('外观','Appearance')+'</h3></div>'
+    +'<p class="u-mb8 eyebrow">'+T('卡片圆角','Card corners')+'</p>'+crHtml()
+    +'<p class="u-mt12 u-mb8 eyebrow">'+T('特效','Effects')+'</p><div class="setlist">'
     +'<button class="opt" data-act="go" data-to="p1:weather">'+(typeof wxIcon==="function"?wxIcon("sunc"):ICON.rain)+'<span class="sp">'+T('天气','Weather')+'</span>'+ICON.right+'</button>'
     +sw("glass",glassOn(),ICON.glassy,T('半透明玻璃','Translucent glass'))+sw("dust",dustOn(),ICON.dust,T('四天没练就落灰','Dust after four days off'))
     +sw("fx",fxOn(),ICON.party,T('庆祝效果','Celebrations'))+'</div>'
     /* the light of the lamp themes: its colour temperature, or the colour of the song's cover; greyed out on other themes */
     +'<p class="u-mt12 u-mb8 eyebrow">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
     +'<span class="lampk" role="radiogroup">'+LAMP_STOPS.map(([k,c])=>'<button type="button" class="lk" data-k="'+k+'" role="radio" aria-checked="'+(lampK()===k)+'" style="--c:rgb('+c+')" aria-label="'+k+'"'+(lampTheme()?'':' disabled')+'></button>').join("")+'</span></div>'
-+sw("lampcov",lampCov(),ICON.covlamp,T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>');CUR_SHEET=fxSheet;
++sw("lampcov",lampCov(),ICON.covlamp,T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>');CUR_SHEET=fxSheet;crBind();
   const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("click",e=>{const b=e.target.closest(".lk");if(!b||!lampTheme())return;try{localStorage.setItem(PK+"lampk:"+lampTh(),b.dataset.k)}catch(err){}
     r.querySelectorAll(".lk").forEach(x=>x.setAttribute("aria-checked",x===b));buzz(8);SFX.tap();lampSync(true)})}
 /* ---------- the lamp (THEMES lamp:1): --lamp on the root is the colour every glow is drawn in. A slider sets its
@@ -1492,7 +1507,7 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     +'<div class="setlist">'+(IN_APP?'<button class="opt" data-act="full" role="switch" aria-checked="'+fullOn()+'">'+ICON.expand+'<span class="sp">'+T('全屏','Full screen')+'</span><span class="sw" aria-hidden="true"></span></button>':'')
     +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('主题 · G 分商店','Themes · barGain store')+'</span><b class="u-f15 n">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button>'
     +'<button class="opt" data-act="iconmenu"><img class="opt-ic" src="'+iconSrc()+'" alt=""><span class="sp">'+T('App 图标','App icon')+'</span>'+ICON.right+'</button>'
-    +menu("fxmenu",ICON.wand,T('特效','Effects'))+'</div>'
+    +menu("fxmenu",ICON.sliders,T('外观','Appearance'))+'</div>'
     +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.template,T("起步模板","Starting template"))+'</div>'
     +head(T('身体与目标','Body & goals'))+'<div class="setlist">'+row("p1:profile",ICON.user,T("个人资料","Profile"))+row("p1:goals",ICON.target,T("目标","Goals"))+'</div>'
     +head(T('饮食','Food'))+'<div class="setlist">'+menu("dietmenu",ICON.table,T("饮食记账","Food log"))+'</div>'

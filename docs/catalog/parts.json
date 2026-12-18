@@ -728,5 +728,14 @@
    "tplwarn"
   ],
   "screen": true
+ },
+ "crs": {
+  "zh": "卡片圆角滑杆",
+  "own": [
+   "crrow",
+   "crs",
+   "crt"
+  ],
+  "screen": true
  }
 }

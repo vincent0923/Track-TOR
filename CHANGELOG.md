@@ -6,6 +6,22 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.23a] — 2026-12-18
+
+### 新增 / Added
+- ▢ **卡片圆角自己选**：设定里的「特效」改名「外观」，最上面一条四档滑杆（4 / 8 / 16 / 24 px），下面的小卡片图示就是每档的样子，拖动或点图示都行，页面上的卡片当场跟着变；没选过就照主题原来的圆角。
+  **Pick the cards' corners**: Settings' "Effects" is now "Appearance", with a four-step slider at the top (4 / 8 / 16 / 24 px); the small cards under it show each step, drag or tap, and the page's cards change at once. Never picked, each theme keeps its own.
+
+### 改动 / Changed
+- 缺口卡右上角只写一行「x kg 脂肪」，只按热量算，不再拿体重变化标「激进 / 保守估计」。
+  The gap card's corner shows just "x kg fat", from the calories alone, without grading it against the scale.
+- 主页卡片间距统一加大；最后一张卡下面、音乐条和底栏旁边的空白也能左右划换页。
+  Even, wider gaps between the home cards; the blank space under the last card and around the music bar and dock swipes tabs too.
+- 切歌最快 0.5 秒一次，歌名一律一行，换歌时播放器不再跳动、更顺。
+  Songs change at most every 0.5 s and names stay on one line, so the player no longer jumps and runs smoother.
+
+---
+
 ## [v2.22a] — 2026-12-17
 
 ### 新增 / Added
