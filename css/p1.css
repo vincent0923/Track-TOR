@@ -1518,6 +1518,8 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .mp-h:first-child{margin-top:0}
 .mp-row{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 4px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:600;text-align:left;background:none}
 .mp-row:active{background:var(--sub)}
+/* a move the session or the day already has: a small tag after its name; picked, it gets one more set (js/p1day.js movePick) */
+.mp-row .mp-have{margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--sub);color:var(--muted);font-size:12px;font-weight:600;vertical-align:2px}
 .mp-rw{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
 .mp-rw .mp-row{border-bottom:0;flex:1;min-width:0}
 .mp-rw .mp-row .sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

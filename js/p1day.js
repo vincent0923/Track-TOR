@@ -44,13 +44,18 @@ window.mvGone=mvGone;
 const MV_RECENT=PK+"mvrecent";
 function mvRecent(){try{const a=JSON.parse(localStorage.getItem(MV_RECENT)||"[]"),g=mvGone();return Array.isArray(a)?a.filter(r=>!g.includes(r[0])):[]}catch(e){return []}}
 function mvRemember(c){try{localStorage.setItem(MV_RECENT,JSON.stringify([c.slice(0,4)].concat(mvRecent().filter(x=>x[0]!==c[0])).slice(0,3)))}catch(e){}}
-function movePick(exclude,pick,title){title=title||T('加一个动作','Add a move');const seenN=new Set(),all0=xChoices(),rec=mvRecent().map(r=>{const c=all0.find(x=>x[0]===r[0]);return c?c.slice():[r[0],r[1],r[2],r[3],null,1]});
+/* have: moves already in (the session, the day's extras; a Map id → {name, en, unit}): listed with a small 「已有」 and picked they come back with
+   have set, for the caller to add sets to that one rather than a second copy of it */
+function movePick(exclude,pick,title,have){title=title||T('加一个动作','Add a move');have=have||new Map();const seenN=new Set(),all0=xChoices(),rec=mvRecent().map(r=>{const c=all0.find(x=>x[0]===r[0]);return c?c.slice():[r[0],r[1],r[2],r[3],null,1]});
   rec.forEach(c=>c[5]=2);const all=rec.concat(all0.filter(c=>!rec.some(r=>r[0]===c[0]))).filter(c=>!exclude.has(c[0])&&!seenN.has(T(c[1],c[2]))&&seenN.add(T(c[1],c[2]))),m=document.createElement("div");m.className="mask mpick-mask";
+  /* each one already in shows once, as itself: another move of the same name gives way to it */
+  have.forEach((v,id)=>{const n=T(v.name,v.en||v.name);for(let i=all.length-1;i>=0;i--)if(all[i][0]!==id&&T(all[i][1],all[i][2])===n)all.splice(i,1);
+    if(!all.some(c=>c[0]===id))all.push([id,v.name,v.en||v.name,v.unit,null,1])});
   m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+title+'"><h3><span>'+title+'</span><button class="mini" type="button" data-x aria-label="'+T('关闭','Close')+'">'+CLOSE_ICON+'</button></h3>'
     +'<div class="mp-q"><input type="search" data-mq maxlength="15" enterkeyhint="done" placeholder="'+T('搜索，或写一个新动作','Search, or name a new move')+'" aria-label="'+T('动作名字','Name of the move')+'"></div>'
     +'<div class="form-body mp-list" role="listbox"></div></div>';
   document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove();sheetPull(m,close);
-  const lib=new Set(xLibrary().map(q=>q[0]));(typeof PRESETS!=="undefined"?PRESETS:[]).forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>lib.add(e.id))));const own=c=>!lib.has(c[0])&&!qOf(c[0])&&c[0]!=="stretch",nm=c=>T(c[1],c[2]),row=c=>'<div class="mp-rw"><button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>'
+  const lib=new Set(xLibrary().map(q=>q[0]));(typeof PRESETS!=="undefined"?PRESETS:[]).forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>lib.add(e.id))));const own=c=>!lib.has(c[0])&&!qOf(c[0])&&c[0]!=="stretch",nm=c=>T(c[1],c[2]),row=c=>'<div class="mp-rw"><button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+(have.has(c[0])?'<small class="mp-have">'+T('已有','Already in')+'</small>':'')+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>'
     +(own(c)?'<button class="mini mp-del" data-del="'+esc(c[0])+'" data-hold aria-label="'+T('按住删掉这个动作','Hold to delete this move')+'">'+ICON.trash+'</button>':'')+'</div>';
   const paint=()=>{const q=inp.value.trim();let h="";
     if(!q){const R=all.filter(c=>c[5]===2),H=all.filter(c=>c[5]===1),C=all.filter(c=>!c[5]);
@@ -65,7 +70,7 @@ function movePick(exclude,pick,title){title=title||T('加一个动作','Add a mo
     const dl=e.target.closest("[data-del]");if(dl){const id=dl.dataset.del,g=state.settings;g.mvgone=mvGone().concat([id]);const i=all.findIndex(c=>c[0]===id);if(i>=0)all.splice(i,1);
       if(typeof lsSave==="function")lsSave();if(typeof SFX!=="undefined")SFX.tap();paint();return}
     const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;
-    if(b.dataset.mv){const c=all.find(x=>x[0]===b.dataset.mv);if(!c)return;mv={id:c[0],name:c[1],en:c[2],unit:c[3],last:c[4]}}
+    if(b.dataset.mv){const c=all.find(x=>x[0]===b.dataset.mv);if(!c)return;mv={id:c[0],name:c[1],en:c[2],unit:c[3],last:c[4],have:have.has(c[0])}}
     else{const nmv=nameCap(inp.value.trim());if(!nmv)return;mv={id:"c"+Date.now().toString(36),name:nmv,en:nmv,unit:b.dataset.u,last:null}}
     mvRemember([mv.id,mv.name,mv.en,mv.unit]);if(typeof SFX!=="undefined")SFX.tap();close();pick(mv)})}
 window.movePick=movePick;
@@ -193,8 +198,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     const have=new Set(doc.xs.filter(x=>x!==it).map(i=>i.id));
     movePick(have,mv=>{if(curDay!==d||!doc.xs.includes(it))return;const old=it.id;it.id=mv.id;it.name=mv.name;it.unit=mv.unit;delete it.en;if(mv.en&&mv.en!==mv.name&&!qOf(mv.id))it.en=mv.en;
       if(pending[old]!=null){pending[mv.id]=pending[old];delete pending[old]}if(typeof SFX!=="undefined")SFX.tap();changed()},T('换动作','Change the move'));return}
-  if(a==="xpick"){const doc=xDocFor(curDay,false),have=new Set(((doc&&doc.xs)||[]).map(i=>i.id)),d=curDay;
-    movePick(have,mv=>{if(curDay!==d)return;const doc=xDocFor(d,true);doc.xs=doc.xs||[];const it={id:mv.id,name:mv.name,unit:mv.unit,sets:[]};if(mv.en&&mv.en!==mv.name&&!qOf(mv.id))it.en=mv.en;
-      doc.xs.push(it);pending[mv.id]=lastVal(mv.id)??(mv.last>0?mv.last:(mv.id==="pullup"?1:mv.unit==="秒"?30:10));lsSave();render()});return}
+  if(a==="xpick"){const doc=xDocFor(curDay,false),have=new Map(((doc&&doc.xs)||[]).map(i=>[i.id,i])),d=curDay;
+    /* one already there: not a second copy; its row is brought into view for the next set */
+    movePick(new Set(),mv=>{if(curDay!==d)return;if(mv.have){const k=((xDocFor(d,false)||{}).xs||[]).findIndex(x=>x.id===mv.id);
+        const r=document.querySelector('#sheet [data-act="xren"][data-k="'+k+'"]');if(r)r.closest(".xitem").scrollIntoView({block:"center",behavior:"smooth"});if(typeof SFX!=="undefined")SFX.tap();return}
+      const doc=xDocFor(d,true);doc.xs=doc.xs||[];const it={id:mv.id,name:mv.name,unit:mv.unit,sets:[]};if(mv.en&&mv.en!==mv.name&&!qOf(mv.id))it.en=mv.en;
+      doc.xs.push(it);pending[mv.id]=lastVal(mv.id)??(mv.last>0?mv.last:(mv.id==="pullup"?1:mv.unit==="秒"?30:10));lsSave();render()},undefined,have);return}
 });
 })();

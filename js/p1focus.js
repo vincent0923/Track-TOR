@@ -303,7 +303,10 @@ function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y
 /* a move added in the middle of a session (+ at the bottom right; on the iPod next to the door): the moves practised
    before first, then the common ones, then one of the user's own. It joins this session for good (doc.ex, edited), so a
    plan can grow out of what is actually done (free training and a plan of one's own read it back) */
-function focusAddMove(){if(!run||run.finished||typeof movePick!=="function")return;const r=run;movePick(new Set(run.p.ex.map(e=>e.id)),mv=>{if(run===r&&!run.finished)focusPutMove(mv)})}
+/* one the session already has (shown 「已有」): no second copy, a set is added to it and it comes to the front */
+function focusAddMove(){if(!run||run.finished||typeof movePick!=="function")return;const r=run;movePick(new Set(),mv=>{if(run!==r||run.finished)return;if(mv.have)focusMoreOf(mv.id);else focusPutMove(mv)},undefined,new Map(run.p.ex.map(e=>[e.id,e])))}
+function focusMoreOf(id){const i=run.p.ex.findIndex(e=>e.id===id);if(i<0)return;const arr=run.sets[i],l=arr[arr.length-1];
+  if(arr.length<SET_MAX)arr.push({v:l?l.v:run.p.ex[i].target,d:false});run.doc.edited=true;run.ex=i;run.stk="todo";run.askFeel=null;lsSave();SFX.land();buzz(12);renderFocus(true)}
 function focusPutMove(mv){const e=moveEntry(mv),doc=run.doc;
   run.p.ex.forEach(x=>{doc.sets[x.id]=doc.sets[x.id]||[]});doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}));
   runMoves(run.p.ex.map(x=>Object.assign({},x)).concat([e]),run.p.ex.length);run.stk="todo";run.askFeel=null;
