@@ -1760,10 +1760,26 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .xitem .xname{display:flex;align-items:center;gap:4px;min-height:44px;margin:-8px 0;padding:0;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .xitem .xname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xitem .xname svg{flex:none;width:16px;height:16px;color:var(--muted)}
-/* the five template places: an empty one is a dashed outline with a + (js/tpl.js pickSlot); a name another template
-   has is said under the name field */
+/* the three template places (js/tpl.js pickSlot): the one being saved on top, an arrow down to the places; an empty one
+   is a dashed outline with a +; a taken one wears a swap mark, and while held what's in it fades, struck through, as
+   the new one shows through it */
 .tpll .tplempty{display:grid;place-items:center;min-height:64px;background:none;border:2px dashed var(--line);color:var(--muted)}
 .tpll .tplempty svg{width:20px;height:20px}
+.tplpick .tplnew{display:grid;gap:2px;padding:8px 12px;outline:2px solid var(--ac);outline-offset:-2px;background:var(--card);pointer-events:none}
+.tplpick .tplnew .muted,.tplslot .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tplpick .tplarr{display:grid;place-items:center;height:32px;color:var(--ac)}
+.tplpick .tplarr svg{width:20px;height:20px}
+.tplpick .tpll{margin-top:0}
+.tplslot{position:relative;display:grid;min-height:64px;padding:8px 48px 8px 12px;overflow:hidden;text-align:left}
+.tplslot>.tplold,.tplslot>.tplin{grid-area:1/1;display:grid;gap:2px;align-content:center;min-width:0;transition:opacity .45s,transform .45s var(--spring)}
+.tplslot>.tplin{opacity:0;transform:translateY(-8px)}
+.tplslot .tplsw{position:absolute;right:12px;top:calc(50% - 12px);width:24px;height:24px;color:var(--muted)}
+.tplslot .tplsw svg{width:24px;height:24px}
+.tplslot:has(.hfill.on)>.tplold{opacity:.15;text-decoration:line-through;transform:translateY(8px)}
+.tplslot:has(.hfill.on)>.tplin{opacity:1;transform:none}
+.tplslot:has(.hfill.on) .tplsw{color:var(--ac)}
+.tpll .tplland{outline:2px solid var(--ac);outline-offset:-2px;animation:tplland .45s var(--spring)}
+@keyframes tplland{from{transform:scale(.92)}to{transform:scale(1)}}
 .tplwarn{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--bad)}
 
 /* the cards' corners picked in Settings › Appearance (js/p1.js crApply): over every theme's own */

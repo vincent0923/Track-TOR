@@ -725,7 +725,15 @@
    "dtpl",
    "tplgo",
    "tplempty",
-   "tplwarn"
+   "tplwarn",
+   "tplpick",
+   "tplnew",
+   "tplarr",
+   "tplslot",
+   "tplold",
+   "tplin",
+   "tplsw",
+   "tplland"
   ],
   "screen": true
  },
