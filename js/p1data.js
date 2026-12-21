@@ -189,7 +189,7 @@ function fatKgSure(){/* the smaller of the estimated fat loss and what the 7-day
 function waistDrop(){const z=series("waist");if(z.length<2)return 0;const last=z.slice(-3),avg=last.reduce((s,p)=>s+p.y,0)/last.length;return Math.max(0,z[0].y-avg)}
 /* advanced setup: each outside service connected for the first time is worth 1000 G (settings.adv, kept in backups) */
 function advDone(k){const s=state.settings,a=s.adv=s.adv||{};if(a[k])return;a[k]=today();lsSave();
-  setTimeout(()=>{toast(T("进阶设置完成 +1000 G","Advanced setup done +1000 G"));if(typeof celebrate==="function")celebrate(6,1)},600)}
+  setTimeout(()=>{if(typeof celebrate==="function")celebrate(6,1,{t:"+1000 G",s:T("进阶设置完成","Advanced setup done")})},600)}
 /* the rain egg (js/p1weather.js wxEggWin) shows here only once won, so it stays a surprise */
 function coinBadges(){
   const st=state.settings,eggN=(st.eggs||[]).length,done=PROGRAM.filter(p=>state.sessions[p.sid]&&state.sessions[p.sid].done).length;

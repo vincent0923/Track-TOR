@@ -754,5 +754,11 @@
    "waitrel"
   ],
   "screen": false
+ },
+ "cheer": {
+  "zh": "庆祝说明",
+  "own": [
+   "cheer"
+  ]
  }
 }

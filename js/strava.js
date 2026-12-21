@@ -48,7 +48,7 @@ window.stravaCallback=async url=>{let q;try{q=new URL(url).searchParams}catch(e)
   waiting=0;
   try{await token({code:q.get("code"),grant_type:"authorization_code"});
     /* connected: the open panel turns into the connected one, with a little celebration */
-    refresh();okTick();if(typeof celebrate==="function")celebrate(6,1);if(typeof SFX!=="undefined")SFX.done();
+    refresh();okTick();if(typeof celebrate==="function")celebrate(6,1,T("连上了 Strava","Strava connected"));if(typeof SFX!=="undefined")SFX.done();
     if(typeof advDone==="function")advDone("strava");const m=await stravaSync();if(m)toast(m);refresh()}
   catch(e){paintWait();toast(T("Strava 没连上：","Strava didn't connect: ")+e.message)}
   return true};

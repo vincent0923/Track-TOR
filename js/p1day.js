@@ -191,7 +191,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     if(reopenIfEmpty(sid)){changed();return}
     lsSave();render();return}
   if(a==="xv"){const id=b.dataset.id,it=(xDocFor(curDay,false).xs||[]).find(i=>i.id===id),st=it&&it.unit==="秒"?5:1;pending[id]=Math.max(0,(pending[id]||0)+(+b.dataset.dv)*st);render();return}
-  if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(typeof buzz==="function")buzz(16);if(curDay===today())celebrate(1,0);changed();return}
+  if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(typeof buzz==="function")buzz(16);if(curDay===today())celebrate(1,0,T(xName(it)+" 加练 +1 组",xName(it)+" · extra set +1"));changed();return}
   /* an extra picked by mistake: tap its name to pick the right move; its sets stay (a move the day's session has
      takes them in, xFold) */
   if(a==="xren"){const doc=xDocFor(curDay,false),k=+b.dataset.k,it=doc&&doc.xs&&doc.xs[k],d=curDay;if(!it)return;

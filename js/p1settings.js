@@ -209,7 +209,7 @@ function giftImport(txt){let o=null;try{o=JSON.parse(txt.slice(5))}catch(e){}
   const g=o&&Math.round(+o.g),id=o&&String(o.id||"").slice(0,40);
   if(!id||!(g>0&&g<=100000)){toast(T("这不是薄g的存档","Not a bG archive"));return}
   const s=st(),key="gift:"+id;s.buys=s.buys||[];if(s.buys.some(b=>b.id===key)){toast(T("这份 G 已经加过了","This G was already added"));return}
-  s.buys.push({id:key,g:-g,d:today()});lsSave();toast("+"+g+" G");if(typeof celebrate==="function")celebrate(6,1);if(typeof SFX!=="undefined")SFX.done()}
+  s.buys.push({id:key,g:-g,d:today()});lsSave();if(typeof celebrate==="function")celebrate(6,1,{t:"+"+g+" G",s:T("收到 G 礼物","A gift of G")});else toast("+"+g+" G");if(typeof SFX!=="undefined")SFX.done()}
 /* plans to unlock: push/pull, free training and your own plan come with the app; the other presets cost G (bought ones
    are kept in settings.buys as plan:<id>; the plan you are already on stays yours) */
 const PLAN_G=200;
@@ -269,7 +269,7 @@ function openPlan(first){const p0=st().plan,cur=p0&&p0.days?p0:null,curId=cur?cu
     if(pick==="free"){setFreePlan();S.close();renderAll();toast(T("起步模板：自由练","Template: free training"));return}
     const p=PRESETS.find(x=>x.id===pick);
     if(!planOwned(pick)){if(coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
-      st().buys=(st().buys||[]).concat([{id:"plan:"+pick,g:PLAN_G,d:today()}]);if(typeof celebrate==="function")celebrate(6,1)}
+      st().buys=(st().buys||[]).concat([{id:"plan:"+pick,g:PLAN_G,d:today()}]);if(typeof celebrate==="function")celebrate(6,1,{t:T("换到了「"+p.zh+"」","You got "+p.en),s:"−"+PLAN_G+" G"})}
     setPlan(pick);S.close();renderAll();toast(T("起步模板：","Template: ")+T(p.zh,p.en))};
   if(S.q("[data-ok]"))S.q("[data-ok]").addEventListener("click",()=>{
     if(pick.startsWith("tpl:")){apply();return}

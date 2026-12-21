@@ -1114,7 +1114,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   G[3].vs=st.fatv==="pct"?[[T("体脂率","Body fat"),fpc],[T("减脂","Fat loss"),fkg]]:[[T("减脂","Fat loss"),fkg],[T("体脂率","Body fat"),fpc]];
   return '<section class="'+(GS.length?'dark ':'card ')+'goalcard"><div class="row ghead"><p class="eyebrow sp">'+T('目标','Goals')+'</p>'+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="mini gnone" type="button" aria-label="'+T('设目标','Set goals')+'">'+ICON.plus+'</button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
-    if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n);
+    if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n,{cur:g.cur,start:g.start,tg:g.tg,u:g.u});
     const vi=Math.min(goalView[g.k]||0,g.vs.length-1),v=g.vs[vi];
     return '<button data-pshow data-act="goal" data-gk="'+g.k+'" data-gvs="'+esc(JSON.stringify(g.vs))+'"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
       +'<span class="gtx"><span class="gn">'+v[0]+'</span><br><span class="gv n">'+v[1]+'</span></span></button>'}).join("")+'</div></section>'}
@@ -1290,14 +1290,14 @@ function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxB
   const host=S.q(".scrhost"),act=S.q("[data-boxok]").parentNode;
   act.querySelector("[data-boxok]").addEventListener("click",()=>{const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;S.close();coinSheet(false);if(pn)pn.scrollTop=y});
   act.querySelector("[data-boxuse]").addEventListener("click",()=>{const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;SFX.tap();S.close();
-    if(fx){if(typeof flowUse==="function")flowUse(fx.id);coinSheet(false);if(pn)pn.scrollTop=y;setTimeout(()=>celebrate(1,0),300);return}
-    themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0),300)});
+    if(fx){if(typeof flowUse==="function")flowUse(fx.id);coinSheet(false);if(pn)pn.scrollTop=y;setTimeout(()=>celebrate(1,0,T("换上了「"+fx.name+"」","Now using "+fx.name)),300);return}
+    themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0,T("换上了「"+th.zh+"」","Now wearing "+th.en)),300)});
   const id=th?th.id:fx.id,owned=()=>th?themeOwned(th.id):fxOwned(fx.id);
   let snd=0;SCR.mount(host,{world,label:T("盲盒","Blind box"),hint:T("刮开","Scratch to reveal"),coin:T("用硬币刮","scratch with a coin"),there:T("就是它 ✿","there it is ✿"),
     content:th?thStack(th,1)+'<b>'+T(th.zh,th.en)+(th.fix?'':SUNMOON)+'</b>':'<span class="boxfx"><img src="'+fx.img+'" alt=""></span><b>'+fx.name+'</b>',
     onProgress(){const t=performance.now();if(t-snd>70){snd=t;if(typeof fxHit==="function")fxHit(0,.06,2600,.5,.025,"highpass");buzz(3)}},
     onReveal(){if(owned()||coinTotal()<BOX_G){S.close();return}
-      state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1);buzz([20,40,30]);act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
+      state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1,{t:T("盲盒开出了「"+(th?th.zh:fx.name)+"」","The blind box gave you "+(th?th.en:fx.name)),s:"−"+BOX_G+" G"});buzz([20,40,30]);act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
 /* a new skin fades in over the old one, so the eye has a moment (the browser's view transition; a plain swap where
    there is none, or when motion is turned down) */
 function themeFade(fn){if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}try{document.startViewTransition(fn)}catch(e){fn()}}
@@ -1314,7 +1314,7 @@ function openCheat(){const S=p1Sheet("G",'<input id="gcode" class="gcode" type="
     const h=await gCodeHash(inp.value);
     if(h===G_LOCK){const keep=b=>String(b.id).startsWith("code:")||(+b.g<0);state.settings.buys=(state.settings.buys||[]).filter(keep);lsSave();S.close();
       themeFade(()=>{applyMode();coinSheet(false)});SFX.tap();buzz([20,40,20]);toast(T("已全部锁上","All locked"));return}
-    if(h===G_CODE){state.settings.buys=(state.settings.buys||[]).concat([{id:"code:"+Date.now(),g:-50000,d:today()}]);lsSave();S.close();toast("+50,000 G");celebrate(10,1);SFX.done();coinSheet(false)}
+    if(h===G_CODE){state.settings.buys=(state.settings.buys||[]).concat([{id:"code:"+Date.now(),g:-50000,d:today()}]);lsSave();S.close();celebrate(10,1,{t:"+50,000 G",s:T("兑换码","Code redeemed")});SFX.done();coinSheet(false)}
     else{inp.classList.remove("no");void inp.offsetWidth;inp.classList.add("no");buzz([30,40,30]);setTimeout(()=>{inp.value=""},350)}})}
 function coinSheet(shopFirst){if(window.themeOta)themeOta.check(true);const bs=coinBadges(),tot=coinTotal();
   const nextOf=b=>{if(b.tiers){const n=b.tiers.find(t=>t>b.have);return n==null?null:n}const n=(Math.floor(b.have/b.step+1e-9)+1)*b.step;return +n.toFixed(2)};
@@ -1760,9 +1760,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="box")openBox(b);
   else if(a==="theme"){const th=THEMES.find(x=>x.id===b.dataset.id);if(!th)return;
     if(!themeOwned(th.id)){const bal=coinTotal();if(bal<th.price){toast(T('还差 '+(th.price-bal)+' G','You need '+(th.price-bal)+' more G'));return}
-      state.settings.buys=(state.settings.buys||[]).concat([{id:th.id,g:th.price,d:today()}]);celebrate(6,1)}
+      state.settings.buys=(state.settings.buys||[]).concat([{id:th.id,g:th.price,d:today()}]);celebrate(6,1,{t:T("换到了「"+th.zh+"」","You got "+th.en),s:"−"+th.price+" G"})}
     /* redraw the list where it was: the panel keeps its scroll, so the row under your finger stays put */
-    const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;SFX.tap();themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0),300)}
+    const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;SFX.tap();themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0,T("换上了「"+th.zh+"」","Now wearing "+th.en)),300)}
   else if(a==="thide"){e.stopPropagation();const c=tileCfg();if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);tileSave(c);SFX.tap();renderProgView()}
   else if(a==="tadd")tileAddSheet();
   else if(a==="tshow"){const c=tileCfg();c.hidden=c.hidden.filter(k=>k!==b.dataset.k);tileSave(c);closeSheet();renderProgView()}
@@ -1805,14 +1805,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();buzz(10);const up=SHEET_UP;iconSheet();SHEET_UP=up};
     if(iconOwned(k)){use();return}
     const bal=coinTotal(),p=iconPrice(k);if(bal<p){toast(T('「'+name+'」要 '+p+' G，还差 '+(p-bal)+' G',name+' costs '+p+' G; you need '+(p-bal)+' more'));buzz([25,40,25]);return}
-    holdDone(b,()=>{state.settings.buys=(state.settings.buys||[]).concat([{id:"icon:"+k,g:p,d:today()}]);lsSave();use();toast(T('换到了「'+name+'」','Now '+name));if(typeof celebrate==="function")celebrate(6,1)},T('再点一下，用 '+p+' G 换「'+name+'」','Tap again to get '+name+' for '+p+' G'))}
+    holdDone(b,()=>{state.settings.buys=(state.settings.buys||[]).concat([{id:"icon:"+k,g:p,d:today()}]);lsSave();use();if(typeof celebrate==="function")celebrate(6,1,{t:T('换到了「'+name+'」','Now '+name),s:'−'+p+' G'})},T('再点一下，用 '+p+' G 换「'+name+'」','Tap again to get '+name+' for '+p+' G'))}
   else if(a==="lampcov"){if(!lampTheme())return;const on=!lampCov();try{localStorage.setItem(PK+"lampcov",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8);lampSync()}
   else if(a==="groove"){const on=!grooveOn();try{localStorage.setItem(PK+"groove",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8);if(typeof spGroove==="function")spGroove()}
   else if(a==="cfart"){const on=!cfMusicOn();try{localStorage.setItem(PK+"cfart",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8)}
   else if(a==="full"){const on=!fullOn();try{localStorage.setItem(PK+"full",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);fullApply();buzz(8)}
   else if(a==="glass"){const on=!glassOn();try{localStorage.setItem(PK+"glass",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);glassApply();buzz(8)}
   else if(a==="dust"){const on=!dustOn();try{localStorage.setItem(PK+"dust",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);dustApply()}
-  else if(a==="fx"){const on=!fxOn();try{localStorage.setItem("tracktor-p1-fx",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);if(on){SFX.tap();celebrate(2,0)}}
+  else if(a==="fx"){const on=!fxOn();try{localStorage.setItem("tracktor-p1-fx",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);if(on){SFX.tap();celebrate(2,0,T("庆祝效果打开了","Celebrations on"))}}
   else if(a==="mode"){try{localStorage.setItem(PK+"mode",b.dataset.m)}catch(err){}applyMode();meSheet()}
   /* everything on the focus page: js/p1focus.js, and the page kind's own keys there */
   else if(run)focusAct(a,b,e);

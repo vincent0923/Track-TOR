@@ -190,7 +190,7 @@ function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
   /* turned on elsewhere with Firebase's code: here it still needs one of its own */
   if(pv&&priv().on&&privNeedsPin(k)&&!priv().pin)askPin(privOn);
   S.q("[data-cbup]").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("spin");const ok=await cloudBackup(true);
-    if(ok){SFX.done();if(typeof celebrate==="function")celebrate(4,0)}else{const c2=cfg()[k];toast(c2&&c2.err?T("备份没成功：","Backup failed: ")+c2.err:T("备份没成功","Backup failed"))}redraw()});
+    if(ok){SFX.done();if(typeof celebrate==="function")celebrate(4,0,T("备份好了","Backed up"))}else{const c2=cfg()[k];toast(c2&&c2.err?T("备份没成功：","Backup failed: ")+c2.err:T("备份没成功","Backup failed"))}redraw()});
   /* restore: the days kept in the cloud as a row of dates, newest first and already picked; picking one reads it and
      says what's in it, the held Import brings it in */
   const show=j=>{pending=j;const m=S.q("[data-cbm]");m.textContent=p1BkSum(j);m.hidden=false;S.q("[data-cbyes]").hidden=false};
@@ -220,7 +220,7 @@ function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
 function gSetup(){const s=SV.gd;const S=p1Sheet(s.name,'<div class="srchead">'+s.mark()+'<span class="sp"><b>'+s.name+'</b></span></div>'+srcKeys([["data-gsign",ICON.link,T("用 Google 登录","Sign in with Google"),1]]),'<span></span>',
     T("每天一份存档存进你 Google Drive 的「薄g 备份」文件夹，留最近 30 日。薄g 只能看到它自己存的这些文件。","One archive a day goes to the 「薄g 备份」 folder in your Google Drive, the latest 30 kept. bG can only see the files it saved there."));
   const b=S.q("[data-gsign]");b.addEventListener("click",async()=>{if(b.classList.contains("spin"))return;buzz(8);b.classList.add("spin");const all=cfg();all.gd={oauth:1};save(all);
-    try{await GD_OAUTH.ping(cfg().gd);const a2=cfg();a2.gd.ok=1;save(a2);SFX.done();if(typeof celebrate==="function")celebrate(6,1);const fresh=empty();S.m.remove();connected("gd",fresh);if(!fresh)cloudBackup(true)}
+    try{await GD_OAUTH.ping(cfg().gd);const a2=cfg();a2.gd.ok=1;save(a2);SFX.done();if(typeof celebrate==="function")celebrate(6,1,T("连上了 Google Drive","Google Drive connected"));const fresh=empty();S.m.remove();connected("gd",fresh);if(!fresh)cloudBackup(true)}
     catch(e){const a2=cfg();delete a2.gd;save(a2);b.classList.remove("spin");toast(e&&e.message||String(e))}})}
 function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cfg();all.gd=c;save(all)}
   const body=k==="gd"?'<ol class="steps">'
@@ -245,7 +245,7 @@ function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cf
   let trying=false;
   const keep=()=>{const all=cfg(),c2=all[k]=all[k]||{};["cbu","cbp"].forEach(id=>{const i=S.q("#"+id);if(i){i.value=clean(id)(i.value||"");c2[id==="cbu"?"url":"pin"]=i.value||""}});if(k==="fb")delete c2.sec;save(all);return c2};
   const tryIt=async()=>{const c2=keep();if(trying||!c2.url||(k==="fb"&&(c2.pin||"").length!==6))return;trying=true;const f=S.q(k==="fb"?"#cbp":"#cbu").closest(".pastef");f.classList.add("ai-busy");
-    try{await s.ping(c2);const all=cfg();all[k].ok=1;save(all);SFX.done();if(typeof celebrate==="function")celebrate(6,1);
+    try{await s.ping(c2);const all=cfg();all[k].ok=1;save(all);SFX.done();if(typeof celebrate==="function")celebrate(6,1,T("云备份连上了","Cloud backup connected"));
       const fresh=empty();S.m.remove();connected(k,fresh);if(!fresh)cloudBackup(true)}
     catch(e){toast(e&&e.message||String(e));f.classList.remove("ai-busy")}trying=false};
   ["cbu","cbp"].forEach(id=>{const i=S.q("#"+id);if(i)i.addEventListener("change",tryIt)});

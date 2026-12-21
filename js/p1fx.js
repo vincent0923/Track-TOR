@@ -1,6 +1,6 @@
 /* 薄g · celebrations: fireworks (with a bang), confetti poppers and cannons, and a show for each new 2% step on a
    goal. Settings › Appearance › Celebrations turns them off (tracktor-p1-fx = "0"); "reduce motion" also stops them.
-   celebrate(n, big): n small rockets, then `big` large ones. Calls stack, so quick ticks add to the same show. */
+   celebrate(n, big, why): n small rockets, then `big` large ones, and the words saying why. Calls stack, so quick ticks add to the same show. */
 const FX_K="tracktor-p1-fx";
 function fxOn(){try{return localStorage.getItem(FX_K)!=="0"}catch(e){return true}}
 const fxCalm=()=>!fxOn()||matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -45,7 +45,19 @@ function fxBang(big){try{AC=AC||new (window.AudioContext||window.webkitAudioCont
   hit(0,big?.9:.5,big?2200:3000,120,big?.55:.32);
   tone(big?70:100,0,big?.8:.35,"sine",big?.3:.18,big?28:40);
   const n=big?12:5;for(let k=0;k<n;k++)hit((big?.3:.2)+Math.random()*(big?.9:.5),.04,6500,3500,.06+Math.random()*.05,"highpass")}catch(e){}}
-function celebrate(n,big){if(fxCalm())return;const t=typeof themeFx==="function"&&themeFx();if(t){themedCelebrate(t,n||0,big||0);return}FW.add(n||0,big||0)}
+/* every celebration says what it's for (docs/DESIGN.md): `why` is a line, or {t, s, big} — a bold line, a small line
+   under it, and big ones (a goal step) stay longer and aren't cut short by the next small one. The words show even
+   with the effects turned off. */
+const CHEER=(function(){let el=null,cur=null,tm=0;const q=[];
+  function show(w){cur=w;if(!el){el=document.createElement("div");el.className="cheer";el.setAttribute("role","status");document.body.appendChild(el)}
+    const ic=typeof ICON==="undefined"?"":w.big?ICON.trophy:ICON.check||"";
+    el.innerHTML=(ic?'<i aria-hidden="true">'+ic+'</i>':'')+'<span><b>'+esc(w.t)+'</b>'+(w.s?'<small>'+esc(w.s)+'</small>':'')+'</span>';
+    el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(tm);
+    tm=setTimeout(()=>{el.classList.remove("on");cur=null;if(q.length)setTimeout(()=>{if(!cur&&q.length)show(q.shift())},380)},w.big?4500:2600)}
+  return w=>{if(!w)return;if(typeof w==="string")w={t:w};if(cur&&cur.big){const l=q[q.length-1];if(!w.big&&l&&!l.big)q[q.length-1]=w;else q.push(w);return}show(w)}})();
+function cheer(why){CHEER(why)}
+const fxEx=e=>T(String(e.name||"").replace(/（.*）/,""),String(e.en||e.name||"").replace(/\s*\(.*\)/,""));
+function celebrate(n,big,why){if(why)CHEER(why);if(fxCalm())return;const t=typeof themeFx==="function"&&themeFx();if(t){themedCelebrate(t,n||0,big||0);return}FW.add(n||0,big||0)}
 const fxAc=()=>getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#22C55E";
 const fxCols=()=>[fxAc(),"#ffffff","#FFD24D"];
 const fxShape=()=>({});
@@ -58,12 +70,34 @@ function cannons(){if(fxCalm())return;const t=themeFx();if(t){themedCannons(t);r
    (synced data can still be arriving), it is recorded quietly. */
 const MS_KEY="tracktor-milestones";
 let MS={};try{MS=JSON.parse(localStorage.getItem(MS_KEY)||"{}")||{}}catch(e){MS={}}
-let msQueue=0;const msArmAt=performance.now()+4000;
-function milestone(k,pct,name){const step=Math.floor(pct/2)*2,save=()=>{try{localStorage.setItem(MS_KEY,JSON.stringify(MS))}catch(e){}};
-  if(MS[k]==null||performance.now()<msArmAt){if(MS[k]==null||step>MS[k]){MS[k]=step;save()}return}
-  if(step<=MS[k])return;MS[k]=step;save();
+let msQueue=0,msArmT=0,msPend={};const msArmAt=performance.now()+4000;
+const msSave=()=>{try{localStorage.setItem(MS_KEY,JSON.stringify(MS))}catch(e){}};
+/* o: {cur, start, tg, u} — the figures the letter and the words quote */
+function milestone(k,pct,name,o){const step=Math.floor(pct/2)*2;o=o||{};
+  if(MS[k]==null){MS[k]=step;msSave();return}
+  /* the first seconds after opening: synced figures may still be moving, so the newest one waits and is shown then */
+  if(performance.now()<msArmAt){if(step>MS[k])msPend[k]=[pct,name,o];else delete msPend[k];
+    if(!msArmT)msArmT=setTimeout(()=>{const p=msPend;msPend={};Object.keys(p).forEach(x=>milestone(x,p[x][0],p[x][1],p[x][2]))},msArmAt-performance.now()+50);return}
+  if(step<=MS[k])return;const from=MS[k];MS[k]=step;msSave();
+  const m={id:"goal:"+k+":"+step+":"+Date.now(),k:"goal",gk:k,n:name,from,to:step,cur:o.cur,start:o.start,tg:o.tg,u:o.u};
+  if(typeof inboxAdd==="function")inboxAdd(m);
   const delay=msQueue*1400;msQueue++;
-  setTimeout(()=>{msQueue=Math.max(0,msQueue-1);celebrate(30,0);toast(name+T(" 进度达到 "," progress reached ")+step+"%")},600+delay)}
+  setTimeout(()=>{msQueue=Math.max(0,msQueue-1);celebrate(30,0,{t:goalName(m)+T(" 进度 "," progress ")+from+"% → "+step+"%",s:goalNow(m),big:1})},600+delay)}
+/* the goal's name in today's language (the main move keeps the name it had) */
+const goalName=m=>m.gk==="waist"?T("腰围","Waist"):m.gk==="weight"?T("体重","Weight"):m.gk==="fat"?(m.u==="%"?T("体脂率","Body fat"):T("减脂","Fat loss")):m.n;
+const goalNow=m=>m.cur==null?"":T("现在 ","Now ")+m.cur+" "+m.u+(m.tg!=null?T(" · 目标 "," · goal ")+m.tg+" "+m.u:"");
+/* the letter: which goal moved, from what to what, and where it stands — for whoever missed the show */
+window.INBOX_KINDS=window.INBOX_KINDS||{};
+window.INBOX_KINDS.goal={icon:()=>ICON.trophy,
+  title:m=>goalName(m)+T(" 进度到了 "," progress reached ")+m.to+"%",
+  preview:m=>m.from+"% → "+m.to+"%"+(m.cur!=null?" · "+m.cur+" "+m.u:""),
+  body:m=>{const row=(a,b)=>'<div class="row"><span class="sp">'+a+'</span><b class="n">'+b+'</b></div>';
+    return '<p>'+T("你的"+goalName(m)+"目标又前进了一步，所以放了烟花。","Your "+goalName(m).toLowerCase()+" goal moved forward, so there were fireworks.")+'</p><div class="setlist">'
+      +row(T("进度","Progress"),m.from+"% → "+m.to+"%")
+      +(m.start!=null&&m.start!==0?row(T("起点","Start"),m.start+" "+m.u):"")
+      +(m.cur!=null?row(T("现在","Now"),m.cur+" "+m.u):"")
+      +(m.tg!=null?row(T("目标","Goal"),m.tg+" "+m.u):"")+'</div>'
+      +'<p class="muted">'+T("进度每多 2% 庆祝一次；同一格只庆祝一次，数字回落再回来也不会重复。","Every 2% more is celebrated once; the same step never twice, even if the figure dips and comes back.")+'</p>'}};
 
 /* ---------- themed celebrations: each skin throws its own stuff and sounds like itself ----------
    PX is a small particle stage on the same canvas class as the fireworks. A theme in THEME_FX replaces the fireworks
