@@ -79,11 +79,12 @@ const SCR=(function(){
     {const m=Math.max(...J.map(Math.abs))||1;for(let i=0;i<=N;i++)J[i]=J[i]/m*4+(rnd()-.5)*1.6}
     const FIB=Array.from({length:46},()=>({y:rnd(),l:1+rnd()*3,a:(rnd()-.5)*1.2}));
     const paper=new Image();paper.src="img/kraft.webp";
-    let p=0,target=0,done=false,ending=false,raf=0,w=0,h=0,dpr=1,lastP=0;
+    let p=0,target=0,done=false,ending=false,raf=0,w=0,h=0,dpr=1,lastP=0,tilt=0,tiltTo=0;
+    const MAXT=20*Math.PI/180;
     const R=()=>R0+15*Math.sqrt(Math.min(1,p));            /* more paper rolled up, a fatter roll */
     const C=()=>{const r=R();return 12+r+p*(w-24+r+8)};  /* the roll's centre: from the left perforation to past the right one */
     const jag=y=>{const t=Math.max(0,Math.min(N-.001,y/h*N)),i=Math.floor(t),f=t-i;return J[i]*(1-f)+J[i+1]*f};
-    const tex=(g,x,wd)=>{if(paper.complete&&paper.naturalWidth){const pw=h*paper.naturalWidth/paper.naturalHeight;for(let s=x-((x%pw)+pw)%pw;s<x+wd;s+=pw)g.drawImage(paper,s,0,pw,h)}else{g.fillStyle="#CBA882";g.fillRect(x,0,wd,h)}};
+    const tex=(g,x,wd,y0,ht)=>{y0=y0||0;ht=ht||h;if(paper.complete&&paper.naturalWidth){const pw=ht*paper.naturalWidth/paper.naturalHeight;for(let s=x-((x%pw)+pw)%pw;s<x+wd;s+=pw)g.drawImage(paper,s,y0,pw,ht)}else{g.fillStyle="#CBA882";g.fillRect(x,y0,wd,ht)}};
     const grad=(g,x0,x1,stops)=>{const l=g.createLinearGradient(x0,0,x1,0);stops.forEach(s=>l.addColorStop(s[0],s[1]));return l};
     /* the perforation: a dashed rounded rectangle; the paper inside it is what tears off, the frame outside stays */
     const I=12,RR=10,PJ=[];{let a=0;for(let i=0;i<600;i++){a=a*.7+(rnd()-.5)*1.4;PJ.push(a+(rnd()-.5)*1.2)}}
@@ -97,53 +98,59 @@ const SCR=(function(){
     let PER=null,PW=0;
     function draw(){const g=cv.getContext("2d");if(!g||!w)return;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
       if(PW!==w+"x"+h){PER=perim();PW=w+"x"+h}
-      const r=R(),c=C(),L=c-r,Rt=c+r,top=I,bot=h-I;
-      /* the torn hole: the perforation's ragged line left of the roll, closed under the roll */
-      let start=PER.findIndex((q,i)=>q[0]<c&&PER[(i-1+PER.length)%PER.length][0]>=c);if(start<0)start=0;
-      const arcPts=[];for(let k=0;k<PER.length;k++){const q=PER[(start+k)%PER.length];if(q[0]<c)arcPts.push(q);else if(arcPts.length)break}
+      /* the roll's axis leans with the swipe (up to 20°): pulled down-right, the bottom tears further than the top */
+      const r=R(),c=C(),top=I,bot=h-I,mid=(top+bot)/2,t=Math.tan(tilt),ax=y=>c+(y-mid)*t,len=(bot-top)/Math.cos(tilt)+4*r*Math.abs(t)+4;
+      const inRoll=(fn)=>{g.save();g.translate(c,mid);g.rotate(-tilt);fn();g.restore()};
+      /* the torn hole: the perforation's ragged line behind the roll's axis, closed along the axis */
+      let start=PER.findIndex((q,i)=>{const z=PER[(i-1+PER.length)%PER.length];return q[0]<ax(q[1])&&z[0]>=ax(z[1])});if(start<0)start=0;
+      const arcPts=[];for(let k=0;k<PER.length;k++){const q=PER[(start+k)%PER.length];if(q[0]<ax(q[1]))arcPts.push(q);else if(arcPts.length)break}
       /* the paper: frame and the inner piece still flat, light from the top left */
       tex(g,0,w);g.fillStyle="rgba(255,250,240,.06)";g.fillRect(0,0,w,h);
       const lg=g.createLinearGradient(0,0,w,h);lg.addColorStop(0,"rgba(255,250,240,.12)");lg.addColorStop(1,"rgba(60,35,10,.16)");g.fillStyle=lg;g.fillRect(0,0,w,h);
       g.setLineDash([6,5]);g.lineWidth=1.2;g.strokeStyle="rgba(84,58,32,.55)";g.beginPath();g.roundRect(I,I,w-2*I,h-2*I,RR);g.stroke();g.setLineDash([]);
       /* the roll's shadow falls to its right, onto the inner piece */
-      g.save();g.beginPath();g.rect(Rt-2,top,w,bot-top);g.clip();g.fillStyle=grad(g,Rt-2,Rt+6+r*.9,[[0,"rgba(40,22,6,.6)"],[.3,"rgba(40,22,6,.26)"],[1,"rgba(40,22,6,0)"]]);g.fillRect(Rt-2,top,8+r*.9,bot-top);g.restore();
+      g.save();g.beginPath();g.roundRect(I,I,w-2*I,h-2*I,RR);g.clip();inRoll(()=>{g.fillStyle=grad(g,r-2,r+6+r*.9,[[0,"rgba(40,22,6,.6)"],[.3,"rgba(40,22,6,.26)"],[1,"rgba(40,22,6,0)"]]);g.fillRect(r-2,-len/2,8+r*.9,len)});g.restore();
       if(arcPts.length>2){
-        const hole=()=>{g.beginPath();arcPts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.lineTo(c,arcPts[arcPts.length-1][1]);g.lineTo(c,arcPts[0][1]);g.closePath()};
+        const hole=()=>{g.beginPath();arcPts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));const y1=arcPts[arcPts.length-1][1],y0=arcPts[0][1];g.lineTo(ax(y1),y1);g.lineTo(ax(y0),y0);g.closePath()};
         g.save();g.globalCompositeOperation="destination-out";g.fillStyle="#000";hole();g.fill();g.restore();
         /* the frame's edge casts a hair of shade into the hole; its torn rim shows the paper's pale core and fibres */
         g.save();hole();g.clip();g.lineWidth=5;g.strokeStyle="rgba(40,22,6,.2)";g.beginPath();arcPts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();g.restore();
         g.lineWidth=1.6;g.strokeStyle="rgba(236,220,194,.95)";g.beginPath();arcPts.forEach((q,i)=>{const x=q[0]+q[2]*.6,y=q[1]+q[3]*.6;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();
         g.lineWidth=.5;g.strokeStyle="rgba(244,230,206,.55)";g.beginPath();arcPts.forEach((q,i)=>{if(i%5)return;const l=1+((i*7)%5)*.6;g.moveTo(q[0],q[1]);g.lineTo(q[0]-q[2]*l+q[3]*.4,q[1]-q[3]*l-q[2]*.4)});g.stroke();
         /* where the roll lies on the gift: a thin contact shadow */
-        g.save();hole();g.clip();g.fillStyle=grad(g,L-8,L+1,[[0,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,.3)"]]);g.fillRect(L-8,0,9,h);g.restore()}
-      /* the roll, from the top perforation to the bottom one, its ends ragged where they tore along the dashes */
-      const rag=(y0,k)=>x=>y0+PJ[(Math.round(x)+k)%PJ.length]*1.2;const rt=rag(top-1,37),rb=rag(bot+1,211);
-      g.save();g.beginPath();g.moveTo(L,rt(L));for(let x=L;x<=Rt;x+=2)g.lineTo(x,rt(x));for(let x=Rt;x>=L;x-=2)g.lineTo(x,rb(x));g.closePath();g.clip();
-      tex(g,L-3,2*r+6);g.fillStyle="rgba(246,232,208,.18)";g.fillRect(L,0,2*r,h);
-      g.fillStyle=grad(g,L,Rt,[[0,"rgba(50,30,10,.55)"],[.07,"rgba(90,58,24,.22)"],[.2,"rgba(255,250,236,.38)"],[.27,"rgba(255,252,242,.62)"],[.36,"rgba(255,248,232,.22)"],[.52,"rgba(60,36,12,.06)"],[.7,"rgba(50,28,8,.32)"],[.86,"rgba(36,20,6,.6)"],[.95,"rgba(40,22,6,.5)"],[1,"rgba(110,76,36,.3)"]]);g.fillRect(L,0,2*r,h);
-      /* the ends curl away from the light a little */
-      let vg=g.createLinearGradient(0,top-1,0,top+8);vg.addColorStop(0,"rgba(40,22,6,.35)");vg.addColorStop(1,"rgba(40,22,6,0)");g.fillStyle=vg;g.fillRect(L,top-2,2*r,10);
-      vg=g.createLinearGradient(0,bot+1,0,bot-8);vg.addColorStop(0,"rgba(40,22,6,.4)");vg.addColorStop(1,"rgba(40,22,6,0)");g.fillStyle=vg;g.fillRect(L,bot-8,2*r,10);
-      g.lineWidth=.6;for(let k=1;k<3;k++){const x=L+2*r*(.55+k*.12);g.strokeStyle="rgba(60,36,12,"+(.08+k*.03)+")";g.beginPath();for(let y=top;y<=bot;y+=4)g.lineTo(x+jag(h-y)*.25,y);g.stroke()}
-      /* the outer turn's free edge: a ragged lip lying on the turn below, catching the light, a hair of shade past it */
-      const lip=y=>c+r*.12+jag(y)*.9;
-      g.fillStyle="rgba(50,28,8,.28)";g.beginPath();g.moveTo(lip(top),top);for(let y=top;y<=bot;y+=2)g.lineTo(lip(y)+2.2,y);for(let y=bot;y>=top;y-=2)g.lineTo(lip(y),y);g.closePath();g.fill();
-      g.lineWidth=1;g.strokeStyle="rgba(244,228,200,.75)";g.beginPath();for(let y=top;y<=bot;y+=2){const x=lip(y);y>top?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
-      g.lineWidth=.5;g.strokeStyle="rgba(244,230,206,.5)";g.beginPath();FIB.forEach(f=>{const y=top+f.y*(bot-top),x=lip(y);g.moveTo(x,y);g.lineTo(x+f.l,y+f.a*f.l)});g.stroke();
+        g.save();hole();g.clip();inRoll(()=>{g.fillStyle=grad(g,-r-8,-r+1,[[0,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,.3)"]]);g.fillRect(-r-8,-len/2,9,len)});g.restore()}
+      /* the roll, cut off by the top and bottom perforations, its ends ragged where they tore along the dashes */
+      const rag=(y0,k)=>x=>y0+PJ[(Math.round(Math.abs(x))+k)%PJ.length]*1.2;const rt=rag(top-1,37),rb=rag(bot+1,211),xa=ax(top)-r-2,xb=ax(bot)+r+2,xl=Math.min(xa,ax(bot)-r-2),xr=Math.max(xb,ax(top)+r+2);
+      g.save();g.beginPath();g.moveTo(xl,rt(xl));for(let x=xl;x<=xr;x+=2)g.lineTo(x,rt(x));for(let x=xr;x>=xl;x-=2)g.lineTo(x,rb(x));g.closePath();g.clip();
+      inRoll(()=>{const L=-r,Y=-len/2;g.beginPath();g.rect(L,Y,2*r,len);g.clip();
+        tex(g,L-3,2*r+6,Y,len);g.fillStyle="rgba(246,232,208,.18)";g.fillRect(L,Y,2*r,len);
+        g.fillStyle=grad(g,L,r,[[0,"rgba(50,30,10,.55)"],[.07,"rgba(90,58,24,.22)"],[.2,"rgba(255,250,236,.38)"],[.27,"rgba(255,252,242,.62)"],[.36,"rgba(255,248,232,.22)"],[.52,"rgba(60,36,12,.06)"],[.7,"rgba(50,28,8,.32)"],[.86,"rgba(36,20,6,.6)"],[.95,"rgba(40,22,6,.5)"],[1,"rgba(110,76,36,.3)"]]);g.fillRect(L,Y,2*r,len);
+        g.lineWidth=.6;for(let k=1;k<3;k++){const x=L+2*r*(.55+k*.12);g.strokeStyle="rgba(60,36,12,"+(.08+k*.03)+")";g.beginPath();for(let y=Y;y<=-Y;y+=4)g.lineTo(x+jag(y-Y)*.25,y);g.stroke()}
+        /* the outer turn's free edge: a ragged lip lying on the turn below, catching the light, a hair of shade past it */
+        const lip=y=>r*.12+jag(y-Y)*.9;
+        g.fillStyle="rgba(50,28,8,.28)";g.beginPath();g.moveTo(lip(Y),Y);for(let y=Y;y<=-Y;y+=2)g.lineTo(lip(y)+2.2,y);for(let y=-Y;y>=Y;y-=2)g.lineTo(lip(y),y);g.closePath();g.fill();
+        g.lineWidth=1;g.strokeStyle="rgba(244,228,200,.75)";g.beginPath();for(let y=Y;y<=-Y;y+=2){const x=lip(y);y>Y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+        g.lineWidth=.5;g.strokeStyle="rgba(244,230,206,.5)";g.beginPath();FIB.forEach(f=>{const y=Y+f.y*len,x=lip(y);g.moveTo(x,y);g.lineTo(x+f.l,y+f.a*f.l)});g.stroke()});
+      /* the ends curl away from the light a little (along the perforations) */
+      {const hw=r/Math.cos(tilt);g.beginPath();g.moveTo(ax(top-4)-hw,top-4);g.lineTo(ax(top-4)+hw,top-4);g.lineTo(ax(bot+4)+hw,bot+4);g.lineTo(ax(bot+4)-hw,bot+4);g.closePath();g.clip()}
+      let vg=g.createLinearGradient(0,top-1,0,top+8);vg.addColorStop(0,"rgba(40,22,6,.35)");vg.addColorStop(1,"rgba(40,22,6,0)");g.fillStyle=vg;g.fillRect(xl,top-2,xr-xl,10);
+      vg=g.createLinearGradient(0,bot+1,0,bot-8);vg.addColorStop(0,"rgba(40,22,6,.4)");vg.addColorStop(1,"rgba(40,22,6,0)");g.fillStyle=vg;g.fillRect(xl,bot-8,xr-xl,10);
       g.restore()}
     const size=()=>{w=el.clientWidth;h=el.clientHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);draw()};
     paper.onload=draw;size();const ro=new ResizeObserver(size);ro.observe(el);
     const reveal=()=>{if(done)return;done=true;ro.disconnect();root.classList.add("open");content.removeAttribute("inert");content.removeAttribute("aria-hidden");el.setAttribute("role","group");el.tabIndex=-1;o.onReveal&&o.onReveal()};
     const finish=()=>{if(ending)return;ending=true;target=1;root.classList.add("touched");o.onRip&&o.onRip(1);go()};
     /* each swipe tears a strip and lets go: it runs fast, then slows as the paper holds */
-    const step=()=>{raf=0;const d=target-p;p+=ending?Math.max(.025,d*.16):Math.max(.004,d*.14);if(p>target)p=target;
+    const step=()=>{raf=0;tilt+=(tiltTo-tilt)*.18;const d=target-p;p+=ending?Math.max(.025,d*.16):Math.max(.004,d*.14);if(p>target)p=target;
       if(p>lastP+.01){o.onProgress&&o.onProgress(Math.min(1,p),p-lastP);lastP=p}
-      draw();if(p>=target){if(ending){reveal();return}if(target>=DONE){finish();return}return}raf=requestAnimationFrame(step)};
+      draw();if(p>=target&&Math.abs(tiltTo-tilt)<.002){if(ending){reveal();return}if(target>=DONE){finish();return}return}raf=requestAnimationFrame(step)};
     const go=()=>{if(!raf)raf=requestAnimationFrame(step)};
-    let sx=null,used=false;
-    el.addEventListener("pointerdown",e=>{if(ending||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);sx=e.clientX;used=false;root.classList.add("touched")});
+    let sx=null,sy=0,used=false;
+    el.addEventListener("pointerdown",e=>{if(ending||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;used=false;root.classList.add("touched")});
     el.addEventListener("pointermove",e=>{if(sx==null||used||ending)return;if(e.clientX-sx<14)return;used=true;
-      const bite=.10+Math.random()*.15;target=Math.min(1,target+bite);o.onRip&&o.onRip(bite);go()});
+      const bite=.10+Math.random()*.15;target=Math.min(1,target+bite);
+      /* the swipe's angle sets the lean, plus a little of the paper's own unevenness */
+      tiltTo=Math.max(-MAXT,Math.min(MAXT,Math.atan2(e.clientY-sy,e.clientX-sx)+(Math.random()-.5)*.08));o.onRip&&o.onRip(bite);go()});
     const rel=()=>{sx=null};el.addEventListener("pointerup",rel);el.addEventListener("pointercancel",rel);
     ["touchstart","touchmove","touchend"].forEach(k=>root.addEventListener(k,e=>{if(!done)e.stopPropagation()},{passive:true}));
     el.addEventListener("keydown",e=>{if(ending||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();finish()});
