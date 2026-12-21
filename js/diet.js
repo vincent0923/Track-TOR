@@ -2,10 +2,38 @@
 
 /* used only until the user fills in their own profile or weight */
 const AGE_DEFAULT = 30, W_DEFAULT = 65, TEF = 0.09, TEF_DEFAULT = 1850;
-/* watch calories (COROS active calories, resting metabolism not included, plus workouts from Strava the watch didn't
-   record, js/strava.js) count in full: every kcal reported. Only the estimates use it; synced numbers stay as they are */
+/* watch calories (COROS active calories, resting metabolism not included): by default discounted. Everyday movement
+   counts in full but no more than the day's steps allow; logged workouts at 0.7 (heart-rate estimates run high);
+   low-intensity ones (walks, housework and other custom activities, yoga) at 0.5, since a heart rate barely above
+   resting is where the estimate is worst; rides measured by a power meter in full (the work is measured, not estimated
+   from heart rate). A day whose workouts are unknown counts at 0.7 throughout. Settings › Food log › Watch calories
+   can count the watch in full instead (settings.watchFull): every kcal reported, no discounts, no step cap. Only the
+   estimates change; the synced numbers stay as they are. */
+const EX_FACTOR = 0.7, LOW_FACTOR = 0.5, POWER_FACTOR = 1;
+/* everyday movement is capped by the day's steps: about 0.00055 kcal per kg per step, times 1.5, plus 120 kcal for
+   standing and chores. A watch that reads a raised heart rate all day can report several times what the steps allow */
+const STEP_KCAL = 0.00055, STEP_MARGIN = 1.5, STEP_EXTRA = 120;
+function everydayCap(date){
+  const m = state.metrics[date], st = m ? numVal(m.steps) : null;
+  if(st === null || st <= 0) return Infinity;
+  const kg = weightAtDate(date) || W_DEFAULT;
+  return st * kg * STEP_KCAL * STEP_MARGIN + STEP_EXTRA;
+}
+/* workouts from Strava that the watch didn't record (js/strava.js): metrics[date].sv = {k, p, l}, on top of the
+   watch's own day, with the same discounts (power-meter rides p in full, low-intensity l at 50%, the rest at 70%) */
 function svOf(date){ const m = state.metrics[date], s = m && m.sv; return s && +s.k > 0 ? s : null; }
-function watchBurn(date, act){ return act; }
+function watchBurn(date, act){
+  if(act === null) return null;
+  if(state.settings && state.settings.watchFull) return act;
+  const m = state.metrics[date], s = svOf(date), sk = s ? +s.k : 0, own = act - sk;
+  let w;
+  if(!m || m.active == null) w = 0;
+  else if(m.ex == null) w = own * EX_FACTOR;
+  else { const ex = Math.min(+m.ex || 0, own), exP = Math.min(+m.exP || 0, ex), exL = Math.min(+m.exL || 0, ex - exP);
+    w = Math.min(own - ex, everydayCap(date)) + (ex - exP - exL) * EX_FACTOR + exL * LOW_FACTOR + exP * POWER_FACTOR; }
+  if(s){ const p = Math.min(+s.p || 0, sk), l = Math.min(+s.l || 0, sk - p); w += (sk - p - l) * EX_FACTOR + l * LOW_FACTOR + p * POWER_FACTOR; }
+  return w;
+}
 
 function numVal(v){ return (v===null||v===undefined||v===""||!isFinite(+v)) ? null : +v; }
 /* one food can't be more than these either way (a mistyped or pasted number would otherwise swamp every chart and the

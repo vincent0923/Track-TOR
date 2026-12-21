@@ -15,6 +15,8 @@ html.cdflow[data-mode="light"]{--df-case:url(../img/cdflow/jewel-clear-sq.webp)}
 .cflow .df-card.df-card h2{margin:0;font-size:15px;font-weight:760;line-height:1.18;letter-spacing:-.015em;max-height:2.4em;overflow:hidden;color:inherit;width:100%}
 .df-card .df-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px}
 .df-card .cf-sum{font-size:11.5px;color:inherit;opacity:1}
+.df-card .df-meta .cf-sum{flex:none}
+.df-card .df-meta .cf-pips{flex:0 1 auto;justify-content:flex-end;row-gap:3px}
 .df-card .cf-pips i{width:4.5px;height:4.5px;background:rgba(255,255,255,.24)}
 .df-card .cf-pips i.dn{background:var(--ac)}
 

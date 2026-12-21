@@ -38,7 +38,9 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
    always gets a ground of its own: AGENTS.md「字色跟着底色走」) */
 const CF_SCRIM="linear-gradient(180deg,#fff 0%,#fff 38%,rgba(255,255,255,.95) 43%,rgba(255,255,255,.78) 48%,rgba(255,255,255,.46) 57%,rgba(255,255,255,.18) 66%,rgba(255,255,255,0) 72%)"; // MD Flow's fade, upside down: solid behind the words, then clear
 function cfCard(i,cls){const e=run.p.ex[i],a=run.sets[i],m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),
-    vs=a.map(x=>x.v),sum=!a.length?"—":vs.every(v=>v===vs[0])?a.length+" × "+vs[0]:vs.join(" · ");
+    vs=a.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),
+    /* one line always: the same every set "n × v"; up to four sets each one; more, "n × lowest–highest" */
+    sum=!a.length?"—":lo===hi?a.length+" × "+lo:a.length<=4?vs.join(" · "):a.length+" × "+lo+"–"+hi;
   const art=cfArt(i);
   return '<div class="cf-card'+(art?" art":"")+(cls||"")+'"'+(art?' style="background-image:'+CF_SCRIM+',url('+art+')"':'')+' data-i="'+i+'" role="option" aria-selected="'+(i===run.ex)+'"><h2>'+esc(NS(e))+'</h2>'+(sub?'<p class="cf-sub">'+esc(sub)+'</p>':'')
     +'<p class="cf-sum n">'+sum+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</p><span class="cf-pips">'+a.map(x=>'<i'+(x.d?' class="dn"':'')+'></i>').join("")+'</span>'+CF_EDGES+'</div>'}

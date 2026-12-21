@@ -3,7 +3,7 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 27 条（科普 10、操作说明 15、声明 2），93 个标签。
+共 28 条（科普 10、操作说明 16、声明 2），98 个标签。
 
 ## 标签
 
@@ -18,6 +18,7 @@
 - **#体重**：[why.wt](#i-why-wt)、[eta](#i-eta)、[coros](#i-coros)、[hc](#i-hc)
 - **#同步**：[table](#i-table)、[coros](#i-coros)、[strava](#i-strava)、[hc](#i-hc)
 - **#HRV**：[why.hrv](#i-why-hrv)、[coros](#i-coros)、[hc](#i-hc)、[hrvlow](#i-hrvlow)
+- **#步数**：[watchcal](#i-watchcal)、[coros](#i-coros)、[hc](#i-hc)
 - **#蛋白质**：[why.wt](#i-why-wt)、[why.prot](#i-why-prot)、[protein](#i-protein)
 - **#减量**：[why.hrv](#i-why-hrv)、[plan](#i-plan)、[hrvlow](#i-hrvlow)
 - **#静息心率**：[why.rhr](#i-why-rhr)、[coros](#i-coros)、[hc](#i-hc)
@@ -25,7 +26,6 @@
 - **#增肌**：[why.prot](#i-why-prot)、[plan](#i-plan)、[protein](#i-protein)
 - **#Firebase**：[cloud.pin.same](#i-cloud-pin-same)、[cloud.fb](#i-cloud-fb)、[cloud.setup.fb](#i-cloud-setup-fb)
 - **#备份**：[report](#i-report)、[backup](#i-backup)
-- **#步数**：[coros](#i-coros)、[hc](#i-hc)
 - **#餐次**：[why.prot](#i-why-prot)、[protein](#i-protein)
 - **#估算**：[eta](#i-eta)、[disclaimer](#i-disclaimer)
 - **#换手机**：[backup](#i-backup)、[cloud.priv](#i-cloud-priv)
@@ -36,6 +36,7 @@
 - **#疲劳**：[why.rhr](#i-why-rhr)、[plan](#i-plan)
 - **#趋势**：[why.wt](#i-why-wt)、[eta](#i-eta)
 - **#去脂体重**：[why.prot](#i-why-prot)、[protein](#i-protein)
+- **#手表热量**：[eta](#i-eta)、[watchcal](#i-watchcal)
 - **#水分**：[why.wt](#i-why-wt)、[eta](#i-eta)
 - **#糖原**：[why.wt](#i-why-wt)、[eta](#i-eta)
 - **#心率变异性**：[why.hrv](#i-why-hrv)、[hrvlow](#i-hrvlow)
@@ -61,12 +62,15 @@
 - **#称重**：[why.wt](#i-why-wt)
 - **#次数**：[plan](#i-plan)
 - **#存档**：[backup](#i-backup)
+- **#打折**：[watchcal](#i-watchcal)
 - **#代谢健康**：[why.waist](#i-why-waist)
 - **#导出**：[report](#i-report)
 - **#分享链接**：[table](#i-table)
 - **#格式**：[aifmt](#i-aifmt)
+- **#功率计**：[watchcal](#i-watchcal)
 - **#光照**：[why.sleep](#i-why-sleep)
 - **#记账**：[aifmt](#i-aifmt)
+- **#健走**：[watchcal](#i-watchcal)
 - **#渐进超负荷**：[plan](#i-plan)
 - **#教练**：[report](#i-report)
 - **#咖啡因**：[why.sleep](#i-why-sleep)
@@ -75,14 +79,15 @@
 - **#目标**：[protein](#i-protein)
 - **#内脏脂肪**：[why.waist](#i-why-waist)
 - **#年龄**：[protein](#i-protein)
+- **#全算**：[watchcal](#i-watchcal)
 - **#热量**：[strava](#i-strava)
 - **#热量缺口**：[eta](#i-eta)
 - **#膳食指南**：[why.prot](#i-why-prot)
 - **#肾**：[why.prot](#i-why-prot)
 - **#生病**：[why.rhr](#i-why-rhr)
 - **#食欲**：[why.sleep](#i-why-sleep)
-- **#手表热量**：[eta](#i-eta)
 - **#双重递进**：[plan](#i-plan)
+- **#徒步**：[watchcal](#i-watchcal)
 - **#午睡**：[why.sleep](#i-why-sleep)
 - **#消耗**：[strava](#i-strava)
 - **#心肺**：[why.rhr](#i-why-rhr)
@@ -643,6 +648,29 @@ Workouts, body numbers and food in one spreadsheet that opens in Excel, Numbers 
 <details><summary>English</summary>
 
 Give this to the AI that logs your food; the sheet it keeps will read straight in here.
+
+</details>
+
+<a id="i-watchcal"></a>
+### watchcal
+
+位置：设定 › 饮食记账 › 手表热量 › i
+
+标签：#手表热量 #打折 #全算 #步数 #健走 #徒步 #功率计
+
+只改估算的消耗、缺口和减脂，同步来的数字不变。
+
+**打折（默认）**：日常活动全算，但最多按步数估算的 1.5 倍再加 120 kcal；运动记录 × 0.7；健走、瑜伽、家务这类低强度运动 × 0.5；有功率计的骑行全算。Strava 上的运动同样打折。
+
+**全算**：手表报多少算多少。
+
+<details><summary>English</summary>
+
+Changes only the estimated burn, gap and fat loss; synced numbers stay as they are.
+
+**Discounted (default)**：Everyday movement counts in full, but no more than 1.5 × what the steps allow plus 120 kcal; workouts × 0.7; low-intensity ones such as walks, yoga and housework × 0.5; rides with a power meter in full. Workouts from Strava are discounted the same way.
+
+**In full**：Every kcal the watch reports.
 
 </details>
 
