@@ -56,7 +56,6 @@ const CHEER=(function(){let el=null,cur=null,tm=0;const q=[];
     tm=setTimeout(()=>{el.classList.remove("on");cur=null;if(q.length)setTimeout(()=>{if(!cur&&q.length)show(q.shift())},380)},w.big?4500:2600)}
   return w=>{if(!w)return;if(typeof w==="string")w={t:w};if(cur&&cur.big){const l=q[q.length-1];if(!w.big&&l&&!l.big)q[q.length-1]=w;else q.push(w);return}show(w)}})();
 function cheer(why){CHEER(why)}
-const fxEx=e=>T(String(e.name||"").replace(/（.*）/,""),String(e.en||e.name||"").replace(/\s*\(.*\)/,""));
 function celebrate(n,big,why){if(why)CHEER(why);if(fxCalm())return;const t=typeof themeFx==="function"&&themeFx();if(t){themedCelebrate(t,n||0,big||0);return}FW.add(n||0,big||0)}
 const fxAc=()=>getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#22C55E";
 const fxCols=()=>[fxAc(),"#ffffff","#FFD24D"];
@@ -131,7 +130,7 @@ let fxLandAt=0;const landSnd=f=>{const n=performance.now();if(n-fxLandAt<45)retu
 /* noise hit for clatter and hats */
 function fxHit(at,len,f,q,vol,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC;
   if(!fxNoise){fxNoise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=fxNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  const t=c.currentTime+at,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=fxNoise;fl.type=type||"bandpass";fl.frequency.value=f;fl.Q.value=q||1;
+  const t=c.currentTime+at,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=fxNoise;fl.type=type||"bandpass";fl.frequency.value=f;fl.Q.value=q||1;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(fl).connect(g).connect(c.destination);s.start(t,Math.random(),len+.02)}catch(e){}}
 const ding=(f,at,v)=>{v=v||.13;tone(f,at,.9,"sine",v);tone(f*2,at,.25,"sine",v*.25);tone(f*3,at,.08,"sine",v*.12)};
 const chip=(f,at,d,v)=>{tone(f,at,d||.07,"square",v||.045)};

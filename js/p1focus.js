@@ -159,9 +159,8 @@ function feelBind(el){if(!el)return;const bks=[...el.querySelectorAll(".fl-bks i
 function tickSet(v){const a=run.sets[run.ex],ci=curSet();if(ci<0)return;if(!(+(v!=null?v:a[ci].v)>0)){dropRunSet(ci);return}a[ci].o=maxOrdOf(run.doc)+1;a[ci].d=true;if(v!=null)a[ci].v=v;if(!run.doc.st||a[ci].o===1)run.doc.st=Date.now();lsSave();if(typeof wxMark==="function")wxMark();
   SFX.tick();if(Date.now()-tickBuzzed>300)buzz(18);
   const e=run.p.ex[run.ex];
-  const nm=fxEx(e),nd=a.filter(x=>x.d).length;
-  if(!a.every(x=>x.d))celebrate(1,0,T(nm+" 第 "+nd+"/"+a.length+" 组",nm+" · set "+nd+" of "+a.length));
-  if(a.every(x=>x.d)){SFX.ex();buzz([20,40,30]);const over=a.some(x=>+x.v>+(e.target||0));popper();celebrate(3,over?1:0,{t:T(nm+" 练完 "+a.length+" 组",nm+" · all "+a.length+" sets done"),s:over?T("有一组超过了目标","Beat the target in a set"):""});
+  if(!a.every(x=>x.d))celebrate(1,0);
+  if(a.every(x=>x.d)){SFX.ex();buzz([20,40,30]);popper();celebrate(3,a.some(x=>+x.v>+(e.target||0))?1:0);
     {const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true);return}}
   renderFocus(true)}
 /* a set can go: hold its chip (done or not), or bring its number down to 0, where the big button turns into ×.
@@ -250,7 +249,7 @@ function finishRun(){run.finished=1;clearInterval(clockT);focusStop();const p=ru
   run.doc.done=true;run.doc.date=today();delete run.doc.sd;delete run.doc.st;lsSave();heroSid=null;heroI=null;planWatch(engPlanAll);
   let reps=0,sets=0,pu=0;run.sets.forEach((a,i)=>a.forEach(x=>{if(!x.d)return;sets++;if(p.ex[i].unit==="个")reps+=x.v;if(isMain(p.ex[i]))pu=Math.max(pu,x.v)}));
   SFX.done();buzz([30,60,30,60,80]);
-  cannons();celebrate(10,1,{t:T(LAB(p)+" 练完了",LAB(p)+" done"),s:T(sets+" 组 · "+Math.max(1,Math.round(secs/60))+" 分钟",sets+" sets · "+Math.max(1,Math.round(secs/60))+" min")});
+  cannons();celebrate(10,1);
   run.pu=pu;const bal=coinTotal(),earn=bal-run.coins0;
   $("#focus").innerHTML='<div class="f-top"><span class="sp"></span><button class="mini" data-act="fclose" aria-label="'+T('关闭','Close')+'">'+ICON.x+'</button></div>'
     +'<div class="f-body"><div class="fin"><div class="fin-g"><span></span><div class="medal">'+ICON.trophy+'</div><span></span></div>'

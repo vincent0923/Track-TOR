@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PLATE = (0x2B, 0x2D, 0x31)   # the solo g's plate, as Android res/values/ic_plate.xml
-IDS = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11"]
+IDS = ["g1", "g2", "g3", "g4", "g5", "g6", "g7", "g8", "g9", "g10", "g11", "g12", "g13"]
 
 def crop(im, frac, size):
     s = im.size[0]; c = round(s * frac); o = (s - c) // 2

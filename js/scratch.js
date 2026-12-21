@@ -2,7 +2,9 @@
    github.com/JanaSundar/ovio — licence in docs/OVIO-LICENSE.txt). The logic and the four worlds' coatings are Ovio's:
    the coating is measured on a grid of cells, past the threshold the rest clears by itself, Enter or Space reveals it.
    Ovio's React and Motion are swapped for plain DOM and CSS transitions; each skin picks the world that suits it.
-   SCR.mount(host,{world,label,hint,content,threshold,onReveal}) */
+   SCR.mount(host,{world,label,hint,content,threshold,onReveal})
+   SCR.tear(host,{label,hint,content,onProgress,onReveal}): not Ovio's — the gift is wrapped in kraft paper (the app icon's),
+   torn off from left to right: the strip rolls up at the finger, past half it tears off by itself. */
 const SCR=(function(){
   const gridFor=(w,h,cell)=>({cols:Math.max(1,Math.round(w/cell)),rows:Math.max(1,Math.round(h/cell))});
   function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
@@ -67,4 +69,51 @@ const SCR=(function(){
     ["touchstart","touchmove","touchend"].forEach(k=>root.addEventListener(k,e=>{if(!done)e.stopPropagation()},{passive:true}));
     el.addEventListener("keydown",e=>{if(done||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();reveal()});
     return {reveal}}
-  return {mount}})();
+  /* ---- kraft paper torn off from left to right (the app icon's paper): the torn strip rolls up where the finger is ---- */
+  function tear(host,o){const hint=o.hint||"Tear",TH=.5,R0=5;
+    host.innerHTML='<div class="ovs ovs-skin ovs-tear"><div class="ovs-pad" role="button" tabindex="0" aria-label="'+hint+': '+o.label+'"><div class="ovs-content" inert aria-hidden="true">'+o.content+'</div><canvas aria-hidden="true"></canvas><div class="ovs-hint" aria-hidden="true"><span>'+hint+(o.arrow||'')+'</span></div></div></div>';
+    const root=host.firstElementChild,el=root.querySelector(".ovs-pad"),cv=el.querySelector("canvas"),content=el.querySelector(".ovs-content");
+    const rnd=seeded(19),N=96,J=[];let v=0,u=0;for(let i=0;i<=N;i++){u=u*.8+(rnd()-.5)*3;v=v*.85+u;J.push(v)}
+    {const m=Math.max(...J.map(Math.abs))||1;for(let i=0;i<=N;i++)J[i]=J[i]/m*7+(rnd()-.5)*1.4}
+    const FIB=Array.from({length:140},()=>({y:rnd(),l:2+rnd()*6,a:(rnd()-.5)*1.4}));
+    const paper=new Image();paper.src="img/kraft.webp";
+    let p=0,target=0,done=false,ending=false,raf=0,w=0,h=0,dpr=1,lastP=0;
+    const R=()=>R0+9*Math.sqrt(Math.min(1,p));
+    const X=()=>2*R0+p*(w-2*R0+4*R()+12);   /* where the paper starts; past the right side the roll leaves the card */
+    const jag=y=>{const t=y/h*N,i=Math.min(N-1,Math.floor(t)),f=t-i;return J[i]*(1-f)+J[i+1]*f};
+    function draw(){const g=cv.getContext("2d");if(!g||!w)return;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+      const x0=X(),r=R(),edge=y=>x0+jag(y),ST=3;
+      /* the roll's shadow on the gift */
+      const sx=x0-2*r-7,sh=g.createLinearGradient(sx-14,0,sx,0);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.28)");g.fillStyle=sh;g.fillRect(sx-14,0,14,h);
+      /* the paper still on */
+      g.save();g.beginPath();g.moveTo(w+2,-2);g.lineTo(edge(0),-2);for(let y=0;y<=h;y+=ST)g.lineTo(edge(y),y);g.lineTo(edge(h),h+2);g.lineTo(w+2,h+2);g.closePath();g.clip();
+      if(paper.complete&&paper.naturalWidth){const pw=h*paper.naturalWidth/paper.naturalHeight;for(let x=0;x<w;x+=pw)g.drawImage(paper,x,0,pw,h)}else{g.fillStyle="#CBA882";g.fillRect(0,0,w,h)}
+      const lg=g.createLinearGradient(0,0,w,h);lg.addColorStop(0,"rgba(255,250,240,.14)");lg.addColorStop(1,"rgba(60,35,10,.16)");g.fillStyle=lg;g.fillRect(0,0,w,h);
+      g.setLineDash([6,5]);g.lineWidth=1.2;g.strokeStyle="rgba(84,58,32,.55)";g.beginPath();g.roundRect(12,12,w-24,h-24,10);g.stroke();g.setLineDash([]);
+      g.restore();
+      /* the torn rim: the paper's pale core, with fibres */
+      g.lineWidth=2.5;g.strokeStyle="#E4D0B2";g.beginPath();for(let y=0;y<=h;y+=ST){const x=edge(y)+1;y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+      g.lineWidth=.7;g.strokeStyle="rgba(250,244,232,.85)";g.beginPath();FIB.forEach(f=>{const y=f.y*h,x=edge(y);g.moveTo(x,y);g.lineTo(x-f.l,y+f.a*f.l)});g.stroke();
+      /* the roll: a cylinder of the same paper, light from the top left */
+      g.save();g.beginPath();g.moveTo(edge(0)-2*r,-2);for(let y=0;y<=h;y+=ST)g.lineTo(x0-2*r-7+jag(h-y)*.25,y);for(let y=h;y>=0;y-=ST)g.lineTo(edge(y)+1,y);g.closePath();g.clip();
+      if(paper.complete&&paper.naturalWidth)g.drawImage(paper,x0-2*r-10,0,2*r+20,h);else{g.fillStyle="#CBA882";g.fillRect(x0-2*r-10,0,2*r+20,h)}
+      const cg=g.createLinearGradient(x0-2*r,0,x0,0);cg.addColorStop(0,"rgba(40,22,6,.5)");cg.addColorStop(.28,"rgba(255,248,235,.34)");cg.addColorStop(.5,"rgba(0,0,0,0)");cg.addColorStop(.82,"rgba(40,22,6,.16)");cg.addColorStop(1,"rgba(40,22,6,.45)");g.fillStyle=cg;g.fillRect(x0-2*r-10,0,2*r+20,h);
+      g.restore()}
+    const size=()=>{w=el.clientWidth;h=el.clientHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);draw()};
+    paper.onload=draw;size();const ro=new ResizeObserver(size);ro.observe(el);
+    const reveal=()=>{if(done)return;done=true;ro.disconnect();root.classList.add("open");content.removeAttribute("inert");content.removeAttribute("aria-hidden");el.setAttribute("role","group");el.tabIndex=-1;o.onReveal&&o.onReveal()};
+    const step=()=>{raf=0;const d=target-p;p+=ending?Math.max(.03,d*.18):d*.35;if(Math.abs(target-p)<.002)p=target;
+      if(p>lastP+.01||ending){o.onProgress&&o.onProgress(Math.min(1,p),p-lastP);lastP=p}
+      draw();if(ending&&p>=1){reveal();return}if(p!==target)raf=requestAnimationFrame(step)};
+    const go=()=>{if(!raf)raf=requestAnimationFrame(step)};
+    const finish=()=>{if(ending)return;ending=true;target=1;root.classList.add("touched");o.onRip&&o.onRip();go()};
+    let down=false;
+    const at=e=>{const r=el.getBoundingClientRect();return (e.clientX-r.left)/(r.width||1)*w};
+    const pull=e=>{const x=at(e),t=Math.max(0,Math.min(1,(x-2*R0)/(w-2*R0)));if(t>target){target=t;go()}if(target>=TH)finish()};
+    el.addEventListener("pointerdown",e=>{if(ending||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);down=true;root.classList.add("touched")});
+    el.addEventListener("pointermove",e=>{if(down&&!ending)pull(e)});
+    const rel=()=>{down=false};el.addEventListener("pointerup",rel);el.addEventListener("pointercancel",rel);
+    ["touchstart","touchmove","touchend"].forEach(k=>root.addEventListener(k,e=>{if(!done)e.stopPropagation()},{passive:true}));
+    el.addEventListener("keydown",e=>{if(ending||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();finish()});
+    return {reveal:finish}}
+  return {mount,tear}})();

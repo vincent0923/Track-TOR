@@ -77,8 +77,8 @@ const THEMES=(typeof themeRegNow==="function"?themeRegNow():THEME_REG).themes.sl
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
    app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. ICON_V: bump when
    the pictures are remade ---------- */
-const ICON_V=3,ICON_G=100,ICONS=[["g1","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"],["g8","钛彩 · 单 g","Titanium · solo"],["g9","熔铜 · 单 g","Molten copper · solo"],["g10","红岩 · 单 g","Red rock · solo"],["g11","圣诞 · 单 g","Christmas · solo"]];
-const iconPrice=id=>id==="g1"?0:ICON_G;
+const ICON_V=4,ICON_G=100,ICONS=[["g1","牛皮纸","Kraft paper"],["g13","牛皮纸 · 拐杖糖","Kraft · candy cane"],["g12","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"],["g8","钛彩 · 单 g","Titanium · solo"],["g9","熔铜 · 单 g","Molten copper · solo"],["g10","红岩 · 单 g","Red rock · solo"],["g11","圣诞 · 单 g","Christmas · solo"]];
+const iconPrice=id=>id==="g1"||id==="g12"?0:ICON_G;
 const iconOwned=id=>!iconPrice(id)||(state.settings.buys||[]).some(b=>b.id==="icon:"+id);
 function iconCur(){let v="g1";try{v=localStorage.getItem(PK+"icon")||"g1"}catch(e){}return ICONS.some(x=>x[0]===v)&&iconOwned(v)?v:"g1"}
 const iconSrc=id=>"icons/"+(id||iconCur())+".webp?v="+ICON_V;
@@ -1284,8 +1284,7 @@ function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxB
   const pick=now[Math.random()*now.length|0],th=pick.th,fx=pick.fx;
   const S=p1Sheet("",'<div class="scrhost"></div>','<button class="btn ghost wide" type="button" data-boxok hidden>'+T('收下','Keep it')+'</button><button class="btn wide" type="button" data-boxuse hidden>'+T('使用','Use')+'</button>');
   setTimeout(()=>{boxBusy=0},400);
-  /* the card wears the skin you are in: its colours and grain (Ovio's scratch card underneath) */
-  const world="skin";
+  /* the gift is wrapped in the app icon's kraft paper, torn off from left to right (js/scratch.js SCR.tear) */
   S.q(".sheet").setAttribute("aria-label",T("盲盒","Blind box"));
   const host=S.q(".scrhost"),act=S.q("[data-boxok]").parentNode;
   act.querySelector("[data-boxok]").addEventListener("click",()=>{const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;S.close();coinSheet(false);if(pn)pn.scrollTop=y});
@@ -1293,9 +1292,11 @@ function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxB
     if(fx){if(typeof flowUse==="function")flowUse(fx.id);coinSheet(false);if(pn)pn.scrollTop=y;setTimeout(()=>celebrate(1,0,T("换上了「"+fx.name+"」","Now using "+fx.name)),300);return}
     themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0,T("换上了「"+th.zh+"」","Now wearing "+th.en)),300)});
   const id=th?th.id:fx.id,owned=()=>th?themeOwned(th.id):fxOwned(fx.id);
-  let snd=0;SCR.mount(host,{world,label:T("盲盒","Blind box"),hint:T("刮开","Scratch to reveal"),coin:T("用硬币刮","scratch with a coin"),there:T("就是它 ✿","there it is ✿"),
+  let snd=0;SCR.tear(host,{label:T("盲盒","Blind box"),hint:T("撕开","Tear open"),arrow:ICON.right,
     content:th?thStack(th,1)+'<b>'+T(th.zh,th.en)+(th.fix?'':SUNMOON)+'</b>':'<span class="boxfx"><img src="'+fx.img+'" alt=""></span><b>'+fx.name+'</b>',
-    onProgress(){const t=performance.now();if(t-snd>70){snd=t;if(typeof fxHit==="function")fxHit(0,.06,2600,.5,.025,"highpass");buzz(3)}},
+    /* paper tearing: short dry crackles as it goes, one long rip when it comes off */
+    onProgress(s,d){const t=performance.now();if(t-snd>45){snd=t;if(typeof fxHit==="function")fxHit(0,.04+Math.random()*.05,2600+Math.random()*1800,.7,Math.min(.22,.06+d*1.2),"bandpass");buzz(4)}},
+    onRip(){if(typeof fxHit==="function"){fxHit(0,.34,2200,.5,.3,"bandpass");fxHit(.05,.28,4800,.6,.18,"highpass")}buzz([10,20,14])},
     onReveal(){if(owned()||coinTotal()<BOX_G){S.close();return}
       state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1,{t:T("盲盒开出了「"+(th?th.zh:fx.name)+"」","The blind box gave you "+(th?th.en:fx.name)),s:"−"+BOX_G+" G"});buzz([20,40,30]);act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
 /* a new skin fades in over the old one, so the eye has a moment (the browser's view transition; a plain swap where
