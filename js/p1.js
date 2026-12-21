@@ -1296,7 +1296,7 @@ function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxB
     content:th?thStack(th,1)+'<b>'+T(th.zh,th.en)+(th.fix?'':SUNMOON)+'</b>':'<span class="boxfx"><img src="'+fx.img+'" alt=""></span><b>'+fx.name+'</b>',
     /* paper tearing: short dry crackles as it goes, one long rip when it comes off */
     onProgress(s,d){const t=performance.now();if(t-snd>45){snd=t;if(typeof fxHit==="function")fxHit(0,.04+Math.random()*.05,2600+Math.random()*1800,.7,Math.min(.22,.06+d*1.2),"bandpass");buzz(4)}},
-    onRip(){if(typeof fxHit==="function"){fxHit(0,.34,2200,.5,.3,"bandpass");fxHit(.05,.28,4800,.6,.18,"highpass")}buzz([10,20,14])},
+    onRip(b){if(typeof fxHit==="function"){const big=b>=1;fxHit(0,big?.34:.12+b*.6,2000+Math.random()*900,.5,big?.3:.12+b*.5,"bandpass");fxHit(.04,big?.28:.1+b*.4,4800,.6,big?.18:.08+b*.3,"highpass")}buzz(b>=1?[10,20,14]:[8,14,8])},
     onReveal(){if(owned()||coinTotal()<BOX_G){S.close();return}
       state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1,{t:T("盲盒开出了「"+(th?th.zh:fx.name)+"」","The blind box gave you "+(th?th.en:fx.name)),s:"−"+BOX_G+" G"});buzz([20,40,30]);act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
 /* a new skin fades in over the old one, so the eye has a moment (the browser's view transition; a plain swap where

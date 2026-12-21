@@ -4,7 +4,8 @@
    Ovio's React and Motion are swapped for plain DOM and CSS transitions; each skin picks the world that suits it.
    SCR.mount(host,{world,label,hint,content,threshold,onReveal})
    SCR.tear(host,{label,hint,content,onProgress,onReveal}): not Ovio's — the gift is wrapped in kraft paper (the app icon's),
-   torn off from left to right: the strip rolls up at the finger, past half it tears off by itself. */
+   torn off from left to right: each swipe tears a random 10–25 % and the paper rolls up; past 75 % the rest comes off and
+   only then is the gift opened (and paid for). */
 const SCR=(function(){
   const gridFor=(w,h,cell)=>({cols:Math.max(1,Math.round(w/cell)),rows:Math.max(1,Math.round(h/cell))});
   function distanceToSegment(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy))}
@@ -70,49 +71,58 @@ const SCR=(function(){
     el.addEventListener("keydown",e=>{if(done||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();reveal()});
     return {reveal}}
   /* ---- kraft paper torn off from left to right (the app icon's paper): the torn strip rolls up where the finger is ---- */
-  function tear(host,o){const hint=o.hint||"Tear",TH=.5,R0=5;
+  function tear(host,o){const hint=o.hint||"Tear",DONE=.75,R0=9;
     host.innerHTML='<div class="ovs ovs-skin ovs-tear"><div class="ovs-pad" role="button" tabindex="0" aria-label="'+hint+': '+o.label+'"><div class="ovs-content" inert aria-hidden="true">'+o.content+'</div><canvas aria-hidden="true"></canvas><div class="ovs-hint" aria-hidden="true"><span>'+hint+(o.arrow||'')+'</span></div></div></div>';
     const root=host.firstElementChild,el=root.querySelector(".ovs-pad"),cv=el.querySelector("canvas"),content=el.querySelector(".ovs-content");
+    /* the roll's free edge (the first torn edge, wrapped round the outside) is ragged: a smooth wander plus fine teeth */
     const rnd=seeded(19),N=96,J=[];let v=0,u=0;for(let i=0;i<=N;i++){u=u*.8+(rnd()-.5)*3;v=v*.85+u;J.push(v)}
-    {const m=Math.max(...J.map(Math.abs))||1;for(let i=0;i<=N;i++)J[i]=J[i]/m*7+(rnd()-.5)*1.4}
-    const FIB=Array.from({length:140},()=>({y:rnd(),l:2+rnd()*6,a:(rnd()-.5)*1.4}));
+    {const m=Math.max(...J.map(Math.abs))||1;for(let i=0;i<=N;i++)J[i]=J[i]/m*4+(rnd()-.5)*1.6}
+    const FIB=Array.from({length:46},()=>({y:rnd(),l:1+rnd()*3,a:(rnd()-.5)*1.2}));
     const paper=new Image();paper.src="img/kraft.webp";
     let p=0,target=0,done=false,ending=false,raf=0,w=0,h=0,dpr=1,lastP=0;
-    const R=()=>R0+9*Math.sqrt(Math.min(1,p));
-    const X=()=>2*R0+p*(w-2*R0+4*R()+12);   /* where the paper starts; past the right side the roll leaves the card */
-    const jag=y=>{const t=y/h*N,i=Math.min(N-1,Math.floor(t)),f=t-i;return J[i]*(1-f)+J[i+1]*f};
+    const R=()=>R0+15*Math.sqrt(Math.min(1,p));            /* more paper rolled up, a fatter roll */
+    const C=()=>{const r=R();return 2*r+2+p*(w+r+16)};    /* the roll's centre; past the right side it leaves the card */
+    const jag=y=>{const t=Math.max(0,Math.min(N-.001,y/h*N)),i=Math.floor(t),f=t-i;return J[i]*(1-f)+J[i+1]*f};
+    const tex=(g,x,wd)=>{if(paper.complete&&paper.naturalWidth){const pw=h*paper.naturalWidth/paper.naturalHeight;for(let s=x-((x%pw)+pw)%pw;s<x+wd;s+=pw)g.drawImage(paper,s,0,pw,h)}else{g.fillStyle="#CBA882";g.fillRect(x,0,wd,h)}};
+    const grad=(g,x0,x1,stops)=>{const l=g.createLinearGradient(x0,0,x1,0);stops.forEach(s=>l.addColorStop(s[0],s[1]));return l};
     function draw(){const g=cv.getContext("2d");if(!g||!w)return;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
-      const x0=X(),r=R(),edge=y=>x0+jag(y),ST=3;
-      /* the roll's shadow on the gift */
-      const sx=x0-2*r-7,sh=g.createLinearGradient(sx-14,0,sx,0);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,.28)");g.fillStyle=sh;g.fillRect(sx-14,0,14,h);
-      /* the paper still on */
-      g.save();g.beginPath();g.moveTo(w+2,-2);g.lineTo(edge(0),-2);for(let y=0;y<=h;y+=ST)g.lineTo(edge(y),y);g.lineTo(edge(h),h+2);g.lineTo(w+2,h+2);g.closePath();g.clip();
-      if(paper.complete&&paper.naturalWidth){const pw=h*paper.naturalWidth/paper.naturalHeight;for(let x=0;x<w;x+=pw)g.drawImage(paper,x,0,pw,h)}else{g.fillStyle="#CBA882";g.fillRect(0,0,w,h)}
-      const lg=g.createLinearGradient(0,0,w,h);lg.addColorStop(0,"rgba(255,250,240,.14)");lg.addColorStop(1,"rgba(60,35,10,.16)");g.fillStyle=lg;g.fillRect(0,0,w,h);
+      const r=R(),c=C(),L=c-r,Rt=c+r;
+      /* the paper still flat on the gift: it runs on under the roll (light from the top left) */
+      g.save();g.beginPath();g.rect(c,0,w-c+2,h);g.clip();tex(g,c,w-c+2);
+      g.fillStyle="rgba(255,250,240,.06)";g.fillRect(c,0,w,h);
+      const lg=g.createLinearGradient(0,0,w,h);lg.addColorStop(0,"rgba(255,250,240,.12)");lg.addColorStop(1,"rgba(60,35,10,.16)");g.fillStyle=lg;g.fillRect(c,0,w,h);
       g.setLineDash([6,5]);g.lineWidth=1.2;g.strokeStyle="rgba(84,58,32,.55)";g.beginPath();g.roundRect(12,12,w-24,h-24,10);g.stroke();g.setLineDash([]);
+      /* the roll's shadow falls to its right, onto the flat paper */
+      g.fillStyle=grad(g,Rt-2,Rt+6+r*.9,[[0,"rgba(40,22,6,.6)"],[.3,"rgba(40,22,6,.26)"],[1,"rgba(40,22,6,0)"]]);g.fillRect(Rt-2,0,8+r*.9,h);
       g.restore();
-      /* the torn rim: the paper's pale core, with fibres */
-      g.lineWidth=2.5;g.strokeStyle="#E4D0B2";g.beginPath();for(let y=0;y<=h;y+=ST){const x=edge(y)+1;y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
-      g.lineWidth=.7;g.strokeStyle="rgba(250,244,232,.85)";g.beginPath();FIB.forEach(f=>{const y=f.y*h,x=edge(y);g.moveTo(x,y);g.lineTo(x-f.l,y+f.a*f.l)});g.stroke();
-      /* the roll: a cylinder of the same paper, light from the top left */
-      g.save();g.beginPath();g.moveTo(edge(0)-2*r,-2);for(let y=0;y<=h;y+=ST)g.lineTo(x0-2*r-7+jag(h-y)*.25,y);for(let y=h;y>=0;y-=ST)g.lineTo(edge(y)+1,y);g.closePath();g.clip();
-      if(paper.complete&&paper.naturalWidth)g.drawImage(paper,x0-2*r-10,0,2*r+20,h);else{g.fillStyle="#CBA882";g.fillRect(x0-2*r-10,0,2*r+20,h)}
-      const cg=g.createLinearGradient(x0-2*r,0,x0,0);cg.addColorStop(0,"rgba(40,22,6,.5)");cg.addColorStop(.28,"rgba(255,248,235,.34)");cg.addColorStop(.5,"rgba(0,0,0,0)");cg.addColorStop(.82,"rgba(40,22,6,.16)");cg.addColorStop(1,"rgba(40,22,6,.45)");g.fillStyle=cg;g.fillRect(x0-2*r-10,0,2*r+20,h);
+      /* where the roll touches the gift on its left: a thin contact shadow */
+      g.fillStyle=grad(g,L-8,L+1,[[0,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,.3)"]]);g.fillRect(L-8,0,9,h);
+      /* the roll: the paper's paler underside outside, lit from the left, its core in shade on the right */
+      g.save();g.beginPath();g.rect(L,0,2*r,h);g.clip();tex(g,L-3,2*r+6);
+      g.fillStyle="rgba(246,232,208,.18)";g.fillRect(L,0,2*r,h);
+      g.fillStyle=grad(g,L,Rt,[[0,"rgba(50,30,10,.55)"],[.07,"rgba(90,58,24,.22)"],[.2,"rgba(255,250,236,.38)"],[.27,"rgba(255,252,242,.62)"],[.36,"rgba(255,248,232,.22)"],[.52,"rgba(60,36,12,.06)"],[.7,"rgba(50,28,8,.32)"],[.86,"rgba(36,20,6,.6)"],[.95,"rgba(40,22,6,.5)"],[1,"rgba(110,76,36,.3)"]]);g.fillRect(L,0,2*r,h);
+      /* faint layer lines along the roll, the turns underneath showing through */
+      g.lineWidth=.6;for(let k=1;k<3;k++){const x=L+2*r*(.55+k*.12);g.strokeStyle="rgba(60,36,12,"+(.08+k*.03)+")";g.beginPath();for(let y=0;y<=h;y+=4)g.lineTo(x+jag(h-y)*.25,y);g.stroke()}
+      /* the outer turn's free edge: a ragged lip lying on the turn below, catching the light, a hair of shade past it */
+      const lip=y=>c+r*.12+jag(y)*.9;
+      g.fillStyle="rgba(50,28,8,.28)";g.beginPath();g.moveTo(lip(0),0);for(let y=0;y<=h;y+=2)g.lineTo(lip(y)+2.2,y);for(let y=h;y>=0;y-=2)g.lineTo(lip(y),y);g.closePath();g.fill();
+      g.lineWidth=1;g.strokeStyle="rgba(244,228,200,.75)";g.beginPath();for(let y=0;y<=h;y+=2){const x=lip(y);y?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();
+      g.lineWidth=.5;g.strokeStyle="rgba(244,230,206,.5)";g.beginPath();FIB.forEach(f=>{const y=f.y*h,x=lip(y);g.moveTo(x,y);g.lineTo(x+f.l,y+f.a*f.l)});g.stroke();
       g.restore()}
     const size=()=>{w=el.clientWidth;h=el.clientHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);draw()};
     paper.onload=draw;size();const ro=new ResizeObserver(size);ro.observe(el);
     const reveal=()=>{if(done)return;done=true;ro.disconnect();root.classList.add("open");content.removeAttribute("inert");content.removeAttribute("aria-hidden");el.setAttribute("role","group");el.tabIndex=-1;o.onReveal&&o.onReveal()};
-    const step=()=>{raf=0;const d=target-p;p+=ending?Math.max(.03,d*.18):d*.35;if(Math.abs(target-p)<.002)p=target;
-      if(p>lastP+.01||ending){o.onProgress&&o.onProgress(Math.min(1,p),p-lastP);lastP=p}
-      draw();if(ending&&p>=1){reveal();return}if(p!==target)raf=requestAnimationFrame(step)};
+    const finish=()=>{if(ending)return;ending=true;target=1;root.classList.add("touched");o.onRip&&o.onRip(1);go()};
+    /* each swipe tears a strip and lets go: it runs fast, then slows as the paper holds */
+    const step=()=>{raf=0;const d=target-p;p+=ending?Math.max(.025,d*.16):Math.max(.004,d*.14);if(p>target)p=target;
+      if(p>lastP+.01){o.onProgress&&o.onProgress(Math.min(1,p),p-lastP);lastP=p}
+      draw();if(p>=target){if(ending){reveal();return}if(target>=DONE){finish();return}return}raf=requestAnimationFrame(step)};
     const go=()=>{if(!raf)raf=requestAnimationFrame(step)};
-    const finish=()=>{if(ending)return;ending=true;target=1;root.classList.add("touched");o.onRip&&o.onRip();go()};
-    let down=false;
-    const at=e=>{const r=el.getBoundingClientRect();return (e.clientX-r.left)/(r.width||1)*w};
-    const pull=e=>{const x=at(e),t=Math.max(0,Math.min(1,(x-2*R0)/(w-2*R0)));if(t>target){target=t;go()}if(target>=TH)finish()};
-    el.addEventListener("pointerdown",e=>{if(ending||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);down=true;root.classList.add("touched")});
-    el.addEventListener("pointermove",e=>{if(down&&!ending)pull(e)});
-    const rel=()=>{down=false};el.addEventListener("pointerup",rel);el.addEventListener("pointercancel",rel);
+    let sx=null,used=false;
+    el.addEventListener("pointerdown",e=>{if(ending||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);sx=e.clientX;used=false;root.classList.add("touched")});
+    el.addEventListener("pointermove",e=>{if(sx==null||used||ending)return;if(e.clientX-sx<14)return;used=true;
+      const bite=.10+Math.random()*.15;target=Math.min(1,target+bite);o.onRip&&o.onRip(bite);go()});
+    const rel=()=>{sx=null};el.addEventListener("pointerup",rel);el.addEventListener("pointercancel",rel);
     ["touchstart","touchmove","touchend"].forEach(k=>root.addEventListener(k,e=>{if(!done)e.stopPropagation()},{passive:true}));
     el.addEventListener("keydown",e=>{if(ending||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();finish()});
     return {reveal:finish}}
