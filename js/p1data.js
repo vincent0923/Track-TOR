@@ -213,7 +213,9 @@ function coinBadges(){
 /* themes taken out of the app: what was spent on them counts as given back (the records themselves stay) */
 const GONE_THEMES=new Set((typeof themeRegNow==="function"?themeRegNow():THEME_REG).gone||[]);
 /* G spent on a theme that's gone, or on the default theme (it was 120 G before it became the default), comes back */
-function coinSpent(){return (state.settings.buys||[]).reduce((a,b)=>a+(GONE_THEMES.has(b.id)||b.id===DEF_THEME?0:(+b.g||0)),0)}
+/* a theme or app icon that's no longer offered gives its G back */
+const goneBuy=id=>GONE_THEMES.has(id)||id===DEF_THEME||(/^icon:/.test(id)&&typeof ICONS!=="undefined"&&!ICONS.some(x=>"icon:"+x[0]===id));
+function coinSpent(){return (state.settings.buys||[]).reduce((a,b)=>a+(goneBuy(b.id)?0:(+b.g||0)),0)}
 function coinTotal(){return coinBadges().reduce((a,b)=>a+b.pts,0)-coinSpent()}
 
 /* ---------- what js/coros.js expects from the page ---------- */

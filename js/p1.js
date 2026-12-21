@@ -73,12 +73,12 @@ const DEF_THEME="aurora";
    another theme's build: html[data-base]), ipod:1 (the iPod family: html[data-ipod], the focus page becomes the
    player), gloss:1, lit:1, lamp:1 + lampK, focus:"<kind>", fx (its celebration as data, js/p1fx.js specFx) */
 const THEMES=(typeof themeRegNow==="function"?themeRegNow():THEME_REG).themes.slice();
-/* ---------- the app icon: the thin g in seven finishes, the same as the Android app (tools/gicons.py). It doesn't
+/* ---------- the app icon: the g torn out of a kraft tile, in three finishes, the same as the Android app (tools/gicons.py). It doesn't
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
    app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. ICON_V: bump when
    the pictures are remade ---------- */
-const ICON_V=4,ICON_G=100,ICONS=[["g1","牛皮纸","Kraft paper"],["g13","牛皮纸 · 拐杖糖","Kraft · candy cane"],["g12","钛彩","Titanium"],["g2","剪纸","Paper cut"],["g3","青石","Bluestone"],["g4","熔铜","Molten copper"],["g5","红岩","Red rock"],["g6","新春","Spring Festival"],["g7","圣诞","Christmas"],["g8","钛彩 · 单 g","Titanium · solo"],["g9","熔铜 · 单 g","Molten copper · solo"],["g10","红岩 · 单 g","Red rock · solo"],["g11","圣诞 · 单 g","Christmas · solo"]];
-const iconPrice=id=>id==="g1"||id==="g12"?0:ICON_G;
+const ICON_V=5,ICON_G=100,ICONS=[["g1","牛皮纸","Kraft paper"],["g13","拐杖糖","Candy cane"],["g14","敦煌三色","Dunhuang"]];
+const iconPrice=id=>id==="g1"?0:ICON_G;
 const iconOwned=id=>!iconPrice(id)||(state.settings.buys||[]).some(b=>b.id==="icon:"+id);
 function iconCur(){let v="g1";try{v=localStorage.getItem(PK+"icon")||"g1"}catch(e){}return ICONS.some(x=>x[0]===v)&&iconOwned(v)?v:"g1"}
 const iconSrc=id=>"icons/"+(id||iconCur())+".webp?v="+ICON_V;

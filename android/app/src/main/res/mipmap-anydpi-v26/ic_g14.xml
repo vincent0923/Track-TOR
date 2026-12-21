@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_g5_bg" />
+    <background android:drawable="@drawable/ic_g14_bg" />
     <foreground android:drawable="@android:color/transparent" />
 </adaptive-icon>
