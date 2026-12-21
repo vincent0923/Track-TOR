@@ -80,7 +80,7 @@ const SCR=(function(){
     const FIB=Array.from({length:46},()=>({y:rnd(),l:1+rnd()*3,a:(rnd()-.5)*1.2}));
     const paper=new Image();paper.src="img/kraft.webp";
     let p=0,target=0,done=false,ending=false,raf=0,w=0,h=0,dpr=1,lastP=0,tilt=0,tiltTo=0;
-    const MAXT=20*Math.PI/180;
+    const MAXT=5*Math.PI/180;
     const R=()=>R0+15*Math.sqrt(Math.min(1,p));            /* more paper rolled up, a fatter roll */
     const C=()=>{const r=R();return 12+r+p*(w-24+r+8)};  /* the roll's centre: from the left perforation to past the right one */
     const jag=y=>{const t=Math.max(0,Math.min(N-.001,y/h*N)),i=Math.floor(t),f=t-i;return J[i]*(1-f)+J[i+1]*f};
@@ -98,7 +98,7 @@ const SCR=(function(){
     let PER=null,PW=0;
     function draw(){const g=cv.getContext("2d");if(!g||!w)return;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
       if(PW!==w+"x"+h){PER=perim();PW=w+"x"+h}
-      /* the roll's axis leans with the swipe (up to 20°): pulled down-right, the bottom tears further than the top */
+      /* the roll's axis leans with the swipe (up to 5°): pulled down-right, the bottom tears further than the top */
       const r=R(),c=C(),top=I,bot=h-I,mid=(top+bot)/2,t=Math.tan(tilt),ax=y=>c+(y-mid)*t,len=(bot-top)/Math.cos(tilt)+4*r*Math.abs(t)+4;
       const inRoll=(fn)=>{g.save();g.translate(c,mid);g.rotate(-tilt);fn();g.restore()};
       /* the torn hole: the perforation's ragged line behind the roll's axis, closed along the axis */
@@ -120,7 +120,7 @@ const SCR=(function(){
         /* where the roll lies on the gift: a thin contact shadow */
         g.save();hole();g.clip();inRoll(()=>{g.fillStyle=grad(g,-r-8,-r+1,[[0,"rgba(0,0,0,0)"],[1,"rgba(0,0,0,.3)"]]);g.fillRect(-r-8,-len/2,9,len)});g.restore()}
       /* the roll, cut off by the top and bottom perforations, its ends ragged where they tore along the dashes */
-      const rag=(y0,k)=>x=>y0+PJ[(Math.round(Math.abs(x))+k)%PJ.length]*1.2;const rt=rag(top-1,37),rb=rag(bot+1,211),xa=ax(top)-r-2,xb=ax(bot)+r+2,xl=Math.min(xa,ax(bot)-r-2),xr=Math.max(xb,ax(top)+r+2);
+      const rag=(y0,k)=>x=>y0+PJ[(Math.round(Math.abs(x))+k)%PJ.length]*1.2;const rt=rag(top+3,37),rb=rag(bot-3,211),xa=ax(top)-r-2,xb=ax(bot)+r+2,xl=Math.min(xa,ax(bot)-r-2),xr=Math.max(xb,ax(top)+r+2);
       g.save();g.beginPath();g.moveTo(xl,rt(xl));for(let x=xl;x<=xr;x+=2)g.lineTo(x,rt(x));for(let x=xr;x>=xl;x-=2)g.lineTo(x,rb(x));g.closePath();g.clip();
       inRoll(()=>{const L=-r,Y=-len/2;g.beginPath();g.rect(L,Y,2*r,len);g.clip();
         tex(g,L-3,2*r+6,Y,len);g.fillStyle="rgba(246,232,208,.18)";g.fillRect(L,Y,2*r,len);
@@ -133,8 +133,8 @@ const SCR=(function(){
         g.lineWidth=.5;g.strokeStyle="rgba(244,230,206,.5)";g.beginPath();FIB.forEach(f=>{const y=Y+f.y*len,x=lip(y);g.moveTo(x,y);g.lineTo(x+f.l,y+f.a*f.l)});g.stroke()});
       /* the ends curl away from the light a little (along the perforations) */
       {const hw=r/Math.cos(tilt);g.beginPath();g.moveTo(ax(top-4)-hw,top-4);g.lineTo(ax(top-4)+hw,top-4);g.lineTo(ax(bot+4)+hw,bot+4);g.lineTo(ax(bot+4)-hw,bot+4);g.closePath();g.clip()}
-      let vg=g.createLinearGradient(0,top-1,0,top+8);vg.addColorStop(0,"rgba(40,22,6,.35)");vg.addColorStop(1,"rgba(40,22,6,0)");g.fillStyle=vg;g.fillRect(xl,top-2,xr-xl,10);
-      vg=g.createLinearGradient(0,bot+1,0,bot-8);vg.addColorStop(0,"rgba(40,22,6,.4)");vg.addColorStop(1,"rgba(40,22,6,0)");g.fillStyle=vg;g.fillRect(xl,bot-8,xr-xl,10);
+      let vg=g.createLinearGradient(0,top+2,0,top+10);vg.addColorStop(0,"rgba(40,22,6,.35)");vg.addColorStop(1,"rgba(40,22,6,0)");g.fillStyle=vg;g.fillRect(xl,top-2,xr-xl,10);
+      vg=g.createLinearGradient(0,bot-2,0,bot-10);vg.addColorStop(0,"rgba(40,22,6,.4)");vg.addColorStop(1,"rgba(40,22,6,0)");g.fillStyle=vg;g.fillRect(xl,bot-8,xr-xl,10);
       g.restore()}
     const size=()=>{w=el.clientWidth;h=el.clientHeight;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);draw()};
     paper.onload=draw;size();const ro=new ResizeObserver(size);ro.observe(el);
@@ -149,8 +149,8 @@ const SCR=(function(){
     el.addEventListener("pointerdown",e=>{if(ending||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;used=false;root.classList.add("touched")});
     el.addEventListener("pointermove",e=>{if(sx==null||used||ending)return;if(e.clientX-sx<14)return;used=true;
       const bite=.10+Math.random()*.15;target=Math.min(1,target+bite);
-      /* the swipe's angle sets the lean, plus a little of the paper's own unevenness */
-      tiltTo=Math.max(-MAXT,Math.min(MAXT,Math.atan2(e.clientY-sy,e.clientX-sx)+(Math.random()-.5)*.08));o.onRip&&o.onRip(bite);go()});
+      /* the swipe's angle sets the lean (within 5°), plus a little of the paper's own unevenness */
+      tiltTo=Math.max(-MAXT,Math.min(MAXT,Math.atan2(e.clientY-sy,e.clientX-sx)+(Math.random()-.5)*.03));o.onRip&&o.onRip(bite);go()});
     const rel=()=>{sx=null};el.addEventListener("pointerup",rel);el.addEventListener("pointercancel",rel);
     ["touchstart","touchmove","touchend"].forEach(k=>root.addEventListener(k,e=>{if(!done)e.stopPropagation()},{passive:true}));
     el.addEventListener("keydown",e=>{if(ending||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();finish()});
