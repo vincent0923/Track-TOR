@@ -660,7 +660,7 @@ Give this to the AI that logs your food; the sheet it keeps will read straight i
 
 只改估算的消耗、缺口和减脂，同步来的数字不变。
 
-**打折（默认）**：日常活动全算，但最多按步数估算的 1.5 倍再加 120 kcal；运动记录 × 0.7；健走、瑜伽、家务这类低强度运动 × 0.5；有功率计的骑行全算。Strava 上的运动同样打折。
+**打折（默认）**：日常活动全算，但最多按步数估算的 1.5 倍再加 120 kcal；运动记录 × 0.7；健走、徒步、瑜伽、家务这类低强度运动 × 0.5；有功率计的骑行全算。Strava 上的运动同样打折。
 
 **全算**：手表报多少算多少。
 
@@ -668,7 +668,7 @@ Give this to the AI that logs your food; the sheet it keeps will read straight i
 
 Changes only the estimated burn, gap and fat loss; synced numbers stay as they are.
 
-**Discounted (default)**：Everyday movement counts in full, but no more than 1.5 × what the steps allow plus 120 kcal; workouts × 0.7; low-intensity ones such as walks, yoga and housework × 0.5; rides with a power meter in full. Workouts from Strava are discounted the same way.
+**Discounted (default)**：Everyday movement counts in full, but no more than 1.5 × what the steps allow plus 120 kcal; workouts × 0.7; low-intensity ones such as walks, hikes, yoga and housework × 0.5; rides with a power meter in full. Workouts from Strava are discounted the same way.
 
 **In full**：Every kcal the watch reports.
 

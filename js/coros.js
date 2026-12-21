@@ -103,8 +103,9 @@ function parseSportRecords(text){
   return out;
 }
 const BIKE_TYPES = [200,201,202,203,204,205,299], PM_K = LS + "-pm";
-/* low-intensity workouts: walk, yoga, custom leisure / other / common (housework is usually logged as custom) */
-const LOW_TYPES = [900,904,9801,9807,9904,9999];
+/* low-intensity workouts: walk, hike (the same walking under another name; COROS files it with running), yoga, custom
+   leisure / other / common (housework is usually logged as custom) */
+const LOW_TYPES = [900,104,904,9801,9807,9904,9999];
 /* does this ride have power data (a power meter)? asked once per ride, then remembered */
 async function rideHasPower(r){
   let pm = {}; try{ pm = JSON.parse(localStorage.getItem(PM_K) || "{}") || {}; }catch(e){}
