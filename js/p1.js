@@ -77,7 +77,7 @@ const THEMES=(typeof themeRegNow==="function"?themeRegNow():THEME_REG).themes.sl
    follow the theme; the first is free, the others are bought with G (settings.buys "icon:gN", the ledger the Android
    app also spends from). icons/gN.webp is the tile, -m.webp maskable, -a.png for iPhone, .json its manifest. ICON_V: bump when
    the pictures are remade ---------- */
-const ICON_V=5,ICON_G=100,ICONS=[["g1","牛皮纸","Kraft paper"],["g13","拐杖糖","Candy cane"],["g14","敦煌三色","Dunhuang"]];
+const ICON_V=6,ICON_G=100,ICONS=[["g1","牛皮纸","Kraft paper"],["g13","拐杖糖","Candy cane"],["g14","敦煌三色","Dunhuang"]];
 const iconPrice=id=>id==="g1"?0:ICON_G;
 const iconOwned=id=>!iconPrice(id)||(state.settings.buys||[]).some(b=>b.id==="icon:"+id);
 function iconCur(){let v="g1";try{v=localStorage.getItem(PK+"icon")||"g1"}catch(e){}return ICONS.some(x=>x[0]===v)&&iconOwned(v)?v:"g1"}
