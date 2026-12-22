@@ -35,8 +35,8 @@ function sheet(title,body,actions,about){const m=document.createElement("div");m
   m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span>'+(about?'<button class="hwhy info" type="button" data-shi aria-expanded="false" aria-label="'+T("说明","About")+'">'+ICON.info+'</button>':'')+'<button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
     +'<div class="form-body">'+(about?'<div class="calc-msg theory" data-shabout hidden>'+about+'</div>':'')+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
   /* closing a panel opened from a settings menu goes back to that menu */
-  document.body.appendChild(m);const close=()=>{m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask")){const f=P1_BACK;P1_BACK=null;f()}};
-  if(m.querySelector("[data-ok]"))m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
+  document.body.appendChild(m);const close=()=>{if(m.classList.contains("pg")){pgClose(m);return}m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask:not(.pg)")){const f=P1_BACK;P1_BACK=null;f()}};
+  if(pgWant())pgMask(m);else if(m.querySelector("[data-ok]"))m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
   const ib=m.querySelector("[data-shi]");if(ib)ib.addEventListener("click",()=>infoFlip(ib,m.querySelector("[data-shabout]")));
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});m.addEventListener("click",e=>{if(e.target===m&&armed)close()});
   return {m,close,q:s=>m.querySelector(s)}}
@@ -104,7 +104,7 @@ function openGoals(){const S=sheet(T("目标","Goals"),goalsBody()+'<p class="ca
 /* first visit: everything can stay blank and be changed later from the avatar */
 function openWelcome(){const S=sheet(T("欢迎来到薄g","Welcome to bG"),'<p class="u-m0 calc-msg">'+T("填几项，热量和目标进度才算得准。都可以留空，以后点右上角头像改。","A few details make the calorie and goal maths right. All optional; change them later from the avatar.")+'</p>'+profileBody()+goalsBody()+'<p class="calc-msg">'+infoText("disclaimer.short")+'</p>');
   bindMain(S.q);
-  S.q("[data-ok]").addEventListener("click",()=>{saveProfile(S.q);saveGoals(S.q);lsSave();S.close();renderAll();setTimeout(()=>openPlan(true),350)})}
+  S.q("[data-ok]").addEventListener("click",()=>{saveProfile(S.q);saveGoals(S.q);lsSave();S.close();renderAll();setTimeout(()=>pgOpen(()=>openPlan(true)),350)})}
 function sheetStatusTxt(){let s=null;try{s=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"null")}catch(e){}
   if(!s)return "";return s.ok?T("上次同步 ","Last synced ")+s.at+T(" · "+s.rows+" 条 / "+s.days+" 日"," · "+s.rows+" rows / "+s.days+" days"):s.msg}
 function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}catch(e){}
@@ -176,7 +176,7 @@ function openReport(){
     infoHtml("report"));
   archSwBind(S.q("[data-expc]"),null,true);
   S.q("[data-exgo]").addEventListener("click",e=>waitKey(e.currentTarget,saveReport))}
-function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBackupTs();
+function openBackup(){const t=lastBackupTs();
   const S=sheet(T("备份进度","Backup"),''
     +'<p class="calc-msg">'+(t?T("上次备份 ","Last backup ")+new Date(t).toLocaleDateString(LANG==="en"?"en-US":"zh-CN"):T("还没备份过","Never backed up"))+'</p>'
     +'<div class="u-g8" style="display:grid;grid-template-columns:repeat(2,1fr)"><button class="u-b48 btn" type="button" data-bksave aria-label="'+T("导出存档","Export archive")+'">'+DL_ICON+'</button>'
@@ -184,13 +184,13 @@ function openBackup(prev){const back=prev||P1_BACK;P1_BACK=back;const t=lastBack
     +'<input type="file" accept=".csv,.md,.txt,text/csv,text/markdown,text/plain" data-bkfile hidden>'
     +(typeof cloudRows==="function"?'<p class="u-mt16 u-mb8 eyebrow">'+T("云备份","Cloud backup")+'</p>'+cloudRows():'')
     ,'<span></span>',infoHtml("backup"));
-  S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;S.m.remove();P1_BACK=()=>openBackup(back);OPEN[b.dataset.cloud]()});
+  S.m.addEventListener("click",e=>{const b=e.target.closest("[data-cloud]");if(!b)return;p1Open(b.dataset.cloud)});
   S.q("[data-bksave]").addEventListener("click",e=>waitKey(e.currentTarget,saveBackup));
   S.q("[data-bkload]").addEventListener("click",()=>S.q("[data-bkfile]").click());
   S.q("[data-bkfile]").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value="";
     if(txt.trim().startsWith("PP2g:")){giftImport(txt.trim());return}
     let j;try{j=await decodeBackup(txt)}catch(err){toast(T("这不是薄g的存档","Not a bG archive"));return}
-    S.m.remove();P1_BACK=()=>openBackup(back);openRestore(j)})}
+    pgOpen(()=>openRestore(j))})}
 /* restore: what the file holds, every kind in it switched on; switching some off brings back only those (added to what
    is there, nothing deleted). All of a full archive replaces everything, as before. */
 function openRestore(j){const have=bkKinds(j);let sel=have.slice();
@@ -199,7 +199,7 @@ function openRestore(j){const have=bkKinds(j);let sel=have.slice();
     '<button class="btn recsave" type="button" data-rsgo data-hold aria-label="'+T("导入","Import")+'">'+UP_ICON+'</button>');
   const paint=()=>{S.q("[data-rsm]").textContent=msg()};paint();
   archSwBind(S.q("[data-expc]"),a=>{sel=a;paint()});
-  S.q("[data-rsgo]").addEventListener("click",()=>{const all=!j.part&&sel.length===have.length;applyImport(all?j:bkPick(j,sel));P1_BACK=null;S.close()})}
+  S.q("[data-rsgo]").addEventListener("click",()=>{const all=!j.part&&sel.length===have.length;applyImport(all?j:bkPick(j,sel));PG.stack=[];S.close()})}
 /* a G top-up file ("PP2g:" + {"id","g"}) adds G and touches nothing else; the same file counts once */
 function giftImport(txt){let o=null;try{o=JSON.parse(txt.slice(5))}catch(e){}
   /* {"id","lock":"themes"}: every bought theme goes back on the shelf (its G comes back), the free one is worn again */
@@ -257,9 +257,9 @@ function openPlan(first){const p0=st().plan,cur=p0&&p0.days?p0:null,curId=cur?cu
   /* with records, a different plan is shown against the training now before it replaces it (planAsk); a first pick,
      with nothing trained yet, just applies, held when it spends G */
   const trained=!first&&Object.values(state.sessions).some(s=>s&&s.done);
-  S.m.addEventListener("click",e=>{const c=e.target.closest("[data-cust]");if(c){S.close();setTimeout(()=>openCustom(+c.dataset.cust,first),250);return}
+  S.m.addEventListener("click",e=>{const c=e.target.closest("[data-cust]");if(c){pgOpen(()=>openCustom(+c.dataset.cust,first));return}
     const tg=e.target.closest("[data-tgone]");if(tg){const r=tg.closest(".tplrw");TPL.drop(tg.dataset.tgone);if(pick==="tpl:"+tg.dataset.tgone)pick=now;SFX.tap();buzz([10,30,10]);if(r)growBox(r.parentNode,()=>r.remove());okTick();return}
-    const te=e.target.closest("[data-tedit]");if(te){const t=TPL.byId(te.dataset.tedit);if(!t)return;S.close();setTimeout(()=>TPL.edit(t,false),250);return}
+    const te=e.target.closest("[data-tedit]");if(te){const t=TPL.byId(te.dataset.tedit);if(!t)return;pgOpen(()=>TPL.edit(t,false));return}
     /* a tap only marks the pick; nothing changes until the save key, and closing with × keeps everything as it was */
     const b=e.target.closest("[data-pre]");if(!b)return;const id=b.dataset.pre;
     if(id!==curId&&id!=="free"&&id!=="_now"&&!id.startsWith("tpl:")&&!planOwned(id)&&coinTotal()<PLAN_G){toast(T('还差 '+(PLAN_G-coinTotal())+' G','You need '+(PLAN_G-coinTotal())+' more G'));return}
@@ -303,7 +303,7 @@ function openCustom(n,first,preset){const cur=st().plan,isC=cur&&cur.id==="custo
   if(!first&&!isC&&!preset)S.q("[data-ok]").setAttribute("data-hold","");
   S.q("[data-ok]").addEventListener("click",()=>{const days=kinds.map((k,i)=>{const typed=nameCap((S.q('[data-cn="'+i+'"]').value||"").trim()),v=typed&&typed!==defN(i)?typed:null,dz=defZ(i);return {zh:v&&LANG!=="en"?v:dz[0],en:v&&LANG==="en"?v:dz[1],ids:moves.filter(m=>pick[m.id].has(i)).map(m=>m.id)}});
     const empty=days.findIndex(d=>!d.ids.length);if(empty>=0){toast(T(days[empty].zh+" 还没有动作",days[empty].en+" has no moves yet"));return}
-    setCustomPlan(days);S.close();renderAll();planMergeCheck();toast(T("起步模板：自定义","Template: your own"))})}
+    setCustomPlan(days);if(first)PG.stack=[];S.close();renderAll();planMergeCheck();toast(T("起步模板：自定义","Template: your own"))})}
 /* a plan of two or three days whose days have the same moves: a letter offers to make it one day (js/inbox.js kind
    "merge"); merged, it is a custom plan of one day with those moves */
 const planSig=d=>d.ex.filter(e=>e.unit!=="分钟").map(e=>e.id).sort().join();
@@ -342,16 +342,14 @@ function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food
   S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;okTick();buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
 /* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.
    Each row says whether it's connected and opens its own panel; closing that panel comes back here. */
-function openSources(prev){const back=prev||P1_BACK;P1_BACK=back;
-  const hc=IN_APP&&OPEN.hc,hcOn=(()=>{try{return localStorage.getItem("tracktor-hc")==="1"}catch(e){return false}})();
+function openSources(){const hc=IN_APP&&OPEN.hc,hcOn=(()=>{try{return localStorage.getItem("tracktor-hc")==="1"}catch(e){return false}})();
   const row=(k,ic,name,on)=>'<button class="opt" type="button" data-src="'+k+'">'+ic+'<span class="sp">'+name+'</span>'+(on?'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>':'')+''+ICON.right+'</button>';
   const S=sheet(T("数据来源","Data sources"),'<div class="setlist">'+row("coros",BRAND.co,T("高驰","COROS"),!!readCorosToken())+row("strava",BRAND.strava,"Strava",typeof stravaOn==="function"&&stravaOn())
     +(hc?row("hc",BRAND.hc,"Health Connect",hcOn):'')+'</div>','<span></span>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(!b)return;
-    /* the list goes away without going back up, and comes back when the source's panel closes */
-    S.m.remove();P1_BACK=()=>openSources(back);OPEN[b.dataset.src]()})}
+    p1Open(b.dataset.src)})}
 /* COROS: connect, or sync now and sign out (two taps; with or without what it synced) */
-function openCoros(){if(!readCorosToken()){const back=P1_BACK;P1_BACK=null;promptCorosToken();P1_BACK=back;return}
+function openCoros(){if(!readCorosToken()){promptCorosToken();return}
   const S=sheet(T("高驰","COROS"),srcHead(BRAND.co,T("高驰","COROS"),SRC_ON(),infoHtml("coros"))
     +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\" data-hold",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\" data-hold",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]])+syncChipsHtml(),'<span></span>');srcBind(S);syncChipsBind(S);
   S.q("[data-cosync]").addEventListener("click",()=>{S.close();p1Sync()});
@@ -368,8 +366,11 @@ OPEN.trip=()=>{const g=state.settings=state.settings||{},t=g.trip||{on:0,kcal:tr
   S.q("[data-trip]").addEventListener("click",e=>{on=!on;e.currentTarget.setAttribute("aria-checked",on);buzz(8)});
   S.q("[data-ok]").addEventListener("click",()=>{const k=Math.round(+S.q("#tripK").value)||tripDefault();g.trip={on:on?1:0,kcal:k,from:on?(t.on&&t.from?t.from:today()):(t.from||today())};
     lsSave();S.close();if(tripFill)tripFill();renderAll();okTick()})};
-window.p1Sheet=sheet;window.p1Custom=openCustom;window.p1Reg=(k,f)=>{OPEN[k]=f};
-window.p1Open=k=>{if(typeof closeSheet==="function")closeSheet(true);OPEN[k]()};
+window.p1Sheet=sheet;window.p1Custom=(...a)=>pgOpen(()=>openCustom(...a));window.p1Reg=(k,f)=>{OPEN[k]=f};
+/* everything here is a full page (js/pages.js) but the few that only set one thing: those are drawers, over the page they
+   were opened from */
+const DRAWER=/^(dg_|watch$|trip$)/;
+window.p1Open=k=>{if(!DRAWER.test(k)){pgOpen(()=>OPEN[k]());return}if(!pgEl())closeSheet(true);OPEN[k]()};
 /* first visit and the 5-day backup reminder */
 setTimeout(()=>{if(MFLOW)return;let seen=false;try{seen=localStorage.getItem("tracktor-p1-welcomed")==="1"}catch(e){}
   if(FRESH&&!seen){try{localStorage.setItem("tracktor-p1-welcomed","1")}catch(e){}openWelcome();return}

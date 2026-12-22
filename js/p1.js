@@ -144,10 +144,10 @@ function dustApply(){const de=document.documentElement,d=dustOn()?dustDays():0,l
   let el=document.getElementById("dust");if(!el&&lv){el=document.createElement("div");el.id="dust";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
   if(!el)return;if(lv){el.classList.remove("wipe");de.dataset.dust=lv}else if(was){el.classList.add("wipe");delete de.dataset.dust}}
 /* skins with one look have no light/dark switch: a theme key takes its place */
-(function(){const b=$("#themeBtn");if(!b)return;b.innerHTML=ICON.palette;b.addEventListener("click",()=>{buzz(8);SFX.tap();coinSheet(true)})})();
+(function(){const b=$("#themeBtn");if(!b)return;b.innerHTML=ICON.palette;b.addEventListener("click",()=>{buzz(8);SFX.tap();pgOpen(()=>coinSheet(true))})})();
 /* the header switch: tap flips light and dark; hold it for the themes */
 (function(){const b=$("#modeBtn");if(!b)return;b.setAttribute("aria-label",T("亮 / 暗","Light / dark"));let held=0;
-  holdBind(b,()=>{held=Date.now();coinSheet(true)});
+  holdBind(b,()=>{held=Date.now();pgOpen(()=>coinSheet(true))});
   b.addEventListener("click",()=>{if(Date.now()-held<800)return;const dark=document.documentElement.dataset.mode==="dark";
     try{localStorage.setItem(PK+"mode",dark?"light":"dark")}catch(e){}applyMode();SFX.tap();buzz(8)})})();
 
@@ -689,8 +689,8 @@ const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="c
   const still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scroller=t=>{for(let n=t;n&&n!==document.body;n=n.parentElement){const o=getComputedStyle(n).overflowY;if((o==="auto"||o==="scroll")&&n.scrollHeight>n.clientHeight+1)return n}return null};
   document.addEventListener("touchstart",e=>{y0=null;const t=e.target;if(e.touches.length>1||still()||(typeof run!=="undefined"&&run)||!t.closest||t.closest(".cf-scroll,input,textarea,select,.mini-pl,.dock,#lysub,.focus,.aicard,.lampk,.grip"))return;
-    const sc=scroller(t),pane=t.closest("#sheet.on .panel,body>.mask .sheet");
-    if(sc){el=sc;win=false}else if(pane){el=pane;win=false}else if(t.closest(".wrap")){el=document.querySelector(".wrap");win=true}else return;
+    const sc=scroller(t),pg=t.closest(".pg"),pane=pg?t.closest("#sheetBody,.form-body"):t.closest("#sheet.on .panel,body>.mask .sheet");
+    if(pg&&!pane)return;if(sc){el=sc;win=false}else if(pane){el=pane;win=false}else if(t.closest(".wrap")){el=document.querySelector(".wrap");win=true}else return;
     y0=e.touches[0].clientY;x0=e.touches[0].clientX;dir=0;act=false},{passive:true});
   document.addEventListener("touchmove",e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0;
     if(!act){if(Math.abs(t.clientX-x0)>Math.abs(dy)+4&&Math.abs(t.clientX-x0)>8){y0=null;return}
@@ -1268,7 +1268,7 @@ function iconSheet(){const cur=iconCur(),bal=coinTotal();
   openSheet('<div class="sh-h"><h3>'+T('App 图标','App icon')+'</h3><span class="coinchip">'+COIN+'<b class="n">'+fmt(bal)+'</b></span><button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button></div>'
     +'<div class="theory" hidden>'+infoHtml("icons")+'</div>'
     +'<div class="icgrid">'+ICONS.map(([k,zh,en])=>{const own=iconOwned(k);return '<button class="icopt'+(own?'':' locked')+'" data-act="iconpick"'+(own?'':' data-hold')+' data-k="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+T(zh,en)+'"><img src="'+iconSrc(k)+'" alt="">'
-      +(own?'':'<span class="pill pprice'+(bal>=iconPrice(k)?' ac':'')+'">'+COIN+' '+iconPrice(k)+'</span>')+'</button>'}).join("")+'</div>')}
+      +(own?'':'<span class="pill pprice'+(bal>=iconPrice(k)?' ac':'')+'">'+COIN+' '+iconPrice(k)+'</span>')+'</button>'}).join("")+'</div>',1)}
 /* one gift box for every skin; the number on its corner is how many things are left to win, shown while there is G
    enough to open it */
 const GIFT_SVG='<svg class="gift" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 23.5a3 3 0 0 1 3-3h16v11H10zM35 20.5h16a3 3 0 0 1 3 3v8H35zM13 35h16v22H16a3 3 0 0 1-3-3zM35 35h16v19a3 3 0 0 1-3 3H35z"/><path class="g-bow" d="M32 19c-4-7-13-9-14-4s8 5 14 4c6 1 15 1 14-4s-10-3-14 4z"/></svg>';
@@ -1287,8 +1287,8 @@ function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxB
   /* the gift is wrapped in the app icon's kraft paper, torn off from left to right (js/scratch.js SCR.tear) */
   S.q(".sheet").setAttribute("aria-label",T("盲盒","Blind box"));
   const host=S.q(".scrhost"),act=S.q("[data-boxok]").parentNode;
-  act.querySelector("[data-boxok]").addEventListener("click",()=>{const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;S.close();coinSheet(false);if(pn)pn.scrollTop=y});
-  act.querySelector("[data-boxuse]").addEventListener("click",()=>{const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;SFX.tap();S.close();
+  act.querySelector("[data-boxok]").addEventListener("click",()=>{const pn=shPane(),y=pn?pn.scrollTop:0;S.close();coinSheet(false);if(pn)pn.scrollTop=y});
+  act.querySelector("[data-boxuse]").addEventListener("click",()=>{const pn=shPane(),y=pn?pn.scrollTop:0;SFX.tap();S.close();
     if(fx){if(typeof flowUse==="function")flowUse(fx.id);coinSheet(false);if(pn)pn.scrollTop=y;setTimeout(()=>celebrate(1,0,T("换上了「"+fx.name+"」","Now using "+fx.name)),300);return}
     themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0,T("换上了「"+th.zh+"」","Now wearing "+th.en)),300)});
   const id=th?th.id:fx.id,owned=()=>th?themeOwned(th.id):fxOwned(fx.id);
@@ -1333,20 +1333,22 @@ function coinSheet(shopFirst){if(window.themeOta)themeOta.check(true);const bs=c
       return '<button class="thc'+(on?' on':'')+'" data-act="theme"'+(themeOwned(th.id)?'':' data-hold')+' data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.lamp?BULB:'')+(th.fix?'':SUNMOON)
         +(on?'<span class="thok on" aria-label="'+T('使用中','In use')+'">'+ICON.check+'</span>':own?'<span class="thok" aria-hidden="true"></span>':'<span class="pill'+(tot>=th.price?' ac':'')+'">'+COIN+' '+th.price+'</span>')+'</button>'}).join("")+'</div><div class="u-h18"></div>'
     +'<p class="u-mb8 eyebrow">'+T('训练模板','Training templates')+'</p><div class="u-mb16 setlist">'+plans+'</div>'
-    +'<p class="u-mb8 eyebrow">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>');
+    +'<p class="u-mb8 eyebrow">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>',1);
   holdOpen($("#sheet .coinbig"),openCheat);
   if(shopFirst)setTimeout(()=>{const el=document.getElementById("shop");if(el)el.scrollIntoView({block:"start"})},50)}
 /* a new theme list arrived over the air (js/themeota.js): swap it in, put the theme back on, and redraw the shop if
    it is open (a theme that was taken away falls back to the default, its G handed back by coinSpent) */
 window.themeRegLive=reg=>{THEMES.splice(0,THEMES.length,...reg.themes);TH_V=reg.thv;
   if(typeof GONE_THEMES!=="undefined"){GONE_THEMES.clear();(reg.gone||[]).forEach(id=>GONE_THEMES.add(id))}
-  applyMode();const sh=$("#sheet");if(sh.classList.contains("on")&&document.getElementById("shop")){const pnl=$("#sheet .panel"),y=pnl.scrollTop;coinSheet();pnl.scrollTop=y}};
+  applyMode();const sh=$("#sheet");if(sh.classList.contains("on")&&document.getElementById("shop")){const pnl=shPane(),y=pnl.scrollTop;coinSheet();pnl.scrollTop=y}};
 /* ---------- sheet ---------- */
 /* html.dim while a panel is open (the page behind goes out of focus), html.dim2 when a panel sits on the bottom sheet,
    .under on a panel with another on top: kept here instead of body:has(…) in the styles */
 function sheetDim(){const sh=document.getElementById("sheet"),M=[...document.body.children].filter(e=>e.classList.contains("mask")),on=!!(sh&&sh.classList.contains("on")),de=document.documentElement;
-  const was=de.classList.contains("dim"),now=on||M.length>0;
-  de.classList.toggle("dim",now);de.classList.toggle("dim2",on&&M.length>0);M.forEach((m,i)=>m.classList.toggle("under",i<M.length-1));
+  /* a full page (js/pages.js) covers what's behind it, so that needs no blur; a drawer over a page blurs the page */
+  pgHeal();const pg=e=>e&&e.classList.contains("pg"),dr=i=>M.slice(i).some(m=>!pg(m));
+  const was=de.classList.contains("dim"),now=on?!pg(sh):M.length>0&&!pg(M[0]);
+  de.classList.toggle("dim",now);de.classList.toggle("dim2",on&&dr(0));M.forEach((m,i)=>m.classList.toggle("under",dr(i+1)));
   if(now&&!was)dimShot();else if(!now&&was)dimShotOff()}
 /* in the app the page behind a panel is one still blurred picture (BgNative.backdrop), not a live CSS blur: a phone redoes
    a full-screen blur on every frame anything moves (the panel scrolling, the rain), which drops it to 40–50 fps. The
@@ -1368,11 +1370,16 @@ if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim)
 let SHEET_BACK=0;
 function sheetSlide(dir){const b=$("#sheetBody");SFX[dir>0?"open":"back"]();buzz(6);
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
-function openSheet(html){const sh=$("#sheet"),b=$("#sheetBody"),was=sh.classList.contains("on"),h0=b.querySelector(".sh-h h3"),t0=was&&h0?h0.textContent:null,dir=SHEET_BACK?-1:1;SHEET_BACK=0;
+/* page: a full page of Settings (js/pages.js) instead of a drawer; drawn again while it shows, it stays where it was scrolled to */
+function openSheet(html,page){if(!page&&PG.on)pgReset();const sh=$("#sheet"),b=$("#sheetBody");
+  if(page){const y=!PG.next&&pgEl()===sh?b.scrollTop:0;SHEET_UP=null;sh.classList.add("pg");b.innerHTML=html;pgHead(true);sh.classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null;b.scrollTop=y;pgShow(sh);return}
+  if(sh.classList.contains("pg")){pgHead(false);sh.classList.remove("pg");void sh.offsetWidth}
+  const was=sh.classList.contains("on"),h0=b.querySelector(".sh-h h3"),t0=was&&h0?h0.textContent:null,dir=SHEET_BACK?-1:1;SHEET_BACK=0;
   b.innerHTML=html;sh.classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null;
   if(!was){SFX.up();return}const h1=b.querySelector(".sh-h h3");if(t0!=null&&h1&&h1.textContent!==t0)sheetSlide(dir)}
 /* closing goes back up a level when the panel came from a menu; hard=true just closes (opening a separate panel) */
-function closeSheet(hard){const sh=$("#sheet");if(!hard&&SHEET_UP&&sh.classList.contains("on")){const f=SHEET_UP;SHEET_UP=null;SHEET_BACK=1;f();SHEET_BACK=0;return}SHEET_UP=null;
+function closeSheet(hard){const sh=$("#sheet");if(PG.on){if(hard)pgReset();else if(pgEl()===sh){pgBack();return}}
+  if(!hard&&SHEET_UP&&sh.classList.contains("on")){const f=SHEET_UP;SHEET_UP=null;SHEET_BACK=1;f();SHEET_BACK=0;return}SHEET_UP=null;
   const was=sh.classList.contains("on");sh.classList.remove("on");if(!run)document.body.style.overflow="";
   /* settling away: a soft note, unless another panel took its place at once */
   if(was)setTimeout(()=>{if(!sh.classList.contains("on"))SFX.down()},0)}
@@ -1391,14 +1398,14 @@ function closeSheet(hard){const sh=$("#sheet");if(!hard&&SHEET_UP&&sh.classList.
 /* an i (or "the grounds") opens its words: they grow in, never jump, with a light click */
 function infoFlip(btn,box){if(!btn||!box)return;const o=box.hidden;growBox(box,()=>{box.hidden=!o});btn.setAttribute("aria-expanded",String(o));SFX.tap();buzz(6)}
 /* the separate panels (.mask) rise and settle away with the same soft notes as the main one */
-if(typeof MutationObserver==="function"){const mk=n=>n.nodeType===1&&n.classList.contains("mask");
+if(typeof MutationObserver==="function"){const mk=n=>n.nodeType===1&&n.classList.contains("mask")&&!n.classList.contains("pg");
   const mo=new MutationObserver(rs=>{let up=0,dn=0;rs.forEach(r=>{r.addedNodes.forEach(n=>{if(mk(n))up=1});r.removedNodes.forEach(n=>{if(mk(n))dn=1})});
     if(up)SFX.up();else if(dn)SFX.down()});
   const go=()=>mo.observe(document.body,{childList:true});if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 /* change what a box holds (or whether it shows) and let its height follow in 0.28 s instead of jumping */
 function growBox(box,fn){const P=box.closest(".mask .sheet,#sheet .panel");
   /* in a panel the panel itself follows (smoothPanel): the box only fades in */
-  if(P&&P._smooth){const was=box.hidden;fn();if(was&&!box.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)box.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"});return}
+  if(P&&P._smooth&&!P.closest(".pg")){const was=box.hidden;fn();if(was&&!box.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)box.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"});return}
   const h0=box.hidden?0:box.offsetHeight;fn();const shut=box.hidden;box.hidden=false;const h1=shut?0:box.offsetHeight;
   if(Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches){box.hidden=shut;return}
   const mt=parseFloat(getComputedStyle(box).marginTop)||0;
@@ -1431,12 +1438,12 @@ function pullClose(pnl,close){let y0=null,dy=0;
   /* a drag that starts inside a list that scrolls on its own (the playlist grid) only scrolls it and never pulls the
      panel down; on the panel itself the pull starts only once it is scrolled to the top */
   const inner=t=>{for(let n=t;n&&n!==pnl;n=n.parentElement){if(n.scrollHeight>n.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};
-  pnl.addEventListener("touchstart",e=>{y0=null;dy=0;if(inner(e.target))return;y0=pnl.scrollTop>0?-1:e.touches[0].clientY},{passive:true});
+  pnl.addEventListener("touchstart",e=>{y0=null;dy=0;if(pnl.closest(".pg")||inner(e.target))return;y0=pnl.scrollTop>0?-1:e.touches[0].clientY},{passive:true});
   pnl.addEventListener("touchmove",e=>{if(y0==null)return;const y=e.touches[0].clientY;if(pnl.scrollTop>0||y0<0){y0=pnl.scrollTop>0?-1:y;return}
     dy=Math.max(0,y-y0);pnl.style.transition="none";pnl.style.transform="translateY("+dy+"px)"},{passive:true});
   pnl.addEventListener("touchend",()=>{if(y0==null)return;if(y0<0){y0=null;return}pnl.style.transition="";pnl.style.transform="";if(dy>90)close();y0=null})}
 pullClose($("#sheet .panel"),()=>closeSheet());
-function sheetPull(m,close){const s=m.querySelector(".sheet");if(!s)return;const x=s.querySelector(":scope > h3 [data-x],:scope > h3 [data-close],:scope > div > [data-close]");if(x)x.remove();
+function sheetPull(m,close){const s=m.querySelector(".sheet");if(!s)return;if(pgWant()){pgMask(m);return}const x=s.querySelector(":scope > h3 [data-x],:scope > h3 [data-close],:scope > div > [data-close]");if(x)x.remove();
   s.classList.add("pull");s.insertAdjacentHTML("afterbegin",'<div class="grab"></div>');m._close=close;pullClose(s,close)}
 /* going back: a settings panel closes to the menu it was opened from (SHEET_UP for sheets in the main panel,
    P1_BACK for the separate panels from js/p1settings.js); CUR_SHEET is the menu showing now */
@@ -1468,7 +1475,7 @@ function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+
     /* the light of the lamp themes: its colour temperature, or the colour of the song's cover; greyed out on other themes */
     +'<p class="u-mt12 u-mb8 eyebrow">'+T('灯光','Light')+'</p><div class="setlist"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
     +'<span class="lampk" role="radiogroup">'+LAMP_STOPS.map(([k,c])=>'<button type="button" class="lk" data-k="'+k+'" role="radio" aria-checked="'+(lampK()===k)+'" style="--c:rgb('+c+')" aria-label="'+k+'"'+(lampTheme()?'':' disabled')+'></button>').join("")+'</span></div>'
-+sw("lampcov",lampCov(),ICON.covlamp,T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>');CUR_SHEET=fxSheet;crBind();
++sw("lampcov",lampCov(),ICON.covlamp,T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>',1);CUR_SHEET=fxSheet;crBind();
   const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("click",e=>{const b=e.target.closest(".lk");if(!b||!lampTheme())return;try{localStorage.setItem(PK+"lampk:"+lampTh(),b.dataset.k)}catch(err){}
     r.querySelectorAll(".lk").forEach(x=>x.setAttribute("aria-checked",x===b));buzz(8);SFX.tap();lampSync(true)})}
 /* ---------- the lamp (THEMES lamp:1): --lamp on the root is the colour every glow is drawn in. A slider sets its
@@ -1500,9 +1507,20 @@ function lampTo(col,now){const de=document.documentElement,to=lampRGB(col);
   if(now||!LAMP.cur){LAMP.cur=to;if(!LAMP.raf)LAMP.raf=requestAnimationFrame(()=>{LAMP.raf=0;set(LAMP.cur)});return}
   const from=LAMP.cur.slice();let n=0;LAMP.fade=setInterval(()=>{n++;const t=n/3;LAMP.cur=from.map((v,k)=>v+(to[k]-v)*t);set(LAMP.cur);if(n>=3)clearInterval(LAMP.fade)},333)}
 /* Settings, grouped by what things are for: appearance, training, body & goals, food log, health data, music, backup */
-function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
+/* the current value at the right of a Settings row, seen without going in */
+const optVal=t=>t?'<b class="optv n">'+esc(t)+'</b>':'';
+function setVals(){const s=state.settings||{},pl=s.plan,on=(k,v)=>{try{return localStorage.getItem(k)===v}catch(e){return false}},g=[];
+  const tp=typeof TPL!=="undefined"&&TPL.current()&&TPL.byId(TPL.current()),id=pl&&pl.id||pl,p=typeof PRESETS!=="undefined"&&PRESETS.find(x=>x.id===id);
+  const plan=tp?TPL.name(tp):id==="custom"?T("自定义","Your own"):p?T(p.zh,p.en).split(/[：:]/)[0]:T("自由练","Free");
+  if(s.w)g.push(s.w+" kg");if(s.z)g.push(s.z+" cm");if(!g.length&&s.fat)g.push("−"+s.fat+" kg");if(!g.length&&s.p)g.push(fmt(+s.p));
+  const src=[[typeof readCorosToken==="function"&&readCorosToken(),BRAND.co],[typeof stravaOn==="function"&&stravaOn(),BRAND.strava],[IN_APP&&on("tracktor-hc","1"),BRAND.hc]].filter(x=>x[0]).map(x=>x[1]);
+  const mu={sys:ICON.phonemusic,free:typeof SRC_I!=="undefined"&&SRC_I.radio,on:BRAND.sp}[typeof spMode==="function"?spMode():""];
+  const bk=typeof lastBackupTs==="function"&&lastBackupTs();
+  return {plan:optVal(plan),profile:optVal(s.h?s.h+" cm":""),goals:optVal(g.join(" · ")),diet:optVal(+s.gd>0?"−"+fmt(+s.gd)+" kcal":""),
+    sources:src.length?'<span class="optb">'+src.join("")+'</span>':"",music:mu?'<span class="optb muted">'+mu+'</span>':"",backup:optVal(bk?dayLabel(today(new Date(bk))):"")}}
+function meSheet(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
   const row=(to,ic,t,x)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',
-    menu=(act,ic,t)=>'<button class="opt" data-act="'+act+'">'+ic+'<span class="sp">'+t+'</span>'+ICON.right+'</button>',
+    menu=(act,ic,t,x)=>'<button class="opt" data-act="'+act+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',V=setVals(),
     head=(t,first)=>'<p class="eyebrow" style="margin:'+(first?"0":"18px")+' 0 8px">'+t+'</p>';
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3></div>'
     +(typeof inboxCount==="function"&&inboxCount()?'<div class="u-mb16 setlist"><button class="opt" data-act="inbox">'+INBOX_ICON+'<span class="sp">'+T('信箱','Inbox')+'</span>'+(inboxUnread()?'<b class="ibadge in">'+inboxUnread()+'</b>':'')+ICON.right+'</button></div>':'')
@@ -1513,15 +1531,15 @@ function meSheet(){SHEET_UP=null;let m="auto";try{m=localStorage.getItem(PK+"mod
     +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('主题 · G 分商店','Themes · barGain store')+'</span><b class="u-f15 n">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button>'
     +'<button class="opt" data-act="iconmenu"><img class="opt-ic" src="'+iconSrc()+'" alt=""><span class="sp">'+T('App 图标','App icon')+'</span>'+ICON.right+'</button>'
     +menu("fxmenu",ICON.sliders,T('外观','Appearance'))+'</div>'
-    +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.template,T("起步模板","Starting template"))+'</div>'
-    +head(T('身体与目标','Body & goals'))+'<div class="setlist">'+row("p1:profile",ICON.user,T("个人资料","Profile"))+row("p1:goals",ICON.target,T("目标","Goals"))+'</div>'
-    +head(T('饮食','Food'))+'<div class="setlist">'+menu("dietmenu",ICON.table,T("饮食记账","Food log"))+'</div>'
-    +head(T('健康数据','Health data'))+'<div class="setlist">'+row("p1:sources",ICON.pulse,T("数据来源","Data sources"))+'</div>'
-    +head(T('音乐','Music'))+'<div class="setlist">'+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"))+'</div>'
+    +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.template,T("起步模板","Starting template"),V.plan)+'</div>'
+    +head(T('身体与目标','Body & goals'))+'<div class="setlist">'+row("p1:profile",ICON.user,T("个人资料","Profile"),V.profile)+row("p1:goals",ICON.target,T("目标","Goals"),V.goals)+'</div>'
+    +head(T('饮食','Food'))+'<div class="setlist">'+menu("dietmenu",ICON.table,T("饮食记账","Food log"),V.diet)+'</div>'
+    +head(T('健康数据','Health data'))+'<div class="setlist">'+row("p1:sources",ICON.pulse,T("数据来源","Data sources"),V.sources)+'</div>'
+    +head(T('音乐','Music'))+'<div class="setlist">'+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"),V.music)+'</div>'
     +head(T('报告与分享','Reports & sharing'))+'<div class="setlist">'+row("p1:report",ICON.spark,T("给 AI 的报告","Report for your AI"))+menu("board",ICON.share,T("看板","Board"))+'</div>'
-    +head(T('备份','Backup'))+'<div class="setlist">'+row("p1:backup",ICON.cloud,T("备份进度","Backup"))+'</div>'
+    +head(T('备份','Backup'))+'<div class="setlist">'+row("p1:backup",ICON.cloud,T("备份进度","Backup"),V.backup)+'</div>'
     +'<p class="u-f12 u-tc u-mt16 muted" data-fpsver>'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'<span data-build>'+(APP_BUILD?' · '+APP_BUILD:'')+'</span></p>'
-    +'<div class="u-f12 u-mt8 u-tc muted">'+infoHtml("disclaimer")+'</div>');CUR_SHEET=meSheet;
+    +'<div class="u-f12 u-mt8 u-tc muted">'+infoHtml("disclaimer")+'</div>',1);CUR_SHEET=meSheet;
   if(!APP_BUILD)appBuild().then(b=>{const e=document.querySelector("#sheet [data-build]");if(b&&e)e.textContent=" · "+b})}
 /* the installed package's build number (757, 767…) after the version, in the App only: which package is on the phone */
 let APP_BUILD="";
@@ -1537,7 +1555,7 @@ function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" d
     +'<p class="u-mt16 u-mb8 eyebrow">'+T('每日目标','Daily targets')+'</p><div class="setlist">'
     +RING.map(r=>r.k==="kcal"?row("p1:dg_kcal",'<i class="kd" style="background:'+r.c+'"></i>',T("每日缺口","Daily deficit"),'<b class="u-f13 n muted">'+(+state.settings.gd>0?fmt(+state.settings.gd)+' kcal':'–')+'</b>'):row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="u-f13 n muted">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
     +'<p class="u-mt16 u-mb8 eyebrow">'+T('消耗','Burn')+'</p><div class="setlist">'+row("p1:watch",ICON.pulse,T("手表热量","Watch calories"),'<b class="u-f13 muted">'+(state.settings.watchFull?T("全算","In full"):T("打折","Discounted"))+'</b>')
-    +row("p1:trip",ICON.cloud,T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>');CUR_SHEET=dietSheet}
+    +row("p1:trip",ICON.cloud,T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>',1);CUR_SHEET=dietSheet}
 /* ---------- header, dock, routing ---------- */
 /* the page title shrinks to fit beside the header buttons (wide theme fonts, long English words) */
 function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]+", "+MON_EN[d.getMonth()]+" "+d.getDate():(d.getMonth()+1)+"月"+d.getDate()+"日 周"+WD[d.getDay()];
@@ -1705,7 +1723,7 @@ addEventListener("resize",()=>placePc(false));
 /* the highlight follows its tab whenever a tab changes size (the font arriving, a theme or language switch), not only on a tap */
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!dockDrag.on)placePc(true)}),d=document.querySelector(".dock");ro.observe(d);d.querySelectorAll("[data-v]").forEach(b=>ro.observe(b))}
 if(document.fonts)document.fonts.ready.then(()=>placePc(false));
-$("#meBtn").addEventListener("click",meSheet);
+$("#meBtn").addEventListener("click",()=>pgOpen(meSheet));
 /* COROS (js/coros.js): the header dot syncs; it turns while syncing and is green once synced today. On open, a
    connected watch syncs quietly when the last sync is over two hours old. */
 let p1Syncing=false;
@@ -1763,16 +1781,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     if(!themeOwned(th.id)){const bal=coinTotal();if(bal<th.price){toast(T('还差 '+(th.price-bal)+' G','You need '+(th.price-bal)+' more G'));return}
       state.settings.buys=(state.settings.buys||[]).concat([{id:th.id,g:th.price,d:today()}]);celebrate(6,1,{t:T("换到了「"+th.zh+"」","You got "+th.en),s:"−"+th.price+" G"})}
     /* redraw the list where it was: the panel keeps its scroll, so the row under your finger stays put */
-    const pn=$("#sheet .panel"),y=pn?pn.scrollTop:0;SFX.tap();themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0,T("换上了「"+th.zh+"」","Now wearing "+th.en)),300)}
+    const pn=shPane(),y=pn?pn.scrollTop:0;SFX.tap();themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0,T("换上了「"+th.zh+"」","Now wearing "+th.en)),300)}
   else if(a==="thide"){e.stopPropagation();const c=tileCfg();if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);tileSave(c);SFX.tap();renderProgView()}
   else if(a==="tadd")tileAddSheet();
   else if(a==="tshow"){const c=tileCfg();c.hidden=c.hidden.filter(k=>k!==b.dataset.k);tileSave(c);closeSheet();renderProgView()}
   else if(a==="tdone"){tileEdit=false;SFX.tap();renderProgView()}
   else if(a==="close")closeSheet();
-  else if(a==="dietmenu"){const up=CUR_SHEET;dietSheet();SHEET_UP=up}
+  else if(a==="dietmenu")pgOpen(dietSheet);
   else if(a==="day"){const inArch=!!b.closest("#sheet .archsh");daySheet(b.dataset.d);if(inArch)SHEET_UP=archSheet}
   else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
-  else if(a==="inbox"){inboxOpen()}
+  else if(a==="inbox")pgOpen(inboxOpen);
   else if(a==="cyc"){if(tileEdit)return;SFX.tap();buzz(6);cycStep(b.dataset.k)}
   else if(a==="bfs"){if(tileEdit)return;bfR=0;bfSheet()}
   else if(a==="bfr"){SFX.tap();buzz(6);bfStep()}
@@ -1783,7 +1801,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
     if(typeof syncing!=="undefined"&&syncing||p1Syncing)return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
     p1Sync(false).finally(()=>{if($("#sheet").classList.contains("on")&&$("#chart,.mhead")&&metricSheet.redraw)metricSheet.redraw()})}
-  else if(a==="aiset"){if(typeof aiPanel==="function"){buzz(6);aiPanel()}}
+  else if(a==="aiset"){if(typeof aiPanel==="function"){buzz(6);p1Open("ai")}}
   else if(a==="aishot"){if(typeof aiPick==="function")aiPick(b.dataset.cam==="1",b.dataset.d,()=>closeSheet())}
   else if(a==="mainv"){if(tileEdit)return;mainView=(mainView+1)%MAIN_VIEWS.length;try{localStorage.setItem(PK+"mainr",String(mainView))}catch(err){}SFX.tap();buzz(6);const t=$('.tile[data-k="pull"]');if(t)flipSwap(t.querySelector(".mcard"),mainCardHtml)}
   else if(a==="mrange"){let i=M_RANGES.indexOf(chartRange);do i=(i+1)%M_RANGES.length;while(!mRangeOk(metricSheet.m,M_RANGES[i]));chartRange=M_RANGES[i];SFX.tap();buzz(6);metricSheet.redraw()}
@@ -1796,14 +1814,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)ARR[id].render()}
   /* only the ring itself (circle and inside) opens anything; a tap on the words under it steps what they show */
   else if(a==="goal"){if(Date.now()-goalHeld<800)return;if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}if(b.dataset.rec)openRecord(b.dataset.rec);else bridge("goals")}
-  else if(a==="coins")coinSheet(false);
-  else if(a==="shop"){const up=b.closest("#sheet")?CUR_SHEET:null;coinSheet(true);SHEET_UP=up}
-  else if(a==="go"){if(b.closest("#sheet")&&CUR_SHEET){const cur=CUR_SHEET,up=SHEET_UP;P1_BACK=()=>{cur();SHEET_UP=up}}bridge(b.dataset.to)}
+  else if(a==="coins")pgOpen(()=>coinSheet(false));
+  else if(a==="shop")pgOpen(()=>coinSheet(true));
+  else if(a==="go"){/* a drawer over the page: once it closes, the page's row shows the new value */
+    if(b.closest("#sheet.pg"))P1_BACK=pgRedraw;bridge(b.dataset.to)}
   else if(a==="lang")setLang(b.dataset.l);
-  else if(a==="fxmenu"){const up=CUR_SHEET;fxSheet();SHEET_UP=up}
-  else if(a==="board"&&typeof openBoard==="function"){const up=CUR_SHEET;openBoard();SHEET_UP=up}
-  else if(a==="iconmenu"){const up=CUR_SHEET;iconSheet();SHEET_UP=up}
-  else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();buzz(10);const up=SHEET_UP;iconSheet();SHEET_UP=up};
+  else if(a==="fxmenu")pgOpen(fxSheet);
+  else if(a==="board"&&typeof openBoard==="function")pgOpen(openBoard);
+  else if(a==="iconmenu")pgOpen(iconSheet);
+  else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();buzz(10);iconSheet()};
     if(iconOwned(k)){use();return}
     const bal=coinTotal(),p=iconPrice(k);if(bal<p){toast(T('「'+name+'」要 '+p+' G，还差 '+(p-bal)+' G',name+' costs '+p+' G; you need '+(p-bal)+' more'));buzz([25,40,25]);return}
     holdDone(b,()=>{state.settings.buys=(state.settings.buys||[]).concat([{id:"icon:"+k,g:p,d:today()}]);lsSave();use();if(typeof celebrate==="function")celebrate(6,1,{t:T('换到了「'+name+'」','Now '+name),s:'−'+p+' G'})},T('再点一下，用 '+p+' G 换「'+name+'」','Tap again to get '+name+' for '+p+' G'))}

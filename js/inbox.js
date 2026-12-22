@@ -49,27 +49,22 @@ function paint(){const b=document.getElementById("meBtn");if(!b)return;const n=u
   if(!g){g=document.createElement("b");g.className="ibadge";b.appendChild(g)}g.textContent=n>9?"9+":n;
   b.setAttribute("aria-label",T("设定","Settings")+" · "+T("信箱","Inbox")+" "+n)}
 let openId=null;
-/* a list like any phone's mail: newest first, unread in bold with a dot; tap one to read it, ‹ (or back) to the list */
-function render(dir){const l=list(),host=document.getElementById("sheetBody");if(!host)return;
-  /* a letter slides in from the right as it opens, the list back in from the left */
-  const slide=()=>{if(dir&&!matchMedia("(prefers-reduced-motion: reduce)").matches)host.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})};
+/* a list like any phone's mail: newest first, unread in bold with a dot; tap one to read it; both are pages (js/pages.js) */
+function render(){const l=list();
   const m=openId&&l.find(x=>x.id===openId);
-  if(m){SHEET_UP=()=>{openId=null;if(typeof SFX!=="undefined")SFX.back();render(-1)};
-    host.innerHTML='<div class="sh-h lhead"><button class="mini" type="button" data-lback aria-label="'+T("返回信箱","Back to inbox")+'">'+ICON.left+'</button><h3>'+title(m)+'</h3></div>'
-      +'<p class="ldate muted">'+whenFull(m.t)+'</p><div class="lbody">'+body(m)+'</div>';slide();return}
-  SHEET_UP=null;
-  host.innerHTML='<div class="sh-h"><h3>'+T("信箱","Inbox")+'</h3></div>'
+  if(m){openSheet('<div class="sh-h lhead"><h3>'+title(m)+'</h3></div>'
+      +'<p class="ldate muted">'+whenFull(m.t)+'</p><div class="lbody">'+body(m)+'</div>',1);return}
+  openSheet('<div class="sh-h"><h3>'+T("信箱","Inbox")+'</h3></div>'
     +(l.length?'<div class="inbox">'+l.map(m=>'<button class="letter'+(m.r?'':' new')+'" type="button" data-letter="'+m.id+'">'+icon(m)
       +'<span class="lmain"><span class="lt"><b>'+title(m)+'</b><small class="ld">'+when(m.t)+'</small></span><span class="lp">'+esc(preview(m))+'</span></span>'
       +'<i class="ldot" aria-label="'+(m.r?'':T("未读","Unread"))+'"></i></button>').join("")+'</div>'
-     :'<div class="inbox empty" role="img" aria-label="'+T("没有信","No letters")+'">'+icon({k:""})+'</div>');slide()}
-function open(){openId=null;openSheet("");render()}
+     :'<div class="inbox empty" role="img" aria-label="'+T("没有信","No letters")+'">'+icon({k:""})+'</div>'),1)}
+function open(){openId=null;render()}
 function read(id){const l=load(),m=l.find(x=>x.id===id);if(m&&!m.r){m.r=1;save(l);paint()}}
 window.inboxAdd=m=>{const l=load();if(l.some(x=>x.id===m.id))return;l.push(Object.assign({t:Date.now()},m));save(l.sort((a,b)=>b.t-a.t).slice(0,KEEP));paint()};
 window.inboxOpen=open;window.inboxCount=()=>list().length;window.inboxUnread=unread;window.INBOX_ICON=ENV;
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-letter],[data-inday]");if(!t)return;
   if(t.dataset.inday){const d=t.dataset.inday;closeSheet(true);p1OpenDay(d);return}
-  openId=t.dataset.letter;read(openId);if(typeof SFX!=="undefined")SFX.open();if(typeof buzz==="function")buzz(6);render(1)});
-document.addEventListener("click",e=>{if(!(e.target.closest&&e.target.closest("[data-lback]")))return;openId=null;if(typeof SFX!=="undefined")SFX.back();if(typeof buzz==="function")buzz(6);render(-1)});
+  const id=t.dataset.letter;read(id);pgOpen(()=>{openId=id;render()})});
 document.addEventListener("DOMContentLoaded",paint);addEventListener("storage",e=>{if(e.key===KEY)paint()});
 })();

@@ -151,7 +151,7 @@ function dayName(kind){const pl=typeof state!=="undefined"&&state.settings&&stat
   /* a day named only in Chinese (an English name never given, or copied from the Chinese) reads Day A/B/C in English */
   if(d){const cj=/[\u3400-\u9fff]/,en=d.en&&!(d.en===d.zh&&cj.test(d.zh))?d.en:cj.test(d.zh||"")?"Day "+"ABC"[Math.max(0,pl.days.indexOf(d))]:d.zh;return {zh:d.zh,en}}return kind==="push"?{zh:"推练",en:"Push"}:kind==="pull"?{zh:"拉练",en:"Pull"}:{zh:"C 练",en:"Day C"}}
 const LAB=p=>{const n=dayName(p.kind);return T(n.zh+" D"+p.day,n.en+" D"+p.day)};
-function today(){const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function today(d=new Date()){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 /* ---------- state & storage ---------- */
 /* nothing personal by default: the welcome sheet or a COROS sync fills these in */
 const GDEF={h:null,hC:null,hSrc:"coros",w:null,z:null,p:null,b:null,sex:null};

@@ -6,6 +6,20 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.24a] — 2026-12-22
+
+### 改动 / Changed
+- ‹ **设定改成一页一页的**：设定和里面每一项都占满屏幕，从右边滑进来；左上角返回箭头、在页面上往右划（页面跟着手指走，底下露出上一页）、手机返回键，都退回上一层。只有当场选一个或填一个数的小东西才从底部弹出、往下拉收起。
+  **Settings are pages now**: Settings and everything in it fills the screen and slides in from the right; the arrow at the top left, a swipe to the right (the page follows your finger, the one before shows underneath) and the phone's back all go back one level. Only small things that pick one option or set one number still come up from the bottom.
+
+### 新增 / Added
+- 设定每一行右边直接写着现在的值：模板名、身高、目标、每日缺口、连着哪几家、用哪个播放器、上次备份哪天。
+  Each Settings row shows its current value: the template, height, goals, daily deficit, connected sources, the player, the last backup.
+- 改了没存就返回时，会问要不要存，不会一划就丢。
+  Going back with unsaved changes asks whether to save them.
+
+---
+
 ## [v2.23a] — 2026-12-18
 
 ### 新增 / Added

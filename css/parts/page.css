@@ -1,0 +1,41 @@
+/* A full page (js/pages.js): Settings and everything inside it. The main panel (#sheet.pg) or a separate one (.mask.pg)
+   fills the screen; the header stays, the body scrolls. A theme's own panel material fills it (the rules for .sheet .panel
+   and .mask .sheet), so a theme needs nothing here. --pgx: the side margin; on a wide screen the content keeps 560px. */
+.pg{--pgx:max(16px,calc((100% - 560px) / 2));display:block;overflow:clip;animation:none;pointer-events:auto;will-change:transform;
+  background:linear-gradient(var(--wall-veil,transparent),var(--wall-veil,transparent)),var(--wall-img,none) center/cover no-repeat,var(--glow,none) var(--bg)}
+.sheet.pg:not(.on){display:none}
+.sheet.pg::before{content:none}
+#sheet.pg>.panel,.sheet.pg>.panel,.mask.pg>.sheet{display:flex!important;flex-direction:column;gap:0;width:100%!important;max-width:none!important;height:100%;max-height:none!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;transform:none;transition:none;animation:none;overflow:hidden}
+.sheet.pg .grab{display:none}
+.pghead,.mask.pg .pgt{flex:none;padding:calc(4px + var(--sat)) var(--pgx) 4px!important;margin:0!important}
+.pghead .sh-h,.mask.pg .pgt{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:48px;margin:0}
+.mask.pg .pgt{min-height:calc(56px + var(--sat));box-sizing:border-box}
+.mask.pg .pgt>:is(span,b){flex:1;min-width:0}
+.pgb{flex:none;display:grid;place-items:center;width:48px;height:48px;margin:0 -4px 0 -12px;color:var(--ink);transition:transform .12s var(--ease)}
+.pgb svg{width:26px;height:26px}
+.pgb:active{transform:translateX(-4px)}
+.pg #sheetBody,.pg .pgsc,.mask.pg .form-body{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:0;padding:8px var(--pgx) calc(32px + env(safe-area-inset-bottom));box-sizing:border-box}
+.mask.pg .form-body.pgflow{display:block}
+.mask.pg .form-body+.row{flex:none;padding:8px var(--pgx) calc(16px + env(safe-area-inset-bottom))}
+/* the layers of a move: what's under the page that slides, and the copy that slides away */
+#pgu,#pgo{position:fixed;inset:0;overflow:clip;pointer-events:none;display:none}
+#pgu{z-index:39}#pgu.pgover{z-index:51}#pgo{z-index:52}
+#pgu.on,#pgo.on{display:block}
+#pgu>.pg,#pgo>.pg{position:absolute;inset:0;z-index:auto}
+#pgu>.pg *,#pgo>.pg *{animation:none!important;transition:none!important}
+.pgshade{position:absolute;inset:0;background:rgba(0,0,0,.24)}
+html.paged:not(.infocus) :is(.top,main,.dock,.mini-pl){visibility:hidden}
+/* the current value at the right of a row */
+.optv{flex:none;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--muted)}
+/* a long value is cut with …, it never widens the row */
+.pg .setlist{grid-template-columns:minmax(0,1fr)}
+.optb{flex:none;display:flex;gap:4px}
+.pgask .form-body{display:none}
+/* a page has the room: the board's picture and the long text to copy use it */
+.pg .bdwrap{max-height:max(240px,calc(100dvh - 280px - var(--sat)))}
+.mask.pg textarea{min-height:56dvh}
+/* a thin scrollbar, like the panels': a long page shows there is more below */
+.pg #sheetBody{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 45%,transparent) transparent}
+.pg #sheetBody::-webkit-scrollbar{width:4px}
+.pg #sheetBody::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muted) 45%,transparent);border-radius:4px}

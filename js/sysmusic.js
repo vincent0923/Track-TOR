@@ -82,7 +82,7 @@ async function sysPick(){await sysPlayers();const F=sysFav().map(sysApp).filter(
   const list=F.length?F:SYS.players.slice().sort((a,b)=>sysRank(a)-sysRank(b));
   const S=p1Sheet(T("用哪个播放器","Which player"),'<div class="setlist">'+list.map(p=>'<button class="opt" type="button" data-pk="'+esc(p.pkg)+'" aria-pressed="'+(p.pkg===cur)+'">'+(p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note)+'<span class="sp">'+esc(p.app)+'</span>'+(p.pkg===cur?ICON.check:'')+'</button>').join("")
     +'<button class="opt" type="button" data-favs>'+ICON.sliders+'<span class="sp">'+T(F.length?"换常用播放器":"选三个常用播放器…",F.length?"Change favourite players":"Pick three favourite players…")+'</span>'+ICON.right+'</button></div>','<span></span>');
-  S.q("[data-favs]").addEventListener("click",()=>{S.m.remove();closeSheet(true);setTimeout(()=>p1Open("players"),250)});
+  S.q("[data-favs]").addEventListener("click",()=>{S.m.remove();p1Open("players")});
   S.m.querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click",async()=>{const pk=b.dataset.pk;try{localStorage.setItem(sysPrefK,pk)}catch(e){}buzz(8);S.close();
     try{const n=await sysBM().now({pref:pk});sysApply(n.np&&n.np.pkg===pk?n.np:null)}catch(e){sysIdle()}spPaint();if(document.querySelector(".sheet.on .sp-full"))spPaintSheet();const h=document.querySelector(".sheet.on .sp-srch");if(h)h.innerHTML=srcMark(1)}))}
 /* Settings › Music › Favourite players: the three chosen on top, in their order, each with a grip on the left to drag it

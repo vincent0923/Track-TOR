@@ -363,7 +363,7 @@ const spFmt=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)
 const spSheetOpen=()=>!!document.querySelector(".sheet.on .sp-full");
 function spOpen(){SP.view="player";openSheet('<div class="sh-h"><span class="sp-srch" role="button" tabindex="0" aria-label="'+T('音乐设置（长按）','Music settings (hold)')+'">'+srcMark(1)+'</span></div><div class="sp-wrap'+(LY.on?' lyr':'')+'"><div class="sp-lyr" aria-live="off"></div><div class="sp-full"></div></div>');
   spPaintSheet();
-  lyrPaint();const h=document.querySelector(".sheet.on .sp-srch");if(h&&typeof holdOpen==="function")holdOpen(h,()=>{closeSheet();setTimeout(()=>bridge("p1:music"),250)});
+  lyrPaint();const h=document.querySelector(".sheet.on .sp-srch");if(h&&typeof holdOpen==="function")holdOpen(h,()=>bridge("p1:music"));
   /* the phone's player: a tap on its mark chooses which music app (js/sysmusic.js) */
   if(h)h.addEventListener("click",()=>{if(SP.sys&&typeof sysPick==="function")sysPick()})}
 /* ---------- lyrics: the song's words in place of its cover (the key at the top of the full player), from LRCLIB (free,
@@ -677,14 +677,14 @@ function openMusic(){const mode=spMode(),con=!!SP.tok,cid=spCid();let tab=mode==
   const more='<div class="setlist" style="margin-top:16px">'+go("lyrics",LY_ICON,T("歌词来源","Lyric sources"))
     +sw("cfart",typeof cfMusicOn==="function"&&cfMusicOn(),ICON.covtrain,T("动作卡片跟随歌曲封面","Exercise cards follow the song cover"))+sw("groove",typeof grooveOn==="function"&&grooveOn(),ICON.music,T("音乐律动","Move with the music"))+'</div>';
   const S=p1Sheet(T("音乐","Music"),list+more,' ');
-  S.m.addEventListener("click",e=>{const g=e.target.closest("[data-mgo]");if(!g)return;const k=g.dataset.mgo;S.m.remove();P1_BACK=()=>openMusic();p1Open(k)});
+  S.m.addEventListener("click",e=>{const g=e.target.closest("[data-mgo]");if(!g)return;const k=g.dataset.mgo;p1Open(k)});
   const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.setAttribute("aria-checked",String(x.dataset.msrc===tab)));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
   const inp=S.q("#spcid")||document.createElement("input"),save=()=>{const v=inp.value.replace(/[^A-Za-z0-9]/g,"").slice(0,64);inp.value=v;try{v?localStorage.setItem(SPC_K,v):localStorage.removeItem(SPC_K)}catch(e){}};
   inp.addEventListener("change",save);inp.addEventListener("focus",()=>setTimeout(()=>inp.select(),0));
   if(S.q("[data-sppaste]"))S.q("[data-sppaste]").addEventListener("click",async()=>{try{inp.value=await clipRead();save();buzz(10)}catch(e){inp.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"))}});
   const c=S.q("[data-spc]");if(c)c.addEventListener("click",()=>{save();if(!spCid()){toast(T("先填 Client ID","Fill in the Client ID first"));inp.focus();return}if(spMode()==="demo"){spSetMode("");spStop()}spConnect()});
   const x=S.q("[data-spx]");if(x)holdBind(x,()=>{if(!SP.tok)return;SP.tok=null;spSave();spSetMode("");spStop();spwStop();buzz(18);S.close()});
-  S.q("[data-frpick]").addEventListener("click",()=>{S.close();setTimeout(()=>{spOpen();spPlView()},300)});
+  S.q("[data-frpick]").addEventListener("click",()=>{closeSheet(true);spOpen();spPlView()});
   /* the phone player: the permission row shows only while it's missing */
   const sg=S.q("[data-sysgrant]");if(sg&&typeof sysBM==="function"&&sysBM()){sysBM().status().then(r=>{const w=S.q("[data-sysgrantw]");if(w)w.hidden=!!r.granted}).catch(()=>{});
     sg.addEventListener("click",()=>sysBM().grant())}
@@ -758,7 +758,7 @@ function lyrSrcPanel(){const on=new Set(lySrcOn());
     const ag=e.target.closest("[data-lyagain]");
     if(ag&&!ag.classList.contains("busy")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");lyPickSet(key,null);LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();if(window.wLyPick)wLyPick(key,null);buzz(8);ag.classList.add("busy");
       lyrLoad(s,key);const wait=setInterval(()=>{const r=LY.cache.get(key);if(r===undefined)return;clearInterval(wait);ag.classList.remove("busy");
-        if(!S.m.isConnected)return;if(r){buzz(12);S.close();lyrSrcPanel()}else{buzz([20,30,20]);ag.classList.remove("hnudge");void ag.offsetWidth;ag.classList.add("hnudge")}},300)}})}
+        if(!S.m.isConnected)return;if(r){buzz(12);S.m.remove();lyrSrcPanel()}else{buzz([20,30,20]);ag.classList.remove("hnudge");void ag.offsetWidth;ag.classList.add("hnudge")}},300)}})}
 /* drag a row up or down by its grip (.lygrip): the others make room; done(ids) gets the new order of the rows' attr on letting go */
 function gripSort(list,attr,done){let d=null;
   list.addEventListener("pointerdown",e=>{const g=e.target.closest(".lygrip");if(!g)return;e.preventDefault();const row=g.closest("["+attr+"]"),rows=[...list.children].filter(r=>r.hasAttribute(attr)),i=rows.indexOf(row);if(i<0)return;
@@ -770,5 +770,5 @@ function gripSort(list,attr,done){let d=null;
     if(to!==i)done(ids)};
   list.addEventListener("pointerup",end);list.addEventListener("pointercancel",end)}
 function lyDrag(list){gripSort(list,"data-lys",ids=>{try{localStorage.setItem(LY_ORD_K,JSON.stringify(ids))}catch(err){}LY.cache.forEach((v,k)=>{if(v===null)LY.cache.delete(k)})})}
-function lyrSrcOpen(){const open=!!document.querySelector("#sheet.on");if(open&&typeof closeSheet==="function")closeSheet(true);setTimeout(()=>{if(typeof bridge==="function")bridge("p1:lyrics");else lyrSrcPanel()},open?250:0)}
+function lyrSrcOpen(){bridge("p1:lyrics")}
 if(window.p1Reg)p1Reg("lyrics",lyrSrcPanel);

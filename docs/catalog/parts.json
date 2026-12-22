@@ -65,7 +65,9 @@
    "msp",
    "apitag",
    "mchev",
-   "msub"
+   "msub",
+   "optv",
+   "optb"
   ]
  },
  "mode": {
@@ -359,6 +361,23 @@
    "setlist",
    "grab",
    "pull"
+  ],
+  "screen": true
+ },
+ "setpage": {
+  "zh": "整页 · 设定",
+  "own": [
+   "pg",
+   "pgb",
+   "pghead",
+   "pgt",
+   "pgsc",
+   "pgflow",
+   "pgover",
+   "pgshade",
+   "pgask",
+   "pgdrag",
+   "paged"
   ],
   "screen": true
  },

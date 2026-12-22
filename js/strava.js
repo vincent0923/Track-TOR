@@ -120,6 +120,6 @@ function panel(){const t=tok(),last=+get(LAST)||0;
     const a=document.createElement("a");a.href="icon-512.png";a.download="bG-icon.png";document.body.appendChild(a);a.click();a.remove()});
   on("[data-svsync]",async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("spin");const m=await stravaSync();toast(m);refresh()});
   on("[data-svoff]",e=>holdDone(e.currentTarget,()=>{put(K,null);put(ACTS,null);put(LAST,null);
-    Object.values(state.metrics).forEach(m=>{delete m.sv});lsSave();renderAll();toast(T("已断开 Strava","Strava disconnected"));S.close();panel()},T("再点一次断开，Strava 算进来的运动会去掉","Tap again to disconnect; Strava's workouts come out of the burn")))}
+    Object.values(state.metrics).forEach(m=>{delete m.sv});lsSave();renderAll();toast(T("已断开 Strava","Strava disconnected"));S.m.remove();panel()},T("再点一次断开，Strava 算进来的运动会去掉","Tap again to disconnect; Strava's workouts come out of the burn")))}
 if(window.p1Reg)p1Reg("strava",panel);
 })();
