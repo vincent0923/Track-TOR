@@ -1279,6 +1279,8 @@ label:has(>select),.field:has(select){cursor:pointer}
 .mhead{cursor:pointer;-webkit-user-select:none;user-select:none;margin-bottom:8px;min-height:84px;border-radius:12px}
 .mhead:active{opacity:.75}
 .mhead.hasside{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}.mhead.hasside>*{grid-column:1}.mhead.hasside>.mside{grid-column:2;grid-row:2/span 2}.mside{display:flex;flex-direction:column;align-items:flex-end;text-align:right;pointer-events:none}.mside .big.good{color:var(--good)}.mside span{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+/* a line across the whole head, under the figure and what stands beside it: the period's total and its fat */
+.mhead.hasside>.mftl{grid-column:1/-1}.mftl{display:flex;flex-wrap:wrap;gap:0 12px;margin:4px 0 0;font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mchart{touch-action:none;-webkit-user-select:none;user-select:none}
 .mchart .mtick{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--line);pointer-events:none}
 .mchart .mtick b{position:absolute;left:0;top:-15px;font:600 10px/1 var(--num);color:var(--muted);background:var(--card);padding:1px 4px 1px 0}
