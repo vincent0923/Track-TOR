@@ -1016,7 +1016,8 @@ function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(
       +'<div class="chart mchart" role="img" aria-label="'+name+'">'+ticks+lineSvg(pts,W,H,col,"",pad,[lo,hi],0,avg)+'</div>'
       +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'};
   panelBack=bfSheet;openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'
-    +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="u-mt16"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat'),1))}
+    +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="u-mt16"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat'),1)
+    +'<div class="row mfoot"><span class="sp"></span>'+GSET()+'</div>')}
 function bfStep(){const p=fatSeries(),t=dnum(today()),R=M_RANGES;let i=R.indexOf(bfR);do i=(i+1)%R.length;while(R[i]&&R[i]>R[0]&&!(p.length&&t-p[0].x>=R[i]));bfR=R[i];bfSheet()}
 function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><b class="tv">'+arrV(v,2,u)+'<small>'+lab+'</small></b></span>';
   const gap=gapAllTime(),bf=bfSeries();
@@ -1146,11 +1147,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
       +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+tag+'>'}).join("");
   v.innerHTML=goalsHtml()+'<div class="bento'+(tileEdit?' editing':'')+'">'+tiles+'</div>'
     +(tileEdit?'<div class="tilebar">'+(hidden.length?'<button class="fsreset" data-act="tadd" aria-label="'+T('加回图表','Add a chart back')+'">'+ICON.plus+'</button>':'')+'<button class="fsreset" data-act="tdone" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'');
-  animateRings(v);tileBind();goalHolds(v)}
-/* a goal ring held opens its manual log (pull-ups or the main move, waist, weight); fat loss is worked out, so it has none */
-let goalHeld=0;
-/* a goal ring: a tap logs a number by hand, a hold sets the goals (fat loss has nothing to log, so its tap sets goals too) */
-function goalHolds(v){v.querySelectorAll(".goals4 [data-act=goal]").forEach(b=>holdOpen(b.querySelector(".ring")||b,()=>{goalHeld=Date.now();bridge("goals")}))}
+  animateRings(v);tileBind()}
 /* a hold puts a page's cards into arranging from anywhere on a card (a tap still does what it always did), except
    what answers a hold or a drag of its own: a hold key, a ring or chip bound with holdBind, the bricks, a chart to
    scrub, a card stack's peek, a field */
@@ -1183,6 +1180,8 @@ const M_RANGES=[7,14,30,60,90,0];
 /* a period longer than the data goes back isn't offered (the shortest always is; "all" always is) */
 function mRangeOk(m,r){if(!r||r<=M_RANGES[0])return true;const p=m&&m.pts();return !!(p&&p.length)&&dnum(today())-p[0].x>=r}
 function mVal(m,p){return m.val?m.val(p):p.y.toFixed(m.dec)}
+/* the figures the goals card's rings stand for: their panels carry a key that sets the goals, beside the one that logs */
+const GOAL_M={pull:1,waist:1,wt:1},GSET=()=>'<button class="mini" type="button" data-act="gset" aria-label="'+T('设目标','Set goals')+'">'+ICON.target+'</button>';
 function metricSheet(k){const m=METRICS.find(x=>x.k===k);
   const draw=()=>{const src=m.pts(),all=m.ma?maOf(src,m._w=maW(m,chartRange)):src,pts=recent(all,chartRange),last=m.ma?src[src.length-1]:all[all.length-1],W=340,H=200,pad=14;
     const raw=m.ma?recent(src,chartRange):m.raw?recent(m.raw(),chartRange):null,ax=m.ma?raw:pts;
@@ -1192,11 +1191,11 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const gv=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(gl.map(q=>q[1])).concat(raw?raw.map(p=>p.y):[]).concat(gv>0?[gv]:[]).concat(m.zero?[0]:[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=ax.length?ax[0].x:0,px1=ax.length?ax[ax.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw'+(m.ma?' faint':'')+'" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+(m.zero?(p.y>=0?'var(--good)':'var(--bad)'):m.c)+'"></i>').join(""):'';
     const ticks=ax.length>1?[hi,m.zero?0:(hi+lo)/2,lo].map(v=>'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
-    const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',recBtn=(m.sync?syncB:'')+(m.rec?(m.rec==="sync"?syncB:'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>'):'');
+    const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',headB=(m.sync||m.rec==="sync"?syncB:'')+PSHARE(),recBtn=(GOAL_M[k]?GSET():'')+(m.rec&&m.rec!=="sync"?'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>':'');
     /* weight and waist: a private picture shows only the change over the period (data-priv, panelCanvas) */
     const body=PRIV_BODY.includes(k),pv=v=>body?' data-priv="'+v+'"':'',chg=ax.length>1?ax[ax.length-1].y-ax[0].y:null,
       chgTxt=chg==null?'–':Math.abs(chg)<.05?T('持平','Flat'):(chg<0?'↓':'↑')+Math.abs(chg).toFixed(m.dec)+' '+m.unit;
-    panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+PSHARE()+'</div>'
+    panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+headB+'</div>'
       +'<div class="mhead'+(hf&&hf.side?' hasside':'')+'" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+(hf&&hf.side?'<div class="mside" id="mSide">'+hf.side+'</div>':'')+'<p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig"'+pv(esc(chgTxt))+'>'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div></div>'+(m.why?whyHtml(m.why):'')
       +(ax.length>1?'<div class="chart mchart" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+goalOn(lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1],m.ma||m.raw,m.zero),gl,W,H,pad,lo,hi,px0,px1)+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
@@ -1588,7 +1587,7 @@ function pageFollow(c){if(!pageCs.length||matchMedia("(prefers-reduced-motion: r
    change per frame. */
 const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"),still=matchMedia("(prefers-reduced-motion: reduce)");
   const LEAD={k:460,c:29},TRAIL={k:120,c:13},HOLD={k:700,c:40},PLAIN={k:190,c:17};
-  let x1=0,x2=0,v1=0,v2=0,t1=0,t2=0,L=1,lv=0,drag=false,raf=0,lt=0,init=false,H=48;pc.style.transition="none";pc.style.left="6px";
+  let x1=0,x2=0,v1=0,v2=0,t1=0,t2=0,L=1,lv=0,drag=false,raf=0,lt=0,init=false,rnd=0,H=48;pc.style.transition="none";pc.style.left="6px";
   const put={},set=(k,v)=>{if(put[k]!==v){put[k]=v;if(k[0]==="-")pc.style.setProperty(k,v);else pc.style[k]=v}};
   const lq=()=>document.documentElement.classList.contains("lqt");
   const paint=()=>{const w=Math.max(10,x2-x1),c=(x1+x2)/2;pageFollow(c);
@@ -1604,7 +1603,8 @@ const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"
     const done=!drag&&Math.abs(x1-t1)<.2&&Math.abs(x2-t2)<.2&&Math.abs(v1)+Math.abs(v2)<3&&Math.abs(L-1)<.003&&Math.abs(lv)<.02;
     if(done){x1=t1;x2=t2;v1=v2=lv=0;L=1;lt=0}paint();if(!done)raf=requestAnimationFrame(step)};
   const go=()=>{if(!raf){lt=0;raf=requestAnimationFrame(step)}};
-  return {to(nx,nw,snap){t1=nx;t2=nx+nw;pageTabs();H=pc.offsetHeight&&!lq()?pc.offsetHeight:H;if(snap||!init||still.matches){x1=t1;x2=t2;v1=v2=lv=0;L=1;init=true;paint();return}go()},
+  return {to(nx,nw,snap){t1=nx;t2=nx+nw;pageTabs();H=pc.offsetHeight&&!lq()?pc.offsetHeight:H;if(snap||!init||still.matches){x1=t1;x2=t2;v1=v2=lv=0;L=1;init=true;rnd=0;paint();return}
+    if(rnd){/* round the end: it grows out of the other edge of the dock */const w=nw*.3;x1=rnd>0?t1:t2-w;x2=x1+w;v1=v2=0;rnd=0;paint()}go()},round(d){rnd=d},
     drag(nx){const w=t2-t1;drag=true;t1=nx;t2=nx+w;go()},release(){drag=false;go()},get x(){return (x1+x2)/2-(t2-t1)/2},get w(){return t2-t1}}})();
 function placePc(anim){if(dockDrag.on)return;const b=document.querySelector('.dock [aria-selected="true"]');if(b)PCS.to(b.offsetLeft-6,b.offsetWidth,!anim)}
 let cur="train";
@@ -1656,21 +1656,31 @@ document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockE
     const n=view();if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches){n.style.animation="none";n.style.willChange="transform";n.style.transition="none";n.style.transform="translate3d("+(dx<0?48:-48)+"px,0,0)";
       requestAnimationFrame(()=>{n.style.transition="transform .38s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.willChange="";n.style.animation=""},400)})}},{passive:true});
   addEventListener("touchcancel",()=>{if(st)reset(view(),true);st=null},{passive:true})})();
-/* sliding a finger along the dock drags the highlight with it (rubber-banding past the ends); let go and it carries on
-   with the finger's speed to the tab that speed throws it to */
+/* sliding a finger along the dock drags the highlight with it. A flick goes one tab over, never two, however fast: until
+   the finger slows down (FLICK_V px/s, and half a second has passed) the highlight stays within a tab of where it began, and
+   speed only gives the direction. Past either end it comes round to the other one (PCS.round). A slow drag goes as far as it is taken */
 const dockDrag={x0:0,on:false,done:false,base:0};
-(()=>{const d=document.querySelector(".dock"),bs=dockTabs;let id=null,last=null,lx=0,lt=0,v=0,x=0;
+(()=>{const d=document.querySelector(".dock"),bs=dockTabs,FLICK_MS=300,FLICK_V=300;let id=null,last=null,lx=0,lt=0,v=0,x=0,raw=0,v0="",t0=0,tf=0,quick=true;
   const near=c=>{let best=null,bd=1e9;bs().forEach(b=>{const m=b.offsetLeft+b.offsetWidth/2,k=Math.abs(m-c);if(k<bd){bd=k;best=b}});return best};
   const lim=()=>{const L=bs();return [L[0].offsetLeft-6,L[L.length-1].offsetLeft+L[L.length-1].offsetWidth-PCS.w-6]};
-  d.addEventListener("pointerdown",e=>{if(dockEd.on)return;id=e.pointerId;dockDrag.x0=e.clientX;dockDrag.on=false;dockDrag.base=PCS.x});
+  const at=()=>Math.max(0,bs().findIndex(b=>b.dataset.v===v0)),mid=b=>b.offsetLeft+b.offsetWidth/2-6-PCS.w/2;
+  d.addEventListener("pointerdown",e=>{if(dockEd.on)return;id=e.pointerId;dockDrag.x0=e.clientX;dockDrag.on=false;dockDrag.base=PCS.x;v0=cur});
   d.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const dx=e.clientX-dockDrag.x0;
-    if(!dockDrag.on){if(Math.abs(dx)<8)return;dockDrag.on=true;d.setPointerCapture(id);last=null;lx=e.clientX;lt=e.timeStamp;v=0}
-    const [lo,hi]=lim(),raw=dockDrag.base+dx;x=raw<lo?lo-(lo-raw)*.3:raw>hi?hi+(raw-hi)*.3:raw;PCS.drag(x);
+    if(!dockDrag.on){if(Math.abs(dx)<8)return;dockDrag.on=true;d.setPointerCapture(id);last=null;lx=e.clientX;lt=t0=tf=e.timeStamp;v=0;quick=true}
     const dt=(e.timeStamp-lt)/1000;if(dt>0){v=.65*(e.clientX-lx)/dt+.35*v;lx=e.clientX;lt=e.timeStamp}
+    if(Math.abs(v)>=FLICK_V)tf=e.timeStamp;if(e.timeStamp-t0>500&&e.timeStamp-tf>120)quick=false;
+    const [lo,hi]=lim();raw=dockDrag.base+dx;x=raw<lo?lo-(lo-raw)*.3:raw>hi?hi+(raw-hi)*.3:raw;
+    if(quick){const L=bs(),i=at();if(i>0)x=Math.max(x,mid(L[i-1]));if(i<L.length-1)x=Math.min(x,mid(L[i+1]))}
+    PCS.drag(x);
     const b=near(Math.max(lo,Math.min(hi,x))+6+PCS.w/2);if(b!==last){if(last)buzz(5);last=b;if(b.getAttribute("aria-selected")!=="true")show(b.dataset.v,true)}});
   const end=e=>{if(e.pointerId!==id)return;id=null;if(!dockDrag.on)return;dockDrag.on=false;dockDrag.done=true;setTimeout(()=>{dockDrag.done=false},350);
-    if(e.timeStamp-lt>90)v=0;const [lo,hi]=lim(),b=near(Math.max(lo,Math.min(hi,x+v*.12))+6+PCS.w/2);PCS.release();
-    if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}else placePc(true)};
+    if(e.timeStamp-lt>90||e.type==="pointercancel")v=0;
+    const L=bs(),n=L.length,i=at(),[lo,hi]=lim(),dir=Math.sign(raw-dockDrag.base),fast=e.type!=="pointercancel"&&(Math.abs(v)>FLICK_V&&Math.sign(v)===dir||(quick&&e.timeStamp-t0<FLICK_MS&&Math.abs(raw-dockDrag.base)>=24));let b=near(Math.max(lo,Math.min(hi,x))+6+PCS.w/2),round=0;
+    const j=L.indexOf(b),over=dir>0?raw-hi:lo-raw,out=n>1&&(dir>0?i===n-1:i===0);
+    if(out){if(fast||(e.type!=="pointercancel"&&over>L[i].offsetWidth/2)){round=dir;b=L[dir>0?0:n-1]}}
+    else if(fast&&Math.abs(j-i)<2&&(j-i)*dir>=0)b=L[i+dir];
+    PCS.release();if(!b)return;if(b.dataset.v!==v0)SFX.tap();
+    if(b.getAttribute("aria-selected")!=="true"){if(round){PCS.round(round);buzz(5)}show(b.dataset.v,true)}else placePc(true)};
   d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)})();
 /* arranging the dock: a long hold (HOLD_LONG_MS) on it starts editing: the tabs wiggle and show only their icons, a
    drag sideways moves one (the others slide aside). Above each tab, clear of it so a drag never hits it, a small key:
@@ -1813,7 +1823,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();ARR[id].render()}
   else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)ARR[id].render()}
   /* only the ring itself (circle and inside) opens anything; a tap on the words under it steps what they show */
-  else if(a==="goal"){if(Date.now()-goalHeld<800)return;if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}if(b.dataset.rec)openRecord(b.dataset.rec);else bridge("goals")}
+  else if(a==="goal"){/* a ring opens the very panel its figure's card opens (logging and setting the goals are keys in there) */if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}const mk={pullups:"pull",waist:"waist",weight:"wt"}[b.dataset.rec];if(!b.dataset.gk){bridge("goals");return}if(tileEdit)return;SFX.tap();buzz(6);
+    if(mk){chartRange=30;if(!mRangeOk(METRICS.find(x=>x.k===mk),30))chartRange=0;metricSheet(mk)}else{bfR=0;bfSheet()}}
+  else if(a==="gset"){buzz(6);p1Open("goals")}
   else if(a==="coins")pgOpen(()=>coinSheet(false));
   else if(a==="shop")pgOpen(()=>coinSheet(true));
   else if(a==="go"){/* a drawer over the page: once it closes, the page's row shows the new value */

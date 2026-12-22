@@ -189,6 +189,10 @@ h1,h2,h3,p{margin:0}
 .tbl td:first-child{font-family:var(--body);white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 .tbl th:not(:first-child),.tbl td:not(:first-child){white-space:nowrap;width:1%;padding-left:8px}
 .sh-h .mini+.mini{margin-left:8px}
+/* the sync key in a panel's head is the size of the share key beside it, whatever its size in the header */
+:root[data-theme] .sh-h button.msyncb{position:relative;width:30px;height:30px;flex:none}
+.sh-h .msyncb::after{content:"";position:absolute;inset:-7px}
+.sh-h .msyncb+.mini{margin-left:8px}
 .dpick{position:relative;overflow:hidden;cursor:pointer}
 .dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
 .xitem .row .dpick{flex:none}
