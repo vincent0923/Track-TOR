@@ -4,6 +4,10 @@
 const FX_K="tracktor-p1-fx";
 function fxOn(){try{return localStorage.getItem(FX_K)!=="0"}catch(e){return true}}
 const fxCalm=()=>!fxOn()||matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* a celebration sounds like what it throws (snd/fx-<kind>.mp3, and -big for a large burst): leaves rustle, paper
+   flutters, fireworks bang. One sound covers bursts that come close together, so a long show is no wall of noise */
+let fxSndAt=-1e4,fxSndGap=0;
+function fxSnd(kind,big){const t=performance.now();if(!kind||(!big&&t-fxSndAt<fxSndGap))return;fxSndAt=t;fxSndGap=big?1000:420;sndPlay("fx-"+kind+(big?"-big":""),big?.6:.32,0,.16)}
 const FW=(function(){
   const COLS=["#FFD34E","#FF9A1F","#F2541B","#43C08A","#7393F2","#A58CF0","#FF6FA8","#2BB3E0"];
   let cv=null,c=null,W=0,H=0,dpr=1,rockets=[],sparks=[],running=false,nextAt=0;
@@ -16,7 +20,7 @@ const FW=(function(){
     for(let i=0;i<n;i++){rockets.push(mk(t+Math.random()*90,false));t+=gap}
     if(big){t+=n?380:0;for(let i=0;i<big;i++){rockets.push(mk(t,true));t+=700}}
     nextAt=t;if(!running){running=true;requestAnimationFrame(frame)}}
-  function burst(r){const n=r.big?230:60+Math.floor(Math.random()*30),col2=pick(),col3=pick();
+  function burst(r){fxSnd("fw",r.big);const n=r.big?230:60+Math.floor(Math.random()*30),col2=pick(),col3=pick();
     for(let k=0;k<n;k++){const a=Math.PI*2*k/n+Math.random()*.2,s=r.big?(k%2?2.6+Math.random()*2.2:4.6+Math.random()*2.6):2+Math.random()*3.2;
       sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:r.big?.007+Math.random()*.006:.012+Math.random()*.012,
         sz:r.big?2.2:1.6,col:r.big?(k%3===0?col2:k%3===1?col3:r.col):(k%3?r.col:col2),tw:r.big&&Math.random()<.35})}}
@@ -42,13 +46,13 @@ const CHEER=(function(){let el=null,cur=null,tm=0;const q=[];
     tm=setTimeout(()=>{el.classList.remove("on");cur=null;if(q.length)setTimeout(()=>{if(!cur&&q.length)show(q.shift())},380)},w.big?4500:2600)}
   return w=>{if(!w)return;if(typeof w==="string")w={t:w};if(cur&&cur.big){const l=q[q.length-1];if(!w.big&&l&&!l.big)q[q.length-1]=w;else q.push(w);return}show(w)}})();
 function cheer(why){CHEER(why)}
-function celebrate(n,big,why){if(why)CHEER(why);if(fxCalm())return;celSound(big);const t=typeof themeFx==="function"&&themeFx();if(t){themedCelebrate(t,n||0,big||0);return}FW.add(n||0,big||0)}
+function celebrate(n,big,why){if(why)CHEER(why);if(fxCalm())return;const t=typeof themeFx==="function"&&themeFx();if(t){themedCelebrate(t,n||0,big||0);return}FW.add(n||0,big||0)}
 const fxAc=()=>getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#22C55E";
 const fxCols=()=>[fxAc(),"#ffffff","#FFD24D"];
 const fxShape=()=>({});
 /* one exercise done: a popper from the bottom; the whole session done: cannons from both sides */
-function popper(){if(fxCalm())return;const t=themeFx();if(t){themedPopper(t);return}if(!window.confetti)return;confetti(Object.assign({particleCount:40,spread:60,startVelocity:32,origin:{y:.75},colors:fxCols(),zIndex:60,disableForReducedMotion:true},fxShape()))}
-function cannons(){if(fxCalm())return;const t=themeFx();if(t){themedCannons(t);return}if(!window.confetti)return;const c=fxAc();
+function popper(){if(fxCalm())return;const t=themeFx();if(t){themedPopper(t);return}if(!window.confetti)return;fxSnd("conf");confetti(Object.assign({particleCount:40,spread:60,startVelocity:32,origin:{y:.75},colors:fxCols(),zIndex:60,disableForReducedMotion:true},fxShape()))}
+function cannons(){if(fxCalm())return;const t=themeFx();if(t){themedCannons(t);return}if(!window.confetti)return;fxSnd("conf",1);const c=fxAc();
   [0,250,500].forEach(t=>setTimeout(()=>{confetti(Object.assign({particleCount:70,angle:60,spread:60,origin:{x:0,y:.8},colors:fxCols(),zIndex:60},fxShape()));confetti(Object.assign({particleCount:70,angle:120,spread:60,origin:{x:1,y:.8},colors:fxCols(),zIndex:60},fxShape()))},t))}
 /* every new 2% step on a goal ring: a big show. The highest step is remembered in this browser, so weight going up
    and down never celebrates the same step twice; the first time a goal is seen, and the first seconds after opening
@@ -121,7 +125,7 @@ function discP(x,y,ang,sp){const r=rnd(5,9),col=pick(["#FFAA6E","#FFAA6E","#F6F5
 function gelP(x,y,ang,sp){const r=rnd(5,10),col=pick(["#2F7DE0","#2F7DE0","#6CB0F7","#EC4C3C","#F5B731","#56C93F","#C3C8CF"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.2,drag:.985,decay:.005,
   draw:(c,p)=>{c.translate(p.x,p.y);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=1;c.stroke();
     c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.arc(0,r*.35,r*.6,0,7);c.fill();c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.ellipse(0,-r*.45,r*.62,r*.36,0,0,7);c.fill()}}}
-/* how each theme celebrates: make = one piece */
+/* how each theme celebrates: make = one piece, s = what the pieces sound like (fxSnd) */
 /* the quieter skins: petals, leaf, glints, LCD bits and a shutter */
 const fxTone=()=>getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#4FAF6A";
 function petalP(x,y,ang,sp,cols){const col=pick(cols||[fxTone(),fxTone(),"#FFFFFF","#FFE3EC","#F3F0FF"]),w=rnd(5,8),h=w*rnd(1.6,2.1);
@@ -186,12 +190,14 @@ function mdP(x,y,ang,sp){const w=rnd(34,46),sh=pick(MD_SHELL),im=MD_COVERS.lengt
       /* gloss */
       const gl=c.createLinearGradient(0,0,w,h);gl.addColorStop(0,"rgba(255,255,255,.4)");gl.addColorStop(.4,"rgba(255,255,255,0)");c.fillStyle=gl;c.fillRect(0,0,w,h);c.restore();
       c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1;c.stroke()}}}
-const THEME_FX={aurora:{make:leafP},dyson:{make:flowerP},aqua:{make:gelP},ipc:{make:glintP},ipclr:{make:glintP},ipsmk:{make:glintP},tm4:{led:true},braun:{make:discP}};
+const THEME_FX={aurora:{make:leafP,s:"leaf"},dyson:{make:flowerP,s:"petal"},aqua:{make:gelP,s:"gel"},ipc:{make:glintP,s:"glint"},ipclr:{make:glintP,s:"glint"},ipsmk:{make:glintP,s:"glint"},tm4:{led:true,s:"led"},braun:{make:discP,s:"disc"}};
 /* a celebration written as data: the theme's fx in css/themes/registry.json, so a theme can bring its own (or change
    it) over the air. fx.p: the pieces {shapes: "circle" | "rect" | "leaf" | "star" | "heart" | an SVG path in a box
    about -1..1, cols: [..] or {light:[..], dark:[..]} ("ac" is the accent), size: [min, max] px, g, drag, sway, decay,
    spin: [min, max], flip (tumbles like card), edge (a cut edge just below), shine (0..1, a soft highlight)};
-   fx.use: borrow a built-in theme's pieces instead (THEME_FX id). Sounds are the same in every theme (SFX) */
+   fx.use: borrow a built-in theme's pieces instead (THEME_FX id); fx.s: what the
+   pieces sound like, one of FX_KINDS (paper when left out). All other sounds are the same in every theme (SFX) */
+const FX_KINDS=["leaf","petal","gel","glint","led","disc","paper","fw","conf"];
 const FX_SHAPE={circle:"M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z",rect:"M-1-.6H1V.6H-1Z",leaf:"M0-1C.6-.4 .5 .5 0 1C-.5 .5-.6-.4 0-1Z",
   star:"M0-1L.24-.32L.95-.31L.38 .12L.59 .81L0 .4L-.59 .81L-.38 .12L-.95-.31L-.24-.32Z",heart:"M0 .9C-1.2 0-1.1-.9-.5-.95C-.2-.97 0-.75 0-.55C0-.75 .2-.97 .5-.95C1.1-.9 1.2 0 0 .9Z"};
 const fxPaths={};const fxPath=d=>{d=FX_SHAPE[d]||d;if(!(d in fxPaths)){try{fxPaths[d]=new Path2D(d)}catch(e){fxPaths[d]=null}}return fxPaths[d]};
@@ -205,10 +211,12 @@ function specP(P){const shapes=(Array.isArray(P.shapes)&&P.shapes.length?P.shape
         if(shine){c.fillStyle="rgba(255,255,255,"+shine+")";c.beginPath();c.ellipse(-.25,-.35,.45,.25,-.5,0,7);c.fill()}}}}}
 const fxSpecs=new WeakMap();
 function specFx(th){const f=th&&th.fx;if(!f||typeof f!=="object")return null;if(fxSpecs.has(f))return fxSpecs.get(f);let t=null;
-  try{const b=f.use&&THEME_FX[f.use];if(b)t=b;else if(f.p)t={make:specP(f.p)}}catch(e){t=null}
+  try{const b=f.use&&THEME_FX[f.use];if(b)t=b;else if(f.p)t={make:specP(f.p),s:FX_KINDS.includes(f.s)?f.s:"paper"}}catch(e){t=null}
   fxSpecs.set(f,t);return t}
 const thEntry=id=>typeof THEMES!=="undefined"?THEMES.find(t=>t.id===id):null;
 const themeFx=()=>{const de=document.documentElement;return specFx(thEntry(de.dataset.theme))||THEME_FX[de.dataset.theme]||specFx(thEntry(de.dataset.base))||THEME_FX[de.dataset.base]};
+/* the skin's own celebration sounds, ready before the first tick */
+addEventListener("load",()=>setTimeout(()=>{const t=themeFx(),k=t?t.s:"fw";sndLoad("fx-"+k,"fx-"+k+"-big")},900));
 /* one burst: pieces fly from (x,y) in a cone around ang */
 function pxBurst(t,x,y,n,ang,spread,s0,s1,big){if(t.led){PX.wave(x,y,big);return}
   if(t.shutter){PX.flash(big?.55:.3);PX.add([shutterP(x,Math.min(y,PX.size()[1]*.55),big)])}
@@ -220,10 +228,10 @@ function pxAim(p,topY){if(p.g>0){const peak=k=>{let y=p.y,vy=p.vy*k,vx=0;for(let
     if(peak(1)<=topY)return;let lo=1,hi=6;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(peak(m)>topY)lo=m;else hi=m}p.vy*=hi;p.vx*=Math.min(hi,1.6);return}
   if(p.y>topY+40&&!p.g&&p.vy<=0)p.y=rnd(topY,p.y)}
 function themedCelebrate(t,n,big){const [W,H]=PX.size();let at=0;
-  for(let i=0;i<n;i++){setTimeout(()=>{const x=rnd(.15,.85)*W;
+  for(let i=0;i<n;i++){setTimeout(()=>{const x=rnd(.15,.85)*W;fxSnd(t.s);
     if(t.led)PX.wave(x,rnd(.25,.6)*H,false);else pxBurst(t,x,H+10,12,-Math.PI/2,.5,9,15,false)},at);at+=n>=6?160:230}
-  for(let i=0;i<big;i++){setTimeout(()=>{if(t.led){PX.wave(W/2,H*.4,true);setTimeout(()=>PX.wave(W*.25,H*.6,false),120);setTimeout(()=>PX.wave(W*.75,H*.3,false),240)}
+  for(let i=0;i<big;i++){setTimeout(()=>{fxSnd(t.s,1);if(t.led){PX.wave(W/2,H*.4,true);setTimeout(()=>PX.wave(W*.25,H*.6,false),120);setTimeout(()=>PX.wave(W*.75,H*.3,false),240)}
     else pxBurst(t,W/2,H+10,60,-Math.PI/2,.7,11,19,true)},at+(n?380:0));at+=700}}
-function themedPopper(t){const [W,H]=PX.size();if(t.led){PX.wave(W/2,H*.8,false);return}pxBurst(t,W/2,H+10,26,-Math.PI/2,.45,10,16,false)}
-function themedCannons(t){const [W,H]=PX.size();[0,250,500].forEach(d=>setTimeout(()=>{
+function themedPopper(t){const [W,H]=PX.size();fxSnd(t.s);if(t.led){PX.wave(W/2,H*.8,false);return}pxBurst(t,W/2,H+10,26,-Math.PI/2,.45,10,16,false)}
+function themedCannons(t){const [W,H]=PX.size();fxSnd(t.s,1);[0,250,500].forEach(d=>setTimeout(()=>{
   if(t.led){PX.wave(0,H,d===0);PX.wave(W,H,false);return}pxBurst(t,-10,H*.8,26,-Math.PI/3,.3,12,19,false);pxBurst(t,W+10,H*.8,26,-Math.PI*2/3,.3,12,19,false)},d))}

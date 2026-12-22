@@ -96,14 +96,14 @@ function dayMarks(){const m={};const add=(d,k)=>{(m[d]=m[d]||new Set()).add(k)};
 let AC=null;const SND={},SOLO={};
 function sndLoad(...names){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   names.forEach(n=>{if(!SND[n])SND[n]=fetch("snd/"+n+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).catch(()=>{SND[n]=null;return null})})}
-function sndPlay(n,vol,solo){sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
-  SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.playbackRate.value=.975+Math.random()*.05;g.gain.value=vol==null?1:vol;s.connect(g).connect(AC.destination);
+function sndPlay(n,vol,solo,vary){vary=vary||.05;sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
+  SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.playbackRate.value=1+(Math.random()-.5)*vary;g.gain.value=vol==null?1:vol;s.connect(g).connect(AC.destination);
     if(solo){const o=SOLO[n];if(o){o.g.gain.setTargetAtTime(0,t,.004);o.s.stop(t+.03)}SOLO[n]={s,g}}s.start()})}
 /* what each action sounds like (the user's own pick, docs/DESIGN.md) */
-let sfxAt=-1e4,tapN=0;const sfxNow=()=>{sfxAt=performance.now()};
-const SFX={tick(){sfxNow();sndPlay("tick",.65)},          /* a set ticked: a metal ballpoint */
-  ex(){sfxNow();setTimeout(()=>sndPlay("ex",.85),130)},   /* a move done: a clip pushed home, just after the last tick */
-  done(){sfxNow();sndPlay("lever",.98)},                  /* the session done: a lever thrown */
+let tapN=0;
+const SFX={tick(){sndPlay("tick",.65)},          /* a set ticked: a metal ballpoint */
+  ex(){setTimeout(()=>sndPlay("ex",.85),130)},   /* a move done: a clip pushed home, just after the last tick */
+  done(){sndPlay("lever",.98)},                  /* the session done: a lever thrown */
   tap(){tapN^=1;sndPlay("tap"+(tapN+1),.26)},             /* a key: a torch's button */
   open(){sndPlay("open",.26)},back(){sndPlay("back",.24)},/* a page in: a page turned; a page out: a lighter's click */
   up(){sndPlay("open",.17)},down(){sndPlay("back",.16)},  /* a panel rising and settling away: the same, softer */
@@ -111,8 +111,6 @@ const SFX={tick(){sfxNow();sndPlay("tick",.65)},          /* a set ticked: a met
   land(){sndPlay("lever",.46)}};                          /* put in place: the lever again, softer */
 /* ready before the first tap */
 addEventListener("load",()=>setTimeout(()=>sndLoad("tick","ex","lever","tap1","tap2","open","back","detent"),600));
-/* a celebration away from the focus page (a goal, a purchase): it has a sound of its own unless one was just made */
-function celSound(big){setTimeout(()=>{if(performance.now()-sfxAt<600)return;if(big)SFX.done();else SFX.ex()},60)}
 /* in the app, window.hap (js/app.js) plays the phone's own haptics; on the web it's the plain vibration */
 const buzz=ms=>{try{if(typeof window.hap==="function"&&window.hap(ms))return;navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 

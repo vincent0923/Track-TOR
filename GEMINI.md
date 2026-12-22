@@ -26,7 +26,7 @@
 照 `docs/DEV.md` 里关于主题的几条做；清单：
 - 主题登记表 `css/themes/registry.json` 里加一行（名字中英双语、价格、四个色块 `sw`、一句话 `dz`/`de`；只有一种明暗的写 `fix`、发光的写 `lamp:1`、建在默认主题上的写 `base:"aurora"`）。删主题：把那一行拿掉、id 加进 `gone`（买过的 G 自动退回），不要只删不登记。
 - 新文件 `css/themes/<id>.css`（在 `index.html` 里照其他主题加一行 `<link … data-th="<id>">`），写 `:root[data-theme="<id>"]` 的亮、暗两版变量；按键、卡片、开关、底栏、分段按钮（`--sg-*`）、半透明玻璃的 `--gl-dock`/`--gl-mp`；底栏圆角 = 高亮块圆角 + 7px。
-- 庆祝效果写在登记那一行的 `fx` 里（数据，不写代码；格式见 `js/p1fx.js` 的 `specFx` 上面的说明，例子是 `paper`）：碎片形状（circle/rect/leaf/star/heart 或一段 SVG 路径）、颜色（亮暗各一组，`"ac"` 是强调色）、大小、重力、飘动、翻转、切边。声音所有主题共用一套真实录音，主题不带自己的声音。不写 `fx` 的沿用 base 的，或借现成的：`"fx":{"use":"aurora"}`。
+- 庆祝效果写在登记那一行的 `fx` 里（数据，不写代码；格式见 `js/p1fx.js` 的 `specFx` 上面的说明，例子是 `paper`）：碎片形状（circle/rect/leaf/star/heart 或一段 SVG 路径）、颜色（亮暗各一组，`"ac"` 是强调色）、大小、重力、飘动、翻转、切边。声音跟着撒的东西走：`fx.s` 填 leaf、petal、gel、glint、led、disc、paper、fw、conf 里最像的一个，其他声音所有主题共用。不写 `fx` 的沿用 base 的，或借现成的：`"fx":{"use":"aurora"}`。
 - 主题缩略图：`node tools/thumbs.js <id>`，再把登记表的 `thv` 加一。
 - 组件目录 `docs/catalog/index.html` 的 `THEMES`/`FIXED` 登记（Claude 合并时做）。
 - 减少动态效果下不出错；字够清楚（灰字和强调色上的字对比度 4.5 以上）。

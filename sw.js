@@ -1,5 +1,5 @@
 // Service Worker for 薄g (bG) PWA
-const CACHE_NAME = "tracktor-pwa-v92";
+const CACHE_NAME = "tracktor-pwa-v93";
 const ASSETS = [
   "./",
   "./index.html",
@@ -101,6 +101,7 @@ const ASSETS = [
   "./img/tex-0.webp",
   "./img/kraft.webp",
   "./snd/tear.mp3",
+  "./snd/fx-conf-big.mp3","./snd/fx-conf.mp3","./snd/fx-disc-big.mp3","./snd/fx-disc.mp3","./snd/fx-fw-big.mp3","./snd/fx-fw.mp3","./snd/fx-gel-big.mp3","./snd/fx-gel.mp3","./snd/fx-glint-big.mp3","./snd/fx-glint.mp3","./snd/fx-leaf-big.mp3","./snd/fx-leaf.mp3","./snd/fx-led-big.mp3","./snd/fx-led.mp3","./snd/fx-paper-big.mp3","./snd/fx-paper.mp3","./snd/fx-petal-big.mp3","./snd/fx-petal.mp3",
   "./snd/tick.mp3","./snd/ex.mp3","./snd/lever.mp3","./snd/tap1.mp3","./snd/tap2.mp3","./snd/open.mp3","./snd/back.mp3","./snd/detent.mp3",
   "./img/bg-cloud.webp",
   "./img/bg-dusk.webp",
