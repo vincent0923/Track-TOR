@@ -95,6 +95,13 @@ let AC=null;
 function tone(f,at,dur,type,vol,f2){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
   o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
+/* recorded sounds (snd/<name>.mp3), decoded once and kept: sndLoad gets them ready before they're needed, sndPlay plays
+   one with a hair of random pitch so repeats don't sound copied */
+const SND={};
+function sndLoad(...names){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  names.forEach(n=>{if(!SND[n])SND[n]=fetch("snd/"+n+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).catch(()=>{SND[n]=null;return null})})}
+function sndPlay(n,vol){sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
+  SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=.95+Math.random()*.1;g.gain.value=vol==null?1:vol;s.connect(g).connect(AC.destination);s.start()})}
 const SFX_BASE={tick:()=>{tone(784,0,.09,"triangle",.2);tone(1175,.06,.16,"triangle",.2)},
   ex:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.18,"triangle",.18))},
   rest:()=>{tone(880,0,.12,"sine",.2);tone(880,.18,.2,"sine",.2)},

@@ -98,7 +98,8 @@ const SCR=(function(){
     let PER=null,PW=0;
     function draw(){const g=cv.getContext("2d");if(!g||!w)return;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
       if(PW!==w+"x"+h){PER=perim();PW=w+"x"+h}
-      /* the roll's axis leans with the swipe (up to 5°): pulled down-right, the bottom tears further than the top */
+      /* the roll lies square to the pull, so its axis leans against the swipe's slope (up to 5°): pulled down-right, the
+         top tears further than the bottom, and up-right the other way round */
       const r=R(),c=C(),top=I,bot=h-I,mid=(top+bot)/2,t=Math.tan(tilt),ax=y=>c+(y-mid)*t,len=(bot-top)/Math.cos(tilt)+4*r*Math.abs(t)+4;
       const inRoll=(fn)=>{g.save();g.translate(c,mid);g.rotate(-tilt);fn();g.restore()};
       /* the torn hole: the perforation's ragged line behind the roll's axis, closed along the axis */
@@ -145,12 +146,12 @@ const SCR=(function(){
       if(p>lastP+.01){o.onProgress&&o.onProgress(Math.min(1,p),p-lastP);lastP=p}
       draw();if(p>=target&&Math.abs(tiltTo-tilt)<.002){if(ending){reveal();return}if(target>=DONE){finish();return}return}raf=requestAnimationFrame(step)};
     const go=()=>{if(!raf)raf=requestAnimationFrame(step)};
-    let sx=null,sy=0,used=false;
-    el.addEventListener("pointerdown",e=>{if(ending||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;used=false;root.classList.add("touched")});
-    el.addEventListener("pointermove",e=>{if(sx==null||used||ending)return;if(e.clientX-sx<14)return;used=true;
-      const bite=.10+Math.random()*.15;target=Math.min(1,target+bite);
-      /* the swipe's angle sets the lean (within 5°), plus a little of the paper's own unevenness */
-      tiltTo=Math.max(-MAXT,Math.min(MAXT,Math.atan2(e.clientY-sy,e.clientX-sx)+(Math.random()-.5)*.03));o.onRip&&o.onRip(bite);go()});
+    let sx=null,sy=0,used=false,wob=0;   /* wob: a little of the paper's own unevenness, new for each swipe */
+    el.addEventListener("pointerdown",e=>{if(ending||!e.isPrimary||e.button!==0)return;el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;used=false;wob=(Math.random()-.5)*.02;root.classList.add("touched")});
+    el.addEventListener("pointermove",e=>{if(sx==null||ending)return;const dx=e.clientX-sx;if(dx<14)return;
+      /* the swipe's angle sets the lean (within 5°) and goes on steering it until the finger lifts */
+      tiltTo=Math.max(-MAXT,Math.min(MAXT,-Math.atan2(e.clientY-sy,dx)+wob));go();if(used)return;used=true;
+      const bite=.10+Math.random()*.15;target=Math.min(1,target+bite);o.onRip&&o.onRip(bite);go()});
     const rel=()=>{sx=null};el.addEventListener("pointerup",rel);el.addEventListener("pointercancel",rel);
     ["touchstart","touchmove","touchend"].forEach(k=>root.addEventListener(k,e=>{if(!done)e.stopPropagation()},{passive:true}));
     el.addEventListener("keydown",e=>{if(ending||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();finish()});
