@@ -19,8 +19,7 @@ const FW=(function(){
   function burst(r){const n=r.big?230:60+Math.floor(Math.random()*30),col2=pick(),col3=pick();
     for(let k=0;k<n;k++){const a=Math.PI*2*k/n+Math.random()*.2,s=r.big?(k%2?2.6+Math.random()*2.2:4.6+Math.random()*2.6):2+Math.random()*3.2;
       sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,decay:r.big?.007+Math.random()*.006:.012+Math.random()*.012,
-        sz:r.big?2.2:1.6,col:r.big?(k%3===0?col2:k%3===1?col3:r.col):(k%3?r.col:col2),tw:r.big&&Math.random()<.35})}
-    fxBang(r.big)}
+        sz:r.big?2.2:1.6,col:r.big?(k%3===0?col2:k%3===1?col3:r.col):(k%3?r.col:col2),tw:r.big&&Math.random()<.35})}}
   function frame(now){
     c.globalCompositeOperation="destination-out";c.fillStyle="rgba(0,0,0,.22)";c.fillRect(0,0,W,H);c.globalCompositeOperation="source-over";
     rockets.forEach(r=>{if(r.done||now<r.at)return;if(!r.fired){r.fired=true;r.vy=-Math.sqrt(2*.16*(H-r.ty))}
@@ -32,19 +31,6 @@ const FW=(function(){
     if(rockets.length||sparks.length)requestAnimationFrame(frame);else{running=false;nextAt=0;cv.remove();cv=null}}
   return {add};
 })();
-/* the bang: filtered noise for the blast, a low sine thump under it, a few crackles as the sparks fall.
-   Rockets often burst together, so they share a compressor instead of clipping. */
-let fxNoise=null,fxBus=null;
-function fxBang(big){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC;
-  if(!fxNoise){fxNoise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=fxNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  if(!fxBus){fxBus=c.createDynamicsCompressor();fxBus.threshold.value=-12;fxBus.ratio.value=6;fxBus.connect(c.destination)}
-  const hit=(at,len,f1,f2,vol,type)=>{const t=c.currentTime+at,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
-    s.buffer=fxNoise;f.type=type||"lowpass";f.frequency.setValueAtTime(f1,t);f.frequency.exponentialRampToValueAtTime(f2,t+len);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);
-    s.connect(f).connect(g).connect(fxBus);s.start(t,Math.random(),len+.02)};
-  hit(0,big?.9:.5,big?2200:3000,120,big?.55:.32);
-  tone(big?70:100,0,big?.8:.35,"sine",big?.3:.18,big?28:40);
-  const n=big?12:5;for(let k=0;k<n;k++)hit((big?.3:.2)+Math.random()*(big?.9:.5),.04,6500,3500,.06+Math.random()*.05,"highpass")}catch(e){}}
 /* every celebration says what it's for (docs/DESIGN.md): `why` is a line, or {t, s, big} — a bold line, a small line
    under it, and big ones (a goal step) stay longer and aren't cut short by the next small one. The words show even
    with the effects turned off. */
@@ -56,7 +42,7 @@ const CHEER=(function(){let el=null,cur=null,tm=0;const q=[];
     tm=setTimeout(()=>{el.classList.remove("on");cur=null;if(q.length)setTimeout(()=>{if(!cur&&q.length)show(q.shift())},380)},w.big?4500:2600)}
   return w=>{if(!w)return;if(typeof w==="string")w={t:w};if(cur&&cur.big){const l=q[q.length-1];if(!w.big&&l&&!l.big)q[q.length-1]=w;else q.push(w);return}show(w)}})();
 function cheer(why){CHEER(why)}
-function celebrate(n,big,why){if(why)CHEER(why);if(fxCalm())return;const t=typeof themeFx==="function"&&themeFx();if(t){themedCelebrate(t,n||0,big||0);return}FW.add(n||0,big||0)}
+function celebrate(n,big,why){if(why)CHEER(why);if(fxCalm())return;celSound(big);const t=typeof themeFx==="function"&&themeFx();if(t){themedCelebrate(t,n||0,big||0);return}FW.add(n||0,big||0)}
 const fxAc=()=>getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#22C55E";
 const fxCols=()=>[fxAc(),"#ffffff","#FFD24D"];
 const fxShape=()=>({});
@@ -126,14 +112,6 @@ const PX=(function(){let cv=null,c=null,W=0,H=0,ps=[],run=false,led=null,flash=0
     if(ps.length||(led&&(led.waves.length||led.spark>0))||flash>0)requestAnimationFrame(frame);else{run=false;led=null;cv.remove();cv=null}}
   return {add,wave,flash:v=>{ensure();flash=Math.max(flash,v);go()},size:()=>{ensure();return [W,H]}}})();
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
-let fxLandAt=0;const landSnd=f=>{const n=performance.now();if(n-fxLandAt<45)return;fxLandAt=n;try{f()}catch(e){}};
-/* noise hit for clatter and hats */
-function fxHit(at,len,f,q,vol,type){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC;
-  if(!fxNoise){fxNoise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=fxNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  const t=c.currentTime+at,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();s.buffer=fxNoise;fl.type=type||"bandpass";fl.frequency.value=f;fl.Q.value=q||1;
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);s.connect(fl).connect(g).connect(c.destination);s.start(t,Math.random(),len+.02)}catch(e){}}
-const ding=(f,at,v)=>{v=v||.13;tone(f,at,.9,"sine",v);tone(f*2,at,.25,"sine",v*.25);tone(f*3,at,.08,"sine",v*.12)};
-const chip=(f,at,d,v)=>{tone(f,at,d||.07,"square",v||.045)};
 /* the pieces */
 function discP(x,y,ang,sp){const r=rnd(5,9),col=pick(["#FFAA6E","#FFAA6E","#F6F5EF","#4E6142","#282622"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.16,drag:.985,sway:.12,decay:.0045,va:rnd(.08,.2),
   draw:(c,p)=>{const sx=Math.abs(Math.cos(p.a));c.translate(p.x,p.y);c.scale(Math.max(.12,sx),1);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();
@@ -143,10 +121,8 @@ function discP(x,y,ang,sp){const r=rnd(5,9),col=pick(["#FFAA6E","#FFAA6E","#F6F5
 function gelP(x,y,ang,sp){const r=rnd(5,10),col=pick(["#2F7DE0","#2F7DE0","#6CB0F7","#EC4C3C","#F5B731","#56C93F","#C3C8CF"]);return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.2,drag:.985,decay:.005,
   draw:(c,p)=>{c.translate(p.x,p.y);c.fillStyle=col;c.beginPath();c.arc(0,0,r,0,7);c.fill();c.strokeStyle="rgba(0,0,0,.18)";c.lineWidth=1;c.stroke();
     c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.arc(0,r*.35,r*.6,0,7);c.fill();c.fillStyle="rgba(255,255,255,.85)";c.beginPath();c.ellipse(0,-r*.45,r*.62,r*.36,0,0,7);c.fill()}}}
-/* how each theme celebrates: make = one piece; snd = burst sound (big or not) */
-/* the quieter skins: petals, leaf, glints, LCD bits and a shutter, each with a soft sound */
-const bell=(f,at,v)=>{v=v||.07;tone(f,at,1.2,"sine",v);tone(f*2.01,at,.5,"sine",v*.3);tone(f*3.02,at,.18,"sine",v*.12)};
-const whoosh=(at,v)=>{fxHit(at,.5,900,.6,v||.05,"bandpass");fxHit(at+.08,.35,2400,.7,(v||.05)*.6,"bandpass")};
+/* how each theme celebrates: make = one piece */
+/* the quieter skins: petals, leaf, glints, LCD bits and a shutter */
 const fxTone=()=>getComputedStyle(document.documentElement).getPropertyValue("--ac").trim()||"#4FAF6A";
 function petalP(x,y,ang,sp,cols){const col=pick(cols||[fxTone(),fxTone(),"#FFFFFF","#FFE3EC","#F3F0FF"]),w=rnd(5,8),h=w*rnd(1.6,2.1);
   return {x,y,vx:Math.cos(ang)*sp*.8,vy:Math.sin(ang)*sp*.8,g:.06,drag:.985,sway:.05,decay:.0055,va:rnd(-.08,.08),fl:rnd(0,6),
@@ -189,7 +165,6 @@ const MD_SHELL=["rgba(40,120,235,.82)","rgba(232,62,48,.8)","rgba(245,150,30,.82
 let MD_COVERS=[];
 function mdP(x,y,ang,sp){const w=rnd(34,46),sh=pick(MD_SHELL),im=MD_COVERS.length?pick(MD_COVERS):null;
   return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.3,bounce:.38,fh:w*.5,va:rnd(-.08,.08),decay:.0045,fl:rnd(-.6,.6),fs:rnd(.035,.09)*(Math.random()<.5?-1:1),tilt:rnd(.15,.45),
-    land:()=>landSnd(()=>{fxHit(0,.025,rnd(1800,3000),1.6,.08);tone(rnd(300,420),0,.03,"triangle",.06,200)}),
     /* it tumbles end over end: the face turns away (narrowing to its edge), the back comes round, and back again */
     draw:(c,p)=>{if(p.y<(PX.size()[1]-w)||Math.abs(p.vy)>1)p.fl+=p.fs;const h=w*1.06,sx=Math.cos(p.fl),back=sx<0;c.translate(p.x,p.y);c.rotate(p.a);
       c.transform(sx,Math.sin(p.fl)*p.tilt*.35,0,1,0,0);c.translate(-w/2,-h/2);
@@ -211,23 +186,12 @@ function mdP(x,y,ang,sp){const w=rnd(34,46),sh=pick(MD_SHELL),im=MD_COVERS.lengt
       /* gloss */
       const gl=c.createLinearGradient(0,0,w,h);gl.addColorStop(0,"rgba(255,255,255,.4)");gl.addColorStop(.4,"rgba(255,255,255,0)");c.fillStyle=gl;c.fillRect(0,0,w,h);c.restore();
       c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1;c.stroke()}}}
-const THEME_FX={
-  aurora:{make:leafP,snd:big=>{(big?[784,988,1175,1568]:[988,1319]).forEach((f,i)=>bell(f,i*.09,.05))}},
-  dyson:{make:flowerP,snd:big=>{whoosh(0,big?.07:.045);(big?[880,1109,1319]:[1109]).forEach((f,i)=>bell(f,.12+i*.1,.045))}},
-  aqua:{make:gelP,snd:big=>{(big?[784,1047,1319,1568]:[1047,1568]).forEach((f,i)=>bell(f,i*.08,.05));tone(2400,0,.01,"sine",.03)}},
-  ipc:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);bell(big?1319:1568,.02,.06);if(big)bell(1976,.14,.04)}},
-  ipclr:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
-  ipsmk:{make:glintP,snd:big=>{tone(2600,0,.006,"square",.02);(big?[784,1047,1568]:[1047]).forEach((f,i)=>bell(f,.02+i*.1,.05))}},
-  tm4:{led:true,snd:big=>{(big?[523,659,784,1047,1319,1568,2093]:[784,1047,1568]).forEach((f,i)=>{chip(f,i*.045,.08,.05);tone(f/2,i*.045,.1,"sawtooth",.025)});if(big)tone(220,0,1,"sawtooth",.03,1760)}},
-  braun:{make:discP,snd:big=>{ding(big?1047:1319,0);if(big)ding(784,.22);tone(3000,0,.01,"square",.03)}}};
+const THEME_FX={aurora:{make:leafP},dyson:{make:flowerP},aqua:{make:gelP},ipc:{make:glintP},ipclr:{make:glintP},ipsmk:{make:glintP},tm4:{led:true},braun:{make:discP}};
 /* a celebration written as data: the theme's fx in css/themes/registry.json, so a theme can bring its own (or change
    it) over the air. fx.p: the pieces {shapes: "circle" | "rect" | "leaf" | "star" | "heart" | an SVG path in a box
    about -1..1, cols: [..] or {light:[..], dark:[..]} ("ac" is the accent), size: [min, max] px, g, drag, sway, decay,
    spin: [min, max], flip (tumbles like card), edge (a cut edge just below), shine (0..1, a soft highlight)};
-   fx.use: borrow a built-in theme's pieces instead (THEME_FX id); fx.snd: {burst, big}; fx.sfx: {tick, ex, rest,
-   done, tap, detent, land}. A sound is a list of notes [name, ...arguments] played by one of FX_SND */
-const FX_SND={tone:(...a)=>tone(...a),bell:(...a)=>bell(...a),ding:(...a)=>ding(...a),chip:(...a)=>chip(...a),click:(...a)=>click(...a),whoosh:(...a)=>whoosh(...a)};
-const sndOf=list=>Array.isArray(list)&&list.length?()=>list.forEach(n=>{const f=Array.isArray(n)&&FX_SND[n[0]];if(f)try{f(...n.slice(1).map(Number))}catch(e){}}):null;
+   fx.use: borrow a built-in theme's pieces instead (THEME_FX id). Sounds are the same in every theme (SFX) */
 const FX_SHAPE={circle:"M1 0A1 1 0 1 1-1 0A1 1 0 1 1 1 0Z",rect:"M-1-.6H1V.6H-1Z",leaf:"M0-1C.6-.4 .5 .5 0 1C-.5 .5-.6-.4 0-1Z",
   star:"M0-1L.24-.32L.95-.31L.38 .12L.59 .81L0 .4L-.59 .81L-.38 .12L-.95-.31L-.24-.32Z",heart:"M0 .9C-1.2 0-1.1-.9-.5-.95C-.2-.97 0-.75 0-.55C0-.75 .2-.97 .5-.95C1.1-.9 1.2 0 0 .9Z"};
 const fxPaths={};const fxPath=d=>{d=FX_SHAPE[d]||d;if(!(d in fxPaths)){try{fxPaths[d]=new Path2D(d)}catch(e){fxPaths[d]=null}}return fxPaths[d]};
@@ -241,15 +205,10 @@ function specP(P){const shapes=(Array.isArray(P.shapes)&&P.shapes.length?P.shape
         if(shine){c.fillStyle="rgba(255,255,255,"+shine+")";c.beginPath();c.ellipse(-.25,-.35,.45,.25,-.5,0,7);c.fill()}}}}}
 const fxSpecs=new WeakMap();
 function specFx(th){const f=th&&th.fx;if(!f||typeof f!=="object")return null;if(fxSpecs.has(f))return fxSpecs.get(f);let t=null;
-  try{const b=f.use&&THEME_FX[f.use],burst=f.snd&&sndOf(f.snd.burst),big=f.snd&&sndOf(f.snd.big);
-    if(b||f.p){t=Object.assign({},b||{},{snd:burst||big?(x=>((x&&big)||burst||big)()):(b?b.snd:()=>{})});if(!b)t.make=specP(f.p)}}catch(e){t=null}
+  try{const b=f.use&&THEME_FX[f.use];if(b)t=b;else if(f.p)t={make:specP(f.p)}}catch(e){t=null}
   fxSpecs.set(f,t);return t}
 const thEntry=id=>typeof THEMES!=="undefined"?THEMES.find(t=>t.id===id):null;
 const themeFx=()=>{const de=document.documentElement;return specFx(thEntry(de.dataset.theme))||THEME_FX[de.dataset.theme]||specFx(thEntry(de.dataset.base))||THEME_FX[de.dataset.base]};
-/* the theme's own sounds written as data (fx.sfx), looked up by SFX in js/p1data.js before SFX_TH */
-const sfxSpecs=new WeakMap();
-function specSfx(id){const th=thEntry(id),f=th&&th.fx&&th.fx.sfx;if(!f||typeof f!=="object")return null;
-  if(!sfxSpecs.has(f)){const o={};Object.keys(f).forEach(k=>{const g=sndOf(f[k]);if(g)o[k]=g});sfxSpecs.set(f,o)}return sfxSpecs.get(f)}
 /* one burst: pieces fly from (x,y) in a cone around ang */
 function pxBurst(t,x,y,n,ang,spread,s0,s1,big){if(t.led){PX.wave(x,y,big);return}
   if(t.shutter){PX.flash(big?.55:.3);PX.add([shutterP(x,Math.min(y,PX.size()[1]*.55),big)])}
@@ -261,20 +220,10 @@ function pxAim(p,topY){if(p.g>0){const peak=k=>{let y=p.y,vy=p.vy*k,vx=0;for(let
     if(peak(1)<=topY)return;let lo=1,hi=6;for(let i=0;i<14;i++){const m=(lo+hi)/2;if(peak(m)>topY)lo=m;else hi=m}p.vy*=hi;p.vx*=Math.min(hi,1.6);return}
   if(p.y>topY+40&&!p.g&&p.vy<=0)p.y=rnd(topY,p.y)}
 function themedCelebrate(t,n,big){const [W,H]=PX.size();let at=0;
-  for(let i=0;i<n;i++){setTimeout(()=>{const x=rnd(.15,.85)*W;try{t.snd(false)}catch(e){}
+  for(let i=0;i<n;i++){setTimeout(()=>{const x=rnd(.15,.85)*W;
     if(t.led)PX.wave(x,rnd(.25,.6)*H,false);else pxBurst(t,x,H+10,12,-Math.PI/2,.5,9,15,false)},at);at+=n>=6?160:230}
-  for(let i=0;i<big;i++){setTimeout(()=>{try{t.snd(true)}catch(e){}if(t.led){PX.wave(W/2,H*.4,true);setTimeout(()=>PX.wave(W*.25,H*.6,false),120);setTimeout(()=>PX.wave(W*.75,H*.3,false),240)}
+  for(let i=0;i<big;i++){setTimeout(()=>{if(t.led){PX.wave(W/2,H*.4,true);setTimeout(()=>PX.wave(W*.25,H*.6,false),120);setTimeout(()=>PX.wave(W*.75,H*.3,false),240)}
     else pxBurst(t,W/2,H+10,60,-Math.PI/2,.7,11,19,true)},at+(n?380:0));at+=700}}
-function themedPopper(t){const [W,H]=PX.size();try{t.snd(false)}catch(e){}if(t.led){PX.wave(W/2,H*.8,false);return}pxBurst(t,W/2,H+10,26,-Math.PI/2,.45,10,16,false)}
-function themedCannons(t){const [W,H]=PX.size();[0,250,500].forEach(d=>setTimeout(()=>{try{t.snd(d===0)}catch(e){}
+function themedPopper(t){const [W,H]=PX.size();if(t.led){PX.wave(W/2,H*.8,false);return}pxBurst(t,W/2,H+10,26,-Math.PI/2,.45,10,16,false)}
+function themedCannons(t){const [W,H]=PX.size();[0,250,500].forEach(d=>setTimeout(()=>{
   if(t.led){PX.wave(0,H,d===0);PX.wave(W,H,false);return}pxBurst(t,-10,H*.8,26,-Math.PI/3,.3,12,19,false);pxBurst(t,W+10,H*.8,26,-Math.PI*2/3,.3,12,19,false)},d))}
-/* themed sounds for ticks, a finished exercise, the end of a rest, the finished session and taps */
-/* the iPod skins: the wheel's own tiny click as it turns */
-const IP_SFX={detent:()=>click(3400,1.6,.05),tap:()=>tone(3000,0,.006,"square",.025)};
-const SFX_TH={ipc:IP_SFX,ipclr:IP_SFX,ipsmk:IP_SFX,
-  tm4:{tick:()=>{chip(1047,0,.05,.05);chip(2093,.05,.07,.045)},ex:()=>[523,659,784,1047,1568].forEach((f,i)=>chip(f,i*.05,.07,.05)),
-    rest:()=>{chip(1568,0,.06);chip(1568,.12,.06)},done:()=>{[523,659,784,1047,1319,1568,2093].forEach((f,i)=>{chip(f,i*.06,.1,.05);tone(f/2,i*.06,.12,"sawtooth",.02)})},tap:()=>chip(2400,0,.012,.03),detent:()=>click(1700,1,.07,190),land:()=>{click(1200,.9,.09,140);chip(523,.02,.05,.03)}},
-  aqua:{tick:()=>{bell(1568,0,.05);tone(3200,0,.008,"sine",.03)},ex:()=>[1047,1319,1568].forEach((f,i)=>bell(f,i*.08,.05)),rest:()=>{bell(1319,0,.05);bell(1319,.22,.05)},
-    done:()=>[784,1047,1319,1568,2093].forEach((f,i)=>bell(f,i*.09,.05)),tap:()=>tone(3000,0,.008,"sine",.035)},
-  braun:{tick:()=>{tone(2600,0,.008,"square",.04);ding(1319,.01,.1)},ex:()=>{ding(1319,0);ding(1047,.18)},rest:()=>{ding(1047,0);ding(1047,.3)},
-    done:()=>{ding(1047,0);ding(1319,.2);ding(1568,.4);ding(2093,.65,.1)},tap:()=>tone(2600,0,.008,"square",.04)}};

@@ -104,7 +104,7 @@ function ipNum(d){if(!run||run.finished||run.askFeel!=null)return;const ci=curSe
   s.v=v;run.doc.edited=true;lsSave();SFX.detent();buzz(3);ipPaint()}
 function ipMove(d,wrap){const {todo,done}=cfLists(),list=run.stk==="done"?done:todo,i=list.indexOf(run.ex);let j=i+d;
   if(wrap&&list.length>1)j=(j+list.length)%list.length;
-  if(j<0||j>=list.length||j===i){SFX.tap();return}if(run.ipT)ipTime(false);run.ex=list[j];run.ipDir=d;cfTick(d,200);buzz(6);renderFocus(true)}
+  if(j<0||j>=list.length||j===i){SFX.tap();return}if(run.ipT)ipTime(false);run.ex=list[j];run.ipDir=d;SFX.detent();buzz(6);renderFocus(true)}
 /* ▶II on a move in seconds or minutes: counts the set being done up live */
 function ipTime(on){clearInterval(run.ipTm);const T0=run.ipT;run.ipT=null;
   if(!on){if(T0){const e=run.p.ex[T0.ex],x=run.sets[T0.ex][T0.ci];if(x&&!x.d){const s=Math.floor((Date.now()-T0.t0)/1000);x.v=e.unit==="分钟"?Math.max(1,Math.round(s/60)):s;run.doc.edited=true;lsSave()}}renderFocus();return}

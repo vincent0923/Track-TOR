@@ -90,36 +90,29 @@ function dayMarks(){const m={};const add=(d,k)=>{(m[d]=m[d]||new Set()).add(k)};
   Object.values(state.dayx||{}).forEach(x=>{if(x&&x.date&&x.xs&&x.xs.some(it=>it.sets.some(y=>y.d)))add(x.date,"x")});
   return m}
 
-/* sound and touch: short synthesized tones; a light buzz where the phone allows it */
-let AC=null;
-function tone(f,at,dur,type,vol,f2){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();
-  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)}catch(e){}}
-/* recorded sounds (snd/<name>.mp3), decoded once and kept: sndLoad gets them ready before they're needed, sndPlay plays
-   one with a hair of random pitch so repeats don't sound copied */
-const SND={};
+/* sound and touch. Every sound is a real recording (snd/<name>.mp3, decoded once and kept), the same in every theme.
+   sndLoad gets them ready before they're needed; sndPlay plays one, with a hair of random pitch so repeats don't sound
+   copied; solo cuts off the last one of the same name (a fast spin stays a run of clicks, not a pile) */
+let AC=null;const SND={},SOLO={};
 function sndLoad(...names){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   names.forEach(n=>{if(!SND[n])SND[n]=fetch("snd/"+n+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).catch(()=>{SND[n]=null;return null})})}
-function sndPlay(n,vol){sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
-  SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=.95+Math.random()*.1;g.gain.value=vol==null?1:vol;s.connect(g).connect(AC.destination);s.start()})}
-const SFX_BASE={tick:()=>{tone(784,0,.09,"triangle",.2);tone(1175,.06,.16,"triangle",.2)},
-  ex:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.18,"triangle",.18))},
-  rest:()=>{tone(880,0,.12,"sine",.2);tone(880,.18,.2,"sine",.2)},
-  done:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.09,.3,"triangle",.2));tone(1568,.5,.6,"sine",.12)},
-  tap:()=>tone(1400,0,.04,"sine",.06),
-  /* a letter opened (a soft slide up) and put back (down again) */
-  open:()=>{tone(620,0,.09,"sine",.07,930);tone(1240,.05,.08,"sine",.03)},back:()=>tone(930,0,.08,"sine",.06,620),
-  /* a panel rising and settling away: the same slide, softer */
-  up:()=>tone(520,0,.1,"sine",.045,780),down:()=>tone(780,0,.1,"sine",.04,520),
-  /* one notch of the move dial: a dry click, then the landing */
-  detent:()=>{click(1900,.9,.08,170)},land:()=>{click(1300,.8,.1,120);tone(95,0,.07,"sine",.12,70)}};
-/* a real-sounding mechanical click: a short burst of band-passed noise (the snap) over a low knock (the body);
-   kept in the mid range so fast spinning never turns shrill */
-function click(f,q,v,knock){if(typeof fxHit==="function")fxHit(0,.022,f,q,v);if(knock)tone(knock,0,.03,"sine",v*1.1,knock*.6)}
-/* each skin can bring its own sounds (SFX_TH in js/p1fx.js); anything it leaves out falls back to the base set */
-const SFX=new Proxy({},{get:(o,k)=>{const de=document.documentElement,th=de.dataset.theme,b=de.dataset.base;
-  const sp=typeof specSfx==="function"?(specSfx(th)||specSfx(b)):null;if(sp&&sp[k])return sp[k];
-  const t=typeof SFX_TH!=="undefined"&&(SFX_TH[th]||SFX_TH[b]);return (t&&t[k])||SFX_BASE[k]}});
+function sndPlay(n,vol,solo){sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
+  SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.playbackRate.value=.975+Math.random()*.05;g.gain.value=vol==null?1:vol;s.connect(g).connect(AC.destination);
+    if(solo){const o=SOLO[n];if(o){o.g.gain.setTargetAtTime(0,t,.004);o.s.stop(t+.03)}SOLO[n]={s,g}}s.start()})}
+/* what each action sounds like (the user's own pick, docs/DESIGN.md) */
+let sfxAt=-1e4,tapN=0;const sfxNow=()=>{sfxAt=performance.now()};
+const SFX={tick(){sfxNow();sndPlay("tick",.65)},          /* a set ticked: a metal ballpoint */
+  ex(){sfxNow();setTimeout(()=>sndPlay("ex",.85),130)},   /* a move done: a clip pushed home, just after the last tick */
+  done(){sfxNow();sndPlay("lever",.98)},                  /* the session done: a lever thrown */
+  tap(){tapN^=1;sndPlay("tap"+(tapN+1),.26)},             /* a key: a torch's button */
+  open(){sndPlay("open",.26)},back(){sndPlay("back",.24)},/* a page in: a page turned; a page out: a lighter's click */
+  up(){sndPlay("open",.17)},down(){sndPlay("back",.16)},  /* a panel rising and settling away: the same, softer */
+  detent(){sndPlay("detent",.21,1)},                      /* one notch of a number or the move dial: a toggle switch */
+  land(){sndPlay("lever",.46)}};                          /* put in place: the lever again, softer */
+/* ready before the first tap */
+addEventListener("load",()=>setTimeout(()=>sndLoad("tick","ex","lever","tap1","tap2","open","back","detent"),600));
+/* a celebration away from the focus page (a goal, a purchase): it has a sound of its own unless one was just made */
+function celSound(big){setTimeout(()=>{if(performance.now()-sfxAt<600)return;if(big)SFX.done();else SFX.ex()},60)}
 /* in the app, window.hap (js/app.js) plays the phone's own haptics; on the web it's the plain vibration */
 const buzz=ms=>{try{if(typeof window.hap==="function"&&window.hap(ms))return;navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 

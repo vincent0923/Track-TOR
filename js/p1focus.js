@@ -76,15 +76,6 @@ function setsCenter(){const v=$(".f-sets"),t=v&&v.firstElementChild;if(!t)return
   if(run.setsX!=null&&run.setsK===run.ex){t.style.transition="none";t.style.transform="translateX("+run.setsX+"px)";void t.offsetWidth;t.style.transition=""}
   t.style.transform="translateX("+x+"px)";run.setsX=x;run.setsK=run.ex}
 const curChip=t=>t.querySelector(".cur")||[...t.querySelectorAll(".dn")].pop()||t.firstElementChild;
-/* Cover Flow's tick: a band-passed triangle chirp over a breath of noise, panned across as the record passes */
-function cfTick(dir,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const c=AC,t=c.currentTime,vn=Math.min(Math.abs(v)/300,1),pk=.28*(.55+vn*.45),f=1600*(.88+vn*.24),bd=.022-vn*.008,cd=bd*.3,ps=dir<0?.7:-.7;
-  const pan=c.createStereoPanner?c.createStereoPanner():null,out=pan||c.destination;if(pan){pan.pan.setValueAtTime(ps,t);pan.pan.linearRampToValueAtTime(-ps,t+bd);pan.connect(c.destination)}
-  const bg=c.createGain();bg.gain.setValueAtTime(pk,t);bg.gain.exponentialRampToValueAtTime(1e-4,t+bd);bg.connect(out);
-  const fl=c.createBiquadFilter();fl.type="bandpass";fl.frequency.value=f;fl.Q.value=6;fl.connect(bg);
-  const o=c.createOscillator();o.type="triangle";o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f*.65,t+bd);o.connect(fl);o.start(t);o.stop(t+bd);
-  const ns=Math.ceil(c.sampleRate*cd),nb=c.createBuffer(1,ns,c.sampleRate),d=nb.getChannelData(0);for(let i=0;i<ns;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(ns*.2));
-  const ng=c.createGain();ng.gain.setValueAtTime(pk*.35,t);ng.gain.exponentialRampToValueAtTime(1e-4,t+cd);ng.connect(out);
-  const hp=c.createBiquadFilter();hp.type="highpass";hp.frequency.value=2400;hp.connect(ng);const src=c.createBufferSource();src.buffer=nb;src.connect(hp);src.start(t);src.stop(t+cd)}catch(e){}}
 /* each move's record is a cover: one of eight soft gradient designs in the skin's own colours, picked from the move's id so a
    move keeps its cover; or, with Effects › records from your songs, the cover of a song you played lately, drawn
    far out of focus so it reads as colour, not as the artwork. Drawn once per skin and cached */
@@ -262,10 +253,9 @@ function finishRun(){run.finished=1;clearInterval(clockT);focusStop();const p=ru
   const fb=$("#finBrief");finFit();fb.addEventListener("click",e=>{if(e.target.closest("[data-act]")||!fb.classList.contains("long"))return;fb.classList.toggle("open");finFit();buzz(6)});
   finRise(earn)}
 /* the G earned rises from the foot of the screen, past the trophy, and fades away (the balance itself isn't shown here:
-   a big one would crowd the screen); a coin's chime as it goes */
+   a big one would crowd the screen) */
 function finRise(earn){if(!(earn>0))return;const f=$("#focus");if(!f)return;const el=document.createElement("span");
   el.className="coinchip big fin-rise";el.innerHTML=COIN+'<b class="n">+'+fmt(earn)+'</b>';f.appendChild(el);
-  [0,180,360].forEach((d,k)=>setTimeout(()=>tone(1300+k*120,0,.07,"sine",.06),700+d));
   el.addEventListener("animationend",()=>el.remove())}
 /* today's brief on the finish screen: every session done today and every extra, in one card (it grows if you keep going) */
 function finToday(t){t=t||today();const out=[];

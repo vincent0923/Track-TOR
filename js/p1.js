@@ -561,10 +561,10 @@ function knobHtml(opts,cur,attr,label){const n=opts.length,i=Math.max(0,opts.fin
     d={w,k,c:{x:r.left+r.width/2,y:r.top+r.height/2},n:+w.dataset.n,i:+w.dataset.i,start:+w.dataset.i,moved:false,x:e.clientX,y:e.clientY};k.setPointerCapture(e.pointerId)});
   addEventListener("pointermove",e=>{if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.moved=true;d.w.classList.add("turning");
     const a=Math.max(-KNOB_SPAN/2-12,Math.min(KNOB_SPAN/2+12,angOf(e,d.c))),step=KNOB_SPAN/(d.n-1),i=Math.max(0,Math.min(d.n-1,Math.round((a+KNOB_SPAN/2)/step)));
-    d.w.style.setProperty("--a",a+"deg");if(i!==d.i){d.i=i;buzz(6);tone(1500,0,.025,"square",.04);d.w.querySelectorAll(".kl").forEach((l,j)=>l.classList.toggle("on",j===i))}});
+    d.w.style.setProperty("--a",a+"deg");if(i!==d.i){d.i=i;buzz(6);SFX.detent();d.w.querySelectorAll(".kl").forEach((l,j)=>l.classList.toggle("on",j===i))}});
   const end=()=>{if(!d)return;const {w,n,start,moved}=d;let i=d.i;d=null;w.classList.remove("turning");if(!moved)i=(start+1)%n;
     const step=KNOB_SPAN/(n-1);w.style.setProperty("--a",(-KNOB_SPAN/2+step*i)+"deg");w.dataset.i=i;
-    if(i!==start){tone(900,0,.04,"triangle",.08);const l=w.querySelector('.kl[data-k="'+i+'"]');setTimeout(()=>l&&l.click(),moved?60:180)}};
+    if(i!==start){SFX.land();const l=w.querySelector('.kl[data-k="'+i+'"]');setTimeout(()=>l&&l.click(),moved?60:180)}};
   addEventListener("pointerup",end);addEventListener("pointercancel",end)})();
 /* the main exercise as a swipe stack of two brick cards: its best set day by day, and its weekly total (every ticked
    rep: any training day, extras added to a session, extras on days without one). One brick is a round number of reps
@@ -1291,11 +1291,11 @@ function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxB
     if(fx){if(typeof flowUse==="function")flowUse(fx.id);coinSheet(false);if(pn)pn.scrollTop=y;setTimeout(()=>celebrate(1,0,T("换上了「"+fx.name+"」","Now using "+fx.name)),300);return}
     themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0,T("换上了「"+th.zh+"」","Now wearing "+th.en)),300)});
   const id=th?th.id:fx.id,owned=()=>th?themeOwned(th.id):fxOwned(fx.id);
-  let bz=0,rip=0;sndLoad("tear1","tear2","tear3","tear-off");SCR.tear(host,{label:T("盲盒","Blind box"),hint:T("撕开","Tear open"),arrow:ICON.right,
+  let bz=0;sndLoad("tear");SCR.tear(host,{label:T("盲盒","Blind box"),hint:T("撕开","Tear open"),arrow:ICON.right,
     content:th?thStack(th,1)+'<b>'+T(th.zh,th.en)+(th.fix?'':SUNMOON)+'</b>':'<span class="boxfx"><img src="'+fx.img+'" alt=""></span><b>'+fx.name+'</b>',
-    /* real paper tearing (snd/): a different rip for each swipe, louder for a bigger bite, one long tear when it comes off */
+    /* real paper tearing (snd/): one rip a swipe, louder for a bigger bite, loudest when it all comes off */
     onProgress(){const t=performance.now();if(t-bz>45){bz=t;buzz(4)}},
-    onRip(b){if(b>=1)sndPlay("tear-off",.9);else{rip=(rip+1+(Math.random()*2|0))%3;sndPlay("tear"+(rip+1),.5+b*1.6)}buzz(b>=1?[10,20,14]:[8,14,8])},
+    onRip(b){sndPlay("tear",b>=1?1:.5+b*1.6,1);buzz(b>=1?[10,20,14]:[8,14,8])},
     onReveal(){if(owned()||coinTotal()<BOX_G){S.close();return}
       state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1,{t:T("盲盒开出了「"+(th?th.zh:fx.name)+"」","The blind box gave you "+(th?th.en:fx.name)),s:"−"+BOX_G+" G"});buzz([20,40,30]);act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
 /* a new skin fades in over the old one, so the eye has a moment (the browser's view transition; a plain swap where
