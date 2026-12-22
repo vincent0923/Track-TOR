@@ -105,7 +105,6 @@ const SCREENS=[
   ["饮食页",'document.querySelector(\'.dock button[data-v="diet"]\').click()'],
   ["饮食某天",'daySheet(today())'],
   ["记饮食",'openDietEntryModal(today())'],
-  ["摄入与消耗",'openIntake()'],
   ["归档",'archSheet()'],
   ["统计页",'document.querySelector(\'.dock button[data-v="prog"]\').click()'],
   ["统计页（往下）",'scrollTo(0,document.body.scrollHeight)'],

@@ -615,61 +615,24 @@ function gapCardHtml(){const {from,to,days,gaps}=gapData();
   if(days.length>31){cols=[];for(let i=0;i<days.length;i+=7){const ch=gaps.slice(i,i+7).filter(g=>g!=null);cols.push({g:ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null,l:""})}}
   const cm=Math.max(300,...cols.filter(c=>c.g!=null).map(c=>Math.abs(c.g)));
   return '<section class="card gapcard" id="gapCard">'+gapHeadHtml()
-    +'<div class="gchart" data-act="intake" role="button" aria-label="'+T('摄入与消耗','Intake vs burn')+'">'+bricksHtml(cols.map(c=>({n:c.g==null?0:Math.max(1,Math.round(Math.abs(c.g)/cm*8)),c:c.g==null?"":(x=>c.pm?"color-mix(in srgb,"+x+" 50%,var(--card))":x)(c.g>=0?"var(--good)":"var(--bad)"),l:c.l})),true)+'</div>'
+    +'<div class="gchart" data-act="metric" data-k="dgap" data-r="'+(gapR&&gapR<7?7:gapR)+'" role="button" aria-label="'+T('热量盈缺','Calorie balance')+'">'+bricksHtml(cols.map(c=>({n:c.g==null?0:Math.max(1,Math.round(Math.abs(c.g)/cm*8)),c:c.g==null?"":(x=>c.pm?"color-mix(in srgb,"+x+" 50%,var(--card))":x)(c.g>=0?"var(--good)":"var(--bad)"),l:c.l})),true)+'</div>'
     +(days.length?'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(from)+'</span><span class="sp"></span><span>'+dayLabel(to)+'</span></div>':'')
     +'</section>'}
-/* the head of the gap card (and of the intake panel): the period, the total and its fat (7700 kcal a kg, from the
+/* the head of the gap card: the period, the total and its fat (7700 kcal a kg, from the
    calories alone: the scale moves with water and food too, so it doesn't grade the estimate); tap it for the next period */
-function gapHeadHtml(inSheet){const {from,to,days,known,sum}=gapData(),R=gapR;
+function gapHeadHtml(){const {from,to,days,known,sum}=gapData(),R=gapR;
   const label=(R?T('过去 '+R+' 日','Last '+R+' days'):T('有记录以来 '+days.length+' 日','Since the first log · '+days.length+' days'))+(known.length?(sum>=0?T(' · 总缺口',' · deficit'):T(' · 总盈余',' · surplus')):'');
-  return '<div class="row gaphead'+(inSheet?' ihead':'')+'" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 日',' · '+known.length+' logged'):'')+gestHtml(1)+'</p>'
+  return '<div class="row gaphead" data-act="gapr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'"><div class="sp"><p class="eyebrow">'+label+(known.length<days.length?T(' · 记了 '+known.length+' 日',' · '+known.length+' logged'):'')+gestHtml(1)+'</p>'
     +'<div class="big'+(known.length&&sum<0?' sur':'')+'" style="color:'+(known.length&&sum<0?"var(--bad)":"var(--good)")+'" aria-label="'+(sum>=0?T("缺口","deficit"):T("盈余","surplus"))+'">'+flapHtml(known.length?(sum>=0?"":"+")+fmt(Math.abs(sum)):"–")+'<small>kcal</small></div></div>'
     +(known.length?'<span class="pill gpill '+(sum>=0?"good":"bad")+'">'+(Math.abs(sum)/7700).toFixed(2)+T(' kg 脂肪',' kg fat')+'</span>':'')+'</div>'}
-/* per day over the same period (the days with a log): the average deficit or surplus, and the fat it comes to (7700 kcal a kg) */
-function gapAvgHtml(){const {known,sum}=gapData();if(!known.length)return "";const avg=sum/known.length,g=Math.abs(avg)/7.7,dn=avg>=0,sg=dn?"−":"+";
-  /* no words for deficit or surplus: the sign and the colour say it (green less, red more) */
-  const cell=(num,unit,say)=>'<p class="gavgn" aria-label="'+say+'">'+sg+num+'<small>'+unit+'</small></p>';
-  return '<p class="eyebrow">'+T('日均','A day')+'</p><div class="gavg'+(dn?'':' sur')+'">'+cell(fmt(Math.round(Math.abs(avg))),T('kcal/日','kcal/day'),dn?T('日均缺口','Daily deficit'):T('日均盈余','Daily surplus'))
-    +cell(fmt(Math.round(g)),T('克脂肪/日','g fat/day'),dn?T('日均减脂','Fat lost a day'):T('日均增脂','Fat gained a day'))+'</div>'}
 /* tap the head of the gap card to step through 7, 14, 30 days and since the first log (the figure turns over like a
-   split-flap board); hold the card for intake against burn, day by day, in a panel with the same periods */
-let gapHeld=0;
-function gapSet(r){gapR=r;clearTimeout(gapBack);if(r!==GAP_DEF)gapBack=setTimeout(()=>{gapR=GAP_DEF;if($("#ichart"))openIntake.redraw();flipSwap($("#gapCard"),gapCardHtml,gapBind)},20000)}
+   split-flap board); the bricks open the calorie balance panel over the same period */
+function gapSet(r){gapR=r;clearTimeout(gapBack);if(r!==GAP_DEF)gapBack=setTimeout(()=>{gapR=GAP_DEF;flipSwap($("#gapCard"),gapCardHtml,gapBind)},20000)}
 /* a window longer than the log goes back is skipped: 60 and 90 days only come once the first log is that old
    (the default 14 and all time are always there) */
 function gapOk(r){if(!r||r<=GAP_DEF)return true;const first=Object.keys(state.diet).sort()[0];return !!first&&dnum(today())-dnum(first)>=r}
-function gapNext(){let i=GAP_RANGES.indexOf(gapR);do i=(i+1)%GAP_RANGES.length;while(!gapOk(GAP_RANGES[i]));gapSet(GAP_RANGES[i]);if($("#ichart"))openIntake.redraw();flipSwap($("#gapCard"),gapCardHtml,gapBind);SFX.tap();buzz(6)}
+function gapNext(){let i=GAP_RANGES.indexOf(gapR);do i=(i+1)%GAP_RANGES.length;while(!gapOk(GAP_RANGES[i]));gapSet(GAP_RANGES[i]);flipSwap($("#gapCard"),gapCardHtml,gapBind);SFX.tap();buzz(6)}
 function gapBind(){}
-/* intake (ink) and burn (green) as two lines, the space between them a bar per day (green where burn was higher, a
-   deficit; red where intake was, a surplus), resting burn (BMR) dashed; drag across it to read a day */
-function intakeSvg(days,W,H){const L=34,R=10,TP=10,B=22,pts=days.map(d=>{const a=intakeOf(d);return {d,a,b:a==null?null:burnOfDate(d)}});
-  const vals=pts.flatMap(p=>[p.a,p.b]).filter(v=>v!=null);let lo=1200,hi=2600;if(vals.length){lo=Math.min(lo,Math.floor(Math.min(...vals)/200)*200);hi=Math.max(hi,Math.ceil(Math.max(...vals)/200)*200)}
-  const n=days.length,step=(W-L-R)/Math.max(1,n-1),x=i=>L+i*step,y=v=>TP+(hi-v)/(hi-lo)*(H-TP-B);let g="";
-  for(let v=lo;v<=hi;v+=(hi-lo>1600?400:200))g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v).toFixed(1)+'" y2="'+y(v).toFixed(1)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-5)+'" y="'+(y(v)+3.5).toFixed(1)+'" text-anchor="end">'+v+'</text>';
-  const lab=n<=14?2:n<=31?7:Math.ceil(n/5);days.forEach((d,i)=>{if((n-1-i)%lab===0)g+='<text x="'+x(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle">'+(+d.slice(5,7))+'.'+(+d.slice(8))+'</text>'});
-  const bw=Math.max(2,Math.min(10,step*.6));
-  pts.forEach((p,i)=>{if(p.a!=null&&p.b!=null){const t=Math.min(y(p.a),y(p.b)),h=Math.abs(y(p.a)-y(p.b));g+='<rect x="'+(x(i)-bw/2).toFixed(1)+'" y="'+t.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,h).toFixed(1)+'" rx="1.5" fill="'+(p.b>=p.a?"var(--good)":"var(--bad)")+'" fill-opacity=".3"/>'}});
-  /* a day's total is one number for the whole day, so the lines are steps: flat across each day (centred on its bar),
-     up or down where the next day starts, the turns rounded; a day with no number breaks the line */
-  const path=vals=>{const runs=[];let q=null;vals.forEach((v,i)=>{if(v==null){q=null;return}const a=Math.max(L,x(i)-step/2),b=Math.min(W-R,x(i)+step/2),yy=y(v);
-    if(!q)runs.push(q=[]);q.push([a,yy],[b,yy])});return runs.map(r=>roundPoly(r,5)).join("")};
-  g+='<path d="'+path(days.map(bmrOfDate))+'" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="4 3"/>';
-  g+='<path d="'+path(pts.map(p=>p.b))+'" fill="none" stroke="var(--good)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="'+path(pts.map(p=>p.a))+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
-  g+='<line class="ixh" x1="0" x2="0" y1="'+TP+'" y2="'+(H-B)+'" stroke="var(--ink)" stroke-opacity=".35" visibility="hidden"/>';
-  return {svg:'<svg class="isvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+T('摄入与消耗','Intake vs burn')+'" font-size="9" fill="var(--muted)">'+g+'</svg>',pts,x,step,L}}
-function openIntake(){const draw=()=>{const {days}=gapData(),ch=intakeSvg(days,340,210);
-    panelBack=openIntake;$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+T('摄入与消耗','Intake vs burn')+'</h3>'+PSHARE()+'</div>'
-      +gapHeadHtml(true)+gapAvgHtml()
-      +'<div class="chart ichart" id="ichart">'+ch.svg+'<span class="tip" id="itip"></span></div>'
-      +'<div class="u-mt8 legend"><span><i class="u-bg-ink"></i>'+T('摄入','Intake')+'</span><span><i class="u-bg-good"></i>'+T('消耗','Burn')+'</span><span><i class="u-bg-muted"></i>'+T('基础代谢','BMR')+'</span></div>';
-    const el=$("#ichart"),tip=$("#itip"),xh=el.querySelector(".ixh");
-    const show=e=>{const r=el.getBoundingClientRect(),sx=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*340,i=Math.max(0,Math.min(ch.pts.length-1,Math.round((sx-ch.L)/ch.step))),p=ch.pts[i];
-      xh.setAttribute("x1",ch.x(i));xh.setAttribute("x2",ch.x(i));xh.setAttribute("visibility","visible");const gp=p.a!=null&&p.b!=null?p.b-p.a:null;
-      tip.textContent=dayLabel(p.d)+'  '+T('摄入 ','In ')+(p.a!=null?fmt(Math.round(p.a)):"–")+' · '+T('消耗 ','Burn ')+(p.b!=null?fmt(Math.round(p.b)):"–")+(gp==null?'':' · '+(gp>=0?T('缺口 ','Deficit '):T('盈余 ','Surplus '))+fmt(Math.abs(Math.round(gp))));
-      tip.style.left=Math.max(70,Math.min(r.width-70,ch.x(i)/340*r.width))+"px";tip.classList.add("on")};
-    el.addEventListener("pointerdown",show);el.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")show(e)});
-    el.addEventListener("pointerup",()=>setTimeout(()=>{tip.classList.remove("on");xh.setAttribute("visibility","hidden")},1400))};
-  openSheet("");draw();openIntake.redraw=draw}
 /* food table: opening Diet pulls it quietly (not again within half a minute); pulling the page down pulls it now */
 function syncSpin(on){$("#syncDot").classList.toggle("spin",on)}
 async function dietPull(manual,quiet){let st={};try{st=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"{}")||{}}catch(e){}
@@ -794,8 +757,8 @@ async function panelCanvas(root,priv){const body=root||$("#sheetBody"),panel=roo
   const rcs=getComputedStyle(document.documentElement),cv=v=>rcs.getPropertyValue(v).trim();
   const skip=el=>{if(!el)return true;if(priv&&el.closest&&el.closest("[data-priv]"))return true;const b=el.closest('button,.mini,.hwhy,[hidden],.mcur,.mdot,.tip:not(.on)');return b&&!(b.matches("button[data-pshow]")&&!b.closest(".mini,.hwhy,[hidden]"))||!el.getClientRects().length||getComputedStyle(el).visibility==="hidden"};
   const X=x=>pad+(x-O.left)*k,Y=y=>pad+(y-O.top)*k;let bottom=0;const ops=[];
-  body.querySelectorAll(".pill,.cycband,.legend i,i.kd").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.fillStyle=cs.backgroundColor;c.beginPath();c.roundRect(X(r.left),Y(r.top),r.width*k,r.height*k,(parseFloat(cs.borderTopLeftRadius)||0)*k);c.fill()});bottom=Math.max(bottom,Y(r.bottom))});
-  const imgs=[...body.querySelectorAll(".chart svg,.mchart svg,.ichart svg,.tchart svg,.ring>svg")].filter(e=>!skip(e)).map(svg=>{const r=svg.getBoundingClientRect(),cl=svg.cloneNode(true);
+  body.querySelectorAll(".pill,.cycband,i.kd").forEach(e=>{if(skip(e))return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);ops.push(c=>{c.fillStyle=cs.backgroundColor;c.beginPath();c.roundRect(X(r.left),Y(r.top),r.width*k,r.height*k,(parseFloat(cs.borderTopLeftRadius)||0)*k);c.fill()});bottom=Math.max(bottom,Y(r.bottom))});
+  const imgs=[...body.querySelectorAll(".chart svg,.mchart svg,.tchart svg,.ring>svg")].filter(e=>!skip(e)).map(svg=>{const r=svg.getBoundingClientRect(),cl=svg.cloneNode(true);
     cl.setAttribute("width",r.width);cl.setAttribute("height",r.height);const sc=getComputedStyle(svg),col=sc.color,cv=v=>sc.getPropertyValue(v).trim();
     /* what the styles paint (fills and strokes set in css, not in the svg) goes into the copy, which has no stylesheet */
     const os=[svg,...svg.querySelectorAll("*")],cs=[cl,...cl.querySelectorAll("*")];os.forEach((o,i)=>{const q=getComputedStyle(o),c=cs[i];if(!c||!c.style)return;["fill","stroke","stroke-width","stroke-dasharray","stroke-dashoffset","stroke-linecap","opacity","fill-opacity","stroke-opacity"].forEach(k=>{const v=q.getPropertyValue(k);if(v)c.style.setProperty(k,v)})});
@@ -1152,7 +1115,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
    what answers a hold or a drag of its own: a hold key, a ring or chip bound with holdBind, the bricks, a chart to
    scrub, a card stack's peek, a field */
 /* a hold that tidies the cards starts only on a card's blank parts: never on a key or anything else that does something */
-function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],button,a,[role=button],[role=switch],[role=tab],input,select,textarea,label,.bricks,.fs-peek,.chart,.mchart,.ichart'))return false}return true}
+function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],button,a,[role=button],[role=switch],[role=tab],input,select,textarea,label,.bricks,.fs-peek,.chart,.mchart'))return false}return true}
 /* the hold itself: a long hold (HOLD_LONG_MS, a second) still, so a short hold never starts arranging by accident. The browser's own long press (text selection, its menu) is kept off the
    cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or lifted */
 function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();buzz(18);SFX.tap();fsEatClick();fire()},HOLD_LONG_MS);
@@ -1806,7 +1769,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="bfr"){SFX.tap();buzz(6);bfStep()}
   else if(a==="eta"){if(tileEdit)return;etaN=14;etaSheet()}
   else if(a==="etan"){etaStep();SFX.tap();buzz(6);etaSheet()}
-  else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=mk&&mk.all?0:30;if(!mRangeOk(mk,chartRange))chartRange=0;metricSheet(b.dataset.k)}
+  else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=b.dataset.r!=null?+b.dataset.r:mk&&mk.all?0:30;if(!mRangeOk(mk,chartRange))chartRange=0;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
     if(typeof syncing!=="undefined"&&syncing||p1Syncing)return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
@@ -1815,8 +1778,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="aishot"){if(typeof aiPick==="function")aiPick(b.dataset.cam==="1",b.dataset.d,()=>closeSheet())}
   else if(a==="mainv"){if(tileEdit)return;mainView=(mainView+1)%MAIN_VIEWS.length;try{localStorage.setItem(PK+"mainr",String(mainView))}catch(err){}SFX.tap();buzz(6);const t=$('.tile[data-k="pull"]');if(t)flipSwap(t.querySelector(".mcard"),mainCardHtml)}
   else if(a==="mrange"){let i=M_RANGES.indexOf(chartRange);do i=(i+1)%M_RANGES.length;while(!mRangeOk(metricSheet.m,M_RANGES[i]));chartRange=M_RANGES[i];SFX.tap();buzz(6);metricSheet.redraw()}
-  else if(a==="gapr"){if(Date.now()-gapHeld<800)return;gapNext()}
-  else if(a==="intake")openIntake();
+  else if(a==="gapr"){gapNext()}
   else if(a==="ringnext"){if(Date.now()-ringHeld<800)return;if(pairStale())pairSync();const i=RING.findIndex(r=>r.k===ringK());try{localStorage.setItem(PK+"ring",RING[(i+1)%RING.length].k)}catch(err){}SFX.tap();buzz(6);ringSwap()}
   else if(a==="arrhide"){e.stopPropagation();const id=b.dataset.arr,c=arrCfg(id);if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);arrSave(id,c);SFX.tap();ARR[id].render()}
   else if(a==="arradd"){const id=b.dataset.arr,{hidden}=arrList(id);openSheet('<div class="sh-h"><h3>'+T('加回卡片','Add a card back')+'</h3></div><div class="setlist">'+hidden.map(m=>'<button class="opt" data-act="arrshow" data-arr="'+id+'" data-k="'+m.k+'"><span class="sp">'+T(m.zh,m.en)+'</span>'+ICON.plus+'</button>').join("")+'</div>')}

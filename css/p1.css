@@ -109,9 +109,6 @@ h1,h2,h3,p{margin:0}
 @keyframes stripes{to{background-position:17px 0}}
 
 /* diet */
-.legend{display:flex;gap:12px;margin-top:8px;font-size:12px;font-weight:600;color:var(--muted)}
-.legend span{display:inline-flex;align-items:center;gap:4px}
-.legend i{width:8px;height:8px;border-radius:50%}
 .dl{display:grid}
 .dl button{display:flex;align-items:center;gap:8px;padding:12px 2px;border-top:1px solid var(--line);text-align:left;width:100%}
 .dl button:first-child{border-top:0}
@@ -1248,16 +1245,10 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 /* the gap card's head switches the period; the intake panel's chart */
 .gaphead{cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:12px;transition:transform .2s var(--spring)}
 .gaphead:active{transform:scale(.97)}
-.ichart{position:relative}.ichart .isvg{display:block;width:100%;height:auto;overflow:visible;touch-action:none}
-.ihead{margin-bottom:12px}
-.gavg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px}
-:root .gavg .gavgn{color:var(--good)}:root .gavg.sur .gavgn{color:var(--bad)}
 :root .gaphead .big{color:var(--good)}
 :root .gaphead .big.sur,:root .mhead .big.sur{color:var(--bad)}
 :root .dring .rl b.sur{color:var(--bad)}
 :root .tile .tv.sur{color:var(--bad)}
-.gavgn{margin:2px 0 0;font-family:var(--num);font-weight:700;font-size:24px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.gavgn small{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:4px}
 /* the Diet page's cards: tap Today for its log; the ring steps through what it shows; a hold arranges the cards */
 .dtoday{cursor:pointer;border-radius:12px;-webkit-user-select:none;user-select:none}
 .dtoday:active{opacity:.7}
@@ -1728,7 +1719,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .u-grow{flex:1!important}.u-g8{gap:8px!important}.u-ai-s{align-items:flex-start!important}.u-ai-e{align-items:flex-end!important}.u-ai-c{align-items:center!important}
 .u-jc-sb{justify-content:space-between!important}.u-jc-e{justify-content:flex-end!important}.u-span{grid-column:1 / -1!important}.u-gc1{grid-template-columns:1fr!important}
 .u-h18{height:18px!important}.u-mh34{min-height:34px!important}
-.u-bg-ink{background:var(--ink)!important}.u-bg-good{background:var(--good)!important}.u-bg-muted{background:var(--muted)!important}.u-bg-pull{background:var(--pull)!important}.u-o5{opacity:.5!important}
+.u-bg-pull{background:var(--pull)!important}.u-o5{opacity:.5!important}
 .u-c-good{color:var(--good)!important}.u-c-bad{color:var(--bad)!important}
 .u-b48{height:48px!important;font-size:15px!important;width:100%!important}.u-bauto{width:auto!important;padding:0 16px!important}
 .u-bsm{padding:4px 8px!important;font-size:12px!important}.u-bdel{color:var(--push)!important;border-color:var(--push)!important;padding:8px 12px!important}
