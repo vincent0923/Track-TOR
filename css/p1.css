@@ -1309,8 +1309,8 @@ label:has(>select),.field:has(select){cursor:pointer}
 /* while arranging, a stacked tile is held as a whole: its cards don't swipe */
 .bento.editing .tile .fstack{pointer-events:none}
 .mfoot{margin-top:16px;gap:8px;align-items:center;flex-wrap:nowrap}
-@media(max-width:359px){.mfoot{gap:4px}}
 .mfoot .pill{flex:none}
+@media(max-width:359px){.mfoot{gap:4px}.mfoot .pill{padding:4px}}
 .mfoot>button{flex:none}
 
 .mcard .mview{cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:8px}
