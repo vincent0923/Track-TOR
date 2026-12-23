@@ -882,28 +882,28 @@ img.brand{width:22px;height:22px;flex:none;border-radius:8px;filter:none!importa
 .eyebrow img.brand{width:18px;height:18px;border-radius:4px}
 
 .shimg{display:block;width:100%;max-height:46dvh;object-fit:contain;border-radius:16px;box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
-/* easter egg: the brick charts (calories, the main exercise) move with the music (a gentle wave across the columns) and glow faintly in the cover's colour */
-html.groove .bricks .bks{animation:grooveBeat var(--beat,.52s) cubic-bezier(.2,.7,.3,1) infinite;animation-delay:calc(var(--bd,0s) - var(--i,0) * 30ms);transform-origin:bottom;will-change:transform}
-/* the song's colour glows around each brick's edge; the brick keeps its own colour and the theme's look */
-html.groove .bricks .bks i{position:relative}
-html.groove .bricks .bks i:not(.ghost)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 7px color-mix(in srgb,var(--alb,var(--ac)) 55%,transparent)}
-/* one bounce per beat: up on the beat, settling before the next; louder songs bounce a little higher */
-/* plain numbers in the keyframes (a var() there keeps the animation off the GPU and restyles the page every frame);
-   the song's energy picks one of three strengths (html[data-amp]) */
-@keyframes grooveBeat{0%{transform:translateY(-2.4px) scaleY(1.024)}55%,100%{transform:none}}
-@keyframes grooveBeatLo{0%{transform:translateY(-1.7px) scaleY(1.012)}55%,100%{transform:none}}
-@keyframes grooveBeatHi{0%{transform:translateY(-3.4px) scaleY(1.04)}55%,100%{transform:none}}
+/* easter egg: the brick charts (calories, the main exercise), the days trained and today, and the start key bounce once a
+   beat: up on the beat, settling in half of it. Made to cost little: every bounce is drawn in steps of a sixteenth of a
+   beat (about 30 a second; it moves 2–3 px, more can't be seen) and every start is a whole number of those steps, so all
+   the pieces change on the same few screens and nothing is redrawn till the next beat. Plain numbers in the keyframes (a
+   var() there keeps the animation off the GPU); the song's energy picks one of three strengths (html[data-amp]) */
+html.groove .bricks .bks,html.groove .cal .dd:is(.trn,.xo,.today) b,html.groove .hero .hgo{--gs:calc(var(--beat,.52s) / 16);animation:grooveBeat var(--beat,.52s) step-end infinite;animation-delay:calc(var(--bd,0s) - var(--w,0) * var(--gs));will-change:transform}
+html.groove .bricks .bks{transform-origin:bottom}
 html.groove[data-amp="lo"] .bricks .bks{animation-name:grooveBeatLo}
 html.groove[data-amp="hi"] .bricks .bks{animation-name:grooveBeatHi}
+html.groove .cal .dd:is(.trn,.xo,.today) b{animation-name:grooveDay}
+html.groove .cal .dd:is(.trn,.xo,.today):nth-child(3n+1) b{--w:1}
+html.groove .cal .dd:is(.trn,.xo,.today):nth-child(3n+2) b{--w:2}
+html.groove .hero .hgo{animation-name:grooveKey}
+@keyframes grooveBeat{0%{transform:translateY(-2.40px) scaleY(1.0240)}6.25%{transform:translateY(-1.74px) scaleY(1.0174)}12.5%{transform:translateY(-1.20px) scaleY(1.0120)}18.75%{transform:translateY(-0.78px) scaleY(1.0078)}25%{transform:translateY(-0.45px) scaleY(1.0045)}31.25%{transform:translateY(-0.23px) scaleY(1.0023)}37.5%{transform:translateY(-0.09px) scaleY(1.0009)}43.75%{transform:translateY(-0.02px) scaleY(1.0002)}50%,100%{transform:none}}
+@keyframes grooveBeatLo{0%{transform:translateY(-1.70px) scaleY(1.0120)}6.25%{transform:translateY(-1.23px) scaleY(1.0087)}12.5%{transform:translateY(-0.85px) scaleY(1.0060)}18.75%{transform:translateY(-0.55px) scaleY(1.0039)}25%{transform:translateY(-0.32px) scaleY(1.0023)}31.25%{transform:translateY(-0.16px) scaleY(1.0011)}37.5%{transform:translateY(-0.06px) scaleY(1.0004)}43.75%{transform:translateY(-0.01px) scaleY(1.0001)}50%,100%{transform:none}}
+@keyframes grooveBeatHi{0%{transform:translateY(-3.40px) scaleY(1.0400)}6.25%{transform:translateY(-2.47px) scaleY(1.0290)}12.5%{transform:translateY(-1.70px) scaleY(1.0201)}18.75%{transform:translateY(-1.10px) scaleY(1.0129)}25%{transform:translateY(-0.64px) scaleY(1.0076)}31.25%{transform:translateY(-0.32px) scaleY(1.0038)}37.5%{transform:translateY(-0.12px) scaleY(1.0014)}43.75%{transform:translateY(-0.02px) scaleY(1.0003)}50%,100%{transform:none}}
+@keyframes grooveDay{0%{transform:translateY(-1.50px) scale(1.0360)}6.25%{transform:translateY(-1.09px) scale(1.0261)}12.5%{transform:translateY(-0.75px) scale(1.0180)}18.75%{transform:translateY(-0.49px) scale(1.0117)}25%{transform:translateY(-0.28px) scale(1.0068)}31.25%{transform:translateY(-0.14px) scale(1.0034)}37.5%{transform:translateY(-0.05px) scale(1.0013)}43.75%{transform:translateY(-0.01px) scale(1.0002)}50%,100%{transform:none}}
+@keyframes grooveKey{0%{transform:scale(1.0240)}6.25%{transform:scale(1.0174)}12.5%{transform:scale(1.0120)}18.75%{transform:scale(1.0078)}25%{transform:scale(1.0045)}31.25%{transform:scale(1.0023)}37.5%{transform:scale(1.0009)}43.75%{transform:scale(1.0002)}50%,100%{transform:none}}
 /* the playlist button and the round × take the skin's ghost button and round key; only their shape is fixed */
 .sp-plbtn.btn{width:auto!important;height:48px!important;padding:0 16px 0 16px!important;--btn-radius:999px!important;font-size:15px}
 .sp-x.circ{width:48px!important;height:48px!important;--circ-radius:50%!important}
 .sp-x.circ svg{width:20px;height:20px}
-/* the same easter egg on the calendar: only the days trained and today keep the beat; rest days stay still */
-html.groove .cal .dd.trn b,html.groove .cal .dd.xo b,html.groove .cal .dd.today b{animation:grooveDay var(--beat,.52s) cubic-bezier(.2,.7,.3,1) infinite;animation-delay:var(--bd,0s);will-change:transform}
-html.groove .cal .dd:is(.trn,.xo,.today):nth-child(3n+1) b{animation-delay:calc(var(--bd,0s) - 40ms)}
-html.groove .cal .dd:is(.trn,.xo,.today):nth-child(3n+2) b{animation-delay:calc(var(--bd,0s) - 80ms)}
-@keyframes grooveDay{0%{transform:translateY(-1.5px) scale(1.036)}55%,100%{transform:none}}
 /* an open panel puts what's behind it out of focus: one blur on the page layers (no backdrop-filter, which phones
    redo on every frame) */
 /* the blur comes in three steps, not every frame: each new radius redoes the blur over the whole screen, which on a phone
@@ -923,9 +923,6 @@ html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
 #dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) left top/100% 100% no-repeat;display:none}
 html.snap #dimShot{display:block}
 html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot){visibility:hidden;filter:none!important}
-/* …and the start key: a soft swell and a glow in the cover's colour (scale/filter, so the skins' own transforms stay) */
-html.groove .hero .hgo{animation:grooveKey calc(var(--beat,.52s) * 2) ease-in-out infinite;animation-delay:var(--bd,0s);will-change:transform}
-@keyframes grooveKey{0%,50%{transform:scale(1.024)}25%,75%,100%{transform:none}}
 /* the big player card (training page, calendar folded): cover on the left, title over previous / play / next */
 .mp-p{display:none}
 .mini-pl{transition:transform .4s var(--spring),height .45s var(--spring),border-radius .45s var(--spring),padding .45s var(--spring)}

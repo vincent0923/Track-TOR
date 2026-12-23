@@ -212,27 +212,30 @@ function frStep(d){const c=FR.ch||frLast();FR.want=true;
 function frCmd(kind){const a=frAudio();if(kind==="chprev"||kind==="chnext"){const c=FR.ch||frLast(),i=FR_CH.indexOf(c),n=FR_CH.length;frPlay(FR_CH[(i+(kind==="chnext"?1:-1)+n)%n]);return}if(kind==="toggle"){if(!FR.ch||!a.src){frPlay(frLast());return}if(a.paused){FR.want=true;a.play().catch(()=>{})}else{FR.want=false;a.pause()}return}
   if(kind==="next"||kind==="prev"){frStep(kind==="next"?1:-1);return}}
 /* the music groove from what actually plays: the sound goes through an analyser (only while the groove effect is on),
-   the low end's energy is watched for kicks, and every two seconds the last eight seconds are autocorrelated for a
+   the low end's energy is watched for kicks 40 times a second, and every two seconds the last eight seconds are autocorrelated for a
    tempo between 70 and 180 BPM; tempo, loudness and where the last kick fell go into SP_BPM under the playing id, which
-   spBeat already turns into the page's beat */
-const FB={ctx:null,an:null,buf:null,env:[],t0:0,last:0,id:null,raf:0,calc:0,lv:0};
-function frBeatReset(id){FB.id=id;FB.env=[];FB.t0=0;if(SP.st)SP.st.id=id;delete SP_BPM[id]}
+   spBeat already turns into the page's beat. Once two answers in a row agree it rests 10 s, then listens again */
+const FB={ctx:null,an:null,buf:null,env:[],t0:0,last:0,id:null,tm:0,rest:0,ok:0,calc:0,lv:0};
+function frBeatReset(id){FB.id=id;FB.env=[];FB.t0=0;FB.rest=FB.ok=0;if(SP.st)SP.st.id=id;delete SP_BPM[id]}
 function frBeatOn(){frAudio();if(FB.ctx||(typeof grooveOn==="function"&&!grooveOn()))return;try{const C=window.AudioContext||window.webkitAudioContext,ctx=FB.ctx=new C();
     const src=ctx.createMediaElementSource(FR.a),an=FB.an=ctx.createAnalyser();an.fftSize=1024;an.smoothingTimeConstant=0;src.connect(an);an.connect(ctx.destination);FB.buf=new Uint8Array(an.frequencyBinCount)}catch(e){FB.ctx=null;return}
   const lowBins=Math.max(2,Math.round(150/(FB.ctx.sampleRate/1024)));
   /* only while the radio plays and the page shows: paused or hidden the loop stops, and playing or coming back starts it again */
-  const tick=()=>{if(!FR.a||FR.a.paused||document.hidden){FB.raf=0;return}FB.raf=requestAnimationFrame(tick);FB.an.getByteFrequencyData(FB.buf);
-    let e=0;for(let i=1;i<=lowBins;i++)e+=FB.buf[i];e/=lowBins*255;const now=FR.a.currentTime;FB.env.push([now,e]);while(FB.env.length&&now-FB.env[0][0]>8)FB.env.shift();FB.lv=FB.lv*.98+e*.02;
+  const tick=()=>{FB.tm=0;if(!FR.a||FR.a.paused||document.hidden||!grooveOn())return;const rest=FB.rest-performance.now();if(rest>0){FB.tm=setTimeout(tick,rest);return}FB.tm=setTimeout(tick,25);FB.an.getByteFrequencyData(FB.buf);
+    let e=0;for(let i=1;i<=lowBins;i++)e+=FB.buf[i];e/=lowBins*255;const now=FR.a.currentTime,E=FB.env;if(E.length&&(now<E[E.length-1][0]||now-E[E.length-1][0]>.5))E.length=0;FB.env.push([now,e]);while(FB.env.length&&now-FB.env[0][0]>8)FB.env.shift();FB.lv=FB.lv*.98+e*.02;
     if(performance.now()-FB.calc>2000&&FB.env.length>200){FB.calc=performance.now();frTempo()}};
-  const go=()=>{if(!FB.raf)tick()};FR.a.addEventListener("play",go);FR.a.addEventListener("playing",go);document.addEventListener("visibilitychange",go);
+  const go=FB.go=()=>{if(!FB.tm)tick()};FR.a.addEventListener("play",go);FR.a.addEventListener("playing",go);document.addEventListener("visibilitychange",go);
   if(FB.ctx.state==="suspended")FB.ctx.resume();tick()}
 function frTempo(){const E=FB.env,n=E.length,dt=(E[n-1][0]-E[0][0])/(n-1);if(!(dt>0))return;
   /* onset strength: how much the energy rises over its recent average */
   const on=[];let avg=E[0][1];for(let i=0;i<n;i++){avg=avg*.9+E[i][1]*.1;on.push(Math.max(0,E[i][1]-avg))}
   let best=0,bl=0;for(let bpm=70;bpm<=180;bpm+=1){const lag=Math.round(60/bpm/dt);if(lag<2||lag>=n/2)continue;let s=0;for(let i=lag;i<n;i++)s+=on[i]*on[i-lag];s/=(n-lag);if(s>best){best=s;bl=bpm}}
+  /* finer: the same over four beats, between the samples, within 4% of it */
+  if(bl){let b4=0,f=bl;for(let q=bl*.96;q<=bl*1.04;q+=.25){const L=240/q/dt,k=Math.floor(L),w=L-k;if(k+1>=n*.7)continue;let s=0;for(let i=k+1;i<n;i++)s+=on[i]*(on[i-k]*(1-w)+on[i-k-1]*w);s/=n-k-1;if(s>b4){b4=s;f=q}}bl=f}
   if(!bl||best<1e-5)return;let pk=0,pt=E[n-1][0];for(let i=Math.max(0,n-Math.round(60/bl/dt)*2);i<n;i++)if(on[i]>pk){pk=on[i];pt=E[i][0]}
   const id=FB.id;if(!id||!SP.st||SP.st.id!==id)return;const old=SP_BPM[id];
-  SP_BPM[id]={t:old?old.t*.6+bl*.4:bl,e:Math.min(1,FB.lv*2.2),ph:pt};spBeat.last=null;spGroove()}
+  const same=old&&Math.abs(old.t-bl)<old.t*.02;SP_BPM[id]={t:same?old.t*.6+bl*.4:bl,e:Math.min(1,FB.lv*2.2),ph:pt};
+  FB.ok=same?FB.ok+1:0;if(FB.ok>=2){FB.ok=0;FB.rest=performance.now()+10000}if(!same)spBeat.last=null;spGroove()}
 
 /* a station that fails, or hasn't made a sound 10 s after it was picked, gives way to the next one by itself; after
    every station has failed in a row it stops trying */
@@ -271,8 +274,7 @@ const SRC_I={radio:'<svg viewBox="-1.5 -1.5 27 27" overflow="visible" fill="none
 function srcMark(big){const k=big?' big':'';if(SP.sys)return '<i class="mp-src'+k+'">'+sysMark()+'</i>';if(SP.free)return '<i class="mp-src bare'+k+'">'+SRC_I.radio+'</i>';
   return '<i class="mp-src'+k+'">'+(typeof BRAND!=="undefined"?BRAND.sp:'')+'</i>'}
 const spArt=(s,cls)=>{const c=SP.free&&s?(FR.ch||frLast()):null;return '<span class="'+cls+'"'+(c?frLayers(c,s.art):s&&s.art?' style="background-image:url(\''+esc(s.art)+'\')"':'')+'>'+(c||s&&s.art?'':SPI.note)+'</span>'};
-/* easter egg: while music plays, the calorie bricks sway a little and pick up a faint glow in the cover's colours */
-let spAlbArt="";
+/* easter egg: while music plays, the bricks, the days trained and the start key bounce on the beat (css html.groove) */
 /* the beat: each song's tempo and energy from ReccoBeats (free, no key; Spotify no longer gives new apps audio features),
    looked up by the Spotify track id; the moves then land on the song's beats, timed from where it is playing now */
 const SP_BPM={};
@@ -287,10 +289,7 @@ function spBeat(){const de=document.documentElement,s=SP.st,b=s&&SP_BPM[s.id];if
   de.style.setProperty("--beat",beat.toFixed(3)+"s");de.style.setProperty("--bd",(-(pos%beat)).toFixed(3)+"s");de.dataset.amp=b.e<.45?"lo":b.e>.75?"hi":"mid"}
 function spGroove(){const de=document.documentElement,s=SP.st,on=!!(s&&s.playing)&&!document.hidden&&(typeof grooveOn!=="function"||grooveOn())&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
   de.classList.toggle("groove",on);if(on&&s.id){if(SP.free)spBeat();else if(SP_BPM[s.id]===undefined)spTempo(s.id).then(spBeat);else spBeat()}
-  if(!on||!s.art||s.art===spAlbArt)return;spAlbArt=s.art;
-  const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=12;const x=c.getContext("2d");x.drawImage(im,0,0,12,12);
-    const d=x.getImageData(0,0,12,12).data;let best=null,bs=-1;for(let k=0;k<d.length;k+=4){const r=d[k],g=d[k+1],b=d[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,sc=sat*(mx/255);if(sc>bs){bs=sc;best=[r,g,b]}}
-    if(best)de.style.setProperty("--alb","rgb("+best.join(",")+")")}catch(e){}};im.src=s.art}
+  if(on&&SP.free&&FB.go)FB.go()}
 /* in the App, while bG itself plays (Spotify inside bG, the free radio), a native media session takes the headphone
    keys (MediaPlugin own); the phone's player mode leaves them to that player */
 const SPO={k:"",bound:0};

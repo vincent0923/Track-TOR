@@ -536,7 +536,8 @@ function bricksSay(cols){return cols.map(c=>{const l=String(c.l||"").replace(/<[
    of a column is then a half one (c.h), so 9 and 10 at two a brick don't stand the same height. c.bare: a column of 0
    shows nothing (no grey stand-in brick) */
 function brickN(v,unit){if(!(v>0))return {n:0,h:0};const q=Math.max(.5,Math.round(v/unit*2)/2),f=Math.floor(q);return {n:f+(q>f?1:0),h:q>f?1:0}}
-function bricksHtml(cols,still){return '<div class="bricks'+(still?' still':'')+'" role="img" aria-label="'+esc(bricksSay(cols))+'" style="--cols:'+cols.length+'">'+cols.map((c,i)=>'<div class="bk" aria-hidden="true" data-i="'+i+'"'+(c.t?' data-t="'+esc(c.t)+'"':'')+' style="--i:'+i+';--c:'+(c.c||'var(--ac)')+'"><div class="bks">'
+/* --w: how many steps ahead of the beat a column goes (0–3), the wave of the music groove (css html.groove) */
+function bricksHtml(cols,still){return '<div class="bricks'+(still?' still':'')+'" role="img" aria-label="'+esc(bricksSay(cols))+'" style="--cols:'+cols.length+'">'+cols.map((c,i)=>'<div class="bk" aria-hidden="true" data-i="'+i+'"'+(c.t?' data-t="'+esc(c.t)+'"':'')+' style="--i:'+i+';--w:'+Math.round(i/Math.max(1,cols.length-1)*3)+';--c:'+(c.c||'var(--ac)')+'"><div class="bks">'
   +(c.n?Array.from({length:c.n},(_,j)=>'<i'+(c.h&&j===c.n-1?' class="half"':'')+' style="--j:'+j+';--d:'+(i*16+j*26)+'ms"></i>').join(""):c.bare?'':'<i class="ghost"></i>')+'</div><span class="bl">'+(c.l||'&nbsp;')+'</span></div>').join("")+'</div>'}
 (function(){let box=null,last=null,hits=0,tm=0;
   const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),col=el&&el.closest(".bk");if(!col||col===last||!box||!box.contains(col))return;last=col;hits++;
