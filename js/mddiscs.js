@@ -1,0 +1,101 @@
+/* 薄g · MDFlow's MiniDiscs, and which one goes with a song. The one list for the App's page (js/mdflow.js) and the
+   home-screen widget (MdPick.kt reads MD_SHELLS out of this very file), so a disc added here is in both; its picture is
+   img/mdflow/<id>.webp, its label colour is in css/mdflow.css.
+   The choice below is worked out the same way in MdPick.kt, step for step: change one, change the other. It depends only
+   on the song (title|artist) and its cover, never on chance, so a song has the same disc in the App and on the widget.
+   MD_SHELLS is plain JSON (one disc a line): neu a clear or grey shell, bw the black and white one, h hue, l lightness,
+   s how colourful, light 1 pale / 2 white */
+const MD_SHELLS = {
+  "cobalt": {"neu": 0, "h": 226, "l": 34, "s": 0.68, "light": 0},
+  "smoke": {"neu": 1, "h": 220, "l": 36, "s": 0.08, "light": 0},
+  "amber": {"neu": 0, "h": 26, "l": 52, "s": 0.7, "light": 0},
+  "clear": {"neu": 1, "h": 210, "l": 55, "s": 0.08, "light": 1},
+  "mint": {"neu": 0, "h": 165, "l": 64, "s": 0.46, "light": 1},
+  "sony80": {"neu": 1, "h": 215, "l": 70, "s": 0.07, "light": 1},
+  "sonyes": {"neu": 1, "h": 45, "l": 86, "s": 0.06, "light": 2},
+  "victor": {"neu": 0, "h": 206, "l": 58, "s": 0.64, "light": 0},
+  "axia": {"neu": 1, "h": 220, "l": 22, "s": 0.08, "light": 0},
+  "himd": {"neu": 0, "h": 218, "l": 40, "s": 0.72, "light": 0},
+  "crimson": {"neu": 0, "h": 356, "l": 42, "s": 0.7, "light": 0},
+  "sailor": {"neu": 0, "h": 335, "l": 70, "s": 0.36, "light": 1},
+  "butterfly": {"neu": 0, "h": 198, "l": 44, "s": 0.68, "light": 0},
+  "emerald": {"neu": 0, "h": 142, "l": 44, "s": 0.65, "light": 0},
+  "bronze": {"neu": 0, "h": 32, "l": 34, "s": 0.42, "light": 0},
+  "obsidian": {"neu": 1, "h": 240, "l": 11, "s": 0.06, "light": 0},
+  "gold": {"neu": 0, "h": 46, "l": 64, "s": 0.56, "light": 1},
+  "violet": {"neu": 0, "h": 274, "l": 46, "s": 0.58, "light": 0},
+  "teal": {"neu": 0, "h": 182, "l": 36, "s": 0.56, "light": 0},
+  "skyline": {"neu": 0, "h": 196, "l": 55, "s": 0.8, "light": 1},
+  "bridge": {"neu": 0, "h": 64, "l": 55, "s": 0.7, "light": 1},
+  "dusk": {"neu": 0, "h": 284, "l": 28, "s": 0.5, "light": 0},
+  "signal": {"neu": 1, "bw": 1, "h": 0, "l": 55, "s": 0.03, "light": 1},
+  "tangerine": {"neu": 0, "h": 36, "l": 50, "s": 0.85, "light": 1},
+  "lemon": {"neu": 0, "h": 52, "l": 52, "s": 0.9, "light": 1},
+  "magenta": {"neu": 0, "h": 330, "l": 52, "s": 0.85, "light": 1},
+  "scarlet": {"neu": 0, "h": 4, "l": 40, "s": 0.75, "light": 0},
+  "lime": {"neu": 0, "h": 98, "l": 42, "s": 0.75, "light": 1}
+};
+
+function mdHash(s){
+  let h = 2166136261;
+  const str = String(s || "");
+  for(let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+/* one of a few discs for a song: each gets a number from the song and its own name, the highest wins (so a disc more or
+   less in the running doesn't change the others' chances, or a song's disc) */
+function mdOneOf(ids, seed){
+  let best = ids[0], bh = -1;
+  for(const id of ids){
+    let h = mdHash(seed + "#" + id); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = (h ^ (h >>> 13)) >>> 0;
+    if(h > bh || (h === bh && id < best)){ bh = h; best = id; }
+  }
+  return best;
+}
+/* a cover's colour from 128 × 128 pixels (r, g, b, a), averaged down to 16 × 16: vivid pixels and the top and bottom
+   bands count for more; { r, g, b, h, covL, chroma, avgS, bw } */
+function mdCoverFeat(px){
+  let sumL = 0, sumL2 = 0, sumS = 0, dark = 0, light = 0, wr = 0, wg = 0, wb = 0, ws = 0, mr = 0, mg = 0, mb = 0;
+  for(let row = 0; row < 16; row++) for(let col = 0; col < 16; col++){
+    let R = 0, G = 0, B = 0;
+    for(let y = 0; y < 8; y++) for(let x = 0; x < 8; x++){ const i = ((row * 8 + y) * 128 + col * 8 + x) * 4; R += px[i]; G += px[i + 1]; B += px[i + 2]; }
+    R /= 64; G /= 64; B /= 64;
+    const mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = .299 * R + .587 * G + .114 * B, s = mx > 24 ? (mx - mn) / mx : 0;
+    sumL += l; sumL2 += l * l; sumS += s; if(l < 65) dark++; if(l > 190) light++;
+    mr += R; mg += G; mb += B;
+    const w = (.25 + s * s * 1.9) * (row <= 2 || row >= 13 ? 1.35 : 1);
+    wr += R * w; wg += G * w; wb += B * w; ws += w;
+  }
+  const n = 256, avgL = sumL / n, avgS = sumS / n, lStd = Math.sqrt(Math.max(0, sumL2 / n - avgL * avgL)), dF = dark / n, lF = light / n;
+  const bw = (dF >= .16 && lF >= .16) || (lStd >= 66 && dF >= .10 && lF >= .10), bl = Math.max(0, Math.min(1, (avgS - .10) / .12));
+  const r = mr / n * (1 - bl) + wr / ws * bl, g = mg / n * (1 - bl) + wg / ws * bl, b = mb / n * (1 - bl) + wb / ws * bl;
+  const a = r / 255, c = g / 255, e = b / 255, mx = Math.max(a, c, e), mn = Math.min(a, c, e), d = mx - mn;
+  const h = d > 1e-5 ? (mx === a ? ((c - e) / d + (c < e ? 6 : 0)) : mx === c ? ((e - a) / d + 2) : ((a - c) / d + 4)) * 60 : 0;
+  const hs = d > 1e-5 ? d / (1 - Math.abs(mx + mn - 1)) : 0, covL = avgL / 2.55;
+  return { r, g, b, h, covL, chroma: covL < 16 && hs < .22 ? Math.min(hs, avgS) : Math.max(hs, avgS * .85), avgS, bw };
+}
+/* how badly a disc goes with a cover (lower is better) */
+function mdScoreDisc(id, f){
+  const p = MD_SHELLS[id];
+  if(!p || !f) return 1e6;
+  const { covL, chroma, avgS } = f;
+  /* the black and white shell only with high-contrast black and white covers */
+  if(p.bw) return f.bw && chroma < .22 ? 4 + chroma * 40 : 260;
+  let sc;
+  if(p.neu) sc = Math.abs(covL - p.l) * 1.85 + Math.abs(avgS - p.s) * 95 + (chroma > .16 ? (chroma - .16) * 340 : 0);
+  else{
+    let dh = Math.abs(f.h - p.h);
+    if(dh > 180) dh = 360 - dh;
+    sc = dh * 1.45 + Math.abs(covL - p.l) * .85 + Math.abs(chroma - p.s) * 42 + (chroma < .15 ? (.15 - chroma) * 380 : 0);
+  }
+  /* no white shell on a black cover, or the other way round */
+  if(covL < 38 && p.light === 2) sc += 180;
+  else if(covL < 28 && p.light === 1) sc += 95;
+  else if(covL > 76 && p.l < 26) sc += 130;
+  return sc;
+}
+/* the discs about as good as the best one, and of those one by the song */
+function mdPickDisc(ids, f, seed){
+  const sc = ids.map(id => mdScoreDisc(id, f)), best = Math.min(...sc), margin = Math.min(18, best * .22 + 9);
+  return mdOneOf(ids.filter((id, i) => sc[i] <= best + margin), seed);
+}

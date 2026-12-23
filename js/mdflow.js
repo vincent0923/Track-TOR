@@ -6,7 +6,7 @@
   const MDF_BUY_ID = "fx:mdflow";
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
   const MDF_KEY = PREFIX + "mdflow";
-  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "himd", "crimson", "sailor", "butterfly", "emerald", "bronze", "obsidian", "gold", "violet", "teal", "skyline", "bridge", "dusk", "signal", "tangerine", "lemon", "magenta", "scarlet", "lime"];
+  const MD_DISCS = Object.keys(MD_SHELLS); /* js/mddiscs.js: the list and the choice, shared with the widget */
   /* the artwork is plain files (768 px shells, each with its own shutter), referenced only by rules under html.mdflow, so the
      phone reads them only once MDFlow is on */
   const MD_DIR = "img/mdflow/";
@@ -69,13 +69,6 @@
   window.mdFlowOn = mdFlowOn;
   window.mdMixOn = mdMixOn;
   window.mdFlowActive = mdFlowActive;
-
-  function mdHash(s){
-    let h = 2166136261;
-    const str = String(s || "");
-    for(let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
-    return h >>> 0;
-  }
 
   /* Track any disc whose artwork fails base64/decode validation so a blank shell can never appear */
   const MD_BAD = new Set();
@@ -142,107 +135,25 @@
     return ok.length ? ok : MD_DISCS;
   }
 
-  function mdRgbToHsl(r, g, b){
-    r /= 255; g /= 255; b /= 255;
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-    let h = 0;
-    if(d > 1e-5){
-      if(mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-      else if(mx === g) h = ((b - r) / d + 2) * 60;
-      else h = ((r - g) / d + 4) * 60;
-    }
-    const l = (mx + mn) * 50;
-    const s = d > 1e-5 ? d / (1 - Math.abs(mx + mn - 1)) : 0;
-    return { h, s, l };
-  }
-
-  /* Hue-first + neutral-regime + B&W-contrast color signatures for all the MiniDisc shells */
-  const MD_PAL = {
-    obsidian:  { neu: 1, h: 240, l: 11, s: .06, light: 0 },
-    axia:      { neu: 1, h: 220, l: 22, s: .08, light: 0 },
-    smoke:     { neu: 1, h: 220, l: 36, s: .08, light: 0 },
-    clear:     { neu: 1, h: 210, l: 55, s: .08, light: 1 },
-    sony80:    { neu: 1, h: 215, l: 70, s: .07, light: 1 },
-    signal:    { neu: 1, bw: 1,  h: 0,  l: 55, s: .03, light: 1 },
-    sonyes:    { neu: 1, h: 45,  l: 86, s: .06, light: 2 },
-    crimson:   { neu: 0, h: 356, l: 42, s: .70, light: 0 },
-    amber:     { neu: 0, h: 26,  l: 52, s: .70, light: 0 },
-    bronze:    { neu: 0, h: 32,  l: 34, s: .42, light: 0 },
-    gold:      { neu: 0, h: 46,  l: 64, s: .56, light: 1 },
-    emerald:   { neu: 0, h: 142, l: 44, s: .65, light: 0 },
-    mint:      { neu: 0, h: 165, l: 64, s: .46, light: 1 },
-    teal:      { neu: 0, h: 182, l: 36, s: .56, light: 0 },
-    butterfly: { neu: 0, h: 198, l: 44, s: .68, light: 0 },
-    victor:    { neu: 0, h: 206, l: 58, s: .64, light: 0 },
-    himd:      { neu: 0, h: 218, l: 40, s: .72, light: 0 },
-    cobalt:    { neu: 0, h: 226, l: 34, s: .68, light: 0 },
-    violet:    { neu: 0, h: 274, l: 46, s: .58, light: 0 },
-    sailor:    { neu: 0, h: 335, l: 70, s: .36, light: 1 },
-    skyline:   { neu: 0, h: 196, l: 55, s: .80, light: 1 },
-    bridge:    { neu: 0, h: 64,  l: 55, s: .70, light: 1 },
-    dusk:      { neu: 0, h: 284, l: 28, s: .50, light: 0 },
-    tangerine: { neu: 0, h: 36,  l: 50, s: .85, light: 1 },
-    lemon:     { neu: 0, h: 52,  l: 52, s: .90, light: 1 },
-    magenta:   { neu: 0, h: 330, l: 52, s: .85, light: 1 },
-    scarlet:   { neu: 0, h: 4,   l: 40, s: .75, light: 0 },
-    lime:      { neu: 0, h: 98,  l: 42, s: .75, light: 1 }
-  };
+  const MD_PAL = MD_SHELLS;
   const MD_ART_META = new Map();
   const MD_ART_PEND = new Map();
 
   function mdDiscFor(seed, idxOffset){
-    const avail = mdAvailDiscs();
-    return avail[(mdHash(seed) + (idxOffset || 0)) % avail.length];
+    return mdOneOf(mdAvailDiscs(), idxOffset ? seed + ":" + idxOffset : seed);
   }
 
-  /* a cover's colour, as the disc matcher reads it */
-  function mdFeat(r, g, b, avgL, avgS, bwContrast){
-    const hsl = mdRgbToHsl(r, g, b);
-    const covL = avgL / 2.55;
-    const chroma = (covL < 16 && hsl.s < .22) ? Math.min(hsl.s, avgS) : Math.max(hsl.s, avgS * .85);
-    return { h: hsl.h, covL, chroma, avgS, bw: bwContrast };
-  }
-  /* how badly a disc goes with a cover (lower is better) */
-  function mdScoreDisc(id, f){
-    const p = MD_PAL[id];
-    if(!p || !f) return 1e6;
-    const { covL, chroma, avgS, bw: bwContrast } = f, hsl = { h: f.h };
-    let sc;
-      if(p.bw){
-        /* Zebra shell only pairs with high-contrast black & white covers */
-        sc = (bwContrast && chroma < .22) ? (4 + chroma * 40) : 260;
-      }else if(p.neu){
-        const colorPen = chroma > .16 ? (chroma - .16) * 340 : 0;
-        sc = Math.abs(covL - p.l) * 1.85 + Math.abs(avgS - p.s) * 95 + colorPen;
-      }else{
-        let dh = Math.abs(hsl.h - p.h);
-        if(dh > 180) dh = 360 - dh;
-        const grayPen = chroma < .15 ? (.15 - chroma) * 380 : 0;
-        sc = dh * 1.45 + Math.abs(covL - p.l) * .85 + Math.abs(chroma - p.s) * 42 + grayPen;
-      }
-      /* Prevent stark light/dark clashing (e.g. white shell on black cover) */
-      if(!p.bw){
-        if(covL < 38 && p.light === 2) sc += 180;
-        else if(covL < 28 && p.light === 1) sc += 95;
-        else if(covL > 76 && p.l < 26) sc += 130;
-      }
-    return sc;
-  }
-  function mdPickByColor(f){
-    const avail = mdAvailDiscs();
-    const scored = [];
-    let bestScore = 1e9;
-    for(const id of avail){
-      if(!MD_PAL[id]) continue;
-      const sc = mdScoreDisc(id, f);
-      scored.push({ id, sc });
-      if(sc < bestScore) bestScore = sc;
-    }
-    /* When multiple discs match well within a tight perceptual margin, pick one at random */
-    const margin = Math.min(18, bestScore * .22 + 9);
-    const pool = scored.filter(x => x.sc <= bestScore + margin);
-    return pool.length ? pool[Math.floor(Math.random() * pool.length)].id : avail[0];
-  }
+  /* a song's name as the widget knows it (MusicWidget.songKey), and its disc: by its cover's colours, or by its name
+     while there is no cover to read */
+  const mdSeed = s => s && s.title ? s.title + "|" + (s.artist || "") : (s && (s.ctx || s.device)) || "bg-md";
+  const mdDiscOf = (meta, seed) => meta ? mdPickDisc(mdAvailDiscs(), meta.feat, seed) : mdDiscFor(seed, 0);
+  /* the disc of the song playing, for the widget (js/widget.js): nothing while its cover is still being read */
+  window.mdSongDisc = function(s){
+    if(!mdFlowActive() || !s || !s.title) return null;
+    const u = s.art || "", read = /^(https:|data:image\/)/.test(u) && !MD_ART_FAIL.has(u);
+    if(read && !MD_ART_META.has(u)) return null;
+    return mdDiscOf(read ? MD_ART_META.get(u) : null, mdSeed(s));
+  };
 
   /* Build a sticker bg color from cover RGB + guaranteed WCAG >= 5.5:1 ink & muted colors */
   function mdStickerPalette(r, g, b){
@@ -279,7 +190,7 @@
   }
 
   const MD_ART_FAIL = new Set();
-  function mdSampleArtMeta(url, seed, cb){
+  function mdSampleArtMeta(url, cb){
     if(!url || !/^(https:|data:image\/)/.test(url) || MD_ART_FAIL.has(url)) return;
     if(MD_ART_META.has(url)){ cb(MD_ART_META.get(url)); return; }
     let list = MD_ART_PEND.get(url);
@@ -299,42 +210,12 @@
     im.onload = () => {
       try{
         const cv = document.createElement("canvas");
-        cv.width = cv.height = 16;
+        cv.width = cv.height = 128;
         const g = cv.getContext("2d", { willReadFrequently: true });
-        g.drawImage(im, 0, 0, 16, 16);
-        const data = g.getImageData(0, 0, 16, 16).data;
-        let sumL = 0, sumL2 = 0, sumS = 0, cnt = 0, darkCnt = 0, lightCnt = 0;
-        let wr = 0, wg = 0, wb = 0, wsum = 0;
-        let mr = 0, mg = 0, mb = 0;
-        for(let i = 0; i < data.length; i += 4){
-          if(data[i + 3] < 128) continue;
-          const px = i >> 2, row = px >> 4;
-          const R = data[i], G = data[i + 1], B = data[i + 2];
-          const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
-          const l = .299 * R + .587 * G + .114 * B;
-          const s = mx > 24 ? (mx - mn) / mx : 0;
-          sumL += l; sumL2 += l * l; sumS += s; cnt++;
-          if(l < 65) darkCnt++;
-          if(l > 190) lightCnt++;
-          mr += R; mg += G; mb += B;
-          /* Slight boost for top/bottom artwork bands & vibrant hues for authentic printed MD label feel */
-          const edge = (row <= 2 || row >= 13) ? 1.35 : 1;
-          const w = (.25 + s * s * 1.9) * edge;
-          wr += R * w; wg += G * w; wb += B * w; wsum += w;
-        }
-        if(!cnt){ finish(null); return; }
-        const avgL = sumL / cnt, avgS = sumS / cnt;
-        const lStd = Math.sqrt(Math.max(0, sumL2 / cnt - avgL * avgL));
-        const darkF = darkCnt / cnt, lightF = lightCnt / cnt;
-        const bwContrast = (darkF >= .16 && lightF >= .16) || (lStd >= 66 && darkF >= .10 && lightF >= .10);
-        const blend = Math.max(0, Math.min(1, (avgS - .10) / .12));
-        const r = (mr / cnt) * (1 - blend) + (wr / wsum) * blend;
-        const gr = (mg / cnt) * (1 - blend) + (wg / wsum) * blend;
-        const b = (mb / cnt) * (1 - blend) + (wb / wsum) * blend;
-        const feat = mdFeat(r, gr, b, avgL, avgS, bwContrast);
-        const disc = mdPickByColor(feat);
-        const pal = mdStickerPalette(r, gr, b);
-        finish({ disc, feat, bg: pal.bg, rgb: pal.rgb, ink: pal.ink, mut: pal.mut });
+        g.drawImage(im, 0, 0, 128, 128);
+        const feat = mdCoverFeat(g.getImageData(0, 0, 128, 128).data);
+        const pal = mdStickerPalette(feat.r, feat.g, feat.b);
+        finish({ feat, bg: pal.bg, rgb: pal.rgb, ink: pal.ink, mut: pal.mut });
       }catch(e){ finish(null); }
     };
     im.onerror = () => finish(null);
@@ -483,7 +364,7 @@
     for(const u of mdRecentCovers()){
       if(placed.has(u)) continue;
       const meta = MD_ART_META.get(u);
-      if(!meta){ mdSampleArtMeta(u, "", mdCoverTick); continue; }
+      if(!meta){ mdSampleArtMeta(u, mdCoverTick); continue; }
       const open = discs.map((d, i) => i).filter(i => !map[i]);
       if(!open.length) break;
       let bi = open[0], bs = 1e9;
@@ -535,7 +416,7 @@
         : '';
       if(cov && !cachedMeta){
         const idxCopy = i, covCopy = cov;
-        mdSampleArtMeta(covCopy, "", meta => {
+        mdSampleArtMeta(covCopy, meta => {
           document.querySelectorAll('.cf-card.md-shell[data-i="' + idxCopy + '"]').forEach(el => {
             if(el.dataset.mdArt === covCopy) mdApplyStickerColors(el, meta);
           });
@@ -567,10 +448,10 @@
     const bgRep = el.style.backgroundRepeat;
     const bgPos = el.style.backgroundPosition;
     const innerNote = !bgImg ? el.innerHTML : "";
-    const seed = (s && (s.title || s.ctx || s.device)) || "bg-md";
+    const seed = mdSeed(s);
     const artUrl = (s && s.art) || mdExtractUrl(bgImg);
     const cachedMeta = artUrl && MD_ART_META.get(artUrl);
-    const disc = (cachedMeta && cachedMeta.disc) || mdDiscFor(seed, 0);
+    const disc = mdDiscOf(cachedMeta, seed);
 
     el.classList.add("md-shell");
     el.dataset.md = disc;
@@ -607,14 +488,15 @@
     }
     if(artUrl && !cachedMeta){
       el.dataset.mdArt = artUrl;
-      mdSampleArtMeta(artUrl, seed, meta => {
+      mdSampleArtMeta(artUrl, meta => {
         if(!el.isConnected || el.dataset.mdArt !== artUrl) return;
         mdApplyStickerColors(el, meta);
-        if(meta.disc && el.dataset.md !== meta.disc){
-          el.dataset.md = meta.disc;
+        const own = mdDiscOf(meta, seed);
+        if(el.dataset.md !== own){
+          el.dataset.md = own;
           const oldSh = el.querySelector(".md-shut-img");
           if(oldSh) oldSh.remove();
-          const shHtml = mdMixShutterHtml(meta.disc, seed, 0);
+          const shHtml = mdMixShutterHtml(own, seed, 0);
           if(shHtml) el.insertAdjacentHTML("beforeend", shHtml);
         }
       });
@@ -627,7 +509,7 @@
     if(!mdFlowActive()) return false;
     const url = (s && s.art) || "";
     if(!url || !/^(https:|data:image\/)/.test(url) || MD_ART_META.has(url) || MD_ART_FAIL.has(url)) return false;
-    mdSampleArtMeta(url, (s && (s.title || s.ctx || s.device)) || "bg-md", done);
+    mdSampleArtMeta(url, done);
     return true;
   };
 

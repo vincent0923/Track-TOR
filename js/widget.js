@@ -50,7 +50,7 @@
     const ly = !!(window.LS_SUB && LS_SUB.on);
     if(!widgets() && !ly) return;
     const key = s.title + "|" + (s.artist || "");
-    const mel = document.querySelector("#mini .mp-art.md-shell"), md = (mel && mel.dataset.md) || null;
+    const md = typeof mdSongDisc === "function" ? mdSongDisc(s) : null;
     if(ly && typeof lyrLoad === "function") lyrLoad(s, key);
     const r = typeof LY !== "undefined" ? LY.cache.get(key) : undefined;
     const lines = r && r.sync && r.lines ? r.lines.map(l => [Math.round(l.t), l.w || ""]) : r === null ? [] : undefined;
