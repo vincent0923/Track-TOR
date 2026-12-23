@@ -318,6 +318,7 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
        changes once the bar has sprung back, so redrawing it doesn't stall the spring */
     el.addEventListener("touchstart",e=>{if(spSkipLocked()){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0},{passive:true});
     el.addEventListener("touchmove",e=>{if(x0==null)return;dx=e.touches[0].clientX-x0;if(Math.abs(dx)>Math.abs(e.touches[0].clientY-y0)&&Math.abs(dx)>8){el.style.transition="none";el.style.translate=Math.max(-60,Math.min(60,dx*.5)).toFixed(1)+"px 0"}},{passive:true});
+    el.addEventListener("touchcancel",()=>{x0=null;el.style.transition="translate "+SP_SKIP_MS+"ms var(--spring)";el.style.translate="";setTimeout(()=>{el.style.transition=""},SP_SKIP_MS+20)},{passive:true});
     el.addEventListener("touchend",()=>{if(x0==null)return;x0=null;el.style.transition="translate "+SP_SKIP_MS+"ms var(--spring)";el.style.translate="";setTimeout(()=>{el.style.transition=""},SP_SKIP_MS+20);
       if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");const c=dx>0?"next":"prev";spCmd.at=Date.now();setTimeout(()=>spCmd(c,undefined,true),260)}})}
   const s=SP.st;

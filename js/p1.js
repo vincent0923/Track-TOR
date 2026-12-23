@@ -687,7 +687,8 @@ const pageTop=()=>scrollY;
   let lastH=-1;
   document.addEventListener("touchmove",e=>{if(y0==null)return;if(pageTop()>0){y0=null;return}dy=Math.max(0,e.touches[0].clientY-y0);const h=Math.round(Math.min(lim,dy*.5));if(h===lastH)return;lastH=h;
     const p=$("#ptr");if(p){p.style.height=h?h+"px":"";p.classList.toggle("ready",dy*.5>=lim-4)}},{passive:true});
-  document.addEventListener("touchend",()=>{lastH=-1;if(y0==null)return;const p=$("#ptr"),go=dy*.5>=lim-4;y0=null;if(p){p.style.height="";p.classList.remove("ready")}if(go){buzz(12);dietPull(true)}})})();
+  document.addEventListener("touchend",()=>{lastH=-1;if(y0==null)return;const p=$("#ptr"),go=dy*.5>=lim-4;y0=null;if(p){p.style.height="";p.classList.remove("ready")}if(go){buzz(12);dietPull(true)}});
+  document.addEventListener("touchcancel",()=>{lastH=-1;y0=null;const p=$("#ptr");if(p){p.style.height="";p.classList.remove("ready")}})})();
 function daySheet(d){const day=state.diet[d]||{},items=day.items||[],tt=dietTotals(day),a=intakeOf(d),b=burnOfDate(d),g=dietGapOf(d);
   const f1=x=>x==null||x===""?"–":(+x).toFixed(0);
   openSheet('<div class="sh-h"><h3>'+dayLabel(d)+(/^\d/.test(dayLabel(d))?"":' · '+(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate())+'</h3>'+(items.length?'<button class="mini" data-act="dshare" data-d="'+d+'" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'
@@ -1407,7 +1408,8 @@ function pullClose(pnl,close){let y0=null,dy=0;
   pnl.addEventListener("touchstart",e=>{y0=null;dy=0;if(pnl.closest(".pg")||inner(e.target))return;y0=pnl.scrollTop>0?-1:e.touches[0].clientY},{passive:true});
   pnl.addEventListener("touchmove",e=>{if(y0==null)return;const y=e.touches[0].clientY;if(pnl.scrollTop>0||y0<0){y0=pnl.scrollTop>0?-1:y;return}
     dy=Math.max(0,y-y0);pnl.style.transition="none";pnl.style.transform="translateY("+dy+"px)"},{passive:true});
-  pnl.addEventListener("touchend",()=>{if(y0==null)return;if(y0<0){y0=null;return}pnl.style.transition="";pnl.style.transform="";if(dy>90)close();y0=null})}
+  pnl.addEventListener("touchend",()=>{if(y0==null)return;if(y0<0){y0=null;return}pnl.style.transition="";pnl.style.transform="";if(dy>90)close();y0=null});
+  pnl.addEventListener("touchcancel",()=>{y0=null;pnl.style.transition="";pnl.style.transform=""})}
 pullClose($("#sheet .panel"),()=>closeSheet());
 function sheetPull(m,close){const s=m.querySelector(".sheet");if(!s)return;if(pgWant()){pgMask(m);return}const x=s.querySelector(":scope > h3 [data-x],:scope > h3 [data-close],:scope > div > [data-close]");if(x)x.remove();
   s.classList.add("pull");s.insertAdjacentHTML("afterbegin",'<div class="grab"></div>');m._close=close;pullClose(s,close)}
@@ -1609,20 +1611,25 @@ document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockE
   const bare=t=>t===document.body||t===document.documentElement||t.matches("main,.wrap");
   const busy=()=>(typeof run!=="undefined"&&run)||$("#sheet").classList.contains("on")||document.querySelector(".mask")||(typeof arrEdit!=="undefined"&&arrEdit)||(dockEd&&dockEd.on);
   const reset=(v,anim)=>{if(!v)return;v.style.transition=anim?"transform .35s var(--spring)":"";v.style.transform="";setTimeout(()=>{v.style.transition="";v.style.willChange=""},anim?360:0)};
-  addEventListener("touchstart",e=>{st=null;if(e.touches.length!==1||busy())return;const t=e.target;const y=e.touches[0].clientY,top=t.closest&&t.closest(".fstack>.fs-top"),edge=top&&typeof fsEdge==="function"&&fsEdge(top,y);
+  /* whatever ends the swipe other than a lift (a second finger, as in a three-finger screenshot; the system taking the
+     touch; the card under the finger redrawn away) puts the page back: it must never stay off to one side */
+  const drop=()=>{const s=st;st=null;if(s&&s.v)reset(s.v,true)};
+  addEventListener("touchstart",e=>{drop();if(e.touches.length!==1||busy())return;const t=e.target;const y=e.touches[0].clientY,top=t.closest&&t.closest(".fstack>.fs-top"),edge=top&&typeof fsEdge==="function"&&fsEdge(top,y);
     if(!t.closest||!(t.closest(".view.on")||t.closest(".hdr,header")||bare(t))||(t.closest(NO)&&!edge)||flipCard(t))return;
-    st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0,el:t}},{passive:true});
+    st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0,el:t};
+    /* a node taken out of the page still gets its touch events, but they no longer reach the window */
+    const gone=()=>{if(!t.isConnected)drop()};t.addEventListener("touchend",gone,{once:true,passive:true});t.addEventListener("touchcancel",gone,{once:true,passive:true})},{passive:true});
   addEventListener("touchmove",e=>{if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
     if(!st.lock){if(Math.abs(dx)<12&&Math.abs(dy)<12)return;st.lock=Math.abs(dx)>Math.abs(dy)*2?"x":"y";if(st.lock==="y"||scroller(st.el)){st=null;return}}
     st.dx=dx;const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),end=(dx<0&&i>=tabs.length-1)||(dx>0&&i<=0),v=view();
-    if(v){if(!v.style.willChange)v.style.willChange="transform";v.style.transition="none";v.style.transform="translate3d("+(end?dx/8:dx/3).toFixed(1)+"px,0,0)"}},{passive:true});
+    if(v){st.v=v;if(!v.style.willChange)v.style.willChange="transform";v.style.transition="none";v.style.transform="translate3d("+(end?dx/8:dx/3).toFixed(1)+"px,0,0)"}},{passive:true});
   addEventListener("touchend",()=>{if(!st||st.lock!=="x"){st=null;return}const dx=st.dx,ms=Date.now()-st.t,v=view();st=null;
     const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),j=i+(dx<0?1:-1),far=Math.abs(dx)>innerWidth/3,flick=Math.abs(dx)>64&&Math.abs(dx)/ms>.5;
     if(!(far||flick)||j<0||j>=tabs.length){reset(v,true);return}
     if(typeof fsEatClick==="function")fsEatClick();reset(v,false);SFX.tap();buzz(6);show(tabs[j].dataset.v,true);
     const n=view();if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches){n.style.animation="none";n.style.willChange="transform";n.style.transition="none";n.style.transform="translate3d("+(dx<0?48:-48)+"px,0,0)";
       requestAnimationFrame(()=>{n.style.transition="transform .38s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.willChange="";n.style.animation=""},400)})}},{passive:true});
-  addEventListener("touchcancel",()=>{if(st)reset(view(),true);st=null},{passive:true})})();
+  addEventListener("touchcancel",drop,{passive:true})})();
 /* sliding a finger along the dock drags the highlight with it. A flick goes one tab over, never two, however fast: until
    the finger slows down (FLICK_V px/s, and half a second has passed) the highlight stays within a tab of where it began, and
    speed only gives the direction. Past either end it comes round to the other one (PCS.round). A slow drag goes as far as it is taken */
