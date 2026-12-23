@@ -4,6 +4,15 @@
    are the body's own weight, and any weight is extra on top), "q" is done fast by nature (no slow version), "a" / "b" say
    an arm move pushes or pulls. A grip or stance that changes the move (wide, close, sumo) is a move of its own. An id is for good: the user's records are kept under it, so never change or reuse one. */
 const MOVE_PARTS=[["chest","胸","Chest"],["back","背","Back"],["shoulder","肩","Shoulders"],["arm","手臂","Arms"],["core","核心","Core"],["leg","腿臀","Legs & glutes"]];
+/* a part's picture (js/bowls.js shows it on the part's own colour, --p<part> in css/parts/bowls.css); own: the user's own moves */
+const PART_ICON=(p=>Object.fromEntries(Object.entries(p).map(([k,d])=>[k,'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'])))({
+  own:'<path d="m14.500 5.500 4 4M4 20l1-4.500L16 4.500a1.800 1.800 0 0 1 2.600 0l.9.9a1.800 1.800 0 0 1 0 2.600L8.500 19 4 20z"/>',
+  chest:'<path d="M12 8.500C10 6.300 6 6 4 7.800c-1 4.700.7 8.900 4 8.900 2.200 0 4-1.300 4-3.400 0 2.100 1.800 3.400 4 3.400 3.300 0 5-4.200 4-8.900-2-1.800-6-1.500-8 .7zM12 8.500v4.800"/>',
+  back:'<path d="M4.500 4.500c2 1.300 4.500 1.700 7.500 1.700s5.500-.4 7.500-1.700c.8 5.500-1.300 9.500-3.700 15H8.200c-2.400-5.500-4.500-9.500-3.700-15zM12 6.200v13.300M7.500 10.500l4.500 2.800 4.500-2.800"/>',
+  shoulder:'<circle cx="12" cy="5" r="2.500"/><path d="M8.500 10h7M3.500 18v-2.500a5 5 0 0 1 5-5.500c0 3-1.500 5.300-5 5.500M20.500 18v-2.500a5 5 0 0 0-5-5.500c0 3 1.500 5.300 5 5.500"/>',
+  arm:'<path d="M12.409 13.017A5 5 0 0 1 22 15c0 3.866-4 7-9 7-4.077 0-8.153-.82-10.371-2.462-.426-.316-.631-.832-.62-1.362C2.118 12.723 2.627 2 10 2a3 3 0 0 1 3 3 2 2 0 0 1-2 2c-1.105 0-1.640-.444-2-1M15 14a5 5 0 0 0-7.584 2M9.964 6.825C8.019 7.977 9.500 13 8 15"/>',
+  core:'<rect x="6.500" y="3.500" width="11" height="17" rx="4"/><path d="M12 3.500v17M6.500 9h11M6.500 14.500h11"/>',
+  leg:'<path d="M7.500 3c-.5 4 .6 6.200 1 8.700.3 2.200-.9 4.300-.5 9.300h9c0-2-1.700-2.900-4.200-3.500 0-2.500 1.200-3.900 1.200-6.300 0-2.200 1.500-4 1.500-8.200"/>'});
 const MOVE_LIB={
   chest:[["std","标准俯卧撑","Push-ups"],["incline","斜板俯卧撑","Incline push-ups"],["decline","下斜俯卧撑","Decline push-ups"],["diamond","钻石俯卧撑","Diamond push-ups"],["archer","弓箭手俯卧撑","Archer push-ups"],
     ["widepu","宽距俯卧撑","Wide push-ups"],["kneepu","跪姿俯卧撑","Knee push-ups"],["dip","双杠臂屈伸","Dips"],["bench","杠铃卧推","Bench press","w"],["inbench","上斜卧推","Incline bench press","w"],

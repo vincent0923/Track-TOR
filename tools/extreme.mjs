@@ -48,6 +48,7 @@ const SCREENS=[
   ["训练卡",'heroI=0;renderAll();document.querySelector(\'.dock button[data-v="train"]\').click()'],
   ["开练前的建议",'askDay("push")'],
   ["碗",'p1Open("plan")'],
+  ["碗 · 腿臀",'p1Open("plan");document.querySelector(\'[data-part="leg"]\').click()'],
   ["碗里的动作",'p1Open("plan");document.querySelector("[data-m]").click()'],
   ["训练日",'p1OpenDay(today())'],
   ["分享",'finShare(today())'],
