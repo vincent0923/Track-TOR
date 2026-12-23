@@ -576,7 +576,6 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .tile.cyc .tchart.tpct{display:block;margin-top:0}
 .tile .tper{font-size:12px;font-weight:600;color:var(--muted);margin-top:4px}.tile .tv small.lead{margin:0 4px 0 0}.tile .tpct .tv.good{color:var(--good)}
 .tile .dgh{display:contents;cursor:pointer}
-.eyebrow.etan{display:flex;align-items:center;min-height:44px;margin:-12px 0 0;cursor:pointer}
 .arw{font-style:normal;font-size:.55em;font-weight:700;margin-right:2px;vertical-align:.25em}
 .tile .etar{display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:baseline;margin-top:4px}
 .tile .etar .tv{margin:0}
@@ -1286,7 +1285,13 @@ label:has(>select),.field:has(select){cursor:pointer}
 .mftl span{white-space:nowrap}.mftl>div>span{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:4px}
 .mftl b{display:block;font-family:var(--num);font-size:20px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}.mftl small{display:inline-block;font-family:inherit;font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
 .mchart svg{height:150px}.mchart.bare .mtick b{background:none}
-.mchart{touch-action:none;-webkit-user-select:none;user-select:none}
+/* the estimates' charts: two of them and their figures fit one screen; with two lines, the names of the two y axes on top */
+.mchart.est{touch-action:auto}.mchart.est svg{height:clamp(72px,calc(34dvh - 170px),150px)}
+/* two lines: a gutter each side holds that side's figures, clear of the lines */
+.mchart.two svg{width:calc(100% - 80px);margin:0 40px}.mchart.two .mtick{left:40px;right:40px}.mchart.two .mtick b{left:-40px;top:-6px}.mchart.two .mtick.r b{left:auto;right:-40px;padding:1px 0 1px 4px}.mchart.two .mtick.r{border:0}.mchart.two+.row{padding:0 40px}
+@media(max-height:760px){.msec{margin:12px 0}}.mfoot>.hwhy{margin-left:-12px}
+.axn{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}.axn>span{display:inline-flex;align-items:center;gap:4px}.axn>span:last-child:not(:first-child){flex-direction:row-reverse}.axn i:not(.arw){width:8px;height:8px;border-radius:50%;flex:none}
+.mchart:not(.est){touch-action:none;-webkit-user-select:none;user-select:none}
 .mchart .mtick{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--line);pointer-events:none}
 .mchart .mtick b{position:absolute;left:0;top:-15px;font:600 10px/1 var(--num);color:var(--muted);background:var(--card);padding:1px 4px 1px 0}
 .mchart .mcur{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--ink);opacity:0;pointer-events:none;transform:translateX(-.75px)}
