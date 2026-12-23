@@ -948,45 +948,37 @@ const etaDays=n=>n>365?'365+':fmt(n);
 function etaHtml(m){const row=(n,c,lab)=>'<span class="etar"><b class="tv">'+(n==null?'–':etaDays(n)+'<small>'+T('日','d')+'</small>')+'</b><small>'+lab+'</small></span>';
   return '<span class="tl">'+mIco("wtfat")+T('估算','Estimate')+'</span>'+row(etaNow(14),m.c,T('后达成体重目标','to the weight goal'))+row(etaFat(14),"var(--push)",T('后达成减脂目标','to the fat-loss goal'))}
 /* one countdown chart: what happened (solid), the line it's on carried forward to the goal (dashed), the goal (dashed rule) */
-function etaChart(pts,from,days,rate,goal,col,dec,unit,body,avg){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
+function etaChart(pts,from,days,rate,goal,col,dec,unit,body,avg,fm){const W=340,H=150,pad=14;if(pts.length<2)return '<p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
   const x0=pts[0].x,xl=pts[pts.length-1].x,end=days!=null&&days>0?xl+Math.min(days,365):xl,ys=pts.map(q=>q.y).concat(goal!=null?[goal]:[]),lo=Math.min(...ys),hi=Math.max(...ys),sp=(hi-lo)||1;
   const X=x=>(x-x0)/((end-x0)||1)*W,Y=v=>pad+(1-(v-lo)/sp)*(H-2*pad),P=pts.map(q=>[X(q.x),Y(q.y)]);
   const proj=days!=null&&days>0?'<path d="M'+X(from[0]).toFixed(1)+' '+Y(from[1]).toFixed(1)+'L'+X(end).toFixed(1)+' '+Y(from[1]+rate*(end-from[0])).toFixed(1)+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".7"/>':'';
-  const gl=goal!=null?'<span class="mtick"'+(body?' data-priv=""':'')+' style="top:'+(Y(goal)/H*100).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+(+goal).toFixed(dec)+' '+unit+'</b></span>':'';
-  return '<div class="chart mchart" role="img" aria-label="'+T('走势','Trend')+'">'+gl+'<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+(avg?smoothPath:stepPath)(P)+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+proj+'</svg></div>'
+  const gl=goal!=null?'<span class="mtick"'+(body?' data-priv=""':'')+' style="top:'+(Y(goal)/H*100).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+(fm?arrV(+goal,dec):(+goal).toFixed(dec))+' '+unit+'</b></span>':'';
+  /* the highest and lowest of the data; one too close to the goal's own words, or to the other, gives way */
+  const dy=pts.map(q=>q.y),tk=[...new Set([Math.max(...dy),Math.min(...dy)])].filter((v,i,k)=>(goal==null||Math.abs(Y(v)-Y(goal))>16)&&(!i||Math.abs(Y(v)-Y(k[0]))>16)).map(v=>'<span class="mtick"'+(body?' data-priv=""':'')+' style="top:'+(Y(v)/H*100).toFixed(2)+'%"><b>'+(fm?fm(v):v.toFixed(dec))+'</b></span>').join("");
+  return '<div class="chart mchart" role="img" aria-label="'+T('走势','Trend')+'">'+tk+gl+'<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+(avg?smoothPath:stepPath)(P)+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'+proj+'</svg></div>'
     +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+(end>xl?'≈ '+dayLabel(ymdAdd(today(),Math.round(end-dnum(today())))):dayLabel(pts[pts.length-1].date))+'</span></div>'}
-function etaSheet(){const m=METRICS.find(x=>x.k==="eta"),w=+state.settings.w,ft=+state.settings.fat,nd=etaDaysOf(etaN),tr=wtTrend(nd),dw=etaNow(nd),df=etaFat(nd),g=gap7(nd);
-  /* each figure's head steps the period too (as the line above it does), like every chart head */
-  const head=(lab,n,txt,sub)=>'<div class="mhead" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'"><p class="eyebrow">'+lab+'</p><div class="big">'+(n==null?'–':fmt(n))+'<small>'+T(' 日',' days')+'</small></div><span class="td muted">'+sub+'</span></div>';
-  const wk=tr?arrV(tr.k*7,2)+T(' kg/周',' kg/week'):'–';
-  let s1=head(T('到目标体重','To goal weight'),dw,'',T('体重走势 · ','Weight trend · ')+wk);
-  s1+=tr?etaChart(tr.pts,[tr.pts[tr.pts.length-1].x,tr.at(tr.pts[tr.pts.length-1].x)],dw,tr.k,w>0?w:null,m.c,1,'kg',1,1):'<p class="empty">'+T('这段时间的体重记录还不够','Not enough weight records in this period')+'</p>';
-  const ks=Object.keys(state.diet).sort(),fs=[];if(ks.length){let c=0;for(let d=ks[0];d<today();d=ymdAdd(d,1)){const x=dietGapOf(d);if(x!=null)c+=x;fs.push({date:d,x:dnum(d),y:c/7700})}}
-  let s2=head(T('达成减脂目标','To fat-loss goal'),df,'',T('日均缺口 · ','Average deficit · ')+(g==null?'–':gapV(g)+T(' kcal/日',' kcal/day')));
-  s2+=fs.length>1?etaChart(fs,[fs[fs.length-1].x,fs[fs.length-1].y],df,(g||0)/7700,ft>0?ft:null,"var(--push)",1,'kg'):'<p class="empty">'+T('饮食记录还不够','Not enough food logs yet')+'</p>';
-  panelBack=etaSheet;openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+(p=>T('按过去 '+p.zh+'估算','From the last '+p.en))(spanOf(etaN||nd))+'</p>'+s1+'<div class="msec"></div>'+s2
-    +'<div class="planlead u-mt16"><p class="muted">'+T('两个数的依据不一样。','The two rest on different grounds.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
+/* the estimates in one panel, opened from both tiles and from the fat-loss ring: weight, fat and body fat, each with how
+   far it has moved over the period and, where there is a goal, the days left to it at that period's pace. The two body-fat
+   figures are changes only. etaN is the one period for all of it; each head steps it */
+function etaSheet(){const s=state.settings,w=+s.w,ft=+s.fat,nd=etaDaysOf(etaN),t0=dnum(today())-nd,tr=wtTrend(nd),g=gap7(nd),A=fatSeries(),B=bfSeries(),since=(P,p)=>{const i=P.indexOf(p[0]);return p[p.length-1].y-(i>0?P[i-1].y:P===A?0:p[0].y)};
+  const a=A.filter(q=>q.x>=t0),b=B.filter(q=>q.x>=t0),none='<p class="empty">'+T('这段时间的记录还不够','Not enough records in this period')+'</p>';
+  const head=(name,big,sub,goal,n)=>'<div class="mhead'+(goal?' hasside':'')+'" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'
+    +(goal?'<div class="mside"><div class="big">'+(n==null?'–':etaDays(n))+'<small>'+T(' 日',' days')+'</small></div><span>'+T('后达成目标','to the goal')+'</span></div>':'')
+    +'<p class="eyebrow">'+name+'</p><div class="big">'+big+'</div>'+(sub?'<span class="td muted">'+sub+'</span>':'')+'</div>';
+  const P=tr&&tr.pts,l=P&&P[P.length-1],f=a[a.length-1],sg=v=>arrV(v,2);
+  const s1=head(T('体重','Weight'),P?arrV(l.y-P[0].y,1,'kg'):'–',tr?arrV(tr.k*7,2)+T(' kg/周',' kg/week'):'',w>0,etaNow(nd))
+    +(P?etaChart(P,[l.x,tr.at(l.x)],etaNow(nd),tr.k,w>0?w:null,"var(--sleep)",1,'kg',1,1):none);
+  const s2=head(T('脂肪','Fat'),a.length>1?arrV(since(A,a),2,'kg'):'–',g==null?'':T('日均缺口 ','Average deficit ')+gapV(g)+' kcal',ft>0,etaFat(nd))
+    +(a.length>1?etaChart(a,[f.x,f.y],etaFat(nd),-(g||0)/7700,ft>0?-ft:null,"var(--good)",1,'kg',0,0,sg):none);
+  const s3=head(T('体脂率','Body fat'),b.length>1?arrV(since(B,b),2,'%'):'–','',0)+(b.length>1?etaChart(b,[0,0],null,0,null,"var(--push)",2,'%',0,1,sg):none);
+  panelBack=etaSheet;openSheet('<div class="sh-h"><h3>'+T('估算','Estimate')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="etan" role="button" tabindex="0" aria-label="'+T('换估算用的天数','Change the period')+'">'+lastLab(etaN||nd)+'</p>'
+    +s1+'<div class="msec"></div>'+s2+'<div class="msec"></div>'+s3
+    +'<div class="planlead u-mt16"><p class="muted">'+T('体重和脂肪的依据不一样。','Weight and fat rest on different grounds.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button>'+GSET()+'</div>'
     +'<div class="theory" hidden>'+infoHtml("eta")+'</div>')}
 /* the fat-loss tile, both estimates: fat lost from the all-time calorie gap (7700 kcal a kg, as on the goal ring) and the
    body-fat change from the weight */
-/* the fat-loss sheet: the same two estimates as charts, one above the other on one time axis (two charts, not two y
-   axes): fat lost (kg, from the calorie gap) and the body-fat change (%); the period line steps 7/14/30/60/90/all, only
-   periods the data reaches; "all" to start */
-let bfR=0;
+/* the fat lost since the first food log, in kg below zero */
 function fatSeries(){const ks=Object.keys(state.diet).sort(),out=[];if(!ks.length)return out;let c=0;for(let d=ks[0];d<today();d=ymdAdd(d,1)){const g=dietGapOf(d);if(g!=null)c+=g;out.push({date:d,x:dnum(d),y:-c/7700})}return out}
-function bfSheet(){const m=METRICS.find(x=>x.k==="bf"),A=fatSeries(),B=bfSeries(),t=dnum(today()),cut=p=>bfR?p.filter(q=>q.x>=t-bfR):p,a=cut(A),b=cut(B);
-  const span=a.length?a[a.length-1].x-a[0].x+1:0,lab=lastLab(bfR||span);
-  const base=(P,p)=>{if(!p.length)return 0;const i=P.indexOf(p[0]);return i>0?P[i-1].y:0};
-  const one=(pts,b0,col,u,name,avg)=>{if(pts.length<2)return '<p class="eyebrow">'+name+'</p><p class="empty">'+T('数据还不够','Not enough data yet')+'</p>';
-    const W=340,H=150,pad=14,ys=pts.map(q=>q.y),lo=Math.min(...ys),hi=Math.max(...ys),Y=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
-    const ticks=[hi,(hi+lo)/2,lo].map(v=>'<span class="mtick" style="top:'+Y(v).toFixed(2)+'%"><b>'+arrV(v,2)+'</b></span>').join("");
-    return '<div class="bfh"><p class="eyebrow">'+name+'</p><div class="big">'+arrV(pts[pts.length-1].y-b0,2,u)+'</div></div>'
-      +'<div class="chart mchart" role="img" aria-label="'+name+'">'+ticks+lineSvg(pts,W,H,col,"",pad,[lo,hi],0,avg)+'</div>'
-      +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(pts[0].date)+'</span><span class="sp"></span><span>'+dayLabel(pts[pts.length-1].date)+'</span></div>'};
-  panelBack=bfSheet;openSheet('<div class="sh-h"><h3>'+T('减脂 · 估算','Fat loss · est.')+'</h3>'+PSHARE()+'</div><p class="eyebrow etan" data-act="bfr" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+lab+'</p>'
-    +one(a,base(A,a),"var(--good)","kg",T('脂肪','Fat'))+'<div class="msec"></div>'+one(b,b.length?(base(B,b)||(B.indexOf(b[0])>0?0:b[0].y)):0,m.c,"%",T('体脂率','Body fat'),1)
-    +'<div class="row mfoot"><span class="sp"></span>'+GSET()+'</div>')}
-function bfStep(){const p=fatSeries(),t=dnum(today()),R=M_RANGES;let i=R.indexOf(bfR);do i=(i+1)%R.length;while(R[i]&&R[i]>R[0]&&!(p.length&&t-p[0].x>=R[i]));bfR=R[i];bfSheet()}
 function bfHtml(m){const row=(v,c,u,lab)=>'<span class="etar"><b class="tv">'+arrV(v,2,u)+'<small>'+lab+'</small></b></span>';
   const gap=gapAllTime(),bf=bfSeries();
   return '<span class="tl">'+mIco("fatpct")+T('减脂 · 估算','Fat loss · est.')+'</span>'+row(gap?-gap.s/7700:null,"var(--good)","kg",T('脂肪','fat'))+row(bf.length>1?bf[bf.length-1].y:null,m.c,"%",T('体脂率','Body fat'))}
@@ -1776,8 +1768,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
   else if(a==="inbox")pgOpen(inboxOpen);
   else if(a==="cyc"){if(tileEdit)return;SFX.tap();buzz(6);cycStep(b.dataset.k)}
-  else if(a==="bfs"){if(tileEdit)return;bfR=0;bfSheet()}
-  else if(a==="bfr"){SFX.tap();buzz(6);bfStep()}
+  else if(a==="bfs"){if(tileEdit)return;etaN=0;etaSheet()}
   else if(a==="eta"){if(tileEdit)return;etaN=14;etaSheet()}
   else if(a==="etan"){etaStep();SFX.tap();buzz(6);etaSheet()}
   else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=b.dataset.r!=null?+b.dataset.r:mk&&mk.all?0:30;if(!mRangeOk(mk,chartRange))chartRange=0;metricSheet(b.dataset.k)}
@@ -1797,7 +1788,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)ARR[id].render()}
   /* only the ring itself (circle and inside) opens anything; a tap on the words under it steps what they show */
   else if(a==="goal"){/* a ring opens the very panel its figure's card opens (logging and setting the goals are keys in there) */if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}const mk={pullups:"pull",waist:"waist",weight:"wt"}[b.dataset.rec];if(!b.dataset.gk){bridge("goals");return}if(tileEdit)return;SFX.tap();buzz(6);
-    if(mk){chartRange=30;if(!mRangeOk(METRICS.find(x=>x.k===mk),30))chartRange=0;metricSheet(mk)}else{bfR=0;bfSheet()}}
+    if(mk){chartRange=30;if(!mRangeOk(METRICS.find(x=>x.k===mk),30))chartRange=0;metricSheet(mk)}else{etaN=0;etaSheet()}}
   else if(a==="gset"){buzz(6);p1Open("goals")}
   else if(a==="coins")pgOpen(()=>coinSheet(false));
   else if(a==="shop")pgOpen(()=>coinSheet(true));

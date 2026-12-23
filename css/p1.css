@@ -1278,7 +1278,7 @@ label:has(>select),.field:has(select){cursor:pointer}
 /* a metric's panel: the head switches the period; the chart has its scale and, under a finger, a line and a dot */
 .mhead{cursor:pointer;-webkit-user-select:none;user-select:none;margin-bottom:16px;border-radius:12px}
 /* room between the period's name, the big figure and the chart; a hairline between two charts in one panel */
-.mhead>.eyebrow,.bfh>.eyebrow{margin-bottom:8px}.bfh{margin-bottom:16px}.msec{border-top:1px solid var(--line);margin:20px 0}
+.mhead>.eyebrow{margin-bottom:8px}.msec{border-top:1px solid var(--line);margin:20px 0}
 .mhead:active{opacity:.75}
 .mhead.hasside{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start}.mhead.hasside>*{grid-column:1}.mhead.hasside>.mside{grid-column:2;grid-row:2/span 2}.mside{display:flex;flex-direction:column;align-items:flex-end;text-align:right;pointer-events:none}.mside .big.good{color:var(--good)}.mside span{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
 /* a row of three figures across the whole head, under the big one and what stands beside it; the chart gives up the height */
