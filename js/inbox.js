@@ -4,7 +4,7 @@
    the newest 30 for 60 days) and written out when opened, so it follows the language.
    Kinds: "stale" — a session left half done was put away at 4 am (js/p1.js heroCloseStale); "plan" — the engine
    changed days not yet trained (js/engine.js engPlanAll): for each day, each move's old and new sets × target and why;
-   "week" — last week in numbers (js/weekly.js); "goal" — a goal ring moved up a 2% step (js/p1fx.js milestone). */
+   "week" — last week in numbers, "few" — a move stuck at 5 reps or fewer (js/weekly.js); "goal" — a goal ring moved up a 2% step (js/p1fx.js milestone). */
 (function(){
 const KEY="tracktor-p1-inbox",KEEP=100,DAYS=400;
 const load=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}};

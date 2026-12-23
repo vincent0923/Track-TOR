@@ -9,7 +9,6 @@
    session (Schoenfeld, Ogborn & Krieger 2017), a rep no longer than about 8 s (Schoenfeld, Ogborn & Krieger 2015: 0.5–8 s
    a rep grows muscle alike, past 10 s less), and less work after two sessions in a row short of the target (a deload:
    volume cut, intensity kept; Bell et al. 2023, Pritchard et al. 2015).
-   settings.route "gtg" (grease the groove, Tsatsouline) asks for more sets far from failure instead of more reps.
    Sessions already started (a tick or an edited number) are left alone.
    Planned sessions keep their exercises in doc.ex and the reasons in doc.why (see registerPlanned in js/core.js). */
 const ENG_SETS_MIN=2,ENG_SETS_MAX=4,ENG_SESSION_MIN=5,ENG_SESSION_MAX=12,ENG_LOOK=2,ENG_AHEAD=1;
@@ -287,7 +286,6 @@ function engPlanCore(){let changed=false;
 /* ---------- the next session of a day, and the questions about it ---------- */
 const engDayOf=kind=>{const pl=state.settings.plan;return pl&&pl.days&&pl.days.find(d=>d.kind===kind)||null};
 const engAiOn=kind=>{const d=engDayOf(kind);return !(d&&d.ai===false)};
-const engGtg=()=>state.settings.route==="gtg";
 /* settings.nx = {kind: {sig, ex}}: the next session as the user answered it, good only while what it was built on (sig) stands.
    _old marks the first run after an update from the engine that set numbers by itself */
 function engNx(){return state.settings.nx||(state.settings.nx={_old:1})}
@@ -313,17 +311,12 @@ function engAsks(kind){if(engFree()||!engAiOn(kind)||!planKinds().includes(kind)
   const p=nextOf(kind),doc=p&&state.sessions[p.sid];if(!p||!doc||engStarted(doc))return [];
   const hist=engRef(kind),last=hist[hist.length-1],day=engDayOf(kind);if(!last||day&&day.n!=null&&last.day<=day.n)return [];
   const rough=q=>q.ex.filter(e=>{const h=engResult(q,e.id);return h&&e.unit!=="分钟"&&engVerdict(h,...engRange(e)).miss}).length>=2;
-  const deload=!engGtg()&&hist.length>=2&&rough(last)&&rough(hist[hist.length-2]),total=p.ex.filter(e=>e.unit!=="分钟").reduce((a,e)=>a+e.sets,0),have=new Set(p.ex.map(e=>e.id));
+  const deload=hist.length>=2&&rough(last)&&rough(hist[hist.length-2]),total=p.ex.filter(e=>e.unit!=="分钟").reduce((a,e)=>a+e.sets,0),have=new Set(p.ex.map(e=>e.id));
   return p.ex.map(e=>{if(e.unit==="分钟")return null;const tp=engTempo(e),kg=+e.kg||0,[lo,hi]=engRange(e),step=e.unit==="秒"?5:1,opts=[],add=(k,to)=>opts.push({k,to}),
       out=(dir,why,whyEn)=>opts.length?{id:e.id,e,got:H[H.length-1].got,dir,why,whyEn,opts}:null;
     if(!isMain(e)&&engSkipped(hist,e.id)){const H=[{got:[]}];add("drop",null);return {id:e.id,e,got:[],dir:-1,why:"最近没练它",whyEn:"Not done lately",opts}}
     const H=engMoveHist(e.id).filter(h=>h.tempo===tp&&h.kg===kg).slice(-ENG_LOOK),l=H[H.length-1];if(!l)return null;
     const V=H.map(h=>engVerdict(h,lo,hi)),lv=V[V.length-1],tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length;
-    if(engGtg()){const best=Math.max(...setsOfMove(e.id).map(s=>s[1]),0),half=Math.max(step,Math.round(best/2/step)*step);
-      if(misses>=2){if(e.target>step)add("rep-",{target:e.target-step});return out(-1,"最近两次没做满","Short two times in a row")}
-      if(!lv.ok)return null;
-      if(e.target>half){add("rep-",{target:half});if(e.sets<10)add("set",{sets:e.sets+1});return out(0,"离力竭远一点：最好 "+best+"，每组一半","Far from failure: half of your best "+best)}
-      if(e.sets<10)add("set",{sets:e.sets+1});if(e.target<half)add("rep",{target:Math.min(half,e.target+step)});return out(1,"全做到了","All done")}
     const setUp=()=>{if(e.sets<ENG_SETS_MAX&&total<ENG_SESSION_MAX)add("set",{sets:e.sets+1})},slow=()=>{const t=e.unit!=="秒"&&engTempoUp(tp);if(t)add("slow",{tempo:t,target:Math.max(lo===1?1:Math.min(lo,e.target),Math.round(e.target*.7))})},
       heavy=()=>{if(kg)add("kg",{kg:kg+engKgStep(kg),target:Math.min(e.target,lo)})},hard=()=>{const s=ENG_STEP[e.id],n=s&&!isMain(e)&&ENG_LADDERS[s.li][s.i+1];if(n&&!have.has(n.id))add("hard",{id:n.id,name:n.name,en:n.en,tempo:null,note:null,noteEn:null,target:engRange0(Object.assign({},e,n))[0]+1})};
     if(deload){if(e.sets>1)add("less",{sets:Math.max(1,Math.round(e.sets*.6))});return out(-1,"连着两次好几个动作没达标","Several moves short, two times in a row")}

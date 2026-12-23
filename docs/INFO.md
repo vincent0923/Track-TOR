@@ -3,7 +3,7 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 29 条（科普 10、操作说明 17、声明 2），105 个标签。
+共 30 条（科普 11、操作说明 17、声明 2），109 个标签。
 
 ## 标签
 
@@ -21,6 +21,7 @@
 - **#蛋白质**：[why.wt](#i-why-wt)、[why.prot](#i-why-prot)、[protein](#i-protein)
 - **#减量**：[why.hrv](#i-why-hrv)、[plan](#i-plan)、[hrvlow](#i-hrvlow)
 - **#静息心率**：[why.rhr](#i-why-rhr)、[coros](#i-coros)、[hc](#i-hc)
+- **#训练**：[days](#i-days)、[plan](#i-plan)、[few](#i-few)
 - **#隐私备份**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)
 - **#增肌**：[why.prot](#i-why-prot)、[plan](#i-plan)、[protein](#i-protein)
 - **#AI**：[days](#i-days)、[report](#i-report)、[aifmt](#i-aifmt)
@@ -42,7 +43,7 @@
 - **#糖原**：[why.wt](#i-why-wt)、[eta](#i-eta)
 - **#心率变异性**：[why.hrv](#i-why-hrv)、[hrvlow](#i-hrvlow)
 - **#休息**：[why.sleep](#i-why-sleep)、[hrvlow](#i-hrvlow)
-- **#训练**：[days](#i-days)、[plan](#i-plan)
+- **#训练量**：[plan](#i-plan)、[few](#i-few)
 - **#医疗**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#医生**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#饮食**：[why.prot](#i-why-prot)、[table](#i-table)
@@ -76,12 +77,14 @@
 - **#渐进超负荷**：[plan](#i-plan)
 - **#教练**：[report](#i-report)
 - **#咖啡因**：[why.sleep](#i-why-sleep)
+- **#力量**：[few](#i-few)
 - **#力量训练**：[why.wt](#i-why-wt)
 - **#慢速**：[plan](#i-plan)
 - **#密钥**：[cloud.setup](#i-cloud-setup)
 - **#目标**：[protein](#i-protein)
 - **#内脏脂肪**：[why.waist](#i-why-waist)
 - **#年龄**：[protein](#i-protein)
+- **#频率**：[few](#i-few)
 - **#全算**：[watchcal](#i-watchcal)
 - **#热量**：[strava](#i-strava)
 - **#热量缺口**：[eta](#i-eta)
@@ -94,12 +97,13 @@
 - **#午睡**：[why.sleep](#i-why-sleep)
 - **#消耗**：[strava](#i-strava)
 - **#心肺**：[why.rhr](#i-why-rhr)
-- **#训练量**：[plan](#i-plan)
+- **#新手**：[few](#i-few)
 - **#训练强度**：[hrvlow](#i-hrvlow)
 - **#训练日**：[days](#i-days)
 - **#压力**：[why.hrv](#i-why-hrv)
 - **#腰高比**：[why.waist](#i-why-waist)
 - **#腰围**：[why.waist](#i-why-waist)
+- **#引体**：[few](#i-few)
 - **#运动**：[strava](#i-strava)
 - **#重量**：[plan](#i-plan)
 - **#主屏幕**：[icons](#i-icons)
@@ -109,7 +113,7 @@
 - **#作息**：[why.sleep](#i-why-sleep)
 - **#App 图标**：[icons](#i-icons)
 - **#G**：[icons](#i-icons)
-- **#Grease the Groove**：[plan](#i-plan)
+- **#Grease the Groove**：[few](#i-few)
 - **#iPhone**：[icons](#i-icons)
 - **#Spotify**：[cloud.priv](#i-cloud-priv)
 
@@ -424,7 +428,7 @@ In healthy people, studies have found no harm from eating this much long term; i
 
 位置：训练页 › 训练卡右上角 ✨ › 依据
 
-标签：#训练 #渐进超负荷 #双重递进 #次数 #训练量 #组数 #减量 #增肌 #疲劳 #慢速 #重量 #Grease the Groove
+标签：#训练 #渐进超负荷 #双重递进 #次数 #训练量 #组数 #减量 #增肌 #疲劳 #慢速 #重量
 
 **怎么才会长**：肌肉要一直面对比上次稍高一点的负担。多做一个、多一组、放慢一点、加点重量，都算。只加次数不加重量，练几周下来肌肉照样长（Plotkin 等 2022）。所以 App 会把几种加法都列出来，挑你喜欢的。
 
@@ -438,9 +442,7 @@ In healthy people, studies have found no harm from eating this much long term; i
 
 **什么时候减**：同一个动作连着两次没做到，就少一点；好几个动作都这样，就把组数减到六成左右，让身体缓一缓。这叫减量，练得再好的人也会安排（Bell 等 2023；Pritchard 等 2015）。
 
-**Grease the Groove**：把动作当手艺练：经常练，每组都留很多余力，不练到累。这套练法由教练 Pavel Tsatsouline 推广开。研究也看到，长力气不一定要练到做不动，离力竭远一些，力量进步也差不多；想长肌肉，还是接近力竭更好（Robinson 等 2024）。App 建议每组做最好成绩的一半，这是练这套的人常用的起点，不是研究定出来的数。
-
-> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Plotkin 等《不加负荷的渐进超负荷？加重量和加次数对肌肉的影响》（PeerJ，2022）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）；Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）；Schoenfeld、Ogborn、Krieger《每次动作时长对肌肥大的影响》荟萃分析（Sports Medicine，2015）；Robinson 等《离力竭的远近与力量和肌肥大的关系》荟萃回归（Sports Medicine，2024）
+> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Plotkin 等《不加负荷的渐进超负荷？加重量和加次数对肌肉的影响》（PeerJ，2022）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）；Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）；Schoenfeld、Ogborn、Krieger《每次动作时长对肌肥大的影响》荟萃分析（Sports Medicine，2015）
 
 <details><summary>English</summary>
 
@@ -456,9 +458,34 @@ In healthy people, studies have found no harm from eating this much long term; i
 
 **When to ease off**：One move short twice in a row: do a little less of it. Several moves short: cut to about 60% of the sets and let your body catch up. That's a deload, and even very strong people plan them (Bell et al., 2023; Pritchard et al., 2015).
 
-**Grease the Groove**：Treat a move as a skill: practise it often, stop every set with plenty left, never grind. Coach Pavel Tsatsouline made it popular. Research also finds that getting stronger doesn't need sets to failure: stopping well short gains similar strength, while muscle size does better closer to failure (Robinson et al., 2024). The app suggests half your best per set: a common starting point among people who train this way, not a number from a study.
+> Sources: ACSM position stand, "Progression models in resistance training for healthy adults" (Medicine & Science in Sports & Exercise, 2009); Plotkin et al., "Progressive overload without progressing load?" (PeerJ, 2022); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015); Schoenfeld, Ogborn & Krieger, repetition duration and hypertrophy meta-analysis (Sports Medicine, 2015)
 
-> Sources: ACSM position stand, "Progression models in resistance training for healthy adults" (Medicine & Science in Sports & Exercise, 2009); Plotkin et al., "Progressive overload without progressing load?" (PeerJ, 2022); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015); Schoenfeld, Ogborn & Krieger, repetition duration and hypertrophy meta-analysis (Sports Medicine, 2015); Robinson et al., proximity to failure, strength and hypertrophy meta-regressions (Sports Medicine, 2024)
+</details>
+
+<a id="i-few"></a>
+### few
+
+位置：信箱 › 「卡住了」的信（一个动作总在 5 个以内、几次都不涨时）
+
+标签：#训练 #引体 #新手 #频率 #训练量 #力量 #Grease the Groove
+
+{name}最近几次，每组最多都是 {n} 个，卡住了，很正常。
+
+试试把量拆到一整天：有空就做 {k} 个，还有余力就停，一天多来几回。每回都不累，总量却上去了；练得勤的人力量涨得更多，主要就是因为总量多了（Grgic 等 2018）。
+
+这套练法叫 Grease the Groove，是教练 Pavel Tsatsouline 推广开的。
+
+> 出处：Grgic 等《力量训练频率对力量增长的影响》荟萃分析（Sports Medicine，2018）
+
+<details><summary>English</summary>
+
+{name}: your best set has stayed at {n} for the last few sessions. Getting stuck here is normal.
+
+Try spreading the work over the day: do {k} whenever you can, stop with plenty left, and come back several times. No single go is tiring, yet the total climbs; people who train more often gain more strength mainly because they do more in total (Grgic et al., 2018).
+
+It's called Grease the Groove, made popular by coach Pavel Tsatsouline.
+
+> Source: Grgic et al., resistance training frequency and strength meta-analysis (Sports Medicine, 2018)
 
 </details>
 

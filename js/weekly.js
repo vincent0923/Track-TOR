@@ -46,6 +46,20 @@ window.INBOX_KINDS.week={
     h+='</div>';
     if(m.pr&&m.pr.length)h+='<p><b>'+T("新纪录","New bests")+'</b></p><div class="setlist">'+m.pr.map(x=>row(esc(T(x.z,x.e)),fmt(x.w)+" → "+fmt(x.v)+unitOf(x))).join("")+'</div>';
     return h}};
-document.addEventListener("DOMContentLoaded",()=>setTimeout(weekCheck,1500));
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)weekCheck()});
+/* ---------- stuck at a few: a move counted in reps, no weight on it, whose best set has been 5 or fewer and no better
+   over its last 4 days (10 days or more apart, the last within 2 weeks) gets one letter, once: spread it over the day.
+   The wording is js/infodata.js "few" ---------- */
+const FEW=5,FEW_DAYS=4;
+function fewCheck(){if(typeof inboxAdd!=="function"||typeof state==="undefined")return;const mv={},t=today();
+  engRefAll().forEach(p=>p.ex.forEach(e=>{if(e.unit!=="个"||e.id==="ecc")return;const m=mv[e.id]=mv[e.id]||{e};if(e.kg)m.kg=1}));
+  for(const id in mv){const m=mv[id];if(m.kg)continue;const by={};setsOfMove(id).forEach(([d,v])=>{by[d]=Math.max(by[d]||0,v)});
+    const ds=Object.keys(by).sort();if(ds.length<FEW_DAYS||ds.some(d=>by[d]>FEW))continue;
+    const l=ds.slice(-FEW_DAYS),a=l[0],z=l[l.length-1],n=by[a];
+    if(!n||z<ymdAdd(t,-14)||a>ymdAdd(z,-10)||l.some(d=>by[d]>n))continue;
+    const best=Math.max(...l.map(d=>by[d]));inboxAdd({id:"few:"+id,k:"few",z:mvAka(id)||engBase(m.e),e:mvAka(id)||engBaseEn(m.e),n:best})}}
+window.INBOX_KINDS.few={icon:()=>ICON.dumbbell,title:m=>T(m.z+"卡在 "+m.n+" 个了？",m.e+": stuck at "+m.n+"?"),preview:()=>T("把量拆到一整天试试","Try spreading it over the day"),
+  body:m=>infoHtml("few",{name:esc(T(m.z,m.e)),n:m.n,k:m.n>2?"1–2":"1"})};
+const letters=()=>{weekCheck();fewCheck()};
+document.addEventListener("DOMContentLoaded",()=>setTimeout(letters,1500));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)letters()});
 })();

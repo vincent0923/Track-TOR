@@ -15,6 +15,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Free training, any time**: the last training card is always free; add whatever you like. Afterwards keep it as a template, or make it a training day in the rotation.
 - 专注页可以记重量。
   The focus page takes a weight.
+- 一个动作总在 5 个以内、几次都不涨时，信箱里来一封短信，教你把量拆到一整天做。
+  When a move stays at five reps or fewer and won't move, a short letter in the inbox suggests spreading it over the day.
 
 ### 改动 / Changed
 - ‹ **引擎先问你再改**：加个数、加一组、放慢、加重还是减量，开练前列出来让你选，不选就照旧。每个训练日有自己的 AI 开关，关掉就每次跟上次一样。

@@ -2,8 +2,7 @@
    own), the bowls on the right; a move is dragged across, or tapped into the bowl picked. As many bowls as hold
    something is the split; none is free training. Each bowl has its own switch for the engine (AI). Starting templates and
    saved ones (js/tpl.js) only fill bowls; nothing changes until the page is saved (engine.js setDays).
-   Also here: what the engine asks before the next session (askDay), the free session beside the plan (freeStart), and
-   the route (settings.route: grow muscle, or grease the groove). */
+   Also here: what the engine asks before the next session (askDay), and the free session beside the plan (freeStart). */
 (function(){
 const SPARK=ICON.ai;
 const secs=t=>String(t||"").split("-").reduce((a,x)=>a+(+x||0),0),kgN=k=>String(+(+k).toFixed(1)),clean=e=>e.name.replace(/（.*）/,"");
@@ -24,7 +23,7 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   let id=pl&&pl.days&&!free?pl.id:"custom";
   if(groups){const ms=knownMoves().filter(m=>m.unit!=="分钟");groups.forEach((g,i)=>{if(B[i])B[i].ex=ms.filter(m=>g.includes(freeGroup(m.id))).map(entry)})}
   let sel=Math.max(0,B.findIndex(b=>!b.ex.length));if(sel<0||B.some(b=>b.ex.length))sel=0;
-  const S=p1Sheet(T("训练日","Training days"),'<div class="bwtop"><button class="chip" type="button" data-tp>'+ICON.template+T("模板","Templates")+'</button><span class="sp"></span><button class="mini" type="button" data-adv aria-label="'+T("高级","Advanced")+'">'+ICON.sliders+'</button></div>'
+  const S=p1Sheet(T("训练日","Training days"),'<div class="bwtop"><button class="chip" type="button" data-tp>'+ICON.template+T("模板","Templates")+'</button></div>'
     +'<div class="bwgrid" data-noswipe><div class="bwlib"></div><div class="bwbowls"></div></div>');
   S.m.classList.add("bwpg");const lib=S.q(".bwlib"),bow=S.q(".bwbowls"),grid=S.q(".bwgrid");
   const known=new Map(knownMoves().map(m=>[m.id,m])),gone=mvGone(),own=[...known.values()].filter(m=>!MOVE_OF[m.id]&&m.id!=="stretch"&&!gone.includes(m.id)).map(m=>({id:m.id,name:clean(m),en:(m.en||clean(m)).replace(/\s*\(.*\)/,""),unit:m.unit}));
@@ -70,7 +69,6 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);pick(i);moveEdit(B[i].ex[j],paint,()=>{B[i].ex.splice(j,1);paint()});return}
     if((b=c("data-b"))){pick(+b.dataset.b);SFX.tap();return}
     if(c("data-tp")){tplPick();return}
-    if(c("data-adv")){routePick();return}
     if(c("data-ok"))save()});
   function nameEdit(i){const b=B[i],D=p1Sheet(dn(i),'<label class="flabel">'+T("名字","Name")+'<input data-bn maxlength="12" value="'+esc(b.zh||b.en?dn(i):"")+'" placeholder="'+esc(T(dayLetter(i)+" 日","Day "+dayLetter(i)))+'"></label>',
       b.ex.length?'<button class="btn ghost recsave" type="button" data-hold data-emp aria-label="'+T("倒空（长按）","Empty it (hold)")+'">'+ICON.trash+'</button>':'<span></span>');
@@ -96,10 +94,6 @@ function moveEdit(e,ch,gone){const st=e.unit==="秒"?5:1,D=p1Sheet(nm(e),'<div c
     const t=x.target.closest("[data-tm]"),b=x.target.closest("[data-k]");if(t)e.tempo=t.dataset.tm||null;
     else if(b){const k=b.dataset.k,s=+b.dataset.d;if(k==="sets")e.sets=Math.max(1,Math.min(SET_MAX,e.sets+s));else if(k==="target")e.target=Math.max(st,e.target+s*st);else e.kg=Math.max(0,Math.min(500,(e.kg||0)+s*kgStep(e.kg||0,s)))||null}else return;
     SFX.tap();buzz(6);draw();ch()})}
-function routePick(){const D=p1Sheet(T("高级","Advanced"),'<p class="eyebrow">'+T("练法","Route")+'</p><div class="setlist">'+[["",T("增肌","Build muscle")],["gtg","Grease the Groove"]].map(([k,t])=>'<button class="opt" type="button" data-rt="'+k+'" aria-pressed="'+((state.settings.route||"")===k)+'"><span class="sp">'+t+'</span></button>').join("")+'</div>','<span></span>');
-  D.m.addEventListener("click",e=>{const b=e.target.closest("[data-rt]");if(!b)return;if(b.dataset.rt)state.settings.route=b.dataset.rt;else delete state.settings.route;lsSave();
-    D.m.querySelectorAll("[data-rt]").forEach(x=>x.setAttribute("aria-pressed",x===b));SFX.tap();buzz(8);renderAll()})}
-
 /* ---------- what could change next time: asked, never done on its own ----------
    Each move with something to say has its choices as keys, the engine's pick on; a tap on it turns it off (stay as it is).
    The tick applies them all; closing without it changes nothing and it can be asked again */
