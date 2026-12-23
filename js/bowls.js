@@ -16,7 +16,7 @@ const sig=ex=>JSON.stringify(ex.map(e=>[e.id,e.sets,e.target,e.kg||0,e.tempo||0]
 const entry=mv=>mv.id==="stretch"?pure(STRETCH_E):pure(moveEntry(mv));
 const kgStep=(k,d)=>k>10||k===10&&d>0?2.5:1;
 
-/* the arrow into the bowl picked: grey, filling slowly with the bowl's colour, over and over */
+/* the arrow into the bowl picked: half faded, filling slowly with the bowl's colour, over and over; it never goes away */
 const ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"/></svg>';
 /* ---------- the page ---------- */
 let openPart=null;
@@ -26,8 +26,8 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   let id=pl&&pl.days&&!free?pl.id:"custom";
   if(groups){const ms=knownMoves().filter(m=>m.unit!=="分钟");groups.forEach((g,i)=>{if(B[i])B[i].ex=ms.filter(m=>g.includes(freeGroup(m.id))).map(entry)})}
   let sel=Math.max(0,B.findIndex(b=>!b.ex.length));if(sel<0||B.some(b=>b.ex.length))sel=0;
-  const S=p1Sheet(T("训练日","Training days"),'<div class="bwtop"><button class="chip" type="button" data-tp>'+ICON.template+T("模板","Templates")+'</button></div>'
-    +'<div class="bwgrid" data-noswipe><div class="bwlib"></div><div class="bwcol"><button class="bwsc up" type="button" data-sc="-1" aria-label="'+T("往上","Up")+'">'+ICON.chev+'</button><div class="bwbowls"></div><button class="bwsc" type="button" data-sc="1" aria-label="'+T("往下","Down")+'">'+ICON.chev+'</button></div></div>');
+  const S=p1Sheet(T("训练日","Training days"),'<div class="bwtop"><button class="chip" type="button" data-tp>'+ICON.template+T("模板","Templates")+'</button><button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button></div>'
+    +'<div class="bwgrid" data-noswipe><div class="bwlib"></div><div class="bwcol"><button class="bwsc up" type="button" data-sc="-1" aria-label="'+T("往上","Up")+'">'+ICON.chev+'</button><div class="bwbowls"></div><button class="bwsc" type="button" data-sc="1" aria-label="'+T("往下","Down")+'">'+ICON.chev+'</button></div></div>','<span></span>');
   S.m.classList.add("bwpg");const lib=S.q(".bwlib"),bow=S.q(".bwbowls"),grid=S.q(".bwgrid");
   const known=new Map(knownMoves().map(m=>[m.id,m])),gone=mvGone(),own=[...known.values()].filter(m=>!MOVE_OF[m.id]&&m.id!=="stretch"&&!gone.includes(m.id)).map(m=>({id:m.id,name:clean(m),en:(m.en||clean(m)).replace(/\s*\(.*\)/,""),unit:m.unit}));
   /* a move of one's own in a bowl is in the list too, trained or not */
@@ -42,7 +42,7 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   const paint=()=>{paintLib();const y=bow.scrollTop,ys=[...bow.querySelectorAll(".bwl")].map(x=>x.scrollTop);
     bow.innerHTML=B.map((b,i)=>'<section class="bowl'+(i===sel?" sel":"")+(b.ex.length?"":" mt")+'" data-b="'+i+'" style="--kc:var(--k'+b.kind+')"><i class="bwar" aria-hidden="true">'+ARROW+'<i><i>'+ARROW+'</i></i></i><div class="bwhd"><button class="bwn" type="button" data-n="'+i+'"><i class="kd"></i><span>'+esc(dn(i))+'</span></button>'
       +(b.ex.length?'<button class="bwai" type="button" role="switch" data-ai="'+i+'" aria-checked="'+b.ai+'" aria-label="'+T("自适应引擎","Adaptive engine")+'"><span>'+SPARK+'AI</span></button>':'')+'</div>'
-      +'<div class="bwl">'+b.ex.map((e,j)=>'<div class="bwm" data-m="'+i+':'+j+'"><button class="bwe" type="button"><b>'+esc(nm(e))+'</b><span class="n">'+amount(e)+'</span></button>'+GRIP6+'<button class="bwx" type="button" data-out aria-label="'+T("从这个碗里拿掉","Take it out of this bowl")+'">'+ICON.trash+'</button></div>').join("")+'</div></section>').join("");
+      +'<div class="bwl">'+b.ex.map((e,j)=>'<div class="bwm" data-m="'+i+':'+j+'"><button class="bwe" type="button"><b>'+esc(nm(e))+'</b><span class="n">'+amount(e)+'</span></button><button class="bwx" type="button" data-out aria-label="'+T("从这个碗里拿掉","Take it out of this bowl")+'">'+ICON.trash+'</button></div>').join("")+'</div></section>').join("");
     bow.scrollTop=y;bow.querySelectorAll(".bwl").forEach((x,i)=>x.scrollTop=ys[i]||0);ends()};
   /* the up / down keys show while there is more that way */
   const ends=()=>{const y=bow.scrollTop;grid.querySelectorAll(".bwsc").forEach(b=>b.classList.toggle("on",b.dataset.sc==="1"?y<bow.scrollHeight-bow.clientHeight-4:y>4))};bow.addEventListener("scroll",ends,{passive:true});new ResizeObserver(ends).observe(bow);
@@ -83,7 +83,7 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     if((b=c("data-n"))){pick(+b.dataset.n);nameEdit(+b.dataset.n);return}
     if((b=c("data-sc"))){bow.scrollBy({top:+b.dataset.sc*(bow.querySelector(".bowl").offsetHeight+8),behavior:"smooth"});SFX.tap();return}
     if((b=c("data-out"))){const [i,j]=b.closest("[data-m]").dataset.m.split(":").map(Number);B[i].ex.splice(j,1);pick(i);paint();SFX.tap();buzz([10,30,10]);return}
-    if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);pick(i);const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
+    if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);if(i!==sel){pick(i);SFX.tap();return}const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
     if((b=c("data-b"))){pick(+b.dataset.b);SFX.tap();return}
     if(c("data-tp")){tplPick();return}
     if(c("data-ok"))save()});

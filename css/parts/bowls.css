@@ -2,8 +2,9 @@
    scroll), and the questions before the next session. Colours are the theme's own; a bowl's rim is its day's colour (--kc), a body part's heading
    lies on its own (--pc) */
 .bwpg{--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
-.mask.pg.bwpg .form-body{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:0 var(--pgx) 8px}
-.bwtop{flex:none;display:flex;align-items:center;gap:8px;min-height:44px}
+.mask.pg.bwpg .form-body{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:0 var(--pgx) 56px}
+.bwtop{flex:none;display:flex;align-items:center;gap:8px;min-height:48px}
+.bwtop .btn.recsave{margin-left:auto}
 .bwtop .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px}
 .bwtop .chip svg{width:20px;height:20px}
 .bwgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;user-select:none;-webkit-user-select:none}
@@ -12,8 +13,10 @@
 /* the bowls with the up / down keys above and under them, there only while there is more that way */
 .bwcol{position:relative;min-height:0;display:flex;flex-direction:column}
 .bwcol .bwbowls{flex:1}
-.bwsc{position:absolute;z-index:2;top:calc(100% + 8px);left:calc((100% - 88px) / 2);width:44px;height:44px;display:grid;place-items:center;border-radius:999px;background:var(--sub);color:var(--ink);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
-.bwsc.up{top:auto;bottom:calc(100% + 8px);left:calc((100% - 20px) / 2)}
+/* room for the picked bowl's glow, which the scroller would cut off */
+.mask .bwcol .bwbowls{margin:-8px -12px -8px 0;padding:8px 12px 8px 32px}
+.bwsc{position:absolute;z-index:2;top:calc(100% + 8px);left:calc((100% - 72px) / 2);width:44px;height:44px;display:grid;place-items:center;border-radius:999px;background:var(--sub);color:var(--ink);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.bwsc.up{top:auto;bottom:calc(100% + 8px);}
 .bwsc.on{opacity:1;visibility:visible}
 .bwsc svg{width:24px;height:24px}
 .bwsc.up svg{transform:rotate(180deg)}
@@ -32,18 +35,20 @@
 .bwt{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere;min-height:44px;padding:8px 4px 8px 12px;border-radius:12px;background:var(--sub);color:var(--ink);font-size:13px;font-weight:600;text-align:left;touch-action:pan-y}
 .bwnew{display:grid;place-items:center;color:var(--muted);background:none;border:2px dashed var(--line)}
 .bwnew svg{width:20px;height:20px}
-.bwbowls{display:flex;flex-direction:column;gap:8px;padding-left:24px}
+.bwbowls{display:flex;flex-direction:column;gap:8px}
 .bowl{flex:0 0 calc((100% - 16px) / 3);min-height:132px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-top:4px solid var(--kc);border-radius:8px 8px 24px 24px;transition:border-color .2s,scale .25s var(--spring)}
 .bowl.mt{border-style:dashed;border-top-style:solid}
-.bowl.sel{border-color:var(--kc)}
+.bowl.sel{border-color:var(--kc);box-shadow:0 0 12px 2px color-mix(in srgb,var(--kc) 55%,transparent)}
+.bowl:not(.sel) .bwx{visibility:hidden}
 .bowl.over{border-color:var(--ac);scale:1.02}
-.bwar{display:none;position:absolute;right:100%;top:50%;width:20px;height:20px;margin:-8px 2px 0 0;color:var(--line)}
+.bwar{display:none;position:absolute;right:100%;top:50%;width:28px;height:28px;margin:-12px 2px 0 0;color:color-mix(in oklch,var(--kc) 60%,var(--ink))}
 .bowl.sel .bwar{display:block}
-.bwar svg{display:block;width:20px;height:20px}
-.bwar i{position:absolute;inset:0;overflow:hidden;color:color-mix(in oklch,var(--kc) 50%,var(--ink));animation:bwfill 3.6s linear infinite}
+.bwar svg{display:block;width:28px;height:28px}
+.bwar>svg{opacity:.5}
+.bwar i{position:absolute;inset:0;overflow:hidden;animation:bwfill 3.6s linear infinite}
 .bwar i i{animation-name:bwfillin}
-@keyframes bwfill{0%{transform:translateX(-100%);opacity:1}70%,90%{transform:none;opacity:1}100%{transform:none;opacity:0}}
-@keyframes bwfillin{0%{transform:translateX(100%)}70%,100%{transform:none}}
+@keyframes bwfill{0%{transform:translateX(-100%);opacity:1}65%,88%{transform:none;opacity:1}100%{transform:none;opacity:0}}
+@keyframes bwfillin{0%{transform:translateX(100%)}65%,100%{transform:none}}
 .bwhd{flex:none;display:flex;align-items:center;min-height:44px}
 .bwn{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 0 0 12px;font-size:15px;font-weight:700;color:var(--ink);text-align:left}
 .bwn .kd{flex:none;background:var(--kc)}
@@ -71,8 +76,8 @@
 .bwghost .bwe{min-height:0;padding:0}
 .bwghost{position:fixed;left:0;top:0;z-index:90;display:grid;gap:2px;align-content:center;min-height:44px;margin:0;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600;text-align:left;pointer-events:none;box-sizing:border-box}
 .bwh .sp{min-width:0;overflow-wrap:anywhere}
-/* a narrow phone keeps the room for the words: the open group shows itself, a bowl's row is dragged from anywhere */
-@media(max-width:350px){.bwh>svg:last-child,.bwm .bwgr{display:none}.bwt{padding-left:8px}.bwh{gap:4px;padding:0 4px}.bwl{padding-left:4px}.bwbowls{padding-left:20px}.bwar{margin-right:0}}
+/* a narrow phone keeps the room for the words: the open group shows itself */
+@media(max-width:350px){.bwh>svg:last-child{display:none}.bwt{padding-left:8px}.bwh{gap:4px;padding:0 4px}.bwl{padding-left:4px}.mask .bwcol .bwbowls{padding-left:24px}.bwar,.bwar svg{width:24px;height:24px}.bwar{margin:-12px 0 0}}
 .bwtp{display:grid;gap:8px}
 .bwed{display:grid;gap:12px}
 .bwed .row{min-height:44px;align-items:center}
