@@ -3,7 +3,7 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 29 条（科普 10、操作说明 17、声明 2），102 个标签。
+共 29 条（科普 10、操作说明 17、声明 2），105 个标签。
 
 ## 标签
 
@@ -77,6 +77,7 @@
 - **#教练**：[report](#i-report)
 - **#咖啡因**：[why.sleep](#i-why-sleep)
 - **#力量训练**：[why.wt](#i-why-wt)
+- **#慢速**：[plan](#i-plan)
 - **#密钥**：[cloud.setup](#i-cloud-setup)
 - **#目标**：[protein](#i-protein)
 - **#内脏脂肪**：[why.waist](#i-why-waist)
@@ -100,6 +101,7 @@
 - **#腰高比**：[why.waist](#i-why-waist)
 - **#腰围**：[why.waist](#i-why-waist)
 - **#运动**：[strava](#i-strava)
+- **#重量**：[plan](#i-plan)
 - **#主屏幕**：[icons](#i-icons)
 - **#自适应引擎**：[days](#i-days)
 - **#自由练**：[days](#i-days)
@@ -107,6 +109,7 @@
 - **#作息**：[why.sleep](#i-why-sleep)
 - **#App 图标**：[icons](#i-icons)
 - **#G**：[icons](#i-icons)
+- **#Grease the Groove**：[plan](#i-plan)
 - **#iPhone**：[icons](#i-icons)
 - **#Spotify**：[cloud.priv](#i-cloud-priv)
 
@@ -421,37 +424,41 @@ In healthy people, studies have found no harm from eating this much long term; i
 
 位置：训练页 › 训练卡右上角 ✨ › 依据
 
-标签：#训练 #渐进超负荷 #双重递进 #次数 #训练量 #组数 #减量 #增肌 #疲劳
+标签：#训练 #渐进超负荷 #双重递进 #次数 #训练量 #组数 #减量 #增肌 #疲劳 #慢速 #重量 #Grease the Groove
 
-**渐进超负荷**：肌肉要一直面对比上次稍高一点的负担才会继续长。
+**怎么才会长**：肌肉要一直面对比上次稍高一点的负担。多做一个、多一组、放慢一点、加点重量，都算。只加次数不加重量，练几周下来肌肉照样长（Plotkin 等 2022）。所以 App 会把几种加法都列出来，挑你喜欢的。
 
-**双重递进**：先在 5–10 次里加次数，到顶了先放慢下放（3 秒），再到顶就加一组，都到顶了才换更难的动作。自重练不能加杠铃片，就用动作难度、节奏和组数代替重量。
+**每组几个**：练到接近做不动时，次数少和次数多的增肌效果差不多（Schoenfeld、Grgic 等 2017）。App 一般建议 5–10 个，用重量的 8–12 个，核心动作 10–15 个。
 
-**次数范围**：每组练到接近做不动时，从低次数到高次数的增肌效果差不多（Schoenfeld 等 2017 年的荟萃分析）；5–10 次同时顾到力量。
+**放慢**：一个动作做 0.5–8 秒，增肌效果差不多；慢到 10 秒以上可能反而差一点，不过这方面的研究还不多（Schoenfeld 等 2015）。所以 App 最慢只建议到 8 秒。
 
-**训练量**：增肌跟每周的有效组数成正比，每个肌群每周 10 组以上更好（Schoenfeld、Ogborn、Krieger 2017）。所以每次 5–12 组，一周练几次就够。
+**练多少**：每周的组数多一些，肌肉长得也多一些，每个肌群每周 10 组以上更好（Schoenfeld 等 2017）。不用挤在一天练完，分几次就好。
 
-**连着两次再加**：一次的状态受睡眠和吃饭影响大，所以一次不算数：在范围里每次多做 1 个（或多撑 5 秒）；同一个动作连着两次都做到范围的顶，才往上一档（放慢、加一组、换更难的）。美国运动医学会的建议是连续两次训练都能比目标多做 1–2 次，才加负荷。
+**什么时候加**：睡得好不好、吃得够不够，都会影响一次的表现。做满了，可以先多做一个试试；连着两次都做到顶，再加重、放慢或换难的。美国运动医学会也建议连着两次都超过目标，再加重量，每次加 2–10%。
 
-**减量**：同一个动作连着两次没达标，就给它减一点（少做 1 个、少一组或退回容易一点的做法）；连着两次多个动作没达标，下一次组数降到六成先恢复。减量是降低训练量、保持强度，让疲劳退下去；减量期一般把训练量减 30–70%。
+**什么时候减**：同一个动作连着两次没做到，就少一点；好几个动作都这样，就把组数减到六成左右，让身体缓一缓。这叫减量，练得再好的人也会安排（Bell 等 2023；Pritchard 等 2015）。
 
-> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Plotkin 等《不加负荷的渐进超负荷？加重量和加次数对肌肉的影响》（PeerJ，2022）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）；Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）
+**Grease the Groove**：把动作当手艺练：经常练，每组都留很多余力，不练到累。这套练法由教练 Pavel Tsatsouline 推广开。研究也看到，长力气不一定要练到做不动，离力竭远一些，力量进步也差不多；想长肌肉，还是接近力竭更好（Robinson 等 2024）。App 建议每组做最好成绩的一半，这是练这套的人常用的起点，不是研究定出来的数。
+
+> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Plotkin 等《不加负荷的渐进超负荷？加重量和加次数对肌肉的影响》（PeerJ，2022）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）；Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）；Schoenfeld、Ogborn、Krieger《每次动作时长对肌肥大的影响》荟萃分析（Sports Medicine，2015）；Robinson 等《离力竭的远近与力量和肌肥大的关系》荟萃回归（Sports Medicine，2024）
 
 <details><summary>English</summary>
 
-**Progressive overload**：Muscles keep growing only when the load keeps creeping above last time.
+**What makes muscle grow**：A little more than last time, again and again. One more rep, one more set, a slower rep or a bit more weight all count. Adding only reps, not load, still builds muscle over the weeks (Plotkin et al., 2022). So the app lists the ways to add and you pick the one you like.
 
-**Double progression**：Add reps within 5–10 first; at the top, slow the lowering to 3 seconds, then add a set, and only then move to a harder variation. With body weight there are no plates to add, so difficulty, tempo and sets stand in for load.
+**How many reps**：Taken close to failure, low and high reps build similar muscle (Schoenfeld, Grgic et al., 2017). The app usually suggests 5–10, 8–12 with weights and 10–15 for core moves.
 
-**Rep range**：Taken close to failure, low and high reps build similar muscle (Schoenfeld et al., 2017 meta-analysis); 5–10 reps also builds strength.
+**Going slower**：Reps lasting 0.5 to 8 seconds build similar muscle; past 10 seconds may be a little worse, though there aren't many studies yet (Schoenfeld et al., 2015). So the app never suggests slower than 8.
 
-**Volume**：Muscle growth tracks weekly hard sets, with 10 or more per muscle a week doing better (Schoenfeld, Ogborn & Krieger, 2017). Hence 5–12 sets a session, a few sessions a week.
+**How much**：More sets a week, more muscle, with 10 or more per muscle doing better (Schoenfeld et al., 2017). No need to cram them into one day; spread them out.
 
-**Two in a row**：One session swings with sleep and food, so one alone doesn't count: within the range each session adds a rep (or 5 seconds); only two sessions in a row at the top of the range step up (slower, a set more, a harder move). The American College of Sports Medicine advises adding load once you beat the target by 1–2 reps in two sessions in a row.
+**When to add**：Sleep and food sway any single session. Hit every set and you can try one more rep; reach the top twice in a row, then go heavier, slower or harder. The American College of Sports Medicine also advises adding load, 2–10% at a time, after beating the target in two sessions in a row.
 
-**Deload**：An exercise short of its target twice in a row is eased a little (a rep less, a set less or an easier version); several exercises short twice in a row make the next session about 60% of the sets, to recover. A deload cuts volume and keeps intensity so fatigue can clear; deloads usually cut volume by 30–70%.
+**When to ease off**：One move short twice in a row: do a little less of it. Several moves short: cut to about 60% of the sets and let your body catch up. That's a deload, and even very strong people plan them (Bell et al., 2023; Pritchard et al., 2015).
 
-> Sources: ACSM position stand, "Progression models in resistance training for healthy adults" (Medicine & Science in Sports & Exercise, 2009); Plotkin et al., "Progressive overload without progressing load?" (PeerJ, 2022); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015)
+**Grease the Groove**：Treat a move as a skill: practise it often, stop every set with plenty left, never grind. Coach Pavel Tsatsouline made it popular. Research also finds that getting stronger doesn't need sets to failure: stopping well short gains similar strength, while muscle size does better closer to failure (Robinson et al., 2024). The app suggests half your best per set: a common starting point among people who train this way, not a number from a study.
+
+> Sources: ACSM position stand, "Progression models in resistance training for healthy adults" (Medicine & Science in Sports & Exercise, 2009); Plotkin et al., "Progressive overload without progressing load?" (PeerJ, 2022); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015); Schoenfeld, Ogborn & Krieger, repetition duration and hypertrophy meta-analysis (Sports Medicine, 2015); Robinson et al., proximity to failure, strength and hypertrophy meta-regressions (Sports Medicine, 2024)
 
 </details>
 
