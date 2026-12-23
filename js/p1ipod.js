@@ -22,14 +22,14 @@ function ipNums(){const e=run.p.ex[run.ex],a=run.sets[run.ex],ci=curSet();
 const ipClock=()=>fiText();
 function ipRender(anim,list,mini){const f=$("#focus"),p=run.p,e=p.ex[run.ex],a=run.sets[run.ex],ci=curSet(),
     tot=run.sets.reduce((s,x)=>s+x.length,0),dn=run.sets.reduce((s,x)=>s+x.filter(y=>y.d).length,0),art=ipArt(run.ex),
-    m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[e.kg||MOVE_OF[e.id]&&MOVE_OF[e.id].kg?(e.kg?kgTxt(e).slice(3):"+ kg"):"",m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),nb=ipNums(),feel=run.askFeel!=null;
+    m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[e.kg||!loadAdd(e)?(e.kg?kgTxt(e).slice(3):"+ kg"):"",m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),nb=ipNums(),feel=run.askFeel!=null;
   /* the screen's title bar: what's showing, then the session's name (推练 D14) */
   const title=(feel?T("感觉如何","How was it"):run.stk==="done"?T("练好的","Done"):T("正在练","Now Training"))+" · "+LAB(p);
   const sets='<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
     +(a.length<SET_MAX?'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i>':'')+'</div></div>'+'</div>';
   const scr='<div class="ip-scr" role="group" aria-label="'+esc(NS(e))+'"><div class="ip-bar"><b>'+esc(title)+'</b><span class="sp"></span><i class="ip-st'+(run.ipT?" on":"")+'">'+IP_I.st(!!run.ipT)+'</i><span class="n" id="ipClock">'+ipClock()+'</span>'+ipBatHtml(dn,tot)+'</div>'
     +'<div class="ip-np'+(anim&&run.ipDir?" sl"+(run.ipDir>0?"r":"l"):"")+'"><div class="ip-artw"><div class="ip-artm"><div class="ip-art'+(art?"":" plain")+'"'+(art?' style="background-image:url('+art+')"':'')+'></div></div></div><div class="ip-info"><h2>'+esc(NS(e))+'</h2>'
-    +(sub?'<p'+(e.kg||MOVE_OF[e.id]&&MOVE_OF[e.id].kg?' data-act="fkg" role="button"':'')+'>'+esc(sub)+'</p>':'')+mini+'</div></div>'+sets
+    +(sub?'<p'+(e.kg||!loadAdd(e)?' data-act="fkg" role="button"':'')+'>'+esc(sub)+'</p>':'')+mini+'</div></div>'+sets
     +(feel?'<div class="feelbar ip-feel" role="slider" tabindex="0" aria-label="'+T('这个动作感觉？','How did that feel?')+'" aria-valuemin="1" aria-valuemax="4"><span class="fl-lab">'+T('转一转','Turn')+'</span><div class="fl-bks">'+FEEL4.map((x,i)=>'<i style="--i:'+i+'"></i>').join("")+'</div></div>'
       :'<div class="ip-prog'+(nb.over?" over":"")+'"><span class="n" id="ipL">'+nb.l+'</span><i class="ip-trk'+(nb.seg?' seg" style="--reps:'+nb.seg:'')+'"><i id="ipF" style="width:'+nb.w+'%"></i></i><span class="n" id="ipR">'+nb.r+'</span></div>')+'</div>';
   const wheel='<div class="ip-wheel" role="group" aria-label="'+T('转盘：转动换动作','Click wheel: turn to go through the moves')+'"><i class="ip-ring" aria-hidden="true"></i>'
@@ -99,7 +99,7 @@ function ipTurn(d){if(!run||run.finished)return;const fb=$(".feelbar");
 /* − +: the number of the set being done, one rep (5 seconds) a press */
 function ipNum(d){if(!run||run.finished||run.askFeel!=null)return;const ci=curSet();if(ci<0){SFX.tap();return}
   if(run.ipT)ipTime(false);
-  const s=run.sets[run.ex][ci],st=ipStep(run.p.ex[run.ex]),v=Math.max(0,(+s.v||0)+d*st);if(v===+s.v)return;
+  const s=run.sets[run.ex][ci],st=ipStep(run.p.ex[run.ex]),v=setCap((+s.v||0)+d*st,run.p.ex[run.ex].unit,s.v);if(v===+s.v)return;
   s.v=v;run.doc.edited=true;lsSave();SFX.detent();buzz(3);ipPaint()}
 function ipMove(d,wrap){const {todo,done}=cfLists(),list=run.stk==="done"?done:todo,i=list.indexOf(run.ex);let j=i+d;
   if(wrap&&list.length>1)j=(j+list.length)%list.length;

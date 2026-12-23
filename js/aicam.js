@@ -203,7 +203,7 @@ function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
     catch(e){if(me!==run)return;state("");q("#aiModels").innerHTML="";say(aiSay(e)[1]);buzz([20,30,20])}};
   paint();q("#aiProv").addEventListener("change",e=>{cur=e.target.value;paint();if(c.keys[cur]&&!c.models[cur])check()});
   q("[data-aikey]").addEventListener("click",()=>{const u=(AI_PROV.find(x=>x.id===cur)||{}).key;if(!u)return;buzz(8);if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});
-  q("[data-aipaste]").addEventListener("click",async()=>{const t=await clipRead();if(t){q("#aiKey").value=t;buzz(8);check()}});
+  q("[data-aipaste]").addEventListener("click",async()=>{let t="";try{t=await clipRead()}catch(e){q("#aiKey").focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"));return}if(t){q("#aiKey").value=t;buzz(8);check()}});
   let tm=0;q("#aiKey").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(check,900)});q("#aiBase").addEventListener("change",check);
   /* disconnect: this service's key and models are forgotten */
   q("[data-aioff]").addEventListener("click",()=>{delete c.keys[cur];delete c.models[cur];if(c.ok)delete c.ok[cur];if(c.prov===cur)c.prov="";aiSave(c);run++;paint();q("#aiModels").innerHTML="";buzz([10,30,10]);document.dispatchEvent(new Event("aichange"))});

@@ -280,7 +280,7 @@ function heroCard(p,lock,cnt,at){const asks=!lock&&typeof engAsks==="function"?e
     +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,0)+'</p>'
     +'<h2><i class="kd" style="background:var(--'+p.kind+')"></i>'+LAB(p)+'</h2>'
     +'<p class="meta">'+(bare?T('想练什么就练什么','Whatever you like'):T(p.ex.length+' 个动作 · '+tot+' 组 · 约 '+Math.round(tot*1.6)+' 分钟',p.ex.length+' moves · '+tot+' sets · ~'+Math.round(tot*1.6)+' min'))+'</p></div>'
-    +'<div class="exwrap" data-act="hopen"><div><ul class="exl">'+p.ex.map((e,i)=>'<li class="'+(sets[i].length&&sets[i].every(x=>x.d)?"dn":"")+'"><span>'+NS(e)+(engTempo(e)?' <i class="slow">'+T('慢速','Slow')+'</i>':'')+'</span><b>'+e.sets+' × '+e.target+(e.unit==="个"?"":" "+U(e.unit))+kgTxt(e)+'</b></li>').join("")+'</ul>'
+    +'<div class="exwrap" data-act="hopen"><div><ul class="exl">'+p.ex.map((e,i)=>'<li class="'+(sets[i].length&&sets[i].every(x=>x.d)?"dn":"")+'"><span>'+NS(e)+(engTempo(e)?' <i class="slow">'+tpLab(engTempo(e))+'</i>':'')+'</span><b>'+e.sets+' × '+e.target+(e.unit==="个"?"":" "+U(e.unit))+kgTxt(e)+'</b></li>').join("")+'</ul>'
     +(lock?'<p class="lockline">'+ICON.lock+T('练完 '+LAB(lock)+' 解锁','Unlocks after '+LAB(lock))+'</p>':'')+'</div></div>'
     /* the fold sits under the card's moves, so the whole top (label, name, counts) is free to flip */
     +(bare?'':'<button class="hchev hbot" type="button" data-act="hopen" aria-expanded="'+heroOpen+'" aria-label="'+(heroOpen?T('收起动作','Fold the moves'):T('展开全部动作','Show all moves'))+'">'+ICON.chev+'</button>')+'</section>'}
@@ -1061,7 +1061,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   G[1].vs=[[G[1].n,now(G[1])],[G[1].n,chg(G[1])]].concat(hm&&G[1].cur!=null?[[T("腰高比","WHtR"),(G[1].cur/(hm*100)).toFixed(2)]]:[]);
   G[2].vs=[[G[2].n,now(G[2])],[G[2].n,chg(G[2])]].concat(hm&&G[2].cur!=null?[["BMI",(G[2].cur/hm/hm).toFixed(1)]]:[]);
   G[3].vs=st.fatv==="pct"?[[T("体脂率","Body fat"),fpc],[T("减脂","Fat loss"),fkg]]:[[T("减脂","Fat loss"),fkg],[T("体脂率","Body fat"),fpc]];
-  return '<section class="'+(GS.length?'dark ':'card ')+'goalcard"><div class="row ghead"><p class="eyebrow sp">'+T('目标','Goals')+'</p>'+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',1fr)">':'<div class="u-gc1 goals4"><button data-act="goal" class="mini gnone" type="button" aria-label="'+T('设目标','Set goals')+'">'+ICON.plus+'</button>')+GS.map(g=>{
+  return '<section class="'+(GS.length?'dark ':'card ')+'goalcard"><div class="row ghead"><p class="eyebrow sp">'+T('目标','Goals')+'</p>'+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',minmax(0,1fr))">':'<div class="u-gc1 goals4"><button data-act="goal" class="mini gnone" type="button" aria-label="'+T('设目标','Set goals')+'">'+ICON.plus+'</button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
     if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n,{cur:g.cur,start:g.start,tg:g.tg,u:g.u});
     const vi=Math.min(goalView[g.k]||0,g.vs.length-1),v=g.vs[vi];

@@ -131,8 +131,8 @@ h1,h2,h3,p{margin:0}
 .dl .dh .dt{font-size:12px;font-weight:600}
 .archc .dl .dh{padding-right:2px}
 .goalcard{will-change:transform}
-.goals4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
-.goals4 button{display:grid;justify-items:center;gap:8px}
+.goals4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;text-align:center}
+.goals4 button{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px}
 .goals4 .gn{font-size:12px;font-weight:600;color:var(--muted)}
 .goals4 .gv{font-size:12px;font-weight:700;margin-top:-4px}
 .bento{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -264,7 +264,7 @@ h1,h2,h3,p{margin:0}
 .fbrief.long:not(.open) .fb-in{-webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%)}
 .fbrief.long{cursor:pointer}
 .fbrief.open{max-height:none;overflow:visible}
-.fb-in{display:grid;gap:8px}
+.fb-in{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .fb-in .row{gap:8px;font-size:15px;font-weight:500}
 .fb-in .row b.n{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
 .fb-h{font-size:17px!important;margin-bottom:2px}
@@ -723,7 +723,8 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 
 /* titles stay on one line (fitTitle shrinks them); goal labels too */
 .top h1{white-space:nowrap}
-.goals4 .gn{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.goals4 .gtx{max-width:100%}
+.goals4 .gn{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:bottom}
 
 /* the gap card: the number stays on one line, and so does the fat it comes to */
 .gapcard .big{white-space:nowrap}
@@ -1271,7 +1272,7 @@ label:has(>select),.field:has(select){cursor:pointer}
 
 .mcard .mview{cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:8px}
 .mcard .mview:active{opacity:.6}
-.mcard .mview{display:grid;justify-items:start;gap:2px}
+.mcard .mview{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:2px}
 .mcard .mbody{cursor:pointer}.mcard .mbody .bricks{margin-top:0}
 .tile .tchart{display:block;cursor:pointer}.tile .tchart svg{display:block;width:100%}
 .gapcard .gchart{cursor:pointer}
@@ -1512,7 +1513,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
    text short or squeezing lines into each other (the square tiles are flex columns: a grid kept them square and squeezed
    the rows) */
 .tile :is(.tl,.tv,.tper,small){min-height:min-content}
-.tile:not(.wide) :is(.tl,.tv),.tile.cyc .tv,.tile .etar>small{white-space:normal;overflow-wrap:anywhere}
+.tile:not(.wide) :is(.tl,.tv),.mcard .mview .tl,.tile.cyc .tv,.tile .etar>small{white-space:normal;overflow-wrap:anywhere}
 .mp-row small{color:var(--muted);font-size:13px;font-weight:600}
 .mp-row small svg{width:16px;height:16px;vertical-align:-3px}
 .mp-new{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 4px;color:var(--ac);font-size:15px;font-weight:700}
@@ -1646,7 +1647,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .lkind{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--muted);color:var(--card);box-shadow:0 0 0 2px var(--card)}
 .letter.new .lkind{background:var(--ac);color:var(--on-ac)}
 .lkind svg{width:12px;height:12px}
-.lmain{flex:1;min-width:0;display:grid;gap:2px}
+.lmain{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
 .lt{display:flex;align-items:baseline;gap:8px}
 .lt b{flex:1;min-width:0;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .letter.new .lt b{font-weight:700}
@@ -1734,7 +1735,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .tplk.saved .tplok{transform:scale(1)}
 .mask .btn.recsave.tplgo{flex:1;width:auto;padding:0 16px}
 /* a long move name ends in … and the sets stay whole on one line (day record, finish page) */
-.pex .row>.sp,.fb-in .row>.sp,.tplr .row>.sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pex .row>.sp,.fb-in .row>.sp,.tplr .row>.sp{min-width:0;overflow-wrap:anywhere}
 .pex .row>b.n,.fb-in .row>b.n{flex:none;white-space:nowrap}
 /* an extra's name is a key: tap to change the move (js/p1day.js xren) */
 .xitem .xname{display:flex;align-items:center;gap:4px;min-height:44px;margin:-8px 0;padding:0;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer}

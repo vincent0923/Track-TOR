@@ -14,7 +14,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
     +'<div class="f-rsrow">'+(exChanged(run.ex)?'<button class="f-rs" data-act="rsback" data-hold aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'')+'</div>'
     +'<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
     +(a.length<SET_MAX?'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i>':'')+'</div></div></div>'
-    +'<div class="f-num">'+(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="dec" aria-label="'+T('减一','Less')+'">−</button>')+'<b class="n"><span id="fVal"'+(anim?' class="pop"':'')+'>'+val+'</span>'+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</b>'+(ci>=0&&(e.kg||MOVE_OF[e.id]&&MOVE_OF[e.id].kg)?'<button class="fkg n" type="button" data-act="fkg" aria-label="'+T('重量','Weight')+'">'+(e.kg?kgTxt(e).slice(3):'+ kg')+'</button>':'')
+    +'<div class="f-num">'+(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="dec" aria-label="'+T('减一','Less')+'">−</button>')+'<b class="n"><span id="fVal"'+(anim?' class="pop"':'')+'>'+val+'</span>'+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</b>'+(ci>=0&&(e.kg||!loadAdd(e))?'<button class="fkg n" type="button" data-act="fkg" aria-label="'+T('重量','Weight')+'">'+(e.kg?kgTxt(e).slice(3):'+ kg')+'</button>':'')
     +(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="inc" aria-label="'+T('加一','More')+'">+</button>')+'</div></div>'
     +'<div class="f-bottom" id="fBottom">'+leaveKey(" f-x")+'<div class="f-bc">'+bottom+'</div><span class="f-x"></span></div>';
   /* same stack, same moves (the flow came to rest on another record, or a set was ticked): the row of records stays exactly where it is (taking it out and
@@ -30,7 +30,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
     const om=keep.querySelector(".cf-mini"),nm=t.querySelector(".cf-mini");if(om&&nm){if(om.innerHTML!==nm.innerHTML||om.className!==nm.className)om.replaceWith(nm)}else if(om)om.remove();else if(nm)keep.appendChild(nm);
     keep.querySelector(".cf-scroll").classList.toggle("lock",run.askFeel!=null)}
   else f.innerHTML=H;
-  run.cfIn=0;
+  run.cfIn=0;numFit();
   fiPaint();
   tickHold($('.tickb[data-tick]'));cfMiniScale();
   setsCenter();if(!keep){cfBind($(".cf-scroll"),list);cfFit();if(document.fonts)document.fonts.ready.then(cfFit)}else document.querySelectorAll(".cf-slot > .cf-card").forEach((c,j)=>c.setAttribute("aria-selected",list[j]===run.ex));feelBind($(".feelbar"));setsHold();if(fly!=null)cfFly()}
@@ -139,10 +139,13 @@ function tickNow(){buzz(18);tickBuzzed=Date.now();const c=document.querySelector
   requestAnimationFrame(()=>tickSet())}
 /* the Cover Flow row: the set being done in the middle; what still won't fit stacks behind it (setsFit) */
 function cfSetsX(v,t,at){const xOf=()=>{const c=curChip(t);return v.clientWidth/2-(at(c)+c.offsetWidth/2)};setsFit(v,t,xOf(),at);return xOf()}
+/* a number too wide for the row (999 on a small phone) shrinks until both keys are on the screen */
+function numFit(){const n=$(".f-num"),b=n&&n.querySelector("b");if(!b)return;b.style.fontSize="";const w=n.parentElement.clientWidth-32,k=n.scrollWidth;if(k<=w)return;
+  const bw=b.offsetWidth;b.style.fontSize=Math.max(40,Math.floor(parseFloat(getComputedStyle(b).fontSize)*(bw-(k-w))/bw)-1)+"px"}
 /* its own keys: − + change the number of the set being done */
 function cfAct(a){if(a!=="inc"&&a!=="dec")return false;
-  {const ci=curSet();if(ci<0)return true;run.doc.edited=true;const s=run.sets[run.ex][ci],st=run.p.ex[run.ex].unit==="秒"?5:1;s.v=Math.max(0,(+s.v||0)+(a==="inc"?st:-st));
-      /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();buzz(6);if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
+  {const ci=curSet();if(ci<0)return true;run.doc.edited=true;const s=run.sets[run.ex][ci],u=run.p.ex[run.ex].unit,st=u==="秒"?5:1;s.v=setCap((+s.v||0)+(a==="inc"?st:-st),u,s.v);
+      /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();buzz(6);if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;numFit();el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
   return true}
 /* the other stack in small: the records themselves, scaled down to a 38px thumbnail (a small MiniDisc, LP, CD or
    cover, whatever the records are), with nothing on them to tap or read out */

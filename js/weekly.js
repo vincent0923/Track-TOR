@@ -57,7 +57,7 @@ function fewCheck(){if(typeof inboxAdd!=="function"||typeof state==="undefined")
     const l=ds.slice(-FEW_DAYS),a=l[0],z=l[l.length-1],n=by[a];
     if(!n||z<ymdAdd(t,-14)||a>ymdAdd(z,-10)||l.some(d=>by[d]>n))continue;
     const best=Math.max(...l.map(d=>by[d]));inboxAdd({id:"few:"+id,k:"few",z:mvAka(id)||engBase(m.e),e:mvAka(id)||engBaseEn(m.e),n:best})}}
-window.INBOX_KINDS.few={icon:()=>ICON.dumbbell,title:m=>T(m.z+"卡在 "+m.n+" 个了？",m.e+": stuck at "+m.n+"?"),preview:()=>T("把量拆到一整天试试","Try spreading it over the day"),
+window.INBOX_KINDS.few={icon:()=>ICON.dumbbell,title:m=>esc(T(m.z+"卡在 "+m.n+" 个了？",m.e+": stuck at "+m.n+"?")),preview:()=>T("把量拆到一整天试试","Try spreading it over the day"),
   body:m=>infoHtml("few",{name:esc(T(m.z,m.e)),n:m.n,k:m.n>2?"1–2":"1"})};
 const letters=()=>{weekCheck();fewCheck()};
 document.addEventListener("DOMContentLoaded",()=>setTimeout(letters,1500));

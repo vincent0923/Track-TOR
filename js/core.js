@@ -141,18 +141,32 @@ function appBars(col,dark){if(!IN_APP)return;try{const c=document.createElement(
 function pad(n){return String(n).padStart(2,"0")}
 let LANG="zh";try{LANG=localStorage.getItem(LS+"-lang")==="en"?"en":"zh"}catch(e){}   /* "zht" is Chinese shown in Traditional characters (js/hant.js) */
 const T=(zh,en)=>LANG==="en"?en:zh;
+/* a name someone typed is text, never markup: < > " are shown as their wide look-alikes, so it is safe wherever it lands
+   (html, an attribute, a picture); what is stored stays as typed */
+const plain=s=>s==null?s:String(s).replace(/[<>"]/g,c=>({"<":"＜",">":"＞"}[c]||"”"));
+/* the most one set can be: 999 reps, an hour, 500 kg; the keys and the engine stop there */
+const KG_MAX=500,setMax=u=>u==="秒"?3600:999,setCap=(v,u,was)=>Math.max(0,Math.min(Math.max(setMax(u),+was||0),v));
 /* moves the user renamed (settings.mvname, {id: name}): a name to show in either language. What is logged keeps the name
    it was logged with (records, plan, templates, progress file), so taking the name away brings the old one back */
-const mvAka=id=>{const a=state.settings&&state.settings.mvname,n=a&&a[id];return typeof n==="string"?n:""};
-const mvT=(id,zh,en)=>mvAka(id)||T(zh,en||zh);
+const mvAka=id=>{const a=state.settings&&state.settings.mvname,n=a&&a[id];return typeof n==="string"?plain(n):""};
+const mvT=(id,zh,en)=>mvAka(id)||plain(T(zh,en||zh));
 function mvRename(id,name){const s=state.settings,a=Object.assign({},s.mvname);if(name)a[id]=name;else delete a[id];if(Object.keys(a).length)s.mvname=a;else delete s.mvname}
-const N=e=>{const a=mvAka(e.id);if(!a)return T(e.name,e.en);const m=T(e.name,e.en||"").match(LANG==="en"?/\s*\(.*\)/:/（.*）/);return a+(m?m[0]:"")},
-  NS=e=>mvAka(e.id)||T(e.name.replace(/（.*）/,""),e.en.replace(/\s*\(.*\)/,"")), NOTE=e=>T(e.note,e.noteEn);
+/* a rep's speed, shown as one of three: normal, slow (about 5 s; 6 s in older records), very slow (about 8 s) */
+const tpLab=t=>!t?"":t==="4-0-4"?T("超慢速","Very slow"):T("慢速","Slow");
+const tpName=s=>s==null?s:String(s).replace(/慢速 4-0-4/,"超慢速").replace(/慢速 \d-\d-\d/,"慢速").replace(/slow 4-0-4/,"very slow").replace(/slow \d-\d-\d/,"slow");
+const N=e=>{const a=mvAka(e.id);if(!a)return plain(tpName(T(e.name,e.en)));const m=tpName(T(e.name,e.en||"")).match(LANG==="en"?/\s*\(.*\)/:/（.*）/);return a+(m?m[0]:"")},
+  NS=e=>mvAka(e.id)||plain(T(e.name.replace(/（.*）/,""),(e.en||e.name).replace(/\s*\(.*\)/,""))), NOTE=e=>T(e.note,e.noteEn);
 const U=u=>T(u,{"个":"reps","秒":"s","分钟":"min"}[u]||u);
 /* a move's done sets on one line: 9·5·5·4; past 15 sets or 24 characters, "15 组 共 70" instead, so a record (panel,
    finish page, share picture) never runs off the edge */
 const SETS_MAX_SHOWN=15,SETS_MAX_CH=24;
-const kgTxt=e=>e.kg?" · "+(+(+e.kg).toFixed(1))+" kg":"";
+/* a move's kg is either the weight lifted or extra on top of the body's own. Common sense first: what is done with a bar,
+   dumbbell, cable or machine is a weight, the rest is extra; the user's choice for a move is kept in settings.mvload
+   ({id: "wt" | "add"}, only where it differs) and only changes how the number reads, never the records */
+const loadDef=e=>{const m=typeof MOVE_OF!=="undefined"&&MOVE_OF[e.id];return m?!m.kg:!/哑铃|杠铃|壶铃|绳索|器械|药球|dumbbell|barbell|kettlebell|cable|machine|medicine ball/i.test((e.name||"")+" "+(e.en||""))};
+const loadAdd=e=>{const l=state.settings&&state.settings.mvload,v=l&&l[e.id];return v?v==="add":loadDef(e)};
+function loadPick(e,add){const s=state.settings,a=Object.assign({},s.mvload);if(add===loadDef(e))delete a[e.id];else a[e.id]=add?"add":"wt";if(Object.keys(a).length)s.mvload=a;else delete s.mvload}
+const kgTxt=e=>e.kg?" · "+(loadAdd(e)?"+":"")+(+(+e.kg).toFixed(1))+" kg":"";
 function setsTxt(vals,unit){const v=(vals||[]).map(x=>+x||0),s=v.join("·");if(v.length<=SETS_MAX_SHOWN&&s.length<=SETS_MAX_CH)return s;
   const sum=Math.round(v.reduce((a,b)=>a+b,0)*10)/10,u=unit&&unit!=="个"?" "+U(unit):"";return T(v.length+" 组 共 "+sum+u,v.length+" sets · "+sum+u)}
 /* a training day's name: the chosen plan names its days (settings.plan, see js/engine.js); otherwise push and pull */
@@ -160,7 +174,7 @@ const dayLetter=i=>"ABCDE"[Math.max(0,i)]||"";
 function dayName(kind){if(kind==="free")return {zh:"自由练",en:"Free training"};const pl=typeof state!=="undefined"&&state.settings&&state.settings.plan,d=pl&&pl.days&&pl.days.find(x=>x.kind===kind);
   /* a day named only in Chinese (an English name never given, or copied from the Chinese) reads Day A, B… in English */
   if(d&&!d.zh&&!d.en){const l=dayLetter(DAY_KINDS.indexOf(kind));return {zh:l+" 日",en:"Day "+l}}
-  if(d){const cj=/[\u3400-\u9fff]/,en=d.en&&!(d.en===d.zh&&cj.test(d.zh))?d.en:cj.test(d.zh||"")?"Day "+dayLetter(DAY_KINDS.indexOf(kind)):d.zh;return {zh:d.zh,en}}return kind==="push"?{zh:"推练",en:"Push"}:kind==="pull"?{zh:"拉练",en:"Pull"}:{zh:dayLetter(DAY_KINDS.indexOf(kind))+" 练",en:"Day "+dayLetter(DAY_KINDS.indexOf(kind))}}
+  if(d){const cj=/[\u3400-\u9fff]/,en=d.en&&!(d.en===d.zh&&cj.test(d.zh))?d.en:cj.test(d.zh||"")?"Day "+dayLetter(DAY_KINDS.indexOf(kind)):d.zh;return {zh:plain(d.zh),en:plain(en)}}return kind==="push"?{zh:"推练",en:"Push"}:kind==="pull"?{zh:"拉练",en:"Pull"}:{zh:dayLetter(DAY_KINDS.indexOf(kind))+" 练",en:"Day "+dayLetter(DAY_KINDS.indexOf(kind))}}
 const LAB=p=>{const n=dayName(p.kind);return T(n.zh+" D"+p.day,n.en+" D"+p.day)};
 function today(d=new Date()){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 /* ---------- state & storage ---------- */

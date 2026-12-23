@@ -87,7 +87,7 @@ function edit(t0,isNew,done,slot,occ){const t=JSON.parse(JSON.stringify(t0));if(
       +(e.unit==="分钟"?'':'<div class="row tpls">'+sed(i,"sets",e.sets+T(" 组"," sets"),T("组数","Sets"))+'<span class="muted">×</span>'+sed(i,"target",e.target+u(e),T("每组","Each set"))+'</div>')+'</div>').join("")};
   paint();
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){const x=t.ex[+b.dataset.tv],k=b.dataset.k,d=+b.dataset.d;
-      if(k==="sets")x.sets=Math.max(1,Math.min(SET_MAX,x.sets+d));else x.target=Math.max(step(x),x.target+d*step(x));SFX.tap();buzz(6);paint();return}
+      if(k==="sets")x.sets=Math.max(1,Math.min(SET_MAX,x.sets+d));else x.target=Math.max(step(x),setCap(x.target+d*step(x),x.unit,x.target));SFX.tap();buzz(6);paint();return}
     const r=e.target.closest("[data-tx]");if(r){t.ex.splice(+r.dataset.tx,1);SFX.tap();buzz([10,30,10]);growBox(box,paint);return}
     if(e.target.closest("[data-tdel]")){drop(t.id);S.close();okTick();if(done)done(null)}});
   ok.addEventListener("click",()=>{t.zh=isDef(nm(),t.d)?"":nm();const c=clash();if(c)drop(c.id);const l=list();

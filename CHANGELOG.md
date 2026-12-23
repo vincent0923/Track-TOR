@@ -9,8 +9,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ## [v2.26a] — 2026-12-23
 
 ### 新增 / Added
-- ‹ **训练日改成五个碗**：设定 › 训练日，左边是按部位分的九十多个动作和你自己的动作，往右拖进碗里，装几个碗就是几分。每个动作可以定组数、个数或时间、重量、每个几秒。模板还在，点一下就装好。
-  **Training days are five bowls**: Settings › Training days has ninety-odd moves by body part, plus your own, on the left; drag them into the bowls, and as many as you fill is your split. Each move takes sets, reps or time, weight and seconds a rep. Templates are still there and fill the bowls in a tap.
+- ‹ **训练日改成五个碗**：设定 › 训练日，左边是按部位分的九十多个动作和你自己的动作，往右拖进碗里，装几个碗就是几分。每个动作可以定组数、个数或时间、重量或额外负重、快慢。模板还在，点一下就装好。
+  **Training days are five bowls**: Settings › Training days has ninety-odd moves by body part, plus your own, on the left; drag them into the bowls, and as many as you fill is your split. Each move takes sets, reps or time, weight or extra load, and speed. Templates are still there and fill the bowls in a tap.
 - ‹ **自由练随时能练**：训练卡最后一张总是自由练，想练什么加什么；练完可以只存成模板，或变成一个轮着来的训练日。
   **Free training, any time**: the last training card is always free; add whatever you like. Afterwards keep it as a template, or make it a training day in the rotation.
 - 专注页可以记重量。

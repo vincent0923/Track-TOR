@@ -434,7 +434,7 @@ In healthy people, studies have found no harm from eating this much long term; i
 
 **每组几个**：练到接近做不动时，次数少和次数多的增肌效果差不多（Schoenfeld、Grgic 等 2017）。App 一般建议 5–10 个，用重量的 8–12 个，核心动作 10–15 个。
 
-**放慢**：一个动作做 0.5–8 秒，增肌效果差不多；慢到 10 秒以上可能反而差一点，不过这方面的研究还不多（Schoenfeld 等 2015）。所以 App 最慢只建议到 8 秒。
+**放慢**：一个动作做 0.5–8 秒，增肌效果差不多；慢到 10 秒以上可能反而差一点，不过这方面的研究还不多（Schoenfeld 等 2015）。所以 App 里的慢速大约 5 秒一个，超慢速大约 8 秒，再慢就不建议了。
 
 **练多少**：每周的组数多一些，肌肉长得也多一些，每个肌群每周 10 组以上更好（Schoenfeld 等 2017）。不用挤在一天练完，分几次就好。
 
@@ -450,7 +450,7 @@ In healthy people, studies have found no harm from eating this much long term; i
 
 **How many reps**：Taken close to failure, low and high reps build similar muscle (Schoenfeld, Grgic et al., 2017). The app usually suggests 5–10, 8–12 with weights and 10–15 for core moves.
 
-**Going slower**：Reps lasting 0.5 to 8 seconds build similar muscle; past 10 seconds may be a little worse, though there aren't many studies yet (Schoenfeld et al., 2015). So the app never suggests slower than 8.
+**Going slower**：Reps lasting 0.5 to 8 seconds build similar muscle; past 10 seconds may be a little worse, though there aren't many studies yet (Schoenfeld et al., 2015). So in the app slow is about 5 seconds a rep, very slow about 8, and nothing slower is suggested.
 
 **How much**：More sets a week, more muscle, with 10 or more per muscle doing better (Schoenfeld et al., 2017). No need to cram them into one day; spread them out.
 

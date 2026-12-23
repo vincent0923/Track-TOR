@@ -22,7 +22,7 @@
 .bwhd{flex:none;display:flex;align-items:center;min-height:44px}
 .bwn{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 0 0 12px;font-size:15px;font-weight:700;color:var(--ink);text-align:left}
 .bwn .kd{flex:none;background:var(--kc)}
-.bwn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwn span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.2}
 .bwai{flex:none;min-width:44px;height:44px;padding:0 8px 0 0;display:grid;place-items:center}
 .bwai span{display:flex;align-items:center;gap:2px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line)}
 .bwai svg{width:12px;height:12px}
@@ -30,7 +30,7 @@
 .bwai[aria-checked="false"] svg{opacity:.35}
 .bwl{flex:1;min-height:0;overflow:hidden auto;padding:0 8px 12px;scrollbar-width:none}
 .bwm{display:grid;gap:2px;align-content:center;width:100%;min-height:44px;padding:4px;border-radius:8px;color:var(--ink);text-align:left;touch-action:pan-y}
-.bwm b,.bwm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwm b,.bwm span{overflow-wrap:anywhere}
 .bwm b{font-size:13px;font-weight:600}
 .bwm span{font-size:12px;color:var(--muted)}
 .bwm+.bwm{border-top:1px solid var(--line)}
@@ -52,6 +52,8 @@
 .hask{color:var(--ac-text)}
 .hask b{position:absolute;right:4px;top:4px;min-width:16px;height:16px;border-radius:999px;background:var(--ac);color:var(--on-ac,#fff);font-size:12px;line-height:16px;text-align:center}
 .f-num{position:relative}
+/* a short screen has no spare room under the number: the pill gets its own */
+@media(max-height:700px){.f-num:has(.fkg){margin-bottom:48px}.f-num:has(.fkg) b{font-size:56px!important}}
 .fkg{position:absolute;left:50%;top:calc(100% + 4px);translate:-50% 0;min-width:64px;min-height:44px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:700;color:var(--ink);background:var(--sub);white-space:nowrap}
 .bwtp .pdays{display:flex;flex-wrap:wrap;gap:4px 16px}
 .bwtp .pdays span{display:inline-flex;align-items:center;gap:8px}

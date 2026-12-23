@@ -300,7 +300,7 @@ window.INFO_BUILT={
    "zh": [
     "**怎么才会长**肌肉要一直面对比上次稍高一点的负担。多做一个、多一组、放慢一点、加点重量，都算。只加次数不加重量，练几周下来肌肉照样长（Plotkin 等 2022）。所以 App 会把几种加法都列出来，挑你喜欢的。",
     "**每组几个**练到接近做不动时，次数少和次数多的增肌效果差不多（Schoenfeld、Grgic 等 2017）。App 一般建议 5–10 个，用重量的 8–12 个，核心动作 10–15 个。",
-    "**放慢**一个动作做 0.5–8 秒，增肌效果差不多；慢到 10 秒以上可能反而差一点，不过这方面的研究还不多（Schoenfeld 等 2015）。所以 App 最慢只建议到 8 秒。",
+    "**放慢**一个动作做 0.5–8 秒，增肌效果差不多；慢到 10 秒以上可能反而差一点，不过这方面的研究还不多（Schoenfeld 等 2015）。所以 App 里的慢速大约 5 秒一个，超慢速大约 8 秒，再慢就不建议了。",
     "**练多少**每周的组数多一些，肌肉长得也多一些，每个肌群每周 10 组以上更好（Schoenfeld 等 2017）。不用挤在一天练完，分几次就好。",
     "**什么时候加**睡得好不好、吃得够不够，都会影响一次的表现。做满了，可以先多做一个试试；连着两次都做到顶，再加重、放慢或换难的。美国运动医学会也建议连着两次都超过目标，再加重量，每次加 2–10%。",
     "**什么时候减**同一个动作连着两次没做到，就少一点；好几个动作都这样，就把组数减到六成左右，让身体缓一缓。这叫减量，练得再好的人也会安排（Bell 等 2023；Pritchard 等 2015）。",
@@ -309,7 +309,7 @@ window.INFO_BUILT={
    "en": [
     "**What makes muscle grow**A little more than last time, again and again. One more rep, one more set, a slower rep or a bit more weight all count. Adding only reps, not load, still builds muscle over the weeks (Plotkin et al., 2022). So the app lists the ways to add and you pick the one you like.",
     "**How many reps**Taken close to failure, low and high reps build similar muscle (Schoenfeld, Grgic et al., 2017). The app usually suggests 5–10, 8–12 with weights and 10–15 for core moves.",
-    "**Going slower**Reps lasting 0.5 to 8 seconds build similar muscle; past 10 seconds may be a little worse, though there aren't many studies yet (Schoenfeld et al., 2015). So the app never suggests slower than 8.",
+    "**Going slower**Reps lasting 0.5 to 8 seconds build similar muscle; past 10 seconds may be a little worse, though there aren't many studies yet (Schoenfeld et al., 2015). So in the app slow is about 5 seconds a rep, very slow about 8, and nothing slower is suggested.",
     "**How much**More sets a week, more muscle, with 10 or more per muscle doing better (Schoenfeld et al., 2017). No need to cram them into one day; spread them out.",
     "**When to add**Sleep and food sway any single session. Hit every set and you can try one more rep; reach the top twice in a row, then go heavier, slower or harder. The American College of Sports Medicine also advises adding load, 2–10% at a time, after beating the target in two sessions in a row.",
     "**When to ease off**One move short twice in a row: do a little less of it. Several moves short: cut to about 60% of the sets and let your body catch up. That's a deload, and even very strong people plan them (Bell et al., 2023; Pritchard et al., 2015).",

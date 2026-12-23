@@ -4,7 +4,7 @@
 (function(){
 const QUICK=[["pullup","引体向上","Pull-ups","个"],["pushup","俯卧撑","Push-ups","个"],["squat","深蹲","Squats","个"],["plank","平板支撑","Plank","秒"],["hang","悬吊","Dead hang","秒"]];
 const qOf=id=>QUICK.find(q=>q[0]===id);
-const xName=it=>{const a=mvAka(it.id);if(a)return a;const q=qOf(it.id);return q?T(q[1],q[2]):T(it.name,it.en||(typeof engEnOf==="function"&&engEnOf(it.id))||it.name)};
+const xName=it=>{const a=mvAka(it.id);if(a)return a;const q=qOf(it.id);return q?T(q[1],q[2]):plain(T(it.name,it.en||(typeof engEnOf==="function"&&engEnOf(it.id))||it.name))};
 /* an extra's name in each language, for code that keeps both (js/engine.js freeLog) */
 window.p1XZh=it=>{const q=qOf(it.id);return q?q[1]:it.name};
 window.p1XEn=it=>{const q=qOf(it.id);return q?q[2]:it.en||(typeof engEnOf==="function"&&engEnOf(it.id))||it.name};
@@ -206,11 +206,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="dsv"||a==="dst"||a==="ddel"||a==="dadd"){const sid=b.dataset.sid,doc=state.sessions[sid],id=b.dataset.e,arr=doc.sets[id]=doc.sets[id]||[],i=+b.dataset.i,x=arr[i],e=BYID[sid].ex.find(y=>y.id===id);
     if(a==="dadd"){const l=arr[arr.length-1];arr.push({v:l?l.v:(e?e.target:1),d:true,o:maxOrdOf(doc)+1});if(typeof SFX!=="undefined")SFX.tap()}
     else if(a==="ddel")dropSet(doc,id,i);
-    else if(a==="dsv"){const st=e&&e.unit==="秒"?5:1;x.v=Math.max(st,(+x.v||0)+(+b.dataset.d)*st)}
+    else if(a==="dsv"){const st=e&&e.unit==="秒"?5:1;x.v=Math.max(st,setCap((+x.v||0)+(+b.dataset.d)*st,e&&e.unit,x.v))}
     else{x.d=!x.d;if(x.d)x.o=maxOrdOf(doc)+1;else if(x.o){const o=x.o;delete x.o;Object.values(doc.sets).forEach(r=>r.forEach(y=>{if(y.o>o)y.o--}))}}
     if(reopenIfEmpty(sid)){changed();return}
     lsSave();render();return}
-  if(a==="xv"){const id=b.dataset.id,it=(xDocFor(curDay,false).xs||[]).find(i=>i.id===id),st=it&&it.unit==="秒"?5:1;pending[id]=Math.max(0,(pending[id]||0)+(+b.dataset.dv)*st);render();return}
+  if(a==="xv"){const id=b.dataset.id,it=(xDocFor(curDay,false).xs||[]).find(i=>i.id===id),st=it&&it.unit==="秒"?5:1;pending[id]=setCap((pending[id]||0)+(+b.dataset.dv)*st,it&&it.unit,pending[id]);render();return}
   if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(typeof buzz==="function")buzz(16);if(curDay===today())celebrate(1,0,T(xName(it)+" 加练 +1 组",xName(it)+" · extra set +1"));changed();return}
   /* an extra picked by mistake: tap its name to pick the right move; its sets stay (a move the day's session has
      takes them in, xFold) */

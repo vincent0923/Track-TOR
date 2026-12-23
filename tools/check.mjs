@@ -7,6 +7,8 @@
       fails on text cut off, lines drawn over each other or a page wider than the screen.
    5. goes through every theme, light and dark, and fails on a word or icon too close to the colour painted behind it
       (tools/contrast.mjs --quick).
+   6. puts the extremes in: 999 reps, 15 sets, 500 kg, one rep, the longest and oddest names, months of training at random and
+      keys tapped at random (tools/extreme.mjs --quick).
    Serves the repo itself on a free port; needs no other server. Without Playwright, step 3 is skipped with a warning
    (say so in the PR). Exit code 0 = all passed. */
 import {execFileSync,spawn} from "node:child_process";
@@ -95,4 +97,5 @@ const run=f=>new Promise(res=>{const p=spawn(process.execPath,[path.join(ROOT,"t
 {const [d,k]=await Promise.all([run("devices.mjs"),run("contrast.mjs")]);
   if(d.code===0)ok("other phones (tools/devices.mjs)");else fail("other phones (tools/devices.mjs: run it with a folder to see the pictures)\n"+d.o);
   if(k.code===0)ok("words readable in every theme (tools/contrast.mjs: "+k.o+")");else fail("words too close to the colour behind them (tools/contrast.mjs, docs/DESIGN.md)\n"+k.o)}
+{const x=await run("extreme.mjs");if(x.code===0)ok("the extremes (tools/extreme.mjs)");else fail("the extremes (tools/extreme.mjs: run it with a folder to see the pictures)\n"+x.o)}
 console.log(bad?"\n"+bad+" problem(s): fix before committing.":"\nAll checks passed.");process.exit(bad?1:0);

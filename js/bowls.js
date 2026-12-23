@@ -5,10 +5,10 @@
    Also here: what the engine asks before the next session (askDay), and the free session beside the plan (freeStart). */
 (function(){
 const SPARK=ICON.ai;
-const secs=t=>String(t||"").split("-").reduce((a,x)=>a+(+x||0),0),kgN=k=>String(+(+k).toFixed(1)),clean=e=>e.name.replace(/（.*）/,"");
+const kgN=k=>String(+(+k).toFixed(1)),clean=e=>e.name.replace(/（.*）/,"");
 const nm=e=>mvT(e.id,clean(e),(e.en||clean(e)).replace(/\s*\(.*\)/,""));
-/* a move's numbers in one short line: 3×8 · 20 kg · 5 s */
-function amount(e){return e.sets+"×"+e.target+(e.unit==="个"?"":" "+U(e.unit))+(e.kg?" · "+kgN(e.kg)+" kg":"")+(engTempo(e)?T(" · 每个 "+secs(engTempo(e))+" 秒"," · "+secs(engTempo(e))+" s each"):"")}
+/* a move's numbers in one short line: 3×8 · 20 kg · slow */
+function amount(e){return e.sets+"×"+e.target+(e.unit==="个"?"":" "+U(e.unit))+kgTxt(e)+(engTempo(e)?" · "+tpLab(engTempo(e)):"")}
 window.moveAmount=amount;
 const pure=e=>({id:e.id,name:clean(e),en:(e.en||clean(e)).replace(/\s*\(.*\)/,""),unit:e.unit,target:+e.target,sets:+e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:engTempo(e),kg:+e.kg||null});
 const sig=ex=>JSON.stringify(ex.map(e=>[e.id,e.sets,e.target,e.kg||0,e.tempo||0]));
@@ -85,14 +85,17 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
       B.forEach((b,i)=>{const x=p.days[i];b.ex=x?x.ex.map(q=>{const k=known.get(q.id);return pure(k&&k.got&&k.got.length?Object.assign({},q,{sets:k.sets||q.sets,target:k.target||q.target,kg:k.kg,tempo:k.tempo}):q)}):[];b.zh=x?x.zh:"";b.en=x?x.en:"";b.ai=true;delete b.tpl});id=p.id;pick(0);D.close();paint();SFX.land();buzz(12)})}
   function save(){const days=B.map((b,i)=>Object.assign({},b,{zh:b.zh||dayLetter(i)+" 日",en:b.en||"Day "+dayLetter(i),same:b.was!=null&&b.was===sig(b.ex)})).filter(b=>b.ex.length).map(({was,...b})=>b);
     if(days.length||!free&&(pl||trained)||!pl)setDays(days,id);heroI=null;if(first)PG.stack=[];S.close();renderAll();okTick()}}
+/* the load: a weight, or extra on top of the body's own (js/core.js loadAdd) */
+const kgVal=e=>(e.kg?(loadAdd(e)?"+":"")+kgN(e.kg):"0")+" kg",
+  loadSeg=e=>'<div class="seg">'+[["wt",T("重量","Weight")],["add",T("额外负重","Extra load")]].map(([k,t])=>'<button type="button" data-ld="'+k+'" aria-pressed="'+(loadAdd(e)===(k==="add"))+'">'+t+'</button>').join("")+'</div>';
 /* one move's sets, reps or time, weight and speed; every change is on the page at once (the page's own save keeps it) */
 function moveEdit(e,ch,gone){const st=e.unit==="秒"?5:1,D=p1Sheet(nm(e),'<div class="bwed"></div>','<button class="btn ghost recsave" type="button" data-rm aria-label="'+T("拿掉","Take it out")+'">'+ICON.trash+'</button>');
   const box=D.q(".bwed"),sed=(k,l,v)=>'<div class="row"><span class="sp">'+l+'</span><span class="sed on"><button type="button" data-k="'+k+'" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n">'+v+'</span><button type="button" data-k="'+k+'" data-d="1" aria-label="'+T("加","More")+'">+</button></span></div>';
-  const draw=()=>{box.innerHTML=sed("sets",T("组数","Sets"),e.sets)+sed("target",e.unit==="个"?T("每组个数","Reps a set"):T("每组时间","Time a set"),e.target+(e.unit==="个"?"":" "+U(e.unit)))+(e.unit==="分钟"?"":sed("kg",T("重量","Weight"),(e.kg?kgN(e.kg):"0")+" kg"))
-    +(e.unit==="个"?'<div class="row"><span class="sp">'+T("每个几秒","Seconds a rep")+'</span></div><div class="seg">'+ENG_TEMPO.map(t=>'<button type="button" data-tm="'+(t||"")+'" aria-pressed="'+((e.tempo||null)===t)+'">'+(t?secs(t)+T(" 秒"," s"):T("正常","Normal"))+'</button>').join("")+'</div>':'')};draw();
+  const draw=()=>{box.innerHTML=sed("sets",T("组数","Sets"),e.sets)+sed("target",e.unit==="个"?T("每组个数","Reps a set"):T("每组时间","Time a set"),e.target+(e.unit==="个"?"":" "+U(e.unit)))+(e.unit==="分钟"?"":sed("kg",T("负重","Load"),kgVal(e))+loadSeg(e))
+    +(e.unit==="个"&&!(MOVE_OF[e.id]&&MOVE_OF[e.id].quick)?'<div class="row"><span class="sp">'+T("速度","Speed")+'</span></div><div class="seg">'+ENG_TEMPO.map(t=>'<button type="button" data-tm="'+(t||"")+'" aria-pressed="'+(tpLab(e.tempo)===tpLab(t))+'">'+(t?tpLab(t):T("正常","Normal"))+'</button>').join("")+'</div>':'')};draw();
   D.m.addEventListener("click",x=>{if(x.target.closest("[data-rm]")){D.close();SFX.tap();buzz([10,30,10]);gone();return}
-    const t=x.target.closest("[data-tm]"),b=x.target.closest("[data-k]");if(t)e.tempo=t.dataset.tm||null;
-    else if(b){const k=b.dataset.k,s=+b.dataset.d;if(k==="sets")e.sets=Math.max(1,Math.min(SET_MAX,e.sets+s));else if(k==="target")e.target=Math.max(st,e.target+s*st);else e.kg=Math.max(0,Math.min(500,(e.kg||0)+s*kgStep(e.kg||0,s)))||null}else return;
+    const t=x.target.closest("[data-tm]"),b=x.target.closest("[data-k]"),l=x.target.closest("[data-ld]");if(l){loadPick(e,l.dataset.ld==="add");lsSave()}else if(t)e.tempo=t.dataset.tm||null;
+    else if(b){const k=b.dataset.k,s=+b.dataset.d;if(k==="sets")e.sets=Math.max(1,Math.min(SET_MAX,e.sets+s));else if(k==="target")e.target=Math.max(st,setCap(e.target+s*st,e.unit,e.target));else e.kg=Math.max(0,Math.min(KG_MAX,(e.kg||0)+s*kgStep(e.kg||0,s)))||null}else return;
     SFX.tap();buzz(6);draw();ch()})}
 /* ---------- what could change next time: asked, never done on its own ----------
    Each move with something to say has its choices as keys, the engine's pick on; a tap on it turns it off (stay as it is).
@@ -115,8 +118,8 @@ function addDay(t){const pl=state.settings.plan,old=engFree()?[]:(pl&&pl.days)||
   const i=DAY_KINDS.indexOf(k);setDays(old.map(d=>Object.assign({},d,{same:true})).concat([{kind:k,zh:t.zh||dayLetter(i)+" 日",en:t.zh||"Day "+dayLetter(i),ex:t.ex.map(pure),ai:true,tpl:t.id}]),pl&&!engFree()&&pl.id||"custom");return true}
 /* the weight of the move being done (a tap on it on the focus page) */
 function focusKg(){if(!run||run.finished)return;const e=run.p.ex[run.ex],r=run,D=p1Sheet(nm(e),'<div class="bwed"></div>','<span></span>'),box=D.q(".bwed");
-  const draw=()=>box.innerHTML='<div class="row"><span class="sp">'+T("重量","Weight")+'</span><span class="sed on"><button type="button" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n">'+(e.kg?kgN(e.kg):"0")+' kg</span><button type="button" data-d="1" aria-label="'+T("加","More")+'">+</button></span></div>';draw();
-  D.m.addEventListener("click",x=>{const b=x.target.closest("[data-d]");if(!b||run!==r)return;const s=+b.dataset.d;e.kg=Math.max(0,Math.min(500,(e.kg||0)+s*kgStep(e.kg||0,s)))||null;
+  const draw=()=>box.innerHTML='<div class="row"><span class="sp">'+T("负重","Load")+'</span><span class="sed on"><button type="button" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n">'+kgVal(e)+'</span><button type="button" data-d="1" aria-label="'+T("加","More")+'">+</button></span></div>'+loadSeg(e);draw();
+  D.m.addEventListener("click",x=>{if(run!==r)return;const l=x.target.closest("[data-ld]");if(l){loadPick(e,l.dataset.ld==="add");lsSave();SFX.tap();buzz(6);draw();renderFocus();return}const b=x.target.closest("[data-d]");if(!b)return;const s=+b.dataset.d;e.kg=Math.max(0,Math.min(KG_MAX,(e.kg||0)+s*kgStep(e.kg||0,s)))||null;
     if(!run.doc.ex)run.doc.ex=run.p.ex;run.doc.edited=true;lsSave();SFX.tap();buzz(6);draw();renderFocus()})}
 window.openBowls=openBowls;window.askDay=askDay;window.freeStart=freeStart;window.freeDrop=freeDrop;window.addDay=addDay;window.focusKg=focusKg;
 p1Reg("plan",()=>openBowls(false));

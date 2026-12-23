@@ -295,14 +295,16 @@ function engSig(kind){const h=engDone(kind),l=h[h.length-1],d=engDayOf(kind);
    something to ask about) unless more was done than planned */
 function engRepeat(p,ai){const doc=state.sessions[p.sid];return p.ex.map(e=>{const n=Object.assign({},e);delete n.why;delete n.whyEn;if(e.unit==="分钟")return n;
     const got=((doc.sets||{})[e.id]||[]).filter(x=>x.d).map(x=>+x.v||0).sort((a,b)=>a-b);if(!got.length)return n;
-    const mid=got[Math.floor((got.length-1)/2)];n.sets=ai?Math.max(e.sets,got.length):got.length;n.target=ai?Math.max(+e.target||0,got[0]):mid;return n})}
+    const mid=got[Math.floor((got.length-1)/2)];n.sets=ai?Math.max(e.sets,got.length):got.length;
+    /* a set ticked at 0 (nothing managed) is no target: the last one stands */
+    n.target=Math.max(1,ai?Math.max(+e.target||0,got[0]):mid||+e.target||1);return n})}
 function engNext(kind){const x=engNx()[kind];if(x&&x.sig===engSig(kind))return x.ex;
   const hist=engRef(kind),last=hist[hist.length-1],day=engDayOf(kind);
   const ex=day&&day.n!=null&&(!last||last.day<=day.n)?day.ex.map(e=>Object.assign({},e)):!last?engPlanSession(kind,hist,null,null):engRepeat(last,engAiOn(kind));
   return ex.map(e=>({id:e.id,name:engName(Object.assign({},e,{tempo:engTempo(e)})).name,en:engName(Object.assign({},e,{tempo:engTempo(e)})).en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:engTempo(e),kg:e.kg||null}))}
 /* slower, a step at a time: seconds down, held, up; the slowest is 8 s a rep */
-const ENG_TEMPO=[null,"3-1-1","3-0-3","4-0-4"];
-const engTempoUp=t=>{const i=ENG_TEMPO.indexOf(t||null);return i>=0&&i<ENG_TEMPO.length-1?ENG_TEMPO[i+1]:null};
+const ENG_TEMPO=[null,"3-1-1","4-0-4"];
+const engTempoUp=t=>!t?"3-1-1":t==="4-0-4"?null:"4-0-4";
 const engKgStep=k=>k>=40?2.5:k>=10?1:.5;
 /* what could change next time in this day: [{id, e, got, dir, why, whyEn, opts:[{k, to}]}], the first option the engine's
    pick. Nothing when the engine is off there, it has been answered, the session is under way, or there is nothing to say */
@@ -317,12 +319,12 @@ function engAsks(kind){if(engFree()||!engAiOn(kind)||!planKinds().includes(kind)
     if(!isMain(e)&&engSkipped(hist,e.id)){const H=[{got:[]}];add("drop",null);return {id:e.id,e,got:[],dir:-1,why:"最近没练它",whyEn:"Not done lately",opts}}
     const H=engMoveHist(e.id).filter(h=>h.tempo===tp&&h.kg===kg).slice(-ENG_LOOK),l=H[H.length-1];if(!l)return null;
     const V=H.map(h=>engVerdict(h,lo,hi)),lv=V[V.length-1],tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length;
-    const setUp=()=>{if(e.sets<ENG_SETS_MAX&&total<ENG_SESSION_MAX)add("set",{sets:e.sets+1})},slow=()=>{const t=e.unit!=="秒"&&engTempoUp(tp);if(t)add("slow",{tempo:t,target:Math.max(lo===1?1:Math.min(lo,e.target),Math.round(e.target*.7))})},
-      heavy=()=>{if(kg)add("kg",{kg:kg+engKgStep(kg),target:Math.min(e.target,lo)})},hard=()=>{const s=ENG_STEP[e.id],n=s&&!isMain(e)&&ENG_LADDERS[s.li][s.i+1];if(n&&!have.has(n.id))add("hard",{id:n.id,name:n.name,en:n.en,tempo:null,note:null,noteEn:null,target:engRange0(Object.assign({},e,n))[0]+1})};
+    const setUp=()=>{if(e.sets<ENG_SETS_MAX&&total<ENG_SESSION_MAX)add("set",{sets:e.sets+1})},slow=()=>{const t=e.unit!=="秒"&&!(MOVE_OF[e.id]&&MOVE_OF[e.id].quick)&&engTempoUp(tp);if(t)add("slow",{tempo:t,target:Math.max(lo===1?1:Math.min(lo,e.target),Math.round(e.target*.7))})},
+      heavy=()=>{if(kg&&kg+engKgStep(kg)<=KG_MAX)add("kg",{kg:kg+engKgStep(kg),target:Math.min(e.target,lo)})},hard=()=>{const s=ENG_STEP[e.id],n=s&&!isMain(e)&&ENG_LADDERS[s.li][s.i+1];if(n&&!have.has(n.id))add("hard",{id:n.id,name:n.name,en:n.en,tempo:null,note:null,noteEn:null,target:engRange0(Object.assign({},e,n))[0]+1})};
     if(deload){if(e.sets>1)add("less",{sets:Math.max(1,Math.round(e.sets*.6))});return out(-1,"连着两次好几个动作没达标","Several moves short, two times in a row")}
     if(tops>=2){heavy();if(e.id==="pullup"){setUp();slow()}else{slow();setUp()}hard();return out(1,"连着两次到顶","At the top two times in a row")}
     if(lv.ok){if(e.target+step>hi)return null;add("rep",{target:e.target+step});setUp();slow();heavy();return out(1,"全做到了","All done")}
-    if(misses>=2){if(e.target-step>=Math.min(lo,e.target-step)&&e.target>step)add("rep-",{target:e.target-step});if(e.sets>1)add("set-",{sets:e.sets-1});if(kg)add("kg-",{kg:Math.max(.5,kg-engKgStep(kg))});if(tp)add("fast",{tempo:null});return out(-1,"连着两次没达标","Short two times in a row")}
+    if(misses>=2){if(e.target-step>=Math.min(lo,e.target-step)&&e.target>step)add("rep-",{target:e.target-step});if(e.sets>1)add("set-",{sets:e.sets-1});if(kg>.5)add("kg-",{kg:Math.max(.5,kg-engKgStep(kg))});if(tp)add("fast",{tempo:null});return out(-1,"连着两次没达标","Short two times in a row")}
     return null}).filter(Boolean)}
 /* the user's answers: picks = {move id: an option or null (stay)}; only what was agreed changes */
 function engAnswer(kind,picks){const p=nextOf(kind);if(!p)return;const ex=p.ex.map(e=>{const o=picks[e.id];if(!o)return Object.assign({},e);if(o.k==="drop")return null;
@@ -339,7 +341,7 @@ function planDir(o,e){const ld=x=>(+x.s||1)*(+x.t||0),why=String(e.why||"");
   if(o.id!==e.id||(!o.tp&&e.tp))return 1;
   const a=ld(o),b=ld(e);if(b<a&&/全场最多|sets a session at most/i.test(why))return 0;return b>a?1:b<a?-1:0}
 function planWatch(fn){const a=planSnap();const r=fn();const b=planSnap(),lines=[];
-  const fm=e=>e.s+" × "+e.t+(e.u==="秒"?T(" 秒"," s"):"")+(e.tp?" · "+T("慢速","slow"):"");
+  const fm=e=>e.s+" × "+e.t+(e.u==="秒"?T(" 秒"," s"):"")+(e.tp?" · "+tpLab(e.tp):"");
   Object.keys(b).forEach(k=>{const A=a[k],B=b[k];if(!A||A.sid!==B.sid&&!A.ex.length)return;const ch=[];
     B.ex.forEach((e,i)=>{const o=A.ex.find(x=>x.id===e.id)||(A.ex[i]&&!B.ex.some(y=>y.id===A.ex[i].id)?A.ex[i]:null);
       if(!o)ch.push({n:e.n,from:"",to:fm(e),why:e.why,d:1});else if(o.id!==e.id||o.t!==e.t||o.s!==e.s||o.tp!==e.tp)ch.push({n:o.id!==e.id?o.n+" → "+e.n:e.n,from:fm(o),to:fm(e),why:e.why,d:planDir(o,e)})});
