@@ -213,7 +213,8 @@ function wxTick(now){WX.raf=0;const busy=now<(WX.hold||0)||document.documentElem
   /* no motion wanted: draw once and stop */
   if(reduce&&!WX.drops.some(d=>d.melt>0&&d.melt<1)){WX.raf=0;return}
   wxSched(busy?30:0)}
-document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0}else{wxRefresh(false)}});
+/* back on screen: the wait for a gust starts over, or one that came due while away would blow at once */
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0}else{WX.gust=null;WX.nextGust=0;wxRefresh(false)}});
 
 /* weather icons, drawn for bG in the manner of Google's flat weather set (not its files): a yellow flower sun, a blue
    crescent moon, pale layered clouds, blue drops, grey snow stars, grey mist lines, a yellow bolt */
