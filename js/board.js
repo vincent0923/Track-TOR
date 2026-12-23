@@ -126,7 +126,7 @@ function pdfOf(cv){const jpg=Uint8Array.from(atob(cv.toDataURL("image/jpeg",.92)
   const cs="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";obj(5,()=>put("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream"));
   const xr=len;put("xref\n0 6\n0000000000 65535 f \n"+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF\n");
   return new Blob(parts,{type:"application/pdf"})}
-window.drawBoard=drawBoard;window.boardPdf=pdfOf;
+window.drawBoard=drawBoard;
 /* ---------- the panel ---------- */
 async function send(blob,name,how){const mime=blob.type;
   if(IN_APP){const data=await blobB64(blob);

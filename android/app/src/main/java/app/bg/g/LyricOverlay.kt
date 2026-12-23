@@ -42,11 +42,11 @@ object LyricOverlay {
     fun put(key: String, lines: List<Pair<Long, String>>?) { synchronized(lyr) { lyr[key] = lines } }
     /* which song's lyrics they are (server, its id, name, artist), when known */
     val meta = java.util.concurrent.ConcurrentHashMap<String, Lyrics.Res>()
-    fun put(key: String, r: Lyrics.Res?) { put(key, r?.lines); if (r != null) meta[key] = r else meta.remove(key) }
+    fun put(key: String, r: Lyrics.Res?) { put(key, r?.lines); if (r != null) meta[key] = r else meta.remove(key); LyClock.kick() }
     fun known(key: String) = synchronized(lyr) { lyr.containsKey(key) }
     fun lines(key: String) = synchronized(lyr) { lyr[key] }
     /* looked up again: forgotten, so it's asked for anew */
-    fun forget(key: String) { synchronized(lyr) { lyr.remove(key); asking.remove(key) }; meta.remove(key) }
+    fun forget(key: String) { synchronized(lyr) { lyr.remove(key); asking.remove(key) }; meta.remove(key); LyClock.kick() }
     private val LRC = Regex("\\[(\\d+):(\\d+(?:[.:]\\d+)?)]")
     fun parse(t: String): List<Pair<Long, String>>? { val out = mutableListOf<Pair<Long, String>>()
         t.lines().forEach { l -> val w = l.replace(Regex("\\[[^]]*]"), "").trim()
@@ -59,7 +59,9 @@ object LyricOverlay {
         val c = ctx.applicationContext; app = c; watch(c)
         /* one window for the lyrics in and out of the App: the page draws its own subtitles only without this permission */
         val want = Wg.lysub(c) == true && Settings.canDrawOverlays(c)
-        if (want && box == null) show(c) else if (!want && box != null) hide(c) } }
+        if (want && box == null) show(c) else if (!want && box != null) hide(c) else kick() } }
+    /* looked at now: the song, its place or its lyrics changed */
+    fun kick() { main.post { if (box != null) { main.removeCallbacks(tick); tick.run() } } }
     /* the phone turned light or dark: the colours that follow it are worked out again */
     private var watching = false; private var wasNight: Boolean? = null
     private fun watch(c: Context) { if (watching) return; watching = true; wasNight = Wg.night(c)
@@ -155,14 +157,14 @@ object LyricOverlay {
     private var noneKey = ""; private var noneUntil = 0L
     private val tick: Runnable = object : Runnable { override fun run() {
         val c = app ?: return; val b = box ?: return
-        /* screen off: nothing to show, nothing asked of the phone; looked at again every two seconds */
-        if (!c.getSystemService(android.os.PowerManager::class.java).isInteractive) { main.postDelayed(this, 2000); return }
+        /* screen off: nothing to show, nothing asked of the phone, until it comes on (LyClock) */
+        if (LyClock.off(c)) return
         val mc = MusicWidget.controller(c); val key = MusicWidget.songKey(mc)
-        var a = ""; var n = ""; var k = -3
-        if (mc != null && MusicWidget.playing(mc)) { val w = now(c, mc); k = w.k
+        var a = ""; var n = ""; var k = -3; var wait = LyClock.IDLE
+        if (mc != null && MusicWidget.playing(mc)) { val w = now(c, mc); k = w.k; wait = w.wait
             if (w.lines == null && k == -5) { val t = SystemClock.uptimeMillis()
                 if (noneKey != key) { noneKey = key; noneUntil = t + 2500 }
-                if (t < noneUntil) a = "♪" else k = -3 /* no lyrics: a note, no words */ }
+                if (t < noneUntil) { a = "♪"; wait = noneUntil - t + 10 } else k = -3 /* no lyrics: a note, no words */ }
             else if (w.lines != null) { val ls = w.lines; if (k >= 0) { a = ls[k].second; n = ls.getOrNull(k + 1)?.second ?: "" } else n = ls[0].second } }
         if (k != at || key != atKey) { at = k; atKey = key
             cur?.text = a; cur?.visibility = if (a.isEmpty()) View.GONE else View.VISIBLE
@@ -171,22 +173,23 @@ object LyricOverlay {
             b.visibility = if (a.isEmpty() && n.isEmpty() && k != -4) View.INVISIBLE else View.VISIBLE
             grip?.let { g -> g.visibility = b.visibility; gp?.let { q -> val f = if (b.visibility == View.VISIBLE) q.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
                 else q.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE; if (f != q.flags) { q.flags = f; runCatching { wm(c).updateViewLayout(g, q) } } } } }
-        /* a quarter second while a song plays (lines change on time); slower with nothing playing */
-        main.postDelayed(this, if (k >= -1 || k == -4) 250L else 500L) } }
+        main.postDelayed(this, wait) } }
 
     /* where a song is in its lyrics: k the line being sung (-1 before the first), -4 still looking, -5 none found, -3 no
-       song; lines when there are some. Asks for them when they aren't known yet (also for the widget's lyrics, WidgetLyrics) */
-    class Now(val key: String, val k: Int, val lines: List<Pair<Long, String>>?)
+       song; lines when there are some; wait: how long until there is something new to see (the next line). Asks for them when they aren't known yet (also for the widget's lyrics, WidgetLyrics) */
+    class Now(val key: String, val k: Int, val lines: List<Pair<Long, String>>?, val wait: Long = LyClock.IDLE)
     fun now(ctx: Context, mc: android.media.session.MediaController?): Now {
         val c = ctx.applicationContext; if (app == null) app = c
         val key = MusicWidget.songKey(mc); if (mc == null || key == "|") return Now(key, -3, null)
         val m = mc.metadata
         if (!known(key)) Lyrics.pick(c, key)?.let { put(key, it) } ?: run { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
-        if (!known(key)) return Now(key, -4, null)
+        if (!known(key)) return Now(key, -4, null, 400)
         val ls = lines(key) ?: return Now(key, -5, null)
         val st = mc.playbackState; var pos = st?.position ?: 0L
         if (st?.state == PlaybackState.STATE_PLAYING) pos += ((SystemClock.elapsedRealtime() - st.lastPositionUpdateTime) * st.playbackSpeed).toLong()
-        return Now(key, ls.indexOfLast { it.first <= pos + 150 }, ls) }
+        val k = ls.indexOfLast { it.first <= pos + 150 }
+        val next = ls.getOrNull(k + 1)?.first?.minus(pos + 150); val sp = st?.playbackSpeed?.takeIf { it > 0f } ?: 1f
+        return Now(key, k, ls, if (next == null) LyClock.IDLE else (next / sp).toLong().plus(10).coerceIn(50, LyClock.IDLE)) }
 
     /* when the page hasn't sent this song's lines (the app not running): a pick by hand, else the lyric servers (Lyrics) */
     private fun fetch(key: String, m: MediaMetadata?) {
@@ -198,4 +201,19 @@ object LyricOverlay {
         Thread { val r = runCatching { Lyrics.find(c, title, artist, dur) }.getOrNull()
             synchronized(lyr) { if (lyr[key] == null) { lyr[key] = r?.lines; if (r != null) meta[key] = r } } }.start()
     }
+}
+
+/* when the lyrics (over other apps, and on the widget) are looked at: at the time of the next line, not many times a
+   second. A song, a pause or a jump tells them at once (MediaListener redraws the widget, which calls kick); IDLE is
+   only for what no one told them. With the screen off nothing runs at all, until it comes on again */
+object LyClock {
+    const val IDLE = 3000L
+    private var watching = false
+    fun kick() { LyricOverlay.kick(); WidgetLyrics.kick() }
+    /* the screen is off: the caller stops, and is called back when it comes on */
+    fun off(c: Context): Boolean {
+        if (!watching) { watching = true
+            c.applicationContext.registerReceiver(object : android.content.BroadcastReceiver() { override fun onReceive(x: Context, i: android.content.Intent) { kick() } },
+                android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_ON)) }
+        return !c.getSystemService(android.os.PowerManager::class.java).isInteractive }
 }

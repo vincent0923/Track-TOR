@@ -67,6 +67,8 @@ h1,h2,h3,p{margin:0}
 .view{display:block;content-visibility:hidden;height:0;overflow:hidden;pointer-events:none}
 .view.warm{content-visibility:visible;visibility:hidden}
 .view.on{content-visibility:visible;height:auto;overflow:visible;pointer-events:auto;animation:viewIn .45s var(--ease)}
+/* nothing moves on a tab that isn't shown: an animation left running there wakes the whole page 60 times a second */
+.view:not(.on) *,.view:not(.on) *::before,.view:not(.on) *::after{animation-play-state:paused!important}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
 
 /* week strip and month */
@@ -216,7 +218,6 @@ h1,h2,h3,p{margin:0}
 /* one column no wider than the screen: a long row of set chips scrolls inside its strip instead of widening the page */
 .f-body{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;text-align:center;gap:4px;max-width:480px;width:100%;margin:0 auto;touch-action:pan-y}
 .f-body h2{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15;padding:0 12px}
-.f-note{font-size:13px;color:var(--muted);font-weight:500;min-height:19px}
 .f-sets{width:100%;min-width:0;overflow:hidden;margin:8px 0 -4px;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 4%,#000 36%);mask-image:linear-gradient(90deg,transparent 0,transparent 4%,#000 36%)}
 .fs-track{display:flex;gap:8px;width:max-content;transition:transform .5s var(--spring)}
 .fs-track i{flex:none}
@@ -259,11 +260,6 @@ h1,h2,h3,p{margin:0}
 .fin{width:100%}
 .fin-g{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;width:100%;margin-bottom:12px}
 .fin-g .medal{margin-bottom:0}
-.fin-bal{justify-self:end;transition:transform .4s var(--spring)}
-.fin-bal.bump{animation:pop .45s var(--spring)}
-.fin-earn{justify-self:start;transition:opacity 1.6s var(--ease) .6s}
-.fin-earn.gone{opacity:0}
-.fin-fly{position:fixed;z-index:60;pointer-events:none;transition:transform .28s cubic-bezier(.3,.7,.4,1),opacity .28s;--cs:22px}
 .fbrief{width:100%;margin-top:12px;text-align:left;background:var(--card);border-radius:24px;padding:16px 16px;box-shadow:var(--shadow);max-height:34dvh;overflow:hidden;cursor:default}
 .fbrief.long:not(.open) .fb-in{-webkit-mask-image:linear-gradient(#000 55%,transparent 100%);mask-image:linear-gradient(#000 55%,transparent 100%)}
 .fbrief.long{cursor:pointer}
@@ -314,9 +310,9 @@ h1,h2,h3,p{margin:0}
 .mask .flabel{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
 /* a field's hint: the grey words' colour, never the browser's own grey (unreadable on dark cards) */
 ::placeholder{color:var(--muted);opacity:1}
-.mask input,.mask select,.mask textarea,.xnew input{font:inherit;font-size:17px;color:var(--ink);background:var(--sub);border:1.5px solid transparent;border-radius:16px;padding:12px 12px;width:100%;min-width:0;letter-spacing:0}
+.mask input,.mask select,.mask textarea{font:inherit;font-size:17px;color:var(--ink);background:var(--sub);border:1.5px solid transparent;border-radius:16px;padding:12px 12px;width:100%;min-width:0;letter-spacing:0}
 .mask input[type=number]{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
-.mask input:focus,.xnew input:focus{outline:none;border-color:var(--ac);background:var(--card)}
+.mask input:focus{outline:none;border-color:var(--ac);background:var(--card)}
 .mask input.bad{border-color:var(--bad)}
 .mask .recerr{margin:0;font-size:12px;color:var(--bad);font-weight:600}
 .mask .mode-tabs{display:flex;padding:4px;border-radius:999px;background:var(--seg)}
@@ -430,10 +426,6 @@ button.dd:active b{transform:scale(.9)}
 .xlog{height:36px;padding:0 16px;font-size:13px}
 .xadds{display:flex;flex-wrap:wrap;gap:8px}
 .xadds .pill{height:32px;padding:0 12px;font-size:12px}
-.xnew{display:flex;align-items:center;gap:8px;margin-top:8px}
-.xnew input{flex:1;min-width:0;width:auto;height:40px}
-.xnew .mini{flex:none;width:40px;height:40px}
-.xnew .mini svg{width:20px;height:20px}
 .f-bottom .btn.ghost{margin-bottom:-2px}
 
 /* training plan presets */
@@ -569,7 +561,6 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .fsreset svg{width:17px;height:17px}
 .fsreset:active{transform:scale(.9)}
 .dark .fsreset{color:var(--on-dark,#fff);background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.12)}
-.addrow{display:flex;justify-content:flex-end;margin-top:8px}
 /* progress tiles in edit mode */
 .tile.plain{align-content:start}
 .tile.eta{aspect-ratio:1;gap:8px;display:flex;flex-direction:column}
@@ -711,17 +702,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 .bk .bl{font-size:12px;font-weight:600;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden}
 .bricks[style*="--cols:1"] .bk .bl,.bricks .bk .bl:empty{display:none}
 @media (prefers-reduced-motion: reduce){.bks i,.bk.hot .bks i{animation:none}}
-/* knob: labels on an arc above a turnable knob with a knurled rim and a pointer */
-.knobw{position:relative;width:168px;height:112px;flex:none;--r:61px}
-.knobw .kl{position:absolute;left:50%;bottom:31px;width:44px;margin-left:-20px;height:18px;line-height:18px;text-align:center;font-size:12px;font-weight:700;color:var(--muted);transform-origin:50% 100%;transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(calc(var(--a)*-1));transition:color .2s}
-.knobw .kl.on{color:var(--ink)}
-.knobw .kl.on::after{content:"";position:absolute;left:50%;bottom:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ac)}
-.knobw .knob{position:absolute;left:50%;bottom:2px;width:60px;height:60px;margin-left:-32px;border-radius:50%;touch-action:none;
-  background:radial-gradient(circle at 50% 50%,var(--card) 0 62%,rgba(0,0,0,0) 63%),repeating-conic-gradient(from var(--a),color-mix(in srgb,var(--ink) 18%,var(--card)) 0 5deg,var(--card) 5deg 10deg);
-  box-shadow:0 0 0 4px var(--sub),0 8px 16px -6px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.15)}
-.knobw .knob i{position:absolute;left:50%;top:7px;width:4px;height:13px;margin-left:-2px;border-radius:2px;background:var(--ac);transform-origin:50% 23px;transform:rotate(var(--a));transition:transform .4s var(--spring)}
-.knobw .knob{transition:background .4s}
-.knobw.turning .knob i{transition:none}
 /* round two: theme type, gloss on the toy, controls that look like the hardware (faders, levers, rockers, key banks), quieter premium polish on the two everyday themes */
 /* Chinese in the dot-matrix skins: a cut of Fusion Pixel (OFL, renamed as its licence asks), cut down to the app's own characters and the 3,755 common ones */
 @font-face{font-family:"bG Pixel SC";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/bg-pixel-sc.woff2) format("woff2");unicode-range:U+2E80-2FFF,U+3000-303F,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF}
@@ -775,9 +755,6 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 .mcard .bricks{height:120px}
 .mcard .mbody{margin-top:12px}
 .bkread{position:absolute;top:14px;right:14px;font-size:13px;font-weight:700;color:var(--ink);padding:4px 12px;border-radius:999px;background:var(--sub);opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .3s var(--spring);pointer-events:none;white-space:nowrap}
-html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
-.fpsm.lab{top:calc(40px + var(--sat));border-radius:16px;padding:12px 16px;font-size:13px;line-height:20px}
-.fpsm.lab div{display:grid;grid-template-columns:7em 4.5em 3.5em;gap:4px}.fpsm.lab b,.fpsm.lab small{text-align:right}
 .bkread.on{opacity:1;transform:none}
 .bkf{font-size:12px;font-weight:700;margin-top:8px;gap:8px;letter-spacing:.02em}
 .bkf .kd{display:inline-block;width:16px;height:9px;border-radius:4px;margin-right:4px;vertical-align:-1px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -2px 0 rgba(0,0,0,.28)}
@@ -823,7 +800,6 @@ html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
 .sp-vol{display:flex;align-items:center;gap:8px;width:100%;color:var(--muted)}
 .sp-vol svg{width:18px;height:18px;flex:none}
 .sp-vol input{flex:1;accent-color:var(--ac)}
-.sp-dev{font-size:12px;margin:0}
 .langseg{display:flex;width:100%}
 .langseg button{flex:1;font-size:15px}
 .mask .btn.wide{height:46px;padding:0 24px;font-size:15px}
@@ -946,7 +922,7 @@ html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
 /* in the app: the still blurred picture of the page (js/p1.js dimShot) stands in for the live layers while a panel is open */
 #dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) left top/100% 100% no-repeat;display:none}
 html.snap #dimShot{display:block}
-html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot):not(.fpsm){visibility:hidden;filter:none!important}
+html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot){visibility:hidden;filter:none!important}
 /* …and the start key: a soft swell and a glow in the cover's colour (scale/filter, so the skins' own transforms stay) */
 html.groove .hero .hgo{animation:grooveKey calc(var(--beat,.52s) * 2) ease-in-out infinite;animation-delay:var(--bd,0s);will-change:transform}
 @keyframes grooveKey{0%,50%{transform:scale(1.024)}25%,75%,100%{transform:none}}
@@ -1240,8 +1216,6 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .wxbadge span{font-variant-numeric:tabular-nums}
 .wxbadge svg{width:20px;height:20px}
 .wxbadge[hidden]{display:none}
-@keyframes ipSlr{from{transform:translateX(26px);opacity:.2}to{transform:none;opacity:1}}
-@keyframes ipSll{from{transform:translateX(-26px);opacity:.2}to{transform:none;opacity:1}}
 /* the gap card's head switches the period; the intake panel's chart */
 .gaphead{cursor:pointer;-webkit-user-select:none;user-select:none;border-radius:12px;transition:transform .2s var(--spring)}
 .gaphead:active{transform:scale(.97)}
@@ -1338,16 +1312,12 @@ div.tile:active{transform:none}
 .plannote.on{transform:none}
 .plannote{display:flex;align-items:center;gap:12px;padding:16px 16px!important}
 .plannote .pn-i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ac);color:var(--on-ac)}
-.plannote.pn-hold .pn-i{background:var(--good);color:#fff}
 .plannote .pn-i svg{width:26px;height:26px}
-.plannote.on.pn-up .pn-i svg{animation:pnUp 1.1s var(--spring) .25s 2}
-@keyframes pnUp{0%{transform:translateY(5px);opacity:.3}100%{transform:none;opacity:1}}
 .plannote .pn-t{flex:1;min-width:0;display:grid;gap:2px}
 .plannote .pn-t b{font-size:17px;font-weight:700;letter-spacing:-.02em}
 .plannote .pn-t small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plannote .pn-c{display:flex;gap:8px;font-size:17px;font-weight:700}
 .plannote .pn-c em{font-style:normal}.plannote .pn-c .u{color:var(--ac)}.plannote .pn-c .d{color:var(--muted)}
-@media (prefers-reduced-motion:reduce){.plannote.on.pn-up .pn-i svg{animation:none}}
 .sp-grid .fr-h{grid-column:1/-1;margin:4px 0 -2px}
 /* free channels scroll inside the panel; the edge that hides more cards fades out, so nothing looks missing */
 .fr-grid.up{-webkit-mask-image:linear-gradient(transparent,#000 36px);mask-image:linear-gradient(transparent,#000 36px)}
@@ -1676,8 +1646,6 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .btn.spback{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99;display:inline-flex;align-items:center;gap:8px;padding:16px 24px;text-decoration:none}
 .btn.spback .brand{width:22px;height:22px}
 
-/* the frame meter (js/fpsmeter.js), only when switched on: a small pill at the top, above everything, never taking taps */
-.fpsm{position:fixed;z-index:9999;top:calc(4px + var(--sat));left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--card);font:700 11px/16px var(--num);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 /* tap targets: every key takes at least a 44×44 touch (Apple HIG). Keys drawn smaller keep their look and get an
    invisible larger hit area from a pseudo-element; calendar days reach 44 tall by overlapping the row gap */
 .circ::before,.modesw::before,.hchev::before,:root:not([data-theme="aqua"]) :is(.hgo,.calnow)::before,.cal .dd::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);border-radius:inherit;background:none!important;box-shadow:none!important}
@@ -1741,13 +1709,12 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
    part's own rule, as the inline style did) */
 .u-m0{margin:0!important}.u-mt4{margin-top:4px!important}.u-mt8{margin-top:8px!important}.u-mt12{margin-top:12px!important}.u-mt16{margin-top:16px!important}
 .u-mb4{margin-bottom:4px!important}.u-mb8{margin-bottom:8px!important}.u-mb12{margin-bottom:12px!important}.u-mb16{margin-bottom:16px!important}
-.u-ml8{margin-left:8px!important}.u-mla{margin-left:auto!important}
+.u-ml8{margin-left:8px!important}
 .u-f12{font-size:12px!important}.u-f13{font-size:13px!important}.u-f15{font-size:15px!important}.u-f17{font-size:17px!important}.u-f24{font-size:24px!important}.u-f28{font-size:28px!important}
-.u-w6{font-weight:600!important}.u-w8{font-weight:700!important}.u-lh15{line-height:1.5!important}.u-fsn{font-style:normal!important}.u-tc{text-align:center!important}
-.u-grow{flex:1!important}.u-g8{gap:8px!important}.u-ai-s{align-items:flex-start!important}.u-ai-e{align-items:flex-end!important}.u-ai-c{align-items:center!important}
+.u-w6{font-weight:600!important}.u-w8{font-weight:700!important}.u-lh15{line-height:1.5!important}.u-fsn{font-style:normal!important}.u-tc{text-align:center!important}.u-g8{gap:8px!important}.u-ai-s{align-items:flex-start!important}.u-ai-e{align-items:flex-end!important}.u-ai-c{align-items:center!important}
 .u-jc-sb{justify-content:space-between!important}.u-jc-e{justify-content:flex-end!important}.u-span{grid-column:1 / -1!important}.u-gc1{grid-template-columns:1fr!important}
 .u-h18{height:18px!important}.u-mh34{min-height:34px!important}
-.u-bg-pull{background:var(--pull)!important}.u-o5{opacity:.5!important}
+.u-bg-pull{background:var(--pull)!important}
 .u-c-good{color:var(--good)!important}.u-c-bad{color:var(--bad)!important}
 .u-b48{height:48px!important;font-size:15px!important;width:100%!important}.u-bauto{width:auto!important;padding:0 16px!important}
 .u-bsm{padding:4px 8px!important;font-size:12px!important}.u-bdel{color:var(--push)!important;border-color:var(--push)!important;padding:8px 12px!important}

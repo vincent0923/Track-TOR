@@ -10,7 +10,6 @@
 .ip-rs{display:contents}
 .ip-body{align-content:center;touch-action:none}
 .ipod{position:relative;width:min(100%,372px);height:min(calc(100dvh - 110px - var(--sat) - env(safe-area-inset-bottom)),640px);grid-template-rows:auto auto minmax(0,1fr);align-items:center;border-radius:40px;padding:18px 18px 22px;display:grid;justify-items:center;gap:10px;background:var(--ip-body);box-shadow:var(--ip-edge);isolation:isolate}
-.ip-jack{position:absolute;left:13.8cqw;top:-1.05cqw;width:7.2cqw;height:1.2cqw;border-radius:.6cqw .6cqw 0 0;background:linear-gradient(90deg,#8C929A 0%,#EBEEF2 38%,#FFFFFF 52%,#7D838B 100%);box-shadow:inset 0 -.2cqw .2cqw rgba(0,0,0,.25);pointer-events:none;z-index:-2}
 .ip-deco{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--ip-deco,none) 0 0/100% 100% no-repeat;z-index:0}
 .ip-scr{width:100%;border-radius:10px;overflow:hidden;background:#FFFFFF;color:#1B1B1C;border:3px solid var(--ip-bezel);box-shadow:0 1px 0 rgba(255,255,255,.35),inset 0 1px 3px rgba(0,0,0,.12);text-align:left;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","PingFang SC","Noto Sans SC",sans-serif;color-scheme:light}
 .ip-bar{display:flex;align-items:center;gap:6px;height:26px;padding:0 9px;background:linear-gradient(180deg,#F7F8F9 0%,#E3E6E9 50%,#CFD3D8 100%);border-bottom:1px solid #A9AFB6;font-size:13px}
@@ -23,13 +22,11 @@
 .ip-bat::after{content:"";position:absolute;right:-3px;top:3px;width:2px;height:3px;border-radius:0 1px 1px 0;background:#8E949B}
 .ip-bat i{display:block;height:100%;min-width:2px;border-radius:1px;background:linear-gradient(180deg,#8EE07A,#3FB83A)}
 .ip-np{display:grid;grid-template-columns:42% minmax(0,1fr);gap:12px;padding:12px 12px 0;align-items:start}
-.ip-np.slr{animation:ipSlr .32s var(--ease)}.ip-np.sll{animation:ipSll .32s var(--ease)}
 .ip-art{aspect-ratio:1;border-radius:2px;background:var(--ac) center/cover;box-shadow:0 1px 3px rgba(0,0,0,.25);transform:perspective(420px) rotateY(11deg);transform-origin:left center;-webkit-box-reflect:below 1px linear-gradient(rgba(0,0,0,0) 62%,rgba(0,0,0,.28))}
 .ip-art.plain{background:linear-gradient(135deg,var(--push),var(--pull))}
 .ip-info{min-width:0;padding-top:6px;text-align:left;display:grid;gap:3px}
 .ip-info h2{font-size:17px;line-height:1.2;font-weight:700;color:#1B1B1C;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.01em}
 .ip-info p{font-size:13px;line-height:1.3;color:#5A5D62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ip-info .ip-pos{color:#8A8D92;font-size:12px;letter-spacing:0}
 .ip-prog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 12px 12px;font-size:12px;color:#3A3D42}
 .ip-prog .n{letter-spacing:0;min-width:34px}.ip-prog #ipR{text-align:right}.ip-prog small{font-size:10px;margin-left:1px;color:#7A7D82}
 .ip-prog.over #ipR{color:#1E63CC;font-weight:700}
@@ -119,7 +116,7 @@ html:root[data-ipod] .btn:active{--btn-press-filter:brightness(.92)}
 .ipod .ip-bat{width:6.4cqw;height:3cqw}
 .ipod .ip-np{flex:1;min-height:0;padding:3cqw 3cqw 0;gap:3cqw;grid-template-columns:40% minmax(0,1fr)}
 .ipod .ip-info{padding-top:1.2cqw;gap:.6cqw}
-.ipod .ip-info h2{font-size:4.6cqw}.ipod .ip-info p{font-size:3.4cqw}.ipod .ip-info .ip-pos{font-size:3.1cqw}
+.ipod .ip-info h2{font-size:4.6cqw}.ipod .ip-info p{font-size:3.4cqw}
 .ipod .ip-prog{flex:none;padding:2.4cqw 3cqw 3cqw;gap:2.2cqw;font-size:3.2cqw}
 .ipod .ip-prog .n{min-width:9cqw}.ipod .ip-prog small{font-size:2.6cqw}
 .ipod .ip-trk{height:2.4cqw}
@@ -130,7 +127,6 @@ html:root[data-ipod] .btn:active{--btn-press-filter:brightness(.92)}
 .ipod .ip-scr .feelbar.ip-feel{flex:none;margin:1.6cqw 3cqw 3cqw}
 .ipod .ip-scr::after{content:"";position:absolute;inset:-1.6cqw;border-radius:inherit;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.2) 0%,rgba(255,255,255,.07) 34%,rgba(255,255,255,0) 34.5%);z-index:3}
 /* U2 (63290): satin charcoal-black polycarbonate with soft diffused edge light, vibrant matte crimson wheel, recessed matte black centre button */
-.ip-gloss{display:none}
 
 /* the iPod battery: red when the phone is low, a small bolt while it charges */
 .ip-bat.low i{background:linear-gradient(180deg,#FF8A7A,#E03A2A)}

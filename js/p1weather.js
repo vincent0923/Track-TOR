@@ -52,11 +52,13 @@ const wxReduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function wxOrient(e){if(e.beta==null||e.gamma==null)return;const rad=Math.PI/180,b=e.beta*rad,g=e.gamma*rad;
   let x=Math.sin(g)*Math.cos(b),y=Math.sin(b);const a=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*rad;
   const rx=x*Math.cos(a)+y*Math.sin(a),ry=-x*Math.sin(a)+y*Math.cos(a);WX.gx+=(rx-WX.gx)*.25;WX.gy+=(ry-WX.gy)*.25;WX.tilt=true}
+/* no weather on the glass: the phone's tilt sensor isn't kept running for it */
+function wxTiltOff(){if(wxTiltOn.done){wxTiltOn.done=false;removeEventListener("deviceorientation",wxOrient)}}
 function wxTiltOn(){if(wxTiltOn.done)return;const D=window.DeviceOrientationEvent;if(!D)return;
   if(typeof D.requestPermission==="function"){wxTiltOn.done=true;D.requestPermission().then(r=>{if(r==="granted")addEventListener("deviceorientation",wxOrient)}).catch(()=>{wxTiltOn.done=false})}
   else{wxTiltOn.done=true;addEventListener("deviceorientation",wxOrient)}}
 function wxApply(fx,lv){fx=fx||"none";if(fx!==WX.fx){WX.drops=[];WX.flakes=[];wxEggEnd()}WX.fx=fx;WX.lv=lv||1;
-  if(fx==="none"){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0;if(WX.cv){[WX.ctx,WX.cx].forEach(g=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,WX.cv.width,WX.cv.height)});WX.cv.hidden=WX.cs.hidden=true;WX.sSig=null}return}
+  if(fx==="none"){wxTiltOff();cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0;if(WX.cv){[WX.ctx,WX.cx].forEach(g=>{g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,WX.cv.width,WX.cv.height)});WX.cv.hidden=WX.cs.hidden=true;WX.sSig=null}return}
   wxCanvas();WX.cv.hidden=WX.cs.hidden=false;WX.sSig=null;WX.dyn=1;WX.dirty=null;if(!window.DeviceOrientationEvent||typeof DeviceOrientationEvent.requestPermission!=="function")wxTiltOn();
   if(fx==="rain"&&!WX.drops.length){const n=[8,13,18][WX.lv-1];for(let i=0;i<n;i++)WX.drops.push(wxDrop())}
   if(!WX.raf&&!document.hidden){WX.last=performance.now();WX.raf=requestAnimationFrame(wxTick)}}
@@ -167,14 +169,16 @@ function wxLand(f){const r=1.6+f.r*.6,D=WX.drops,hit=D.find(d=>!d.slide&&!d.melt
 /* tapping melts what's under the finger; the tap itself still reaches the page */
 document.addEventListener("pointerdown",e=>{if(WX.fx==="none")return;if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function")wxTiltOn();
   const x=e.clientX,y=e.clientY;WX.drops.forEach(d=>{if(!d.melt&&!d.egg&&Math.hypot(d.x-x,d.y-y)<d.r+16)d.melt=.01});
-  WX.flakes.forEach(f=>{if(!f.melt&&Math.hypot(f.x-x,f.y-y)<f.r+18)f.melt=.01})},{capture:true,passive:true});
+  WX.flakes.forEach(f=>{if(!f.melt&&Math.hypot(f.x-x,f.y-y)<f.r+18)f.melt=.01});
+  if(WX.nap){WX.nap=false;if(WX.tm){clearTimeout(WX.tm);WX.tm=0;WX.last=performance.now();WX.raf=requestAnimationFrame(wxTick)}}},{capture:true,passive:true});
 /* smooth sprite-cached weather loop: keeps flowing at ~30fps during Cover Flow scroll/touch without pausing,
-   and uses dirty-rect clearing on the dynamic rain layer to save GPU bandwidth */
+   and uses dirty-rect clearing on the dynamic rain layer to save GPU bandwidth. With every bead at rest it only looks in
+   8 times a second (WX.nap); snow falls slowly enough for 30 frames */
 function wxSched(wait){if(wait>18){WX.raf=0;clearTimeout(WX.tm);WX.tm=setTimeout(()=>{WX.tm=0;if(WX.fx!=="none"&&!document.hidden)WX.raf=requestAnimationFrame(wxTick)},wait)}
   else{WX.raf=requestAnimationFrame(wxTick)}}
-function wxTick(now){WX.raf=0;const busy=now<(WX.hold||0)||document.documentElement.classList.contains("touching"),minStep=busy?34:16;
+function wxTick(now){WX.raf=0;const busy=now<(WX.hold||0)||document.documentElement.classList.contains("touching"),minStep=busy?34:WX.nap?120:WX.fx==="snow"?26:16;
   if(now-WX.last<minStep){wxSched(Math.max(0,minStep-(now-WX.last)-4));return}
-  const dt=Math.min(.07,(now-WX.last)/1000);WX.last=now;const g=WX.ctx,dark=wxDark(),reduce=wxReduced();
+  const dt=Math.min(WX.nap?.2:.07,(now-WX.last)/1000);WX.last=now;const g=WX.ctx,dark=wxDark(),reduce=wxReduced();
   g.setTransform(WX.dpr,0,0,WX.dpr,0,0);
   if(WX.fx==="rain"){if(!reduce)wxRain(dt);else WX.drops.forEach(d=>{if(d.melt)d.melt=Math.min(1,d.melt+dt*4)});
     const mov=d=>d.slide||d.melt,still=WX.drops.filter(d=>!mov(d)),moving=WX.drops.filter(mov);
@@ -200,7 +204,8 @@ function wxTick(now){WX.raf=0;const busy=now<(WX.hold||0)||document.documentElem
   if(WX.sSig!==""){WX.sSig="";WX.cx.setTransform(1,0,0,1,0,0);WX.cx.clearRect(0,0,WX.cs.width,WX.cs.height)}}
   /* no motion wanted: draw once and stop */
   if(reduce&&!WX.drops.some(d=>d.melt>0&&d.melt<1)){WX.raf=0;return}
-  wxSched(busy?30:0)}
+  WX.nap=WX.fx==="rain"&&!WX.drops.some(d=>d.slide||d.melt);
+  wxSched(WX.nap?116:busy?30:WX.fx==="snow"?28:0)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0}else{wxRefresh(false)}});
 
 /* weather icons, drawn for bG in the manner of Google's flat weather set (not its files): a yellow flower sun, a blue

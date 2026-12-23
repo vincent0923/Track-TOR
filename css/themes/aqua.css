@@ -53,8 +53,6 @@
 :root[data-theme="aqua"] .fstack[data-fs="hero"] .fs-peek i{background:#C9CCD0}
 :root[data-theme="aqua"] .fstack>.fs-top,:root[data-theme="aqua"] .fstack[data-fs="hero"]>.fs-top{box-shadow:var(--win-sh)}
 :root[data-theme="aqua"] :is(.toast,.cheer){background:rgba(30,32,36,.85);color:#fff;border:0;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.3)}
-:root[data-theme="aqua"] .knobw .knob{background:radial-gradient(circle at 50% 30%,#fff,#E4E7EB 70%,#D4D8DE 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px #8B909A,0 6px 12px -6px rgba(20,30,50,.4)}
-:root[data-theme="aqua"] .knobw .knob i{background:var(--aqua-accent)}
 /* bars: the slider groove; filled bricks are gel */
 :root[data-theme="aqua"] .bricks{background:#fff;box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
 :root[data-theme="aqua"] .bks i{box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -2px 3px rgba(255,255,255,.35)}
@@ -89,7 +87,6 @@
 :root[data-theme="aqua"][data-mode="dark"] .cal .dd.trn b{background:color-mix(in srgb,var(--kc) 26%,var(--card));color:color-mix(in srgb,var(--kc) 55%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) 45%,transparent)}
 :root[data-theme="aqua"][data-mode="dark"] .fs-peek i{background:#41464E;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
 :root[data-theme="aqua"][data-mode="dark"] .fstack[data-fs="hero"] .fs-peek i{background:#43474D}
-:root[data-theme="aqua"][data-mode="dark"] .knobw .knob{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px #23272C,0 6px 12px -6px rgba(0,0,0,.6)}
 :root[data-theme="aqua"][data-mode="dark"] .bricks{background:#353A41;box-shadow:inset 0 1px 3px rgba(0,0,0,.45)}
 :root[data-theme="aqua"][data-mode="dark"] .f-sets i.add{box-shadow:inset 0 0 0 1px #6A7079}
 :root.glass[data-theme="aqua"][data-mode="dark"]{--gl-dock:#50555D;--gl-mp:#4B515A}

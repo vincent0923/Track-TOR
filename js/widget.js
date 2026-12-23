@@ -43,7 +43,7 @@
     w.look(o).catch(() => { lookK = ""; });
   }
 
-  /* the song: its MD disc, and its lyrics while the lyrics are on (found here even while the App is in the background) */
+  /* the song: its MD disc, and its lyrics while the lyrics are on */
   function song(){
     const w = W(); if(!w || !info) return;
     const s = typeof SP !== "undefined" && SP.st; if(!s || !s.title || SP.demo) return;
@@ -175,8 +175,10 @@
     lookK = ""; songK = "";
     tick();
   }
-  /* in the background only what can change there (the song, the lyrics key); the look, servers and players change in the page */
-  function tick(){ if(!info) return; lyPush(); song(); if(document.hidden) return; look(); srcPush(); plPush(); }
+  /* only while the page shows: in the background the widget picks the disc and finds the lyrics itself (MdPick.kt, Lyrics.kt) */
+  let tm = 0;
+  function tick(){ if(!info) return; lyPush(); song(); look(); srcPush(); plPush(); }
+  function run(){ clearInterval(tm); tm = document.hidden ? 0 : setInterval(tick, 1500); }
 
   window.addEventListener("load", () => {
     const w = W(); if(!w){ known = true; if(window.LS_SUB && LS_SUB.on && typeof lySub === "function") lySub(); return; }
@@ -186,7 +188,7 @@
     try{ w.addListener("lylook", e => lookApply(e)); }catch(e){}
     try{ w.addListener("player", e => plAdopt(e && e.pkg)); }catch(e){}
     setTimeout(refresh, 1500);
-    setInterval(tick, 1500);
-    document.addEventListener("visibilitychange", () => { if(!document.hidden) refresh(); });
+    run();
+    document.addEventListener("visibilitychange", () => { run(); if(document.hidden) tick(); else refresh(); });
   });
 })();

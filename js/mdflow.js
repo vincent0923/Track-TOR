@@ -19,7 +19,6 @@
     + '<rect x="16" y="8.5" width="5" height="7" rx="1" fill="currentColor" fill-opacity=".2"/>'
     + '</svg>';
 
-
   const MD_HEAD = '<div class="md-head" aria-hidden="true">'
     + '<svg class="md-head-svg" viewBox="0 0 160 15" preserveAspectRatio="xMinYMid meet">'
     + '<path d="M2 11.2L6.4 3.8L10.8 11.2Z" fill="currentColor"/>'
@@ -58,16 +57,12 @@
     try{ return localStorage.getItem(MDF_KEY) === "1"; }catch(e){ return false; }
   }
 
-  /* the random shutter mix has no switch any more: every disc keeps its own shutter */
-  function mdMixOn(){ return false; }
-
   function mdFlowActive(){
     return mdFlowOwned() && mdFlowOn();
   }
 
   window.mdFlowOwned = mdFlowOwned;
   window.mdFlowOn = mdFlowOn;
-  window.mdMixOn = mdMixOn;
   window.mdFlowActive = mdFlowActive;
 
   /* Track any disc whose artwork fails base64/decode validation so a blank shell can never appear */
@@ -77,14 +72,12 @@
   function mdRebuildArtCss(){
     if(typeof document === "undefined" || !document.head) return;
     const art = window.MD_ART || {};
-    const shut = window.MD_SHUTTERS || {};
     const avail = mdAvailDiscs();
     const fallback = art[avail[0]] || "";
     const rules = [];
     for(const id of MD_DISCS){
       const u = (!MD_BAD.has(id) && art[id]) || fallback;
       if(u) rules.push('html.mdflow .md-shell[data-md="' + id + '"]{background-image:url(\'' + u + '\')}');
-      if(shut[id]) rules.push('html.mdflow .md-shut-img[data-shut="' + id + '"]{background-image:url(\'' + shut[id] + '\')}');
     }
     let st = document.getElementById("md-art-css");
     if(!st){
@@ -226,20 +219,6 @@
     if(!bgImg) return "";
     const m = String(bgImg).match(/url\(["']?([^"')]+)["']?\)/);
     return m ? m[1] : "";
-  }
-
-  function mdShellBg(disc){
-    const art = window.MD_ART;
-    const ok = disc && !MD_BAD.has(disc) && art && art[disc];
-    const u = ok || (art && art[mdAvailDiscs()[0]]);
-    return u ? "url('" + u + "')" : "";
-  }
-
-  function mdMixShutterHtml(disc, seed, idxOffset){
-    if(!mdMixOn() || !window.MD_SHUTTERS) return "";
-    const shut = MD_DISCS[(mdHash(seed + ":" + MD_SALT) + (idxOffset || 0) * 5 + 3) % MD_DISCS.length];
-    if(shut === disc || !window.MD_SHUTTERS[shut]) return "";
-    return '<i class="md-shut-img" aria-hidden="true" data-shut="' + shut + '"></i>';
   }
 
   /* Collect recently heard real song covers (newest first) */
@@ -435,7 +414,6 @@
         +     '<span class="cf-pips">' + a.map(x => '<i' + (x.d ? ' class="dn"' : '') + '></i>').join("") + '</span></div>'
         +   '</div>'
         + '</div>'
-        + mdMixShutterHtml(disc, run.sid || "md", i)
         + '</div>';
     };
   }
@@ -474,8 +452,7 @@
       +   MD_HEAD
       +   '<div class="md-art">' + innerNote + '</div>'
       +   (showFoot ? '<div class="md-foot" style="--md-tf:' + tf + 'px;--md-af:' + af + 'px"><b>' + title + '</b><small>' + artist + '</small></div>' : '')
-      + '</div>'
-      + mdMixShutterHtml(disc, seed, 0);
+      + '</div>';
 
     const artEl = el.querySelector(".md-art");
     if(artEl && bgImg){
@@ -494,10 +471,6 @@
         const own = mdDiscOf(meta, seed);
         if(el.dataset.md !== own){
           el.dataset.md = own;
-          const oldSh = el.querySelector(".md-shut-img");
-          if(oldSh) oldSh.remove();
-          const shHtml = mdMixShutterHtml(own, seed, 0);
-          if(shHtml) el.insertAdjacentHTML("beforeend", shHtml);
         }
       });
     }

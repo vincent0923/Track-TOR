@@ -215,7 +215,7 @@ addEventListener("click",e=>{const k=e.target.closest&&e.target.closest("[data-h
 let hintId=null,hintAt=0;
 function holdHint(el){const id=el.dataset.act||el.className,now=Date.now();
   if(id===hintId&&now-hintAt<1500){hintId=null;toast(T("长按","Hold"));return}hintId=id;hintAt=now}
-let heroRot=0,heroOpen=false;
+let heroOpen=false;
 /* the next session of each kind, least recently trained first; what comes after isn't planned until one is done */
 function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)})).filter(x=>x.n);
   ks.sort((a,b)=>a.l.date<b.l.date?-1:a.l.date>b.l.date?1:a.l.day-b.l.day);
@@ -549,23 +549,6 @@ function bricksHtml(cols,still){return '<div class="bricks'+(still?' still':'')+
     if(hits>1)fsEatClick();if(r){clearTimeout(tm);tm=setTimeout(()=>r.classList.remove("on"),1600)}box=null}));
   /* inside a swipe stack the bricks are for reading: a finger there doesn't turn the card */
   ["touchstart","touchmove","touchend"].forEach(k=>addEventListener(k,e=>{if(e.target.closest&&e.target.closest(".fstack .bricks:not(.still)"))e.stopPropagation()},{capture:true,passive:true}))})();
-/* knob: a rotary selector. opts are the labels on its arc, each a normal button (with its own data-act); turn the knob,
-   tap it for the next one, or tap a label. */
-const KNOB_SPAN=140;
-function knobHtml(opts,cur,attr,label){const n=opts.length,i=Math.max(0,opts.findIndex(o=>o[0]===cur)),ang=k=>n>1?-KNOB_SPAN/2+KNOB_SPAN*k/(n-1):0;
-  return '<div class="knobw" style="--a:'+ang(i)+'deg" data-i="'+i+'" data-n="'+n+'">'+opts.map((o,k)=>'<button class="kl'+(k===i?' on':'')+'" data-k="'+k+'" '+attr(o[0])+' style="--a:'+ang(k)+'deg">'+o[1]+'</button>').join("")
-    +'<button class="knob" aria-label="'+(label||'')+'"><i></i></button></div>'}
-(function(){let d=null;
-  const angOf=(e,c)=>Math.atan2(e.clientX-c.x,c.y-e.clientY)*180/Math.PI;
-  addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest(".knob");if(!k)return;const w=k.parentNode,r=k.getBoundingClientRect();
-    d={w,k,c:{x:r.left+r.width/2,y:r.top+r.height/2},n:+w.dataset.n,i:+w.dataset.i,start:+w.dataset.i,moved:false,x:e.clientX,y:e.clientY};k.setPointerCapture(e.pointerId)});
-  addEventListener("pointermove",e=>{if(!d)return;if(!d.moved&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.moved=true;d.w.classList.add("turning");
-    const a=Math.max(-KNOB_SPAN/2-12,Math.min(KNOB_SPAN/2+12,angOf(e,d.c))),step=KNOB_SPAN/(d.n-1),i=Math.max(0,Math.min(d.n-1,Math.round((a+KNOB_SPAN/2)/step)));
-    d.w.style.setProperty("--a",a+"deg");if(i!==d.i){d.i=i;buzz(6);SFX.detent();d.w.querySelectorAll(".kl").forEach((l,j)=>l.classList.toggle("on",j===i))}});
-  const end=()=>{if(!d)return;const {w,n,start,moved}=d;let i=d.i;d=null;w.classList.remove("turning");if(!moved)i=(start+1)%n;
-    const step=KNOB_SPAN/(n-1);w.style.setProperty("--a",(-KNOB_SPAN/2+step*i)+"deg");w.dataset.i=i;
-    if(i!==start){SFX.land();const l=w.querySelector('.kl[data-k="'+i+'"]');setTimeout(()=>l&&l.click(),moved?60:180)}};
-  addEventListener("pointerup",end);addEventListener("pointercancel",end)})();
 /* the main exercise as a swipe stack of two brick cards: its best set day by day, and its weekly total (every ticked
    rep: any training day, extras added to a session, extras on days without one). One brick is a round number of reps
    so the tallest column stays within about 9; run a finger across the bricks to read a column. */
@@ -1267,7 +1250,6 @@ const G_CODE="c7b82c9175b5a8710a4e34474035a9a40b0b584e264eec68ef6df9237f0c87cd";
 /* a second code locks everything bought again (themes, plans), for testing the blind box; G spent on them comes back */
 const G_LOCK="d63f63f2418c6201d722fdd5f56eea4aa726231fe7bcc2341e92c1007106164c";
 async function gCodeHash(v){try{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("bG:"+v));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return ""}}
-async function gCodeOk(v){return await gCodeHash(v)===G_CODE}
 function openCheat(){const S=p1Sheet("G",'<input id="gcode" class="gcode" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••">','<span></span>');const inp=S.q("#gcode");setTimeout(()=>inp.focus(),80);
   inp.addEventListener("input",async()=>{inp.value=inp.value.replace(/\D/g,"").slice(0,6);if(inp.value.length<6)return;
     const h=await gCodeHash(inp.value);
@@ -1497,7 +1479,7 @@ function meSheet(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}ca
     +head(T('音乐','Music'))+'<div class="setlist">'+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"),V.music)+'</div>'
     +head(T('报告与分享','Reports & sharing'))+'<div class="setlist">'+row("p1:report",ICON.spark,T("给 AI 的报告","Report for your AI"))+menu("board",ICON.share,T("看板","Board"))+'</div>'
     +head(T('备份','Backup'))+'<div class="setlist">'+row("p1:backup",ICON.cloud,T("备份进度","Backup"),V.backup)+'</div>'
-    +'<p class="u-f12 u-tc u-mt16 muted" data-fpsver>'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'<span data-build>'+(APP_BUILD?' · '+APP_BUILD:'')+'</span></p>'
+    +'<p class="u-f12 u-tc u-mt16 muted">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'<span data-build>'+(APP_BUILD?' · '+APP_BUILD:'')+'</span></p>'
     +'<div class="u-f12 u-mt8 u-tc muted">'+infoHtml("disclaimer")+'</div>',1);CUR_SHEET=meSheet;
   if(!APP_BUILD)appBuild().then(b=>{const e=document.querySelector("#sheet [data-build]");if(b&&e)e.textContent=" · "+b})}
 /* the installed package's build number (757, 767…) after the version, in the App only: which package is on the phone */
@@ -1585,7 +1567,7 @@ let VTOUCH=0;const VFAIL={};addEventListener("touchstart",()=>{VTOUCH=Date.now()
 function viewsAhead(){clearTimeout(VAT);VAT=setTimeout(()=>{const go=d=>{const quiet=Date.now()-VTOUCH>900&&!(typeof run!=="undefined"&&run)&&!$("#sheet").classList.contains("on")&&!document.querySelector(".mask");
     if(!quiet||(d&&d.timeRemaining&&d.timeRemaining()<8)){viewsAhead();return}
     const b=dockTabs().find(b=>{const v=b.dataset.v;return v!==cur&&VPRE[v]!==VDV&&VFAIL[v]!==VDV&&VIEWS[v]});if(!b)return;const v=b.dataset.v;
-    try{VIEWS[v]();VPRE[v]=VDV;const el=$("#v-"+v);if(el){el.classList.add("warm");void el.offsetHeight;el.classList.remove("warm")}}catch(e){VFAIL[v]=VDV}viewsAhead()};
+    try{VIEWS[v]();VPRE[v]=VDV;const el=$("#v-"+v);if(el){el.classList.add("warm");void el.offsetHeight;/* its entrance is over before it is seen */el.getAnimations({subtree:true}).forEach(a=>{if(a.effect&&isFinite(a.effect.getComputedTiming().endTime))a.finish()});el.classList.remove("warm")}}catch(e){VFAIL[v]=VDV}viewsAhead()};
   if(window.requestIdleCallback)requestIdleCallback(go);else go()},900)}
 document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockEdClick(e);return}if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);show(b.dataset.v,true)}});
 /* a sideways swipe on a page goes to the tab beside it (left: the next one). The page follows the finger a little

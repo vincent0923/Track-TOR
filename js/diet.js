@@ -31,10 +31,8 @@ function numVal(v){ return (v===null||v===undefined||v===""||!isFinite(+v)) ? nu
    G); below zero is fine: a correction row takes off what wasn't eaten (oil poured away). veg is grams, like the 400 g a day */
 const ITEM_MAX={kcal:10000,p:1000,f:1000,c:1000,veg:5000};
 function itemVal(it,k){const v=numVal(it[k]);return v==null?null:Math.min(ITEM_MAX[k],Math.max(-ITEM_MAX[k],v))}
-function f1Dec(v){ return v===null ? "–" : (Math.round(v*10)/10).toFixed(1).replace("-","−"); }
 function f0Dec(v){ return v===null ? "–" : String(Math.round(v)).replace("-","−"); }
 function escHtml(s){ return String(s??"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-function dotDateStr(s){ return String(s||"").replace(/-/g,"."); }
 function ymdAdd(s,n){ const [y,m,d]=s.split("-").map(Number); const t=new Date(y,m-1,d); t.setDate(t.getDate()+n); return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate()); }
 
 function dietTotals(day){
@@ -70,7 +68,6 @@ function proteinRec(date){
   return Math.round(Math.min(g, PROTEIN_MAX_PER_KG * w));
 }
 function proteinNeed(date){ const c = +profile().pg; return c > 0 ? c : proteinRec(date); }
-function proteinCap(date){ return PROTEIN_MAX_PER_KG * weightAtDate(date); }
 function intakeOf(date){
   const d = state.diet[date];
   if(!d) return null;

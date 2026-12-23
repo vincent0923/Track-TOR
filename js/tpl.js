@@ -41,7 +41,6 @@ const MAX=3;
 function slots(){const l=list(),out=new Array(Math.max(MAX,l.length)).fill(null);l.forEach(t=>{if(t.s>=0&&t.s<out.length&&!out[t.s])out[t.s]=t;else t.s=null});
   l.forEach(t=>{if(t.s==null){const i=out.indexOf(null);if(i>=0){t.s=i;out[i]=t}}});return out}
 const sumOf=t=>work(t.ex).map(e=>esc(mvT(e.id,e.name,e.en))+" "+e.sets+"×"+e.target).join(T("、",", "));
-const rowBtn=(t,attr,on)=>'<button type="button" class="preset tpl'+(on?' on':'')+'" '+attr+'><b class="pdk"><i style="background:var(--k'+t.kind+')"></i>'+esc(nameOf(t))+'</b><span class="muted">'+sumOf(t)+'</span></button>';
 const key=n=>String(n||"").trim().toLowerCase();
 /* asked once a new one is saved, in a small panel of its own: train by it from the next session of its kind, or just
    keep it (pulling the panel away keeps it too) */

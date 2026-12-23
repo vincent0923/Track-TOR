@@ -10,7 +10,8 @@
     const hadCtrl=!!navigator.serviceWorker.controller;
     const doReload=()=>{
       if(reloading)return;
-      if(document.querySelector(".focus.on")){pending=true;return}
+      /* never in the middle of training: once it is over */
+      if(document.querySelector(".focus.on")){if(!pending){pending=true;const t=setInterval(()=>{if(!document.querySelector(".focus.on")){clearInterval(t);doReload()}},2000)}return}
       reloading=true;
       location.reload();
     };
@@ -20,7 +21,6 @@
       reg.update().catch(()=>{});
       document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chk()});
       addEventListener("pageshow",e=>{if(e.persisted)chk()});
-      setInterval(()=>{if(pending&&!document.querySelector(".focus.on"))doReload()},2000);
     }).catch(()=>{});
   });
 })();

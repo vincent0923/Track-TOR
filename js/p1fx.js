@@ -132,23 +132,14 @@ function petalP(x,y,ang,sp,cols){const col=pick(cols||[fxTone(),fxTone(),"#FFFFF
   return {x,y,vx:Math.cos(ang)*sp*.8,vy:Math.sin(ang)*sp*.8,g:.06,drag:.985,sway:.05,decay:.0055,va:rnd(-.08,.08),fl:rnd(0,6),
     draw:(c,p)=>{p.fl+=.09;c.translate(p.x,p.y);c.rotate(p.a);c.scale(Math.max(.2,Math.abs(Math.cos(p.fl))),1);c.fillStyle=col;c.beginPath();c.ellipse(0,0,w,h,0,0,7);c.fill();
       c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.ellipse(-w*.25,-h*.2,w*.35,h*.5,0,0,7);c.fill()}}}
-function foilP(x,y,ang,sp,cols){const col=pick(cols),s=rnd(5,10),k=[rnd(.6,1),rnd(.6,1),rnd(.6,1),rnd(.6,1)];
-  return {x,y,vx:Math.cos(ang)*sp*.8,vy:Math.sin(ang)*sp*.8,g:.07,drag:.984,sway:.035,decay:.006,va:rnd(-.12,.12),fl:rnd(0,6),
-    draw:(c,p)=>{p.fl+=.13;const sh=Math.cos(p.fl);c.translate(p.x,p.y);c.rotate(p.a);c.scale(Math.max(.15,Math.abs(sh)),1);
-      const g=c.createLinearGradient(-s,-s,s,s);g.addColorStop(0,"#FFFFFF");g.addColorStop(.35,col);g.addColorStop(1,"rgba(0,0,0,.35)");c.fillStyle=sh>0?g:col;
-      c.beginPath();c.moveTo(-s*k[0],-s*.5);c.lineTo(s*k[1],-s*.6);c.lineTo(s*k[2],s*.55);c.lineTo(-s*k[3],s*.5);c.closePath();c.fill()}}}
 function glintP(x,y,ang,sp){const r=rnd(4,11),col=pick(["#FFFFFF","#FFFFFF",fxTone()]),px=x+Math.cos(ang)*sp*rnd(4,16),py=y+Math.sin(ang)*sp*rnd(6,26);
   return {x:px,y:py,vx:rnd(-.2,.2),vy:rnd(-.6,-.2),decay:rnd(.012,.02),tw:rnd(0,6),
     draw:(c,p)=>{p.tw+=.25;const k=r*(.55+.45*Math.abs(Math.sin(p.tw)));c.translate(p.x,p.y);c.fillStyle=col;c.shadowColor=col;c.shadowBlur=8;
       c.beginPath();c.moveTo(0,-k);c.quadraticCurveTo(0,0,k*.32,0);c.quadraticCurveTo(0,0,0,k);c.quadraticCurveTo(0,0,-k*.32,0);c.quadraticCurveTo(0,0,0,-k);c.fill();
       c.beginPath();c.moveTo(-k*.7,0);c.quadraticCurveTo(0,0,0,-k*.12);c.quadraticCurveTo(0,0,k*.7,0);c.quadraticCurveTo(0,0,0,k*.12);c.quadraticCurveTo(0,0,-k*.7,0);c.fill()}}}
-function lcdP(x,y,ang,sp){const s=pick([5,5,8]),col=pick(["#FF6A13","#FF6A13","#2F5FA8","#FFFFFF"]);
-  return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.3,drag:.99,decay:.008,
-    draw:(c,p)=>{const q=4,X=Math.round(p.x/q)*q,Y=Math.round(p.y/q)*q;if(p.life<.35&&(Math.floor(p.life*40)%2))return;c.fillStyle=col;c.fillRect(X,Y,s,s/2.4|0||2)}}}
 function shutterP(x,y,big){return {x,y,vx:0,vy:0,r:10,decay:big?.016:.026,rot:0,
   draw:(c,p)=>{p.r+=big?11:7;p.rot+=.04;c.translate(p.x,p.y);c.rotate(p.rot);c.strokeStyle="rgba(255,255,255,.9)";c.lineWidth=(big?5:3)*p.life;c.shadowColor="#E8302A";c.shadowBlur=10;
     c.beginPath();for(let i=0;i<=6;i++){const a=i/6*Math.PI*2;i?c.lineTo(Math.cos(a)*p.r,Math.sin(a)*p.r):c.moveTo(Math.cos(a)*p.r,Math.sin(a)*p.r)}c.stroke()}}}
-function silverP(x,y,ang,sp){const r=rnd(1.5,3.2);return {x,y,vx:Math.cos(ang)*sp*.6,vy:Math.sin(ang)*sp*.6,g:.12,drag:.98,decay:.012,draw:(c,p)=>{c.fillStyle=pick(["#F1F1F0","#9EA3AA","#E8302A"]);c.beginPath();c.arc(p.x,p.y,r,0,7);c.fill()}}}
 /* leaves by season: fresh greens from March to August, autumn colours from September to February */
 const LEAF_SPRING=["#4FAF6A","#7CC36A","#2E8B57","#A8D86E","#5FB389","#C3E28A"],LEAF_FALL=["#D9542B","#E8892B","#F2B33D","#B8432F","#8C5A2E","#C9A227"];
 function leafP(x,y,ang,sp){const m=new Date().getMonth()+1,cols=m>=3&&m<=8?LEAF_SPRING:LEAF_FALL,col=pick(cols),l=rnd(9,15),w=l*rnd(.42,.55);
@@ -163,33 +154,8 @@ function flowerP(x,y,ang,sp){const dark=document.documentElement.dataset.mode===
   return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.07,drag:.985,sway:.04,decay:.0055,va:rnd(-.06,.06),
     draw:(c,p)=>{c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle=col;for(let k=0;k<5;k++){c.save();c.rotate(k*Math.PI*2/5);c.beginPath();c.ellipse(0,-r*.62,r*.42,r*.62,0,0,7);c.fill();c.restore()}
       c.fillStyle=mid;c.beginPath();c.arc(0,0,r*.28,0,7);c.fill()}}}
-/* MiniDiscs, for the MiniDisc skin: a translucent coloured shell, the disc showing through, a sliding shutter, and on
-   the label the cover of a song you played lately (MD_COVERS, filled by js/p1music.js; a plain label without Spotify) */
-const MD_SHELL=["rgba(40,120,235,.82)","rgba(232,62,48,.8)","rgba(245,150,30,.82)","rgba(240,200,40,.8)","rgba(232,80,150,.8)","rgba(30,170,190,.8)","rgba(60,60,70,.82)"];
+/* the covers of songs you played lately (filled by js/p1music.js): the records' own covers can wear them */
 let MD_COVERS=[];
-function mdP(x,y,ang,sp){const w=rnd(34,46),sh=pick(MD_SHELL),im=MD_COVERS.length?pick(MD_COVERS):null;
-  return {x,y,vx:Math.cos(ang)*sp,vy:Math.sin(ang)*sp,g:.3,bounce:.38,fh:w*.5,va:rnd(-.08,.08),decay:.0045,fl:rnd(-.6,.6),fs:rnd(.035,.09)*(Math.random()<.5?-1:1),tilt:rnd(.15,.45),
-    /* it tumbles end over end: the face turns away (narrowing to its edge), the back comes round, and back again */
-    draw:(c,p)=>{if(p.y<(PX.size()[1]-w)||Math.abs(p.vy)>1)p.fl+=p.fs;const h=w*1.06,sx=Math.cos(p.fl),back=sx<0;c.translate(p.x,p.y);c.rotate(p.a);
-      c.transform(sx,Math.sin(p.fl)*p.tilt*.35,0,1,0,0);c.translate(-w/2,-h/2);
-      /* shell with the cut corner */
-      c.beginPath();c.moveTo(3,0);c.lineTo(w-6,0);c.lineTo(w,6);c.lineTo(w,h-3);c.quadraticCurveTo(w,h,w-3,h);c.lineTo(3,h);c.quadraticCurveTo(0,h,0,h-3);c.lineTo(0,3);c.quadraticCurveTo(0,0,3,0);c.closePath();
-      c.fillStyle=sh;c.fill();c.save();c.clip();
-      /* the disc inside */
-      const dx=w*.58,dy=h*.52,dr=w*.4,dg=c.createRadialGradient(dx,dy,dr*.15,dx,dy,dr);dg.addColorStop(0,"rgba(255,255,255,.9)");dg.addColorStop(.3,"rgba(200,220,255,.55)");dg.addColorStop(.65,"rgba(255,200,240,.45)");dg.addColorStop(1,"rgba(255,255,255,.2)");
-      c.fillStyle=dg;c.beginPath();c.arc(dx,dy,dr,0,7);c.fill();c.fillStyle="rgba(0,0,0,.25)";c.beginPath();c.arc(dx,dy,dr*.16,0,7);c.fill();
-      /* the shutter */
-      c.fillStyle="#C9CDD3";c.fillRect(w*.08,h*.8,w*.62,h*.16);c.fillStyle="rgba(0,0,0,.18)";for(let k=1;k<6;k++)c.fillRect(w*.08+k*w*.1,h*.82,1,h*.12);
-      /* the label: the cover of something you played; the back shows the hub and the write-protect tab instead */
-      const lw=w*.5,lh=w*.5;
-      if(!back){c.fillStyle="#fff";c.fillRect(w*.06,h*.07,lw,lh);
-        if(im&&im.complete&&im.naturalWidth)try{c.drawImage(im,w*.06+1.5,h*.07+1.5,lw-3,lh-3)}catch(e){}else{c.fillStyle="#111";c.fillRect(w*.06+3,h*.07+lh*.55,lw-6,lh*.2)}}
-      else{c.fillStyle="rgba(0,0,0,.28)";c.fillRect(0,0,w,h);c.fillStyle="#2a2a2e";c.fillRect(w*.08,h*.08,w*.12,h*.06);c.fillStyle="rgba(255,255,255,.7)";c.beginPath();c.arc(w*.58,h*.52,w*.08,0,7);c.fill()}
-      /* turned edge-on, the plastic darkens */
-      c.fillStyle="rgba(0,0,0,"+(.35*(1-Math.abs(sx)))+")";c.fillRect(0,0,w,h);
-      /* gloss */
-      const gl=c.createLinearGradient(0,0,w,h);gl.addColorStop(0,"rgba(255,255,255,.4)");gl.addColorStop(.4,"rgba(255,255,255,0)");c.fillStyle=gl;c.fillRect(0,0,w,h);c.restore();
-      c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=1;c.stroke()}}}
 const THEME_FX={aurora:{make:leafP,s:"leaf"},dyson:{make:flowerP,s:"petal"},aqua:{make:gelP,s:"gel"},ipc:{make:glintP,s:"glint"},ipclr:{make:glintP,s:"glint"},ipsmk:{make:glintP,s:"glint"},tm4:{led:true,s:"led"},braun:{make:discP,s:"disc"}};
 /* a celebration written as data: the theme's fx in css/themes/registry.json, so a theme can bring its own (or change
    it) over the air. fx.p: the pieces {shapes: "circle" | "rect" | "leaf" | "star" | "heart" | an SVG path in a box

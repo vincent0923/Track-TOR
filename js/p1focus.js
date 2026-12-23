@@ -132,7 +132,6 @@ function cfPrewarm(){clearTimeout(cfWarmT);cfWarmT=setTimeout(()=>{const go=()=>
 addEventListener("load",cfPrewarm);
 if(typeof applyMode==="function"){const am0=applyMode;applyMode=function(){const r=am0.apply(this,arguments);cfPrewarm();return r}}
 /* which of the eight designs: the move's own, unless an earlier move of this session has it, then the next free one */
-function cfDes(i){return cfDesOf(run.p.ex,i)}
 function cfDesOf(ex,i){const used=new Set();let d=0;for(let j=0;j<=i;j++){d=cfHash(ex[j].id)%8;for(let k=0;k<8&&used.has(d);k++)d=(d+1)%8;used.add(d)}return d}
 /* the feel bar: tap or drag across four bricks; let go and it's kept (touch again within a moment to change it) */
 function feelBind(el){if(!el)return;const bks=[...el.querySelectorAll(".fl-bks i")],lab=el.querySelector(".fl-lab");let lv=0,drag=0,tm=0;

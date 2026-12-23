@@ -83,9 +83,7 @@ const engRef=kind=>engDone(kind).filter(p=>!engLite(p)),engRefAll=()=>engDoneAll
 const engCustom=()=>!!(state.settings.plan&&(state.settings.plan.id==="custom"||state.settings.plan.id==="free"));
 /* one exercise's result in one finished session */
 /* extra practice is the user's own (a max test, a few sets for fun): it never feeds the engine, with a starting
-   template or in free training; only the sessions do. engDayXs stays for the records and the share pictures */
-function engDayXs(d){if(!d)return [];const out=[];Object.values(state.sessions).forEach(s=>{if(s&&s.done&&s.date===d&&s.xs)out.push(...s.xs)});
-  if(state.dayx&&state.dayx[d]&&state.dayx[d].xs)out.push(...state.dayx[d].xs);return out}
+   template or in free training; only the sessions do */
 function engResult(p,id){const doc=state.sessions[p.sid],e=p.ex.find(x=>x.id===id);if(!e)return null;const a=(doc.sets&&doc.sets[id])||[];
   /* how a session felt (old records have it) is not used: only what was done counts */
   return {target:e.target,planned:a.length||e.sets,got:a.filter(x=>x.d).map(x=>+x.v||0),tempo:engTempo(e)}}

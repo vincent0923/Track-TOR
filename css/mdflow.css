@@ -52,20 +52,6 @@
 .md-shell[data-md="magenta"]{--md-info-bg:#2E0C1F;--md-rgb:46,12,31;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="scarlet"]{--md-info-bg:#280C0E;--md-rgb:40,12,14;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="lime"]{--md-info-bg:#12260A;--md-rgb:18,38,10;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
-/* Optional randomized sliding shutter overlay (only rendered when mdMix toggle is ON) */
-.md-shut-img{
-  position:absolute;
-  left:59.72%;
-  top:37.22%;
-  width:40.28%;
-  height:26.94%;
-  z-index:3;
-  pointer-events:none;
-  background-size:100% 100%;
-  background-position:center;
-  background-repeat:no-repeat;
-}
-
 /* Exact physical recessed sticker pocket with clean flat bottom-right 45deg corner cut:
    left=8.1%, top=12.2%, width=50.3%, height=76.8% */
 .md-sticker{

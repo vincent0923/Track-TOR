@@ -55,8 +55,6 @@
 :root[data-theme="dyson"] .cal .dd.trn b{background:color-mix(in srgb,var(--kc) 26%,var(--card));color:color-mix(in srgb,var(--kc) 78%,var(--ink));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 2px rgba(0,0,0,.15)}
 :root[data-theme="dyson"] .cal .dd.today b{background:var(--metal);color:var(--metal-ink);box-shadow:0 1.5px 0 var(--metal-edge)}
 :root[data-theme="dyson"] .fs-peek i,:root[data-theme="dyson"] .fstack[data-fs="hero"] .fs-peek i{background:var(--sub);border:0}
-:root[data-theme="dyson"] .knobw .knob{background:var(--disc);box-shadow:0 0 0 1.5px var(--rim),0 3px 0 1.5px var(--disc-edge),0 8px 14px -4px rgba(0,0,0,.4)}
-:root[data-theme="dyson"] .knobw .knob i{background:var(--dot);width:6px;height:6px;border-radius:50%;margin-left:-2px}
 /* charts sit in the filter grille */
 :root[data-theme="dyson"] .bricks{background:radial-gradient(circle,var(--grille-hole) 0 2px,var(--grille-lip) 2.6px,rgba(0,0,0,0) 3.2px) 0 0/9px 9px,var(--grille-bg);box-shadow:inset 0 1px 3px rgba(0,0,0,.25),0 1px 0 rgba(255,255,255,.25)}
 :root[data-theme="dyson"] .opt[aria-checked="true"] .sw{background:var(--dot2)}

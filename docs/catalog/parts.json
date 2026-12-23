@@ -76,14 +76,6 @@
    "sp-mode"
   ]
  },
- "knob": {
-  "zh": "旋钮",
-  "own": [
-   "knobw",
-   "knob",
-   "kl"
-  ]
- },
  "cover": {
   "zh": "动作唱片 · 牌堆",
   "own": [
@@ -182,7 +174,6 @@
    "mini",
    "busy",
    "fsreset",
-   "addrow",
    "dpick",
    "pdiff",
    "pdk"
@@ -482,14 +473,6 @@
   ],
   "screen": true
  },
- "dev": {
-  "zh": "开发者帧率表",
-  "own": [
-   "fpsm",
-   "fps-*"
-  ],
-  "screen": true
- },
  "metric": {
   "zh": "数据大图",
   "own": [
@@ -589,7 +572,6 @@
  "extras": {
   "zh": "加练 · 某天训练",
   "own": [
-   "xnew",
    "xlog",
    "xhead",
    "xitem",

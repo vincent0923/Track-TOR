@@ -19,7 +19,6 @@ const K=LS+"-cloud",KEEP=30;
 const cfg=()=>{try{return JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){return {}}};
 const save=c=>{try{localStorage.setItem(K,JSON.stringify(c))}catch(e){}};
 const on=k=>{const c=cfg()[k];return !!(c&&c.ok)};
-window.cloudOn=()=>on("gd")||on("fb");
 const ymd=()=>today().replace(/-/g,"");
 const d10=d=>d.slice(0,4)+"-"+d.slice(4,6)+"-"+d.slice(6,8);
 const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))|0;return (h>>>0).toString(36)+"."+s.length.toString(36)};

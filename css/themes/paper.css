@@ -98,7 +98,6 @@
 /* the focus page's tick: a deep-sea paper disc, the moss one once done */
 :root[data-theme="paper"] .tickb{background:var(--fib),var(--ac);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal;color:var(--on-ac);box-shadow:0 2px 0 var(--edge-dk),var(--float2)}
 :root[data-theme="paper"] .tickb.done{background:var(--fib),var(--pull);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal;color:var(--on-pull)}
-:root[data-theme="paper"] .knobw .knob{background:var(--fib),var(--card);background-size:160px 160px,100% 100%;background-blend-mode:soft-light,normal;box-shadow:0 2px 0 var(--edge),var(--float2)}
 
 :root.glass[data-theme="paper"][data-mode="light"]{--gl-dock:var(--card);--gl-mp:var(--card)}
 :root.glass[data-theme="paper"][data-mode="dark"]{--gl-dock:var(--card);--gl-mp:var(--card)}
