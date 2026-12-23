@@ -7,7 +7,7 @@
   --dark:linear-gradient(145deg,#1E1E22 0%,#141417 100%); --dark-solid:#18181B; --dark-line:rgba(255,255,255,.08); --track:#2A2A2E;
   --ink:#1C1D1F; --muted:#88898E; --ac:#4FAF6A; --on-ac:#FFFFFF; --ac-soft:rgba(79,175,106,.14); --ac-text:#2F7A48;
   --st1:rgba(79,175,106,.24); --st2:rgba(79,175,106,.6);
-  --push:#4FA36A; --pull:#D4864F; --third:#5F86BF; --kpush:var(--push); --kpull:var(--pull); --kthird:var(--third); --good:#3A8A57; --bad:#C25B48; --sleep:#8577C4;
+  --push:#4FA36A; --pull:#D4864F; --third:#5F86BF; --kpush:var(--push); --kpull:var(--pull); --kthird:var(--third); --fourth:color-mix(in oklch,var(--sleep) 55%,var(--bad)); --fifth:color-mix(in oklch,var(--good) 45%,var(--ink)); --free:var(--muted); --kfourth:var(--fourth); --kfifth:var(--fifth); --kfree:var(--free); --good:#3A8A57; --bad:#C25B48; --sleep:#8577C4;
   --shadow:0 6px 20px -6px rgba(0,0,0,.05),0 2px 5px rgba(0,0,0,.02);
   --num:"Geist",-apple-system,BlinkMacSystemFont,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Geist","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
@@ -371,11 +371,6 @@ h1,h2,h3,p{margin:0}
 .badge p{font-size:12px}
 .badge .bp{font-size:15px;font-weight:700;color:var(--muted)}
 .badge.got .bp{color:var(--ac-text)}
-.shopc{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--sub)}
-.shopc b{font-size:15px;font-weight:700}
-.shopc p{font-size:12px}
-.shopart{width:52px;height:52px;border-radius:16px;flex:none;background:linear-gradient(135deg,#6C5CE7,#00B894);opacity:.85}
-.shopc+.shopc .shopart{background:linear-gradient(135deg,#F7B267,#F25F5C)}
 
 /* the gap card: dots for the period, a split-flap turn on the figure, a slide when the period changes */
 .flap{display:inline-flex;perspective:400px}
@@ -657,20 +652,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 .hcard:not(.open) h2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;word-break:keep-all;overflow-wrap:anywhere}
 .hcard:not(.open) h2 .kd{display:inline-block;vertical-align:middle;margin-right:8px}
 /* custom plan: a row per move with a small day picker */
-.preset.custom{cursor:default}
-.cdays{display:flex;gap:8px;margin-top:4px}
-.mask .cdays .chip{height:34px;padding:0 16px}
-.clist{display:grid;gap:2px}
-.crow{display:flex;align-items:center;gap:8px;padding:12px 2px;border-top:1px solid var(--line)}
-.crow:first-child{border-top:0}
-.crow b{display:block;font-size:15px;font-weight:700}
-.crow .muted{font-size:12px}
-.cpick{display:flex;gap:4px;flex:none}
-.cpick button{width:34px;height:34px;border-radius:50%;font-size:13px;font-weight:700;background:var(--sub);color:var(--muted);transition:transform .25s var(--spring),background .2s}
-.cpick button[aria-pressed="true"]{background:var(--kc,var(--ink));color:var(--on-kc,#fff);transform:scale(1.06)}
-.cpick button[data-day="-1"][aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.cnames .flabel span{display:flex;align-items:center}
-.mask .cnames{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 /* free training: the one-time hint to keep a settled pattern as a plan */
 .freehint{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;margin-bottom:12px;border-radius:16px;background:var(--ac-soft);font-size:13px}
 .freehint b{font-weight:700}
@@ -1119,7 +1100,7 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 /* boards with light text (and the pocket screen) take the darker glass */
 :root[data-gloss][data-gloss] .dark:not(.hero){--g-slab:linear-gradient(180deg,rgba(255,255,255,.24) 0,rgba(255,255,255,.06) 58px,rgba(255,255,255,0) 59px);--g-inset:rgba(255,255,255,.3);--g-rim:rgba(0,0,0,.6)}
 
-:root[data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.shopc,.badge){background:var(--g-soft),var(--sub);border:1px solid var(--g-edge);box-shadow:inset 0 1px 0 var(--g-inset),0 1px 1px rgba(0,0,0,.08)}
+:root[data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.badge){background:var(--g-soft),var(--sub);border:1px solid var(--g-edge);box-shadow:inset 0 1px 0 var(--g-inset),0 1px 1px rgba(0,0,0,.08)}
 :root[data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){border-color:color-mix(in srgb,var(--g-btn) 70%,#000);box-shadow:inset 0 1px 0 var(--g-inset),0 0 0 2px color-mix(in srgb,var(--g-btn) 45%,transparent)}
 /* accent keys: the classic two-tone glossy button */
 :root[data-gloss][data-gloss] :is(.hgo,.pill.ac,.cal .dd.today b,.dd.today b){background:var(--g-key),var(--g-btn);color:var(--on-ac);border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);
@@ -1174,8 +1155,6 @@ html:root .seg.seg.seg button:active,html:root .mask .mode-tabs.mode-tabs.mode-t
 /* a segment's label stays on one line (keep labels short: one word or an icon) */
 html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs button{white-space:nowrap;padding-left:4px;padding-right:4px;min-height:44px}
 .calc-msg:empty{display:none}
-.pill.soon{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%}
-.pill.soon svg{width:18px;height:18px}
 /* Settings › Music: the sources as one list, one on at a time; one with settings of its own has a small arrow (turned
    down while it's on, its settings open under it); Spotify's mark wears a small "API" tag in its corner */
 .msrcl .msp{position:relative;display:grid;place-items:center;flex:none}
@@ -1323,10 +1302,6 @@ div.tile:active{transform:none}
 /* a selected plan: whatever colour the skin fills it with, its smaller words and the day chips take the card's own
    ink, so they read on a dark or a bright fill alike */
 html:root .preset.on .muted{color:inherit!important}
-html:root .preset.on .cdays .chip{background:color-mix(in srgb,currentColor 12%,transparent)!important;color:inherit!important;border:1px solid color-mix(in srgb,currentColor 45%,transparent)!important;box-shadow:none!important;text-shadow:none!important;opacity:1}
-html:root .preset.on .cdays .chip[aria-pressed="true"]{background:currentColor!important;border-color:currentColor!important}
-html:root .preset.on .cdays .chip[aria-pressed="true"] *,html:root .preset.on .cdays .chip[aria-pressed="true"]{-webkit-text-fill-color:oklch(from currentColor clamp(0,(.62 - l)*100,1) 0 0)}
-html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 /* the mark of where the sound comes from, on the mini player's cover's top left corner */
 .mp-artw{position:relative;flex:none;display:grid}
 .mp-artw>.mp-art{grid-area:1/1}
@@ -1715,7 +1690,6 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .u-c-good{color:var(--good)!important}.u-c-bad{color:var(--bad)!important}
 .u-b48{height:48px!important;font-size:15px!important;width:100%!important}.u-bauto{width:auto!important;padding:0 16px!important}
 .u-bsm{padding:4px 8px!important;font-size:12px!important}.u-bdel{color:var(--push)!important;border-color:var(--push)!important;padding:8px 12px!important}
-.u-art-plans{background:linear-gradient(135deg,#22C55E,#0EA5E9)!important}
 /* Lyric sources: a grip on each server's row to drag it into order; the last song's line and the look-again key */
 .lylist .opt,[data-favtop] .opt{transition:transform .2s var(--ease)}
 .lylist .opt.lydrag,[data-favtop] .opt.lydrag{transition:none;position:relative;z-index:2;box-shadow:0 12px 24px -10px rgba(0,0,0,.35)}

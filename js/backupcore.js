@@ -1,8 +1,9 @@
 /* ---------- backup: the pieces of the progress object (pack / unpack) that the archive CSV (js/archive.js) is made from; older progress files ("PP2z:" + base64(deflate(json))) are still read ---------- */
 /* metric columns in a backup row, in this order; new columns are only ever appended */
 const MK=["pullups","weight","waist","sleep","sleepH","weightC","hrv","rhr","active","steps","ex","exP","exL","gm","sv"];   /* gm (v1.46a): hand-logged main exercise other than pull-ups, {id: value}; sv (v1.91a): Strava workouts {k, p, l} */
-/* session keys in S: u = push, l = pull, t = the third training day (added in v1.41a) */
-const KIND_KEY={push:"u",pull:"l",third:"t"},KEY_KIND={u:"push",l:"pull",t:"third"};
+/* session keys in S: u = push, l = pull, t = the third training day (added in v1.41a), v and w the fourth and fifth, f free training
+   (added in v2.26a). New letters are only ever added */
+const KIND_KEY={push:"u",pull:"l",third:"t",fourth:"v",fifth:"w",free:"f"},KEY_KIND=Object.fromEntries(Object.entries(KIND_KEY).map(([k,v])=>[v,k]));
 function pristine(p,doc){if(doc.done||doc.note||doc.date||(doc.xs&&doc.xs.length))return false;return p.ex.every(e=>{const a=doc.sets&&doc.sets[e.id];return !a||(a.length===e.sets&&a.every(x=>!x.d&&+x.v===e.target))})}
 function pack(){
   const S={};

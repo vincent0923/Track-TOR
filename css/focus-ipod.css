@@ -187,3 +187,6 @@ html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bott
 /* the dark skins' lit keys are light: dark words, pressed in the other way (one ink, --on-ac) */
 :root[data-ipod][data-mode="dark"]{--ipk-emb:0 1px 0 rgba(255,255,255,.28)}
 html:root[data-ipod] .modesw svg{color:var(--ips-ink)}
+/* the weight under a move's name takes a tap: 44 px to hit */
+.ip-info p[data-act]{position:relative}
+.ip-info p[data-act]::after{content:"";position:absolute;inset:-14px -16px}

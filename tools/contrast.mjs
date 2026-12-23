@@ -21,7 +21,7 @@ const LOOKS=reg.themes.flatMap(t=>(t.fix?[t.fix]:["light","dark"]).map(m=>({id:t
 /* a session done first, so the calendar, the records and the finish page have something on them; [name, code, tall?] */
 const RUN='const d=heroDeck()[0];startRun(d.sid||d.p.sid);';
 /* --quick: the screens where a theme paints something of its own, each kind once */
-const QUICK=process.argv.includes("--quick"),QUICK_LIST=["专注页打了勾","动作菜单","编辑动作","练完页","提示条","庆祝条","饮食页","记饮食","统计页","热量盈缺大图","设定","G 商店","训练计划"];
+const QUICK=process.argv.includes("--quick"),QUICK_LIST=["专注页打了勾","动作菜单","编辑动作","练完页","提示条","庆祝条","饮食页","记饮食","统计页","热量盈缺大图","设定","G 商店","五个碗","开练前的建议"];
 const LIST=[
   ["专注页",RUN],
   ["专注页打了勾",RUN+'tickSet()'],

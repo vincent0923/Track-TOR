@@ -3,7 +3,7 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 28 条（科普 10、操作说明 16、声明 2），98 个标签。
+共 29 条（科普 10、操作说明 17、声明 2），102 个标签。
 
 ## 标签
 
@@ -23,6 +23,7 @@
 - **#静息心率**：[why.rhr](#i-why-rhr)、[coros](#i-coros)、[hc](#i-hc)
 - **#隐私备份**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)
 - **#增肌**：[why.prot](#i-why-prot)、[plan](#i-plan)、[protein](#i-protein)
+- **#AI**：[days](#i-days)、[report](#i-report)、[aifmt](#i-aifmt)
 - **#Firebase**：[cloud.pin.same](#i-cloud-pin-same)、[cloud.fb](#i-cloud-fb)、[cloud.setup.fb](#i-cloud-setup-fb)
 - **#备份**：[report](#i-report)、[backup](#i-backup)
 - **#步数**：[coros](#i-coros)、[hc](#i-hc)
@@ -41,6 +42,7 @@
 - **#糖原**：[why.wt](#i-why-wt)、[eta](#i-eta)
 - **#心率变异性**：[why.hrv](#i-why-hrv)、[hrvlow](#i-hrvlow)
 - **#休息**：[why.sleep](#i-why-sleep)、[hrvlow](#i-hrvlow)
+- **#训练**：[days](#i-days)、[plan](#i-plan)
 - **#医疗**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#医生**：[disclaimer](#i-disclaimer)、[disclaimer.short](#i-disclaimer-short)
 - **#饮食**：[why.prot](#i-why-prot)、[table](#i-table)
@@ -48,7 +50,6 @@
 - **#隐私**：[table](#i-table)、[cloud.setup](#i-cloud-setup)
 - **#有氧**：[why.hrv](#i-why-hrv)、[why.rhr](#i-why-rhr)
 - **#自动备份**：[cloud.gd](#i-cloud-gd)、[cloud.fb](#i-cloud-fb)
-- **#AI**：[report](#i-report)、[aifmt](#i-aifmt)
 - **#Google Drive**：[cloud.gd](#i-cloud-gd)、[cloud.setup](#i-cloud-setup)
 - **#Health Connect**：[hc](#i-hc)、[cloud.priv](#i-cloud-priv)
 - **#Strava**：[strava](#i-strava)、[cloud.priv](#i-cloud-priv)
@@ -70,6 +71,7 @@
 - **#功率计**：[watchcal](#i-watchcal)
 - **#光照**：[why.sleep](#i-why-sleep)
 - **#记账**：[aifmt](#i-aifmt)
+- **#建议**：[days](#i-days)
 - **#健走**：[watchcal](#i-watchcal)
 - **#渐进超负荷**：[plan](#i-plan)
 - **#教练**：[report](#i-report)
@@ -91,14 +93,16 @@
 - **#午睡**：[why.sleep](#i-why-sleep)
 - **#消耗**：[strava](#i-strava)
 - **#心肺**：[why.rhr](#i-why-rhr)
-- **#训练**：[plan](#i-plan)
 - **#训练量**：[plan](#i-plan)
 - **#训练强度**：[hrvlow](#i-hrvlow)
+- **#训练日**：[days](#i-days)
 - **#压力**：[why.hrv](#i-why-hrv)
 - **#腰高比**：[why.waist](#i-why-waist)
 - **#腰围**：[why.waist](#i-why-waist)
 - **#运动**：[strava](#i-strava)
 - **#主屏幕**：[icons](#i-icons)
+- **#自适应引擎**：[days](#i-days)
+- **#自由练**：[days](#i-days)
 - **#组数**：[plan](#i-plan)
 - **#作息**：[why.sleep](#i-why-sleep)
 - **#App 图标**：[icons](#i-icons)
@@ -571,6 +575,33 @@ HRV (heart rate variability) is the small variation between heartbeats. A night'
 ## 操作说明
 
 App 怎么用、数据怎么走，以 App 现在的设计为准，App 改了就跟着改。
+
+<a id="i-days"></a>
+### days
+
+位置：训练页 › 训练卡 i、训练日 › AI
+
+标签：#训练 #训练日 #AI #自适应引擎 #自由练 #建议
+
+**下一次**：每个训练日接着上次的练法排，组数、次数、重量和速度都不会自己变。
+
+**AI 开着**：练完以后按最近两次的表现想好可以怎么改（加个数、加一组、放慢、加重，或者减量），开练前问你，你点了才改；取消掉的就照旧。
+
+**AI 关着**：下一次跟上次练的一样，什么都不问。
+
+**自由练**：一直在训练卡的最后一张，想练什么就加什么；练完可以只存成模板，或变成一个训练日。
+
+<details><summary>English</summary>
+
+**Next time**：Each training day carries on from its last session; sets, reps, weight and speed never change by themselves.
+
+**AI on**：From your last two sessions it works out what could change (more reps, a set more, slower, heavier, or easing off) and asks before you start; only what you pick changes, the rest stays.
+
+**AI off**：The next session is the same as the last, with no questions.
+
+**Free training**：Always the last training card: add whatever you like. Afterwards keep it as a template, or make it a training day.
+
+</details>
 
 <a id="i-icons"></a>
 ### icons

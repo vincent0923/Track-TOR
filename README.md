@@ -22,7 +22,7 @@
 
 | 功能 | 说明 |
 |---|---|
-| 🏋️ 训练计划 | 选一个预设：打造上身薄肌（引体 + 俯卧撑）、全身紧致、宽肩翘臀（上下肢 AB）、雕刻全身线条（推 / 拉 / 腿），训练日的名字可以改。训练引擎看你前 3 次的表现排下 2 次：做到 10 个就换更难的动作或慢速，达标就加次数，连着没达标就减，每次 5–12 组，每项都写为什么 |
+| 🏋️ 训练日 | 五个碗，把动作从左边的动作库拖进去，装几个就是几分；也可以从模板开始，或什么都不排、自由练。每个训练日有自己的 AI 开关：按你最近两次的表现问要不要加个数、加一组、放慢或加重，你点了才改 |
 | 💪 随时加练 | 每个训练日都能加练，默认引体向上，也能加自定义项目 |
 | 🎆 爽感反馈 | 专注训练模式：一次一个动作，拇指位大勾，组间自动倒计时；每打一个勾放一支烟花，做完一个动作撒彩纸，整天练完礼炮加烟花，都带音效和震动；不想要可以在设定里关掉 |
 | 📈 看得见的进步 | 目标进度环，引体、体重、腰围、睡眠、HRV、静息心率的趋势卡片，点开看完整曲线、记一笔 |
@@ -56,7 +56,7 @@
 
 产品定位、设计取向和现有功能见 [产品说明](docs/PRODUCT.md)，版本记录见 [更新日志](CHANGELOG.md)。
 
-当前版本 **v2.25a**。Alpha 表示已经在日常使用，还在持续打磨。
+当前版本 **v2.26a**。Alpha 表示已经在日常使用，还在持续打磨。
 
 © 2026 vincent0923，保留所有权利。见 [LICENSE](LICENSE)。数字字体 Geist 按 SIL Open Font License 附带，许可见 [fonts/GEIST-OFL.txt](fonts/GEIST-OFL.txt)。「玩具」皮肤照开源的 [Ovio UI](https://ovioui.vercel.app)（MIT）toy 风格用纯 CSS 重做。庆祝用的彩带和粒子来自 [canvas-confetti](https://github.com/catdad/canvas-confetti)（ISC，见 [docs/CANVAS-CONFETTI-LICENSE.txt](docs/CANVAS-CONFETTI-LICENSE.txt)）。部分图标来自 [Lucide](https://lucide.dev)（ISC 许可，见 [docs/LUCIDE-LICENSE.txt](docs/LUCIDE-LICENSE.txt)）。
 
@@ -84,7 +84,7 @@ Most people don't need another training plan. They need a reason to keep going. 
 
 | Feature | Details |
 |---|---|
-| 🏋️ Training plans | Pick a preset: Lean upper body (pull-ups + push-ups), Toned all over, Broad shoulders & strong glutes (upper / lower), Sculpt every line (push / pull / legs); rename the days as you like. The training engine looks at your last 3 sessions to plan the next 2: reach 10 reps and the move gets harder or slower, hit the target and reps go up, miss twice and it eases off; 5–12 sets a session, each with its reason |
+| 🏋️ Training days | Five bowls: drag moves in from the library on the left, and as many as you fill is your split; or start from a template, or plan nothing and train free. Each day has its own AI switch: from your last two sessions it asks whether to add reps or a set, slow down or go heavier, and only changes what you pick |
 | 💪 Extra practice | Add extra sets to any session, pull-ups by default or any exercise you like |
 | 🎆 Feel-good rewards | A focus mode for training: one exercise at a time, a thumb-sized tick, automatic rest countdowns; a firework for every tick, confetti for every finished exercise, cannons and fireworks for the day, all with sound and a buzz; turn them off in Settings if you like |
 | 📈 Visible progress | Goal rings and trend cards for pull-ups, weight, waist, sleep, HRV, and resting heart rate; open one for the full chart or to log a value |
@@ -120,6 +120,6 @@ Switch the language under the avatar › Language.
 
 See the [product notes](docs/PRODUCT.md) (in Chinese) for positioning, design principles, and how things work today, and the [changelog](CHANGELOG.md) for version history.
 
-Current version: **v2.25a**. Alpha means it's in daily use and still being refined.
+Current version: **v2.26a**. Alpha means it's in daily use and still being refined.
 
 © 2026 vincent0923. All rights reserved. See [LICENSE](LICENSE). The Geist number font is included under the SIL Open Font License; see [fonts/GEIST-OFL.txt](fonts/GEIST-OFL.txt). The Toy skin follows the toy look of the open-source [Ovio UI](https://ovioui.vercel.app) (MIT), redone in plain CSS. Celebration confetti comes from [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC; see [docs/CANVAS-CONFETTI-LICENSE.txt](docs/CANVAS-CONFETTI-LICENSE.txt)). Some icons come from [Lucide](https://lucide.dev) (ISC license; see [docs/LUCIDE-LICENSE.txt](docs/LUCIDE-LICENSE.txt)).

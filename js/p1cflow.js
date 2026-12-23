@@ -14,7 +14,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
     +'<div class="f-rsrow">'+(exChanged(run.ex)?'<button class="f-rs" data-act="rsback" data-hold aria-label="'+T('按住恢复建议的组数和个数','Hold to go back to the suggested sets and reps')+'">'+ICON.reset+'</button>':'')+'</div>'
     +'<div class="f-setrow"><div class="f-sets"><div class="fs-track">'+a.map((x,i)=>chipHtml(x,i,ci,a.length)).join("")
     +(a.length<SET_MAX?'<i class="add" role="button" tabindex="0" data-act="addset" aria-label="'+T('加一组','One more set')+'">'+ICON.plus+'</i>':'')+'</div></div></div>'
-    +'<div class="f-num">'+(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="dec" aria-label="'+T('减一','Less')+'">−</button>')+'<b class="n"><span id="fVal"'+(anim?' class="pop"':'')+'>'+val+'</span>'+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</b>'
+    +'<div class="f-num">'+(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="dec" aria-label="'+T('减一','Less')+'">−</button>')+'<b class="n"><span id="fVal"'+(anim?' class="pop"':'')+'>'+val+'</span>'+(a.length?'<small>'+U(e.unit)+'</small>':'')+'</b>'+(ci>=0&&(e.kg||MOVE_OF[e.id]&&MOVE_OF[e.id].kg)?'<button class="fkg n" type="button" data-act="fkg" aria-label="'+T('重量','Weight')+'">'+(e.kg?kgTxt(e).slice(3):'+ kg')+'</button>':'')
     +(ci<0?'<span style="width:46px"></span>':'<button class="mini" data-act="inc" aria-label="'+T('加一','More')+'">+</button>')+'</div></div>'
     +'<div class="f-bottom" id="fBottom">'+leaveKey(" f-x")+'<div class="f-bc">'+bottom+'</div><span class="f-x"></span></div>';
   /* same stack, same moves (the flow came to rest on another record, or a set was ticked): the row of records stays exactly where it is (taking it out and
@@ -37,7 +37,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
 /* the words sit in dark ink on a pale veil over the top of the cover, so they read on any art (text on an image
    always gets a ground of its own: AGENTS.md「字色跟着底色走」) */
 const CF_SCRIM="linear-gradient(180deg,#fff 0%,#fff 38%,rgba(255,255,255,.95) 43%,rgba(255,255,255,.78) 48%,rgba(255,255,255,.46) 57%,rgba(255,255,255,.18) 66%,rgba(255,255,255,0) 72%)"; // MD Flow's fade, upside down: solid behind the words, then clear
-function cfCard(i,cls){const e=run.p.ex[i],a=run.sets[i],m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),
+function cfCard(i,cls){const e=run.p.ex[i],a=run.sets[i],m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[e.kg?kgTxt(e).slice(3):"",m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),
     vs=a.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),
     /* one line always: the same every set "n × v"; up to four sets each one; more, "n × lowest–highest" */
     sum=!a.length?"—":lo===hi?a.length+" × "+lo:a.length<=4?vs.join(" · "):a.length+" × "+lo+"–"+hi;

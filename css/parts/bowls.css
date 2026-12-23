@@ -1,0 +1,58 @@
+/* The training-day page (js/bowls.js): the moves by body part on the left, five bowls on the right (three show, the rest
+   scroll), and the questions before the next session. Colours are the theme's own; a bowl's rim is its day's colour (--kc) */
+.mask.pg.bwpg .form-body{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:0 var(--pgx) 8px}
+.bwtop{flex:none;display:flex;align-items:center;gap:8px;min-height:44px}
+.bwtop .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px}
+.bwtop .chip svg{width:20px;height:20px}
+.bwgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px;user-select:none;-webkit-user-select:none}
+.bwlib,.bwbowls{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+.bwlib::-webkit-scrollbar,.bwbowls::-webkit-scrollbar,.bwl::-webkit-scrollbar{display:none}
+.bwh{display:flex;align-items:center;width:100%;min-height:44px;font-size:15px;font-weight:700;text-align:left;color:var(--ink)}
+.bwh svg{width:20px;height:20px;color:var(--muted);transition:transform .25s var(--ease)}
+.bwh[aria-expanded="true"] svg{transform:rotate(180deg)}
+.bwts{display:grid;gap:4px;padding-bottom:8px}
+.bwt{min-height:44px;padding:8px 12px;border-radius:12px;background:var(--sub);color:var(--ink);font-size:13px;font-weight:600;text-align:left;touch-action:pan-y}
+.bwnew{display:grid;place-items:center;color:var(--muted);background:none;border:2px dashed var(--line)}
+.bwnew svg{width:20px;height:20px}
+.bwbowls{display:flex;flex-direction:column;gap:8px}
+.bowl{flex:0 0 calc((100% - 16px) / 3);min-height:132px;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;background:var(--card);border:2px solid var(--line);border-top:4px solid var(--kc);border-radius:8px 8px 24px 24px;transition:border-color .2s,scale .25s var(--spring)}
+.bowl.mt{border-style:dashed;border-top-style:solid}
+.bowl.sel{border-color:var(--kc)}
+.bowl.over{border-color:var(--ac);scale:1.02}
+.bwhd{flex:none;display:flex;align-items:center;min-height:44px}
+.bwn{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 0 0 12px;font-size:15px;font-weight:700;color:var(--ink);text-align:left}
+.bwn .kd{flex:none;background:var(--kc)}
+.bwn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwai{flex:none;min-width:44px;height:44px;padding:0 8px 0 0;display:grid;place-items:center}
+.bwai span{display:flex;align-items:center;gap:2px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line)}
+.bwai svg{width:12px;height:12px}
+.bwai[aria-checked="true"] span{color:var(--ink);background:var(--ac-soft);border-color:transparent}
+.bwai[aria-checked="false"] svg{opacity:.35}
+.bwl{flex:1;min-height:0;overflow:hidden auto;padding:0 8px 12px;scrollbar-width:none}
+.bwm{display:grid;gap:2px;align-content:center;width:100%;min-height:44px;padding:4px;border-radius:8px;color:var(--ink);text-align:left;touch-action:pan-y}
+.bwm b,.bwm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwm b{font-size:13px;font-weight:600}
+.bwm span{font-size:12px;color:var(--muted)}
+.bwm+.bwm{border-top:1px solid var(--line)}
+.lift{visibility:hidden}
+.bwghost{position:fixed;left:0;top:0;z-index:90;display:grid;gap:2px;align-content:center;min-height:44px;margin:0;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600;text-align:left;pointer-events:none;box-sizing:border-box}
+.bwtp{display:grid;gap:8px}
+.bwed{display:grid;gap:12px}
+.bwed .row{min-height:44px;align-items:center}
+.bwed .sed button{width:44px;height:44px}
+.bwed .sed .v{min-width:72px;text-align:center}
+.askl{display:grid;gap:20px}
+.askr{display:grid;gap:4px}
+.askr .row{align-items:baseline;gap:8px}
+.askr p{margin:0;font-size:13px}
+.askk{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.mask .askk .chip{display:grid;gap:2px;height:auto;min-height:48px;padding:8px 16px;border-radius:16px;text-align:left;font-size:13px}
+.mask .askk .chip,.bwtop .chip,.mask .bwed .sed.on :is(.v,button){color:var(--ink)}
+.askk .chip .n{font-size:12px}
+.hask{color:var(--ac-text)}
+.hask b{position:absolute;right:4px;top:4px;min-width:16px;height:16px;border-radius:999px;background:var(--ac);color:var(--on-ac,#fff);font-size:12px;line-height:16px;text-align:center}
+.f-num{position:relative}
+.fkg{position:absolute;left:50%;top:calc(100% + 4px);translate:-50% 0;min-width:64px;min-height:44px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:700;color:var(--ink);background:var(--sub);white-space:nowrap}
+.bwtp .pdays{display:flex;flex-wrap:wrap;gap:4px 16px}
+.bwtp .pdays span{display:inline-flex;align-items:center;gap:8px}
+.bwtp .pdays i{margin:0}

@@ -38,7 +38,7 @@ function boardData(n){const to=today(),from=n?ymdAdd(to,-(n-1)):firstDay(),days=
 /* ---------- the picture ---------- */
 function drawBoard(n,cats,priv){const D=boardData(n),has=k=>!cats||cats.includes(k),K=shColors(),W=1080,P=56,G=24,CW=W-2*P,cv=document.createElement("canvas"),c=cv.getContext("2d");
   const pr=document.createElement("i");pr.style.display="none";document.body.appendChild(pr);const kc=k=>{pr.style.color="var(--"+k+")";return getComputedStyle(pr).color};
-  const KC={push:kc("push"),pull:kc("pull"),third:kc("third"),sleep:kc("sleep")};pr.remove();
+  const KC={push:kc("push"),pull:kc("pull"),third:kc("third"),fourth:kc("fourth"),fifth:kc("fifth"),free:kc("free"),sleep:kc("sleep")};pr.remove();
   const F=(getComputedStyle(document.documentElement).getPropertyValue("--disp").trim()||'"Geist"')+',-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif';
   const tx=(s,x,y,font,col,al)=>{c.font=font;c.fillStyle=col;c.textAlign=al||"left";c.fillText(HANT?s2t(String(s)):String(s),x,y)};
   const wd=(s,font)=>{c.font=font;return c.measureText(HANT?s2t(String(s)):String(s)).width};

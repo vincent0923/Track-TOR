@@ -257,6 +257,30 @@ window.INFO_BUILT={
     "> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017); Helms et al., nutrition for contest preparation (JISSN, 2014); Schoenfeld & Aragon, \"How much protein can the body use in a single meal?\" (JISSN, 2018); USDA & HHS, Dietary Guidelines for Americans 2025–2030"
    ]
   },
+  "days": {
+   "kind": "app",
+   "where": "训练页 › 训练卡 i、训练日 › AI",
+   "tags": [
+    "训练",
+    "训练日",
+    "AI",
+    "自适应引擎",
+    "自由练",
+    "建议"
+   ],
+   "zh": [
+    "**下一次**每个训练日接着上次的练法排，组数、次数、重量和速度都不会自己变。",
+    "**AI 开着**练完以后按最近两次的表现想好可以怎么改（加个数、加一组、放慢、加重，或者减量），开练前问你，你点了才改；取消掉的就照旧。",
+    "**AI 关着**下一次跟上次练的一样，什么都不问。",
+    "**自由练**一直在训练卡的最后一张，想练什么就加什么；练完可以只存成模板，或变成一个训练日。"
+   ],
+   "en": [
+    "**Next time**Each training day carries on from its last session; sets, reps, weight and speed never change by themselves.",
+    "**AI on**From your last two sessions it works out what could change (more reps, a set more, slower, heavier, or easing off) and asks before you start; only what you pick changes, the rest stays.",
+    "**AI off**The next session is the same as the last, with no questions.",
+    "**Free training**Always the last training card: add whatever you like. Afterwards keep it as a template, or make it a training day."
+   ]
+  },
   "plan": {
    "kind": "sci",
    "where": "训练页 › 训练卡右上角 ✨ › 依据",

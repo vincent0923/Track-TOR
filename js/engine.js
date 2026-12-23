@@ -1,9 +1,16 @@
-/* ---------- training engine: plans the next session of each kind from the last two ----------
+/* ---------- training engine: works out how the next session of each day could go from the last two ----------
+   It never changes a session by itself: the next one is the last one again, and what could change is put to the user as
+   questions (engAsks: more reps, more sets, slower, heavier, a harder move, or easier), applied only once answered
+   (engAnswer; js/asks.js draws them). A day with its engine off (day.ai === false) asks nothing. Free training with no
+   plan (plan.id "free") still gets a suggested session (engPlanSession), as nothing is fixed there.
    No AI, only published rules (the sources are in the plan's i, js/infodata.js "plan"): add reps within the range
    (repetition progression, Plotkin et al. 2022), step up only after two sessions in a row at the top (ACSM 2009: two
-   consecutive sessions above the target before adding load), bodyweight progression ladders, 5–12 working sets a
-   session (Schoenfeld, Ogborn & Krieger 2017), and less work after two sessions in a row short of the target (a deload:
-   volume cut, intensity kept; Bell et al. 2023, Pritchard et al. 2015). One session alone never moves a number. Sessions already started (a tick or an edited number) are left alone.
+   consecutive sessions above the target before adding load, then 2–10% more), 5–12 working sets a
+   session (Schoenfeld, Ogborn & Krieger 2017), a rep no longer than about 8 s (Schoenfeld, Ogborn & Krieger 2015: 0.5–8 s
+   a rep grows muscle alike, past 10 s less), and less work after two sessions in a row short of the target (a deload:
+   volume cut, intensity kept; Bell et al. 2023, Pritchard et al. 2015).
+   settings.route "gtg" (grease the groove, Tsatsouline) asks for more sets far from failure instead of more reps.
+   Sessions already started (a tick or an edited number) are left alone.
    Planned sessions keep their exercises in doc.ex and the reasons in doc.why (see registerPlanned in js/core.js). */
 const ENG_SETS_MIN=2,ENG_SETS_MAX=4,ENG_SESSION_MIN=5,ENG_SESSION_MAX=12,ENG_LOOK=2,ENG_AHEAD=1;
 /* easier → harder; each step keeps its own id, so history follows the exercise actually done */
@@ -17,21 +24,22 @@ const ENG_LADDERS=[
   [{id:"squat",name:"深蹲",en:"Squats"},{id:"splitsq",name:"分腿蹲",en:"Split squats"},{id:"bulgarian",name:"保加利亚分腿蹲",en:"Bulgarian split squats"}],
   [{id:"bridge",name:"臀桥",en:"Glute bridges"},{id:"slbridge",name:"单腿臀桥",en:"Single-leg glute bridges"}]];
 /* ---------- plan presets: how many training days (1–3), what each is called and what it starts with ----------
-   They differ only in data: the engine treats every day the same. Kinds are push / pull / third whatever the names.
-   settings.plan = {id, days:[{kind, zh, en, ex}], from}: from = the date it was chosen; sessions planned after that
-   start from the preset's moves (history of the same moves still sets the numbers). */
+   They differ only in data: the engine treats every day the same. Kinds are DAY_KINDS (js/core.js) whatever the names.
+   settings.plan = {id, days:[{kind, zh, en, ex, ai, at, n}], from}: up to five days (the bowls, js/bowls.js). ai false = the
+   engine is off for that day; at / n = when the day was last filled and how many sessions it had then: the next one takes
+   the day's moves and numbers as they are, and from then on the last session is what carries on. */
 const E=(id,name,en,unit,sets,target,extra)=>Object.assign({id,name,en,unit,sets,target},extra||{});
 const STRETCH_E=E("stretch","拉伸","Stretch","分钟",1,5);
 const PRESETS=[
-  {id:"cyclist",zh:"打造上身薄肌：引体 + 俯卧撑",en:"Lean upper body: pull-ups + push-ups",dz:"一切为了线条利落又结实的薄肌上身：一天推、一天拉，专攻胸、肩、背和手臂。适合想快速塑形的人。",de:"Everything aimed at a lean, defined, solid upper body: push one day, pull the next, for chest, shoulders, back and arms. For shaping up fast.",
+  {id:"cyclist",zh:"打造上身薄肌：引体 + 俯卧撑",en:"Lean upper body: pull-ups + push-ups",
    days:[{kind:"push",zh:"推练",en:"Push",ex:[E("std","标准俯卧撑","Push-ups","个",3,8),E("incline","斜板俯卧撑","Incline push-ups","个",3,10),E("plank","平板支撑","Plank","秒",2,45),E("situp","仰卧起坐","Sit-ups","个",2,12),STRETCH_E]},
          {kind:"pull",zh:"拉练",en:"Pull",ex:[E("pullup","标准引体","Strict pull-ups","个",3,3,{note:"第一个做；留 1 个余力",noteEn:"Do first; leave 1 in reserve"}),E("row","反向划船","Inverted rows","个",3,10),E("hang","悬吊","Dead hang","秒",2,30),E("ecc","离心引体","Negative pull-ups","个",2,4),STRETCH_E]}]},
-  {id:"full",zh:"全身紧致：每次练遍全身",en:"Toned all over: the whole body every time",dz:"一周两三次、每次半小时左右，全身一起收紧，穿什么都更挺拔。适合时间少的人。",de:"Two or three half-hour sessions a week tighten everything at once, so whatever you wear sits better. For busy weeks.",
+  {id:"full",zh:"全身紧致：每次练遍全身",en:"Toned all over: the whole body every time",
    days:[{kind:"push",zh:"全身",en:"Full body",ex:[E("std","标准俯卧撑","Push-ups","个",3,10),E("row","反向划船","Inverted rows","个",3,10),E("squat","深蹲","Squats","个",3,10),E("ecc","离心引体","Negative pull-ups","个",2,4),E("plank","平板支撑","Plank","秒",1,40),STRETCH_E]}]},
-  {id:"upperlower",zh:"宽肩翘臀：上下肢 AB",en:"Broad shoulders, strong glutes: upper / lower",dz:"一天练宽肩和挺拔的后背，一天练结实的腿和翘臀，身材比例一起拉好。",de:"One day for broad shoulders and an upright back, the next for strong legs and glutes: proportions that work together.",
+  {id:"upperlower",zh:"宽肩翘臀：上下肢 AB",en:"Broad shoulders, strong glutes: upper / lower",
    days:[{kind:"push",zh:"上肢",en:"Upper",ex:[E("std","标准俯卧撑","Push-ups","个",3,10),E("row","反向划船","Inverted rows","个",3,10),E("pike","派克俯卧撑","Pike push-ups","个",3,8),E("ecc","离心引体","Negative pull-ups","个",2,4),STRETCH_E]},
          {kind:"pull",zh:"下肢",en:"Lower",ex:[E("squat","深蹲","Squats","个",3,10),E("splitsq","分腿蹲","Split squats","个",3,8),E("bridge","臀桥","Glute bridges","个",3,10),E("plank","平板支撑","Plank","秒",2,45),STRETCH_E]}]},
-  {id:"ppl",zh:"雕刻全身线条：推 / 拉 / 腿",en:"Sculpt every line: push / pull / legs",dz:"三天轮换，每块肌肉都练到，最均衡、最完整的线条。适合一周能练三次以上、想看到明显变化的人。",de:"Three rotating days so every muscle gets its turn: the most balanced, complete shape. For three or more sessions a week and visible change.",
+  {id:"ppl",zh:"雕刻全身线条：推 / 拉 / 腿",en:"Sculpt every line: push / pull / legs",
    days:[{kind:"push",zh:"推",en:"Push",ex:[E("std","标准俯卧撑","Push-ups","个",3,10),E("pike","派克俯卧撑","Pike push-ups","个",3,8),E("incline","斜板俯卧撑","Incline push-ups","个",2,10),E("plank","平板支撑","Plank","秒",2,45),STRETCH_E]},
          {kind:"pull",zh:"拉",en:"Pull",ex:[E("pullup","标准引体","Strict pull-ups","个",3,3),E("row","反向划船","Inverted rows","个",3,10),E("hang","悬吊","Dead hang","秒",2,30),E("kneeraise","悬垂举膝","Hanging knee raises","个",2,10),STRETCH_E]},
          {kind:"third",zh:"腿",en:"Legs",ex:[E("squat","深蹲","Squats","个",3,10),E("splitsq","分腿蹲","Split squats","个",3,8),E("bridge","臀桥","Glute bridges","个",3,10),E("wallsit","靠墙静蹲","Wall sit","秒",2,30),STRETCH_E]}]}];
@@ -40,41 +48,38 @@ function engEnOf(id){for(const p of PRESETS)for(const d of p.days)for(const e of
   for(const p of (typeof PROGRAM!=="undefined"?PROGRAM:[]))for(const e of p.ex)if(e.id===id&&e.en)return String(e.en).replace(/\s*\(.*\)/,"");return null}
 /* the moves done so far, newest record of each: what a custom plan is built from */
 function engMoves(){const out={};engRefAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(!got.length)return;
-    out[e.id]={id:e.id,name:engBase(e),en:engBaseEn(e)||engBase(e),unit:e.unit,kind:p.kind,sets:Math.max(1,a.length),target:e.target,tempo:engTempo(e),got,date:doc.date||""}})});
+    out[e.id]={id:e.id,name:engBase(e),en:engBaseEn(e)||engBase(e),unit:e.unit,kind:p.kind,sets:Math.max(1,a.length),target:e.target,kg:e.kg||null,tempo:engTempo(e),got,date:doc.date||""}})});
   return Object.values(out)}
 /* every move done so far, from sessions and from extra practice (activities left out) */
 function knownMoves(){const mv={};engMoves().forEach(m=>mv[m.id]=m);
   freeLog(true).pool.forEach(m=>{if(mv[m.id]&&mv[m.id].date>=m.last)return;const g=freeGroup(m.id);
-    mv[m.id]={id:m.id,name:m.name,en:m.en,unit:m.unit,kind:g==="pull"?"pull":g==="push"?"push":"third",sets:m.sets||3,target:m.min,tempo:null,got:Array(m.sets||3).fill(m.min),date:m.last}});
+    mv[m.id]={id:m.id,name:m.name,en:m.en,unit:m.unit,kg:m.kg||null,kind:g==="pull"?"pull":g==="push"?"push":"third",sets:m.sets||3,target:m.min,tempo:null,got:Array(m.sets||3).fill(m.min),date:m.last}});
   const g=typeof mvGone==="function"?mvGone():[];return Object.values(mv).filter(m=>!engActivity(m)&&!g.includes(m.id))}
-/* a plan of the user's own: days = [{zh, en, ids:[move ids]}] (1–3); each move starts from its own last record */
-function setCustomPlan(days){const mv={};knownMoves().forEach(m=>mv[m.id]=m);const lib={};PRESETS.forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>{if(!lib[e.id])lib[e.id]=e})));
-  const kinds=["push","pull","third"],old=state.settings.plan;
-  state.settings.plan={id:"custom",days:days.map((d,i)=>({kind:kinds[i],zh:d.zh,en:d.en||d.zh,ex:d.ids.map(id=>{const m=mv[id];
-      if(m)return {id,name:m.name,en:m.en,unit:m.unit,sets:Math.min(ENG_SETS_MAX,Math.max(ENG_SETS_MIN,m.sets)),target:m.target,tempo:m.tempo||null};
-      const e=lib[id];return e?Object.assign({},e):null}).filter(Boolean).concat(d.ids.includes("stretch")?[]:[Object.assign({},STRETCH_E)])})),from:today()};
-  Object.entries(state.sessions).forEach(([sid,doc])=>{if(doc&&!doc.done&&doc.ex&&!engStarted(doc)){delete doc.ex;doc.sets={}}});
-  registerPlanned(state.sessions);engPlanAll();lsSave()}
+/* the training days as the page leaves them (js/bowls.js): days = [{kind, zh, en, ex, ai, tpl, same}]. A day marked same keeps
+   its session and history as they are; a changed one starts from its new moves next time. Records are never touched, nor
+   a session already begun */
+function setDays(days,id){const old=state.settings.plan,od=k=>old&&old.days&&old.days.find(x=>x.kind===k);
+  if(!days.length){setFreePlan();return}
+  const nx=engNx();
+  state.settings.plan={id:id||"custom",from:null,days:days.map(d=>{const o=od(d.kind);if(d.same&&o)return Object.assign({},o,{zh:d.zh,en:d.en,ai:d.ai});
+    const nxt=nextOf(d.kind),begun=nxt&&engStarted(state.sessions[nxt.sid]);
+    delete nx[d.kind];Object.entries(state.sessions).forEach(([sid,doc])=>{if(doc&&!doc.done&&doc.ex&&!engStarted(doc)&&BYID[sid]&&BYID[sid].kind===d.kind){delete doc.ex;doc.sets={}}});
+    return Object.assign({kind:d.kind,zh:d.zh,en:d.en,ai:d.ai,ex:d.ex.map(e=>Object.assign({},e)),at:Date.now(),n:begun?nxt.day:lastDoneOf(d.kind).day},d.tpl?{tpl:d.tpl}:{})})};
+  registerPlanned(state.sessions);engPlanCore();lsSave()}
 function planKinds(){const pl=state.settings.plan;return pl&&pl.days&&pl.days.length?pl.days.map(d=>d.kind):["push","pull"]}
-/* choose a preset; the cyclist plan with no plan chosen before is the programme already running, so it keeps going */
-function setPlan(id){const p=PRESETS.find(x=>x.id===id);if(!p)return;const old=state.settings.plan;
-  state.settings.plan={id,days:p.days.map(d=>({kind:d.kind,zh:d.zh,en:d.en,ex:d.ex.map(e=>Object.assign({},e))})),from:(!old&&id==="cyclist")?null:today()};
-  /* planned sessions not started yet are redone from the new plan */
-  Object.entries(state.sessions).forEach(([sid,doc])=>{if(doc&&!doc.done&&doc.ex&&!engStarted(doc)){delete doc.ex;doc.sets={}}});
-  registerPlanned(state.sessions);engPlanAll();lsSave()}
 const ENG_STEP={};ENG_LADDERS.forEach((l,li)=>l.forEach((x,i)=>ENG_STEP[x.id]={li,i}));
 /* rep ranges: strength moves 5–10, core moves 10–15; pull-ups and negatives may start lower */
 /* the main exercise (the goal move) is never swapped for another: its reps (or seconds) just keep climbing */
 function engRange(e){if(typeof isMain==="function"&&isMain(e)){const r=engRange0(e);return [r[0],999]}return engRange0(e)}
 function engRange0(e){if(e.unit==="秒")return [20,60];if(e.id==="bridge"||e.id==="slbridge"||e.id==="squat")return [8,15];if(e.unit==="分钟")return [e.target,e.target];
-  if(e.id==="situp"||e.id==="kneeraise"||e.id==="legraise")return [10,15];if(e.id==="pullup")return [1,10];if(e.id==="ecc")return [3,8];return [5,10]}
+  if(e.id==="situp"||e.id==="kneeraise"||e.id==="legraise")return [10,15];if(MOVE_OF[e.id]&&MOVE_OF[e.id].kg)return [8,12];if(MOVE_OF[e.id]&&MOVE_OF[e.id].part==="core")return [10,15];if(e.id==="pullup")return [1,10];if(e.id==="ecc")return [3,8];return [5,10]}
 const engBase=e=>e.name.replace(/（.*）/,""),engBaseEn=e=>(e.en||"").replace(/\s*\(.*\)/,"");
 function engName(e){return {name:engBase(e)+(e.tempo?"（慢速 "+e.tempo+"）":""),en:engBaseEn(e)+(e.tempo?" (slow "+e.tempo+")":"")}}
 function engDone(kind){return PROGRAM.filter(p=>p.kind===kind&&state.sessions[p.sid]&&state.sessions[p.sid].done)
   .sort((a,b)=>{const x=state.sessions[a.sid].date||"",y=state.sessions[b.sid].date||"";return x<y?-1:x>y?1:a.day-b.day})}
 /* every finished session of any kind, oldest first: where a move's history is found when its own day has none
    (a custom plan can put a move on a different day than it used to be done on) */
-function engDoneAll(){return ["push","pull","third"].flatMap(engDone).sort((a,b)=>{const x=state.sessions[a.sid].date||"",y=state.sessions[b.sid].date||"";return x<y?-1:x>y?1:0})}
+function engDoneAll(){return ALL_KINDS.flatMap(engDone).sort((a,b)=>{const x=state.sessions[a.sid].date||"",y=state.sessions[b.sid].date||"";return x<y?-1:x>y?1:0})}
 /* a lighter session (chosen at the start on a low-HRV morning, js/ready.js; doc.lite) counts as trained, but its numbers
    were cut on purpose, so the engine never learns from it: the next one is planned as if it hadn't happened */
 const engLite=p=>!!(state.sessions[p.sid]&&state.sessions[p.sid].lite);
@@ -86,7 +91,7 @@ const engCustom=()=>!!(state.settings.plan&&(state.settings.plan.id==="custom"||
    template or in free training; only the sessions do */
 function engResult(p,id){const doc=state.sessions[p.sid],e=p.ex.find(x=>x.id===id);if(!e)return null;const a=(doc.sets&&doc.sets[id])||[];
   /* how a session felt (old records have it) is not used: only what was done counts */
-  return {target:e.target,planned:a.length||e.sets,got:a.filter(x=>x.d).map(x=>+x.v||0),tempo:engTempo(e)}}
+  return {target:e.target,planned:a.length||e.sets,got:a.filter(x=>x.d).map(x=>+x.v||0),tempo:engTempo(e),kg:+e.kg||0}}
 /* the old programme wrote the tempo into the name */
 function engTempo(e){return e.tempo||(/慢速\s*3-1-1/.test(e.name||"")?"3-1-1":null)}
 const engMin=a=>a.length?Math.min(...a):0;
@@ -168,12 +173,12 @@ function engPlanSession(kind,hist,sim,base){
     Object.assign(n,engName(n));return n});
   ex=engCap(ex);
   if(deload)ex.forEach(e=>{if(e.unit!=="分钟"){e.sets=Math.max(ENG_SETS_MIN,Math.round(e.sets*0.6));e.why="连续两次多个动作没达标，这次减量恢复";e.whyEn="Two rough sessions in a row: a lighter one to recover"}});
-  return ex.map(e=>({id:e.id,name:e.name,en:e.en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:e.tempo||null,why:e.why,whyEn:e.whyEn}))}
+  return ex.map(e=>({id:e.id,name:e.name,en:e.en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:e.tempo||null,kg:e.kg||null,why:e.why,whyEn:e.whyEn}))}
 function engBaseFor(kind,hist){const pl=state.settings.plan,day=pl&&pl.days&&pl.days.find(d=>d.kind===kind),last=hist[hist.length-1];
   const ld=last&&state.sessions[last.sid].date||"";
   /* a day can start over on its own date (a template put on it, js/tpl.js) without the other days starting over */
   const fr=day&&(day.from||pl.from);
-  if(day&&(!last||(fr&&ld<=fr)))return day.ex.map(e=>Object.assign({},e));
+  if(day&&(!last||(day.n!=null?last.day<=day.n:fr&&ld<=fr)))return day.ex.map(e=>Object.assign({},e));
   return last?last.ex:(nextOf(kind)||PROGRAM.find(p=>p.kind===kind)).ex}
 function engStarted(doc){return !!(doc&&(doc.lite||doc.edited||Object.values(doc.sets||{}).some(a=>a.some(x=>x.d))))}
 function engWrite(sid,kind,ex){const m=/-(\d+)$/.exec(sid),day=+m[1];
@@ -191,7 +196,7 @@ function engWrite(sid,kind,ex){const m=/-(\d+)$/.exec(sid),day=+m[1];
 const FREE_GROUP={std:"push",decline:"push",diamond:"push",archer:"push",incline:"push",pike:"push",pikeft:"push",pushup:"push",
   pullup:"pull",row:"pull",rowft:"pull",ecc:"pull",hang:"pull",squat:"legs",splitsq:"legs",bulgarian:"legs",bridge:"legs",slbridge:"legs",wallsit:"legs",
   plank:"core",situp:"core",kneeraise:"core",legraise:"core"};
-const freeGroup=id=>FREE_GROUP[id]||id;
+const freeGroup=id=>{if(FREE_GROUP[id])return FREE_GROUP[id];const m=MOVE_OF[id];if(!m)return id;return m.arm||{chest:"push",shoulder:"push",back:"pull",core:"core",leg:"legs"}[m.part]};
 const FREE_GROUP_NAME={push:["推","Push"],pull:["拉","Pull"],legs:["腿","Legs"],core:["核心","Core"]};
 const FREE_STARTERS={core:E("plank","平板支撑","Plank","秒",2,30),legs:E("squat","深蹲","Squats","个",3,10),pull:E("row","反向划船","Inverted rows","个",3,8),push:E("std","标准俯卧撑","Push-ups","个",3,8)};
 const engActivity=m=>m.unit==="分钟"||m.unit==="km"||/散步|走路|步行|跑步|慢跑|骑|游泳|徒步|爬山|walk|run|jog|ride|cycl|bike|swim|hike/i.test((m.name||"")+" "+(m.en||""));
@@ -269,20 +274,67 @@ function engPlanCore(){let changed=false;
       ex.forEach(e=>virtual[e.id]=when);sim={};ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null,sim:1})}
     if(engDropBeyond(kind,d))changed=true;
     if(changed)lsSave();return changed}
-  planKinds().forEach(kind=>{
-    const all=engDone(kind),hist=all.filter(p=>!engLite(p)),lastDay=all.length?Math.max(...all.map(p=>p.day)):0;
-    let d=lastDay,sim=null,base=null;
-    for(let k=0;k<ENG_AHEAD;k++){d++;const sid=kind+"-"+pad(d),doc=state.sessions[sid];
-      if(engStarted(doc)){/* in progress: leave it, and plan the next one as if it goes to plan */
-        const p=BYID[sid];base=p.ex;sim={};p.ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null,sim:1});continue}
-      const ex=engPlanSession(kind,hist,sim,base);base=ex;
-      const before=doc&&doc.ex?JSON.stringify(doc.ex):"";if(JSON.stringify(ex)!==before){engWrite(sid,kind,ex);changed=true}
-      sim={};ex.forEach(e=>sim[e.id]={target:e.target,planned:e.sets,got:Array(e.sets).fill(e.target),feel:null,sim:1});
-      }
-    if(engDropBeyond(kind,d))changed=true;
-  });
+  const nx=engNx();
+  planKinds().forEach(kind=>{const d=lastDoneOf(kind).day+1,sid=kind+"-"+pad(d),doc=state.sessions[sid];
+    if(!engStarted(doc)){
+      /* numbers the older engine had already set for a session not begun stay as they were shown */
+      if(nx._old&&doc&&doc.ex)nx[kind]={sig:engSig(kind),ex:doc.ex};
+      const ex=engNext(kind),before=doc&&doc.ex?JSON.stringify(doc.ex):"";if(JSON.stringify(ex)!==before){engWrite(sid,kind,ex);changed=true}}
+    if(engDropBeyond(kind,d))changed=true});
+  if(nx._old){delete nx._old;changed=true}
   if(changed)lsSave();
   return changed}
+/* ---------- the next session of a day, and the questions about it ---------- */
+const engDayOf=kind=>{const pl=state.settings.plan;return pl&&pl.days&&pl.days.find(d=>d.kind===kind)||null};
+const engAiOn=kind=>{const d=engDayOf(kind);return !(d&&d.ai===false)};
+const engGtg=()=>state.settings.route==="gtg";
+/* settings.nx = {kind: {sig, ex}}: the next session as the user answered it, good only while what it was built on (sig) stands.
+   _old marks the first run after an update from the engine that set numbers by itself */
+function engNx(){return state.settings.nx||(state.settings.nx={_old:1})}
+function engSig(kind){const h=engDone(kind),l=h[h.length-1],d=engDayOf(kind);
+  return (d&&d.at||"")+"/"+(l?l.sid+":"+l.ex.map(e=>e.id+"="+((state.sessions[l.sid].sets||{})[e.id]||[]).filter(x=>x.d).map(x=>x.v).join(".")).join(";"):"")}
+/* the last session again. With the engine off, exactly as it was done; with it on, its targets stay (falling short is
+   something to ask about) unless more was done than planned */
+function engRepeat(p,ai){const doc=state.sessions[p.sid];return p.ex.map(e=>{const n=Object.assign({},e);delete n.why;delete n.whyEn;if(e.unit==="分钟")return n;
+    const got=((doc.sets||{})[e.id]||[]).filter(x=>x.d).map(x=>+x.v||0).sort((a,b)=>a-b);if(!got.length)return n;
+    const mid=got[Math.floor((got.length-1)/2)];n.sets=ai?Math.max(e.sets,got.length):got.length;n.target=ai?Math.max(+e.target||0,got[0]):mid;return n})}
+function engNext(kind){const x=engNx()[kind];if(x&&x.sig===engSig(kind))return x.ex;
+  const hist=engRef(kind),last=hist[hist.length-1],day=engDayOf(kind);
+  const ex=day&&day.n!=null&&(!last||last.day<=day.n)?day.ex.map(e=>Object.assign({},e)):!last?engPlanSession(kind,hist,null,null):engRepeat(last,engAiOn(kind));
+  return ex.map(e=>({id:e.id,name:engName(Object.assign({},e,{tempo:engTempo(e)})).name,en:engName(Object.assign({},e,{tempo:engTempo(e)})).en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:engTempo(e),kg:e.kg||null}))}
+/* slower, a step at a time: seconds down, held, up; the slowest is 8 s a rep */
+const ENG_TEMPO=[null,"3-1-1","3-0-3","4-0-4"];
+const engTempoUp=t=>{const i=ENG_TEMPO.indexOf(t||null);return i>=0&&i<ENG_TEMPO.length-1?ENG_TEMPO[i+1]:null};
+const engKgStep=k=>k>=40?2.5:k>=10?1:.5;
+/* what could change next time in this day: [{id, e, got, dir, why, whyEn, opts:[{k, to}]}], the first option the engine's
+   pick. Nothing when the engine is off there, it has been answered, the session is under way, or there is nothing to say */
+function engAsks(kind){if(engFree()||!engAiOn(kind)||!planKinds().includes(kind))return [];
+  const x=engNx()[kind];if(x&&x.sig===engSig(kind))return [];
+  const p=nextOf(kind),doc=p&&state.sessions[p.sid];if(!p||!doc||engStarted(doc))return [];
+  const hist=engRef(kind),last=hist[hist.length-1],day=engDayOf(kind);if(!last||day&&day.n!=null&&last.day<=day.n)return [];
+  const rough=q=>q.ex.filter(e=>{const h=engResult(q,e.id);return h&&e.unit!=="分钟"&&engVerdict(h,...engRange(e)).miss}).length>=2;
+  const deload=!engGtg()&&hist.length>=2&&rough(last)&&rough(hist[hist.length-2]),total=p.ex.filter(e=>e.unit!=="分钟").reduce((a,e)=>a+e.sets,0),have=new Set(p.ex.map(e=>e.id));
+  return p.ex.map(e=>{if(e.unit==="分钟")return null;const tp=engTempo(e),kg=+e.kg||0,[lo,hi]=engRange(e),step=e.unit==="秒"?5:1,opts=[],add=(k,to)=>opts.push({k,to}),
+      out=(dir,why,whyEn)=>opts.length?{id:e.id,e,got:H[H.length-1].got,dir,why,whyEn,opts}:null;
+    if(!isMain(e)&&engSkipped(hist,e.id)){const H=[{got:[]}];add("drop",null);return {id:e.id,e,got:[],dir:-1,why:"最近没练它",whyEn:"Not done lately",opts}}
+    const H=engMoveHist(e.id).filter(h=>h.tempo===tp&&h.kg===kg).slice(-ENG_LOOK),l=H[H.length-1];if(!l)return null;
+    const V=H.map(h=>engVerdict(h,lo,hi)),lv=V[V.length-1],tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length;
+    if(engGtg()){const best=Math.max(...setsOfMove(e.id).map(s=>s[1]),0),half=Math.max(step,Math.round(best/2/step)*step);
+      if(misses>=2){if(e.target>step)add("rep-",{target:e.target-step});return out(-1,"最近两次没做满","Short two times in a row")}
+      if(!lv.ok)return null;
+      if(e.target>half){add("rep-",{target:half});if(e.sets<10)add("set",{sets:e.sets+1});return out(0,"离力竭远一点：最好 "+best+"，每组一半","Far from failure: half of your best "+best)}
+      if(e.sets<10)add("set",{sets:e.sets+1});if(e.target<half)add("rep",{target:Math.min(half,e.target+step)});return out(1,"全做到了","All done")}
+    const setUp=()=>{if(e.sets<ENG_SETS_MAX&&total<ENG_SESSION_MAX)add("set",{sets:e.sets+1})},slow=()=>{const t=e.unit!=="秒"&&engTempoUp(tp);if(t)add("slow",{tempo:t,target:Math.max(lo===1?1:Math.min(lo,e.target),Math.round(e.target*.7))})},
+      heavy=()=>{if(kg)add("kg",{kg:kg+engKgStep(kg),target:Math.min(e.target,lo)})},hard=()=>{const s=ENG_STEP[e.id],n=s&&!isMain(e)&&ENG_LADDERS[s.li][s.i+1];if(n&&!have.has(n.id))add("hard",{id:n.id,name:n.name,en:n.en,tempo:null,note:null,noteEn:null,target:engRange0(Object.assign({},e,n))[0]+1})};
+    if(deload){if(e.sets>1)add("less",{sets:Math.max(1,Math.round(e.sets*.6))});return out(-1,"连着两次好几个动作没达标","Several moves short, two times in a row")}
+    if(tops>=2){heavy();if(e.id==="pullup"){setUp();slow()}else{slow();setUp()}hard();return out(1,"连着两次到顶","At the top two times in a row")}
+    if(lv.ok){if(e.target+step>hi)return null;add("rep",{target:e.target+step});setUp();slow();heavy();return out(1,"全做到了","All done")}
+    if(misses>=2){if(e.target-step>=Math.min(lo,e.target-step)&&e.target>step)add("rep-",{target:e.target-step});if(e.sets>1)add("set-",{sets:e.sets-1});if(kg)add("kg-",{kg:Math.max(.5,kg-engKgStep(kg))});if(tp)add("fast",{tempo:null});return out(-1,"连着两次没达标","Short two times in a row")}
+    return null}).filter(Boolean)}
+/* the user's answers: picks = {move id: an option or null (stay)}; only what was agreed changes */
+function engAnswer(kind,picks){const p=nextOf(kind);if(!p)return;const ex=p.ex.map(e=>{const o=picks[e.id];if(!o)return Object.assign({},e);if(o.k==="drop")return null;
+    const n=Object.assign({},e,o.to);return Object.assign(n,engName(n))}).filter(Boolean);if(!ex.length)return;
+  engNx()[kind]={sig:engSig(kind),ex};engWrite(p.sid,kind,ex);lsSave()}
 /* telling the user when what lies ahead changes: planWatch(fn) notes the next open session of each kind, runs fn (which
    re-plans), and if any of those sessions' moves, sets, targets or tempo changed, shows a note listing each change with
    the engine's reason (tap or wait to close). Used where training results re-plan: finishing, editing or resetting a day */
@@ -300,4 +352,4 @@ function planWatch(fn){const a=planSnap();const r=fn();const b=planSnap(),lines=
       if(!o)ch.push({n:e.n,from:"",to:fm(e),why:e.why,d:1});else if(o.id!==e.id||o.t!==e.t||o.s!==e.s||o.tp!==e.tp)ch.push({n:o.id!==e.id?o.n+" → "+e.n:e.n,from:fm(o),to:fm(e),why:e.why,d:planDir(o,e)})});
     A.ex.forEach(o=>{if(!B.ex.some(e=>e.id===o.id)&&!B.ex.some((e,i)=>A.ex[i]===o))ch.push({n:o.n,from:fm(o),to:T("去掉","dropped"),why:"",d:-1})});
     if(ch.length)lines.push({lab:B.lab,ch})});
-  if(lines.length&&typeof planNote==="function")planNote(lines);return r}
+  if(lines.length&&engFree()&&typeof planNote==="function")planNote(lines);return r}

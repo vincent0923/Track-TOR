@@ -15,6 +15,7 @@ function xLibrary(){const out=[],seen=new Set(),add=(id,zh,en,u)=>{if(seen.has(i
   QUICK.forEach(q=>add(q[0],q[1],q[2],q[3]));
   const units={};if(typeof PRESETS!=="undefined")PRESETS.forEach(pl=>pl.days.forEach(d=>d.ex.forEach(e=>{units[e.id]=e.unit})));
   if(typeof ENG_LADDERS!=="undefined")ENG_LADDERS.forEach(l=>l.forEach(m=>add(m.id,m.name,m.en,units[m.id]||"个")));
+  MOVE_PARTS.forEach(([p])=>MOVE_LIB[p].forEach(([id])=>{const m=MOVE_OF[id];add(id,m.name,m.en,m.unit)}));
   if(typeof PRESETS!=="undefined")PRESETS.forEach(pl=>pl.days.forEach(d=>d.ex.forEach(e=>add(e.id,e.name.replace(/（.*）/,""),(e.en||"").replace(/\s*\(.*\)/,""),e.unit))));
   return out}
 function xChoices(){const hist=(typeof knownMoves==="function"?knownMoves():[]).filter(m=>m.unit==="个"||m.unit==="秒"||!m.unit)
@@ -110,7 +111,7 @@ function sessHtml(p){const doc=state.sessions[p.sid],ed=editSid===p.sid;
   return '<div class="plan1"><div class="row"><i class="kd" style="background:var(--'+p.kind+')"></i><b class="sp">'+LAB(p)+'</b>'+(ed?'<button class="mini dreset" data-act="dreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')+(!ed&&typeof TPL!=="undefined"&&doc.done?TPL.keyHtml(p.sid,"dtpl","dtpl"):'')+'<button class="pill'+(ed?' ac dsave':'')+'" data-act="dedit" data-sid="'+p.sid+'"'+(ed?' aria-label="'+T('保存','Save')+'"':'')+'>'+(ed?SAVE_ICON:T('修改','Edit'))+'</button></div>'
     +p.ex.map(e=>{const a=(doc.sets&&doc.sets[e.id])||[];
       if(!ed&&!a.length)return '';
-      if(!ed)return '<div class="pex"><div class="row"><span class="sp">'+N(e)+'</span><b class="n">'+(!a.length?'–':a.length>SETS_MAX_SHOWN||a.map(x=>x.v).join('·').length>SETS_MAX_CH?setsTxt(a.filter(x=>x.d).map(x=>x.v),e.unit):a.map(x=>x.d?x.v:'<span class="muted">'+x.v+'</span>').join('·'))+'</b></div></div>';
+      if(!ed)return '<div class="pex"><div class="row"><span class="sp">'+N(e)+kgTxt(e)+'</span><b class="n">'+(!a.length?'–':a.length>SETS_MAX_SHOWN||a.map(x=>x.v).join('·').length>SETS_MAX_CH?setsTxt(a.filter(x=>x.d).map(x=>x.v),e.unit):a.map(x=>x.d?x.v:'<span class="muted">'+x.v+'</span>').join('·'))+'</b></div></div>';
       /* editing: one record to a row, × on the right takes it away, + beside the move adds one */
       const at=' data-sid="'+p.sid+'" data-e="'+e.id+'"';
       return '<div class="pex ed"><div class="row"><b class="sp">'+N(e)+'</b><button class="fsreset" data-act="dadd"'+at+' aria-label="'+T('加一组','Add a set')+'">'+ICON.plus+'</button></div>'+a.map((x,i)=>

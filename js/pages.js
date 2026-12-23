@@ -95,7 +95,7 @@ function pgRedraw(){const el=pgEl();if(!el||!PG.cur)return;const s=pgScroller(el
 /* ---------- a page with a save key ----------
    Back never throws away what was typed: if anything differs from when the page was first touched, a small drawer asks,
    leave without saving or save */
-const pgSig=m=>JSON.stringify([[...m.querySelectorAll("input,textarea,select")].map(i=>i.type==="checkbox"?i.checked:i.value),[...m.querySelectorAll("[aria-pressed],[aria-checked]")].map(b=>b.getAttribute("aria-pressed")||b.getAttribute("aria-checked")),[...m.querySelectorAll(".tplr")].map(r=>r.textContent)]);
+const pgSig=m=>JSON.stringify([[...m.querySelectorAll("input,textarea,select")].map(i=>i.type==="checkbox"?i.checked:i.value),[...m.querySelectorAll("[aria-pressed],[aria-checked]")].map(b=>b.getAttribute("aria-pressed")||b.getAttribute("aria-checked")),[...m.querySelectorAll(".tplr,.bowl .bwl")].map(r=>r.textContent)]);
 function pgWatch(m){const first=()=>{if(m._sig==null&&m.querySelector("[data-ok]"))m._sig=pgSig(m)};m.addEventListener("pointerdown",first,true);m.addEventListener("focusin",first,true);m.addEventListener("click",first,true)}
 const pgDirty=m=>m._sig!=null&&!!m.querySelector("[data-ok]")&&pgSig(m)!==m._sig;
 function pgAsk(el){const S=p1Sheet(T("改动还没存","Changes not saved"),'','<button class="btn recsave ghost" type="button" data-pgno aria-label="'+T("不存，离开","Leave without saving")+'">'+EXIT_ICON+'</button>'

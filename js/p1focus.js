@@ -204,7 +204,7 @@ function closeTicks(id){const doc=run.doc,gone=(doc.sets[id]||[]).map(y=>y.o).fi
 /* a new move as the session takes it: the last numbers it was done with, else sensible ones */
 function moveEntry(mv){const known=(typeof knownMoves==="function"?knownMoves():[]).find(k=>k.id===mv.id),
     target=+mv.last>0?+mv.last:known&&known.target?known.target:mv.id==="pullup"?5:mv.unit==="秒"?30:10;
-  return {id:mv.id,name:mv.name,en:mv.en||mv.name,unit:mv.unit,target,sets:Math.max(1,Math.min(SET_MAX,known?known.sets:3)),note:null,noteEn:null,tempo:null}}
+  return {id:mv.id,name:mv.name,en:mv.en||mv.name,unit:mv.unit,kg:known&&known.kg||null,target,sets:Math.max(1,Math.min(SET_MAX,known?known.sets:3)),note:null,noteEn:null,tempo:known&&known.tempo||null}}
 /* the moves of the session rewritten (doc.ex), then the run picks them up again */
 function runMoves(ex,at){const doc=run.doc;doc.ex=ex;doc.edited=true;registerPlanned({[run.sid]:doc});run.p=BYID[run.sid];
   run.sets=run.p.ex.map(x=>doc.sets[x.id]||(doc.sets[x.id]=[]));run.ex=Math.max(0,Math.min(at,run.sets.length-1));run.setsX=null;run.cfPrev=null}
@@ -259,7 +259,7 @@ function finRise(earn){if(!(earn>0))return;const f=$("#focus");if(!f)return;cons
 /* today's brief on the finish screen: every session done today and every extra, in one card (it grows if you keep going) */
 function finToday(t){t=t||today();const out=[];
   PROGRAM.filter(p=>{const d=state.sessions[p.sid];return d&&d.done&&d.date===t}).forEach(p=>{const doc=state.sessions[p.sid];
-    out.push({h:LAB(p),kind:p.kind,rows:p.ex.map(e=>{const a=(doc.sets[e.id]||[]).filter(x=>x.d);return a.length?{n:N(e),v:setsTxt(a.map(x=>x.v),e.unit),pr:t===today()&&run&&run.pu>run.best0&&isMain(e)&&a.some(x=>+x.v===run.pu)}:null}).filter(Boolean),xs:doc.xs||[]})});
+    out.push({h:LAB(p),kind:p.kind,rows:p.ex.map(e=>{const a=(doc.sets[e.id]||[]).filter(x=>x.d);return a.length?{n:N(e)+kgTxt(e),v:setsTxt(a.map(x=>x.v),e.unit),pr:t===today()&&run&&run.pu>run.best0&&isMain(e)&&a.some(x=>+x.v===run.pu)}:null}).filter(Boolean),xs:doc.xs||[]})});
   const xs=[].concat(...out.map(o=>o.xs),(state.dayx[t]&&state.dayx[t].xs)||[]).filter(it=>it.sets.some(x=>x.d));
   return {out,xs:xs.map(it=>({n:typeof p1XName==="function"?p1XName(it):it.name||it.id,v:setsTxt(it.sets.filter(x=>x.d).map(x=>x.v),it.unit)}))}}
 function finBriefHtml(){const {out,xs}=finToday(),row=r=>'<div class="row"><span class="sp">'+r.n+(r.pr?' <i class="pill ac fb-pr">'+T('新纪录','Best')+'</i>':'')+'</span><b class="n">'+r.v+'</b></div>';
@@ -280,6 +280,7 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     else if(a==="ftpl"){SFX.tap();TPL.saveFrom(run.sid,()=>{if(!b.isConnected)return;const w=document.createElement("span");w.innerHTML=TPL.differs(run.sid)?TPL.keyHtml(run.sid,"f-x ftpl","ftpl"):'<span class="f-x"></span>';b.replaceWith(w.firstChild)})}
     else if(a==="fmove"){SFX.tap();focusAddMove()}
     else if(a==="rsback")rsBack();
+    else if(a==="fkg"){SFX.tap();focusKg()}
     else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();buzz(8);renderFocus(true)}
 }
 /* save and leave (the door key on every kind of focus page, a held key like any other: data-hold); everything ticked

@@ -53,6 +53,9 @@ function pullDay(d){
   list.push(STRETCH);
   return list;
 }
+/* the kinds of training day. A plan has up to five days (the bowls, js/bowls.js), one kind each, named by the plan; "free" is
+   the session with no plan. A kind's word is part of every session's id (kind-NN), so none is ever renamed */
+const DAY_KINDS=["push","pull","third","fourth","fifth"],ALL_KINDS=DAY_KINDS.concat("free"),KIND_RE=new RegExp("^("+ALL_KINDS.join("|")+")-(\\d+)$");
 const PROGRAM = [];
 for(let d=1; d<=20; d++){
   PROGRAM.push({sid:"push-"+pad(d),kind:"push",day:d,label:"推练 D"+d,ex:pushDay(d)});
@@ -70,12 +73,12 @@ function resetPlanned(sessions){for(let i=PROGRAM.length-1;i>=0;i--){const p=PRO
 function registerPlanned(sessions){
   Object.entries(sessions||{}).forEach(([sid,doc])=>{
     if(!doc||!Array.isArray(doc.ex)||!doc.ex.length)return;
-    const m=/^(push|pull|third)-(\d+)$/.exec(sid);if(!m)return;
+    const m=KIND_RE.exec(sid);if(!m)return;
     let p=BYID[sid];
     if(!p){p={sid,kind:m[1],day:+m[2],ex:doc.ex};PROGRAM.push(p);BYID[sid]=p}
     else p.ex=doc.ex;
   });
-  const ko={push:0,pull:1,third:2};PROGRAM.sort((a,b)=>a.day-b.day||ko[a.kind]-ko[b.kind]);
+  PROGRAM.sort((a,b)=>a.day-b.day||ALL_KINDS.indexOf(a.kind)-ALL_KINDS.indexOf(b.kind));
 }
 
 /* ---------- storage layout ----------
@@ -149,12 +152,15 @@ const U=u=>T(u,{"个":"reps","秒":"s","分钟":"min"}[u]||u);
 /* a move's done sets on one line: 9·5·5·4; past 15 sets or 24 characters, "15 组 共 70" instead, so a record (panel,
    finish page, share picture) never runs off the edge */
 const SETS_MAX_SHOWN=15,SETS_MAX_CH=24;
+const kgTxt=e=>e.kg?" · "+(+(+e.kg).toFixed(1))+" kg":"";
 function setsTxt(vals,unit){const v=(vals||[]).map(x=>+x||0),s=v.join("·");if(v.length<=SETS_MAX_SHOWN&&s.length<=SETS_MAX_CH)return s;
   const sum=Math.round(v.reduce((a,b)=>a+b,0)*10)/10,u=unit&&unit!=="个"?" "+U(unit):"";return T(v.length+" 组 共 "+sum+u,v.length+" sets · "+sum+u)}
 /* a training day's name: the chosen plan names its days (settings.plan, see js/engine.js); otherwise push and pull */
-function dayName(kind){const pl=typeof state!=="undefined"&&state.settings&&state.settings.plan,d=pl&&pl.days&&pl.days.find(x=>x.kind===kind);
-  /* a day named only in Chinese (an English name never given, or copied from the Chinese) reads Day A/B/C in English */
-  if(d){const cj=/[\u3400-\u9fff]/,en=d.en&&!(d.en===d.zh&&cj.test(d.zh))?d.en:cj.test(d.zh||"")?"Day "+"ABC"[Math.max(0,pl.days.indexOf(d))]:d.zh;return {zh:d.zh,en}}return kind==="push"?{zh:"推练",en:"Push"}:kind==="pull"?{zh:"拉练",en:"Pull"}:{zh:"C 练",en:"Day C"}}
+const dayLetter=i=>"ABCDE"[Math.max(0,i)]||"";
+function dayName(kind){if(kind==="free")return {zh:"自由练",en:"Free training"};const pl=typeof state!=="undefined"&&state.settings&&state.settings.plan,d=pl&&pl.days&&pl.days.find(x=>x.kind===kind);
+  /* a day named only in Chinese (an English name never given, or copied from the Chinese) reads Day A, B… in English */
+  if(d&&!d.zh&&!d.en){const l=dayLetter(DAY_KINDS.indexOf(kind));return {zh:l+" 日",en:"Day "+l}}
+  if(d){const cj=/[\u3400-\u9fff]/,en=d.en&&!(d.en===d.zh&&cj.test(d.zh))?d.en:cj.test(d.zh||"")?"Day "+dayLetter(DAY_KINDS.indexOf(kind)):d.zh;return {zh:d.zh,en}}return kind==="push"?{zh:"推练",en:"Push"}:kind==="pull"?{zh:"拉练",en:"Pull"}:{zh:dayLetter(DAY_KINDS.indexOf(kind))+" 练",en:"Day "+dayLetter(DAY_KINDS.indexOf(kind))}}
 const LAB=p=>{const n=dayName(p.kind);return T(n.zh+" D"+p.day,n.en+" D"+p.day)};
 function today(d=new Date()){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
 /* ---------- state & storage ---------- */

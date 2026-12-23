@@ -100,7 +100,7 @@ const audit=()=>{const out=[],W=innerWidth,seen=new Set();
   return out};
 
 /* --quick (tools/check.mjs): the pages and the busiest panels */
-const QUICK_SCREENS=["训练页","饮食页","饮食某天","统计页","统计页（往下）","热量盈缺大图","估算","设定","G 商店","训练计划","个人资料","看板","专注页"];
+const QUICK_SCREENS=["训练页","饮食页","饮食某天","统计页","统计页（往下）","热量盈缺大图","估算","设定","G 商店","五个碗","开练前的建议","个人资料","看板","专注页"];
 
 const b=await pw.chromium.launch();const report=[];const shots={};
 for(const ph of PHONES){const ctx=await b.newContext({viewport:{width:ph.w,height:ph.h},deviceScaleFactor:1,isMobile:true,hasTouch:true});

@@ -3,7 +3,7 @@
    One comes from a finished session (the finish page offers it when the moves or sets differ from the last session of
    the same kind; any day's record offers it too). Saving a new one, or editing the one a day follows, puts it on its
    training day: from today the next session of that kind starts from these moves and the engine builds on them
-   (plan.days[k].from, js/engine.js engBaseFor). The saved ones are listed with the starting templates to pick again. */
+   (apply; js/engine.js setDays). The saved ones are listed with the starting templates to pick again. */
 (function(){
 const TPL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/></svg>';
 const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
@@ -21,26 +21,26 @@ const savedOf=sid=>{const f=full(sid);return f&&list().find(x=>x.src===sid&&x.ss
 /* what a finished session did: its moves with at least one set done, as many sets as were done, from the smallest */
 function fromSid(sid){const p=BYID[sid],doc=state.sessions[sid];if(!p||!doc)return null;const ex=[];
   (p.ex||[]).forEach(e=>{const got=((doc.sets&&doc.sets[e.id])||[]).filter(x=>x.d).map(x=>+x.v||0);if(!got.length)return;
-    ex.push({id:e.id,name:engBase(e),en:engBaseEn(e)||engBase(e),unit:e.unit,sets:got.length,target:Math.max(1,Math.min(...got)),tempo:e.tempo||null})});
+    ex.push({id:e.id,name:engBase(e),en:engBaseEn(e)||engBase(e),unit:e.unit,sets:got.length,target:Math.max(1,Math.min(...got)),tempo:engTempo(e),kg:e.kg||null})});
   return work(ex).length?{kind:p.kind,d:doc.date||today(),ex}:null}
 /* worth offering: the moves or sets differ from the last session of the same kind, and no template has them already */
 function differs(sid){if(savedOf(sid))return true;const t=fromSid(sid);if(!t)return false;const s=sig(t.ex),doc=state.sessions[sid];
+  if(t.kind==="free")return true;
   const prev=engDone(t.kind).filter(p=>p.sid!==sid&&(state.sessions[p.sid].date||"")<=(doc.date||today())).pop(),ps=prev&&fromSid(prev.sid);
   if(ps&&sig(ps.ex)===s)return false;return !list().some(x=>x.kind===t.kind&&sig(x.ex)===s)}
 /* follow a template: it becomes its kind's training day from today; sessions of that kind not started are planned again */
-function apply(t){let pl=state.settings.plan;const day={kind:t.kind,zh:"",en:"",ex:t.ex.map(e=>Object.assign({},e)),from:today(),tpl:t.id};
-  const nm=dayName(t.kind);day.zh=nm.zh;day.en=nm.en||nm.zh;
-  if(!pl||!pl.days||pl.id==="free")state.settings.plan={id:"custom",days:[day],from:null};
-  else{const i=pl.days.findIndex(x=>x.kind===t.kind);if(i>=0)pl.days[i]=day;else pl.days.push(day)}
-  Object.entries(state.sessions).forEach(([sid,doc])=>{const p=BYID[sid];if(doc&&!doc.done&&doc.ex&&!engStarted(doc)&&p&&p.kind===t.kind){delete doc.ex;doc.sets={}}});
-  state.settings.plan.lastTpl=t.id;registerPlanned(state.sessions);engPlanAll();lsSave();if(window.planMergeCheck)planMergeCheck()}
+function apply(t){const pl=state.settings.plan,on=pl&&pl.days&&pl.days.find(d=>d.tpl===t.id);
+  if(!on&&(t.kind==="free"||engFree())){if(!addDay(t))toast(T("五个训练日都满了","All five days are full"));return}
+  const k=on?on.kind:t.kind,old=pl&&pl.days?pl.days:planKinds().map(x=>{const n=nextOf(x),q=dayName(x);return {kind:x,zh:q.zh,en:q.en,ex:n?n.ex:[]}}),o=old.find(d=>d.kind===k),q=o||dayName(k),
+    day={kind:k,zh:q.zh,en:q.en||q.zh,ex:t.ex.map(e=>Object.assign({},e)),ai:!(o&&o.ai===false),tpl:t.id};
+  setDays(o?old.map(d=>d.kind===k?day:Object.assign({},d,{same:true})):old.map(d=>Object.assign({},d,{same:true})).concat([day]),pl&&pl.days?pl.id:"custom")}
 const following=t=>{const pl=state.settings.plan;return !!(pl&&pl.days&&pl.days.some(d=>d.tpl===t.id))};
 /* three places, like game saves: each template keeps its place (t.s); ones saved before places get the free ones. Kept
    from the time there were five: more than three saved stay, each in a place of its own, until deleted */
 const MAX=3;
 function slots(){const l=list(),out=new Array(Math.max(MAX,l.length)).fill(null);l.forEach(t=>{if(t.s>=0&&t.s<out.length&&!out[t.s])out[t.s]=t;else t.s=null});
   l.forEach(t=>{if(t.s==null){const i=out.indexOf(null);if(i>=0){t.s=i;out[i]=t}}});return out}
-const sumOf=t=>work(t.ex).map(e=>esc(mvT(e.id,e.name,e.en))+" "+e.sets+"×"+e.target).join(T("、",", "));
+const sumOf=t=>work(t.ex).map(e=>esc(mvT(e.id,e.name,e.en))+" "+moveAmount(e)).join(T("、",", "));
 const key=n=>String(n||"").trim().toLowerCase();
 /* asked once a new one is saved, in a small panel of its own: train by it from the next session of its kind, or just
    keep it (pulling the panel away keeps it too) */
@@ -87,7 +87,7 @@ function edit(t0,isNew,done,slot,occ){const t=JSON.parse(JSON.stringify(t0));if(
       +(e.unit==="分钟"?'':'<div class="row tpls">'+sed(i,"sets",e.sets+T(" 组"," sets"),T("组数","Sets"))+'<span class="muted">×</span>'+sed(i,"target",e.target+u(e),T("每组","Each set"))+'</div>')+'</div>').join("")};
   paint();
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){const x=t.ex[+b.dataset.tv],k=b.dataset.k,d=+b.dataset.d;
-      if(k==="sets")x.sets=Math.max(1,Math.min(ENG_SETS_MAX,x.sets+d));else x.target=Math.max(step(x),x.target+d*step(x));SFX.tap();buzz(6);paint();return}
+      if(k==="sets")x.sets=Math.max(1,Math.min(SET_MAX,x.sets+d));else x.target=Math.max(step(x),x.target+d*step(x));SFX.tap();buzz(6);paint();return}
     const r=e.target.closest("[data-tx]");if(r){t.ex.splice(+r.dataset.tx,1);SFX.tap();buzz([10,30,10]);growBox(box,paint);return}
     if(e.target.closest("[data-tdel]")){drop(t.id);S.close();okTick();if(done)done(null)}});
   ok.addEventListener("click",()=>{t.zh=isDef(nm(),t.d)?"":nm();const c=clash();if(c)drop(c.id);const l=list();
@@ -95,7 +95,12 @@ function edit(t0,isNew,done,slot,occ){const t=JSON.parse(JSON.stringify(t0));if(
     if(occ)drop(occ.id);t.id="t"+Date.now().toString(36);t.s=slot;list().push(t);lsSave();askFollow(t,done);S.close()})}
 /* the save key: with a green tick while this session's content is saved as a template it opens that template;
    otherwise it asks which place to save into and saves it there (the pen in the starting templates edits it) */
-function saveFrom(sid,done){const had=savedOf(sid);if(had){edit(had,false,done);return}const t=fromSid(sid);if(!t)return;t.zh="";t.src=sid;t.ss=full(sid);
+/* a free session has no day of its own: asked first, only a template to pick again, or a day of its own in the rotation */
+function saveFree(t,done){const S=p1Sheet(T("留下这次练的？","Keep this session?"),'<p class="u-m0 muted">'+sumOf(t)+'</p>',
+    '<button class="btn ghost recsave tplgo" type="button" data-one>'+T("只存成模板","Just a template")+'</button><button class="btn recsave tplgo" type="button" data-day>'+T("变成训练日","A training day")+'</button>');
+  S.q("[data-one]").addEventListener("click",()=>{SFX.tap();S.close();pickSlot(t,(i,occ)=>{if(occ){t.zh=occ.zh||"";drop(occ.id)}t.id="t"+Date.now().toString(36);t.s=i;list().push(t);lsSave();if(done)done(t)})});
+  S.q("[data-day]").addEventListener("click",()=>{SFX.tap();if(!addDay(t)){toast(T("五个训练日都满了","All five days are full"));return}S.close();okTick();renderAll();if(done)done(t)})}
+function saveFrom(sid,done){const had=savedOf(sid);if(had){edit(had,false,done);return}const t=fromSid(sid);if(!t)return;t.zh="";t.src=sid;t.ss=full(sid);if(t.kind==="free"){saveFree(t,done);return}
   pickSlot(t,(i,occ)=>{if(occ){t.zh=occ.zh||"";drop(occ.id)}t.id="t"+Date.now().toString(36);t.s=i;list().push(t);lsSave();askFollow(t,done)})}
 const keyHtml=(sid,cls,act)=>{const on=!!savedOf(sid);return '<button type="button" class="mini tplk'+(cls?" "+cls:"")+(on?" saved":"")+'" data-act="'+act+'" data-sid="'+sid+'" aria-label="'+(on?T("已存成训练模板","Saved as a template"):T("存成训练模板","Save as a template"))+'">'+TPL_ICON+'<i class="tplok" aria-hidden="true"></i></button>'};
 /* the saved ones in the starting-template panel: a row each (its day's colour, name, moves), a pen to edit it */
@@ -105,10 +110,7 @@ function rowsHtml(pick){const l=slots().filter(Boolean);if(!l.length)return "";
     +'<button type="button" class="mini" data-tedit="'+t.id+'" aria-label="'+T("改这个模板","Edit this template")+'">'+PEN+'</button>'
     +'<button type="button" class="mini" data-hold data-tgone="'+t.id+'" aria-label="'+T("长按：删掉这个模板","Hold: delete this template")+'">'+ICON.trash+'</button></span>').join("")+'</span>'}
 /* a template deleted (held): gone from the list; a day that followed it keeps its moves */
-function drop(id){const l=list(),i=l.findIndex(x=>x.id===id);if(i<0)return;l.splice(i,1);const pl=state.settings.plan;if(pl&&pl.days)pl.days.forEach(d=>{if(d.tpl===id)delete d.tpl});if(pl&&pl.lastTpl===id)delete pl.lastTpl;lsSave()}
-/* the template the training follows now: the one followed last, while its day still follows it */
-function current(){const pl=state.settings.plan;if(!pl||!pl.days)return null;const on=pl.days.filter(d=>d.tpl&&byId(d.tpl)).map(d=>d.tpl);
-  return on.includes(pl.lastTpl)?pl.lastTpl:on[on.length-1]||null}
+function drop(id){const l=list(),i=l.findIndex(x=>x.id===id);if(i<0)return;l.splice(i,1);const pl=state.settings.plan;if(pl&&pl.days)pl.days.forEach(d=>{if(d.tpl===id)delete d.tpl});lsSave()}
 const byId=id=>list().find(t=>t.id===id);
-window.TPL={icon:TPL_ICON,current,keyHtml,savedOf,differs,saveFrom,edit,apply,rowsHtml,byId,drop,name:nameOf};
+window.TPL={icon:TPL_ICON,keyHtml,savedOf,differs,saveFrom,edit,apply,rowsHtml,byId,drop,name:nameOf};
 })();

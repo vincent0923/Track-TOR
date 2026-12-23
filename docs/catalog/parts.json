@@ -107,6 +107,20 @@
    "sp-vol"
   ]
  },
+ "bowl": {
+  "zh": "训练日的碗",
+  "own": [
+   "bowl",
+   "bw*",
+   "mt",
+   "sel",
+   "over",
+   "lift",
+   "ask*",
+   "hask",
+   "fkg"
+  ]
+ },
  "thc": {
   "zh": "主题行",
   "own": [
@@ -125,11 +139,7 @@
    "pprice",
    "pn-*",
    "plannote",
-   "pdays",
-   "cdays",
-   "clist",
-   "cpick",
-   "crow"
+   "pdays"
   ]
  },
  "cal": {
@@ -592,9 +602,7 @@
   "own": [
    "badge",
    "bi",
-   "shopc",
    "bp",
-   "shopart",
    "coinchip"
   ],
   "screen": true

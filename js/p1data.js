@@ -82,7 +82,7 @@ function nextOf(kind){const l=lastDoneOf(kind).day;return PROGRAM.filter(p=>p.ki
 function firstOpen(except){const ks=(typeof planKinds==="function"?planKinds():["push","pull"]).filter(k=>k!==except);
   const c=ks.map(k=>({k,n:nextOf(k),l:lastDoneOf(k)})).filter(x=>x.n);if(!c.length)return null;
   c.sort((a,b)=>a.l.date<b.l.date?-1:a.l.date>b.l.date?1:a.l.day-b.l.day);return c[0].n}
-function setsOf(sid){const s=state.sessions[sid];const p=BYID[sid];
+function setsOf(sid){const s=state.sessions[sid];const p=BYID[sid];if(!p)return [];
   return p.ex.map(e=>{const a=s&&s.sets&&s.sets[e.id];return a?a.map(x=>({v:+x.v,d:!!x.d})):Array.from({length:e.sets},()=>({v:e.target,d:false}))})}
 function dayMarks(){const m={};const add=(d,k)=>{(m[d]=m[d]||new Set()).add(k)};
   Object.entries(state.sessions).forEach(([sid,s])=>{if(s&&s.done&&s.date&&BYID[sid])add(s.date,BYID[sid].kind);

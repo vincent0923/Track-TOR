@@ -46,6 +46,7 @@ const ICON={info:'<i class="circ hdisc" aria-hidden="true"><svg viewBox="0 0 24 
   cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 .5 7.97"/><path d="M12 20v-8M9 15l3-3 3 3"/></svg>',
   table:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>',
   sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+  ai:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
   spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>',
   reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 4.1A8 8 0 1 1 4.7 8.6"/><path d="M13.6 1.4 10.6 4.1l3 2.9"/></svg>',
@@ -219,7 +220,10 @@ let heroOpen=false;
 /* the next session of each kind, least recently trained first; what comes after isn't planned until one is done */
 function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)})).filter(x=>x.n);
   ks.sort((a,b)=>a.l.date<b.l.date?-1:a.l.date>b.l.date?1:a.l.day-b.l.day);
-  return ks.map(x=>({p:x.n,lock:null}))}
+  const out=ks.map(x=>({p:x.n,lock:null}));
+  /* and always one with nothing planned: train whatever you like (js/bowls.js freeStart) */
+  if(!engFree()){const d=lastDoneOf("free").day+1,sid="free-"+pad(d);out.push({p:nextOf("free")||{sid,kind:"free",day:d,ex:[]},lock:null})}
+  return out}
 /* gesture marks beside a head that can be tapped to flip (turn to the next view) or swiped to slide (a stack) */
 /* two "follows the song's cover" switches: a dumbbell or a lit bulb, each with a small note */
 const ICON_NOTE=GLYPH.note("translate(12.6 11.4) scale(.48)");
@@ -266,20 +270,20 @@ function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)retur
     el.replaceWith(n);if(bind)bind(n);void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.transform=""},520)},180)}
 const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="10" height="15" rx=".5"/><path d="M12.5 4.5h3v15h-3" opacity=".6"/><path d="M15.5 4.5h3v15h-3" opacity=".38"/><path d="M18.5 4.5h3v15h-3" opacity=".2"/></svg>';
 function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i class="gflip" title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
-function heroCard(p,lock,cnt,at){const sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
+function heroCard(p,lock,cnt,at){const asks=!lock&&typeof engAsks==="function"?engAsks(p.kind).length:0,bare=!p.ex.length,sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
   return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'" style="--kc:var(--'+p.kind+')"><i class="glowring"></i>'
     /* top right: the ✨ explanation (before it is started, or on a locked one) and the start key */
-    +'<div class="htop">'+(lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.info+'</button>':'')+(lock?''
-      :(dn?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
+    +'<div class="htop">'+(asks&&!dn?'<button class="hwhy hask" data-act="hask" data-k="'+p.kind+'" aria-label="'+T('有 '+asks+' 个建议等你定',asks+' suggestions to decide')+'">'+ICON.ai+'<b class="n">'+asks+'</b></button>':p.kind==="free"?'':lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.info+'</button>':'')+(lock?''
+      :(dn||p.kind==="free"&&!bare?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
       +'<button class="hgo" data-act="start" data-hold data-sid="'+p.sid+'" aria-label="'+(dn?T('按住接着练','Hold to carry on'):T('按住开练','Hold to start'))+'">'+ICON.play+(dn?'<span>'+dn+'/'+tot+'</span>':'<i class="hgo-db" aria-hidden="true">'+ICON.dumbbell+'</i>')+'</button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
     +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,0)+'</p>'
     +'<h2><i class="kd" style="background:var(--'+p.kind+')"></i>'+LAB(p)+'</h2>'
-    +'<p class="meta">'+T(p.ex.length+' 个动作 · '+tot+' 组 · 约 '+Math.round(tot*1.6)+' 分钟',p.ex.length+' moves · '+tot+' sets · ~'+Math.round(tot*1.6)+' min')+'</p></div>'
-    +'<div class="exwrap" data-act="hopen"><div><ul class="exl">'+p.ex.map((e,i)=>'<li class="'+(sets[i].length&&sets[i].every(x=>x.d)?"dn":"")+'"><span>'+NS(e)+(engTempo(e)?' <i class="slow">'+T('慢速','Slow')+'</i>':'')+'</span><b>'+e.sets+' × '+e.target+(e.unit==="个"?"":" "+U(e.unit))+'</b></li>').join("")+'</ul>'
+    +'<p class="meta">'+(bare?T('想练什么就练什么','Whatever you like'):T(p.ex.length+' 个动作 · '+tot+' 组 · 约 '+Math.round(tot*1.6)+' 分钟',p.ex.length+' moves · '+tot+' sets · ~'+Math.round(tot*1.6)+' min'))+'</p></div>'
+    +'<div class="exwrap" data-act="hopen"><div><ul class="exl">'+p.ex.map((e,i)=>'<li class="'+(sets[i].length&&sets[i].every(x=>x.d)?"dn":"")+'"><span>'+NS(e)+(engTempo(e)?' <i class="slow">'+T('慢速','Slow')+'</i>':'')+'</span><b>'+e.sets+' × '+e.target+(e.unit==="个"?"":" "+U(e.unit))+kgTxt(e)+'</b></li>').join("")+'</ul>'
     +(lock?'<p class="lockline">'+ICON.lock+T('练完 '+LAB(lock)+' 解锁','Unlocks after '+LAB(lock))+'</p>':'')+'</div></div>'
     /* the fold sits under the card's moves, so the whole top (label, name, counts) is free to flip */
-    +'<button class="hchev hbot" type="button" data-act="hopen" aria-expanded="'+heroOpen+'" aria-label="'+(heroOpen?T('收起动作','Fold the moves'):T('展开全部动作','Show all moves'))+'">'+ICON.chev+'</button></section>'}
+    +(bare?'':'<button class="hchev hbot" type="button" data-act="hopen" aria-expanded="'+heroOpen+'" aria-label="'+(heroOpen?T('收起动作','Fold the moves'):T('展开全部动作','Show all moves'))+'">'+ICON.chev+'</button>')+'</section>'}
 /* free training that has settled into a pattern: offer, once, to keep it as a plan */
 function freeHintHtml(){const f=typeof freePattern==="function"&&freePattern();if(!f)return "";const n=f.groups.length,gn=g=>FREE_GROUP_NAME[g]?T(FREE_GROUP_NAME[g][0],FREE_GROUP_NAME[g][1]):g;
   return '<div class="freehint"><span class="sp">'+T('看起来你在练 '+["","一","二","三"][n]+' 分：','Looks like a '+n+'-day split: ')+'<b>'+f.groups.map(gs=>gs.map(gn).join(T("+","+"))).join(' · ')+'</b></span>'
@@ -338,6 +342,7 @@ function heroCloseStale(){staleMark();const now=Date.now();let n=0;
     const host=PROGRAM.map(q=>state.sessions[q.sid]).find(s2=>s2&&s2.done&&s2.date===d)||(state.dayx[d]=state.dayx[d]||{date:d,xs:null});
     const nDone=xs.reduce((a,it)=>a+it.sets.length,0);if(typeof inboxAdd==="function"&&nDone)inboxAdd({id:"stale:"+sid+":"+doc.st,k:"stale",kind:p.kind,day:p.day,n:nDone,d,free:typeof engFree==="function"&&engFree()});
     host.xs=host.xs||[];xs.forEach(it=>{const h=host.xs.find(y=>y.id===it.id);if(h)h.sets=h.sets.concat(it.sets);else host.xs.push(it)});
+    if(p.kind==="free"){freeDrop(sid);n++;continue}
     delete doc.xs;delete doc.feel;delete doc.edited;delete doc.lite;delete doc.st;delete doc.sd;doc.date=null;doc.sets={};
     p.ex.forEach(e=>{doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}))});n++}
   if(n){lsSave();if(typeof engPlanAll==="function")engPlanAll()}return n}
@@ -363,9 +368,9 @@ function renderTrainView(){heroCloseStale();const v=$("#v-train");v.innerHTML=fr
 /* what the engine planned: the next session of a kind (or of each kind), each exercise with its reason */
 /* ✨ on the card: one line on where the suggestion comes from, and the reasoning behind "i" (the sessions themselves are the deck) */
 function planSheet(){
-  openSheet('<div class="sh-h"><h3>'+T('建议练（可手动调整）','Suggested (adjust as you like)')+'</h3></div>'
-    +'<div class="planlead"><p class="muted">'+T('根据你前 2 次训练的表现建议，每练完一次重新算。','Suggested from how your last 2 sessions went; it updates after every session.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
-    +'<div class="theory" hidden>'+infoHtml("plan")+'</div>')}
+  openSheet('<div class="sh-h"><h3>'+T('为什么这样练','Why this plan')+'</h3></div>'
+    +'<div class="planlead"><p class="muted">'+T('照上次的练法；要改什么，先问你。','The same as last time; anything to change, you are asked first.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
+    +'<div class="theory" hidden>'+infoHtml("days")+infoHtml("plan")+'</div>')}
 /* the note that what lies ahead changed, read in a glance: one big sign and one short line. Done well, the next
    session steps up; struggled, it eases off and holds steady. The reasons stay behind ✨ on the card; tap to close,
    it goes by itself after a few seconds */
@@ -1265,7 +1270,6 @@ function coinSheet(shopFirst){if(window.themeOta)themeOta.check(true);const bs=c
       +'<div class="sp"><div class="row"><b class="sp">'+b.name+'</b><span class="n bp">'+(b.pts?'+'+fmt(b.pts):'0')+'</span></div><p class="muted">'+b.what+'</p>'
       +'<div class="bar" style="--c:'+(b.pts?'var(--ac)':'var(--muted)')+';height:6px;margin-top:6px"><i style="width:'+(pct*100)+'%"></i></div>'
       +'<p class="u-f12 u-mt4 muted n">'+(n==null?T('全部拿到','All earned'):T('现在 ','Now ')+b.have+' '+b.unit+T(' · 下一档 ',' · next at ')+n+' '+b.unit)+'</p></div></div>'}).join("");
-  const plans='<div class="shopc"><div class="u-art-plans shopart"></div><div class="sp"><b>'+T('大家写的训练模板','Templates by other users')+'</b><p class="muted">'+T('用户写的训练模板，审核后上架','Training templates written by users, reviewed before they go up')+'</p></div><span class="pill soon" aria-label="'+T('即将上线','Coming soon')+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9"/></svg></span></div>';
   openSheet('<div class="sh-h"><h3>G</h3></div>'
     +'<div class="u-mb16 u-ai-c row"><span class="coinbig">'+COIN+'</span><div class="sp"><div class="big">'+gShow(tot)+'</div></div>'
     +boxBtnHtml()+'</div>'
@@ -1273,7 +1277,6 @@ function coinSheet(shopFirst){if(window.themeOta)themeOta.check(true);const bs=c
       const look=th.fix||document.documentElement.dataset.mode||"light";
       return '<button class="thc'+(on?' on':'')+'" data-act="theme"'+(themeOwned(th.id)?'':' data-hold')+' data-id="'+th.id+'" aria-pressed="'+on+'">'+thStack(th,0,look)+'<b class="sp">'+T(th.zh,th.en)+'</b>'+(th.lamp?BULB:'')+(th.fix?'':SUNMOON)
         +(on?'<span class="thok on" aria-label="'+T('使用中','In use')+'">'+ICON.check+'</span>':own?'<span class="thok" aria-hidden="true"></span>':'<span class="pill'+(tot>=th.price?' ac':'')+'">'+COIN+' '+th.price+'</span>')+'</button>'}).join("")+'</div><div class="u-h18"></div>'
-    +'<p class="u-mb8 eyebrow">'+T('训练模板','Training templates')+'</p><div class="u-mb16 setlist">'+plans+'</div>'
     +'<p class="u-mb8 eyebrow">'+T('怎么拿','How to earn')+'</p><div class="setlist">'+rows+'</div>',1);
   holdOpen($("#sheet .coinbig"),openCheat);
   if(shopFirst)setTimeout(()=>{const el=document.getElementById("shop");if(el)el.scrollIntoView({block:"start"})},50)}
@@ -1452,8 +1455,7 @@ function lampTo(col,now){const de=document.documentElement,to=lampRGB(col);
 /* the current value at the right of a Settings row, seen without going in */
 const optVal=t=>t?'<b class="optv n">'+esc(t)+'</b>':'';
 function setVals(){const s=state.settings||{},pl=s.plan,on=(k,v)=>{try{return localStorage.getItem(k)===v}catch(e){return false}},g=[];
-  const tp=typeof TPL!=="undefined"&&TPL.current()&&TPL.byId(TPL.current()),id=pl&&pl.id||pl,p=typeof PRESETS!=="undefined"&&PRESETS.find(x=>x.id===id);
-  const plan=tp?TPL.name(tp):id==="custom"?T("自定义","Your own"):p?T(p.zh,p.en).split(/[：:]/)[0]:T("自由练","Free");
+  const ds=engFree()?[]:planKinds().map(k=>{const d=dayName(k);return T(d.zh,d.en||d.zh)}),plan=!ds.length?T("自由练","Free"):ds.length<3?ds.join(" · "):T(ds.length+" 天",ds.length+" days");
   if(s.w)g.push(s.w+" kg");if(s.z)g.push(s.z+" cm");if(!g.length&&s.fat)g.push("−"+s.fat+" kg");if(!g.length&&s.p)g.push(fmt(+s.p));
   const src=[[typeof readCorosToken==="function"&&readCorosToken(),BRAND.co],[typeof stravaOn==="function"&&stravaOn(),BRAND.strava],[IN_APP&&on("tracktor-hc","1"),BRAND.hc]].filter(x=>x[0]).map(x=>x[1]);
   const mu={sys:ICON.phonemusic,free:typeof SRC_I!=="undefined"&&SRC_I.radio,on:BRAND.sp}[typeof spMode==="function"?spMode():""];
@@ -1473,7 +1475,7 @@ function meSheet(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}ca
     +'<button class="opt" data-act="shop">'+ICON.palette+'<span class="sp">'+T('主题 · G 分商店','Themes · barGain store')+'</span><b class="u-f15 n">'+gShow(coinTotal())+' G</b>'+ICON.right+'</button>'
     +'<button class="opt" data-act="iconmenu"><img class="opt-ic" src="'+iconSrc()+'" alt=""><span class="sp">'+T('App 图标','App icon')+'</span>'+ICON.right+'</button>'
     +menu("fxmenu",ICON.sliders,T('圆角与特效','Corners & effects'))+'</div>'
-    +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.template,T("起步模板","Starting template"),V.plan)+'</div>'
+    +head(T('训练','Training'))+'<div class="setlist">'+row("p1:plan",ICON.template,T("训练日","Training days"),V.plan)+'</div>'
     +head(T('身体与目标','Body & goals'))+'<div class="setlist">'+row("p1:profile",ICON.user,T("个人资料","Profile"),V.profile)+row("p1:goals",ICON.target,T("目标","Goals"),V.goals)+'</div>'
     +head(T('饮食','Food'))+'<div class="setlist">'+menu("dietmenu",ICON.table,T("饮食记账","Food log"),V.diet)+'</div>'
     +head(T('健康数据','Health data'))+'<div class="setlist">'+row("p1:sources",ICON.pulse,T("数据来源","Data sources"),V.sources)+'</div>'
@@ -1722,8 +1724,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
       if(t){t.classList.remove("tpop");void t.offsetWidth;t.classList.add("tpop")}},away?280:0)}
   else if(a==="dietnow"){dietGrp=0;fsReset("diet")}
   else if(a==="calsel"){calSel=calSel===b.dataset.d?null:b.dataset.d;SFX.tap();fsRender("cal")}
-  else if(a==="start")(typeof readyStart==="function"?readyStart:startRun)(b.dataset.sid);
-  else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
+  else if(a==="start"){const sid=b.dataset.sid,go=()=>(typeof readyStart==="function"?readyStart:startRun)(sid);if(!BYID[sid])freeStart(sid);else if(engStarted(state.sessions[sid]))go();else askDay(BYID[sid].kind,go)}
+  else if(a==="hask"){SFX.tap();askDay(b.dataset.k)}
+  else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p.kind==="free"?freeDrop(sid):p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
@@ -1732,7 +1735,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="theory"){infoFlip(b,document.querySelector("#sheet .theory"))}
   else if(a==="why")planSheet();
   else if(a==="dshare")waitKey(b,()=>shareDay(b.dataset.d));
-  else if(a==="freekeep"){const f=freePattern();if(f&&window.p1Custom)p1Custom(f.groups.length,false,f.groups)}
+  else if(a==="freekeep"){const f=freePattern();if(f)pgOpen(()=>openBowls(false,f.groups))}
   else if(a==="freeoff"){const f=freePattern();if(f){state.settings.freeHintOff=f.id;lsSave();renderTrainView()}}
   else if(a==="box")openBox(b);
   else if(a==="theme"){const th=THEMES.find(x=>x.id===b.dataset.id);if(!th)return;

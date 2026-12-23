@@ -95,7 +95,7 @@
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active:where(.circ){--circ-press:scale(.96);--circ-press-shadow:inset 0 4px 8px rgba(60,52,38,.45),0 1px 0 rgba(255,255,255,.4)}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active:where(.mini){--mini-press:scale(.96);--mini-press-shadow:inset 0 4px 8px rgba(60,52,38,.45),0 1px 0 rgba(255,255,255,.4)}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active:where(.btn){--btn-press:scale(.96);--btn-press-shadow:inset 0 4px 8px rgba(60,52,38,.45),0 1px 0 rgba(255,255,255,.4)}
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.shopc,.badge){background:var(--bowl);border:0;box-shadow:var(--well-sh)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.badge){background:var(--bowl);border:0;box-shadow:var(--well-sh)}
 :root[data-theme="braun"][data-gloss][data-gloss] .opt{border-radius:999px}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:var(--bowl);box-shadow:var(--well-sh),inset 0 0 0 2px #F08F4C}
 :root[data-theme="braun"][data-gloss][data-gloss] .cal .dd b{border-radius:50%}
@@ -139,7 +139,7 @@
 /* the cream keys on the black training card (reset, template) keep their dark words */
 :root[data-theme="braun"][data-gloss][data-gloss] .hero.dark :is(.mini,.fsreset,.btn.ghost){--ink:#282622;--muted:#6E6A5E;color:var(--ink)}
 /* the only sunken panels are the black ones (and the day's training pill below); rows, fields and the segmented track lie flat */
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.shopc,.badge,.mask input,.mask select,.mask textarea){background:var(--sub);border:0;box-shadow:none}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.badge,.mask input,.mask select,.mask textarea){background:var(--sub);border:0;box-shadow:none}
 :root[data-theme="braun"][data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:var(--sub);box-shadow:inset 0 0 0 2px #F08F4C}
 :root[data-theme="braun"][data-gloss][data-gloss] .seg{--sg-bg:var(--sub);--sg-sh:none}
 /* the day's training pill stays sunken, tinted with that day's training colour (two kinds: one into the other) */
