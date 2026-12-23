@@ -1,12 +1,12 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
    Won from the blind box in the G shop (100 G a scratch), then switched in Effects.
    On iPod themes only the music player changes; the iPod's own training screen stays as it is.
-   Uses 23 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
+   Uses 28 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
 (function(){
   const MDF_BUY_ID = "fx:mdflow";
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
   const MDF_KEY = PREFIX + "mdflow";
-  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "himd", "crimson", "sailor", "butterfly", "emerald", "bronze", "obsidian", "gold", "violet", "teal", "skyline", "bridge", "dusk", "signal"];
+  const MD_DISCS = ["cobalt", "smoke", "amber", "clear", "mint", "sony80", "sonyes", "victor", "axia", "himd", "crimson", "sailor", "butterfly", "emerald", "bronze", "obsidian", "gold", "violet", "teal", "skyline", "bridge", "dusk", "signal", "tangerine", "lemon", "magenta", "scarlet", "lime"];
   /* the artwork is plain files (768 px shells, each with its own shutter), referenced only by rules under html.mdflow, so the
      phone reads them only once MDFlow is on */
   const MD_DIR = "img/mdflow/";
@@ -156,7 +156,7 @@
     return { h, s, l };
   }
 
-  /* Hue-first + neutral-regime + B&W-contrast color signatures for all 20 MiniDisc shells */
+  /* Hue-first + neutral-regime + B&W-contrast color signatures for all the MiniDisc shells */
   const MD_PAL = {
     obsidian:  { neu: 1, h: 240, l: 11, s: .06, light: 0 },
     axia:      { neu: 1, h: 220, l: 22, s: .08, light: 0 },
@@ -180,7 +180,12 @@
     sailor:    { neu: 0, h: 335, l: 70, s: .36, light: 1 },
     skyline:   { neu: 0, h: 196, l: 55, s: .80, light: 1 },
     bridge:    { neu: 0, h: 64,  l: 55, s: .70, light: 1 },
-    dusk:      { neu: 0, h: 284, l: 28, s: .50, light: 0 }
+    dusk:      { neu: 0, h: 284, l: 28, s: .50, light: 0 },
+    tangerine: { neu: 0, h: 36,  l: 50, s: .85, light: 1 },
+    lemon:     { neu: 0, h: 52,  l: 52, s: .90, light: 1 },
+    magenta:   { neu: 0, h: 330, l: 52, s: .85, light: 1 },
+    scarlet:   { neu: 0, h: 4,   l: 40, s: .75, light: 0 },
+    lime:      { neu: 0, h: 98,  l: 42, s: .75, light: 1 }
   };
   const MD_ART_META = new Map();
   const MD_ART_PEND = new Map();

@@ -47,6 +47,11 @@
 .md-shell[data-md="gold"]{--md-info-bg:#281E0E;--md-rgb:40,30,14;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="violet"]{--md-info-bg:#1D102C;--md-rgb:29,16,44;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="teal"]{--md-info-bg:#0A2220;--md-rgb:10,34,32;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="tangerine"]{--md-info-bg:#2A1A08;--md-rgb:42,26,8;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="lemon"]{--md-info-bg:#28220A;--md-rgb:40,34,10;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="magenta"]{--md-info-bg:#2E0C1F;--md-rgb:46,12,31;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="scarlet"]{--md-info-bg:#280C0E;--md-rgb:40,12,14;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="lime"]{--md-info-bg:#12260A;--md-rgb:18,38,10;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 /* Optional randomized sliding shutter overlay (only rendered when mdMix toggle is ON) */
 .md-shut-img{
   position:absolute;
