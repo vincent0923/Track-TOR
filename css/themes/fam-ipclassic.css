@@ -34,6 +34,8 @@ html:root[data-theme="ipc"][data-mode="dark"] :is(.circ,.mini,.fsreset,.btn.ghos
 :root[data-theme="ipc"] body{background:none}
 :root[data-theme="ipc"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--store) center/cover no-repeat}
 :root[data-theme="ipc"] .focus{background:var(--store) center/cover no-repeat;background-color:var(--bg)}
+/* the finish page has no iPod on the stand: plain ground, or its words lie on the stand's dark slab */
+:root[data-theme="ipc"] #focus.focus:has(.fin){background:var(--bg)}
 :root[data-theme="ipc"] .ip-top .mini{--mini-bg:var(--ips);--mini-bg-size:initial}
 :root[data-theme="ipc"] .ip-top .f-lab{color:var(--ink);opacity:.75}
 /* the body: a polished steel edge, the face inset 0.4 mm inside it, the shadow it casts on the table */

@@ -5,12 +5,12 @@
 :root[data-theme="dyson"]{--fine:url(../../img/tex-0.webp);--glow:none;
   --bg:#EFDDD5;--page:radial-gradient(120% 70% at 20% -10%,#F8EAE4 0%,rgba(248,234,228,0) 60%),radial-gradient(90% 60% at 100% 100%,#E7CFC8 0%,rgba(231,207,200,0) 70%),#EDDBD3;
   --card:#F6EEE9;--mat:linear-gradient(176deg,#FBF5F1 0%,#F1E6E0 100%);--line:rgba(80,40,40,.07);--lit:inset 0 1px 0 rgba(255,255,255,.8);--sub:#EADDD7;--seg:#EADDD7;
-  --ink:#3A2828;--muted:#8F7671;--ac:#C46F6C;--on-ac:#fff;--ac-soft:rgba(196,111,108,.16);--ac-text:#A04E4C;--st1:rgba(196,111,108,.24);--st2:rgba(196,111,108,.6);
+  --ink:#3A2828;--muted:#8F7671;--ac:#C46F6C;--on-ac:#2E1010;--ac-soft:rgba(196,111,108,.16);--ac-text:#A04E4C;--st1:rgba(196,111,108,.24);--st2:rgba(196,111,108,.6);
   --push:#C46F6C;--pull:#7F7AAE;--third:#A08C86;--kpush:var(--push);--kpull:var(--pull);--kthird:var(--third);--good:#5E8F78;--bad:#C9524C;--sleep:#8C84C0;--dot:#E0584E;--dot2:#4C8FD6;
   --dark:#C46F6C;--dark-solid:#C46F6C;--dark-line:#8E4645;--track:rgba(255,255,255,.3);
   /* the head: a rose metal, darker at the rim, a soft sheen that follows the light */
   --metal:radial-gradient(120% 80% at var(--lx,30%) 0%,rgba(255,228,222,.55),rgba(255,228,222,0) 55%),linear-gradient(168deg,#EBB2AB 0%,#D58783 38%,#C06A67 70%,#9E4F4E 100%);
-  --metal-ink:#fff;--metal-sh:rgba(150,70,65,.42);--metal-edge:#8E4645;
+  --metal-ink:#2E1010;--metal-sh:rgba(150,70,65,.42);--metal-edge:#8E4645;
   /* the buttons: mauve anodised discs, spun rings, a dark rim, raised */
   --disc:repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.22) 0 .6px,rgba(60,30,50,.06) .6px 1.4px),radial-gradient(circle at 38% 28%,#E7DCE6 0%,#B3A3B6 50%,#7F6F86 100%);
   --disc-ink:#3A2840;--rim:#2E2228;--disc-edge:#6A5A70;
@@ -20,11 +20,11 @@
 :root[data-theme="dyson"][data-mode="dark"]{
   --bg:#141936;--page:radial-gradient(120% 70% at 15% -10%,#2A3266 0%,rgba(42,50,102,0) 60%),radial-gradient(90% 60% at 100% 100%,#1C2246 0%,rgba(28,34,70,0) 70%),#141936;
   --card:#262E5E;--mat:linear-gradient(176deg,#2E3770 0%,#232A57 100%);--line:rgba(255,255,255,.06);--lit:inset 0 1px 0 rgba(255,255,255,.12);--sub:#1D2449;--seg:#1D2449;
-  --ink:#EEF0FA;--muted:#A3A9CF;--ac:#D49A5E;--on-ac:#fff;--ac-soft:rgba(212,154,94,.18);--ac-text:#E9B57D;--st1:rgba(212,154,94,.26);--st2:rgba(212,154,94,.62);
+  --ink:#EEF0FA;--muted:#A3A9CF;--ac:#D49A5E;--on-ac:#2A1708;--ac-soft:rgba(212,154,94,.18);--ac-text:#E9B57D;--st1:rgba(212,154,94,.26);--st2:rgba(212,154,94,.62);
   --push:#D49A5E;--pull:#7EA6F0;--third:#9AA0C4;--good:#7FC7A0;--bad:#F07A6A;--sleep:#A7A0F0;
   --dark:#D49A5E;--dark-solid:#D49A5E;--dark-line:#8A5826;
   --metal:radial-gradient(120% 80% at var(--lx,30%) 0%,rgba(255,226,186,.5),rgba(255,226,186,0) 55%),linear-gradient(168deg,#DFA569 0%,#C4864A 36%,#A86A33 68%,#774319 100%);
-  --metal-ink:#fff;--metal-sh:rgba(0,0,0,.5);--metal-edge:#7A4A1E;
+  --metal-ink:#2A1708;--metal-sh:rgba(0,0,0,.5);--metal-edge:#7A4A1E;
   --disc:repeating-radial-gradient(circle at 50% 50%,rgba(255,240,220,.25) 0 .6px,rgba(80,40,10,.08) .6px 1.4px),radial-gradient(circle at 38% 28%,#F7DDBA 0%,#D29C62 50%,#8F5A2A 100%);
   --disc-ink:#2A1A0C;--rim:#0A0D1E;--disc-edge:#6A4220;
   --grille-bg:#C2864A;--grille-hole:#3A2410;--grille-lip:#F1C894;--throat:#0C1022;
@@ -73,8 +73,11 @@
 :root[data-theme="dyson"]:not([data-mode="dark"]) .goalcard{--ac:#FFE3DC}
 :root[data-theme="dyson"][data-mode="dark"] .goalcard{--ac:#FFF0DC}
 /* icons and text that were too close to the key or card under them (at least 3:1) */
-:root[data-theme="dyson"]:not([data-mode="dark"]) .dock{--dock-ink:#FFFFFF}
+:root[data-theme="dyson"]:not([data-mode="dark"]) .dock{--dock-ink:#2E1010;--dock-ink-on:#2E1010}
 :root[data-theme="dyson"][data-mode="dark"] .dock{--dock-ink:#3A2614;--dock-ink-on:#3A2614}
 :root[data-theme="dyson"][data-mode="dark"][data-mode][data-mode] .hgo.hgo.hgo{color:#3A2614;--btn-ic:#3A2614}
-:root[data-theme="dyson"][data-theme] .goalcard .ghead .eyebrow{color:#fff}
-:root[data-theme="dyson"] .goalcard .gnone{color:#fff}
+/* the goal card is metal: its words take the metal's own ink */
+:root[data-theme="dyson"][data-theme] .goalcard{color:var(--metal-ink);--ink:var(--metal-ink);--muted:var(--metal-ink);--on-dark:var(--metal-ink);--good:var(--metal-ink);--bad:var(--metal-ink)}
+:root[data-theme="dyson"][data-theme] .goalcard :is(.ghead .eyebrow,.gnone){color:var(--metal-ink)}
+/* notices are metal too */
+:root[data-theme="dyson"][data-mode="dark"] :is(.toast,.cheer){color:var(--metal-ink)}

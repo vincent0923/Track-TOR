@@ -1,0 +1,37 @@
+/* the screens the checks go through (tools/devices.mjs, tools/contrast.mjs) and how to get to each */
+/* each screen: a name and what to run in the page to get there (everything else is closed first) */
+export const SCREENS=[
+  ["训练页",'document.querySelector(\'.dock button[data-v="train"]\').click()'],
+  ["训练日",'p1OpenDay(today())'],
+  ["饮食页",'document.querySelector(\'.dock button[data-v="diet"]\').click()'],
+  ["饮食某天",'daySheet(today())'],
+  ["记饮食",'openDietEntryModal(today())'],
+  ["归档",'archSheet()'],
+  ["统计页",'document.querySelector(\'.dock button[data-v="prog"]\').click()'],
+  ["统计页（往下）",'scrollTo(0,document.body.scrollHeight)'],
+  ["热量盈缺大图",'metricSheet("dgap")'],
+  ["体重大图",'metricSheet("wt")'],
+  ["蛋白质大图",'metricSheet("prot")'],
+  ["估算",'document.querySelector(\'[data-act="eta"]\').click()'],
+  ["设定",'meSheet()'],
+  ["G 商店",'coinSheet(true)'],
+  ["App 图标",'iconSheet()'],
+  ["特效",'fxSheet()'],
+  ["饮食菜单",'dietSheet()'],
+  ["训练计划",'p1Open("plan")'],
+  ["个人资料",'p1Open("profile")'],
+  ["目标",'p1Open("goals")'],
+  ["蛋白质目标",'openProtein()'],
+  ["数据来源",'p1Open("sources")'],
+  ["高驰",'p1Open("coros")'],
+  ["饮食表格",'p1Open("table")'],
+  ["AI 记账",'p1Open("aifmt")'],
+  ["备份",'p1Open("backup")'],
+  ["报告",'p1Open("report")'],
+  ["看板",'openBoard()'],
+  ["音乐",'openMusic()'],
+  ["播放器",'SP.demo=false;SP.free=true;SP.st={title:"Blinding Lights",artist:"Artist",dur:200000,pos:1000,playing:true,vol:50};SP.at=Date.now();spPaint();spOpen()'],
+  ["盲盒",'openBox()'],
+  ["专注页",'const d=heroDeck()[0];startRun(d.sid||d.p.sid)']];
+/* close whatever is open */
+export const CLOSE='try{if(document.querySelector(".focus.on"))closeRun()}catch(e){}try{closeSheet(true)}catch(e){}document.querySelectorAll("body>.mask").forEach(m=>m.remove());scrollTo(0,0)';

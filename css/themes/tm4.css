@@ -59,7 +59,7 @@
 :root[data-theme="tm4"] .knobw .knob i{background:#fff;box-shadow:0 0 6px #fff,0 0 12px color-mix(in srgb,var(--lamp) 70%,#1F5FC0)}
 :root[data-theme="tm4"] .bricks{background:#0A2547;box-shadow:inset 0 3px 8px rgba(0,0,0,.7)}
 :root[data-theme="tm4"] .bks i{border-radius:2px;box-shadow:0 0 4px var(--c),0 0 10px color-mix(in srgb,var(--c) 50%,transparent)}
-:root[data-gloss][data-theme="tm4"]{--g-slab:linear-gradient(180deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.05) 58px,rgba(255,255,255,0) 59px);--g-rim:rgba(0,0,0,.6)}
+:root[data-gloss][data-theme="tm4"]{--g-slab:linear-gradient(180deg,rgba(255,255,255,.07) 0,rgba(255,255,255,.02) 58px,rgba(255,255,255,0) 59px);--g-rim:rgba(0,0,0,.6)}
 :root[data-gloss][data-theme="tm4"]{--g-dk:var(--card)}
 :root.glass[data-theme="tm4"][data-mode="dark"]{--gl-dock:#1E58A0;--gl-mp:#3E73AF}
 /* bars are stacked bricks *//* the tick: a big round arcade button */
@@ -74,3 +74,7 @@
 /* icons and text that were too close to the key or card under them (at least 3:1) */
 :root[data-theme="tm4"] .dock{--dock-ink:#CFE0F5}
 :root[data-theme="tm4"] .goalcard{--muted:#CFE0F5}
+/* cards, panels and keys a step deeper, with a fainter shine: the pale words read on them, up to the lit top edge */
+:root[data-theme="tm4"][data-gloss][data-gloss] :is(.card,.tile,.dark,.sheet .panel,.mask .sheet,.mini-pl){--gb:#1D5497}
+:root[data-theme="tm4"][data-gloss]{--g-key:linear-gradient(180deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,.04) 49%,rgba(255,255,255,0) 50.5%,rgba(0,0,0,.12) 100%)}
+:root[data-theme="tm4"][data-gloss][data-gloss] .dark:not(.hero){--g-slab:linear-gradient(180deg,rgba(255,255,255,.07) 0,rgba(255,255,255,.02) 58px,rgba(255,255,255,0) 59px)}

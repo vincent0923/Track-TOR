@@ -137,7 +137,7 @@
 :root[data-theme="braun"][data-gloss][data-gloss] .hero.dark{border-radius:24px}
 :root[data-theme="braun"][data-gloss][data-gloss] .card .bricks{--good:#A9C196;--bad:#FF9A5C}
 /* the cream keys on the black focus page keep their dark words */
-:root[data-theme="braun"][data-gloss][data-gloss] :is(.focus button:not(.tickb),.focus .fs-track i:not(.cur):not(.add)){--ink:#282622;--muted:#6E6A5E;color:var(--ink)}
+:root[data-theme="braun"][data-gloss][data-gloss] :is(.focus button:not(.tickb):not(.f-time),.focus .fs-track i:not(.cur):not(.add):not(.dn)){--ink:#282622;--muted:#6E6A5E;color:var(--ink)}
 /* the cream keys on the black training card (reset, template) keep their dark words */
 :root[data-theme="braun"][data-gloss][data-gloss] .hero.dark :is(.mini,.fsreset,.btn.ghost){--ink:#282622;--muted:#6E6A5E;color:var(--ink)}
 /* the only sunken panels are the black ones (and the day's training pill below); rows, fields and the segmented track lie flat */
@@ -151,3 +151,6 @@
 /* the i on the dark training and goal cards: a disc of the card's own black with a light i, so it melts into the
    card as it does in every other theme (not the light key of the page) */
 :root[data-theme="braun"] .dark .hdisc.circ:not(#x){--circ-bg:radial-gradient(circle at 45% 40%,#2E2C27 0%,#1F1E1A 100%);--circ-bg-size:initial;--circ-border:0;--circ-ink:#F2F0E8;--circ-shadow:0 0 0 1px rgba(255,255,255,.06);--circ-emb:none}
+/* the light cards on the dark focus page (the finish page's list, a record before its cover is drawn) bring their own dark words */
+:root[data-theme="braun"][data-gloss][data-gloss] .focus :is(.fbrief.fbrief,.cf-card:not(.art)){--ink:#282622;--muted:#6E6A5E;color:var(--ink)}
+:root[data-theme="braun"][data-gloss][data-gloss] .focus .fs-track i.dn,:root[data-theme="braun"][data-gloss][data-gloss] .focus .fs-track i.dn svg{color:#FFC294}

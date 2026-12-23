@@ -3,6 +3,8 @@
 
 /* the player: the shell, the screen, the set chips and the wheel */
 :root[data-ipod] .focus{grid-template-rows:auto 1fr 0;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+/* the finish page has a row of keys at the foot, which the iPod itself has no use for */
+:root[data-ipod] .focus:has(.fin){grid-template-rows:auto minmax(0,1fr) auto}
 .ip-top .f-lab{font-weight:600;color:var(--muted)}
 /* the reset key slot: no room taken while it is empty */
 .ip-rs{display:contents}
@@ -84,13 +86,13 @@
 
 /* iPod OS buttons: the main ones are the classic glossy highlight bar in the skin's colour (light top half, a hard
    line in the middle, white words pressed in); the small ones are the silver of the screen's title bar */
-:root[data-ipod]{--ipk:linear-gradient(180deg,color-mix(in srgb,var(--ac) 45%,#fff) 0%,color-mix(in srgb,var(--ac) 78%,#fff) 49%,var(--ac) 51%,color-mix(in srgb,var(--ac) 86%,#000) 100%);--ipk-rim:color-mix(in srgb,var(--ac) 65%,#000);
+:root[data-ipod]{--ipk-ink:var(--on-ac);--ipk:linear-gradient(180deg,color-mix(in srgb,var(--ac) 80%,#fff) 0%,color-mix(in srgb,var(--ac) 95%,#fff) 49%,var(--ac) 51%,color-mix(in srgb,var(--ac) 86%,#000) 100%);--ipk-rim:color-mix(in srgb,var(--ac) 65%,#000);
   --ips:linear-gradient(180deg,#FCFCFD 0%,#ECEEF1 49%,#DFE2E6 51%,#D2D6DB 100%);--ips-rim:#AEB3BA;--ips-ink:#2A2D31}
-html:root[data-ipod] :is(.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on){background:var(--ipk);color:#fff;border:1px solid var(--ipk-rim);text-shadow:0 -1px 0 rgba(0,0,0,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18)}
-html:root[data-ipod] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on):where(.btn){--btn-bg:var(--ipk);--btn-bg-size:initial;--btn-ink:#fff;--btn-border:1px solid var(--ipk-rim);--btn-emb:0 -1px 0 rgba(0,0,0,.3);--btn-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18);--btn-press-shadow:initial}
+html:root[data-ipod] :is(.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on){background:var(--ipk);color:var(--ipk-ink);border:1px solid var(--ipk-rim);text-shadow:var(--ipk-emb,0 -1px 0 rgba(0,0,0,.3));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18)}
+html:root[data-ipod] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.opt[aria-pressed="true"],.preset.on,.thc.on):where(.btn){--btn-bg:var(--ipk);--btn-bg-size:initial;--btn-ink:var(--ipk-ink);--btn-border:1px solid var(--ipk-rim);--btn-emb:var(--ipk-emb,0 -1px 0 rgba(0,0,0,.3));--btn-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18);--btn-press-shadow:initial}
 html:root[data-ipod] :is(.btn:not(.ghost),.hgo):where(.hgo) svg{filter:drop-shadow(0 -1px 0 rgba(0,0,0,.3))}
 html:root[data-ipod] :is(.btn:not(.ghost),.hgo):where(.btn){--btn-ic-filter:drop-shadow(0 -1px 0 rgba(0,0,0,.3))}
-:root[data-ipod] .dock{--dock-pc-bg:var(--ipk);--dock-pc-border:1px solid var(--ipk-rim);--dock-pc-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18);--dock-ink-on:#fff;--dock-emb-on:0 -1px 0 rgba(0,0,0,.3)}
+:root[data-ipod] .dock{--dock-pc-bg:var(--ipk);--dock-pc-border:1px solid var(--ipk-rim);--dock-pc-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.18);--dock-ink-on:var(--ipk-ink);--dock-emb-on:var(--ipk-emb,0 -1px 0 rgba(0,0,0,.3))}
 html:root[data-ipod] .modesw .kn{background:var(--ipk);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 1px var(--ipk-rim),0 1px 2px rgba(0,0,0,.2)}
 html:root[data-ipod] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(:not(.circ,.mini,.btn)){background:var(--ips);color:var(--ips-ink);border:1px solid var(--ips-rim);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(0,0,0,.12)}
 html:root[data-ipod] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw):where(.circ){--circ-bg:var(--ips);--circ-bg-size:initial;--circ-ink:var(--ips-ink);--circ-border:1px solid var(--ips-rim);--circ-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 2px rgba(0,0,0,.12);--circ-press-shadow:initial}
@@ -186,3 +188,6 @@ html:not([data-ipod]) .focus{padding-bottom:calc(92px + env(safe-area-inset-bott
 .ipod .ip-scr .f-sets.tight i:not(.cur):not(.add){flex:1 1 0;min-width:0;padding:0;overflow:hidden;white-space:nowrap}
 .ip-scr .f-sets.bare i:not(.cur):not(.add){font-size:0}
 .ip-scr .f-sets.bare i:not(.cur):not(.add) svg{display:none}
+/* the dark skins' lit keys are light: dark words, pressed in the other way (one ink, --on-ac) */
+:root[data-ipod][data-mode="dark"]{--ipk-emb:0 1px 0 rgba(255,255,255,.28)}
+html:root[data-ipod] .modesw svg{color:var(--ips-ink)}

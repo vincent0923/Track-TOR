@@ -47,7 +47,7 @@ h1,h2,h3,p{margin:0}
 /* surfaces */
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow),var(--lit);padding:16px;margin-bottom:16px;position:relative}
 .dark{background:var(--dark);border:1px solid var(--dark-line);border-radius:24px;box-shadow:var(--shadow);color:var(--on-dark,#fff);padding:16px;margin-bottom:16px;position:relative;overflow:hidden;
-  --muted:rgba(255,255,255,.55);--sub:rgba(255,255,255,.08)}
+  --muted:rgba(255,255,255,.72);--sub:rgba(255,255,255,.08)}
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--sub);white-space:nowrap}
 .pill.ac{background:var(--ac-soft);color:var(--ac-text)}
 /* the text on a tinted pill leans toward the ink so it stays readable on its own tint */
@@ -222,8 +222,8 @@ h1,h2,h3,p{margin:0}
 .fs-track i{flex:none}
 .f-sets i{min-width:44px;height:30px;padding:0 8px;border-radius:999px;display:grid;place-items:center;font:700 13px/1 var(--num);background:var(--sub);color:var(--muted);font-style:normal;transition:all .3s var(--ease)}
 .f-sets i.dn{background:var(--ac-soft);color:var(--ac-text);display:flex;gap:2px}
-.f-sets i.dn svg{width:13px;height:13px;color:var(--ac);flex:none}
-.f-sets i.add{min-width:30px;width:30px;padding:0;background:none;color:var(--muted);opacity:.55;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 40%,transparent);cursor:pointer}
+.f-sets i.dn svg{width:13px;height:13px;color:inherit;flex:none}
+.f-sets i.add{min-width:30px;width:30px;padding:0;background:none;color:var(--muted);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 40%,transparent);cursor:pointer}
 .f-sets i.add svg{width:12px;height:12px}
 .fs-track i[data-i]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* a held part that isn't a key (set chips, goal rings): it dips under the finger, then swells until the half second is up */
@@ -290,7 +290,7 @@ h1,h2,h3,p{margin:0}
   background:var(--dark-solid);color:var(--on-dark,#fff);border:1px solid var(--dark-line);padding:12px 20px 12px 16px;border-radius:24px;max-width:calc(100% - 32px);width:max-content;
   transition:opacity .35s ease,transform .35s var(--spring);pointer-events:none}
 .cheer.on{opacity:1;transform:translate(-50%,0)}
-.cheer>i{flex:none;width:24px;height:24px;color:var(--good);display:grid;place-items:center}
+.cheer>i{flex:none;width:24px;height:24px;color:inherit;display:grid;place-items:center}
 .cheer>i svg{width:24px;height:24px}
 .cheer b{display:block;font-size:15px;font-weight:600;line-height:1.3}
 .cheer small{display:block;font-size:12px;font-weight:500;line-height:1.3;margin-top:2px;color:var(--on-dark,#fff)}
@@ -312,6 +312,8 @@ h1,h2,h3,p{margin:0}
 .mask .sheet>h3,.mask .sheet>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 .mask .form-body{overflow-y:auto;display:grid;gap:12px;align-content:start}
 .mask .flabel{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+/* a field's hint: the grey words' colour, never the browser's own grey (unreadable on dark cards) */
+::placeholder{color:var(--muted);opacity:1}
 .mask input,.mask select,.mask textarea,.xnew input{font:inherit;font-size:17px;color:var(--ink);background:var(--sub);border:1.5px solid transparent;border-radius:16px;padding:12px 12px;width:100%;min-width:0;letter-spacing:0}
 .mask input[type=number]{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
 .mask input:focus,.xnew input:focus{outline:none;border-color:var(--ac);background:var(--card)}
@@ -648,7 +650,7 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 .modesw{position:relative;width:60px;height:36px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);flex:none;align-self:center}
 .modesw .kn{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:var(--ac);box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .45s var(--spring)}
 .modesw svg{position:absolute;top:9px;width:17px;height:17px;transition:opacity .3s}
-.modesw .moon{right:9px;color:#F5B83D}.modesw .sun{left:9px;color:#F5B83D;opacity:0}
+.modesw .moon{right:9px;color:var(--ink)}.modesw .sun{left:9px;color:#F5B83D;opacity:0}
 :root[data-mode="dark"] .modesw .kn{transform:translateX(24px)}
 :root[data-mode="dark"] .modesw .moon{opacity:0}:root[data-mode="dark"] .modesw .sun{opacity:1}
 /* theme cards in the G shop */
@@ -828,7 +830,7 @@ html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
 /* playlists inside the full player: a big pill under the controls opens a grid of covers */
 .sp-plbtn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 16px;--btn-radius:999px;--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);font-size:15px;--btn-weight:700;--btn-shadow:inset 0 0 0 1px var(--line);--btn-press-shadow:initial;--btn-move:transform .2s var(--spring)}
 .sp-plbtn:active{--btn-press:scale(.95)}
-.sp-plbtn svg{width:20px;height:20px}.sp-plbtn svg:last-child{width:16px;height:16px;color:var(--muted)}
+.sp-plbtn svg{width:20px;height:20px}.sp-plbtn svg:last-child{width:16px;height:16px}
 .sp-plf{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 4px}
 .sp-pill{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 8px;border-radius:999px;background:var(--card);color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line),0 2px 8px -4px rgba(0,0,0,.2)}
 .sp-pill svg{width:32px;height:32px}
@@ -1054,7 +1056,6 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .gcode.no{animation:gNo .35s}
 @keyframes gNo{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 /* a plan you haven't unlocked: a little dimmer, with its price beside the name */
-.preset.locked{opacity:.78}
 .preset .pprice{float:right;margin-left:8px;font-size:12px}
 /* changing skin: the old screen dissolves into the new one */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
@@ -1354,7 +1355,7 @@ div.tile:active{transform:none}
 .fr-grid.up.dn{-webkit-mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(transparent,#000 36px,#000 calc(100% - 36px),transparent)}
 /* a selected plan: whatever colour the skin fills it with, its smaller words and the day chips take the card's own
    ink, so they read on a dark or a bright fill alike */
-html:root .preset.on .muted{color:color-mix(in srgb,currentColor 80%,transparent)!important}
+html:root .preset.on .muted{color:inherit!important}
 html:root .preset.on .cdays .chip{background:color-mix(in srgb,currentColor 12%,transparent)!important;color:inherit!important;border:1px solid color-mix(in srgb,currentColor 45%,transparent)!important;box-shadow:none!important;text-shadow:none!important;opacity:1}
 html:root .preset.on .cdays .chip[aria-pressed="true"]{background:currentColor!important;border-color:currentColor!important}
 html:root .preset.on .cdays .chip[aria-pressed="true"] *,html:root .preset.on .cdays .chip[aria-pressed="true"]{-webkit-text-fill-color:oklch(from currentColor clamp(0,(.62 - l)*100,1) 0 0)}
@@ -1424,7 +1425,7 @@ html:root .preset.on .cdays .chip[aria-pressed="true"]>*{color:inherit}
 .hcard .hgo:active::after{opacity:.9}
 
 /* gesture marks: a small grey flip or slide sign beside a head that does that */
-.gst{display:inline-flex;gap:4px;margin-left:8px;vertical-align:-2px;color:var(--muted);opacity:.75}
+.gst{display:inline-flex;gap:4px;margin-left:8px;vertical-align:-2px;color:var(--muted)}
 .gst.gst i{display:inline-grid;width:14px;height:14px;border-radius:0;background:none}
 .gst svg{width:100%;height:100%;overflow:visible}
 .wk-h .gst{margin-left:8px;align-self:center}
@@ -1467,7 +1468,7 @@ input,textarea,[contenteditable],.selectable{-webkit-user-select:text;user-selec
 .smenu button{display:grid;place-items:center;width:48px;height:48px;border-radius:50%}
 .smenu button:active{background:var(--sub)}
 .smenu button svg{width:20px;height:20px}
-.smenu button.bad{color:var(--bad)}
+.smenu button.bad{color:color-mix(in srgb,var(--bad) 55%,var(--ink))}
 @media (prefers-reduced-motion: reduce){.smenu,.smenu-chip{transition:none}}
 /* the dock and its highlight are concentric: the dock's corner is the highlight's corner plus the 7px between them
    (a pill around a pill where the theme's keys are pills) */
