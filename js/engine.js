@@ -256,7 +256,7 @@ function engPlanAll(){const pid=()=>{const p=state.settings.plan;return typeof p
 /* only days the engine planned itself (doc.ex): a day without it still shows the fixed programme's old numbers (after
    restoring a file or picking a plan), which were never the user's plan and would make a letter of nothing */
 function engAhead(){const o={};PROGRAM.forEach(p=>{const s=state.sessions[p.sid];if(!s||!s.ex||s.done||engStarted(s))return;
-  o[p.sid]={kind:p.kind,day:p.day,ex:p.ex.map(e=>({id:e.id,z:(e.name||"").replace(/（.*）/,""),e:(e.en||e.name||"").replace(/\s*\(.*\)/,""),s:e.sets,t:e.target,tp:e.tempo?1:0,u:e.unit==="秒"?1:0,wz:e.why||"",we:e.whyEn||e.why||""}))}});return o}
+  o[p.sid]={kind:p.kind,day:p.day,ex:p.ex.map(e=>({id:e.id,z:mvAka(e.id)||(e.name||"").replace(/（.*）/,""),e:mvAka(e.id)||(e.en||e.name||"").replace(/\s*\(.*\)/,""),s:e.sets,t:e.target,tp:e.tempo?1:0,u:e.unit==="秒"?1:0,wz:e.why||"",we:e.whyEn||e.why||""}))}});return o}
 /* days of a kind past the one just planned, not started: an older version planned two ahead; drop those guesses */
 function engDropBeyond(kind,d){let n=0;PROGRAM.filter(q=>q.kind===kind&&q.day>d).forEach(q=>{const doc=state.sessions[q.sid];if(!doc||doc.done||engStarted(doc))return;
   delete state.sessions[q.sid];n++;const b=baseEx(q.sid);if(b)q.ex=b;else{PROGRAM.splice(PROGRAM.indexOf(q),1);delete BYID[q.sid]}});return n}

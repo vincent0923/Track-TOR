@@ -6,6 +6,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.25a] — 2026-12-23
+
+### 新增 / Added
+- ‹ **动作可以改名**：专注页长按唱片点铅笔、日历里点加练的动作名，打开的「编辑动作」顶上就是名字，改了按磁盘键存好；全 App 跟着换成新名字，做过的组和记录都不动，留空就变回原名。下面照样可以换成另一个动作。
+  **Rename a move**: the pencil on a record in the focus page, or a tap on an extra's name in the calendar, opens Edit the move with its name on top; the disk key saves it. The new name shows everywhere, sets and records stay as they are, and an empty name brings the first one back. Swapping it for another move is right below.
+
+### 改动 / Changed
+- ‹ **选动作的列表变短了**：最上面是最近加的三个，「练过的」和「常用」各先显示两个，点箭头展开全部。
+  **A shorter move list**: the three added lately come first; Done before and Common show two each, and an arrow opens the rest.
+
+---
+
 ## [v2.24a] — 2026-12-22
 
 ### 改动 / Changed

@@ -59,7 +59,7 @@ function planMoves(){const seen={},out=[];const add=e=>{if(e&&e.id&&!seen[e.id]&
   const c=moveSetCounts();out.forEach(m=>m.n=c[m.id]||0);out.sort((a,b)=>b.n-a.n);return out}
 const MAIN_UNITS=[["个","次","reps"],["秒","秒","s"],["分钟","分钟","min"],["km","km","km"],["kg","kg","kg"]];
 function mainBody(){const m=mainEx(),moves=planMoves(),cust=!!m.custom;
-  return '<div class="mainpick"><label class="flabel">'+T("主项","Main exercise")+'<select id="gmx">'+moves.map(x=>'<option value="'+esc(x.id)+'"'+(!cust&&x.id===m.id?' selected':'')+'>'+esc(T(x.zh,x.en||x.zh))+(x.n?T(' · 记了 '+x.n+' 组',' · '+x.n+' sets logged'):'')+'</option>').join("")
+  return '<div class="mainpick"><label class="flabel">'+T("主项","Main exercise")+'<select id="gmx">'+moves.map(x=>'<option value="'+esc(x.id)+'"'+(!cust&&x.id===m.id?' selected':'')+'>'+esc(mvT(x.id,x.zh,x.en))+(x.n?T(' · 记了 '+x.n+' 组',' · '+x.n+' sets logged'):'')+'</option>').join("")
     +'<option value="__c"'+(cust?' selected':'')+'>'+T("其他（自己写，手动记录）","Other (your own, logged by hand)")+'</option></select></label>'
     +'<div class="fgrid" id="gmc"'+(cust?'':' hidden')+'><label class="flabel">'+T("名字","Name")+'<input id="gmn" maxlength="20" value="'+esc(cust?m.zh:"")+'" placeholder="'+T("例如 跑步、游泳","e.g. Running, Swimming")+'"></label>'
     +'<label class="flabel">'+T("单位","Unit")+'<select id="gmu">'+MAIN_UNITS.map(([v,z,e])=>'<option value="'+v+'"'+(cust&&m.unit===v?' selected':'')+'>'+T(z,e)+'</option>').join("")+'</select></label></div>'
@@ -224,7 +224,7 @@ const planIds=ex=>planWork(ex).map(e=>e.id).sort().join();
    user's own version now, and picking that plan again would start it over */
 function planChanged(){const pl=st().plan;if(!pl||!pl.days||pl.id==="free"||!Object.values(state.sessions).some(s=>s&&s.done))return false;
   return planNow().some(n=>{const d=pl.days.find(x=>x.kind===n.kind);return !d||planIds(d.ex)!==planIds(n.ex)})}
-const planMvName=e=>{const z=(e.name||"").replace(/（.*）/,"");return T(z,(e.en||z).replace(/\s*\(.*\)/,""))};
+const planMvName=e=>{const z=(e.name||"").replace(/（.*）/,"");return mvT(e.id,z,(e.en||z).replace(/\s*\(.*\)/,""))};
 /* before a plan replaces the training: what each day has now against what it would have (+ added, − gone) */
 function planDiffHtml(nd){const now=planNow(),kinds=[...new Set(now.map(d=>d.kind).concat(nd.map(d=>d.kind)))];
   return kinds.map(k=>{const a=now.find(d=>d.kind===k),b=nd.find(d=>d.kind===k),A=a?a.ex:[],B=b?planWork(b.ex):[],ids=new Set(A.map(e=>e.id));
@@ -291,7 +291,7 @@ function openCustom(n,first,preset){const cur=st().plan,isC=cur&&cur.id==="custo
   /* a day's name in both languages: the one it has, or the default; a name typed in only replaces the current language's */
   const defZ=i=>same&&cur.days[i]?[cur.days[i].zh,cur.days[i].en||cur.days[i].zh]:n===1?["全身","Full body"]:[["A 日","Day A"],["B 日","Day B"],["C 日","Day C"]][i],defN=i=>T(...defZ(i));
   const unit=m=>m.unit==="个"?"":" "+U(m.unit),last=m=>m.got?T("上次 ","Last ")+m.got.length+"×"+Math.min(...m.got)+unit(m):"";
-  const row=m=>'<div class="crow"><span class="sp"><b>'+esc(T(m.name,m.en||m.name))+'</b><span class="muted">'+last(m)+'</span></span><span class="cpick">'
+  const row=m=>'<div class="crow"><span class="sp"><b>'+esc(mvT(m.id,m.name,m.en))+'</b><span class="muted">'+last(m)+'</span></span><span class="cpick">'
     +kinds.map((k,i)=>'<button type="button" data-mv="'+m.id+'" data-day="'+i+'" style="--kc:var(--k'+k+')" aria-pressed="'+pick[m.id].has(i)+'">'+"ABC"[i]+'</button>').join("")
     +'<button type="button" data-mv="'+m.id+'" data-day="-1" aria-pressed="'+!pick[m.id].size+'" aria-label="'+T("不练","Leave out")+'">–</button></span></div>';
   const S=sheet(T("自定义 · ","Your own · ")+T(n+" 日",n+(n>1?" days":" day")),'<div class="fgrid cnames">'+kinds.map((k,i)=>'<label class="flabel"><span><i class="kd" style="background:var(--k'+k+');display:inline-block;margin-right:6px"></i>'+"ABC"[i]+'</span><input data-cn="'+i+'" value="'+esc(defN(i))+'" maxlength="12"></label>').join("")+'</div>'

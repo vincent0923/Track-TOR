@@ -40,7 +40,7 @@ const following=t=>{const pl=state.settings.plan;return !!(pl&&pl.days&&pl.days.
 const MAX=3;
 function slots(){const l=list(),out=new Array(Math.max(MAX,l.length)).fill(null);l.forEach(t=>{if(t.s>=0&&t.s<out.length&&!out[t.s])out[t.s]=t;else t.s=null});
   l.forEach(t=>{if(t.s==null){const i=out.indexOf(null);if(i>=0){t.s=i;out[i]=t}}});return out}
-const sumOf=t=>work(t.ex).map(e=>esc(T(e.name,e.en||e.name))+" "+e.sets+"×"+e.target).join(T("、",", "));
+const sumOf=t=>work(t.ex).map(e=>esc(mvT(e.id,e.name,e.en))+" "+e.sets+"×"+e.target).join(T("、",", "));
 const rowBtn=(t,attr,on)=>'<button type="button" class="preset tpl'+(on?' on':'')+'" '+attr+'><b class="pdk"><i style="background:var(--k'+t.kind+')"></i>'+esc(nameOf(t))+'</b><span class="muted">'+sumOf(t)+'</span></button>';
 const key=n=>String(n||"").trim().toLowerCase();
 /* asked once a new one is saved, in a small panel of its own: train by it from the next session of its kind, or just
@@ -83,7 +83,7 @@ function edit(t0,isNew,done,slot,occ){const t=JSON.parse(JSON.stringify(t0));if(
   const check=()=>{const c=clash();warn.hidden=!c;if(c)warn.textContent=T("会换掉同名的「"+nameOf(c)+"」","Replaces “"+nameOf(c)+"”, which has this name");if(c)ok.setAttribute("data-hold","");else ok.removeAttribute("data-hold")};
   inp.addEventListener("input",check);check();
   const sed=(i,k,v,lab)=>'<span class="sed on"><button type="button" data-tv="'+i+'" data-k="'+k+'" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n" aria-label="'+lab+'">'+v+'</span><button type="button" data-tv="'+i+'" data-k="'+k+'" data-d="1" aria-label="'+T("加","More")+'">+</button></span>';
-  const paint=()=>{box.innerHTML=t.ex.map((e,i)=>'<div class="tplr"><div class="row"><b class="sp">'+esc(T(e.name,e.en||e.name))+'</b>'
+  const paint=()=>{box.innerHTML=t.ex.map((e,i)=>'<div class="tplr"><div class="row"><b class="sp">'+esc(mvT(e.id,e.name,e.en))+'</b>'
       +(work(t.ex).length>1||e.unit==="分钟"?'<button class="fsreset" type="button" data-hold data-tx="'+i+'" aria-label="'+T("长按：拿掉这个动作","Hold: take this move out")+'">'+ICON.x+'</button>':'')+'</div>'
       +(e.unit==="分钟"?'':'<div class="row tpls">'+sed(i,"sets",e.sets+T(" 组"," sets"),T("组数","Sets"))+'<span class="muted">×</span>'+sed(i,"target",e.target+u(e),T("每组","Each set"))+'</div>')+'</div>').join("")};
   paint();

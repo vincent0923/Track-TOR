@@ -186,12 +186,12 @@ function setMenu(ch,i){chipMenu(ch,[["reset",ICON.reset,T('重设这组','Reset 
     if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(a=>a.forEach(y=>{if(y.o>o)y.o--}))}
     x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();buzz(8);renderFocus(true)})}
 /* a move's record held (each focus style binds its own records): a menu of three keys, start the move over (its
-   planned sets and reps, every tick cleared), swap it for another move in the same place, or drop it with its sets
+   planned sets and reps, every tick cleared), edit it (a new name, or another move in the same place), or drop it with its sets
    (at least one move stays). The hold is the care. The record isn't lifted: its style draws it in place */
 function moveMenu(el,k){if(!run||run.finished||run.askFeel!=null||!run.p.ex[k])return;
-  chipMenu(el,[["reset",ICON.reset,T('重来这个动作','Start this move over')],["edit",ICON.pen,T('换一个动作','Swap the move')],["drop",ICON.trash,T('删掉这个动作','Drop this move'),1]],sm=>{
+  chipMenu(el,[["reset",ICON.reset,T('重来这个动作','Start this move over')],["edit",ICON.pen,T('编辑动作','Edit the move')],["drop",ICON.trash,T('删掉这个动作','Drop this move'),1]],sm=>{
     if(sm==="drop")dropRunMove(k);else if(sm==="reset")restartRunMove(k);
-    else if(sm==="edit"&&typeof movePick==="function"){const r=run;movePick(new Set(run.p.ex.map(e=>e.id)),mv=>{if(run===r&&!run.finished)swapRunMove(k,mv)},T('换一个动作','Swap the move'))}},1)}
+    else if(sm==="edit"&&typeof movePick==="function"){const r=run;movePick(new Set(run.p.ex.map(e=>e.id)),mv=>{if(run===r&&!run.finished)swapRunMove(k,mv)},T('编辑动作','Edit the move'),undefined,run.p.ex[k],()=>{if(run===r)renderFocus()})}},1)}
 /* a move whose sets or numbers differ from what the engine suggested (each kind shows a reset key for it) */
 function exChanged(i){const e=run.p.ex[i],a=run.sets[i];if(!e||!a)return false;const dn=a.filter(x=>x.d).length;
   return a.length!==Math.max(+e.sets||1,dn)||a.some(x=>!x.d&&+x.v!==+e.target)}

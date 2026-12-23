@@ -139,7 +139,13 @@ function appBars(col,dark){if(!IN_APP)return;try{const c=document.createElement(
 function pad(n){return String(n).padStart(2,"0")}
 let LANG="zh";try{LANG=localStorage.getItem(LS+"-lang")==="en"?"en":"zh"}catch(e){}   /* "zht" is Chinese shown in Traditional characters (js/hant.js) */
 const T=(zh,en)=>LANG==="en"?en:zh;
-const N=e=>T(e.name,e.en), NS=e=>T(e.name.replace(/（.*）/,""),e.en.replace(/\s*\(.*\)/,"")), NOTE=e=>T(e.note,e.noteEn);
+/* moves the user renamed (settings.mvname, {id: name}): a name to show in either language. What is logged keeps the name
+   it was logged with (records, plan, templates, progress file), so taking the name away brings the old one back */
+const mvAka=id=>{const a=state.settings&&state.settings.mvname,n=a&&a[id];return typeof n==="string"?n:""};
+const mvT=(id,zh,en)=>mvAka(id)||T(zh,en||zh);
+function mvRename(id,name){const s=state.settings,a=Object.assign({},s.mvname);if(name)a[id]=name;else delete a[id];if(Object.keys(a).length)s.mvname=a;else delete s.mvname}
+const N=e=>{const a=mvAka(e.id);if(!a)return T(e.name,e.en);const m=T(e.name,e.en||"").match(LANG==="en"?/\s*\(.*\)/:/（.*）/);return a+(m?m[0]:"")},
+  NS=e=>mvAka(e.id)||T(e.name.replace(/（.*）/,""),e.en.replace(/\s*\(.*\)/,"")), NOTE=e=>T(e.note,e.noteEn);
 const U=u=>T(u,{"个":"reps","秒":"s","分钟":"min"}[u]||u);
 /* a move's done sets on one line: 9·5·5·4; past 15 sets or 24 characters, "15 组 共 70" instead, so a record (panel,
    finish page, share picture) never runs off the edge */

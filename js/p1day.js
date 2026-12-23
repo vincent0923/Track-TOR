@@ -4,7 +4,7 @@
 (function(){
 const QUICK=[["pullup","引体向上","Pull-ups","个"],["pushup","俯卧撑","Push-ups","个"],["squat","深蹲","Squats","个"],["plank","平板支撑","Plank","秒"],["hang","悬吊","Dead hang","秒"]];
 const qOf=id=>QUICK.find(q=>q[0]===id);
-const xName=it=>{const q=qOf(it.id);return q?T(q[1],q[2]):T(it.name,it.en||(typeof engEnOf==="function"&&engEnOf(it.id))||it.name)};
+const xName=it=>{const a=mvAka(it.id);if(a)return a;const q=qOf(it.id);return q?T(q[1],q[2]):T(it.name,it.en||(typeof engEnOf==="function"&&engEnOf(it.id))||it.name)};
 /* an extra's name in each language, for code that keeps both (js/engine.js freeLog) */
 window.p1XZh=it=>{const q=qOf(it.id);return q?q[1]:it.name};
 window.p1XEn=it=>{const q=qOf(it.id);return q?q[2]:it.en||(typeof engEnOf==="function"&&engEnOf(it.id))||it.name};
@@ -46,27 +46,46 @@ function mvRecent(){try{const a=JSON.parse(localStorage.getItem(MV_RECENT)||"[]"
 function mvRemember(c){try{localStorage.setItem(MV_RECENT,JSON.stringify([c.slice(0,4)].concat(mvRecent().filter(x=>x[0]!==c[0])).slice(0,3)))}catch(e){}}
 /* have: moves already in (the session, the day's extras; a Map id → {name, en, unit}): listed with a small 「已有」 and picked they come back with
    have set, for the caller to add sets to that one rather than a second copy of it */
-function movePick(exclude,pick,title,have){title=title||T('加一个动作','Add a move');have=have||new Map();const seenN=new Set(),all0=xChoices(),rec=mvRecent().map(r=>{const c=all0.find(x=>x[0]===r[0]);return c?c.slice():[r[0],r[1],r[2],r[3],null,1]});
+/* the list when nothing is typed: the ones added lately (three at most), then two each of what's been done before and the
+   common ones; their headings open the rest (MP_FEW) */
+/* cur: the move being edited ({id, name, en}, the pencil of a move on the focus page, the ⌄ of a day's extra): a field on
+   top holds its name, and its disk key renames it everywhere (mvRename), sets kept; an empty name brings the first one
+   back; renamed() is called after. The list below swaps it for another move */
+const MP_FEW=2;
+function movePick(exclude,pick,title,have,cur,renamed){title=title||T('加一个动作','Add a move');have=have||new Map();const seenN=new Set(),all0=xChoices(),rec=mvRecent().map(r=>{const c=all0.find(x=>x[0]===r[0]);return c?c.slice():[r[0],r[1],r[2],r[3],null,1]});
   rec.forEach(c=>c[5]=2);const all=rec.concat(all0.filter(c=>!rec.some(r=>r[0]===c[0]))).filter(c=>!exclude.has(c[0])&&!seenN.has(T(c[1],c[2]))&&seenN.add(T(c[1],c[2]))),m=document.createElement("div");m.className="mask mpick-mask";
   /* each one already in shows once, as itself: another move of the same name gives way to it */
   have.forEach((v,id)=>{const n=T(v.name,v.en||v.name);for(let i=all.length-1;i>=0;i--)if(all[i][0]!==id&&T(all[i][1],all[i][2])===n)all.splice(i,1);
     if(!all.some(c=>c[0]===id))all.push([id,v.name,v.en||v.name,v.unit,null,1])});
-  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+title+'"><h3><span>'+title+'</span><button class="mini" type="button" data-x aria-label="'+T('关闭','Close')+'">'+CLOSE_ICON+'</button></h3>'
+  const cur0=cur?T(...(q=>q?[q[1],q[2]]:[String(cur.name||"").replace(/（.*）/,""),String(cur.en||cur.name||"").replace(/\s*\(.*\)/,"")])(qOf(cur.id))):"",curN=cur?mvAka(cur.id)||cur0:"";
+  m.innerHTML='<div class="sheet'+(cur?' mp-ed':'')+'" role="dialog" aria-modal="true" aria-label="'+title+'"><h3><span>'+title+'</span><button class="mini" type="button" data-x aria-label="'+T('关闭','Close')+'">'+CLOSE_ICON+'</button></h3>'
+    +(cur?'<div class="mp-nm"><p class="mp-h" id="mpNm">'+T('名字','Name')+'</p><div class="row"><input type="text" data-nm enterkeyhint="done" autocomplete="off" aria-labelledby="mpNm" placeholder="'+esc(cur0)+'" value="'+esc(curN)+'"><button class="mini mp-sv" type="button" data-sv aria-label="'+T('存好名字','Save the name')+'">'+SAVE_ICON+'</button></div><p class="mp-h">'+T('换成','Swap for')+'</p></div>':'')
     +'<div class="mp-q"><input type="search" data-mq maxlength="15" enterkeyhint="done" placeholder="'+T('搜索，或写一个新动作','Search, or name a new move')+'" aria-label="'+T('动作名字','Name of the move')+'"></div>'
     +'<div class="form-body mp-list" role="listbox"></div></div>';
-  document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove();sheetPull(m,close);
-  const lib=new Set(xLibrary().map(q=>q[0]));(typeof PRESETS!=="undefined"?PRESETS:[]).forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>lib.add(e.id))));const own=c=>!lib.has(c[0])&&!qOf(c[0])&&c[0]!=="stretch",nm=c=>T(c[1],c[2]),row=c=>'<div class="mp-rw"><button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+(have.has(c[0])?'<small class="mp-have">'+T('已有','Already in')+'</small>':'')+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>'
+  document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove(),open=new Set();if(cur)m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
+  /* one's own name keeps to nameCap's length, or to the length the move came with if that is longer */
+  if(cur){const f=m.querySelector("[data-nm]"),sv=m.querySelector("[data-sv]"),wide=[...cur0].reduce((w,c)=>w+(/[\u2e80-\u9fff]/.test(c)?2.4:1),0),val=()=>nameCap(f.value.trim(),Math.max(12,wide)),
+      same=()=>(val()||cur0)===curN,sync=()=>sv.classList.toggle("on",!same()),
+      save=()=>{if(same()){close();return}const v=val();mvRename(cur.id,v===cur0?"":v);lsSave();close();okTick();if(renamed)renamed()};
+    f.addEventListener("input",e=>{if(!e.isComposing){const c=nameCap(f.value,Math.max(12,wide));if(c!==f.value)f.value=c}sync()});
+    f.addEventListener("compositionend",()=>{f.value=nameCap(f.value,Math.max(12,wide));sync()});
+    f.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)save()});sv.addEventListener("click",save)}
+  const lib=new Set(xLibrary().map(q=>q[0]));(typeof PRESETS!=="undefined"?PRESETS:[]).forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>lib.add(e.id))));const own=c=>!lib.has(c[0])&&!qOf(c[0])&&c[0]!=="stretch",nm=c=>mvT(c[0],c[1],c[2]),row=c=>'<div class="mp-rw"><button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+(have.has(c[0])?'<small class="mp-have">'+T('已有','Already in')+'</small>':'')+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>'
     +(own(c)?'<button class="mini mp-del" data-del="'+esc(c[0])+'" data-hold aria-label="'+T('按住删掉这个动作','Hold to delete this move')+'">'+ICON.trash+'</button>':'')+'</div>';
   const paint=()=>{const q=inp.value.trim();let h="";
     if(!q){const R=all.filter(c=>c[5]===2),H=all.filter(c=>c[5]===1),C=all.filter(c=>!c[5]);
-      h=(R.length?'<p class="mp-h">'+T('最近加的','Added lately')+'</p>'+R.map(row).join(""):"")+(H.length?'<p class="mp-h">'+T('练过的','Done before')+'</p>'+H.map(row).join(""):"")+(C.length?'<p class="mp-h">'+T('常用','Common')+'</p>'+C.map(row).join(""):"")}
-    else{const hits=all.map(c=>[Math.max(xMatch(q,nm(c)),LANG==="en"?0:xMatch(q,c[2])*.5)+(c[5]?20:0),c]).filter(x=>x[0]>25).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+      /* two of each at first; the heading turns its arrow and shows the rest */
+      const grp=(k,t,L)=>{if(!L.length)return "";const more=L.length>MP_FEW,on=open.has(k);
+        return '<div class="mp-g" data-g="'+k+'">'+(more?'<button class="mp-h mp-more" type="button" data-more="'+k+'" aria-expanded="'+on+'"><span>'+t+'</span>'+ICON.chev+'</button>':'<p class="mp-h">'+t+'</p>')+(more&&!on?L.slice(0,MP_FEW):L).map(row).join("")+'</div>'};
+      h=(R.length?'<div class="mp-g"><p class="mp-h">'+T('最近加的','Added lately')+'</p>'+R.map(row).join("")+'</div>':"")+grp("h",T('练过的','Done before'),H)+grp("c",T('常用','Common'),C)}
+    else{const hits=all.map(c=>[Math.max(xMatch(q,nm(c)),mvAka(c[0])?xMatch(q,T(c[1],c[2])):0,LANG==="en"?0:xMatch(q,c[2])*.5)+(c[5]?20:0),c]).filter(x=>x[0]>25).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
       const exact=hits.some(c=>nm(c).toLowerCase()===q.toLowerCase());
       h=hits.map(row).join("")+(exact?"":'<div class="mp-new"><span class="sp">+ 「'+esc(q)+'」</span><button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>')}
     list.innerHTML=h};
   paint();inp.addEventListener("input",()=>{const c=nameCap(inp.value);if(c!==inp.value)inp.value=c;paint()});
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});
   m.addEventListener("click",e=>{if(e.target===m&&armed){close();return}
+    const mo=e.target.closest("[data-more]");if(mo){const k=mo.dataset.more,g=()=>list.querySelector('[data-g="'+k+'"]'),h0=g().offsetHeight,y=list.scrollTop;open.has(k)?open.delete(k):open.add(k);paint();list.scrollTop=y;growFrom(g(),h0);if(typeof SFX!=="undefined")SFX.tap();return}
     const dl=e.target.closest("[data-del]");if(dl){const id=dl.dataset.del,g=state.settings;g.mvgone=mvGone().concat([id]);const i=all.findIndex(c=>c[0]===id);if(i>=0)all.splice(i,1);
       if(typeof lsSave==="function")lsSave();if(typeof SFX!=="undefined")SFX.tap();paint();return}
     const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;
@@ -141,7 +160,7 @@ function dropSet(doc,id,i){const arr=doc.sets[id],x=arr[i];if(!x)return;arr.spli
 function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=new Set(items.map(i=>i.id));
   const moving=(editSid&&sessionsOn(d).some(p=>p.sid===editSid))||editX;
   const rows=items.map((it,k)=>{const unit=it.unit==="秒"?T(" 秒"," s"):"",v=pending[it.id]!=null?pending[it.id]:(lastVal(it.id)??(it.id==="pullup"?1:10));pending[it.id]=v;
-    return '<div class="xitem"><div class="row"><button type="button" class="sp xname" data-act="xren" data-k="'+k+'" aria-label="'+T('换动作','Change the move')+'"><b>'+esc(xName(it))+'</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>'+(moving&&it.sets.some(x=>x.d)?datePick("x",k,d):'')+'</div>'
+    return '<div class="xitem"><div class="row"><button type="button" class="sp xname" data-act="xren" data-k="'+k+'" aria-label="'+T('编辑动作','Edit the move')+'"><b>'+esc(xName(it))+'</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>'+(moving&&it.sets.some(x=>x.d)?datePick("x",k,d):'')+'</div>'
       +'<div class="xsets">'+it.sets.filter(x=>x.d).map((x,i)=>'<span class="pill ac xchip" tabindex="0" data-k="'+k+'" data-i="'+i+'" aria-label="'+T('长按：删掉这一组','Hold: delete this set')+'">'+x.v+unit+'</span>').join('')+'</div>'
       +'<div class="row xstep"><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="-1" aria-label="'+T('减','Less')+'">−</button><b class="n">'+v+'</b><button class="mini" data-act="xv" data-id="'+it.id+'" data-dv="1" aria-label="'+T('加','More')+'">+</button>'
       +'<span class="sp"></span><button class="pill ac xlog" data-act="xlog" data-k="'+k+'"'+(v>0?'':' disabled')+'>'+T('记一组','Log a set')+'</button></div></div>'}).join('');
@@ -197,7 +216,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="xren"){const doc=xDocFor(curDay,false),k=+b.dataset.k,it=doc&&doc.xs&&doc.xs[k],d=curDay;if(!it)return;
     const have=new Set(doc.xs.filter(x=>x!==it).map(i=>i.id));
     movePick(have,mv=>{if(curDay!==d||!doc.xs.includes(it))return;const old=it.id;it.id=mv.id;it.name=mv.name;it.unit=mv.unit;delete it.en;if(mv.en&&mv.en!==mv.name&&!qOf(mv.id))it.en=mv.en;
-      if(pending[old]!=null){pending[mv.id]=pending[old];delete pending[old]}if(typeof SFX!=="undefined")SFX.tap();changed()},T('换动作','Change the move'));return}
+      if(pending[old]!=null){pending[mv.id]=pending[old];delete pending[old]}if(typeof SFX!=="undefined")SFX.tap();changed()},T('编辑动作','Edit the move'),undefined,it,changed);return}
   if(a==="xpick"){const doc=xDocFor(curDay,false),have=new Map(((doc&&doc.xs)||[]).map(i=>[i.id,i])),d=curDay;
     /* one already there: not a second copy; its row is brought into view for the next set */
     movePick(new Set(),mv=>{if(curDay!==d)return;if(mv.have){const k=((xDocFor(d,false)||{}).xs||[]).findIndex(x=>x.id===mv.id);

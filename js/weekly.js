@@ -13,12 +13,12 @@ function weekFigures(from,to){const days=new Set();let n=0,sets=0;
   Object.values(state.dayx||{}).forEach(x=>{if(!x||!inW(x.date,from,to))return;let k=0;(x.xs||[]).forEach(it=>(it.sets||[]).forEach(z=>{if(z&&z.d)k++}));if(k){sets+=k;days.add(x.date)}});
   /* the main exercise: its personal best at the end of the week and at the end of the week before */
   const ms=mainSeries(),at=d=>{let v=null;ms.forEach(p=>{if(p.date<=d)v=p.y});return v},m=mainEx();
-  const main=at(to)!=null?{z:m.zh,e:m.en||m.zh,u:m.unit==="秒"?1:0,v:at(to),w:at(ymdAdd(from,-1))}:null;
+  const main=at(to)!=null?{z:mvAka(m.id)||m.zh,e:mvAka(m.id)||m.en||m.zh,u:m.unit==="秒"?1:0,v:at(to),w:at(ymdAdd(from,-1))}:null;
   /* new bests: a move's best set this week above every set of it before */
   const mv={};(typeof knownMoves==="function"?knownMoves():[]).forEach(x=>mv[x.id]=x);const pr=[];
   Object.keys(typeof moveSetCounts==="function"?moveSetCounts():{}).forEach(id=>{const x=mv[id];if(!x||id===m.id||x.unit==="分钟")return;
     let b=0,w=0;setsOfMove(id).forEach(([d,v])=>{if(inW(d,from,to))b=Math.max(b,v);else if(d<from)w=Math.max(w,v)});
-    if(w>0&&b>w)pr.push({z:x.name,e:x.en||x.name,u:x.unit==="秒"?1:0,v:b,w})});
+    if(w>0&&b>w)pr.push({z:mvAka(id)||x.name,e:mvAka(id)||x.en||x.name,u:x.unit==="秒"?1:0,v:b,w})});
   const g=gapSeries().filter(p=>inW(p.date,from,to)),gap=g.length?{s:g.reduce((a,p)=>a+p.y,0),n:g.length}:null;
   const pp=protSeries().filter(p=>inW(p.date,from,to)),prot=pp.length?{ok:pp.filter(p=>p.y>=Math.round(proteinNeed(p.date)||0)).length,n:pp.length}:null;
   const hv=(a,b)=>{const v=series("hrv").filter(p=>inW(p.date,a,b)).map(p=>p.y);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};

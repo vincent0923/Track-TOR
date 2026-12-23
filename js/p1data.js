@@ -46,7 +46,7 @@ function avg7(pts,n=7){return pts.map(p=>{const w=pts.filter(q=>q.x<=p.x&&q.x>p.
 const MAIN_DEF={id:"pullup",zh:"标准引体",en:"Strict pull-ups",unit:"个"};
 function mainEx(){const m=state.settings&&state.settings.mainEx;return m&&m.id?m:MAIN_DEF}
 const isMain=e=>!!e&&e.id===mainEx().id;
-function mainName(){const m=mainEx();return T(m.zh,m.en||m.zh)}
+function mainName(){const m=mainEx();return mvT(m.id,m.zh,m.en)}
 function mainUnit(){const u=mainEx().unit;return typeof U==="function"?U(u):u}
 function mainManualOf(m){const id=mainEx().id;return id==="pullup"?m.pullups:(m.gm&&m.gm[id])}
 /* every ticked set of a move, [date, value, where], from sessions, their extras and extras on days without a session */
