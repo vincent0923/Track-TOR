@@ -72,26 +72,14 @@ function wxDrop(r,x,y){const big=Math.random()<.22;r=r||(big?4+Math.random()*3:1
    gather low on the glass, and there are fewer to draw */
 const WX_CAP=[23,33,43],WX_SLIDERS=[3,4,6],WX_RATE=[1.28,2.55,4.08];
 const wxY=(H,r)=>(r=r||Math.random)()<1/6?r()*H/2:H/2+r()*H/2;
-/* heavy rain: now and then a gust sweeps across from one side and blows the beads off, big ones bursting into small */
-function wxGust(dt,D){if(WX.lv<3){WX.gust=null;return}const now=performance.now();if(!WX.nextGust)WX.nextGust=now+8e3+Math.random()*10e3;
-  if(!WX.gust&&now>WX.nextGust){WX.gust={dir:Math.random()<.5?-1:1,x:0,v:WX.W*1.6};WX.gust.x=WX.gust.dir>0?-40:WX.W+40;WX.nextGust=now+9e3+Math.random()*12e3}
-  const G=WX.gust;if(!G)return;G.x+=G.dir*G.v*dt;
-  for(let i=D.length-1;i>=0;i--){const d=D[i];if(d.melt||d.blow||d.egg)continue;if(G.dir>0?d.x>G.x:d.x<G.x)continue;
-    if(Math.random()<.18)continue;                       // a few cling on
-    const sp=G.dir*(420+Math.random()*520);d.slide=false;d.blow=sp;d.trail=[];
-    if(d.r>3.4){const k=2+(Math.random()*2|0);for(let j=0;j<k;j++){const b=wxDrop(1+Math.random()*1.6,d.x+(Math.random()-.5)*d.r*2,d.y+(Math.random()-.5)*d.r*2);b.blow=sp*(.6+Math.random()*.7);b.lift=(Math.random()-.5)*160;D.push(b)}d.r*=.7;d.k=wxShape(d.r)}
-    d.lift=(Math.random()-.5)*120}
-  if(G.x<-80||G.x>WX.W+80)WX.gust=null}
-/* noNew: only the beads already on the glass live on (melted snow); no rain arrives and no gusts */
-function wxRain(dt,noNew){const lv=WX.lv-1,D=WX.drops,m=Math.hypot(WX.gx,WX.gy),ux=m>.05?WX.gx/m:0,uy=m>.05?WX.gy/m:1;if(!noNew){WX.acc+=dt*WX_RATE[lv];wxGust(dt,D)}
+/* noNew: only the beads already on the glass live on (melted snow); no rain arrives */
+function wxRain(dt,noNew){const lv=WX.lv-1,D=WX.drops,m=Math.hypot(WX.gx,WX.gy),ux=m>.05?WX.gx/m:0,uy=m>.05?WX.gy/m:1;if(!noNew){WX.acc+=dt*WX_RATE[lv]}
   while(!noNew&&WX.acc>=1){WX.acc-=1;const still=D.filter(d=>!d.slide&&!d.melt);
     if(still.length>=WX_CAP[lv]){const d=still[Math.random()*still.length|0];d.r=Math.min(9,Math.hypot(d.r,2.4));d.k=wxShape(d.r)}
     else{const n=wxDrop();const hit=still.find(d=>Math.hypot(d.x-n.x,d.y-n.y)<d.r+n.r);if(hit){hit.r=Math.min(9,Math.hypot(hit.r,n.r));hit.k=wxShape(hit.r);hit.life=0}else D.push(n)}}
   let sliders=D.filter(d=>d.slide).length;
   for(let i=D.length-1;i>=0;i--){const d=D[i];
     if(d.melt){d.melt+=dt*4;if(d.melt>=1)D.splice(i,1);continue}
-    if(d.blow){d.x+=d.blow*dt;d.y+=(d.lift||0)*dt+uy*30*dt;d.blow*=Math.pow(.12,dt);d.lift*=Math.pow(.2,dt);d.trail.push({x:d.x,y:d.y});if(d.trail.length>14)d.trail.shift();
-      if(Math.abs(d.blow)<30){d.blow=0;d.trail=[];d.life=0}if(d.x<-30||d.x>WX.W+30||d.y<-30||d.y>WX.H+30)D.splice(i,1);continue}
     if(!d.slide){d.life+=dt;if(d.egg?m>.25:d.r>4.6&&m>.3&&sliders<WX_SLIDERS[lv]&&Math.random()<dt*.9*m){d.slide=true;sliders++}
       if(d.life>d.max&&!d.egg){d.r-=dt*.25;if(d.r<.8)D.splice(i,1)}continue}
     if(m<.2){d.v*=.8;if(d.v<2){d.slide=false;d.life=0}continue}
@@ -106,7 +94,7 @@ function wxRain(dt,noNew){const lv=WX.lv-1,D=WX.drops,m=Math.hypot(WX.gx,WX.gy),
   if(WX.egg&&(!D.includes(WX.egg.d)||performance.now()-WX.egg.t>120e3))wxEggEnd()}
 /* the rain's hidden game, only while it really rains where the city is (a rain effect forced on in Settings never
    counts): a running bead that swallows two or more beads on its way down starts it. A faint bucket shows in one corner,
-   picked at random, and that bead no longer dries, stops for gusts or melts under a finger; tilt the phone to roll it
+   picked at random, and that bead no longer dries or melts under a finger; tilt the phone to roll it
    in for 500 G (settings.eggs: the days it was won, once a day; coinBadges). It's lost when the bead leaves the screen
    or after two minutes */
 const WX_BUCKET='<svg viewBox="0 0 24 24" fill="currentColor"><defs><mask id="wxeggm"><rect width="24" height="24" fill="#fff"/><rect x="3" y="10.6" width="18" height=".9" fill="#000"/><path d="M3.2 10.2C2.4 12.6 3.6 15 6.4 15.8Q12 17.6 17.6 15.8C20.4 15 21.6 12.6 20.8 10.2" fill="none" stroke="#000" stroke-width="2.6"/><rect x="9.2" y="14.2" width="5.6" height="2.8" rx="1.4" fill="#000"/></mask></defs>'
@@ -153,10 +141,10 @@ function wxFlakeSprite(dark){const dpr=WX.dpr||1,key=(dark?1:0)+"|"+dpr;if(WX._f
   const rg=g.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,"rgba(255,255,255,.95)");rg.addColorStop(1,"rgba(255,255,255,.25)");
   g.beginPath();g.arc(cx,cy,r,0,7);g.fillStyle=rg;g.fill();
   WX._fsp={key,cv};return cv}
-function wxDrawDrop(g,d,dark){const life=d.melt?1-d.melt:1;if(life<=0)return;const run=d.slide||!!d.blow;
+function wxDrawDrop(g,d,dark){const life=d.melt?1-d.melt:1;if(life<=0)return;const run=d.slide;
   if(run&&d.trail.length>2){g.save();g.lineCap="round";g.lineJoin="round";g.lineWidth=d.r*.75;g.strokeStyle=dark?"rgba(200,220,255,.07)":"rgba(80,100,130,.09)";
     g.beginPath();d.trail.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.stroke();g.restore()}
-  const ang=d.blow?Math.atan2((d.lift||0)*.3+20,d.blow)-Math.PI/2:run?Math.atan2(WX.gy,WX.gx)-Math.PI/2:Math.atan2(WX.gy||1,WX.gx)-Math.PI/2+(d.rot||0),r=d.r*(d.melt?1-d.melt*.6:1);
+  const ang=run?Math.atan2(WX.gy,WX.gx)-Math.PI/2:Math.atan2(WX.gy||1,WX.gx)-Math.PI/2+(d.rot||0),r=d.r*(d.melt?1-d.melt*.6:1);
   const sp=wxDropSprite(d,r,dark,run);
   g.save();g.globalAlpha=life;g.translate(d.x,d.y);g.rotate(ang);if(!run&&d.asp)g.scale(d.asp,1/Math.sqrt(d.asp));
   g.drawImage(sp.cv,-sp.ox,-sp.oy,sp.w,sp.h);
@@ -189,7 +177,7 @@ function wxTick(now){WX.raf=0;const busy=now<(WX.hold||0)||document.documentElem
   const dt=Math.min(.07,(now-WX.last)/1000);WX.last=now;const g=WX.ctx,dark=wxDark(),reduce=wxReduced();
   g.setTransform(WX.dpr,0,0,WX.dpr,0,0);
   if(WX.fx==="rain"){if(!reduce)wxRain(dt);else WX.drops.forEach(d=>{if(d.melt)d.melt=Math.min(1,d.melt+dt*4)});
-    const mov=d=>d.slide||d.blow||d.melt,still=WX.drops.filter(d=>!mov(d)),moving=WX.drops.filter(mov);
+    const mov=d=>d.slide||d.melt,still=WX.drops.filter(d=>!mov(d)),moving=WX.drops.filter(mov);
     /* resting layer: skip non-urgent redraws mid-swipe so GPU stays free for Cover Flow */
     if(!busy||WX.sSig==null){let sig=(dark?"d":"l")+still.length+":"+Math.round(Math.atan2(WX.gy||1,WX.gx)/.07);for(const d of still)sig+=","+(d.x|0)+(d.r*4|0);
       if(sig!==WX.sSig&&(now-(WX.sAt||0)>250||WX.sSig==null)){WX.sSig=sig;WX.sAt=now;const c=WX.cx;c.setTransform(WX.dpr,0,0,WX.dpr,0,0);c.clearRect(0,0,WX.W,WX.H);still.forEach(d=>wxDrawDrop(c,d,dark))}}
@@ -213,8 +201,7 @@ function wxTick(now){WX.raf=0;const busy=now<(WX.hold||0)||document.documentElem
   /* no motion wanted: draw once and stop */
   if(reduce&&!WX.drops.some(d=>d.melt>0&&d.melt<1)){WX.raf=0;return}
   wxSched(busy?30:0)}
-/* back on screen: the wait for a gust starts over, or one that came due while away would blow at once */
-document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0}else{WX.gust=null;WX.nextGust=0;wxRefresh(false)}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(WX.raf);clearTimeout(WX.tm);WX.raf=WX.tm=0}else{wxRefresh(false)}});
 
 /* weather icons, drawn for bG in the manner of Google's flat weather set (not its files): a yellow flower sun, a blue
    crescent moon, pale layered clouds, blue drops, grey snow stars, grey mist lines, a yellow bolt */
