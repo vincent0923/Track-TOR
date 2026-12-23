@@ -276,7 +276,7 @@ let spAlbArt="";
 /* the beat: each song's tempo and energy from ReccoBeats (free, no key; Spotify no longer gives new apps audio features),
    looked up by the Spotify track id; the moves then land on the song's beats, timed from where it is playing now */
 const SP_BPM={};
-async function spTempo(id){if(!id||SP_BPM[id]!==undefined)return SP_BPM[id];SP_BPM[id]=null;
+async function spTempo(id){if(!id||SP_BPM[id]!==undefined)return SP_BPM[id];if(/^sys:/.test(id))return SP_BPM[id]=null;/* the phone's player gives no Spotify id: nothing to look up */SP_BPM[id]=null;
   try{const r=await fetch("https://api.reccobeats.com/v1/audio-features?ids="+encodeURIComponent(id));if(r.ok){const j=await r.json(),f=(j.content||[])[0];if(f&&f.tempo>30)SP_BPM[id]={t:+f.tempo,e:+f.energy||.6}}}catch(e){}
   return SP_BPM[id]}
 function spBeat(){const de=document.documentElement,s=SP.st,b=s&&SP_BPM[s.id];if(!b){["--beat","--bd"].forEach(v=>de.style.removeProperty(v));delete de.dataset.amp;return}
