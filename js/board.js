@@ -139,20 +139,20 @@ const PDF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 /* the board's kinds (the export's, js/archive.js, without activity: it has no section here); kept in tracktor-p1-boardk */
 const BK=LS+"-p1-boardk",KINDS=["train","body","sleep","food"];
 const getK=()=>{try{const a=JSON.parse(localStorage.getItem(BK));if(Array.isArray(a)&&a.length)return a.filter(k=>KINDS.includes(k))}catch(e){}return KINDS.slice()};
-/* the panel: the picture in a square window that scrolls, then the range, the kinds as icon toggles, and the keys */
+/* the panel: the picture in a square window that scrolls, then the range, the kinds, a switch each, and the keys */
 function openBoard(){let n=getR(),ks=getK(),pv=privGet(),cv=null;
   const nm=k=>{const c=ARCH_CATS.find(x=>x[0]===k);return T(c[1],c[2])};
   openSheet('<div class="sh-h"><h3>'+T('看板','Board')+'</h3>'+SHWALL()+'<button class="mini bdpriv" type="button" data-bdp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button><button class="mini" type="button" data-bd="pdf" aria-label="PDF">'+PDF_IC+'</button><button class="mini" type="button" data-bd="share" aria-label="'+T('分享','Share')+'">'+ICON.share+'</button></div>'
     +'<div class="bdwrap"><img class="bdimg" alt="'+T('看板','Board')+'"></div>'
     +'<div class="seg bdseg" data-bdr>'+RANGES.map(([k,l])=>'<button type="button" data-n="'+k+'" aria-pressed="'+(k===n)+'">'+l+'</button>').join("")+'</div>'
-    +'<div class="seg bdseg bdkinds" data-bdk>'+KINDS.map(k=>'<button type="button" data-k="'+k+'" aria-pressed="'+ks.includes(k)+'" aria-label="'+nm(k)+'">'+ARCH_IC[k]()+'</button>').join("")+'</div>',1);
+    +'<div class="card setgrp u-mt12" data-bdk>'+KINDS.map(k=>'<button class="opt" type="button" data-k="'+k+'" role="switch" aria-checked="'+ks.includes(k)+'">'+ARCH_IC[k]()+'<span class="sp">'+nm(k)+'</span><span class="sw" aria-hidden="true"></span></button>').join("")+'</div>',1);
   const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
     $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
   $("#sheet [data-bdp]").addEventListener("click",e=>{pv=!pv;e.currentTarget.setAttribute("aria-pressed",String(pv));privSet(pv);buzz(8);paint()});
   /* at least one kind stays on */
-  $("#sheet [data-bdk]").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const on=b.getAttribute("aria-pressed")!=="true";
-    if(!on&&ks.length<2){buzz(20);return}b.setAttribute("aria-pressed",String(on));ks=KINDS.filter(k=>$('#sheet [data-k="'+k+'"]').getAttribute("aria-pressed")==="true");
+  $("#sheet [data-bdk]").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const on=b.getAttribute("aria-checked")!=="true";
+    if(!on&&ks.length<2){buzz(20);return}b.setAttribute("aria-checked",String(on));ks=KINDS.filter(k=>$('#sheet [data-k="'+k+'"]').getAttribute("aria-checked")==="true");
     try{localStorage.setItem(BK,JSON.stringify(ks))}catch(err){}buzz(8);paint()});
   const stamp=()=>{const o=new Date();return o.getFullYear()+pad(o.getMonth()+1)+pad(o.getDate())};
   $("#sheet").querySelectorAll("[data-bd]").forEach(b=>b.addEventListener("click",()=>waitKey(b,async()=>{buzz(10);const how=b.dataset.bd,nm=T("薄g看板","bG-board")+"-"+stamp();

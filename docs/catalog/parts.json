@@ -678,8 +678,7 @@
   "own": [
    "bdwrap",
    "bdimg",
-   "bdseg",
-   "bdkinds"
+   "bdseg"
   ],
   "screen": true
  },
