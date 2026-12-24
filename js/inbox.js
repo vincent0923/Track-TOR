@@ -32,11 +32,15 @@ function when(t){const d=new Date(t),s=ymd0(d),now=today();if(s===now)return hm(
 const whenFull=t=>{const d=new Date(t);return T(d.getFullYear()+"."+(d.getMonth()+1)+"."+d.getDate()+" 周"+WD[d.getDay()]+" "+hm(d),WD_EN[d.getDay()]+", "+MON_EN[d.getMonth()]+" "+d.getDate()+", "+d.getFullYear()+" "+hm(d))};
 function title(m){if(KX(m))return KX(m).title(m);if(m.k==="stale"){const n=LAB({kind:m.kind,day:m.day});return T(n+" 没练完",n+" unfinished")}
   if(m.k==="plan")return T("后面的训练调整了","Sessions ahead adjusted"); return ""}
-const fmSet=x=>x.s+" × "+x.t+(x.u?T(" 秒"," s"):"")+(x.tp?" · "+T("慢速","slow"):"");
-function planBody(m){return '<p>'+T('引擎按你最新的记录，重新排了后面还没练的训练：','The engine re-planned the sessions ahead from your latest records:')+'</p>'
-  +m.L.map(x=>'<p><b>'+LAB(x)+'</b></p><div class="setlist">'+x.ch.map(c=>'<div class="row"><span class="sp">'+esc(T(c.z,c.e))+'</span><b class="n">'
-    +(c.from?fmSet(c.from):'')+(c.from&&c.to?' → ':'')+(c.to?fmSet(c.to):(c.from?' → ':'')+T('去掉','dropped'))+'</b></div>'
-    +(c.to&&(c.to.wz||c.to.we)?'<p class="muted" style="font-size:12px;margin:0 0 8px">'+esc(T(c.to.wz,c.to.we))+'</p>':!c.to&&c.wz?'<p class="muted" style="font-size:12px;margin:0 0 8px">'+esc(T(c.wz,c.we))+'</p>':'')).join('')+'</div>').join('')}
+/* what changed in a move, each figure with its name, never "4 × 10" (docs/DESIGN.md): what stayed is there too, in grey */
+function chRows(c){const o=c.from,n=c.to,row=(l,a,b)=>'<div class="row'+(a===b?' muted':'')+'"><span class="sp">'+l+'</span><b class="n">'+(a==null||a===b?b:a+' → '+b)+'</b></div>',
+    x=o&&n&&!o.u===!n.u?o:null,amt=e=>e.t+(e.u?T(" 秒"," s"):T(" 个",""));
+  if(!n)return row(T("这次","This time"),null,T("去掉","Left out"));
+  return row(T("组数","Sets"),x&&x.s,n.s)+row(n.u?T("每组时间","Time a set"):T("每组个数","Reps a set"),x&&(x.t===n.t?amt(n):String(x.t)),amt(n))
+    +(n.tp||x&&x.tp?row(T("速度","Speed"),x&&(x.tp?T("慢速","Slow"):T("正常","Normal")),n.tp?T("慢速","Slow"):T("正常","Normal")):'')}
+function planBody(m){const L=m.L||[];return '<p>'+T('还没练的'+(L.length>1?'这几次':'这一次')+'，照你最近的记录调整了：','Not done yet, adjusted from your latest records:')+'</p>'
+  +L.map(x=>'<p><b>'+LAB(x)+'</b></p>'+x.ch.map(c=>{const wz=c.to?c.to.wz:c.wz,we=c.to?c.to.we:c.we;return '<div class="card lch"><b>'+esc(T(c.z,c.e))+'</b><div class="setlist">'+chRows(c)+'</div>'
+    +(wz||we?'<p class="muted">'+esc(T(wz,we))+'</p>':'')+'</div>'}).join('')).join('')}
 function body(m){if(KX(m))return KX(m).body(m);if(m.k==="plan")return planBody(m);if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),o=dateObj(m.d),md=(o.getMonth()+1)+"."+o.getDate(),
     mdEn=MON_EN[o.getMonth()]+" "+o.getDate(),rel=dayLabel(m.d),when=rel===md?md:rel+"（"+md+"）",whenEn=rel===md?mdEn:rel+" ("+mdEn+")";
   return '<p>'+T(when+'你没有练完'+name+'，但记录不会丢：练过的 '+m.n+' 组都记下了，算作 '+md+' 的加练。',whenEn+" you didn't finish "+name+", but nothing is lost: the "+m.n+" set"+(m.n>1?"s":"")+" you did are saved as extra practice on "+mdEn+".")+'</p>'

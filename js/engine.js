@@ -96,6 +96,24 @@ function engTempo(e){return e.tempo||(/慢速\s*3-1-1/.test(e.name||"")?"3-1-1":
 const engMin=a=>a.length?Math.min(...a):0;
 function engVerdict(h,lo,hi){const full=h.got.length>=h.planned&&h.got.length>0,mn=engMin(h.got);
   return {top:full&&mn>=hi,ok:full&&mn>=h.target,miss:!full||h.got.filter(v=>v<=h.target-2).length>=Math.ceil(h.planned/2)}}
+/* the best single set of a move (engBest) is not what every set of it can be: with several, each leaves a few in reserve
+   (Refalo et al. 2024: 1–2 in reserve grow muscle like failure; Willardson 2006: reps fall from set to set), 15–30% by
+   how many sets there are. Whoever does all their sets at a number has a best above it: they carry on from there */
+const engShare=n=>[1,1,.85,.8,.75][n]||.7;
+/* the best of the last 90 days (of all time with none), extras and hand-logged ones too; slow or loaded sets count on their own */
+function engBest(e){const tp=engTempo(e),kg=+e.kg||0,out=[];
+  if(tp||kg)engRefAll().forEach(p=>{const r=engResult(p,e.id);if(r&&r.tempo===tp&&r.kg===kg)r.got.forEach(v=>out.push([state.sessions[p.sid].date||"",v]))});
+  else{setsOfMove(e.id).forEach(x=>out.push(x));if(isMain(e))mainSeries().forEach(x=>out.push([x.date,x.y]))}
+  const cut=ymdAdd(today(),-90),near=out.filter(x=>String(x[0])>=cut);return (near.length?near:out).reduce((a,x)=>Math.max(a,+x[1]||0),0)}
+/* the most each of n sets should ask for after result h */
+function engCapOf(e,h,n){const ok=h.got.length>=h.planned&&h.got.length>0,mn=ok?engMin(h.got):0,st=e.unit==="秒"?5:1;
+  return Math.max(st,Math.floor(engShare(n)*Math.max(engBest(e),mn/engShare(h.got.length))/st+1e-6)*st,n<=h.got.length?mn:0)}
+/* a number not managed in every set, and at the best or far off, comes down to that; otherwise it stays */
+function engEase(e,h,n,t){const v=engVerdict(h,1,9999);if(n<2||v.ok||e.unit==="分钟"||!h.got.length)return t;const c=engCapOf(e,h,n);return t>c&&(v.miss||t>=engBest(e))?c:t}
+/* one more a set than the last time: at once while that is under the best, at the best or past it only after two sessions in
+   a row with every set done */
+function engMoreOk(e,H,t){const l=H[H.length-1],n=l.got.length,b=engBest(e);return n<2||t<b||H.length>1&&H.slice(-2).every(h=>engVerdict(h,1,9999).ok)}
+const engEaseWhy=(e,t)=>{const b=engBest(e),s=e.unit==="秒";return {why:"你最好的一组是 "+b+(s?" 秒":" 个")+"，不会每组都做得到，所以每组排 "+t+(s?" 秒":" 个")+"，留一点余力",whyEn:"Your best set is "+b+(s?" s":"")+"; not every set can be that, so each is "+t+(s?" s":"")+", with a little in reserve"}};
 function engHist(h){return h.got.length?h.got.join("·"):"没做"}
 /* plan one exercise from its history (oldest first); returns the new definition and why */
 function engPlanEx(e,H,inSession){
@@ -109,6 +127,7 @@ function engPlanEx(e,H,inSession){
      must not pull a move back below where its own history already is */
   if(last.target!=null&&+last.target>e.target){e=Object.assign({},e,{target:+last.target});n.target=e.target}
   const tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length,hist=engHist(last),histE=hist;
+  if(!last.sim){const c=engEase(e,last,e.sets,e.target);if(c<e.target){n.target=c;return Object.assign(n,engEaseWhy(e,c))}}
   /* at the top: first slow the lowering (3-1-1), then one more set, and only then a harder move, so a new move
      (decline push-ups, say) never turns up while the easier one still has room */
   const levelUp=()=>{const st=engCustom()?null:ENG_STEP[e.id];
@@ -131,6 +150,7 @@ function engPlanEx(e,H,inSession){
   if(lv.ok){
     /* within the range, one more rep (or 5 s) a set, from the fewest actually done */
     const t=Math.max(e.target,engMin(last.got))+step;
+    if(!last.sim&&!engMoreOk(e,H,t)){n.target=t-step;return say("上次 "+hist+"，再这样做到一次就往上加","Last time "+histE+": once more like that and it steps up")}
     if(t>hi){n.target=hi;return say("上次 "+hist+"，到顶了，再到顶一次就往上加","Last time "+histE+", at the top: once more and it steps up")}
     n.target=t;const u=e.unit==="秒"?" 秒":" 个";return say("上次 "+hist+"，下次每组 "+t+u,"Last time "+histE+": "+t+(e.unit==="秒"?" s":"")+" per set next")}
   if(misses>=2){const t=e.target-step;if(t<lo)return levelDown();n.target=t;return say("最近几次没达标（"+hist+"），下次每组 "+t+(e.unit==="秒"?" 秒":" 个"),"Missed recently ("+histE+"): "+t+" per set next")}
@@ -246,12 +266,20 @@ function freePattern(){if(!engFree())return null;const {days}=freeLog(),ds=Objec
    with the engine's reason for each; days that only now appear, and a change of plan, aren't letters */
 function engPlanAll(){const pid=()=>{const p=state.settings.plan;return typeof p==="string"?p:p&&(p.id||"custom")},p0=pid(),a=engAhead(),r=engPlanCore();
   if(pid()===p0&&typeof inboxAdd==="function"){const b=engAhead(),L=[];
-    Object.keys(b).forEach(sid=>{const A=a[sid],B=b[sid];if(!A)return;const ch=[],key=e=>[e.s,e.t,e.tp].join("|");
+    Object.keys(b).forEach(sid=>{const B=b[sid];let A=a[sid];
+      /* a day only now planned is a letter only for the numbers brought down (engEase), next to the last session's */
+      if(!A){const l=engRef(B.kind).pop(),ex=l?B.ex.filter(e=>e.wz&&engResult(l,e.id)):[];if(!engFree()&&ex.length)L.push({kind:B.kind,day:B.day,ch:ex.map(e=>{const r=engResult(l,e.id);return {z:e.z,e:e.e,from:{s:r.planned,t:r.target,u:e.u,tp:e.tp},to:e}})});return}
+      const ch=[],key=e=>[e.s,e.t,e.tp].join("|");
       B.ex.forEach((e,i)=>{const o=A.ex.find(x=>x.id===e.id)||(A.ex[i]&&!B.ex.some(y=>y.id===A.ex[i].id)?A.ex[i]:null);
         if(!o)ch.push({z:e.z,e:e.e,to:e});else if(o.id!==e.id||key(o)!==key(e))ch.push({z:o.id!==e.id?o.z+" → "+e.z:e.z,e:o.id!==e.id?o.e+" → "+e.e:e.e,from:o,to:e})});
       A.ex.forEach(o=>{if(B.ex.some(e=>e.id===o.id)||B.ex.some((e,i)=>A.ex[i]===o))return;const sk=engSkipped(engRef(B.kind),o.id);
         ch.push({z:o.z,e:o.e,from:o,wz:sk?"最近两次都没做，先拿掉":"",we:sk?"Skipped the last two times; left out for now":""})});
       if(ch.length)L.push({kind:B.kind,day:B.day,ch})});
+    /* a change with no reason of the engine's own is last time's result carried over: the letter says what was done then */
+    L.forEach(x=>{const l=engRef(x.kind).pop(),dn=l&&dayName(l.kind);if(l)x.ch.forEach(c=>{const g=c.to&&!c.to.wz&&engResult(l,c.to.id);if(!g||g.got.length!==c.to.s)return;
+      const n=g.got.length,v=setsTxt(g.got,c.to.u?"秒":"个"),same=g.got.every(y=>y===g.got[0]);
+      c.to.wz="上次（"+dn.zh+" D"+l.day+"）你做了 "+n+" 组，"+(same?"每组 "+g.got[0]+(c.to.u?" 秒":" 个"):"分别是 "+v+(c.to.u?" 秒":" 个"))+"，下次就从这里接着练";
+      c.to.we="Last time you did "+n+(n>1?" sets":" set")+(same?" of "+g.got[0]+(c.to.u?" s":""):": "+v+(c.to.u?" s":""))+", so the next one carries on from there"})});
     if(L.length)inboxAdd({id:"plan:"+Date.now(),k:"plan",L})}
   return r}
 /* the days not yet started, as the letter needs them: names and reasons in both languages, the figures bare */
@@ -297,11 +325,12 @@ function engRepeat(p,ai){const doc=state.sessions[p.sid];return p.ex.map(e=>{con
     const got=((doc.sets||{})[e.id]||[]).filter(x=>x.d).map(x=>+x.v||0).sort((a,b)=>a-b);if(!got.length)return n;
     const mid=got[Math.floor((got.length-1)/2)];n.sets=ai?Math.max(e.sets,got.length):got.length;
     /* a set ticked at 0 (nothing managed) is no target: the last one stands */
-    n.target=Math.max(1,ai?Math.max(+e.target||0,got[0]):mid||+e.target||1);return n})}
+    n.target=Math.max(1,ai?Math.max(+e.target||0,got[0]):mid||+e.target||1);
+    if(ai){const h=engResult(p,e.id),c=engEase(e,h,n.sets,n.target);if(c<n.target){n.target=c;Object.assign(n,engEaseWhy(e,c))}}return n})}
 function engNext(kind){const x=engNx()[kind];if(x&&x.sig===engSig(kind))return x.ex;
   const hist=engRef(kind),last=hist[hist.length-1],day=engDayOf(kind);
   const ex=day&&day.n!=null&&(!last||last.day<=day.n)?day.ex.map(e=>Object.assign({},e)):!last?engPlanSession(kind,hist,null,null):engRepeat(last,engAiOn(kind));
-  return ex.map(e=>({id:e.id,name:engName(Object.assign({},e,{tempo:engTempo(e)})).name,en:engName(Object.assign({},e,{tempo:engTempo(e)})).en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:engTempo(e),kg:e.kg||null}))}
+  return ex.map(e=>Object.assign({id:e.id,name:engName(Object.assign({},e,{tempo:engTempo(e)})).name,en:engName(Object.assign({},e,{tempo:engTempo(e)})).en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:engTempo(e),kg:e.kg||null},e.why?{why:e.why,whyEn:e.whyEn}:{}))}
 /* slower, a step at a time: seconds down, held, up; the slowest is 8 s a rep */
 const ENG_TEMPO=[null,"3-1-1","4-0-4"];
 const engTempoUp=t=>!t?"3-1-1":t==="4-0-4"?null:"4-0-4";
@@ -319,11 +348,13 @@ function engAsks(kind){if(engFree()||!engAiOn(kind)||!planKinds().includes(kind)
     if(!isMain(e)&&engSkipped(hist,e.id)){const H=[{got:[]}];add("drop",null);return {id:e.id,e,got:[],dir:-1,why:"最近没练它",whyEn:"Not done lately",opts}}
     const H=engMoveHist(e.id).filter(h=>h.tempo===tp&&h.kg===kg).slice(-ENG_LOOK),l=H[H.length-1];if(!l)return null;
     const V=H.map(h=>engVerdict(h,lo,hi)),lv=V[V.length-1],tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length;
-    const setUp=()=>{if(e.sets<ENG_SETS_MAX&&total<ENG_SESSION_MAX)add("set",{sets:e.sets+1})},slow=()=>{const t=e.unit!=="秒"&&!(MOVE_OF[e.id]&&MOVE_OF[e.id].quick)&&engTempoUp(tp);if(t)add("slow",{tempo:t,target:Math.max(lo===1?1:Math.min(lo,e.target),Math.round(e.target*.7))})},
+    const setUp=()=>{if(e.sets<ENG_SETS_MAX&&total<ENG_SESSION_MAX)add("set",{sets:e.sets+1,target:Math.min(e.target,engCapOf(e,l,e.sets+1))})},slow=()=>{const t=e.unit!=="秒"&&!(MOVE_OF[e.id]&&MOVE_OF[e.id].quick)&&engTempoUp(tp);if(t)add("slow",{tempo:t,target:Math.max(lo===1?1:Math.min(lo,e.target),Math.round(e.target*.7))})},
       heavy=()=>{if(kg&&kg+engKgStep(kg)<=KG_MAX)add("kg",{kg:kg+engKgStep(kg),target:Math.min(e.target,lo)})},hard=()=>{const s=ENG_STEP[e.id],n=s&&!isMain(e)&&ENG_LADDERS[s.li][s.i+1];if(n&&!have.has(n.id))add("hard",{id:n.id,name:n.name,en:n.en,tempo:null,note:null,noteEn:null,target:engRange0(Object.assign({},e,n))[0]+1})};
     if(deload){if(e.sets>1)add("less",{sets:Math.max(1,Math.round(e.sets*.6))});return out(-1,"连着两次好几个动作没达标","Several moves short, two times in a row")}
     if(tops>=2){heavy();if(e.id==="pullup"){setUp();slow()}else{slow();setUp()}hard();return out(1,"连着两次到顶","At the top two times in a row")}
-    if(lv.ok){if(e.target+step>hi)return null;add("rep",{target:e.target+step});setUp();slow();heavy();return out(1,"全做到了","All done")}
+    if(lv.ok){if(e.target+step>hi)return null;if(!engMoreOk(e,H,e.target+step))return null;add("rep",{target:e.target+step});setUp();slow();heavy();return out(1,"全做到了","All done")}
+    /* already brought down to what every set can be */
+    if(misses>=2&&e.target<l.target)return null;
     if(misses>=2){if(e.target-step>=Math.min(lo,e.target-step)&&e.target>step)add("rep-",{target:e.target-step});if(e.sets>1)add("set-",{sets:e.sets-1});if(kg>.5)add("kg-",{kg:Math.max(.5,kg-engKgStep(kg))});if(tp)add("fast",{tempo:null});return out(-1,"连着两次没达标","Short two times in a row")}
     return null}).filter(Boolean)}
 /* the user's answers: picks = {move id: an option or null (stay)}; only what was agreed changes */

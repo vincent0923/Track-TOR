@@ -295,7 +295,7 @@ function heroCard(p,lock,cnt,at){const asks=!lock&&typeof engAsks==="function"?e
     +'<div class="exwrap" data-act="hopen"><div><ul class="exl">'+p.ex.map((e,i)=>'<li class="'+(sets[i].length&&sets[i].every(x=>x.d)?"dn":"")+'"><span>'+NS(e)+(engTempo(e)?' <i class="slow">'+tpLab(engTempo(e))+'</i>':'')+'</span><b>'+e.sets+' × '+e.target+(e.unit==="个"?"":" "+U(e.unit))+kgTxt(e)+'</b></li>').join("")+'</ul>'
     +(lock?'<p class="lockline">'+ICON.lock+T('练完 '+LAB(lock)+' 解锁','Unlocks after '+LAB(lock))+'</p>':'')+'</div></div>'
     /* the fold sits under the card's moves, so the whole top (label, name, counts) is free to flip */
-    +(bare?'':'<button class="hchev hbot" type="button" data-act="hopen" aria-expanded="'+heroOpen+'" aria-label="'+(heroOpen?T('收起动作','Fold the moves'):T('展开全部动作','Show all moves'))+'">'+ICON.chev+'</button>')+'</section>'}
+    +(bare?'<i class="hbot" aria-hidden="true"></i>':'<button class="hchev hbot" type="button" data-act="hopen" aria-expanded="'+heroOpen+'" aria-label="'+(heroOpen?T('收起动作','Fold the moves'):T('展开全部动作','Show all moves'))+'">'+ICON.chev+'</button>')+'</section>'}
 /* free training that has settled into a pattern: offer, once, to keep it as a plan */
 function freeHintHtml(){const f=typeof freePattern==="function"&&freePattern();if(!f)return "";const n=f.groups.length,gn=g=>FREE_GROUP_NAME[g]?T(FREE_GROUP_NAME[g][0],FREE_GROUP_NAME[g][1]):g;
   return '<div class="freehint"><span class="sp">'+T('看起来你在练 '+["","一","二","三"][n]+' 分：','Looks like a '+n+'-day split: ')+'<b>'+f.groups.map(gs=>gs.map(gn).join(T("+","+"))).join(' · ')+'</b></span>'
@@ -313,10 +313,18 @@ function heroHtml(){const deck=heroDeck(),n=deck.length;
   return fsWrap("hero",heroCard(x.p,x.lock,n,heroI),0)}
 function heroPaint(){const host=fsHost("hero");if(!host)return null;const k=document.createElement("div");k.innerHTML=heroHtml();const nh=k.firstElementChild;host.replaceWith(nh);
   const top=nh.firstElementChild;if(top)top.classList.add("fs-top");return top}
+/* a page scrolled down whose content is about to get shorter keeps its length, so nothing on the screen moves; the empty
+   room under it goes once it's scrolled out of sight */
+function pageHold(v){if(!v||scrollY<=0)return;const y=scrollY,D=document.documentElement,all=D.scrollHeight,h=v.offsetHeight;v.style.minHeight=h+"px";
+  /* a height of its own no longer lets the last card's margin through: that goes into it */
+  const d=all-D.scrollHeight;if(d>0)v.style.minHeight=h+d+"px";if(scrollY!==y)scrollTo(0,y);if(v._hold)return;v._hold=1;
+  const free=()=>{const l=v.lastElementChild,r=l?v.getBoundingClientRect().bottom-l.getBoundingClientRect().bottom:0;
+    if(v.offsetHeight&&scrollY>0&&scrollY+innerHeight>document.documentElement.scrollHeight-r)return;v.style.minHeight="";v._hold=0;removeEventListener("scroll",free)};
+  addEventListener("scroll",free,{passive:true})}
 /* to: the index to turn to (default the next one) */
 function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2||heroFlip.busy)return;
   const D=FLIP_DIR;heroFlip.busy=true;sc._flip=1;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
-  setTimeout(()=>{heroI=to!=null?to:heroI+1;const nn=heroPaint();if(!nn){heroFlip.busy=false;return}animateRings(nn);
+  setTimeout(()=>{heroI=to!=null?to:heroI+1;const h0=host.offsetHeight;pageHold($("#v-train"));const nn=heroPaint();if(!nn){heroFlip.busy=false;return}growFrom(nn.parentNode,h0);animateRings(nn);
     nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";void nn.offsetWidth;
     nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";nn.style.transform="";heroFlip.busy=false},520)},180);
   heroBackLater()}

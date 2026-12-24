@@ -27,6 +27,10 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Adding or swapping a move** lists them like the training days do: done lately, custom, then by body part, each in its colour.
 
 ### 修好 / Fixed
+- ‹ **引擎不再把你的最好成绩排成每一组的目标**：组数越多，每组比峰值少得越多；全都做到了才往上加。
+  **The engine no longer asks for your best in every set**: the more sets, the further below it each one is, going up once all are done.
+- ‹ 「后面的训练调整了」这封信写清楚哪个是组数、哪个是个数，也说明为什么改。 / The letter about adjusted sessions names each figure and says why it changed.
+- ‹ 训练卡翻到自由练时，整页不再往下跳。 / Turning the training card to free training no longer makes the page jump.
 - ‹ 换掉已经达成的目标不再扣 500 G，新目标的进步照样庆祝。 / Moving on from a goal you reached no longer costs its 500 G, and progress on the new one is celebrated.
 - ‹ 全屏时切换 App，页面不再往下跳、顶上不再露出一条。 / In full screen, switching apps no longer pushes the page down.
 - ‹ 每个开关都有声音了。 / Every switch now has its sound.

@@ -491,7 +491,8 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .hchev svg{width:14px;height:14px}
 .hcard.open .hchev{transform:rotate(180deg)}
 /* folded: the first moves show and fade away downwards, inviting a tap; open: every move and the start button */
-.exwrap>div{overflow:hidden;max-height:72px;-webkit-mask-image:linear-gradient(#000 20%,transparent 100%);mask-image:linear-gradient(#000 20%,transparent 100%);transition:max-height .5s var(--spring)}
+/* folded, every day's card is the same height (free training too, with nothing listed), so turning them moves nothing */
+.exwrap>div{overflow:hidden;min-height:72px;max-height:72px;-webkit-mask-image:linear-gradient(#000 20%,transparent 100%);mask-image:linear-gradient(#000 20%,transparent 100%);transition:max-height .5s var(--spring)}
 .hcard.open .exwrap>div{max-height:640px;-webkit-mask-image:none;mask-image:none}
 .exwrap .exl{margin:12px 0 0}
 .planlead{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
@@ -1659,6 +1660,8 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .lbody{font-size:15px;line-height:1.55}
 .lbody p{margin:0 0 12px}
 .lbody .setlist{margin:0 0 12px}
+/* a move changed ahead (js/inbox.js chRows): its name, each figure with its name, why */
+.lch{display:grid;gap:8px;margin:0 0 12px;padding:16px}.lbody .lch .setlist{margin:0}.lbody .lch p{margin:0;font-size:13px}.lch .row.muted b{color:inherit;font-weight:500}
 /* the small player's cover (square, plain or as an MD cartridge, CD case or LP sleeve) sits a size smaller than the
    bar's height with room on its left, so it doesn't crowd the bar */
 .mini-pl .mp-art{width:44px;height:44px;margin-left:8px}
