@@ -1,47 +1,56 @@
 /* The training-day page (js/bowls.js): the moves by body part on the left, five bowls on the right (the one picked opens
-   up, the rest scroll), and the questions before the next session. Colours are the theme's own; a bowl's rim is its day's colour (--kc), a body part's heading
+   up, the rest scroll), and the questions before the next session. Colours are the theme's own; a picked bowl's rim is its day's colour (--kc), a body part's icon
    lies on its own (--pc) */
 .bwpg,.mpick-mask{--pdone:var(--good);--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
-.mask.pg.bwpg .form-body{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:0 var(--pgx) 56px}
-.bwtop{flex:none;display:flex;align-items:center;gap:8px;min-height:48px}
-.bwtop .btn.recsave{margin-left:auto}
-.bwtop .chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px}
-.bwtop .chip svg{width:20px;height:20px}
+.mask.pg.bwpg .form-body{display:flex;flex-direction:column;overflow:visible;padding:0 var(--pgx) calc(8px + env(safe-area-inset-bottom))}
+/* the header holds the page's keys, plain icons, and a line parts it from the two columns */
+.mask.pg.bwpg .pgt{display:grid;grid-template-columns:minmax(44px,1fr) auto 44px minmax(44px,1fr) 44px;gap:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.mask.pg.bwpg .pgt>:is(span,b):not(.sp){margin:0 0 0 44px}
+.bwk{justify-self:end;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
+.bwk svg{width:22px;height:22px}
+.bwk:active{scale:.92}
+.bwsv{color:var(--muted);transition:color .2s}
+.bwsv.on{color:var(--ac-text)}
 .bwgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;user-select:none;-webkit-user-select:none}
 .bwlib,.bwbowls{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
 .bwlib::-webkit-scrollbar,.bwbowls::-webkit-scrollbar,.bwl::-webkit-scrollbar{display:none}
-/* the bowls with the up / down keys above and under them, there only while there is more that way */
+/* an end with more fades out; over and under the bowls is a bare arrow, there only while there is more that way */
 .bwcol{position:relative;min-height:0;display:flex;flex-direction:column}
 .bwcol .bwbowls{flex:1}
+.bwlib{padding:8px 0}
 /* room for the picked bowl's glow, which the scroller would cut off */
-.mask .bwcol .bwbowls{margin:-8px -12px -8px 0;padding:8px 12px 8px 32px}
-.bwsc{position:absolute;z-index:2;top:calc(100% + 8px);left:calc((100% - 72px) / 2);width:44px;height:44px;display:grid;place-items:center;border-radius:999px;background:var(--sub);color:var(--ink);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
-.bwsc.up{top:auto;bottom:calc(100% + 8px);}
+.mask .bwcol .bwbowls{margin:0 -12px 32px 0;padding:8px 12px 8px 32px}
+.bwsc{position:absolute;z-index:2;bottom:-12px;left:calc(50% - 6px);width:44px;height:44px;display:grid;place-items:center;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.bwsc.up{bottom:auto;top:-8px}
 .bwsc.on{opacity:1;visibility:visible}
 .bwsc svg{width:24px;height:24px}
 .bwsc.up svg{transform:rotate(180deg)}
-.bwg{padding-bottom:4px}
-.bwh{display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:12px;background:color-mix(in srgb,var(--pc) 24%,var(--card));width:100%;min-height:44px;font-size:15px;font-weight:700;text-align:left;color:var(--ink)}
+/* a body part is one card: a heading with its icon on its colour, and its moves as plain rows */
+.bwg{margin-bottom:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.bwg:last-child{margin-bottom:0}
+.bwi{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--pc) 28%,var(--card))}
+.bwh{display:flex;align-items:center;gap:8px;padding:0 8px;width:100%;min-height:44px;font-size:15px;font-weight:700;text-align:left;color:var(--ink)}
 .bwh svg{flex:none;width:20px;height:20px}
-.bwh>svg:last-child{color:var(--ink);transition:transform .25s var(--ease)}
+.bwh>svg:last-child{width:16px;height:16px;color:var(--muted);transition:transform .25s var(--ease)}
 .bwh[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
-.bwts{display:grid;gap:4px;padding:4px 0}
+.bwts{display:grid;padding-left:12px}
+.bwts>*{border-top:1px solid var(--line)}
 .bwgr{flex:none;display:grid;place-items:center;align-self:stretch;width:20px;color:var(--muted);touch-action:none}
 .bwgr svg{width:16px;height:16px}
 /* in a bowl already: a tick, how many bowls at its top right */
 .bwin{flex:none;position:relative;width:24px;height:20px;color:var(--ac-text)}
 .bwin svg{position:absolute;left:0;bottom:0;width:16px;height:16px}
 .bwin b{position:absolute;right:0;top:-4px;font-size:12px;line-height:1;font-style:normal}
-.bwt{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere;min-height:44px;padding:8px 4px 8px 12px;border-radius:12px;background:var(--sub);color:var(--ink);font-size:13px;font-weight:600;text-align:left;touch-action:pan-y}
-.bwnew{display:grid;place-items:center;color:var(--muted);background:none;border:2px dashed var(--line)}
+.bwt{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere;min-height:44px;padding:8px 4px 8px 0;color:var(--ink);font-size:13px;font-weight:500;text-align:left;touch-action:pan-y}
+.bwnew{display:grid;place-items:center;padding:0 12px 0 0;color:var(--ac-text)}
 .bwnew svg{width:20px;height:20px}
 /* let go of, the bowls settle with whole ones in view (not while a move is dragged: that scrolls them itself) */
-.bwbowls{display:flex;flex-direction:column;gap:8px;scroll-snap-type:y mandatory;scroll-padding:8px 0}
+.bwbowls{display:flex;flex-direction:column;gap:8px;scroll-snap-type:y mandatory;scroll-padding:28px 0 16px}
 .bwbowls:is(.drag,.mv){scroll-snap-type:none}
 .bowl{scroll-snap-align:start}
-.bowl{flex:0 0 calc((100% - 16px) / 3);min-height:132px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-top:4px solid var(--kc);border-radius:8px 8px 24px 24px;transition:border-color .2s,scale .25s var(--spring)}
-.bowl.mt{border-style:dashed;border-top-style:solid}
-.bowl.sel{border-color:var(--kc);box-shadow:0 0 12px 2px color-mix(in srgb,var(--kc) 55%,transparent)}
+.bowl{flex:0 0 calc((100% - 16px) / 3);min-height:132px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px 12px 24px 24px;transition:border-color .2s,box-shadow .2s,scale .25s var(--spring)}
+.bowl.mt{border:1px dashed color-mix(in srgb,var(--ink) 24%,transparent)}
+.bowl.sel{border-color:var(--kc);box-shadow:0 0 0 1px var(--kc),0 0 12px color-mix(in srgb,var(--kc) 40%,transparent)}
 .bowl:not(.sel) .bwx{visibility:hidden}
 .bowl.over{border-color:var(--ac);scale:1.02}
 .bwar{display:none;position:absolute;right:100%;top:50%;width:28px;height:28px;margin:-12px 2px 0 0;color:color-mix(in oklch,var(--kc) 60%,var(--ink))}
@@ -57,14 +66,14 @@
 .bwn .kd{flex:none;background:var(--kc)}
 .bwn span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.2}
 .bwai{flex:none;min-width:44px;height:44px;padding:0 8px 0 0;display:grid;place-items:center}
-.bwai span{display:flex;align-items:center;gap:2px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line)}
+.bwai span{display:flex;align-items:center;gap:2px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted)}
 .bwai svg{width:12px;height:12px}
-.bwai[aria-checked="true"] span{color:var(--ink);background:var(--ac-soft);border-color:transparent}
+.bwai[aria-checked="true"] span{color:var(--ink);background:var(--ac-soft)}
 .bwai[aria-checked="false"] svg{opacity:.35}
 .bwl{flex:1;min-height:0;overflow:hidden auto;padding:0 0 12px 8px;scrollbar-width:none;border-radius:0 0 24px 24px}
 /* more above or below: that end of the list fades */
-.bwl:is(.more,.less){--ft:0px;--fb:0px;-webkit-mask-image:linear-gradient(#0000,#000 var(--ft),#000 calc(100% - var(--fb)),#0000);mask-image:linear-gradient(#0000,#000 var(--ft),#000 calc(100% - var(--fb)),#0000)}
-.bwl.more{--fb:40px}.bwl.less{--ft:24px}
+:is(.bwl,.bwlib,.bwbowls):is(.more,.less){--ft:0px;--fb:0px;-webkit-mask-image:linear-gradient(#0000,#000 var(--ft),#000 calc(100% - var(--fb)),#0000);mask-image:linear-gradient(#0000,#000 var(--ft),#000 calc(100% - var(--fb)),#0000)}
+.bwl.more{--fb:40px}.bwl.less{--ft:24px}.bwlib.more{--fb:40px}.bwlib.less{--ft:24px}.bwbowls.more{--fb:16px}.bwbowls.less{--ft:32px}
 .bwm{display:flex;align-items:center;touch-action:pan-y}
 .bwe{flex:1;min-width:0;display:grid;gap:2px;align-content:center;min-height:44px;padding:4px;color:var(--ink);text-align:left}
 .bwx{flex:none;width:44px;min-height:44px;display:grid;place-items:center;color:var(--muted)}
@@ -74,7 +83,7 @@
 .bwland{animation:bwland .9s var(--ease)}
 @keyframes bwland{0%,60%{background:var(--ac-soft)}100%{background:none}}
 .bwm b,.bwm span{overflow-wrap:anywhere}
-.bwm b{font-size:13px;font-weight:600}
+.bwm b{font-size:13px;font-weight:500}
 .bwm span{font-size:12px;color:var(--muted)}
 .bwm+.bwm{border-top:1px solid var(--line)}
 .lift,.bwm.air>*{visibility:hidden}
@@ -83,7 +92,7 @@
 .bwghost{position:fixed;left:0;top:0;z-index:90;display:grid;gap:2px;align-content:center;min-height:44px;margin:0;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600;text-align:left;pointer-events:none;box-sizing:border-box}
 .bwh .sp{min-width:0;overflow-wrap:anywhere}
 /* a narrow phone keeps the room for the words: the open group shows itself */
-@media(max-width:350px){.bwh>svg:last-child{display:none}.bwt{padding-left:8px}.bwh{gap:4px;padding:0 4px}.bwl{padding-left:4px}.mask .bwcol .bwbowls{padding-left:24px}.bwar,.bwar svg{width:24px;height:24px}.bwar{margin:-12px 0 0}}
+@media(max-width:350px){.bwh>svg:last-child{display:none}.bwts{padding-left:8px}.bwh{gap:4px;padding:0 4px}.bwl{padding-left:4px}.mask .bwcol .bwbowls{padding-left:24px}.bwar,.bwar svg{width:24px;height:24px}.bwar{margin:-12px 0 0}}
 .bwtp{display:grid;gap:8px}
 .bwed{display:grid;gap:12px}
 .bwed .row{min-height:44px;align-items:center}
@@ -95,7 +104,7 @@
 .askr p{margin:0;font-size:13px}
 .askk{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .mask .askk .chip{display:grid;gap:2px;height:auto;min-height:48px;padding:8px 16px;border-radius:16px;text-align:left;font-size:13px}
-.mask .askk .chip,.bwtop .chip,.mask .bwed .sed.on :is(.v,button){color:var(--ink)}
+.mask .askk .chip,.mask .bwed .sed.on :is(.v,button){color:var(--ink)}
 .askk .chip .n{font-size:12px}
 .hask{color:var(--ac-text)}
 .hask b{position:absolute;right:4px;top:4px;min-width:16px;height:16px;border-radius:999px;background:var(--ac);color:var(--on-ac,#fff);font-size:12px;line-height:16px;text-align:center}
@@ -106,3 +115,6 @@
 .bwtp .pdays{display:flex;flex-wrap:wrap;gap:4px 16px}
 .bwtp .pdays span{display:inline-flex;align-items:center;gap:8px}
 .bwtp .pdays i{margin:0}
+/* the move picker's rows, plain inside a part's card too */
+.mask .bwts .mp-rw{gap:0;margin:0}
+.mask .bwts .mp-row{background:none;box-shadow:none;border:0;border-radius:0;padding-left:0;font-weight:500}

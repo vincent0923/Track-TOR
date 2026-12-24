@@ -17,6 +17,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Widgets wear the cover's colours**, and the picker shows them as they really are; the 4×1 has larger play and next keys at the right.
 - ‹ **训练引擎说明**：点训练卡或训练日页的 i，一句话说清它做什么；想知道它怎么想的，展开看流程图。
   **About the training engine**: the i on the training card and the training days page says what it does in one line; open it up for a flow chart of how it thinks.
+- ‹ **训练日页清爽了**：键都收进标题栏、只留图标，动作排成一张张卡，两头渐隐。
+  **A calmer training days page**: its keys are plain icons in the header, moves sit in cards, and long lists fade at the ends.
 - ‹ **目标达成就请你换新的**：到 100% 当场弹出三个新目标，点一下就换；没理的话 12 小时后来信再问。
   **A goal reached asks for the next one**: three to pick from as it hits 100%; unanswered, a letter asks again 12 hours later.
 
