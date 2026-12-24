@@ -257,9 +257,23 @@ window.INFO_BUILT={
     "> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017); Helms et al., nutrition for contest preparation (JISSN, 2014); Schoenfeld & Aragon, \"How much protein can the body use in a single meal?\" (JISSN, 2018); USDA & HHS, Dietary Guidelines for Americans 2025–2030"
    ]
   },
+  "engine.short": {
+   "kind": "app",
+   "where": "训练页 › 训练卡 i、设定 › 训练日 › i（点开第一眼）",
+   "tags": [
+    "训练",
+    "自适应引擎"
+   ],
+   "zh": [
+    "训练引擎会根据你以前的训练记录，优化下一次训练日的内容，帮你日渐精进。"
+   ],
+   "en": [
+    "The training engine tunes your next training day from what you've done before, so you keep getting better."
+   ]
+  },
   "engine": {
    "kind": "sci",
-   "where": "训练页 › 训练卡 i、设定 › 训练日 › i（流程图下面的箭头）",
+   "where": "训练页 › 训练卡 i、设定 › 训练日 › i（流程图下面的箭头，第二层）",
    "tags": [
     "训练",
     "自适应引擎",

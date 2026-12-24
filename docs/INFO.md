@@ -3,7 +3,7 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 30 条（科普 12、操作说明 16、声明 2），107 个标签。
+共 31 条（科普 12、操作说明 17、声明 2），107 个标签。
 
 ## 标签
 
@@ -18,10 +18,10 @@
 - **#密码**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)、[cloud.setup.fb](#i-cloud-setup-fb)
 - **#体重**：[why.wt](#i-why-wt)、[eta](#i-eta)、[coros](#i-coros)、[hc](#i-hc)
 - **#同步**：[table](#i-table)、[coros](#i-coros)、[strava](#i-strava)、[hc](#i-hc)
+- **#训练**：[engine.short](#i-engine-short)、[engine](#i-engine)、[plan](#i-plan)、[few](#i-few)
 - **#HRV**：[why.hrv](#i-why-hrv)、[coros](#i-coros)、[hc](#i-hc)、[hrvlow](#i-hrvlow)
 - **#蛋白质**：[why.wt](#i-why-wt)、[why.prot](#i-why-prot)、[protein](#i-protein)
 - **#静息心率**：[why.rhr](#i-why-rhr)、[coros](#i-coros)、[hc](#i-hc)
-- **#训练**：[engine](#i-engine)、[plan](#i-plan)、[few](#i-few)
 - **#隐私备份**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)
 - **#增肌**：[why.prot](#i-why-prot)、[plan](#i-plan)、[protein](#i-protein)
 - **#Firebase**：[cloud.pin.same](#i-cloud-pin-same)、[cloud.fb](#i-cloud-fb)、[cloud.setup.fb](#i-cloud-setup-fb)
@@ -52,6 +52,7 @@
 - **#隐私**：[table](#i-table)、[cloud.setup](#i-cloud-setup)
 - **#有氧**：[why.hrv](#i-why-hrv)、[why.rhr](#i-why-rhr)
 - **#自动备份**：[cloud.gd](#i-cloud-gd)、[cloud.fb](#i-cloud-fb)
+- **#自适应引擎**：[engine.short](#i-engine-short)、[engine](#i-engine)
 - **#组数**：[engine](#i-engine)、[plan](#i-plan)
 - **#AI**：[report](#i-report)、[aifmt](#i-aifmt)
 - **#Google Drive**：[cloud.gd](#i-cloud-gd)、[cloud.setup](#i-cloud-setup)
@@ -107,7 +108,6 @@
 - **#运动**：[strava](#i-strava)
 - **#重量**：[plan](#i-plan)
 - **#主屏幕**：[icons](#i-icons)
-- **#自适应引擎**：[engine](#i-engine)
 - **#作息**：[why.sleep](#i-why-sleep)
 - **#App 图标**：[icons](#i-icons)
 - **#G**：[icons](#i-icons)
@@ -424,7 +424,7 @@ In healthy people, studies have found no harm from eating this much long term; i
 <a id="i-engine"></a>
 ### engine
 
-位置：训练页 › 训练卡 i、设定 › 训练日 › i（流程图下面的箭头）
+位置：训练页 › 训练卡 i、设定 › 训练日 › i（流程图下面的箭头，第二层）
 
 标签：#训练 #自适应引擎 #渐进超负荷 #留余力 #减量 #次数 #组数
 
@@ -650,6 +650,21 @@ HRV (heart rate variability) is the small variation between heartbeats. A night'
 ## 操作说明
 
 App 怎么用、数据怎么走，以 App 现在的设计为准，App 改了就跟着改。
+
+<a id="i-engine-short"></a>
+### engine.short
+
+位置：训练页 › 训练卡 i、设定 › 训练日 › i（点开第一眼）
+
+标签：#训练 #自适应引擎
+
+训练引擎会根据你以前的训练记录，优化下一次训练日的内容，帮你日渐精进。
+
+<details><summary>English</summary>
+
+The training engine tunes your next training day from what you've done before, so you keep getting better.
+
+</details>
 
 <a id="i-icons"></a>
 ### icons

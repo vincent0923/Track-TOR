@@ -1,4 +1,4 @@
-/* How the engine thinks, drawn (window.engFlow): the last session as bars, one question, three roads, and what each asks; then the
+/* What the i on the engine opens (window.engFlow): one sentence, and behind its arrow how it thinks, drawn: the last session as bars, one question, three roads, and what each asks; then the
    one thing it does by itself. As few words as the picture can do with; the reasoning and the sources (js/infodata.js
    "engine", "plan") stay behind the key at the bottom. Follows js/engine.js engAsks and engEase: change them together. */
 (function(){
@@ -9,7 +9,7 @@ const wires=(d,c)=>'<svg class="efw" viewBox="0 0 300 24" preserveAspectRatio="n
 const tag=(t,c)=>'<span class="eft '+c+'">'+t+'</span>';
 window.engFlow=function(){const down='<span class="efd" aria-hidden="true">'+ICON.chev+'</span>';
   const road=(c,pic,cap,out,t)=>'<div class="efr '+c+'">'+pic+'<span>'+cap+'</span>'+down+'<b>'+out+'</b>'+(t?'<span class="eftt">'+t.map(x=>tag(x,"")).join("")+'</span>':'')+'</div>';
-  return '<div class="efl">'
+  return '<div class="planlead efh"><div class="efh1">'+infoHtml("engine.short")+'</div><button class="mini more" type="button" data-efwhy aria-expanded="false" aria-label="'+T("它怎么想","How it thinks")+'">'+ICON.chev+'</button></div><div hidden><div class="efl">'
     +'<div class="efbox">'+bars([8,8,7,8],8,{n:1})+'<span>'+T("上次练的","Last time")+'</span></div>'+down
     +'<div class="efq">'+T("每组都做到了吗？","Did every set make it?")+'</div>'+wires(1)
     +'<div class="efrs">'
@@ -22,8 +22,8 @@ window.engFlow=function(){const down='<span class="efd" aria-hidden="true">'+ICO
     +'<div class="efpk"><div class="efbox">'+bars([10,8,7,6],10,{n:1})+'<span>'+T("最好 10 个，撑不到每组","Best is 10, not every set")+'</span></div><span class="efrt" aria-hidden="true">'+ICON.chev+'</span>'
       +'<div class="efbox efup">'+bars([7,7,7,7],10,{n:1,need:1})+'<span>'+T("每组改 7 个，留点力气","7 each, some left in you")+'</span></div></div>'
     +'<button class="mini more" type="button" data-efwhy aria-expanded="false" aria-label="'+T("为什么、出处","Why, and the sources")+'">'+ICON.chev+'</button></div>'
-    +'<div class="theory" hidden>'+infoHtml("engine")+infoHtml("plan")+'</div>'};
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-efwhy]");if(!b)return;const x=b.closest(".efl").nextElementSibling;infoFlip(b,x);
-  /* it opens below the fold: bring its start up */
-  if(!x.hidden)setTimeout(()=>b.scrollIntoView({behavior:"smooth",block:"start"}),60)});
+    +'<div class="theory" hidden>'+infoHtml("engine")+infoHtml("plan")+'</div></div>'};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-efwhy]");if(!b)return;const x=b.closest(".efl,.efh").nextElementSibling;infoFlip(b,x);
+  /* the text under the chart opens below the fold: bring its start up */
+  if(!x.hidden&&b.closest(".efl"))setTimeout(()=>b.scrollIntoView({behavior:"smooth",block:"start"}),60)});
 })();
