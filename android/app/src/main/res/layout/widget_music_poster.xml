@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the music widget that is one big cover, 4 × 4 (MusicWidgetPoster). The plain cover fills the whole card (w_full); a CD, an
+<!-- the music widget that is one big cover, three rows and more (MusicWidget.wide). The plain cover fills the whole card (w_full); a CD, an
      MD or a record, or a cover in a cell far from square, stands whole over the bar (w_art), to the left, the small keys in the strip at its right, on a card of its own colours
      (w_bgimg). Along the bottom one long bar, solid enough for white words on any cover, its keys and icons like the other sizes':
      title and artist, previous, play / pause, next. The card clips its own round corners -->

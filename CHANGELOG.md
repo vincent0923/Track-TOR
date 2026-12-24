@@ -9,8 +9,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ## [v2.27a] — 2026-12-24
 
 ### 新增 / Added
-- ‹ **大封面挂件（4×4）**：「正在放的歌 · 大封面」，封面铺满整张挂件，底下一条长胶囊放歌名和按键；CD、MD、黑胶会整张立在上面。
-  **Big cover widget (4×4)**: "Now playing · big cover" fills the whole widget with the cover, with the title and keys in one long bar along the bottom; CDs, MDs and records stand whole above it.
+- ‹ **挂件能拉大拉小**：一行高是 4×1，两行是 4×2，再高就是封面铺满的大封面；CD、MD、黑胶会整张立着。歌词版单独选。
+  **The widget can be resized**: one row is the 4×1, two rows the 4×2, taller fills it with the cover; CDs, MDs and records stand whole. The lyrics one is chosen by itself.
 - ‹ **音效和触感各有一页设定**：总开关、三档大小，按键、翻页、打勾、庆祝等可以分开关。
   **Sound effects and haptics each get a settings page**: on or off, three levels, and a switch for each kind.
 - ‹ **挂件换上封面的颜色**，添加时的预览图是真实的样子；4×1 把播放和下一首做大、放到最右边。

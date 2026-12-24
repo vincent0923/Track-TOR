@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the music widget, 4 × 1 (MusicWidgetMini): a card filling the cell's height (some launchers, vivo's among them, draw 4 × 1 widgets small; a fixed short card left half the cell empty). Cover (floating), title and
+<!-- the music widget, 4 × 1 (one row high: MusicWidget.wide): a card filling the cell's height (some launchers, vivo's among them, draw 4 × 1 widgets small; a fixed short card left half the cell empty). Cover (floating), title and
      artist, the thin gear (the settings), lyrics, then the two touched most, larger, at the thumb's end: play/pause, next. Nothing here opens the app. Colours: the cover's own (Covers.wash) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
@@ -13,7 +13,7 @@
         <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
             android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="8dp" android:paddingTop="3dp" android:paddingBottom="3dp">
             <ImageView android:id="@+id/w_art" android:layout_width="wrap_content" android:layout_height="match_parent"
-                android:maxWidth="90dp" android:adjustViewBounds="true" android:scaleType="fitCenter"
+                android:maxWidth="72dp" android:adjustViewBounds="true" android:scaleType="fitCenter"
                 android:src="@drawable/w_cover" android:importantForAccessibility="no" />
             <LinearLayout android:id="@+id/w_body" android:layout_width="0dp" android:layout_weight="1"
                 android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical"

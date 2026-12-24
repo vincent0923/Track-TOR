@@ -10,17 +10,18 @@
         android:src="@drawable/w_cover" android:importantForAccessibility="no" />
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
         android:orientation="vertical" android:layout_marginStart="6dp" android:paddingTop="6dp">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-            android:orientation="horizontal">
-            <LinearLayout android:id="@+id/w_body" android:layout_width="0dp" android:layout_weight="1"
+        <!-- the words lie under the small keys where there's height for it (room at their top), else beside them (room at their end): MusicWidget.build -->
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <LinearLayout android:id="@+id/w_body" android:layout_width="match_parent"
                 android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical"
-                android:paddingEnd="2dp">
+                android:paddingEnd="120dp">
                 <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:singleLine="true" android:ellipsize="end" android:textSize="15sp" android:textStyle="bold" android:shadowColor="#66000000" android:shadowRadius="4" android:shadowDy="1"
                     android:text="@string/w_sample_t" android:textColor="#FFFFFFFF" />
                 <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:text="@string/w_sample_a" android:textColor="#D9FFFFFF" />
             </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:orientation="horizontal">
             <ImageView android:id="@+id/w_player" android:layout_width="36dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
                 android:padding="9dp" android:scaleType="fitCenter" android:visibility="gone" android:background="@drawable/w_key" />
             <ImageView android:id="@+id/w_lyric" android:layout_width="40dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
@@ -28,7 +29,8 @@
             <ImageView android:id="@+id/w_app" android:layout_width="40dp" android:layout_height="44dp" android:layout_marginTop="-6dp"
                 android:layout_marginEnd="2dp" android:padding="10dp" android:src="@drawable/w_set" android:tint="#D9FFFFFF"
                 android:contentDescription="@string/w_settings" android:background="@drawable/w_key" />
-        </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
         <FrameLayout android:layout_width="match_parent" android:layout_height="44dp">
             <ImageView android:id="@+id/w_band" android:layout_width="match_parent" android:layout_height="match_parent"
                 android:scaleType="fitXY" android:src="@drawable/w_well" android:tint="#E61E2622" android:importantForAccessibility="no" />
