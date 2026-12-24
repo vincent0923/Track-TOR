@@ -35,7 +35,10 @@
 .bwt{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere;min-height:44px;padding:8px 4px 8px 12px;border-radius:12px;background:var(--sub);color:var(--ink);font-size:13px;font-weight:600;text-align:left;touch-action:pan-y}
 .bwnew{display:grid;place-items:center;color:var(--muted);background:none;border:2px dashed var(--line)}
 .bwnew svg{width:20px;height:20px}
-.bwbowls{display:flex;flex-direction:column;gap:8px}
+/* let go of, the bowls settle with whole ones in view (not while a move is dragged: that scrolls them itself) */
+.bwbowls{display:flex;flex-direction:column;gap:8px;scroll-snap-type:y mandatory;scroll-padding:8px 0}
+.bwbowls.drag{scroll-snap-type:none}
+.bowl{scroll-snap-align:start}
 .bowl{flex:0 0 calc((100% - 16px) / 3);min-height:132px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-top:4px solid var(--kc);border-radius:8px 8px 24px 24px;transition:border-color .2s,scale .25s var(--spring)}
 .bowl.mt{border-style:dashed;border-top-style:solid}
 .bowl.sel{border-color:var(--kc);box-shadow:0 0 12px 2px color-mix(in srgb,var(--kc) 55%,transparent)}

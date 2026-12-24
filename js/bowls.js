@@ -49,15 +49,16 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   /* the up / down keys show while there is more that way */
   const ends=()=>{const y=bow.scrollTop;grid.querySelectorAll(".bwsc").forEach(b=>b.classList.toggle("on",b.dataset.sc==="1"?y<bow.scrollHeight-bow.clientHeight-4:y>4))};bow.addEventListener("scroll",ends,{passive:true});new ResizeObserver(ends).observe(bow);
   const pick=i=>{sel=i;bow.querySelectorAll(".bowl").forEach((x,k)=>x.classList.toggle("sel",k===i))};
+  const air=new Set(),still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const slide=(x,y)=>{y=Math.max(0,Math.min(y,x.scrollHeight-x.clientHeight));const by=y-x.scrollTop;if(Math.abs(by)<1)return 0;x.scrollTo({top:y,behavior:still()?"auto":"smooth"});return by};
+  /* a bowl picked while only part of it shows slides all the way in (after any repaint, which would stop the slide) */
+  const whole=i=>{const b=bow.children[i].getBoundingClientRect(),w=bow.getBoundingClientRect();return slide(bow,b.top<w.top+8?bow.scrollTop+b.top-w.top-8:b.bottom>w.bottom-8?bow.scrollTop+b.bottom-w.bottom+8:bow.scrollTop)};
   /* a move put into bowl i. from: where it comes from ({r: its place on the screen, el: how it looked}): a copy of it flies
      over to its row, which stays empty until it's there; the bowl, and the list in it, slide to that row meanwhile */
-  const air=new Set(),still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const land=(i,id,from)=>{pick(i);const key=B[i].kind+id,go=from&&!air.has(key)&&!still();if(go)air.add(key);paint();
     const row=()=>bow.querySelector('[data-m="'+i+':'+B[i].ex.findIndex(e=>e.id===id)+'"]'),hit=()=>{const x=row();if(x)x.classList.add("bwland");SFX.land();buzz(12)},el=row();if(!el)return hit();
-    const slide=(x,y)=>{y=Math.max(0,Math.min(y,x.scrollHeight-x.clientHeight));const by=y-x.scrollTop;if(Math.abs(by)<1)return 0;x.scrollTo({top:y,behavior:still()?"auto":"smooth"});return by};
-    const l=el.parentNode,lr=l.getBoundingClientRect(),r=el.getBoundingClientRect(),b=l.parentNode.getBoundingClientRect(),w=bow.getBoundingClientRect(),pad=8;
-    const up=slide(l,r.bottom+pad>lr.bottom?l.scrollTop+r.bottom+pad-lr.bottom:r.top<lr.top?l.scrollTop+r.top-lr.top:l.scrollTop)
-      +slide(bow,b.top<w.top+pad?bow.scrollTop+b.top-w.top-pad:b.bottom>w.bottom-pad?bow.scrollTop+b.bottom-w.bottom+pad:bow.scrollTop);
+    const l=el.parentNode,lr=l.getBoundingClientRect(),r=el.getBoundingClientRect(),pad=8;
+    const up=slide(l,r.bottom+pad>lr.bottom?l.scrollTop+r.bottom+pad-lr.bottom:r.top<lr.top?l.scrollTop+r.top-lr.top:l.scrollTop)+whole(i);
     if(!go)return hit();
     const g=from.el;g.className="bwghost card";["data-m","data-t"].forEach(k=>g.removeAttribute(k));g.style.width=from.r.width+"px";document.body.appendChild(g);buzz(6);
     const at=(x,y,s)=>"translate("+x+"px,"+y+"px) scale("+s+")",x0=from.r.left,y0=from.r.top,x1=r.left-4,y1=r.top-up;g.style.transformOrigin="0 0";
@@ -73,14 +74,14 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
      shows where it lands, also in its own bowl; from a bowl back to the left takes it out. The bowls scroll only while the
      finger is close to the top or bottom of the screen */
   let d=null;const at=(x,y)=>{const el=document.elementFromPoint(x,y);return {b:el&&el.closest(".bowl"),l:el&&el.closest(".bwlib")}};
-  const stop=()=>{if(!d)return;cancelAnimationFrame(d.raf);if(d.g)d.g.remove();d.t.classList.remove("lift");grid.querySelectorAll(".over,.ins,.inb").forEach(x=>x.classList.remove("over","ins","inb"));d=null};
+  const stop=()=>{if(!d)return;cancelAnimationFrame(d.raf);if(d.g)d.g.remove();d.t.classList.remove("lift");bow.classList.remove("drag");grid.querySelectorAll(".over,.ins,.inb").forEach(x=>x.classList.remove("over","ins","inb"));d=null};
   const EDGE=72,slot=(b,y)=>{const r=[...b.querySelectorAll(".bwm")];let j=r.findIndex(x=>{const q=x.getBoundingClientRect();return y<q.top+q.height/2});return {j:j<0?r.length:j,r}};
   const tick=()=>{if(!d||!d.g)return;const h=innerHeight,k=d.y>h-EDGE?d.y-h+EDGE:d.y<EDGE?d.y-EDGE:0;if(k)bow.scrollTop+=Math.sign(k)*Math.min(12,2+Math.abs(k)/6);
     const o=at(d.x,d.y).b;if(o!==d.o){if(d.o)d.o.classList.remove("over");if(o){o.classList.add("over");buzz(6)}d.o=o}
     const s=o&&slot(o,d.y),el=s&&s.r.length?s.r[s.j]||s.r[s.j-1]:null,c=s&&s.j<s.r.length?"ins":"inb";if(el!==d.el||c!==d.ec){if(d.el)d.el.classList.remove("ins","inb");if(el)el.classList.add(c);d.el=el;d.ec=c}d.raf=requestAnimationFrame(tick)};
   grid.addEventListener("pointerdown",e=>{const t=e.target.closest(".bwt:not(.bwnew),.bwm");if(!t||e.button)return;stop();d={t,gr:!!e.target.closest(".bwgr"),x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,p:e.pointerId}});
   grid.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.p)return;d.x=e.clientX;d.y=e.clientY;
-    if(!d.g){const dx=Math.abs(d.x-d.x0),dy=Math.abs(d.y-d.y0);if(e.pointerType==="mouse"||d.gr?dx+dy<8:dx<8||dx<dy)return;const r=d.t.getBoundingClientRect();d.g=d.t.cloneNode(true);d.g.className="bwghost card";d.g.removeAttribute("data-m");d.g.removeAttribute("data-t");d.g.style.width=r.width+"px";document.body.appendChild(d.g);d.ox=d.x0-r.left;d.oy=d.y0-r.top;if(!d.t.dataset.t)d.t.classList.add("lift");buzz(8);try{d.t.setPointerCapture(d.p)}catch(_){}d.raf=requestAnimationFrame(tick)}
+    if(!d.g){const dx=Math.abs(d.x-d.x0),dy=Math.abs(d.y-d.y0);if(e.pointerType==="mouse"||d.gr?dx+dy<8:dx<8||dx<dy)return;const r=d.t.getBoundingClientRect();d.g=d.t.cloneNode(true);d.g.className="bwghost card";d.g.removeAttribute("data-m");d.g.removeAttribute("data-t");d.g.style.width=r.width+"px";document.body.appendChild(d.g);bow.classList.add("drag");d.ox=d.x0-r.left;d.oy=d.y0-r.top;if(!d.t.dataset.t)d.t.classList.add("lift");buzz(8);try{d.t.setPointerCapture(d.p)}catch(_){}d.raf=requestAnimationFrame(tick)}
     d.g.style.transform="translate("+(d.x-d.ox)+"px,"+(d.y-d.oy)+"px) scale(1.04)"});
   grid.addEventListener("touchmove",e=>{if(d&&d.g&&e.cancelable)e.preventDefault()},{passive:false});
   grid.addEventListener("pointercancel",stop);
@@ -96,11 +97,11 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     if(c("data-new")){movePick(new Set(own.map(m=>m.id)),mv=>{if(!MOVE_OF[mv.id]&&!own.some(m=>m.id===mv.id)){own.push({id:mv.id,name:mv.name,en:mv.en,unit:mv.unit})}put(sel,entry(mv))});return}
     if((b=c("data-t"))){put(sel,entry(mvOf(b.dataset.t)),null,copyOf(b));return}
     if((b=c("data-ai"))){const i=+b.dataset.ai;B[i].ai=!B[i].ai;b.setAttribute("aria-checked",B[i].ai);SFX.tap();buzz(8);return}
-    if((b=c("data-n"))){pick(+b.dataset.n);nameEdit(+b.dataset.n);return}
+    if((b=c("data-n"))){pick(+b.dataset.n);whole(sel);nameEdit(+b.dataset.n);return}
     if((b=c("data-sc"))){bow.scrollBy({top:+b.dataset.sc*(bow.querySelector(".bowl").offsetHeight+8),behavior:"smooth"});SFX.tap();return}
-    if((b=c("data-out"))){const [i,j]=b.closest("[data-m]").dataset.m.split(":").map(Number);B[i].ex.splice(j,1);pick(i);paint();SFX.tap();buzz([10,30,10]);return}
-    if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);if(i!==sel){pick(i);SFX.tap();return}const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
-    if((b=c("data-b"))){pick(+b.dataset.b);SFX.tap();return}
+    if((b=c("data-out"))){const [i,j]=b.closest("[data-m]").dataset.m.split(":").map(Number);B[i].ex.splice(j,1);pick(i);paint();whole(i);SFX.tap();buzz([10,30,10]);return}
+    if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);if(i!==sel){pick(i);whole(i);SFX.tap();return}whole(i);const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
+    if((b=c("data-b"))){pick(+b.dataset.b);whole(sel);SFX.tap();return}
     if(c("data-tp")){tplPick();return}
     if(c("data-ok"))save()});
   function nameEdit(i){const b=B[i],D=p1Sheet(dn(i),'<label class="flabel">'+T("名字","Name")+'<input data-bn maxlength="12" value="'+esc(b.zh||b.en?dn(i):"")+'" placeholder="'+esc(T(dayLetter(i)+" 日","Day "+dayLetter(i)))+'"></label>',
@@ -111,11 +112,11 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   function tplPick(){const D=p1Sheet(T("模板","Templates"),'<div class="bwtp">'+PRESETS.map(p=>{const o=planOwned(p.id);return '<button type="button" class="preset'+(o?'':' locked')+'" data-ps="'+p.id+'"'+(o?'':' data-hold')+'><b>'+T(p.zh,p.en)+(o?'':'<span class="pill pprice">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="pdays">'+p.days.map(x=>'<span><i style="background:var(--k'+x.kind+')"></i>'+T(x.zh,x.en)+'</span>').join("")+'</span></button>'}).join("")+'</div>'+TPL.rowsHtml(""),'<span></span>');
     D.m.addEventListener("click",e=>{const g=e.target.closest("[data-tgone]");if(g){const r=g.closest(".tplrw");TPL.drop(g.dataset.tgone);B.forEach(b=>{if(b.tpl===g.dataset.tgone)delete b.tpl});SFX.tap();buzz([10,30,10]);growBox(r.parentNode,()=>r.remove());return}
       const te=e.target.closest("[data-tedit]");if(te){const t=TPL.byId(te.dataset.tedit);D.close();if(t)TPL.edit(t,false);return}
-      const sv=e.target.closest("[data-pre]");if(sv){const t=TPL.byId(sv.dataset.pre.slice(4));if(!t)return;const b=B[sel];b.ex=t.ex.map(pure);b.tpl=t.id;D.close();paint();SFX.land();buzz(12);return}
+      const sv=e.target.closest("[data-pre]");if(sv){const t=TPL.byId(sv.dataset.pre.slice(4));if(!t)return;const b=B[sel];b.ex=t.ex.map(pure);b.tpl=t.id;D.close();paint();whole(sel);SFX.land();buzz(12);return}
       const ps=e.target.closest("[data-ps]");if(!ps)return;const p=PRESETS.find(x=>x.id===ps.dataset.ps);
       if(!planOwned(p.id)){const n=PLAN_G-coinTotal();if(n>0){toast(T("还差 "+n+" G","You need "+n+" more G"));return}
         state.settings.buys=(state.settings.buys||[]).concat([{id:"plan:"+p.id,g:PLAN_G,d:today()}]);lsSave();celebrate(6,1,{t:T("换到了「"+p.zh+"」","You got "+p.en),s:"−"+PLAN_G+" G"})}
-      B.forEach((b,i)=>{const x=p.days[i];b.ex=x?x.ex.map(q=>{const k=known.get(q.id);return pure(k&&k.got&&k.got.length?Object.assign({},q,{sets:k.sets||q.sets,target:k.target||q.target,kg:k.kg,tempo:k.tempo}):q)}):[];b.zh=x?x.zh:"";b.en=x?x.en:"";b.ai=true;delete b.tpl});id=p.id;pick(0);D.close();paint();SFX.land();buzz(12)})}
+      B.forEach((b,i)=>{const x=p.days[i];b.ex=x?x.ex.map(q=>{const k=known.get(q.id);return pure(k&&k.got&&k.got.length?Object.assign({},q,{sets:k.sets||q.sets,target:k.target||q.target,kg:k.kg,tempo:k.tempo}):q)}):[];b.zh=x?x.zh:"";b.en=x?x.en:"";b.ai=true;delete b.tpl});id=p.id;pick(0);D.close();paint();whole(0);SFX.land();buzz(12)})}
   function save(){const days=B.map((b,i)=>Object.assign({},b,{zh:b.zh||dayLetter(i)+" 日",en:b.en||"Day "+dayLetter(i),same:b.was!=null&&b.was===sig(b.ex)})).filter(b=>b.ex.length).map(({was,...b})=>b);
     if(days.length||!free&&(pl||trained)||!pl)setDays(days,id);heroI=null;if(first)PG.stack=[];S.close();renderAll();okTick()}}
 /* the load: a weight, or extra on top of the body's own (js/core.js loadAdd) */
