@@ -1418,23 +1418,47 @@ function crNow(){const v=crGet();if(v!=null)return v;const c=document.querySelec
   let b=0;CR_STEPS.forEach((x,i)=>{if(Math.abs(x-r)<Math.abs(CR_STEPS[b]-r))b=i});return b}
 /* the corner as a line, to true scale: each key shows exactly the curve it gives */
 const crLine=r=>'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 30V'+(4+r)+(r?'A'+r+' '+r+' 0 0 1 '+(4+r)+' 4':'')+'H30"/></svg>';
-/* the four corners on the same kind of key as light / dark; the cards of this very page bend as one is picked */
-function crHtml(){const v=crNow();return '<div class="seg crseg" role="group" aria-label="'+T('卡片圆角','Card corners')+'">'+CR_STEPS.map((r,i)=>'<button type="button" class="segic" data-cr="'+i+'" aria-pressed="'+(i===v)+'" aria-label="'+r+' px">'+crLine(r)+'</button>').join("")+'</div>'}
-function crBind(){const t=document.querySelector("#sheet .crseg");if(!t)return;
-  t.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(!b||b.getAttribute("aria-pressed")==="true")return;try{localStorage.setItem(CR_K,b.dataset.cr)}catch(err){}
-    t.querySelectorAll("[data-cr]").forEach(x=>x.setAttribute("aria-pressed",x===b));crApply();buzz(6)})}
+/* the four corners, a row each; the cards of this very page bend as one is picked */
+function crHtml(){const v=crNow();return CR_STEPS.map((q,i)=>setPick('data-cr="'+i+'"',i===v,q+" px",crLine(q))).join("")}
+function crBind(){const t=document.querySelector("#sheet [data-crs]");if(!t)return;
+  t.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(!b||b.getAttribute("aria-checked")==="true")return;try{localStorage.setItem(CR_K,b.dataset.cr)}catch(err){}
+    setPicked(b);crApply();SFX.tap();buzz(6)})}
+/* Settings › Sound effects and › Haptics: all on or off, how loud or strong, then kind by kind; what's just been picked is
+   heard or felt at once, as itself */
+const FEEL_UI={
+  snd:{t:()=>T('音效','Sound effects'),lv:()=>[T('音量','Volume'),T('小','Low'),T('中','Medium'),T('大','High')],
+    k:()=>[["key",T('按键','Keys')],["sw",T('开关和拨数字','Switches and number dials')],["page",T('翻页','Pages')],["done",T('打勾和练完','Sets and sessions done')],["party",T('庆祝和拆礼物','Celebrations and gifts')]],
+    go:k=>({key:()=>{tapAt=-1e9;SFX.tap()},sw:()=>SFX.sw(),page:()=>SFX.open(),done:()=>SFX.tick(),party:()=>sndPlay("fx-conf",.8)})[k]()},
+  hap:{t:()=>T('触感','Haptics'),lv:()=>[T('力度','Strength'),T('轻','Low'),T('中','Medium'),T('强','High')],
+    k:()=>[["key",T('按键','Keys')],["step",T('拨动和滑动','Dials and swipes')],["hold",T('长按','Long press')],["done",T('练完和庆祝','Sessions done and celebrations')]],
+    go:k=>buzz({key:12,step:6,hold:18,done:[20,40,30]}[k])}};
+/* three bars, one to three of them full */
+const lvIcon=n=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+[[4,13,7],[10,8.5,11.5],[16,4,16]].map(([x,y,h],i)=>'<rect x="'+x+'" y="'+y+'" width="4" height="'+h+'" rx="1.5"'+(i>n?' opacity=".28"':'')+'/>').join("")+'</svg>';
+function feelSheet(w){const U=FEEL_UI[w],F=FEEL.get(w),L=U.lv();
+  openSheet('<div class="sh-h"><h3>'+U.t()+'</h3></div>'
+    +setGrp("",setSw('data-own="1" data-feel=""',F.on,U.t()))
+    +'<div data-feelbox'+(F.on?'':' hidden')+'>'+setGrp(L[0],[2,1,0].map(i=>setPick('data-lv="'+i+'"',F.v===i,L[i+1],lvIcon(i))).join(""))
+    +setGrp(T('哪些时候','When'),U.k().map(([k,t])=>setSw('data-own="1" data-feel="'+k+'"',!F.off.includes(k),t)).join(""))+'</div>',1);
+  CUR_SHEET=()=>feelSheet(w);const box=$("#sheetBody");
+  box.onclick=e=>{const b=e.target.closest("[data-feel],[data-lv]");if(!b||!box.contains(b))return;const F=FEEL.get(w);
+    if(b.dataset.lv){F.v=+b.dataset.lv;FEEL.set(w,F);setPicked(b);SFX.tap();if(w==="hap")buzz(18);return}
+    const k=b.dataset.feel,on=b.getAttribute("aria-checked")!=="true",say=()=>{if(w==="snd"){SFX.sw();buzz(8)}else{SFX.sw();buzz(12)}};
+    if(!on)say();if(k)F.off=on?F.off.filter(x=>x!==k):F.off.concat(k);else F.on=on;FEEL.set(w,F);b.setAttribute("aria-checked",on);
+    if(on){if(k)U.go(k);else say();if(k&&w==="hap")SFX.sw()}
+    if(!k)box.querySelector("[data-feelbox]").hidden=!on}}
+const sndSheet=()=>feelSheet("snd"),hapSheet=()=>feelSheet("hap");
 /* Appearance: the cards' corners, the light (a knob), weather, dust after days off, celebrations */
-function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
+function fxSheet(){const sw=(act,on,t)=>setSw('data-act="'+act+'"',on,t);
   openSheet('<div class="sh-h"><h3>'+T('圆角与特效','Corners & effects')+'</h3></div>'
-    +'<h4 class="sthead">'+T('卡片圆角','Card corners')+'</h4><div class="card setgrp"><div class="stseg">'+crHtml()+'</div></div>'
-    +'<h4 class="sthead">'+T('特效','Effects')+'</h4><div class="card setgrp setlist">'
-    +'<button class="opt" data-act="go" data-to="p1:weather">'+(typeof wxIcon==="function"?wxIcon("sunc"):ICON.rain)+'<span class="sp">'+T('天气','Weather')+'</span>'+ICON.right+'</button>'
-    +sw("glass",glassOn(),ICON.glassy,T('半透明玻璃','Translucent glass'))+sw("dust",dustOn(),ICON.dust,T('四天没练就落灰','Dust after four days off'))
-    +sw("fx",fxOn(),ICON.party,T('庆祝效果','Celebrations'))+'</div>'
+    +'<h4 class="sthead">'+T('卡片圆角','Card corners')+'</h4><div class="card setgrp" data-crs role="radiogroup" aria-label="'+T('卡片圆角','Card corners')+'">'+crHtml()+'</div>'
+    +'<h4 class="sthead">'+T('特效','Effects')+'</h4><div class="card setgrp" data-fxs>'
+    +'<button class="opt" data-act="go" data-to="p1:weather"><span class="sp">'+T('天气','Weather')+'</span>'+ICON.right+'</button>'
+    +sw("glass",glassOn(),T('半透明玻璃','Translucent glass'))+sw("dust",dustOn(),T('四天没练就落灰','Dust after four days off'))
+    +sw("fx",fxOn(),T('庆祝效果','Celebrations'))+'</div>'
     /* the light of the lamp themes: its colour temperature, or the colour of the song's cover; greyed out on other themes */
     +'<h4 class="sthead">'+T('灯光','Light')+'</h4><div class="card setgrp"><div class="opt lamprow" aria-disabled="'+!lampTheme()+'"><span class="sp">'+T('色温','Colour temperature')+'</span>'
     +'<span class="lampk" role="radiogroup">'+LAMP_STOPS.map(([k,c])=>'<button type="button" class="lk" data-k="'+k+'" role="radio" aria-checked="'+(lampK()===k)+'" style="--c:rgb('+c+')" aria-label="'+k+'"'+(lampTheme()?'':' disabled')+'></button>').join("")+'</span></div>'
-+sw("lampcov",lampCov(),ICON.covlamp,T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>',1);CUR_SHEET=fxSheet;crBind();
++sw("lampcov",lampCov(),T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>',1);CUR_SHEET=fxSheet;crBind();
   const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("click",e=>{const b=e.target.closest(".lk");if(!b||!lampTheme())return;try{localStorage.setItem(PK+"lampk:"+lampTh(),b.dataset.k)}catch(err){}
     r.querySelectorAll(".lk").forEach(x=>x.setAttribute("aria-checked",x===b));buzz(8);SFX.tap();lampSync(true)})}
 /* ---------- the lamp (THEMES lamp:1): --lamp on the root is the colour every glow is drawn in. A slider sets its
@@ -1476,28 +1500,32 @@ function setVals(){const s=state.settings||{},pl=s.plan,on=(k,v)=>{try{return lo
   const bk=typeof lastBackupTs==="function"&&lastBackupTs();
   return {plan:optVal(plan),profile:optVal(s.h?s.h+" cm":""),goals:optVal(g.join(" · ")),diet:optVal(+s.gd>0?"−"+fmt(+s.gd)+" kcal":""),
     sources:src.length?'<span class="optb">'+src.join("")+'</span>':"",music:mu?'<span class="optb muted">'+mu+'</span>':"",backup:optVal(bk?dayLabel(today(new Date(bk))):"")}}
-function meSheet(){let m="auto";try{m=localStorage.getItem(PK+"mode")||"auto"}catch(e){}
-  const row=(to,ic,t,x)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',
-    menu=(act,ic,t,x)=>'<button class="opt" data-act="'+act+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',V=setVals(),
-    /* the four gone to most, as large tiles: a picture (or its icon in a round), the name, what it's set to now */
-    tile=(at,pic,t,x)=>'<button class="card sttile" type="button" '+at+'><span class="stpic">'+pic+'</span><b>'+t+'</b><span class="stval n">'+x+'</span></button>',
-    ring=ic=>'<i class="stic">'+ic+'</i>',val=h=>h.replace(/<[^>]+>/g,""),
-    grp=(t,h)=>'<h4 class="sthead">'+t+'</h4><div class="card setgrp">'+h+'</div>',de=document.documentElement.dataset,fixed="fixed" in de,th=THEMES.find(x=>x.id===de.theme)||THEMES[0];
+/* one group of rows (after Gentler Streak): a small grey heading, one flat card, a row per setting: its name, what it's set to in bold, an arrow */
+const setGrp=(t,h)=>(t?'<h4 class="sthead">'+t+'</h4>':'')+'<div class="card setgrp">'+h+'</div>';
+const setSw=(at,on,t,off)=>'<button class="opt" type="button" '+at+' role="switch" aria-checked="'+on+'"'+(off?' aria-disabled="true" disabled':'')+'><span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
+/* one of a few: a row each, a tick on the one chosen */
+const setPick=(at,on,t,ic)=>'<button class="opt" type="button" '+at+' role="radio" aria-checked="'+on+'">'+(ic||'')+'<span class="sp">'+t+'</span><i class="stick" aria-hidden="true">'+ICON.check+'</i></button>';
+const setPicked=b=>b.parentNode.querySelectorAll('[role="radio"]').forEach(x=>x.setAttribute("aria-checked",x===b));
+/* the same as a small menu from the bottom, for a row of Settings: list [key, words], go(key) once picked */
+function pickMenu(t,list,cur,go){const S=p1Sheet(t,'<div class="card setgrp" role="radiogroup" translate="no">'+list.map(([k,l])=>setPick('data-k="'+k+'"',k===cur,l)).join("")+'</div>',' ');
+  S.m.classList.add("pick");S.m.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{SFX.tap();buzz(6);const k=b.dataset.k;S.close();if(k!==cur)go(k)}))}
+const MODES=()=>[["auto",T("跟随手机","Follow the phone")],["light",T("亮","Light")],["dark",T("暗","Dark")]],LANGS=[["zh","简体中文"],["zht","繁體中文"],["en","English"]];
+const langNow=()=>HANT?"zht":LANG,modeNow=()=>{try{return localStorage.getItem(PK+"mode")||"auto"}catch(e){return "auto"}};
+function meSheet(){
+  const menu=(act,t,x)=>'<button class="opt" data-act="'+act+'"><span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',row=(to,t,x)=>menu('go" data-to="p1:'+to,t,x),V=setVals(),
+    de=document.documentElement.dataset,fixed="fixed" in de,th=THEMES.find(x=>x.id===de.theme)||THEMES[0],ic=ICONS.find(x=>x[0]===iconCur())||[],LV=[T("轻","Low"),T("中","Medium"),T("强","High")],SV=[T("小","Low"),T("中","Medium"),T("大","High")],
+    lv=(k,L)=>{const F=FEEL.get(k);return optVal(F.on?L[F.v]:T("关","Off"))};
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3></div>'
-    +(typeof inboxCount==="function"&&inboxCount()?'<div class="card setgrp stinbox"><button class="opt" data-act="inbox">'+INBOX_ICON+'<span class="sp">'+T('信箱','Inbox')+'</span>'+(inboxUnread()?'<b class="ibadge in">'+inboxUnread()+'</b>':'')+ICON.right+'</button></div>':'')
-    +'<div class="sttiles">'
-    +tile('data-act="shop"',[0,1,2].map(i=>'<i class="stth" style="'+thPage(th,{m:de.mode==="dark"?"dark":"light",i})+'"></i>').join(""),T('主题','Themes'),gShow(coinTotal())+' G')
-    +tile('data-act="iconmenu"','<img class="stapp" src="'+iconSrc()+'" alt="">',T('App 图标','App icon'),(ICONS.find(x=>x[0]===iconCur())||[]).slice(1,3).filter((x,i)=>i===(LANG==="en"?1:0)).join(""))
-    +tile('data-act="go" data-to="p1:plan"',ring(ICON.template),T("训练日","Training days"),val(V.plan))
-    +tile('data-act="go" data-to="p1:goals"',ring(ICON.target),T("目标","Goals"),val(V.goals)||"–")+'</div>'
-    +grp(T('外观','Appearance'),'<div class="stseg">'
-      +(fixed?'':'<div class="seg">'+[["auto",ICON.phone,T("跟随手机","Follow the phone")],["light",ICON.sun,T("亮","Light")],["dark",ICON.moon,T("暗","Dark")]].map(([k,ic,l])=>'<button class="segic" data-act="mode" data-m="'+k+'" aria-pressed="'+(m===k)+'" aria-label="'+l+'">'+ic+'</button>').join("")+'</div>')
-      +'<div class="seg langseg" translate="no">'+[["zh","简中"],["zht","繁中"],["en","Eng"]].map(([k,l])=>'<button data-act="lang" data-l="'+k+'" aria-pressed="'+((HANT?"zht":LANG)===k)+'">'+l+'</button>').join("")+'</div></div>'
-      +(IN_APP?'<button class="opt" data-act="full" role="switch" aria-checked="'+fullOn()+'">'+ICON.expand+'<span class="sp">'+T('全屏','Full screen')+'</span><span class="sw" aria-hidden="true"></span></button>':'')
-      +menu("fxmenu",ICON.sliders,T('圆角与特效','Corners & effects')))
-    +grp(T('你的数据','Your data'),row("p1:profile",ICON.user,T("个人资料","Profile"),V.profile)+menu("dietmenu",ICON.table,T("饮食记账","Food log"),V.diet)
-      +row("p1:sources",ICON.pulse,T("数据来源","Data sources"),V.sources)+row("p1:music",typeof SPI!=="undefined"?SPI.note:ICON.music,T("音乐","Music"),V.music))
-    +grp(T('分享与备份','Share & back up'),menu("board",ICON.share,T("看板","Board"))+row("p1:report",ICON.spark,T("给 AI 的报告","Report for your AI"))+row("p1:backup",ICON.cloud,T("备份进度","Backup"),V.backup))
+    +(typeof inboxCount==="function"&&inboxCount()?setGrp("",menu("inbox",T('信箱','Inbox'),inboxUnread()?'<b class="ibadge in">'+inboxUnread()+'</b>':'')):'')
+    +setGrp(T('训练','Training'),row("plan",T("训练日","Training days"),V.plan)+row("goals",T("目标","Goals"),V.goals)+row("profile",T("个人资料","Profile"),V.profile))
+    +setGrp(T('外观','Appearance'),
+      (fixed?'':menu("modemenu",T('明暗','Light and dark'),optVal(MODES().find(x=>x[0]===modeNow())[1])))
+      +menu("langmenu",T('语言','Language'),'<span translate="no">'+optVal(LANGS.find(x=>x[0]===langNow())[1])+'</span>')
+      +menu("shop",T('主题','Themes'),optVal(T(th.zh,th.en)))+menu("iconmenu",T('App 图标','App icon'),optVal(ic[1]?T(ic[1],ic[2]):""))
+      +menu("fxmenu",T('圆角与特效','Corners & effects'))+(IN_APP?setSw('data-act="full"',fullOn(),T('全屏','Full screen')):''))
+    +setGrp(T('声音与触感','Sound & touch'),menu("sndmenu",T('音效','Sound effects'),lv("snd",SV))+menu("hapmenu",T('触感','Haptics'),lv("hap",LV)))
+    +setGrp(T('数据','Data'),menu("dietmenu",T("饮食记账","Food log"),V.diet)+row("sources",T("数据来源","Data sources"),V.sources)+row("music",T("音乐","Music"),V.music))
+    +setGrp(T('分享与备份','Share & back up'),menu("board",T("看板","Board"))+row("report",T("给 AI 的报告","Report for your AI"))+row("backup",T("备份进度","Backup"),V.backup))
     +'<p class="u-f12 u-tc u-mt16 muted">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'<span data-build>'+(APP_BUILD?' · '+APP_BUILD:'')+'</span></p>'
     +'<div class="u-f12 u-mt8 u-tc muted">'+infoHtml("disclaimer")+'</div>',1);CUR_SHEET=meSheet;
   if(!APP_BUILD)appBuild().then(b=>{const e=document.querySelector("#sheet [data-build]");if(b&&e)e.textContent=" · "+b})}
@@ -1507,15 +1535,15 @@ function appBuild(){const A=window.Capacitor&&window.Capacitor.Plugins&&window.C
   return A.getInfo().then(i=>APP_BUILD=String(i&&i.build||"")).catch(()=>"")}
 addEventListener("load",()=>appBuild())
 /* Settings › Food log: everything about the food diary in one place */
-function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" data-to="'+to+'">'+ic+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',t=today();
+function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" data-to="'+to+'">'+(ic||'')+'<span class="sp">'+t+'</span>'+(x||"")+ICON.right+'</button>',t=today();
   const ai=typeof aiReady==="function"&&aiReady(),trip=!!(state.settings.trip&&state.settings.trip.on);
   openSheet('<div class="sh-h"><h3>'+T('饮食记账','Food log')+'</h3></div>'
-    +'<div class="card setgrp">'+row("p1:ai",ICON.spark,T("AI 拍照记账","AI photo logging"),ai?'<i class="dot-on" aria-label="'+T("已开启","On")+'"></i>':'')
-    +row("p1:table",ICON.table,T("饮食表格","Food table"))+row("p1:aifmt",ICON.spark,T("给 AI 的记账格式","Format for your food-logging AI"))+'</div>'
+    +'<div class="card setgrp">'+row("p1:ai","",T("AI 拍照记账","AI photo logging"),ai?'<i class="dot-on" aria-label="'+T("已开启","On")+'"></i>':'')
+    +row("p1:table","",T("饮食表格","Food table"))+row("p1:aifmt","",T("给 AI 的记账格式","Format for your food-logging AI"))+'</div>'
     +'<h4 class="sthead">'+T('每日目标','Daily targets')+'</h4><div class="card setgrp">'
-    +RING.map(r=>r.k==="kcal"?row("p1:dg_kcal",'<i class="kd" style="background:'+r.c+'"></i>',T("每日缺口","Daily deficit"),'<b class="u-f13 n muted">'+(+state.settings.gd>0?fmt(+state.settings.gd)+' kcal':'–')+'</b>'):row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="u-f13 n muted">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
-    +'<h4 class="sthead">'+T('消耗','Burn')+'</h4><div class="card setgrp">'+row("p1:watch",ICON.pulse,T("手表热量","Watch calories"),'<b class="u-f13 muted">'+(state.settings.watchFull?T("全算","In full"):T("打折","Discounted"))+'</b>')
-    +row("p1:trip",ICON.cloud,T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>',1);CUR_SHEET=dietSheet}
+    +RING.map(r=>r.k==="kcal"?row("p1:dg_kcal",'<i class="kd" style="background:'+r.c+'"></i>',T("每日缺口","Daily deficit"),'<b class="optv n">'+(+state.settings.gd>0?fmt(+state.settings.gd)+' kcal':'–')+'</b>'):row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="optv n">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
+    +'<h4 class="sthead">'+T('消耗','Burn')+'</h4><div class="card setgrp">'+row("p1:watch","",T("手表热量","Watch calories"),'<b class="optv">'+(state.settings.watchFull?T("全算","In full"):T("打折","Discounted"))+'</b>')
+    +row("p1:trip","",T("旅行模式","Travel mode"),trip?'<i class="dot-on" aria-label="'+T("开着","On")+'"></i>':'')+'</div>',1);CUR_SHEET=dietSheet}
 /* ---------- header, dock, routing ---------- */
 /* the page title shrinks to fit beside the header buttons (wide theme fonts, long English words) */
 function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][d.getDay()]+", "+MON_EN[d.getMonth()]+" "+d.getDate():(d.getMonth()+1)+"月"+d.getDate()+"日 周"+WD[d.getDay()];
@@ -1795,8 +1823,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="shop")pgOpen(()=>coinSheet(true));
   else if(a==="go"){/* a drawer over the page: once it closes, the page's row shows the new value */
     if(b.closest("#sheet.pg"))P1_BACK=pgRedraw;bridge(b.dataset.to)}
-  else if(a==="lang")setLang(b.dataset.l);
+  else if(a==="langmenu")pickMenu(T("语言","Language"),LANGS,langNow(),setLang);
   else if(a==="fxmenu")pgOpen(fxSheet);
+  else if(a==="sndmenu")pgOpen(sndSheet);
+  else if(a==="hapmenu")pgOpen(hapSheet);
   else if(a==="board"&&typeof openBoard==="function")pgOpen(openBoard);
   else if(a==="iconmenu")pgOpen(iconSheet);
   else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();buzz(10);iconSheet()};
@@ -1810,7 +1840,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="glass"){const on=!glassOn();try{localStorage.setItem(PK+"glass",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);glassApply();buzz(8)}
   else if(a==="dust"){const on=!dustOn();try{localStorage.setItem(PK+"dust",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);dustApply()}
   else if(a==="fx"){const on=!fxOn();try{localStorage.setItem("tracktor-p1-fx",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);if(on){SFX.tap();celebrate(2,0,T("庆祝效果打开了","Celebrations on"))}}
-  else if(a==="mode"){try{localStorage.setItem(PK+"mode",b.dataset.m)}catch(err){}applyMode();meSheet()}
+  else if(a==="modemenu")pickMenu(T("明暗","Light and dark"),MODES(),modeNow(),k=>{try{localStorage.setItem(PK+"mode",k)}catch(err){}applyMode();meSheet()});
   /* everything on the focus page: js/p1focus.js, and the page kind's own keys there */
   else if(run)focusAct(a,b,e);
 });

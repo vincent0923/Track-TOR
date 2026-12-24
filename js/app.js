@@ -20,13 +20,13 @@ async function hcFill(force){if(!hcOn()||busy||(!force&&Date.now()-lastRead<10*6
   catch(e){return ""}finally{busy=false}}
 /* the phone's own haptics (@capacitor/haptics) in place of the web's plain vibration: buzz(ms) in js/p1data.js comes
    here first. A short buzz is a light tick, a firm one a medium knock, a long one heavy; a pattern (a move or the
-   session done) is the success feel; a pattern opening with a little tap (a set dropped) a medium knock */
+   session done) is the success feel; v: how strong (0–2, Settings › Haptics), a step lighter or heavier; a pattern opening with a little tap (a set dropped) a medium knock */
 const HP=window.Capacitor.Plugins.Haptics;
-window.hap=k=>{if(!HP)return false;try{
-  if(Array.isArray(k)){if(k[0]<=10)HP.impact({style:"MEDIUM"});else HP.notification({type:"SUCCESS"});return true}
-  if(k==="success"){HP.notification({type:"SUCCESS"});return true}
+window.hap=(k,v)=>{if(!HP)return false;v=v==null?1:v;const L=["LIGHT","MEDIUM","HEAVY"],st=i=>L[Math.max(0,Math.min(2,i+v-1))];try{
+  if(Array.isArray(k)){if(k[0]<=10){HP.impact({style:st(1)});return true}k="success"}
+  if(k==="success"){if(v)HP.notification({type:"SUCCESS"});else HP.impact({style:"MEDIUM"});if(v>1)setTimeout(()=>HP.impact({style:"HEAVY"}),160);return true}
   const ms=typeof k==="number"?k:{tick:6,light:12,medium:18,heavy:30}[k]||12;
-  HP.impact({style:ms<=8?"LIGHT":ms<20?"MEDIUM":"HEAVY"});return true}catch(e){return false}};
+  HP.impact({style:st(ms<=8?0:ms<20?1:2)});return true}catch(e){return false}};
 /* Android's back key and back gesture: close what's on top first (the set menu, then the topmost panel, then the main
    panel), then leave the focus page (everything ticked is saved), then go back to the training page; on the
    training page a second back within a second sends the app to the background */

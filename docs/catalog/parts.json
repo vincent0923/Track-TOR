@@ -54,8 +54,7 @@
   "zh": "分段按钮",
   "own": [
    "seg",
-   "aitag",
-   "langseg"
+   "aitag"
   ]
  },
  "optpick": {
@@ -747,20 +746,11 @@
   "screen": true
  },
  "crs": {
-  "zh": "设定页：大方块、合在一张卡里的行、四个圆角",
+  "zh": "设定页：灰色小标题、一组一张平卡片、打勾的选项行",
   "own": [
-   "crseg",
-   "sttiles",
-   "sttile",
-   "stpic",
-   "stic",
-   "stapp",
-   "stth",
-   "stval",
    "sthead",
    "setgrp",
-   "stseg",
-   "stinbox"
+   "stick"
   ],
   "screen": true
  },

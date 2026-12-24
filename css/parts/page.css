@@ -12,8 +12,11 @@
 .pghead .sh-h,.mask.pg .pgt{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:48px;margin:0}
 .mask.pg .pgt{min-height:calc(56px + var(--sat));box-sizing:border-box}
 .mask.pg .pgt>:is(span,b){flex:1;min-width:0}
-.pgb{flex:none;display:grid;place-items:center;width:48px;height:48px;margin:0 -4px 0 -12px;color:var(--ink);transition:transform .12s var(--ease)}
-.pgb svg{width:26px;height:26px}
+/* a round key at the left, the title in the middle: a header with nothing at its right keeps the arrow's width free there */
+.pgb{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0;border-radius:50%;color:var(--ink);background:var(--card);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent),0 4px 12px -4px rgba(0,0,0,.2);transition:transform .12s var(--ease)}
+.pgb svg{width:22px;height:22px}
+.pghead .sh-h h3,.mask.pg .pgt>:is(span,b):not(.sp){text-align:center;font-size:17px}
+.pghead .sh-h h3:last-child,.mask.pg .pgt>:is(span,b):last-child{margin-right:52px}
 .pgb:active{transform:translateX(-4px)}
 .pg #sheetBody,.pg .pgsc,.mask.pg .form-body{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:0;padding:8px var(--pgx) calc(32px + env(safe-area-inset-bottom));box-sizing:border-box}
 .mask.pg .form-body.pgflow{display:block}

@@ -9,16 +9,16 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ## [v2.27a] — 2026-12-24
 
 ### 新增 / Added
-- ‹ **封面挂件（4×2）**：桌面小组件多了「正在放的歌 · 封面」，封面整张撑满挂件的高度，旁边用封面自己的颜色铺底，放歌名、歌手和上一首、播放、下一首。CD、MD、黑胶样式也能用。
-  **Cover widget (4×2)**: a new home-screen widget, "Now playing · cover". The whole cover fills the widget's height, beside a card in the cover's own colours with the title, artist, and previous, play and next. CD, MD and vinyl styles work too.
 - ‹ **大封面挂件（4×4）**：「正在放的歌 · 大封面」，封面铺满整张挂件，底下一条长胶囊放歌名和按键；CD、MD、黑胶会整张立在上面。
   **Big cover widget (4×4)**: "Now playing · big cover" fills the whole widget with the cover, with the title and keys in one long bar along the bottom; CDs, MDs and records stand whole above it.
-- ‹ **4×1 封面条挂件**，旧款挂件也换上封面的颜色，4×2 两款一样大，添加时的预览图是真实的样子。
-  **A 4×1 cover strip widget**; the older widgets wear the cover's colours too, both 4×2 are the same size, and the picker shows them as they really are.
+- ‹ **音效和触感各有一页设定**：总开关、三档大小，按键、翻页、打勾、庆祝等可以分开关。
+  **Sound effects and haptics each get a settings page**: on or off, three levels, and a switch for each kind.
+- ‹ **挂件换上封面的颜色**，添加时的预览图是真实的样子；4×1 把播放和下一首做大、放到最右边。
+  **Widgets wear the cover's colours**, and the picker shows them as they really are; the 4×1 has larger play and next keys at the right.
 
 ### 改进 / Changed
-- ‹ **设定页重排**：主题、App 图标、训练日、目标是顶上的大方块，其余合成三张卡。
-  **Settings rearranged**: themes, app icon, training days and goals as large tiles, the rest in three cards.
+- ‹ **设定页重做**：分成五组平卡片，每项右边直接看到当前值。
+  **Settings redone**: five groups of flat cards, each row showing what it's set to.
 
 ### 修好 / Fixed
 - ‹ 全屏时切换 App，页面不再往下跳、顶上不再露出一条。 / In full screen, switching apps no longer pushes the page down.

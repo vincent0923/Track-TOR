@@ -157,7 +157,7 @@ setTimeout(()=>cloudBackup(),8000);setInterval(()=>{if(!document.hidden)cloudBac
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudBackup()});
 
 /* Settings › Backup: one row each, a green dot when it's connected and working */
-window.cloudRows=()=>'<div class="setlist">'+["gd","fb"].map(k=>{const c=cfg()[k];return '<button class="opt" type="button" data-cloud="'+SV[k].to+'">'+SV[k].mark()+'<span class="sp">'+SV[k].name+'</span>'
+window.cloudRows=()=>'<div class="card setgrp">'+["gd","fb"].map(k=>{const c=cfg()[k];return '<button class="opt" type="button" data-cloud="'+SV[k].to+'">'+SV[k].mark()+'<span class="sp">'+SV[k].name+'</span>'
   +(on(k)&&!c.err?'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>':'')+ICON.right+'</button>'}).join("")+'</div>';
 
 const web=u=>{buzz(8);if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")};

@@ -36,23 +36,22 @@
   /* Effects › Cover style: one block of four, only one on at a time. Cover Flow (the plain records, always there),
      then MDFlow, Vinyl Flow and CD Flow once they're yours (they come out of the blind box in the G shop). Choosing one
      turns the others off; the one that's on stays on when tapped (there's always a style) */
-  const CF_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5l3.5 1.2v6.6l-3.5 1.2z"/><rect x="8" y="5" width="8" height="14" rx="1.5"/><path d="M21.5 7.5l-3.5 1.2v6.6l3.5 1.2z"/></svg>';
   const mdOwned = () => typeof mdFlowOwned === "function" && mdFlowOwned();
   /* the style chosen now: "", "md", "vinyl" or "cd" */
   function cvNow(){ const k = dfActive(); if(k) return k; return typeof mdFlowActive === "function" && mdFlowActive() ? "md" : ""; }
-  function cvRow(k, icon, name){
+  function cvRow(k, name){
     return '<button class="opt" type="button" data-act="cvstyle" data-k="' + k + '" role="radio" aria-checked="' + (cvNow() === k) + '">'
-      + icon + '<span class="sp"><span>' + name + '</span></span><span class="sw" aria-hidden="true"></span></button>';
+      + '<span class="sp"><span>' + name + '</span></span><span class="sw" aria-hidden="true"></span></button>';
   }
   function injectRows(){
-    const list = document.querySelector("#sheet .setlist");
+    const list = document.querySelector("#sheet [data-fxs]");
     if(!list || document.querySelector('#sheet [data-act="cvstyle"]')) return;
     if(!mdOwned() && !owned("vinyl") && !owned("cd")) return;
     const html = '<h4 class="sthead">' + T("封面样式", "Cover style") + '</h4><div class="card setgrp" role="radiogroup">'
-      + cvRow("", CF_ICON, "Cover Flow")
-      + (mdOwned() ? cvRow("md", window.MD_ICON || CF_ICON, "MD Flow") : "")
-      + (owned("vinyl") ? cvRow("vinyl", KINDS.vinyl.icon, KINDS.vinyl.name) : "")
-      + (owned("cd") ? cvRow("cd", KINDS.cd.icon, KINDS.cd.name) : "")
+      + cvRow("", "Cover Flow")
+      + (mdOwned() ? cvRow("md", "MD Flow") : "")
+      + (owned("vinyl") ? cvRow("vinyl", KINDS.vinyl.name) : "")
+      + (owned("cd") ? cvRow("cd", KINDS.cd.name) : "")
       + '</div>';
     list.insertAdjacentHTML("afterend", html);
   }

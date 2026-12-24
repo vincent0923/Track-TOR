@@ -26,5 +26,3 @@
 /* a blurred copy of the wallpaper and the veil over it: the focus page and share pictures lie on them */
 :root[data-theme="slate"]:not([data-mode="dark"]){--wall-img:url(../../img/bg-slate-light-blur.webp);--wall-veil:rgba(0,0,0,0)}
 :root[data-theme="slate"][data-mode="dark"]{--wall-img:url(../../img/bg-slate-dark-blur.webp);--wall-veil:rgba(0,0,0,0)}
-/* settings: its cards sit close together with words between them, so the long shadow stays short there */
-:root[data-theme="slate"] .pg .card:is(.setgrp,.sttile){box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 8%,transparent),0 8px 16px -8px rgba(0,0,0,.3),var(--lit)}

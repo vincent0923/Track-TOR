@@ -247,7 +247,7 @@ function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food
    Each row says whether it's connected and opens its own panel; closing that panel comes back here. */
 function openSources(){const hc=IN_APP&&OPEN.hc,hcOn=(()=>{try{return localStorage.getItem("tracktor-hc")==="1"}catch(e){return false}})();
   const row=(k,ic,name,on)=>'<button class="opt" type="button" data-src="'+k+'">'+ic+'<span class="sp">'+name+'</span>'+(on?'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>':'')+''+ICON.right+'</button>';
-  const S=sheet(T("数据来源","Data sources"),'<div class="setlist">'+row("coros",BRAND.co,T("高驰","COROS"),!!readCorosToken())+row("strava",BRAND.strava,"Strava",typeof stravaOn==="function"&&stravaOn())
+  const S=sheet(T("数据来源","Data sources"),'<div class="card setgrp">'+row("coros",BRAND.co,T("高驰","COROS"),!!readCorosToken())+row("strava",BRAND.strava,"Strava",typeof stravaOn==="function"&&stravaOn())
     +(hc?row("hc",BRAND.hc,"Health Connect",hcOn):'')+'</div>','<span></span>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(!b)return;
     p1Open(b.dataset.src)})}
@@ -264,7 +264,7 @@ const OPEN={sources:()=>openSources(),coros:openCoros,profile:openProfile,goals:
 ["p","c","f","veg","kcal"].forEach(k=>{OPEN["dg_"+k]=()=>openTarget(k)});
 /* travel mode: on or off, and how many calories an empty day gets at 22:30 (js/diet.js tripFill) */
 OPEN.trip=()=>{const g=state.settings=state.settings||{},t=g.trip||{on:0,kcal:tripDefault()};let on=!!t.on;
-  const S=sheet(T("旅行模式","Travel mode"),'<div class="setlist"><button class="opt" type="button" data-trip role="switch" aria-checked="'+on+'">'+TRIP_SVG+'<span class="sp">'+T("旅行模式","Travel mode")+'</span><span class="sw" aria-hidden="true"></span></button></div>'
+  const S=sheet(T("旅行模式","Travel mode"),'<div class="card setgrp"><button class="opt" type="button" data-trip role="switch" aria-checked="'+on+'">'+TRIP_SVG+'<span class="sp">'+T("旅行模式","Travel mode")+'</span><span class="sw" aria-hidden="true"></span></button></div>'
     +num("tripK",T("没记饮食的日子，22:30 自动记（千卡）","Days with no food logged get, at 22:30 (kcal)"),t.kcal||tripDefault(),50));
   S.q("[data-trip]").addEventListener("click",e=>{on=!on;e.currentTarget.setAttribute("aria-checked",on);buzz(8)});
   S.q("[data-ok]").addEventListener("click",()=>{const k=Math.round(+S.q("#tripK").value)||tripDefault();g.trip={on:on?1:0,kcal:k,from:on?(t.on&&t.from?t.from:today()):(t.from||today())};
@@ -286,7 +286,7 @@ document.addEventListener("click",e=>{const box=e.target.closest("label,.field")
   if(!sel||sel.multiple||sel.disabled||e.target.closest(".mask.pick"))return;e.preventDefault();
   const lab=sel.closest("label")||(box&&box.querySelector("label")),title=((lab&&[...lab.childNodes].filter(n=>n.nodeType===3||n.tagName==="SPAN").map(n=>n.textContent).join("").trim())||T("选择","Choose"));
   const opts=[...sel.options];
-  const S=sheet(title,'<div class="setlist">'+opts.map((o,i)=>'<button class="opt" type="button" data-i="'+i+'"'+(o.selected?' aria-pressed="true"':'')+'><span class="sp">'+(esc(o.textContent.trim())||T("不填","None"))+'</span>'+(o.selected?ICON.check:'')+'</button>').join("")+'</div>',' ');
+  const S=sheet(title,'<div class="card setgrp">'+opts.map((o,i)=>'<button class="opt" type="button" data-i="'+i+'"'+(o.selected?' aria-pressed="true"':'')+'><span class="sp">'+(esc(o.textContent.trim())||T("不填","None"))+'</span>'+(o.selected?ICON.check:'')+'</button>').join("")+'</div>',' ');
   S.m.classList.add("pick");
   S.m.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>{sel.selectedIndex=+b.dataset.i;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));buzz(6);S.close()}));
   const cur=S.m.querySelector('[aria-pressed="true"]');if(cur)cur.scrollIntoView({block:"center"})},true);

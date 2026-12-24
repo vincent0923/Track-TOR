@@ -93,11 +93,17 @@ function dayMarks(){const m={};const add=(d,k)=>{(m[d]=m[d]||new Set()).add(k)};
 /* sound and touch. Every sound is a real recording (snd/<name>.mp3, decoded once and kept), the same in every theme.
    sndLoad gets them ready before they're needed; sndPlay plays one, with a hair of random pitch so repeats don't sound
    copied; solo cuts off the last one of the same name (a fast spin stays a run of clicks, not a pile) */
+/* Settings › Sound effects and Haptics (js/p1.js sndSheet, hapSheet), kept on this phone: on: all of them, v: 0–2 how loud
+   or how strong, off: the kinds switched off */
+const FEEL={get(k){let o={};try{o=JSON.parse(localStorage.getItem(PK+k))||{}}catch(e){}return {on:o.on!==0,v:o.v==null?1:o.v,off:o.off||[]}},
+  set(k,o){try{localStorage.setItem(PK+k,JSON.stringify({on:o.on?1:0,v:o.v,off:o.off}))}catch(e){}}};
+const sndKind=n=>/^tap/.test(n)?"key":n==="detent"?"sw":n==="open"||n==="back"?"page":/^fx-|^tear/.test(n)?"party":"done";
+const SND_VOL=[.4,1,1.8];
 let AC=null;const SND={},SOLO={};
 function sndLoad(...names){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   names.forEach(n=>{if(!SND[n])SND[n]=fetch("snd/"+n+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).catch(()=>{SND[n]=null;return null})})}
-function sndPlay(n,vol,solo,vary){vary=vary||.05;sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
-  SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.playbackRate.value=1+(Math.random()-.5)*vary;g.gain.value=vol==null?1:vol;s.connect(g).connect(AC.destination);
+function sndPlay(n,vol,solo,vary){const F=FEEL.get("snd");if(!F.on||F.off.includes(sndKind(n)))return;vol=Math.min(1,(vol==null?1:vol)*SND_VOL[F.v]);vary=vary||.05;sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
+  SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.playbackRate.value=1+(Math.random()-.5)*vary;g.gain.value=vol;s.connect(g).connect(AC.destination);
     if(solo){const o=SOLO[n];if(o){o.g.gain.setTargetAtTime(0,t,.004);o.s.stop(t+.03)}SOLO[n]={s,g}}s.start()})}
 /* what each action sounds like (the user's own pick, docs/DESIGN.md) */
 let tapN=0,tapAt=-1e9;
@@ -114,12 +120,14 @@ const SFX={tick(){sndPlay("tick",.65)},          /* a set ticked: a metal ballpo
 /* every switch and every segmented key sounds by itself, in one place, so a new one can't be left silent (capture: before
    its own handler, which may redraw it away) */
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const s=t.closest('[role="switch"]');
-  if(s){if(!s.disabled&&s.getAttribute("aria-disabled")!=="true"&&!s.closest('[aria-disabled="true"]'))SFX.sw();return}
-  if(t.closest(".seg button:not(:disabled),.mode-tabs button:not(:disabled)"))SFX.tap()},true);
+  if(s){if(!s.dataset.own&&!s.disabled&&s.getAttribute("aria-disabled")!=="true"&&!s.closest('[aria-disabled="true"]'))SFX.sw();return}
+  if(t.closest(".seg button:not(:disabled):not([data-own]),.mode-tabs button:not(:disabled)"))SFX.tap()},true);
 /* ready before the first tap */
 addEventListener("load",()=>setTimeout(()=>sndLoad("tick","ex","lever","tap1","tap2","open","back","detent"),600));
 /* in the app, window.hap (js/app.js) plays the phone's own haptics; on the web it's the plain vibration */
-const buzz=ms=>{try{if(typeof window.hap==="function"&&window.hap(ms))return;navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const hapKind=k=>Array.isArray(k)&&k[0]>10||k==="success"?"done":!Array.isArray(k)&&k>=18?"hold":!Array.isArray(k)&&k<=6?"step":"key";
+const buzz=ms=>{try{const F=FEEL.get("hap");if(!F.on||F.off.includes(hapKind(ms)))return;if(typeof window.hap==="function"&&window.hap(ms,F.v))return;
+  const f=[.6,1,1.7][F.v],k=x=>Math.round(x*f);navigator.vibrate&&navigator.vibrate(Array.isArray(ms)?ms.map((x,i)=>i%2?x:k(x)):typeof ms==="number"?k(ms):ms)}catch(e){}};
 
 
 /* ---------- records, celebrations ---------- */
