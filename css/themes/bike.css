@@ -211,3 +211,5 @@
 :root[data-theme="bike"][data-gloss][data-gloss] .opt .sw::after:not(#x):not(#y){background:url(../../img/rivet.webp) center/100% 100% no-repeat}
 :root[data-theme="bike"][data-gloss][data-gloss] .opt input:checked+.sw:not(#x):not(#y),:root[data-theme="bike"][data-gloss][data-gloss] .opt .sw.on:not(#x):not(#y){background:#D9B26C}
 :root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb.tickb:not(#x):not(#y){background:url(../../img/rivet.webp) center/100% 100% no-repeat;color:#262930}
+/* corners picked by hand: the raised part of a segmented key bends with its bar */
+:root[data-theme="bike"][data-cr] :is(.seg.seg.seg,.mask .mode-tabs) button{border-radius:max(4px,calc(var(--cr2) - 4px))!important}

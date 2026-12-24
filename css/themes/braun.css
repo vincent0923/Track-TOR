@@ -152,3 +152,5 @@
 /* the light cards on the dark focus page (the finish page's list, a record before its cover is drawn) bring their own dark words */
 :root[data-theme="braun"][data-gloss][data-gloss] .focus :is(.fbrief.fbrief,.cf-card:not(.art)){--ink:#282622;--muted:#6E6A5E;color:var(--ink)}
 :root[data-theme="braun"][data-gloss][data-gloss] .focus .fs-track i.dn,:root[data-theme="braun"][data-gloss][data-gloss] .focus .fs-track i.dn svg{color:#FFC294}
+/* corners picked by hand: the raised part of a segmented key bends with its bar */
+:root[data-theme="braun"][data-cr] :is(.seg.seg.seg,.mask .mode-tabs) button{border-radius:max(4px,calc(var(--cr2) - 4px))!important}

@@ -40,9 +40,7 @@ object Wg {
     fun lyY(ctx: Context) = p(ctx).getFloat("lyy", .935f)
     fun setLyY(ctx: Context, y: Float) { p(ctx).edit().putFloat("lyy", y).apply() }
 
-    /* the widget's colours: plain, following the phone's light or dark (resources wp_*, the launcher switches them itself) */
-    class Pal(val bg: Int, val well: Int, val ink: Int, val muted: Int)
-    val PAL = Pal(R.color.wp_bg, R.color.wp_well, R.color.wp_ink, R.color.wp_muted)
+    /* the widget settings' colours: plain, following the phone's light or dark (resources wp_*); the widgets themselves wear the cover's (Covers.wash) */
     class Cols(val bg: Int, val well: Int, val ink: Int, val muted: Int, val ac: Int)
     fun cols(ctx: Context) = Cols(ctx.getColor(R.color.wp_bg), ctx.getColor(R.color.wp_well), ctx.getColor(R.color.wp_ink), ctx.getColor(R.color.wp_muted), ctx.getColor(R.color.w_ac))
     /* the stops of every see-through slider, solid at the left, clear at the right: the widget's card (BG_ALPHA, of

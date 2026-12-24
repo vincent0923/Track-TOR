@@ -1766,11 +1766,32 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* the cards' corners picked in Settings › Appearance (js/p1.js crApply): over every theme's own */
 :root[data-cr="0"]{--cr:4px}:root[data-cr="1"]{--cr:8px}:root[data-cr="2"]{--cr:16px}:root[data-cr="3"]{--cr:24px}
 :root[data-cr] :is(.card,.dark,.tile,.mcard,.fs-peek i){border-radius:var(--cr)!important}
-/* picking them: a small card that bends as you choose, over four keys each drawn with its own corner */
-.crdemo{margin-bottom:8px}
-.crdemo .card.card{display:grid;grid-template-columns:44px 1fr 96px;align-items:center;gap:12px;margin:0;padding:20px;border-radius:var(--cr)!important;transition:border-radius .4s var(--spring)}
-.crdemo .crring{width:44px;height:44px;border-radius:50%;border:4px solid var(--ac);border-left-color:var(--line);transform:rotate(45deg)}
-.crdemo .crln{display:grid;gap:8px}.crdemo .crln i{height:8px;border-radius:999px;background:var(--line)}
-.crdemo .crln i:first-child{width:72%;background:color-mix(in srgb,var(--ink) 72%,transparent)}.crdemo .crln i:last-child{width:48%}
-.crdemo .crbars{display:flex;align-items:flex-end;gap:4px;height:48px}.crdemo .crbars i{flex:1;border-radius:2px;background:color-mix(in srgb,var(--ac) 36%,transparent)}
-.crdemo .crbars i:last-child{background:var(--ac)}
+/* with corners picked, the rows and segmented keys of the panels go along, up to 16 */
+:root[data-cr]{--cr2:min(var(--cr),16px)}
+:root[data-cr][data-cr][data-cr] :is(.opt,.seg.seg.seg){border-radius:var(--cr2)!important}
+.pg :is(.card,.seg,.opt){transition:border-radius .4s var(--spring)}
+/* ---------- Settings, after Shop: the places gone to most as large tiles, the rest grouped in cards of the theme's own ---------- */
+.sthead{margin:24px 0 8px;font-size:17px;font-weight:700}
+#sheetBody>.sh-h+.sthead,#sheetBody>.sthead:first-child{margin-top:4px}
+.pg :is(.setgrp,.sttile){border:1px solid color-mix(in srgb,var(--ink) 11%,transparent)}
+.setgrp.setgrp{padding:4px 0;margin:0;overflow:hidden}
+.stinbox.setgrp{margin-bottom:12px}
+html:root .setgrp.setgrp.setgrp .opt{min-height:52px;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+html:root .setgrp.setgrp.setgrp.setlist{gap:0}
+html:root .setgrp.setgrp.setgrp>*+.opt{border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)!important}
+.stseg{display:grid;gap:8px;padding:12px}
+.sttiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sttile.sttile{display:grid;align-content:start;justify-items:start;margin:0;padding:16px;text-align:left;color:var(--ink);transition:scale .1s ease-out,border-radius .4s var(--spring)}
+.sttile:active{scale:.97}
+.stpic{display:flex;align-items:center;height:48px;margin-bottom:12px}
+.sttile:nth-child(-n+2) .stpic{height:88px}
+.stic{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.stic svg{width:22px;height:22px}
+.stapp{width:72px;height:72px;border-radius:24%;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
+/* the theme as its own three pages, fanned like a hand of cards */
+.stth{width:41px;height:88px;border-radius:8px;background-size:300% 100%;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 14%,transparent),0 4px 12px -4px rgba(0,0,0,.35)}
+.stth+.stth{margin-left:-16px}
+.stth:nth-child(1){z-index:3}.stth:nth-child(2){z-index:2}
+.stth{position:relative}
+.sttile b{font-size:15px;font-weight:700}
+.stval{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600;color:var(--muted)}

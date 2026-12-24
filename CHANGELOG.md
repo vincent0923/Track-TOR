@@ -13,12 +13,18 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Cover widget (4×2)**: a new home-screen widget, "Now playing · cover". The whole cover fills the widget's height, beside a card in the cover's own colours with the title, artist, and previous, play and next. CD, MD and vinyl styles work too.
 - ‹ **大封面挂件（4×4）**：「正在放的歌 · 大封面」，封面铺满整张挂件，底下一条长胶囊放歌名和按键；CD、MD、黑胶会整张立在上面。
   **Big cover widget (4×4)**: "Now playing · big cover" fills the whole widget with the cover, with the title and keys in one long bar along the bottom; CDs, MDs and records stand whole above it.
+- ‹ **4×1 封面条挂件**，旧款挂件也换上封面的颜色，4×2 两款一样大，添加时的预览图是真实的样子。
+  **A 4×1 cover strip widget**; the older widgets wear the cover's colours too, both 4×2 are the same size, and the picker shows them as they really are.
+
+### 改进 / Changed
+- ‹ **设定页重排**：主题、App 图标、训练日、目标是顶上的大方块，其余合成三张卡。
+  **Settings rearranged**: themes, app icon, training days and goals as large tiles, the rest in three cards.
 
 ### 修好 / Fixed
 - ‹ 全屏时切换 App，页面不再往下跳、顶上不再露出一条。 / In full screen, switching apps no longer pushes the page down.
 - ‹ 每个开关都有声音了。 / Every switch now has its sound.
 - ‹ 只能单击的键，按久了松手也算点一下。 / A long press on a tap-only key counts as a tap.
-- ‹ 卡片圆角换成一张样卡加四个角。 / Card corners: a sample card and four corners to pick from.
+- ‹ 卡片圆角换成四个角，点了当前页面当场变。 / Card corners: four corners to pick from; the page itself bends as you pick.
 
 ## [v2.26a] — 2026-12-23
 

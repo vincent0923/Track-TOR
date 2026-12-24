@@ -48,7 +48,7 @@
     const list = document.querySelector("#sheet .setlist");
     if(!list || document.querySelector('#sheet [data-act="cvstyle"]')) return;
     if(!mdOwned() && !owned("vinyl") && !owned("cd")) return;
-    const html = '<p class="eyebrow" style="margin:14px 0 8px">' + T("封面样式", "Cover style") + '</p><div class="setlist" role="radiogroup">'
+    const html = '<h4 class="sthead">' + T("封面样式", "Cover style") + '</h4><div class="card setgrp" role="radiogroup">'
       + cvRow("", CF_ICON, "Cover Flow")
       + (mdOwned() ? cvRow("md", window.MD_ICON || CF_ICON, "MD Flow") : "")
       + (owned("vinyl") ? cvRow("vinyl", KINDS.vinyl.icon, KINDS.vinyl.name) : "")

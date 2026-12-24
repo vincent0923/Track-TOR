@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the music widget, 4 × 2 (MusicWidget), laid out like Apple Music's: a card shorter than the cell, centred in it.
+<!-- the music widget, 4 × 2 (MusicWidget), laid out like Apple Music's: a card filling the cell, as tall as the other 4 × 2 one (MusicWidgetCover).
      The cover on the left, floating; the title and artist with the lyrics key and a thin gear (the settings, the only
      way in) top right; under them a band with previous, play/pause, next. Nothing here opens the app. Colours: the
-     device's or plain (w_bgimg and w_band tinted) -->
+     cover's own (Covers.wash) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
     <!-- under everything: catches taps off the keys (the blank card, the cover, the cell around it) and does nothing, so
          the launcher neither opens the app nor presses the whole widget down -->
     <FrameLayout android:id="@+id/w_catch" android:layout_width="match_parent" android:layout_height="match_parent"
         android:importantForAccessibility="no" />
-    <FrameLayout android:layout_width="match_parent" android:layout_height="128dp" android:layout_gravity="center_vertical">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
         <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent"
-            android:scaleType="fitXY" android:src="@drawable/w_bg" android:tint="@color/wp_bg" android:importantForAccessibility="no" />
+            android:scaleType="fitXY" android:src="@drawable/w_cov_bg" android:importantForAccessibility="no" />
         <include layout="@layout/widget_music_top" android:layout_width="match_parent" android:layout_height="match_parent" />
     </FrameLayout>
 </FrameLayout>
