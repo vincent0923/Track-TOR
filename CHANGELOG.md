@@ -6,6 +6,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.27a] — 2026-12-24
+
+### 新增 / Added
+- ‹ **封面挂件（4×2）**：桌面小组件多了「正在放的歌 · 封面」，封面整张撑满挂件的高度，旁边用封面自己的颜色铺底，放歌名、歌手和上一首、播放、下一首。CD、MD、黑胶样式也能用。
+  **Cover widget (4×2)**: a new home-screen widget, "Now playing · cover". The whole cover fills the widget's height, beside a card in the cover's own colours with the title, artist, and previous, play and next. CD, MD and vinyl styles work too.
+
 ## [v2.26a] — 2026-12-23
 
 ### 新增 / Added

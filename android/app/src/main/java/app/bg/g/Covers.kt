@@ -48,6 +48,33 @@ object Covers {
         cv.drawBitmap(b, m.toFloat(), m.toFloat(), Paint(Paint.FILTER_BITMAP_FLAG))
         return out }
 
+    /* the cover widget (MusicWidgetCover), h pixels tall: the plain cover right up to the card's edge, its left corners the
+       card's own (rad) and a shadow falling on the card at its right; the other styles whole, floating */
+    fun edge(ctx: Context, style: String, art: Bitmap?, h: Int, rad: Float, md: String?, seed: String, look: Wg.Look): Bitmap {
+        if (style != "plain") return draw(ctx, style, art, h, true, true, md, seed, look)
+        val S = h.toFloat(); val sh = (S * .06f).toInt(); val out = Bitmap.createBitmap(h + sh, h, Bitmap.Config.ARGB_8888); val cv = Canvas(out)
+        val p = Path().apply { addRoundRect(RectF(0f, 0f, S, S), floatArrayOf(rad, rad, 0f, 0f, 0f, 0f, rad, rad), Path.Direction.CW) }
+        cv.drawRect(S - 1, 0f, S + sh, S, Paint().apply { shader = LinearGradient(S, 0f, S + sh, 0f, intArrayOf(0x59000000, 0x1F000000, 0), floatArrayOf(0f, .4f, 1f), Shader.TileMode.CLAMP) })
+        cv.save(); cv.clipPath(p); fill(cv, art, RectF(0f, 0f, S, S), look.ac); cv.restore(); return out }
+
+    /* the cover widget's card: the cover's own colours washed out, mirrored so they go on from its right edge, every spot
+       darkened until white words read on it (luminance at most .1). Also gives its deepest colour, for the play key */
+    fun wash(art: Bitmap?, w: Int, h: Int, rad: Float, ac: Int): Pair<Bitmap, Int> {
+        val n = 7; val src = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888); val c0 = Canvas(src)
+        if (art != null) { var b: Bitmap = art; while (b.width > n * 4) b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
+            c0.drawBitmap(b, null, RectF(0f, 0f, n.toFloat(), n.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG)) } else c0.drawColor(ac)
+        var rr = 0; var gg = 0; var bb = 0; val g = IntArray(n * n)
+        for (y in 0 until n) for (x in 0 until n) { val c = src.getPixel(n - 1 - x, y); val hsv = FloatArray(3); Color.colorToHSV(c, hsv); hsv[1] = minOf(1f, hsv[1] * 1.15f); val k = Color.HSVToColor(hsv)
+            val l = Color.luminance(k); val f = if (l > .1f) Math.pow(.1 / l, 1 / 2.3).toFloat() else 1f
+            val q = Color.rgb((Color.red(k) * f).toInt(), (Color.green(k) * f).toInt(), (Color.blue(k) * f).toInt()); g[y * n + x] = q; rr += Color.red(q); gg += Color.green(q); bb += Color.blue(q) }
+        /* halfway to their average: a wash, not blots */
+        val av = Color.rgb(rr / (n * n), gg / (n * n), bb / (n * n)); for (i in g.indices) g[i] = mix(g[i], av, .5f); val t = Bitmap.createBitmap(g, n, n, Bitmap.Config.ARGB_8888)
+        val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val soft = Bitmap.createScaledBitmap(Bitmap.createScaledBitmap(t, 28, 28, true), 112, 112, true)
+        val sh = BitmapShader(soft, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); val at = minOf(h.toFloat(), w * .5f)
+        sh.setLocalMatrix(Matrix().apply { setScale((w - at) / 112f, h / 112f); postTranslate(at, 0f) }); p.shader = sh
+        Canvas(out).drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), rad, rad, p); return out to mix(av, Color.BLACK, .35f) }
+
     private fun face(ctx: Context, style: String, art: Bitmap?, s: Int, md: String?, seed: String, look: Wg.Look): Bitmap {
         val S = s.toFloat(); val wide = style == "vinyl"
         val out = Bitmap.createBitmap(if (wide) (S * 1.19f).toInt() else s, s, Bitmap.Config.ARGB_8888); val cv = Canvas(out)

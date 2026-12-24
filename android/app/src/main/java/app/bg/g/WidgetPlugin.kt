@@ -68,7 +68,7 @@ class WidgetPlugin : Plugin() {
     @PluginMethod fun setup(call: PluginCall) { context.startActivity(android.content.Intent(context, WidgetSetup::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); call.resolve() }
     @PluginMethod fun state(call: PluginCall) {
         val mgr = AppWidgetManager.getInstance(context)
-        val n = mgr.getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetMini::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetTall::class.java)).size
+        val n = mgr.getAppWidgetIds(ComponentName(context, MusicWidget::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetMini::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetTall::class.java)).size + mgr.getAppWidgetIds(ComponentName(context, MusicWidgetCover::class.java)).size
         /* a widget out and the app on screen: the media listener asked to reconnect, the background question asked once */
         if (n > 0) { runCatching { android.service.notification.NotificationListenerService.requestRebind(ComponentName(context, MediaListener::class.java)) }
             activity?.let { WidgetKeep.ask(it) } }

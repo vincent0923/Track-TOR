@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the cover widget's card before a song's own colours are painted on it (Covers.wash) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#FF4A5A50" android:endColor="#FF1E2622" android:angle="315" /><corners android:radius="22dp" />
+</shape>
