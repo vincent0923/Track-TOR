@@ -33,11 +33,8 @@
 :root[data-theme="bike"] .fstack>.fs-top,:root[data-theme="bike"] .fstack[data-fs="hero"]>.fs-top{box-shadow:var(--shadow)}
 :root[data-theme="bike"] .toast{background:#D6C7AC;color:#1E2735;border:0;border-radius:12px;box-shadow:0 3px 0 rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.3)}
 :root[data-theme="bike"] .pill.ac{background:#1E2735;color:#F2F4F1}
-:root[data-theme="bike"] :is(.top .circ,.msyncb){width:40px;height:40px}
+:root[data-theme="bike"] :is(.top .circ){width:40px;height:40px}
 :root[data-theme="bike"] #meBtn{--circ-bg:radial-gradient(circle at 45% 65%,#4E6079 0%,#2F3F54 65%,#1F2B3B 100%);--circ-bg-size:initial;--circ-ink:#E8EDF3;--circ-shadow:0 0 0 3px #1E2734,0 0 0 4px rgba(255,255,255,.7),0 8px 14px rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.35),inset 0 -3px 5px rgba(180,196,218,.45);--circ-press-shadow:initial}
-:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot{background:#626B68;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
-:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot.ok{background:var(--dot);box-shadow:0 0 6px rgba(214,199,172,.7)}
-:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot.spin{border:0;background:#D6C7AC;animation:toyBlink .5s ease-in-out infinite alternate}
 :root[data-theme="bike"]{--grain:url(../../img/tex-0.webp);--spec:radial-gradient(130% 85% at var(--lx) var(--ly),rgba(255,255,255,calc(.75*var(--rt))),rgba(255,255,255,calc(.18*var(--rt))) 40%,rgba(255,255,255,calc(0*var(--rt))) 64%);--mat:linear-gradient(172deg,#F0F2EE 0%,#E2E5DF 62%,#D4DACF 100%);--shadow:0 6px 0 #B0B9A7,0 7px 2px -1px rgba(14,22,34,.35),0 16px 22px -8px rgba(14,22,34,.28),0 36px 48px -22px rgba(14,22,34,.35),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06),inset 0 -14px 22px -14px rgba(40,52,68,.16)}
 :root[data-theme="bike"] body{background-image:radial-gradient(100% 55% at 40% -8%,rgba(255,255,255,.12),rgba(255,255,255,0) 65%),radial-gradient(140% 90% at 50% 118%,rgba(10,18,30,.4),rgba(10,18,30,0) 60%),var(--grain);background-size:100% 100%,100% 100%,200px 200px;background-blend-mode:normal,normal,soft-light;background-attachment:scroll}
 :root[data-theme="bike"] .card,:root[data-theme="bike"] .tile,:root[data-theme="bike"] .hero.dark,:root[data-theme="bike"] .sheet .panel,:root[data-theme="bike"] .mask .sheet{background:var(--spec),var(--grain),var(--mat);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal}
@@ -166,10 +163,7 @@
 /* white keys: the person key too */
 :root[data-theme="bike"] #meBtn{--circ-bg:radial-gradient(circle at 45% 40%,#FFFFFF 0%,#EEF0EF 65%,#CDD1CF 100%);--circ-ink:#1E2735;--circ-shadow:0 0 0 1px rgba(36,40,44,.35),0 2px 4px rgba(16,20,26,.35),inset 0 1px 1px #fff}
 /* the rivets: the theme and sync keys on the page, the switches' knobs, the big tick */
-:root[data-theme="bike"] :is(#themeBtn,#syncBtn,.msyncb){--circ-bg:var(--rivet);--circ-bg-size:100% 100%;--circ-border:0;--circ-ink:#2A3036;--circ-shadow:var(--rivet-sh);--circ-press-shadow:0 0 0 1px rgba(36,40,44,.5),inset 0 2px 4px rgba(40,46,52,.45);--mini-bg:var(--rivet);--mini-bg-size:100% 100%;--mini-border:0;--mini-ink:#2A3036;--mini-shadow:var(--rivet-sh);--mini-press-shadow:0 0 0 1px rgba(36,40,44,.5),inset 0 2px 4px rgba(40,46,52,.45)}
-:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot{background:#D2402F;box-shadow:0 0 5px rgba(210,64,47,.65),inset 0 1px 1px rgba(255,255,255,.4)}
-:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot.ok{background:#34C26E;box-shadow:0 0 6px rgba(52,194,110,.7),inset 0 1px 1px rgba(255,255,255,.4)}
-:root[data-theme="bike"] :is(#syncBtn,.msyncb) .syncdot.spin{border:0;background:#D2402F;animation:toyBlink .5s ease-in-out infinite alternate}
+:root[data-theme="bike"] :is(#themeBtn,#syncBtn){--circ-bg:var(--rivet);--circ-bg-size:100% 100%;--circ-border:0;--circ-ink:#2A3036;--circ-shadow:var(--rivet-sh);--circ-press-shadow:0 0 0 1px rgba(36,40,44,.5),inset 0 2px 4px rgba(40,46,52,.45);--mini-bg:var(--rivet);--mini-bg-size:100% 100%;--mini-border:0;--mini-ink:#2A3036;--mini-shadow:var(--rivet-sh);--mini-press-shadow:0 0 0 1px rgba(36,40,44,.5),inset 0 2px 4px rgba(40,46,52,.45)}
 :root[data-theme="bike"][data-gloss][data-gloss] .opt .sw{background:var(--bowl);box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
 :root[data-theme="bike"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw{background:var(--push);box-shadow:inset 0 2px 4px rgba(0,0,0,.3)}
 :root[data-theme="bike"][data-gloss][data-gloss] .opt .sw::after{background:var(--rivet);box-shadow:var(--rivet-sh);border:0}
@@ -184,7 +178,7 @@
    sheets' round keys, the focus page's keys), the switches' knobs and the big tick; the dock and the mini player are
    black; the focus page is the navy enamel */
 :root[data-theme="bike"][data-gloss][data-gloss]{--rivet:url(../../img/rivet.webp) center/100% 100% no-repeat;--rivet-sh:0 8px 16px -5px rgba(15,23,42,.4),0 2px 5px rgba(15,23,42,.25)}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.circ,.mini,#meBtn#meBtn,#themeBtn,#syncBtn,.msyncb):not(#x){--circ-bg:var(--rivet);--circ-bg-size:100% 100%;--circ-border:0;--circ-emb:none;--circ-ink:#262930;--circ-shadow:var(--rivet-sh);--circ-press-shadow:0 2px 5px -1px rgba(15,23,42,.45);--mini-bg:var(--rivet);--mini-bg-size:100% 100%;--mini-border:0;--mini-emb:none;--mini-ink:#262930;--mini-shadow:var(--rivet-sh);--mini-press-shadow:0 2px 5px -1px rgba(15,23,42,.45)}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.circ,.mini,#meBtn#meBtn,#themeBtn,#syncBtn):not(#x){--circ-bg:var(--rivet);--circ-bg-size:100% 100%;--circ-border:0;--circ-emb:none;--circ-ink:#262930;--circ-shadow:var(--rivet-sh);--circ-press-shadow:0 2px 5px -1px rgba(15,23,42,.45);--mini-bg:var(--rivet);--mini-bg-size:100% 100%;--mini-border:0;--mini-emb:none;--mini-ink:#262930;--mini-shadow:var(--rivet-sh);--mini-press-shadow:0 2px 5px -1px rgba(15,23,42,.45)}
 :root[data-theme="bike"][data-gloss][data-gloss] .opt .sw::after{background:var(--rivet);box-shadow:0 2px 4px rgba(10,16,26,.45);border:0}
 :root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb,:root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb.done{background:var(--rivet);border:0;color:#262930;box-shadow:0 12px 22px -6px rgba(0,0,0,.6),0 3px 6px rgba(0,0,0,.4)}
 :root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb.done{box-shadow:0 0 0 5px rgba(142,184,203,.8),0 12px 22px -6px rgba(0,0,0,.6)}
@@ -206,7 +200,7 @@
 :root[data-theme="bike"][data-gloss][data-gloss] .mini-pl.mini-pl.mini-pl{--mp-bg:var(--grain),#17191C;--mp-bg-size:200px 200px,auto;--mp-bg-blend:soft-light,normal;--mp-ink:#EEF1F4;--ink:#EEF1F4;--muted:#9C9FA2;--line:rgba(255,255,255,.1);--sub:rgba(255,255,255,.08);--track:rgba(255,255,255,.16);--good:#8FD3A8;--bad:#F2907F;color:var(--ink)}
 :root[data-theme="bike"][data-gloss][data-gloss] .focus.focus.focus{background:linear-gradient(180deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 38.5%),linear-gradient(172deg,#404E62 0%,#2F3F54 58%,#283648 100%);--ink:#EEF1F4;--muted:#A5ADB7;--line:rgba(255,255,255,.1);--sub:rgba(255,255,255,.08);--track:rgba(255,255,255,.16);--good:#8FD3A8;--bad:#F2907F;color:var(--ink)}
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.btn.ghost):not(#x):not(#y){--btn-ink:#1E2735;color:#1E2735}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.circ,.mini,#meBtn,#themeBtn,#syncBtn,.msyncb):not(#x):not(#y){--circ-bg:url(../../img/rivet.webp) center/100% 100% no-repeat;--circ-bg-size:100% 100%;--mini-bg:url(../../img/rivet.webp) center/100% 100% no-repeat;--mini-bg-size:100% 100%;--circ-ink:#262930;--mini-ink:#262930}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.circ,.mini,#meBtn,#themeBtn,#syncBtn):not(#x):not(#y){--circ-bg:url(../../img/rivet.webp) center/100% 100% no-repeat;--circ-bg-size:100% 100%;--mini-bg:url(../../img/rivet.webp) center/100% 100% no-repeat;--mini-bg-size:100% 100%;--circ-ink:#262930;--mini-ink:#262930}
 :root[data-theme="bike"][data-gloss][data-gloss] .opt .sw::after:not(#x):not(#y){background:url(../../img/rivet.webp) center/100% 100% no-repeat}
 :root[data-theme="bike"][data-gloss][data-gloss] .opt input:checked+.sw:not(#x):not(#y),:root[data-theme="bike"][data-gloss][data-gloss] .opt .sw.on:not(#x):not(#y){background:#D9B26C}
 :root[data-theme="bike"][data-gloss][data-gloss] .focus .tickb.tickb.tickb:not(#x):not(#y){background:url(../../img/rivet.webp) center/100% 100% no-repeat;color:#262930}

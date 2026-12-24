@@ -207,13 +207,6 @@ async function doSync(){
         else{saveMetric(td,{weightC:w});const hasM=state.metrics[td]&&state.metrics[td].weight!=null;msg+=T("；COROS 体重 "+w+" kg 记入 "+md(td)+(hasM?"（当天有手动体重，以手动为准）":""),"; COROS weight "+w+" kg logged for "+md(td)+(hasM?" (manual entry for that day takes priority)":""))}
       }else if(syncOn("weight"))msg+=T("；没有读到 COROS 体重","; no COROS weight found");
     }catch(e2){msg+=T("；体重读取失败（"+((e2&&e2.code)||"未知原因")+"）","; weight read failed ("+((e2&&e2.code)||"unknown")+")")}
-    /* a diet table link is filled in: pull it too */
-    let saved = ""; try{ saved = localStorage.getItem(SHEET_URL_K) || ""; }catch(e){}
-    const sheetUrl = extractUrl(saved);
-    if(sheetUrl&&!window.P1NoSheet){
-      const r = await pullSheetQuiet({ silent:true });
-      msg += r.ok ? T("；饮食 "+r.rows+" 条 / "+r.days+" 日", "; diet "+r.rows+" rows / "+r.days+" days") : T("；饮食表读取失败", "; diet table couldn't be read");
-    }
     lsSave();renderAll();if(/失败|couldn't/.test(msg))syncMsg(msg);sfx("syncok");
     try{const d=new Date();localStorage.setItem(SYNC_K,today()+" "+pad(d.getHours())+":"+pad(d.getMinutes()))}catch(e){}
   }catch(e){

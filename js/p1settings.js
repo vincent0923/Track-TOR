@@ -31,8 +31,10 @@ window.PASTE_ICON=PASTE_ICON;window.clipRead=clipRead;window.clipCopy=clipCopy;
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches("input[data-sel],textarea[data-sel]"))setTimeout(()=>{try{t.select()}catch(err){}},0)});
 const SAVE=SAVE_ICON;   /* save and close: a disk, everywhere in the app */
 /* a panel's save key stands at the right of its title, a plain icon, lit once something in the panel is another than when it opened
-   (lit from the start where saving is the way on: class go). m._sv: how it was then; a panel drawn again keeps it */
-function saveUp(m){const b=[...m.querySelectorAll(".sheet>.row [data-ok],.sheet>.row [data-dsave],.sheet>.row [data-recsave]")].find(x=>x.innerHTML.includes("M19 21H5a2"));if(!b)return;
+   (lit from the start where saving is the way on: class go). m._sv: how it was then; a panel drawn again keeps it.
+   A page whose one key does its job at once (export, copy) marks it data-top: same place, always lit */
+function saveUp(m){const t=m.querySelector(".sheet>.row [data-top]");if(t){const r=t.parentElement;t.className="bwk bwsv go";m.querySelector(".sheet>h3").appendChild(t);if(!r.querySelector("button"))r.remove();return}
+  const b=[...m.querySelectorAll(".sheet>.row [data-ok],.sheet>.row [data-dsave],.sheet>.row [data-recsave]")].find(x=>x.innerHTML.includes("M19 21H5a2"));if(!b)return;
   const row=b.parentElement;b.className="bwk bwsv";m.querySelector(".sheet>h3").appendChild(b);if(!row.querySelector("button"))row.remove();
   const sync=()=>{const k=m.querySelector(".sheet>h3>.bwsv");if(k&&m._sv!=null)k.classList.toggle("on",pgSig(m)!==m._sv)},soon=()=>{setTimeout(sync,0);setTimeout(sync,400)};
   if(m._svOn){sync();return}m._svOn=1;const first=()=>{if(m._sv==null)m._sv=pgSig(m)};setTimeout(first,60);
@@ -117,7 +119,7 @@ function sheetStatusTxt(){let s=null;try{s=JSON.parse(localStorage.getItem(SHEET
   if(!s)return "";return s.ok?T("上次同步 ","Last synced ")+s.at+T(" · "+s.rows+" 条 / "+s.days+" 日"," · "+s.rows+" rows / "+s.days+" days"):s.msg}
 function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}catch(e){}
   const S=sheet(T("饮食表格","Food table"),'<label class="flabel">'+T("表格的分享链接","The table's share link")+'<span class="pastef"><input id="tu" data-sel type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="'+T("粘贴表格的分享链接","Paste your sheet's share link")+'" value="'+esc(url)+'"><button type="button" class="pastebtn" data-paste aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span></label>'
-    +'<p class="calc-msg" id="ts">'+esc(sheetStatusTxt())+'</p>',
+    +'<p class="calc-msg srchead"><span id="tdot">'+(sheetOK()?SRC_ON():'')+'</span><span id="ts">'+esc(sheetStatusTxt())+'</span></p>',
     '<button class="btn ghost" type="button" data-pull>'+T("保存并拉取","Save and pull")+'</button>',infoHtml("table"));
   const tu=S.q("#tu"),save=()=>{const v=extractUrl(tu.value);tu.value=v;try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}};
   /* tapping the box selects the link that's there, so pasting replaces it */
@@ -130,7 +132,7 @@ function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}ca
     if(!String(t).trim()){toast(T("剪贴板是空的","The clipboard is empty"));return}
     tu.value=extractUrl(t);save();buzz(10)});
   const pl=S.q("[data-pull]");pl.addEventListener("click",()=>waitKey(pl,async()=>{const v=extractUrl(S.q("#tu").value);try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}
-    S.q("#ts").textContent=T("拉取中…","Pulling…");const r=await pullSheetQuiet({});S.q("#ts").textContent=r.ok?r.note:sheetStatusTxt();if(r.ok){renderAll();if(typeof burnAfterSheet==="function")burnAfterSheet()}}))}
+    S.q("#ts").textContent=T("拉取中…","Pulling…");const r=await pullSheetQuiet({});S.q("#ts").textContent=r.ok?r.note:sheetStatusTxt();S.q("#tdot").innerHTML=sheetOK()?SRC_ON():"";if(r.ok)renderAll()}))}
 const SYNCS=[["sleep","睡眠","Sleep"],["hrv","HRV","HRV"],["rhr","静息心率","Resting HR"],["weight","体重","Weight"]];
 function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 /* Settings › Food log › Watch calories: whether the watch's calories count in full or discounted */
@@ -140,8 +142,8 @@ function openWatch(){const full=!!st().watchFull;
     ,'<span></span>',infoHtml("watchcal"));
   S.m.addEventListener("click",e=>{const w=e.target.closest("[data-wf]");if(!w)return;const on=w.dataset.wf==="1";if(on)st().watchFull=true;else delete st().watchFull;S.m.querySelectorAll("[data-wf]").forEach(b=>b.classList.toggle("active",b===w));lsSave();renderAll();buzz(8)})}
 /* which of COROS's numbers to sync (inside the COROS panel) */
-function syncChipsHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="chips">'+SYNCS.map(([k,z,e])=>'<button type="button" class="chip" data-sync="'+k+'" aria-pressed="'+syncOnP(k)+'">'+T(z,e)+'</button>').join("")+'</div>'}
-function syncChipsBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-pressed",String(on));lsSave();renderAll();buzz(8)})}
+function syncSwHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="card setgrp">'+SYNCS.map(([k,z,e])=>'<button type="button" class="opt" data-sync="'+k+'" role="switch" aria-checked="'+syncOnP(k)+'"><span class="sp">'+T(z,e)+'</span><span class="sw" aria-hidden="true"></span></button>').join("")+'</div>'}
+function syncSwBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-checked",String(on));lsSave();renderAll();buzz(8)})}
 /* files out: the archive CSV is the backup (older progress files and Markdown exports still restore), the Markdown is a
    report for an AI; iPhone home-screen apps save through the share sheet */
 /* backup: the whole archive CSV, always all kinds; it counts as backed up */
@@ -180,7 +182,7 @@ const DL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* the report for an AI: pick the kinds, export the Markdown; the i says it can go straight to the user's own AI */
 function openReport(){
   const S=sheet(T("给 AI 的报告","Report for your AI"),archSwHtml(archCatsGet()),
-    '<button class="btn recsave" type="button" data-exgo aria-label="'+T("导出 MD","Export MD")+'">'+DL_ICON+'<i class="aitag" aria-hidden="true">'+ICON.spark+'AI</i></button>',
+    '<button type="button" data-top data-exgo aria-label="'+T("导出 MD","Export MD")+'">'+DL_ICON+'</button>',
     infoHtml("report"));
   archSwBind(S.q("[data-expc]"),null,true);
   S.q("[data-exgo]").addEventListener("click",e=>waitKey(e.currentTarget,saveReport))}
@@ -249,20 +251,20 @@ const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里�
 7. No total rows needed; if you add one, write "Total" in the Food column.
 8. Share the sheet so anyone with the link can view it.`);
 function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<textarea id="aif" readonly rows="12" class="u-f13 u-lh15">'+esc(AI_FMT())+'</textarea>',
-    '<button class="btn wide" type="button" data-cp>'+T("复制","Copy")+'</button>',infoHtml("aifmt"));
+    '<button type="button" data-top data-cp aria-label="'+T("复制","Copy")+'">'+ICON.copy+'</button>',infoHtml("aifmt"));
   S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;okTick();buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
 /* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.
    Each row says whether it's connected and opens its own panel; closing that panel comes back here. */
 function openSources(){const hc=IN_APP&&OPEN.hc,hcOn=(()=>{try{return localStorage.getItem("tracktor-hc")==="1"}catch(e){return false}})();
   const row=(k,ic,name,on)=>'<button class="opt" type="button" data-src="'+k+'">'+ic+'<span class="sp">'+name+'</span>'+(on?'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>':'')+''+ICON.right+'</button>';
-  const S=sheet(T("数据来源","Data sources"),'<div class="card setgrp">'+row("coros",BRAND.co,T("高驰","COROS"),!!readCorosToken())+row("strava",BRAND.strava,"Strava",typeof stravaOn==="function"&&stravaOn())
+  const S=sheet(T("数据来源","Data sources"),'<div class="card setgrp">'+row("coros",BRAND.co,T("高驰","COROS"),!!readCorosToken())+row("strava",BRAND.strava,"Strava"+T("（要付费会员）"," (paid subscribers)"),typeof stravaOn==="function"&&stravaOn())
     +(hc?row("hc",BRAND.hc,"Health Connect",hcOn):'')+'</div>','<span></span>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-src]");if(!b)return;
     p1Open(b.dataset.src)})}
 /* COROS: connect, or sync now and sign out (two taps; with or without what it synced) */
 function openCoros(){if(!readCorosToken()){promptCorosToken();return}
   const S=sheet(T("高驰","COROS"),srcHead(BRAND.co,T("高驰","COROS"),SRC_ON(),infoHtml("coros"))
-    +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\" data-hold",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\" data-hold",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]])+syncChipsHtml(),'<span></span>');srcBind(S);syncChipsBind(S);
+    +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\" data-hold",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\" data-hold",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]])+syncSwHtml(),'<span></span>');srcBind(S);syncSwBind(S);
   S.q("[data-cosync]").addEventListener("click",()=>{S.close();p1Sync()});
   S.m.querySelectorAll("[data-co]").forEach(c=>c.addEventListener("click",()=>{const wipe=c.dataset.co==="wipe";
     holdDone(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},

@@ -376,6 +376,9 @@ function extractUrl(text){
          || /(?:^|\s)((?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?\/[^\s<>"'，。；、【】「」（）《》]*)/i.exec(t);
   return m ? (m[1] || m[0]).replace(/[.,;:!?)\]]+$/, "") : t;
 }
+/* the food table is linked: the saved link has been read, and is still readable (being offline or a passing failure doesn't count against it) */
+function sheetOK(){try{const u=extractUrl(localStorage.getItem(SHEET_URL_K)||""),s=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"{}")||{};
+  return !!u&&(s.good!=null?s.good===u:!!s.ok)}catch(e){return false}}
 /* pull the saved link without any page controls (the new interface); opts.silent = no toast.
    Returns { ok, rows, days, note } like the classic page's pull. */
 let sheetBusy=false;
@@ -384,17 +387,17 @@ async function pullSheetQuiet(opts){
   let url="";try{url=extractUrl(localStorage.getItem(SHEET_URL_K)||"")}catch(e){}
   const fail=msg=>{setSheetStatus({ok:false,msg});if(!opts.silent)toast(msg);return {ok:false,note:msg}};
   if(!url)return fail(T("还没填饮食表格链接","No food table link yet"));
-  if(!/^https?:\/\//i.test(url))url="https://"+url;
+  const link=url;if(!/^https?:\/\//i.test(url))url="https://"+url;
   if(navigator.onLine===false)return fail(T("没有网络，连上后再拉取","You're offline; pull again once connected"));
   if(sheetBusy)return {ok:false,note:"busy"};
   sheetBusy=true;
   try{
     const res=await readSheetRows(url);
-    if(!res.rows)return fail(T("读不到表格数据，请到设定 › 更多 › 饮食表格检查链接","Couldn't read the table; check the link in Settings"));
+    if(!res.rows){setSheetStatus({good:""});return fail(T("读不到表格数据，请到设定 › 更多 › 饮食表格检查链接","Couldn't read the table; check the link in Settings"))}
     const {days,notes,rows}=sheetDays(res.rows),nDays=Object.keys(days).length;
     applySheetDays(days,notes);lsSave();
     const d=new Date();
-    setSheetStatus({ok:true,msg:"",ts:Date.now(),at:pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes()),rows,days:nDays});
+    setSheetStatus({ok:true,good:link,msg:"",ts:Date.now(),at:pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes()),rows,days:nDays});
     const note=T("已拉取 "+rows+" 条 / "+nDays+" 日","Pulled "+rows+" rows / "+nDays+" days");
     if(!opts.silent)toast(note);
     if(typeof advDone==="function")advDone("sheet");

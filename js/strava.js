@@ -17,15 +17,18 @@ window.stravaOn=()=>!!tok();
 
 async function token(body){
   const r=await fetch("https://www.strava.com/oauth/token",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.assign({client_id:get(CID),client_secret:get(SEC)},body))});
-  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error(j.message||("HTTP "+r.status));
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error(r.status===402||r.status===403?NOSUB():j.message||("HTTP "+r.status));
   const old=tok()||{},who=j.athlete?[j.athlete.firstname,j.athlete.lastname].filter(Boolean).join(" "):old.who;
   put(K,JSON.stringify({a:j.access_token,r:j.refresh_token,e:j.expires_at,who}))}
+/* Strava opens its API to paid subscribers only (API policy of June 2026) */
+const NOSUB=()=>T("可能是 Strava 会员没开或到期了","the Strava subscription may have lapsed");
 async function access(){const t=tok();if(!t)throw new Error(T("还没连 Strava","Strava isn't connected"));
   if(t.e*1000>Date.now()+120e3)return t.a;await token({grant_type:"refresh_token",refresh_token:t.r});return tok().a}
 async function api(path){
   const r=await fetch("https://www.strava.com/api/v3/"+path,{headers:{authorization:"Bearer "+await access()}});
   if(r.status===401){put(K,null);throw new Error(T("授权失效了，请重新连接","sign-in expired; connect again"))}
   if(r.status===429)throw new Error(T("Strava 限流了，过一刻钟再同步","Strava is rate limiting; sync again in a quarter of an hour"));
+  if(r.status===402||r.status===403)throw new Error(NOSUB());
   if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
 
 let waiting=0;
@@ -79,13 +82,10 @@ window.stravaSync=async()=>{if(!stravaOn()||busy)return "";busy=true;
     return T("Strava：","Strava: ")+(n?T(n+" 日有运动",n+(n>1?" days":" day")+" with workouts"):T("没有要算的运动","no workouts to count"))+(left?T("，还有 "+left+" 个下次同步",", "+left+" more next sync"):"")}
   catch(e){return T("Strava 没同步成：","Strava didn't sync: ")+e.message}
   finally{busy=false}};
-/* quietly, at most once an hour, a few seconds after opening */
-addEventListener("load",()=>setTimeout(()=>{if(stravaOn()&&Date.now()-(+get(LAST)||0)>3600e3)stravaSync()},4000));
 
 /* Settings › Advanced › Strava */
-const cp=(k,v)=>'<span class="cprow"><span class="sp"><i>'+k+'</i>'+esc(v)+'</span><button class="mini" type="button" data-cp="'+esc(v)+'" aria-label="'+T("复制","Copy")+'">'+CP_ICON+'</button></span>';
+const cp=(k,v)=>'<span class="cprow"><span class="sp"><i>'+k+'</i>'+esc(v)+'</span><button class="mini" type="button" data-cp="'+esc(v)+'" aria-label="'+T("复制","Copy")+'">'+ICON.copy+'</button></span>';
 const pf=(id,attrs,v)=>'<span class="pastef"><input id="'+id+'" data-sel autocomplete="off" '+attrs+' value="'+esc(v||"")+'"><button type="button" class="pastebtn" data-paste="'+id+'" aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span>';
-const CP_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
 /* a Client ID is digits; a Secret is 40 hex characters: whatever else came along with the copy is dropped */
 const clean={svid:v=>(v.match(/\d{3,}/)||[""])[0],svsec:v=>(v.match(/[0-9a-f]{40}/i)||[v.trim()])[0]};
 function panel(){const t=tok(),last=+get(LAST)||0;
@@ -95,7 +95,7 @@ function panel(){const t=tok(),last=+get(LAST)||0;
       +srcKeys([["data-svsync",ICON.sync,T("现在同步","Sync now"),1],["data-svoff data-hold",ICON.unlink,T("断开","Disconnect")]])
     /* not connected: step by step, for someone who has never seen a developer page */
     :'<ol class="steps">'
-      +'<li><b>'+T("打开 Strava 的开发者页面，登录你的 Strava 账号","Open Strava's developer page and sign in to your Strava account")+'</b>'
+      +'<li><b>'+T("打开 Strava 的开发者页面，登录你的 Strava 账号","Open Strava's developer page and sign in to your Strava account")+'</b><span class="muted">'+T("要有 Strava 的付费会员（订阅），免费账号连不上。","Needs a paid Strava subscription; a free account can't connect.")+'</span>'
         +'<button class="btn wide" type="button" data-svweb>'+T("打开 Strava 开发者页面","Open Strava's developer page")+'</button></li>'
       +'<li><b>'+T("照着填这几格，点右边的键复制，再到 Strava 页面里粘贴","Fill in these boxes: copy with the key on the right, paste on the Strava page")+'</b>'
         +cp("Application Name","薄g")+cp("Website","http://localhost")+cp("Authorization Callback Domain","localhost")

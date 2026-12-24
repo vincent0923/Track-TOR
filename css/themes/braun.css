@@ -33,11 +33,8 @@
 :root[data-theme="braun"] .fstack>.fs-top,:root[data-theme="braun"] .fstack[data-fs="hero"]>.fs-top{box-shadow:var(--shadow)}
 :root[data-theme="braun"] .toast{background:#1C1B18;color:#F6F5EF;border:0;border-radius:12px;box-shadow:0 3px 0 rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.3)}
 :root[data-theme="braun"] .pill.ac{background:#282622;color:#F6F5EF}
-:root[data-theme="braun"] :is(.top .circ,.msyncb){width:40px;height:40px}
+:root[data-theme="braun"] :is(.top .circ){width:40px;height:40px}
 :root[data-theme="braun"] #meBtn{--circ-bg:radial-gradient(circle at 45% 65%,#6E8260 0%,#4E6142 65%,#34442B 100%);--circ-bg-size:initial;--circ-ink:#EEF2E8;--circ-shadow:0 0 0 3px #2C2A26,0 0 0 4px rgba(255,255,255,.7),0 8px 14px rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.35),inset 0 -3px 5px rgba(180,210,160,.45);--circ-press-shadow:initial}
-:root[data-theme="braun"] :is(#syncBtn,.msyncb) .syncdot{background:#8B5A42;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
-:root[data-theme="braun"] :is(#syncBtn,.msyncb) .syncdot.ok{background:var(--dot);box-shadow:0 0 6px rgba(255,170,110,.7)}
-:root[data-theme="braun"] :is(#syncBtn,.msyncb) .syncdot.spin{border:0;background:#FFAA6E;animation:toyBlink .5s ease-in-out infinite alternate}
 :root[data-theme="braun"]{--grain:url(../../img/tex-0.webp);--spec:radial-gradient(130% 85% at var(--lx) var(--ly),rgba(255,255,255,calc(.75*var(--rt))),rgba(255,255,255,calc(.18*var(--rt))) 40%,rgba(255,255,255,calc(0*var(--rt))) 64%);--mat:linear-gradient(172deg,#F4F3EC 0%,#E8E6DC 62%,#DCD9CD 100%);--shadow:0 6px 0 #B9B5A7,0 7px 2px -1px rgba(60,52,38,.35),0 16px 22px -8px rgba(60,52,38,.28),0 36px 48px -22px rgba(60,52,38,.35),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06),inset 0 -14px 22px -14px rgba(90,80,60,.16)}
 :root[data-theme="braun"] body{background-image:radial-gradient(100% 55% at 40% -8%,rgba(255,255,255,.55),rgba(255,255,255,0) 65%),radial-gradient(140% 90% at 50% 118%,rgba(70,60,40,.22),rgba(70,60,40,0) 60%),var(--grain);background-size:100% 100%,100% 100%,200px 200px;background-blend-mode:normal,normal,soft-light;background-attachment:scroll}
 :root[data-theme="braun"] .card,:root[data-theme="braun"] .tile,:root[data-theme="braun"] .hero.dark,:root[data-theme="braun"] .sheet .panel,:root[data-theme="braun"] .mask .sheet{background:var(--spec),var(--grain),var(--mat);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal}

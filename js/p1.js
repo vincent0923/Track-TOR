@@ -42,7 +42,7 @@ const ICON={info:'<i class="circ hdisc" aria-hidden="true"><svg viewBox="0 0 24 
   expand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
   unlink:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5 11 5a4.2 4.2 0 0 1 6 6l-1.5 1.5M14.5 17.5 13 19a4.2 4.2 0 0 1-6-6l1.5-1.5M4 4l16 16"/></svg>',
-  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg>',
   cloud:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 .5 7.97"/><path d="M12 20v-8M9 15l3-3 3 3"/></svg>',
   table:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>',
   sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
@@ -643,13 +643,8 @@ function gapSet(r){gapR=r;clearTimeout(gapBack);if(r!==GAP_DEF)gapBack=setTimeou
 function gapOk(r){if(!r||r<=GAP_DEF)return true;const first=Object.keys(state.diet).sort()[0];return !!first&&dnum(today())-dnum(first)>=r}
 function gapNext(){let i=GAP_RANGES.indexOf(gapR);do i=(i+1)%GAP_RANGES.length;while(!gapOk(GAP_RANGES[i]));gapSet(GAP_RANGES[i]);flipSwap($("#gapCard"),gapCardHtml,gapBind);SFX.tap();buzz(6)}
 function gapBind(){}
-/* food table: opening Diet pulls it quietly (not again within half a minute); pulling the page down pulls it now */
-function syncSpin(on){$("#syncDot").classList.toggle("spin",on)}
-async function dietPull(manual,quiet){let st={};try{st=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"{}")||{}}catch(e){}
-  let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}catch(e){}
-  if(!manual&&(!url||(st.ok&&st.ts&&Date.now()-st.ts<30e3)))return;
-  syncSpin(true);const r=await pullSheetQuiet({silent:!manual||quiet});syncSpin(false);
-  if(r.ok&&cur==="diet")renderDietView();if(r.ok)burnAfterSheet()}
+/* every sync key (the header's, a panel's) turns while a sync the person asked for runs */
+function syncSpin(on){document.querySelectorAll("#syncBtn,.msyncb").forEach(b=>{b.classList.toggle("spin",on);b.setAttribute("aria-busy",String(!!on))})}
 /* a little give at both ends of anything that scrolls up and down, as a phone's own lists have: the page, a panel,
    a list in a panel. Pulled past its top or bottom it follows the finger a short way (with resistance) and springs
    back quickly on letting go. The nearest scrolling box under the finger is the one that gives; in a panel that
@@ -697,11 +692,14 @@ const pageTop=()=>scrollY;
   let lastH=-1;
   document.addEventListener("touchmove",e=>{if(y0==null)return;if(pageTop()>0){y0=null;return}dy=Math.max(0,e.touches[0].clientY-y0);const h=Math.round(Math.min(lim,dy*.5));if(h===lastH)return;lastH=h;
     const p=$("#ptr");if(p){p.style.height=h?h+"px":"";p.classList.toggle("ready",dy*.5>=lim-4)}},{passive:true});
-  document.addEventListener("touchend",()=>{lastH=-1;if(y0==null)return;const p=$("#ptr"),go=dy*.5>=lim-4;y0=null;if(p){p.style.height="";p.classList.remove("ready")}if(go){buzz(12);dietPull(true)}});
+  document.addEventListener("touchend",()=>{lastH=-1;if(y0==null)return;const p=$("#ptr"),go=dy*.5>=lim-4;y0=null;if(p){p.style.height="";p.classList.remove("ready")}if(go&&anyLinked()){buzz(12);p1Sync(false)}});
   document.addEventListener("touchcancel",()=>{lastH=-1;y0=null;const p=$("#ptr");if(p){p.style.height="";p.classList.remove("ready")}})})();
+/* the day's sync key, once anything is linked: what was burned (COROS, Strava, Health Connect) and what was eaten (the
+   food table) both come in, then the day is drawn again */
+const DSYNC=d=>anyLinked()?'<button class="mini msyncb" data-act="daysync" data-d="'+d+'" aria-label="'+T('同步消耗和饮食表格','Sync the burn and the food table')+'">'+ICON.sync+'</button>':'';
 function daySheet(d){const day=state.diet[d]||{},items=day.items||[],tt=dietTotals(day),a=intakeOf(d),b=burnOfDate(d),g=dietGapOf(d);
   const f1=x=>x==null||x===""?"–":(+x).toFixed(0);
-  openSheet('<div class="sh-h"><h3>'+dayLabel(d)+(/^\d/.test(dayLabel(d))?"":' · '+(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate())+'</h3>'+(items.length?'<button class="mini" data-act="dshare" data-d="'+d+'" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'
+  openSheet('<div class="sh-h"><h3>'+dayLabel(d)+(/^\d/.test(dayLabel(d))?"":' · '+(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate())+'</h3>'+DSYNC(d)+(items.length?'<button class="mini" data-act="dshare" data-d="'+d+'" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'
     +'<div class="u-mb16 row"><div class="sp"><p class="eyebrow">'+T('摄入','Intake')+'</p><b class="u-f24 u-w8 n">'+fmt(a)+'</b></div><div class="sp"><p class="eyebrow">'+T('消耗','Burn')+'</p><b class="u-f24 u-w8 n">'+fmt(b)+'</b></div>'
     +'<div class="sp"><p class="eyebrow">'+(g==null||g>=0?T("缺口","Deficit"):T("盈余","Surplus"))+'</p><b class="n" style="font-size:24px;font-weight:800;color:'+(g==null?"inherit":g>=0?"var(--good)":"var(--bad)")+'">'+(g==null?"–":fmt(Math.abs(g)))+'</b></div></div>'
     +(!items.length&&d===today()&&intakeOf(d)==null?'<p class="empty">'+T('今天还没记','Nothing logged today')+'</p>':items.length?'<table class="tbl"><tr><th>'+T('食物','Food')+'</th><th>'+T('蛋白','Prot.')+'</th><th>'+T('脂肪','Fat')+'</th><th>'+T('碳水','Carbs')+'</th><th>'+T('蔬菜','Veg')+'</th><th>kcal</th></tr>'+items.map(it=>'<tr><td>'+escHtml(it.name||"")+'</td><td>'+f1(it.p)+'</td><td>'+f1(it.f)+'</td><td>'+f1(it.c)+'</td><td>'+f1(it.veg)+'</td><td>'+f1(it.kcal)+'</td></tr>').join("")
@@ -1160,7 +1158,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     const gv=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(gl.map(q=>q[1])).concat(raw?raw.map(p=>p.y):[]).concat(gv>0?[gv]:[]).concat(m.zero?[0]:[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
     const px0=ax.length?ax[0].x:0,px1=ax.length?ax[ax.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw'+(m.ma?' faint':'')+'" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+(m.zero?(p.y>=0?'var(--good)':'var(--bad)'):m.c)+'"></i>').join(""):'';
     const ticks=ax.length>1?[hi,m.zero?0:(hi+lo)/2,lo].filter(v=>!(gv>0&&Math.abs(yOf(v)-yOf(gv))<11)).map(v=>'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
-    const syncB='<button class="circ msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'"><i class="syncdot"></i></button>',headB=(m.sync||m.rec==="sync"?syncB:'')+PSHARE(),recBtn=(GOAL_M[k]?GSET():'')+(m.rec&&m.rec!=="sync"?'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>':'');
+    const syncB='<button class="mini msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'">'+ICON.sync+'</button>',headB=(m.sync||m.rec==="sync"?syncB:'')+PSHARE(),recBtn=(GOAL_M[k]?GSET():'')+(m.rec&&m.rec!=="sync"?'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>':'');
     /* weight and waist: a private picture shows only the change over the period (data-priv, panelCanvas) */
     const body=PRIV_BODY.includes(k),pv=v=>body?' data-priv="'+v+'"':'',chg=ax.length>1?ax[ax.length-1].y-ax[0].y:null,
       chgTxt=chg==null?'–':Math.abs(chg)<.05?T('持平','Flat'):(chg<0?'↓':'↑')+Math.abs(chg).toFixed(m.dec)+' '+m.unit;
@@ -1170,7 +1168,7 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
         +'<div class="row mfoot"><span class="pill"'+pv("")+'>'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill"'+pv("")+'>'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');
-    syncMirror();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,hf,yOf,xr:[px0,px1],raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
+    p1SyncUI();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,hf,yOf,xr:[px0,px1],raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
   openSheet("");draw();metricSheet.redraw=draw;metricSheet.m=m}
 function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=o.xr?o.xr[0]:Math.min(...xs),x1=o.xr?o.xr[1]:Math.max(...xs),cur=el.querySelector(".mcur"),dot=el.querySelector(".mdot"),L=$("#mLab"),B=$("#mBig"),D=$("#mDelta"),F=$("#mFoot");let tm=0,hold=0,shown=null,sx=0,sy=0;
   const raw=o.raw&&o.raw.length?o.raw:null,rec=m.rec&&m.rec.startsWith("rec:")?m.rec.slice(4):null;
@@ -1548,7 +1546,7 @@ function dietSheet(){const row=(to,ic,t,x)=>'<button class="opt" data-act="go" d
   const ai=typeof aiReady==="function"&&aiReady(),trip=!!(state.settings.trip&&state.settings.trip.on);
   openSheet('<div class="sh-h"><h3>'+T('饮食记账','Food log')+'</h3></div>'
     +'<div class="card setgrp">'+row("p1:ai","",T("AI 拍照记账","AI photo logging"),ai?'<i class="dot-on" aria-label="'+T("已开启","On")+'"></i>':'')
-    +row("p1:table","",T("饮食表格","Food table"))+row("p1:aifmt","",T("给 AI 的记账格式","Format for your food-logging AI"))+'</div>'
+    +row("p1:table","",T("饮食表格","Food table"),sheetOK()?SRC_ON():"")+row("p1:aifmt","",T("给 AI 的记账格式","Format for your food-logging AI"))+'</div>'
     +'<h4 class="sthead">'+T('每日目标','Daily targets')+'</h4><div class="card setgrp">'
     +RING.map(r=>r.k==="kcal"?row("p1:dg_kcal",'<i class="kd" style="background:'+r.c+'"></i>',T("每日缺口","Daily deficit"),'<b class="optv n">'+(+state.settings.gd>0?fmt(+state.settings.gd)+' kcal':'–')+'</b>'):row("p1:dg_"+r.k,'<i class="kd" style="background:'+r.c+'"></i>',T(r.zh,r.en),'<b class="optv n">'+(ringGoal(r.k,t)>0?fmt(Math.round(ringGoal(r.k,t)))+' '+r.u:'–')+'</b>')).join("")+'</div>'
     +'<h4 class="sthead">'+T('消耗','Burn')+'</h4><div class="card setgrp">'+row("p1:watch","",T("手表热量","Watch calories"),'<b class="optv">'+(state.settings.watchFull?T("全算","In full"):T("打折","Discounted"))+'</b>')
@@ -1561,8 +1559,7 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
   const trip=(state.settings||{}).trip;if(v==="diet"&&trip&&trip.on)t.insertAdjacentHTML("beforeend",'<i class="tripb" aria-label="'+T("旅行模式","Travel mode")+'">'+TRIP_SVG+'</i>');
   /* held on the diet page: travel mode goes on and its panel opens */
   holdBind(t,()=>{if(cur!=="diet")return;const g=state.settings=state.settings||{};if(!(g.trip&&g.trip.on)){g.trip={on:1,kcal:(g.trip&&+g.trip.kcal)||tripDefault(),from:today()};lsSave();paintHeader("diet")}
-    if(typeof p1Open==="function")p1Open("trip")});
-  let ls="";try{ls=localStorage.getItem("tracktor-lastsync")||""}catch(e){}$("#syncDot").classList.toggle("ok",ls.startsWith(today()))}
+    if(typeof p1Open==="function")p1Open("trip")});}
 /* the page follows the dock's highlight, so the eye sees what the hand does: the page sits off to the side by how far
    the highlight is from its tab (one tab apart = 28% of the screen) and fades with it. A tap switches the page at once
    and the new one slides in behind the highlight on the same spring; dragging switches it as the highlight passes
@@ -1610,7 +1607,7 @@ let cur="train";
 function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!monthOpen)}
 function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
-  if(!(VPRE[v]===VDV&&VPRE.cur!==v))VIEWS[v]();VPRE[v]=VDV;VPRE.cur=v;if(v==="diet"&&!keep)dietPull(false);paintHeader(v);requestAnimationFrame(()=>placePc(anim));
+  if(!(VPRE[v]===VDV&&VPRE.cur!==v))VIEWS[v]();VPRE[v]=VDV;VPRE.cur=v;paintHeader(v);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0});viewsAhead()}
 /* the tabs beside the open one are drawn ahead while the phone is idle, so going to one (a swipe, a tap on the dock)
    only shows it; anything saved (lsSave) or redrawn (renderAll) makes them stale and they are drawn again */
@@ -1737,36 +1734,30 @@ addEventListener("resize",()=>placePc(false));
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!dockDrag.on)placePc(true)}),d=document.querySelector(".dock");ro.observe(d);d.querySelectorAll("[data-v]").forEach(b=>ro.observe(b))}
 if(document.fonts)document.fonts.ready.then(()=>placePc(false));
 $("#meBtn").addEventListener("click",()=>pgOpen(meSheet));
-/* COROS (js/coros.js): the header dot syncs; it turns while syncing and is green once synced today. On open, a
-   connected watch syncs quietly when the last sync is over two hours old. */
-let p1Syncing=false;
-function p1SyncUI(){const d=$("#syncDot");if(!d)return;const on=typeof syncing!=="undefined"&&syncing;d.classList.toggle("spin",on||p1Syncing);
-  let ls="";try{ls=localStorage.getItem("tracktor-lastsync")||""}catch(e){}d.classList.toggle("ok",ls.startsWith(today()))}
-async function p1Sync(quiet,noSheet){if(typeof syncing!=="undefined"&&syncing||p1Syncing)return;const sv=typeof stravaOn==="function"&&stravaOn();if(!mcp&&!sv){if(!quiet)promptCorosToken();return}
-  window.P1Quiet=!!quiet;window.P1NoSheet=!!noSheet;p1Syncing=true;p1SyncUI();
-  const ls0=lastSync();try{if(mcp)await doSync();if(sv){const m=await stravaSync();if(m&&/没同步成|didn't sync/.test(m))syncMsg(m)}
-    /* burn and intake travel together: COROS's own sync pulls the food table; with Strava alone, pull it here */
-    if(!mcp&&!noSheet&&sheetLinked())await pullSheetQuiet({silent:true});
-    /* stamped only when it went through (COROS writes its own time on success) */
-    if(!mcp||lastSync()!==ls0)try{localStorage.setItem(PK+"burnts",String(Date.now()))}catch(e){}}
-  finally{p1Syncing=false;window.P1Quiet=false;window.P1NoSheet=false;p1SyncUI();renderAll()}}
-/* the other half of the pair: after the food table is pulled, burn is synced too (unless it was a few minutes ago) */
-function burnSource(){return typeof mcp!=="undefined"&&!!mcp||typeof stravaOn==="function"&&stravaOn()}
-function burnTs(){try{return +localStorage.getItem(PK+"burnts")||0}catch(e){return 0}}
+/* Sync, one thing everywhere (the header's key, a panel's, pulling Diet down): what was burned (COROS, Strava, in the
+   app Health Connect) and what was eaten (the food table) come in together. It runs when the person asks for it; left
+   alone, at most once an hour while the app is open (autoSync), quietly, the key staying still. Nothing else may start
+   one: no tap that does something else, no page opening. SYNCAT: when the last one ended, whoever started it. */
+let p1Syncing=false;const SYNCAT=PK+"syncat";
+function burnSource(){return typeof mcp!=="undefined"&&!!mcp||typeof stravaOn==="function"&&stravaOn()||typeof hcOn==="function"&&hcOn()}
 function sheetLinked(){try{return !!extractUrl(localStorage.getItem(SHEET_URL_K)||"")}catch(e){return false}}
-function sheetTs(){try{return (JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"{}")||{}).ts||0}catch(e){return 0}}
-function burnAfterSheet(){if(burnSource()&&Date.now()-burnTs()>6e5)p1Sync(true,true)}
-/* the ring on Today: every tap fetches both in the background (the food table and the burn), unless they were
-   fetched in the last 20 s (a few taps in a row to step what the ring shows) */
-function pairStale(){const h=2e4,n=Date.now();return burnSource()&&n-burnTs()>h||sheetLinked()&&n-sheetTs()>h}
-function pairSync(){if(burnSource())p1Sync(true);else if(sheetLinked())dietPull(true,true)}
+const anyLinked=()=>burnSource()||sheetLinked();
+function p1SyncUI(){syncSpin((typeof syncing!=="undefined"&&syncing||p1Syncing)&&!window.P1Quiet)}
+async function p1Sync(quiet){
+  /* asked for while one runs by itself: that one is now theirs, and shows */
+  if(typeof syncing!=="undefined"&&syncing||p1Syncing){if(!quiet&&window.P1Quiet){window.P1Quiet=false;p1SyncUI()}return}
+  if(!anyLinked()){if(!quiet)promptCorosToken();return}
+  window.P1Quiet=!!quiet;p1Syncing=true;p1SyncUI();
+  try{if(mcp)await doSync();
+    if(typeof stravaOn==="function"&&stravaOn()){const m=await stravaSync();if(m&&/没同步成|didn't sync/.test(m))syncMsg(m)}
+    if(typeof hcOn==="function"&&hcOn()){const m=await hcFill();if(m)syncMsg(m)}
+    if(sheetLinked()){const r=await pullSheetQuiet({silent:true});if(!r.ok&&r.note!=="busy")syncMsg(r.note)}}
+  finally{try{localStorage.setItem(SYNCAT,String(Date.now()))}catch(e){}p1Syncing=false;window.P1Quiet=false;p1SyncUI();renderAll()}}
+function autoSync(){let t=0;try{t=+localStorage.getItem(SYNCAT)||0}catch(e){}
+  if(!document.hidden&&navigator.onLine!==false&&anyLinked()&&Math.abs(Date.now()-t)>=36e5)p1Sync(true)}
 window.p1Sync=p1Sync;
-/* panel copies of the sync button (.msyncb) show exactly what the header's shows: its light, its turning or breathing */
-function syncMirror(){const d=$("#syncDot"),b=$("#syncBtn");if(!d)return;document.querySelectorAll(".msyncb").forEach(m=>{const x=m.querySelector(".syncdot");if(x)x.className=d.className;m.classList.toggle("ready",!!(b&&b.classList.contains("ready")))})}
-new MutationObserver(syncMirror).observe(document.getElementById("syncDot"),{attributes:true,attributeFilter:["class"]});
-if(document.getElementById("syncBtn"))new MutationObserver(syncMirror).observe(document.getElementById("syncBtn"),{attributes:true,attributeFilter:["class"]});
-/* sync: a tap syncs */
 $("#syncBtn").addEventListener("click",()=>p1Sync(false));
+holdBind($("#syncBtn"),()=>p1Open("sources"));
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(arrEdit&&b.closest(".dtiles")&&a!=="arrhide")return;
   if(a==="month"){monthOpen=!monthOpen;monthOff=0;weekOff=0;fsRender("cal");miniSize()}
@@ -1811,15 +1802,16 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="etan"){etaStep();SFX.tap();buzz(6);etaSheet()}
   else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=b.dataset.r!=null?+b.dataset.r:mk&&mk.all?0:30;if(!mRangeOk(mk,chartRange))chartRange=0;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
+  else if(a==="daysync"){buzz(6);const d=b.dataset.d,up=SHEET_UP;p1Sync(false).finally(()=>{if($("#sheet").classList.contains("on")&&$('#sheetBody [data-act="daysync"]')){daySheet(d);SHEET_UP=up}})}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
-    if(typeof syncing!=="undefined"&&syncing||p1Syncing)return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
+    if((typeof syncing!=="undefined"&&syncing||p1Syncing)&&!window.P1Quiet)return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
     p1Sync(false).finally(()=>{if($("#sheet").classList.contains("on")&&$("#chart,.mhead")&&metricSheet.redraw)metricSheet.redraw()})}
   else if(a==="aiset"){if(typeof aiPanel==="function"){buzz(6);p1Open("ai")}}
   else if(a==="aishot"){if(typeof aiPick==="function")aiPick(b.dataset.cam==="1",b.dataset.d,()=>closeSheet())}
   else if(a==="mainv"){if(tileEdit)return;mainView=(mainView+1)%MAIN_VIEWS.length;try{localStorage.setItem(PK+"mainr",String(mainView))}catch(err){}SFX.tap();buzz(6);const t=$('.tile[data-k="pull"]');if(t)flipSwap(t.querySelector(".mcard"),mainCardHtml)}
   else if(a==="mrange"){let i=M_RANGES.indexOf(chartRange);do i=(i+1)%M_RANGES.length;while(!mRangeOk(metricSheet.m,M_RANGES[i]));chartRange=M_RANGES[i];SFX.tap();buzz(6);metricSheet.redraw()}
   else if(a==="gapr"){gapNext()}
-  else if(a==="ringnext"){if(Date.now()-ringHeld<800)return;if(pairStale())pairSync();const i=RING.findIndex(r=>r.k===ringK());try{localStorage.setItem(PK+"ring",RING[(i+1)%RING.length].k)}catch(err){}SFX.tap();buzz(6);ringSwap()}
+  else if(a==="ringnext"){if(Date.now()-ringHeld<800)return;const i=RING.findIndex(r=>r.k===ringK());try{localStorage.setItem(PK+"ring",RING[(i+1)%RING.length].k)}catch(err){}SFX.tap();buzz(6);ringSwap()}
   else if(a==="arrhide"){e.stopPropagation();const id=b.dataset.arr,c=arrCfg(id);if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);arrSave(id,c);SFX.tap();ARR[id].render()}
   else if(a==="arradd"){const id=b.dataset.arr,{hidden}=arrList(id);openSheet('<div class="sh-h"><h3>'+T('加回卡片','Add a card back')+'</h3></div><div class="setlist">'+hidden.map(m=>'<button class="opt" data-act="arrshow" data-arr="'+id+'" data-k="'+m.k+'"><span class="sp">'+T(m.zh,m.en)+'</span>'+ICON.plus+'</button>').join("")+'</div>')}
   else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();ARR[id].render()}
@@ -1858,8 +1850,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
 if("serviceWorker" in navigator&&!IN_APP)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 engPlanAll();
 handleCorosCallback();
-connectMcp().then(()=>{p1SyncUI();let ls="";try{ls=localStorage.getItem("tracktor-lastsync")||""}catch(e){}
-  const t=ls?new Date(ls.replace(" ","T")).getTime():0;if(mcpReady&&(!t||Date.now()-t>2*36e5))p1Sync(true)}).catch(()=>{});
+/* a few seconds in, once the page is drawn; then each minute asks whether the hour is up */
+connectMcp().catch(()=>{}).then(()=>{p1SyncUI();setTimeout(autoSync,4000);setInterval(autoSync,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)autoSync()})});
 /* words fixed outside the views: the dock, the header buttons, the page language */
 function paintLang(){document.documentElement.lang=LANG==="en"?"en":HANT?"zh-Hant":"zh-CN";
   WD.splice(0,7,...(LANG==="en"?WD_EN:WD_ZH));

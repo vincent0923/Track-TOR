@@ -53,8 +53,7 @@
  "seg": {
   "zh": "分段按钮",
   "own": [
-   "seg",
-   "aitag"
+   "seg"
   ]
  },
  "optpick": {
@@ -173,7 +172,6 @@
   "own": [
    "circ",
    "top",
-   "syncdot",
    "msyncb"
   ]
  },

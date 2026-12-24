@@ -85,7 +85,6 @@
 :root[data-theme="halo"] :is(.big,.tile .tv,.f-num b,.stats b){text-shadow:0 0 12px color-mix(in srgb,var(--lamp) 55%,transparent)}
 :root[data-theme="halo"] :is(#title,.hgo) svg{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--lamp) 65%,transparent));overflow:visible}
 :root[data-theme="halo"] :is(.spark,.chart) path[fill="none"]{filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lamp) 75%,transparent))}
-:root[data-theme="halo"] :is(#syncBtn,.msyncb) .syncdot{background:color-mix(in srgb,var(--lamp) 50%,white);box-shadow:0 0 6px 2px color-mix(in srgb,var(--lamp) 70%,white),0 0 16px 4px var(--lamp)}
 /* 暖光玻璃: the tick key is clear glass, so its check is drawn in the warm accent and lights up as it fills */
 :root[data-theme="halo"] .tickb .tk :is(.bg,.fg){stroke:var(--ac)}
 :root[data-theme="halo"] .tickb .tk .fg{filter:drop-shadow(0 0 4px var(--lamp))}

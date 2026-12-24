@@ -41,8 +41,6 @@ h1,h2,h3,p{margin:0}
 /* the title is the page's dock icon, drawn large in the ink colour */
 .top h1 svg{display:block;width:40px;height:40px;margin-top:4px;stroke-width:2.2}
 .top .tr{display:flex;gap:8px;align-items:center}
-.syncdot{width:9px;height:9px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 3px color-mix(in srgb,var(--muted) 20%,transparent)}
-.syncdot.ok{background:var(--ac);box-shadow:0 0 0 3px var(--ac-soft)}
 
 /* surfaces */
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow),var(--lit);padding:16px;margin-bottom:16px;position:relative}
@@ -188,10 +186,8 @@ h1,h2,h3,p{margin:0}
 .tbl td:first-child{font-family:var(--body);white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 .tbl th:not(:first-child),.tbl td:not(:first-child){white-space:nowrap;width:1%;padding-left:8px}
 .sh-h .mini+.mini{margin-left:8px}
-/* the sync key in a panel's head is the size of the share key beside it, whatever its size in the header */
-:root[data-theme] .sh-h button.msyncb{position:relative;width:30px;height:30px;flex:none}
-.sh-h .msyncb::after{content:"";position:absolute;inset:-7px}
-.sh-h .msyncb+.mini{margin-left:8px}
+/* a sync that was asked for: the arrows turn the way they point */
+:is(#syncBtn,.msyncb).spin svg{animation:spin 1s linear infinite reverse}
 .dpick{position:relative;overflow:hidden;cursor:pointer}
 .dpick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer}
 .xitem .row .dpick{flex:none}
@@ -354,7 +350,7 @@ h1,h2,h3,p{margin:0}
 .mask .btn.recsave:disabled{opacity:.35}
 .mask .btn.recsave svg{width:20px;height:20px}
 /* keys that only help are bare icons in every theme, no disc or fill: a panel's share, close, log and goal keys, the ways to
-   log food, a bin alone at the foot; a key of words there is only its words. The steppers' − + keep theirs, and the sync key its disc (its lamp alone says nothing) */
+   log food, a bin alone at the foot; a key of words there is only its words. The steppers' − + keep theirs */
 html:root :is(#sheet,.mask) .mini:not([data-dv],.sp-lyb,.f-x){background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
 html:root :is(#sheet,.mask) .mini:not([data-dv],.sp-lyb,.f-x,.aibadge.on,[aria-pressed="true"]){color:var(--muted)!important}
 html:root :is(#sheet,.mask) .mini:not([data-dv],.sp-lyb,.f-x)::before{background:none!important;border:0!important;box-shadow:none!important}
@@ -399,7 +395,6 @@ html:root #sheet :is(.xhead .pill,.plan1>.row>.pill,.xpick){min-height:44px;marg
 .ptr{height:0;overflow:hidden;display:grid;place-items:center;transition:height .3s var(--ease)}
 .ptr i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--seg);border-top-color:var(--ac);opacity:.5;transition:opacity .2s,transform .2s}
 .ptr.ready i{opacity:1;transform:rotate(180deg)}
-.syncdot.spin{background:none;box-shadow:none;width:14px;height:14px;border:2.5px solid var(--seg);border-top-color:var(--ac);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* engine plan sheet, feel picker */
@@ -408,7 +403,6 @@ html:root #sheet :is(.xhead .pill,.plan1>.row>.pill,.xpick){min-height:44px;marg
 .exl .slow{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);margin-left:4px;vertical-align:2px}
 
 /* settings editors */
-.mask .chips{display:flex;flex-wrap:wrap;gap:8px}
 .mask .chip{height:36px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .mask .chip[aria-pressed="true"]{background:var(--ac-soft);color:var(--ac-text);border-color:transparent}
 .mask .eyebrow{margin:0}
@@ -715,7 +709,6 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 .freehint .fsreset{width:30px;height:30px}
 
 /* the sync light blinking while a sync runs */
-@keyframes toyBlink{from{opacity:.35;transform:scale(.8)}to{opacity:1;transform:scale(1.1)}}
 
 /* single-look themes (no light/dark pair): the header switch goes away and the mode is fixed */
 :root[data-fixed] #modeBtn{display:none}
@@ -1071,10 +1064,6 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 /* "Extra practice": a heading with an accent bar, on the day panel and in the brief */
 .xhead{display:flex;align-items:center;gap:8px;margin:20px 0 8px;font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
 .xhead .pill{margin-left:auto}
-.aitag{display:inline-flex;align-items:center;gap:2px;margin-left:4px;padding:1px 4px;border-radius:999px;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit;font-size:12px;font-weight:700;font-style:normal;line-height:1.2}
-.aitag svg{width:12px;height:12px}
-.mask .btn.recsave:has(.aitag){width:auto;padding:0 16px}
-.mask .btn.recsave .aitag svg{width:12px;height:12px}
 .xhead::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--ac)}
 .fbrief .xhead{margin:8px 0 2px;font-size:15px}
 /* the blind box's scratch card in the skin you're in: its card, grain, well and accent */

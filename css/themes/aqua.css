@@ -60,7 +60,6 @@
 :root[data-theme="aqua"] .f-sets i.dn{background:linear-gradient(180deg,#EAF3FE,#D5E6FB);color:#1C5FB8}
 :root[data-theme="aqua"] .f-sets i.cur{background:var(--gel);color:var(--on-ac);text-shadow:0 1px 0 rgba(255,255,255,.4)}
 :root[data-theme="aqua"] .f-sets i.add{background:none;box-shadow:inset 0 0 0 1px #AEB3BC}
-:root[data-theme="aqua"] :is(#syncBtn,.msyncb) .syncdot.ok{background:radial-gradient(circle at 50% 30%,#B9F6A5,#56C93F 70%);box-shadow:0 0 0 1px #43A12F}
 :root.glass[data-theme="aqua"][data-mode="light"]{--gl-dock:#F2F4F7;--gl-mp:#F7F8FA}
 /* Aqua dark: slate graphite rather than black (Mac OS X's Graphite appearance on a dark brushed-metal desk, like the
    Linux "Midnight OS X" / brushed themes); same gel recipe, the accent gel stays blue, capsules turn graphite */

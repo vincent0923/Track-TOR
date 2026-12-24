@@ -31,8 +31,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Settings redone**: five groups of flat cards, each row showing what it's set to.
 - ‹ **加动作、换动作的列表**改成和训练日页一样：练过的、自定义、按部位分组，每组一个颜色。
   **Adding or swapping a move** lists them like the training days do: done lately, custom, then by body part, each in its colour.
-- ‹ **键更安静**：保存键都在右上角，只是一个图标，改过东西才亮；×、分享、垃圾桶这些小键不再垫圆底；选中的那格改成淡色。
-  **Quieter keys**: save sits at the top right as a plain icon that lights once something changed; small keys lose their discs; the chosen segment is a soft tint.
+- ‹ **键更安静**：保存键都在右上角，只是一个图标，改过东西才亮；导出报告、复制记账格式的键也搬到那里；×、分享、垃圾桶这些小键不再垫圆底；选中的那格改成淡色。
+  **Quieter keys**: save sits at the top right as a plain icon that lights once something changed, and the report's export and the format's copy key sit there too; small keys lose their discs; the chosen segment is a soft tint.
+- ‹ 高驰「同步哪些」改成一行一个开关；Strava 写明要付费会员才能连。 / What COROS syncs is now a switch per row; Strava says it needs a paid subscription.
+- ‹ **同步键换成两个弯箭头**：点一下同步，长按进「数据来源」。 / **The sync key is two curved arrows**: tap to sync, hold for Data sources.
+- ‹ **你点了才同步**：点圆环、打开饮食页不再顺带同步；不点的话，App 开着时最多一小时一次。 / **It syncs when you say so**: tapping the ring or opening Diet no longer syncs; left alone, at most once an hour while the app is open.
+- ‹ 饮食表格连上后有绿点；饮食某天的面板多了同步键，消耗和饮食表格一起更新。 / A linked food table shows a green dot; a day's food panel has a sync key for both burn and food.
 
 ### 修好 / Fixed
 - ‹ 记饮食面板里「总热量 / 逐样」的切换被压成一条线，现在看得见了。 / The total / item switch in the food panel, squeezed to a line, shows again.

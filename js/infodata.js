@@ -454,11 +454,11 @@ window.INFO_BUILT={
     "饮食"
    ],
    "zh": [
-    "表格设成知道链接的人都能查看，要有「日期」和「食物」两列，一行一种食物。打开饮食页会自动拉，往下拉饮食页立刻拉。",
+    "表格设成知道链接的人都能查看，要有「日期」和「食物」两列，一行一种食物。点同步键或把饮食页往下拉就读；不点的话，App 开着时最多一小时读一次。App 只读这张表，不会改它。",
     "不要告诉别人这个链接哦，不然别人会知道你每天吃什么。"
    ],
    "en": [
-    "Share the table so anyone with the link can view; it needs Date and Food columns, one food per row. Opening Diet pulls it; pull the Diet page down to pull now.",
+    "Share the table so anyone with the link can view; it needs Date and Food columns, one food per row. Tap sync or pull the Diet page down to read it; left alone, it's read at most once an hour while the app is open. The app only reads the table, never changes it.",
     "Keep this link to yourself, or others can see what you eat every day."
    ]
   },
@@ -550,10 +550,10 @@ window.INFO_BUILT={
     "断开"
    ],
    "zh": [
-    "打开 App 时和点同步键时同步睡眠、HRV、静息心率、活动热量、步数和体重。断开（链条）留下同步来的数据；删除（垃圾桶）断开并清掉高驰同步来的数据，手动记的不动。两样都要长按。"
+    "点同步键（两个弯箭头）就同步，转的时候就是正在同步，长按它到「数据来源」。不点的话，App 开着时最多一小时自己同步一次，点别的地方不会触发，App 关着时不同步。从高驰读的是睡眠、HRV、静息心率、活动热量、步数和体重。断开（链条）留下同步来的数据；删除（垃圾桶）断开并清掉高驰同步来的数据，手动记的不动。两样都要长按。"
    ],
    "en": [
-    "Sleep, HRV, resting heart rate, active calories, steps and weight sync when the app opens and when you tap sync. Disconnect (the chain) keeps what was synced; delete (the bin) disconnects and removes what COROS synced, keeping what you logged yourself. Hold either to use it."
+    "Tap the sync key (two curved arrows) to sync, turning while it works; hold it for Data sources. Left alone, it syncs at most once an hour while the app is open; no other tap starts a sync, and nothing syncs while the app is closed. From COROS it reads sleep, HRV, resting heart rate, active calories, steps and weight. Disconnect (the chain) keeps what was synced; delete (the bin) disconnects and removes what COROS synced, keeping what you logged yourself. Hold either to use it."
    ]
   },
   "strava": {
@@ -569,10 +569,10 @@ window.INFO_BUILT={
     "断开"
    ],
    "zh": [
-    "每次同步读最近 60 日的运动，热量全部算进每天的消耗。连着高驰时，高驰手表记的运动不重复算。断开要长按，Strava 算进来的运动会去掉。"
+    "要有 Strava 的付费会员（订阅）才能连，到期就读不到新的运动。每次同步读最近 60 日的运动，热量全部算进每天的消耗。连着高驰时，高驰手表记的运动不重复算。断开要长按，Strava 算进来的运动会去掉。"
    ],
    "en": [
-    "Each sync reads the last 60 days of workouts, their calories counted in full in each day's burn. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting needs a long press and takes Strava's workouts out of the burn."
+    "Connecting needs a paid Strava subscription; once it lapses, new workouts stop coming in. Each sync reads the last 60 days of workouts, their calories counted in full in each day's burn. With COROS linked, workouts a COROS watch recorded aren't counted twice. Disconnecting needs a long press and takes Strava's workouts out of the burn."
    ]
   },
   "hc": {
