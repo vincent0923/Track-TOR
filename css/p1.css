@@ -652,7 +652,9 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 :root:not([data-mode="dark"]) .fstack[data-fs="hero"]>.fs-top{box-shadow:0 3px 0 var(--line),var(--shadow)}
 /* calendar, sized like the SplitFlow event calendar: small round days; a trained day is tinted in its day's colour */
 .cal .wk-h{margin-bottom:8px;min-height:34px}
-.cal .calnow{flex:none;width:auto;height:30px;padding:0 16px;font-size:13px}
+.cal .calnow{flex:none;width:auto;height:30px;padding:0 12px;gap:8px;font-size:13px;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
+.cal .calnow svg{width:16px;height:16px;flex:none}
+.cal .calnow.on svg{color:var(--ac)}
 .cal .dd b.tpop{animation:tPop .8s ease-out}
 @keyframes tPop{0%{scale:1}25%{scale:1.45}50%{scale:.88}75%{scale:1.12}100%{scale:1}}.cal .wk-h b{font-size:15px}
 .cal .days{row-gap:4px}

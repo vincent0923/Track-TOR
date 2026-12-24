@@ -224,6 +224,10 @@ addEventListener("click",e=>{const k=e.target.closest&&e.target.closest("[data-h
   addEventListener("pointerup",e=>{const p=d;if(!p||e.pointerId!==p.id||Date.now()-p.at<300)return;
     setTimeout(()=>{if(d!==p)return;d=null;if(holdAt>=p.at||!p.t.isConnected)return;
       p.t.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:p.x,clientY:p.y}))},60)},true)})();
+/* today's free training has a set ticked and isn't finished: the Today key's dumbbell lights */
+const freeTicked=p=>!!p&&setsOf(p.sid).some(a=>a.some(x=>x.d)),freeBegun=()=>!engFree()&&freeTicked(nextOf("free"));
+/* the calendar's Today key, held: free training today (js/bowls.js freeGo); a tap still brings today back */
+addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest(".calnow");if(k&&!arrEdit)holdArm(k,e,()=>{fsEatClick();freeGo()})},true);
 /* a held key tapped twice in a row: a little note says to hold it */
 let hintId=null,hintAt=0;
 function holdHint(el){const id=el.dataset.act||el.className,now=Date.now();
@@ -233,8 +237,6 @@ let heroOpen=false;
 function heroDeck(){const ks=planKinds().map(k=>({k,n:nextOf(k),l:lastDoneOf(k)})).filter(x=>x.n);
   ks.sort((a,b)=>a.l.date<b.l.date?-1:a.l.date>b.l.date?1:a.l.day-b.l.day);
   const out=ks.map(x=>({p:x.n,lock:null}));
-  /* and always one with nothing planned: train whatever you like (js/bowls.js freeStart) */
-  if(!engFree()){const d=lastDoneOf("free").day+1,sid="free-"+pad(d);out.push({p:nextOf("free")||{sid,kind:"free",day:d,ex:[]},lock:null})}
   return out}
 /* gesture marks beside a head that can be tapped to flip (turn to the next view) or swiped to slide (a stack) */
 /* two "follows the song's cover" switches: a dumbbell or a lit bulb, each with a small note */
@@ -282,20 +284,20 @@ function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)retur
     el.replaceWith(n);if(bind)bind(n);void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.transform=""},520)},180)}
 const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="10" height="15" rx=".5"/><path d="M12.5 4.5h3v15h-3" opacity=".6"/><path d="M15.5 4.5h3v15h-3" opacity=".38"/><path d="M18.5 4.5h3v15h-3" opacity=".2"/></svg>';
 function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i class="gflip" title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
-function heroCard(p,lock,cnt,at){const asks=!lock&&typeof engAsks==="function"?engAsks(p.kind).length:0,bare=!p.ex.length,sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
+function heroCard(p,lock,cnt,at){const asks=!lock&&typeof engAsks==="function"?engAsks(p.kind).length:0,sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
   return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'" style="--kc:var(--'+p.kind+')"><i class="glowring"></i>'
     /* top right: the ✨ explanation (before it is started, or on a locked one) and the start key */
-    +'<div class="htop">'+(asks&&!dn?'<button class="hwhy hask" data-act="hask" data-k="'+p.kind+'" aria-label="'+T('有 '+asks+' 个建议等你定',asks+' suggestions to decide')+'">'+ICON.ai+'<b class="n">'+asks+'</b></button>':p.kind==="free"?'':lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('引擎怎么想','How the engine thinks')+'">'+ICON.info+'</button>':'')+(lock?''
-      :(dn||p.kind==="free"&&!bare?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
+    +'<div class="htop">'+(asks&&!dn?'<button class="hwhy hask" data-act="hask" data-k="'+p.kind+'" aria-label="'+T('有 '+asks+' 个建议等你定',asks+' suggestions to decide')+'">'+ICON.ai+'<b class="n">'+asks+'</b></button>':lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('引擎怎么想','How the engine thinks')+'">'+ICON.info+'</button>':'')+(lock?''
+      :(dn?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
       +'<button class="hgo" data-act="start" data-hold data-sid="'+p.sid+'" aria-label="'+(dn?T('按住接着练','Hold to carry on'):T('按住开练','Hold to start'))+'">'+ICON.play+(dn?'<span>'+dn+'/'+tot+'</span>':'<i class="hgo-db" aria-hidden="true">'+ICON.dumbbell+'</i>')+'</button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
     +(cnt>1?'<span class="hdots">'+Array.from({length:cnt},(_,k)=>'<i'+(k===at?' class="on"':'')+'></i>').join("")+'</span>':'')+gestHtml(cnt>1,0)+'</p>'
     +'<h2><i class="kd" style="background:var(--'+p.kind+')"></i>'+LAB(p)+'</h2>'
-    +'<p class="meta">'+(bare?T('想练什么就练什么','Whatever you like'):T(p.ex.length+' 个动作 · '+tot+' 组 · 约 '+Math.round(tot*1.6)+' 分钟',p.ex.length+' moves · '+tot+' sets · ~'+Math.round(tot*1.6)+' min'))+'</p></div>'
+    +'<p class="meta">'+T(p.ex.length+' 个动作 · '+tot+' 组 · 约 '+Math.round(tot*1.6)+' 分钟',p.ex.length+' moves · '+tot+' sets · ~'+Math.round(tot*1.6)+' min')+'</p></div>'
     +'<div class="exwrap" data-act="hopen"><div><ul class="exl">'+p.ex.map((e,i)=>'<li class="'+(sets[i].length&&sets[i].every(x=>x.d)?"dn":"")+'"><span>'+NS(e)+(engTempo(e)?' <i class="slow">'+tpLab(engTempo(e))+'</i>':'')+'</span><b>'+e.sets+' × '+e.target+(e.unit==="个"?"":" "+U(e.unit))+kgTxt(e)+'</b></li>').join("")+'</ul>'
     +(lock?'<p class="lockline">'+ICON.lock+T('练完 '+LAB(lock)+' 解锁','Unlocks after '+LAB(lock))+'</p>':'')+'</div></div>'
     /* the fold sits under the card's moves, so the whole top (label, name, counts) is free to flip */
-    +(bare?'<i class="hbot" aria-hidden="true"></i>':'<button class="hchev hbot" type="button" data-act="hopen" aria-expanded="'+heroOpen+'" aria-label="'+(heroOpen?T('收起动作','Fold the moves'):T('展开全部动作','Show all moves'))+'">'+ICON.chev+'</button>')+'</section>'}
+    +'<button class="hchev hbot" type="button" data-act="hopen" aria-expanded="'+heroOpen+'" aria-label="'+(heroOpen?T('收起动作','Fold the moves'):T('展开全部动作','Show all moves'))+'">'+ICON.chev+'</button></section>'}
 /* free training that has settled into a pattern: offer, once, to keep it as a plan */
 function freeHintHtml(){const f=typeof freePattern==="function"&&freePattern();if(!f)return "";const n=f.groups.length,gn=g=>FREE_GROUP_NAME[g]?T(FREE_GROUP_NAME[g][0],FREE_GROUP_NAME[g][1]):g;
   return '<div class="freehint"><span class="sp">'+T('看起来你在练 '+["","一","二","三"][n]+' 分：','Looks like a '+n+'-day split: ')+'<b>'+f.groups.map(gs=>gs.map(gn).join(T("+","+"))).join(' · ')+'</b></span>'
@@ -377,7 +379,7 @@ function calCard(off){const marks=dayMarks(),now=new Date(),t=today(),head='<div
     for(let i=0;i<42;i++){const d=new Date(ms);d.setDate(ms.getDate()+i);if(i===35&&d.getMonth()!==first.getMonth())break;vis.push(ymd(d));body+=dayCell(ymd(d),marks,d.getMonth()!==first.getMonth())}label=first}
   body+="</div>";
   return '<section class="card cal"><div class="wk-h"><b>'+(LANG==="en"?MON_EN[label.getMonth()]:(label.getMonth()+1)+'月')+(label.getFullYear()!==now.getFullYear()?" "+label.getFullYear():"")+'</b>'+gestHtml(0,1)
-    +'<span class="sp"></span>'+'<button class="btn ghost calnow" data-act="caltoday">'+T('今日','Today')+'</button>'
+    +'<span class="sp"></span>'+'<button class="btn ghost calnow'+(freeBegun()?' on':'')+'" data-act="caltoday" aria-label="'+T('今日；长按开始自由练','Today; hold for free training')+'">'+ICON.dumbbell+T('今日','Today')+'</button>'
     +'</div>'+body+calPill(vis)
     /* fold or unfold the month: the same little arrow as the training card's, at the foot of the card */
     +'<button class="hchev hbot" type="button" data-act="month" aria-expanded="'+monthOpen+'" aria-label="'+(monthOpen?T("收起整月","Collapse the month"):T("展开整月","Show the month"))+'">'+ICON.chev+'</button></section>'}
@@ -1769,15 +1771,15 @@ $("#syncBtn").addEventListener("click",()=>p1Sync(false));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(arrEdit&&b.closest(".dtiles")&&a!=="arrhide")return;
   if(a==="month"){monthOpen=!monthOpen;monthOff=0;weekOff=0;fsRender("cal");miniSize()}
   /* Today: back to this week or month and pick today, as if its day were tapped: its strip of what was done shows */
-  else if(a==="caltoday"){const away=monthOff||weekOff;monthOff=0;weekOff=0;calSel=today();if(away)fsReset("cal");else{SFX.tap();fsRender("cal")}buzz(8);
+  else if(a==="caltoday"){if(Date.now()-holdAt<800)return;const away=monthOff||weekOff;monthOff=0;weekOff=0;calSel=today();if(away)fsReset("cal");else{SFX.tap();fsRender("cal")}buzz(8);
     /* today swells, dips and settles so the eye finds it */
     setTimeout(()=>{const t=document.querySelector('.fstack[data-fs="cal"] .fs-top .dd.today b')||document.querySelector('.cal .dd.today b');
       if(t){t.classList.remove("tpop");void t.offsetWidth;t.classList.add("tpop")}},away?280:0)}
   else if(a==="dietnow"){dietGrp=0;fsReset("diet")}
   else if(a==="calsel"){calSel=calSel===b.dataset.d?null:b.dataset.d;SFX.tap();fsRender("cal")}
-  else if(a==="start"){const sid=b.dataset.sid,go=()=>(typeof readyStart==="function"?readyStart:startRun)(sid);if(!BYID[sid])freeStart(sid);else if(engStarted(state.sessions[sid]))go();else askDay(BYID[sid].kind,go)}
+  else if(a==="start"){const sid=b.dataset.sid,go=()=>(typeof readyStart==="function"?readyStart:startRun)(sid);if(engStarted(state.sessions[sid]))go();else askDay(BYID[sid].kind,go)}
   else if(a==="hask"){SFX.tap();askDay(b.dataset.k)}
-  else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p.kind==="free"?freeDrop(sid):p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
+  else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}

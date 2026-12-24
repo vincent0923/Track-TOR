@@ -32,7 +32,6 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - ‹ **引擎不再把你的最好成绩排成每一组的目标**：组数越多，每组比峰值少得越多；全都做到了才往上加。
   **The engine no longer asks for your best in every set**: the more sets, the further below it each one is, going up once all are done.
 - ‹ 「后面的训练调整了」这封信写清楚哪个是组数、哪个是个数，只列改动，不堆解释。 / The letter about adjusted sessions names each figure and lists only what changed.
-- ‹ 训练卡翻到自由练时，整页不再往下跳。 / Turning the training card to free training no longer makes the page jump.
 - ‹ 换掉已经达成的目标不再扣 500 G，新目标的进步照样庆祝。 / Moving on from a goal you reached no longer costs its 500 G, and progress on the new one is celebrated.
 - ‹ 全屏时切换 App，页面不再往下跳、顶上不再露出一条。 / In full screen, switching apps no longer pushes the page down.
 - ‹ 每个开关都有声音了。 / Every switch now has its sound.
@@ -44,8 +43,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ### 新增 / Added
 - ‹ **训练日改成五个碗**：设定 › 训练日，左边是按部位分的九十多个动作和你自己的动作，往右拖进碗里，装几个碗就是几分。每个动作可以定组数、个数或时间、重量或额外负重、快慢。部位有图标和颜色，加过的动作打勾，拖着能换顺序，点一下能改名。模板还在，点一下就装好。
   **Training days are five bowls**: Settings › Training days has ninety-odd moves by body part, plus your own, on the left; drag them into the bowls, and as many as you fill is your split. Each move takes sets, reps or time, weight or extra load, and speed. Body parts have icons and colours, moves already in wear a tick, and you can drag to reorder or tap to rename. Templates are still there and fill the bowls in a tap.
-- ‹ **自由练随时能练**：训练卡最后一张总是自由练，想练什么加什么；练完可以只存成模板，或变成一个轮着来的训练日。
-  **Free training, any time**: the last training card is always free; add whatever you like. Afterwards keep it as a template, or make it a training day in the rotation.
+- ‹ **自由练随时能练**：长按日历的「今日」键就开始，想练什么加什么；练完可以只存成模板，或变成一个轮着来的训练日。
+  **Free training, any time**: hold Today on the calendar and add whatever you like. Afterwards keep it as a template, or make it a training day in the rotation.
 - 专注页可以记重量。
   The focus page takes a weight.
 - 一个动作总在 5 个以内、几次都不涨时，信箱里来一封短信，教你把量拆到一整天做。

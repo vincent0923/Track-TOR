@@ -3,7 +3,7 @@
    A move already in a bowl is not added to it again; in the library it wears a tick with how many bowls hold it. As many bowls as hold
    something is the split; none is free training. Each bowl has its own switch for the engine (AI). Starting templates and
    saved ones (js/tpl.js) only fill bowls; nothing changes until the page is saved (engine.js setDays).
-   Also here: what the engine asks before the next session (askDay), and the free session beside the plan (freeStart). */
+   Also here: what the engine asks before the next session (askDay), and the free session beside the plan (freeGo). */
 (function(){
 const SPARK=ICON.ai;
 const kgN=k=>String(+(+k).toFixed(1)),clean=e=>e.name.replace(/（.*）/,"");
@@ -166,7 +166,11 @@ function askDay(kind,then){const A=engAsks(kind);if(!A.length){if(then)then();re
 
 /* ---------- the free session beside the plan ---------- */
 /* the first move picked begins it; more are added on the focus page */
-function freeStart(sid){movePick(new Set(),mv=>{engWrite(sid,"free",[moveEntry(mv)]);state.sessions[sid].edited=true;lsSave();startRun(sid)},T("先练什么？","What first?"))}
+function freeStart(sid){movePick(new Set(),mv=>{engWrite(sid,"free",[moveEntry(mv)]);state.sessions[sid].edited=true;state.sessions[sid].fd=today();lsSave();startRun(sid)},T("先练什么？","What first?"))}
+/* one begun and not finished: carried on; one with nothing ticked is only kept for the day it was set up (doc.fd, this phone only). The Today key on the calendar, held */
+function freeGo(){if(engFree()){const p=heroDeck()[0];if(p)startRun(p.p.sid);return}
+  let p=nextOf("free");if(p&&!freeTicked(p)&&(state.sessions[p.sid]||{}).fd!==today()){freeDrop(p.sid);p=null}
+  if(p)startRun(p.sid);else freeStart("free-"+pad(lastDoneOf("free").day+1))}
 function freeDrop(sid){delete state.sessions[sid];const i=PROGRAM.findIndex(p=>p.sid===sid);if(i>=0)PROGRAM.splice(i,1);delete BYID[sid]}
 /* a day kept in the rotation: the first empty bowl takes it; false when all five are full */
 function addDay(t){const pl=state.settings.plan,old=engFree()?[]:(pl&&pl.days)||planKinds().map(k=>{const n=nextOf(k),x=dayName(k);return {kind:k,zh:x.zh,en:x.en,ex:n?n.ex:[]}}),k=DAY_KINDS.find(x=>!old.some(d=>d.kind===x));if(!k)return false;
@@ -176,6 +180,6 @@ function focusKg(){if(!run||run.finished)return;const e=run.p.ex[run.ex],r=run,D
   const draw=()=>box.innerHTML='<div class="row"><span class="sp">'+T("负重","Load")+'</span><span class="sed on"><button type="button" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n">'+kgVal(e)+'</span><button type="button" data-d="1" aria-label="'+T("加","More")+'">+</button></span></div>'+loadSeg(e);draw();
   D.m.addEventListener("click",x=>{if(run!==r)return;const l=x.target.closest("[data-ld]");if(l){loadPick(e,l.dataset.ld==="add");lsSave();SFX.tap();buzz(6);draw();renderFocus();return}const b=x.target.closest("[data-d]");if(!b)return;const s=+b.dataset.d;e.kg=Math.max(0,Math.min(KG_MAX,(e.kg||0)+s*kgStep(e.kg||0,s)))||null;
     if(!run.doc.ex)run.doc.ex=run.p.ex;run.doc.edited=true;lsSave();SFX.tap();buzz(6);draw();renderFocus()})}
-window.openBowls=openBowls;window.askDay=askDay;window.freeStart=freeStart;window.freeDrop=freeDrop;window.addDay=addDay;window.focusKg=focusKg;
+window.openBowls=openBowls;window.askDay=askDay;window.freeGo=freeGo;window.freeDrop=freeDrop;window.addDay=addDay;window.focusKg=focusKg;
 p1Reg("plan",()=>openBowls(false));
 })();
