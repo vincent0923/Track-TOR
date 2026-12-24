@@ -31,8 +31,11 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Settings redone**: five groups of flat cards, each row showing what it's set to.
 - ‹ **加动作、换动作的列表**改成和训练日页一样：练过的、自定义、按部位分组，每组一个颜色。
   **Adding or swapping a move** lists them like the training days do: done lately, custom, then by body part, each in its colour.
+- ‹ **键更安静**：保存键都在右上角，只是一个图标，改过东西才亮；×、分享、垃圾桶这些小键不再垫圆底；选中的那格改成淡色。
+  **Quieter keys**: save sits at the top right as a plain icon that lights once something changed; small keys lose their discs; the chosen segment is a soft tint.
 
 ### 修好 / Fixed
+- ‹ 记饮食面板里「总热量 / 逐样」的切换被压成一条线，现在看得见了。 / The total / item switch in the food panel, squeezed to a line, shows again.
 - ‹ **引擎不再把你的最好成绩排成每一组的目标**：组数越多，每组比峰值少得越多；全都做到了才往上加。
   **The engine no longer asks for your best in every set**: the more sets, the further below it each one is, going up once all are done.
 - ‹ 「后面的训练调整了」这封信写清楚哪个是组数、哪个是个数，只列改动，不堆解释。 / The letter about adjusted sessions names each figure and lists only what changed.

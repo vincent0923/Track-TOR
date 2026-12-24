@@ -30,13 +30,21 @@ window.PASTE_ICON=PASTE_ICON;window.clipRead=clipRead;window.clipCopy=clipCopy;
 /* a box for a key or a link (data-sel) selects all it holds when tapped, so whatever is pasted replaces it */
 document.addEventListener("focusin",e=>{const t=e.target;if(t&&t.matches&&t.matches("input[data-sel],textarea[data-sel]"))setTimeout(()=>{try{t.select()}catch(err){}},0)});
 const SAVE=SAVE_ICON;   /* save and close: a disk, everywhere in the app */
+/* a panel's save key stands at the right of its title, a plain icon, lit once something in the panel is another than when it opened
+   (lit from the start where saving is the way on: class go). m._sv: how it was then; a panel drawn again keeps it */
+function saveUp(m){const b=[...m.querySelectorAll(".sheet>.row [data-ok],.sheet>.row [data-dsave],.sheet>.row [data-recsave]")].find(x=>x.innerHTML.includes("M19 21H5a2"));if(!b)return;
+  const row=b.parentElement;b.className="bwk bwsv";m.querySelector(".sheet>h3").appendChild(b);if(!row.querySelector("button"))row.remove();
+  const sync=()=>{const k=m.querySelector(".sheet>h3>.bwsv");if(k&&m._sv!=null)k.classList.toggle("on",pgSig(m)!==m._sv)},soon=()=>{setTimeout(sync,0);setTimeout(sync,400)};
+  if(m._svOn){sync();return}m._svOn=1;const first=()=>{if(m._sv==null)m._sv=pgSig(m)};setTimeout(first,60);
+  ["pointerdown","focusin"].forEach(t=>m.addEventListener(t,first,true));["input","change","click"].forEach(t=>m.addEventListener(t,soon))}
+window.saveUp=saveUp;
 /* about: the panel's explanation, if it has one; it waits behind an "i" next to the close key */
 function sheet(title,body,actions,about){const m=document.createElement("div");m.className="mask";
   m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span>'+(about?'<button class="hwhy info" type="button" data-shi aria-expanded="false" aria-label="'+T("说明","About")+'">'+ICON.info+'</button>':'')+'<button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
     +'<div class="form-body">'+(about?'<div class="calc-msg theory" data-shabout hidden>'+about+'</div>':'')+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
   /* closing a panel opened from a settings menu goes back to that menu */
   document.body.appendChild(m);const close=()=>{if(m.classList.contains("pg")){pgClose(m);return}m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask:not(.pg)")){const f=P1_BACK;P1_BACK=null;f()}};
-  if(pgWant())pgMask(m);else if(m.querySelector("[data-ok]"))m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
+  saveUp(m);if(pgWant())pgMask(m);else if(m.querySelector("[data-ok]"))m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
   const ib=m.querySelector("[data-shi]");if(ib)ib.addEventListener("click",()=>infoFlip(ib,m.querySelector("[data-shabout]")));
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});m.addEventListener("click",e=>{if(e.target===m&&armed)close()});
   return {m,close,q:s=>m.querySelector(s)}}
@@ -103,7 +111,7 @@ function openGoals(){const S=sheet(T("目标","Goals"),goalsBody()+'<p class="ca
   S.q("[data-ok]").addEventListener("click",()=>{saveGoals(S.q);lsSave();S.close();renderAll();okTick()})}
 /* first visit: everything can stay blank and be changed later from the avatar */
 function openWelcome(){const S=sheet(T("欢迎来到薄g","Welcome to bG"),'<p class="u-m0 calc-msg">'+T("填几项，热量和目标进度才算得准。都可以留空，以后点右上角头像改。","A few details make the calorie and goal maths right. All optional; change them later from the avatar.")+'</p>'+profileBody()+goalsBody()+'<p class="calc-msg">'+infoText("disclaimer.short")+'</p>');
-  bindMain(S.q);
+  bindMain(S.q);S.q("[data-ok]").classList.add("go");
   S.q("[data-ok]").addEventListener("click",()=>{saveProfile(S.q);saveGoals(S.q);lsSave();S.close();renderAll();setTimeout(()=>pgOpen(()=>openBowls(true)),350)})}
 function sheetStatusTxt(){let s=null;try{s=JSON.parse(localStorage.getItem(SHEET_STATUS_K)||"null")}catch(e){}
   if(!s)return "";return s.ok?T("上次同步 ","Last synced ")+s.at+T(" · "+s.rows+" 条 / "+s.days+" 日"," · "+s.rows+" rows / "+s.days+" days"):s.msg}

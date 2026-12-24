@@ -156,7 +156,7 @@ function openRecord(key,date,done){
     +'<div class="form-body"><label class="flabel">'+T("日期","Date")+'<input id="recDate" type="date" value="'+(date||today())+'" max="'+today()+'"></label>'
     +'<label class="flabel">'+esc(def.name)+'（'+def.unit+'）<input id="recVal" type="number" inputmode="'+def.mode+'" min="0" step="'+def.step+'" placeholder="'+esc(def.hint)+'"></label><p class="recerr" id="recErr" role="alert" hidden></p></div>'
     +'<div class="row u-g8" style="justify-content:flex-end"><button class="btn ghost recsave" type="button" data-recdel data-hold hidden aria-label="'+T("删掉这天的记录（长按）","Delete this day's entry (hold)")+'">'+ICON.trash+'</button><button class="btn recsave" type="button" data-recsave aria-label="'+T("保存并关闭","Save and close")+'">'+SAVE_ICON+'</button></div></div>';
-  document.body.appendChild(m);
+  document.body.appendChild(m);saveUp(m);
   const dateEl=m.querySelector("#recDate"),valEl=m.querySelector("#recVal");
   /* the main exercise's hand-logged number: metrics.pullups for pull-ups, metrics.gm[id] for any other move */
   const gm=key==="pullups"&&mainEx().id!=="pullup"?mainEx().id:null;

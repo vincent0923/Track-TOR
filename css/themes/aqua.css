@@ -91,8 +91,8 @@
 :root[data-theme="aqua"][data-mode="dark"] .f-sets i.add{box-shadow:inset 0 0 0 1px #6A7079}
 :root.glass[data-theme="aqua"][data-mode="dark"]{--gl-dock:#50555D;--gl-mp:#4B515A}
 :root[data-theme="aqua"]{--sg-r:6px;--sg-bg:linear-gradient(180deg,#FDFDFE 0%,#ECEEF2 48%,#DFE2E7 52%,#F2F3F6 100%);--sg-line:#8B909A;--sg-ink:#22262C;--sg-sh:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(20,30,50,.18);
-  --sg-on:var(--gel);--sg-on-ink:var(--on-ac);--sg-on-sh:inset 0 1px 2px rgba(10,40,90,.35);--sg-on-ts:0 1px 0 rgba(255,255,255,.4);--sg-ts:0 1px 0 rgba(255,255,255,.8)}
-:root[data-theme="aqua"][data-mode="dark"]{--sg-bg:var(--capsule);--sg-line:#23272C;--sg-ink:#F2F4F7;--sg-ts:0 -1px 1px rgba(0,0,0,.5);--sg-sh:0 1px 2px rgba(0,0,0,.4)}
+  --sg-ts:0 1px 0 rgba(255,255,255,.8)}
+:root[data-theme="aqua"][data-mode="dark"]{--sg-bg:var(--capsule);--sg-line:#23272C;--sg-ink:#F2F4F7;--sg-on-ink:var(--ink);--sg-ts:0 -1px 1px rgba(0,0,0,.5);--sg-sh:0 1px 2px rgba(0,0,0,.4)}
 /* aqua's light / dark switch: a sunk groove, the knob a blue gel bead with its shine, like aqua's own switches */
 :root[data-theme="aqua"] .modesw.modesw{background:linear-gradient(180deg,#C9CCD1 0%,#DFE2E6 60%,#ECEEF2 100%);border:0;box-shadow:inset 0 2px 3px rgba(20,30,50,.25),0 0 0 1px #8B909A,0 1px 0 rgba(255,255,255,.8)}
 :root[data-theme="aqua"][data-mode="dark"] .modesw.modesw{background:linear-gradient(180deg,#2C3036 0%,#383D44 60%,#434850 100%);box-shadow:inset 0 2px 3px rgba(0,0,0,.5),0 0 0 1px #23272C,0 1px 0 rgba(255,255,255,.12)}

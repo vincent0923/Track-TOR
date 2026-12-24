@@ -58,7 +58,6 @@
 :root[data-theme="bike"] .seg button[aria-pressed="true"],:root[data-theme="bike"] .mask .mode-tabs button.active{background:radial-gradient(4px 4px at 50% 78%,#D6C7AC 0 3px,rgba(0,0,0,0) 3.5px),linear-gradient(180deg,#E2E5DF 0%,#D8DCD3 100%);color:var(--ink);transform:translateY(1px);box-shadow:inset 0 2px 3px rgba(0,0,0,.2)}
 :root[data-theme="bike"] .bks i{border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.25)}
 :root.glass[data-theme="bike"][data-mode="light"]{--gl-dock:#D6C7AC;--gl-mp:#E5E8E2}
-:root[data-theme="bike"]{--sg-on-ink:#221D14;--sg-on-ts:var(--emb)}
 /* Cream Enamel: the accent keys are set into the enamel like its round keys, a dish rather than a dome: the top lip
    casts a shadow inside, the far wall catches the light, and a pale lip runs along the bottom edge */
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b):where(:not(.circ,.mini,.btn)){
@@ -99,10 +98,10 @@
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:var(--bowl);box-shadow:var(--well-sh),inset 0 0 0 2px #C9B690}
 :root[data-theme="bike"][data-gloss][data-gloss] .cal .dd b{border-radius:50%}
 :root[data-theme="bike"][data-gloss][data-gloss] .cal .dd.trn b{background:linear-gradient(180deg,#CAD1C4 0%,#DADFD6 45%,#EEF0ED 100%);color:#1E2735;box-shadow:inset 0 3px 5px rgba(0,0,0,.2),inset 0 -2px 3px #fff,inset 0 0 0 2px var(--kc)}
-:root[data-theme="bike"][data-gloss][data-gloss] .seg{--sg-r:999px;--sg-bg:var(--bowl);--sg-line:transparent;--sg-sh:var(--well-sh);--sg-ts:none;--sg-on-ts:none}
+:root[data-theme="bike"][data-gloss][data-gloss] .seg{--sg-r:999px;--sg-bg:var(--bowl);--sg-line:transparent;--sg-sh:var(--well-sh);--sg-ts:none;}
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.seg.seg.seg,.mask .mode-tabs.mode-tabs.mode-tabs){padding:4px;gap:4px}
 :root[data-theme="bike"][data-gloss][data-gloss] :is(.seg.seg.seg button,.mask .mode-tabs.mode-tabs.mode-tabs button){border-radius:999px;border-left:0}
-:root[data-theme="bike"][data-gloss][data-gloss] :is(.seg.seg.seg button[aria-pressed="true"],.mask .mode-tabs.mode-tabs.mode-tabs button.active){background:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);color:var(--on-ac);box-shadow:inset 0 2px 4px rgba(95,75,35,.28),inset 0 -2px 3px rgba(250,246,236,.35)}
+:root[data-theme="bike"][data-gloss][data-gloss] :is(.seg.seg.seg button[aria-pressed="true"],.mask .mode-tabs.mode-tabs.mode-tabs button.active){background:var(--ac-soft);color:var(--ac-text);box-shadow:none}
 /* the switch: a sunk track and a round enamel knob */
 :root[data-theme="bike"][data-gloss][data-gloss] .opt .sw{width:52px;height:30px;border-radius:999px;padding:0;border:0;background:var(--bowl);box-shadow:var(--well-sh)}
 :root[data-theme="bike"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw{background:radial-gradient(120% 90% at 50% 62%,#DCCDB2 0%,#C9B690 55%,#A99268 100%);box-shadow:inset 0 2px 4px rgba(95,75,35,.28),inset 0 -2px 3px rgba(250,246,236,.35)}

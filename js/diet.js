@@ -309,7 +309,7 @@ function openDietEntryModal(initDate){
       </div>
     </div>`;
 
-    bindModalEvents();
+    saveUp(m);bindModalEvents();
   }
 
   /* 热量留空时按 4/9/4 由营养素算 */

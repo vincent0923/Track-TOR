@@ -353,6 +353,22 @@ h1,h2,h3,p{margin:0}
 .mask .btn.recsave{width:56px;height:48px;padding:0;--btn-radius:999px;--btn-bg:var(--ac);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-shadow:0 1px 2px rgba(0,0,0,.12);--btn-press-shadow:initial}
 .mask .btn.recsave:disabled{opacity:.35}
 .mask .btn.recsave svg{width:20px;height:20px}
+/* keys that only help are bare icons in every theme, no disc or fill: a panel's share, close, log and goal keys, the ways to
+   log food, a bin alone at the foot; a key of words there is only its words. The steppers' − + keep theirs, and the sync key its disc (its lamp alone says nothing) */
+html:root :is(#sheet,.mask) .mini:not([data-dv],.sp-lyb,.f-x){background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+html:root :is(#sheet,.mask) .mini:not([data-dv],.sp-lyb,.f-x,.aibadge.on,[aria-pressed="true"]){color:var(--muted)!important}
+html:root :is(#sheet,.mask) .mini:not([data-dv],.sp-lyb,.f-x)::before{background:none!important;border:0!important;box-shadow:none!important}
+html:root :is(#sheet,.mask) .mini:not([data-dv],.sp-lyb,.f-x)>svg:only-child{width:20px;height:20px}
+html:root :is(.dkeys .btn,.mask:not(.pgask) .btn.recsave.ghost:not(.tplgo)){--btn-ink:var(--ink)!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:var(--ink)!important}
+html:root :is(#sheet,.mask) .fsreset{background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;color:var(--muted)!important}
+html:root .mask :is(.u-bsm,.u-bdel).btn.ghost{min-height:44px;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important}
+html:root .mask .u-bsm.btn.ghost{color:var(--ac-text)!important}
+html:root :is(.dkeys .btn,.mask:not(.pgask) .btn.recsave.ghost:not(.tplgo),.mask .u-bsm,.mask .u-bdel,#sheet .fsreset,.mask .fsreset,#sheet .xhead .pill,#sheet .plan1>.row>.pill,#sheet .xpick):is(*,#x)::before{background:none!important;box-shadow:none!important}
+.mask .form-body>.mode-tabs{min-height:44px} /* else the column squeezes it to a line */
+.mask .sheet>h3:has(.bwsv)>.mini{margin-left:auto}
+.mask .sheet>h3 .ai-keys+.mini.mini{margin-left:0}
+.mask:not(.pgask) .btn.recsave.ghost:not(.tplgo){width:44px;height:44px}
+html:root #sheet :is(.xhead .pill,.plan1>.row>.pill,.xpick){min-height:44px;margin:-8px 0;padding:0 4px;background:none!important;border:0!important;box-shadow:none!important;color:var(--ac-text)}
 /* a second round key beside save (disconnect): same size and shape, the theme's quiet key instead of the accent */
 .mask .btn.recsave.ghost{--btn-bg:var(--sub);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-shadow:none;--btn-press-shadow:initial}
 
@@ -1061,9 +1077,6 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .mask .btn.recsave .aitag svg{width:12px;height:12px}
 .xhead::before{content:"";width:4px;height:18px;border-radius:2px;background:var(--ac)}
 .fbrief .xhead{margin:8px 0 2px;font-size:15px}
-/* the close key sits bottom right, under the thumb, and stays there while the panel scrolls */
-.sh-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding-top:16px;margin-top:4px;pointer-events:none}
-.sh-foot .mini{pointer-events:auto}
 /* the blind box's scratch card in the skin you're in: its card, grain, well and accent */
 .ovs-skin{gap:8px;padding:12px;border-radius:24px;background:var(--grain,none),var(--card);background-size:160px 160px,auto;background-blend-mode:soft-light,normal;box-shadow:var(--shadow)}
 /* under half scratched the prize is only a blur; past half it comes into focus */
@@ -1161,7 +1174,6 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 :root[data-gloss][data-gloss] .opt[aria-checked="true"] .sw::after{transform:translateX(22px)}
 :root[data-gloss][data-gloss] .opt .sw::after{top:1px;left:1px;width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#FFFFFF 0%,#F2F2F2 50%,#DADADA 51%,#F6F6F6 100%);border:1px solid rgba(0,0,0,.25);box-shadow:0 1px 2px rgba(0,0,0,.35)}
 :root[data-gloss][data-gloss] .seg{background:var(--g-key),var(--sub);border:1px solid var(--g-edge);box-shadow:inset 0 1px 0 var(--g-inset),0 1px 1px rgba(0,0,0,.1)}
-:root[data-gloss][data-gloss] .seg button[aria-pressed="true"]{background:var(--g-key),var(--g-btn);color:var(--on-ac);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);text-shadow:var(--emb)}
 /* the dock's selected tab follows the dock's own curve in every theme */
 
 html:root.glass.glass.glass .mini-pl{background:var(--g-slab,linear-gradient(transparent,transparent)),color-mix(in srgb,var(--gl-mp,#fff) 18%,transparent);
@@ -1188,7 +1200,7 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
   color:var(--sg-ink,var(--ink));font-size:13px;font-weight:600;text-shadow:var(--sg-ts,none);transform:none}
 html:root .seg.seg.seg button+button,html:root .mask .mode-tabs.mode-tabs.mode-tabs button+button{border-left:1px solid var(--sg-line,color-mix(in srgb,var(--ink) 16%,transparent))}
 html:root .seg.seg.seg button::before,html:root .seg.seg.seg button::after,html:root .mask .mode-tabs.mode-tabs.mode-tabs button::before,html:root .mask .mode-tabs.mode-tabs.mode-tabs button::after{content:none}
-html:root .seg.seg.seg button[aria-pressed="true"],html:root .mask .mode-tabs.mode-tabs.mode-tabs button.active{background:var(--sg-on,var(--ac));color:var(--sg-on-ink,var(--on-ac));box-shadow:var(--sg-on-sh,inset 0 1px 2px rgba(0,0,0,.16));text-shadow:var(--sg-on-ts,none)}
+html:root .seg.seg.seg button[aria-pressed="true"],html:root .mask .mode-tabs.mode-tabs.mode-tabs button.active{background:var(--sg-on,var(--ac-soft));color:var(--sg-on-ink,var(--ac-text));box-shadow:var(--sg-on-sh,none);text-shadow:var(--sg-on-ts,none)}
 html:root .seg.seg.seg button:active,html:root .mask .mode-tabs.mode-tabs.mode-tabs button:active{filter:brightness(.94)}
 /* a segment's label stays on one line (keep labels short: one word or an icon) */
 html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs button{white-space:nowrap;padding-left:4px;padding-right:4px;min-height:44px}
@@ -1208,7 +1220,7 @@ html:root .seg.seg.seg button,html:root .mask .mode-tabs.mode-tabs.mode-tabs but
 .seg .segic svg,.mask .mode-tabs [data-fmode] svg{width:22px;height:22px;display:block;margin:auto}
 #wxn.busy{animation:busyGlow .9s ease-in-out infinite alternate}
 /* skins: iOS 6 gloss, Aqua (Snow Leopard's segmented control: the pale button gradient, grey hairlines, the chosen part blue gel), */
-:root[data-gloss]{--sg-bg:var(--g-key),var(--card);--sg-line:var(--g-edge);--sg-on:var(--g-key),var(--g-btn);--sg-on-sh:inset 0 1px 2px rgba(0,0,0,.3);--sg-on-ts:var(--emb);--sg-ts:var(--g-emb,none)}
+:root[data-gloss]{--sg-bg:var(--g-key),var(--card);--sg-line:var(--g-edge);--sg-ts:var(--g-emb,none)}
 
 /* orange and copper fills read better with dark words */
 

@@ -3,14 +3,18 @@
    lies on its own (--pc) */
 .bwpg,.mpick-mask{--ptpl:var(--ac);--pdone:var(--good);--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
 .mask.pg.bwpg .form-body{display:flex;flex-direction:column;overflow:visible;padding:0 var(--pgx) calc(8px + env(safe-area-inset-bottom))}
-/* the header holds the page's keys, plain icons, and a line parts it from the two columns */
-.mask.pg.bwpg .pgt{display:grid;grid-template-columns:minmax(44px,1fr) auto 44px minmax(44px,1fr);gap:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
-.mask.pg.bwpg .pgt>:is(span,b):not(.sp){margin:0 0 0 44px}
+/* the header holds the page's keys, plain icons (.bwk; .bwsv the save key, on every panel, js/p1settings.js saveUp); here a line
+   parts it from the two columns */
+.mask.pg.bwpg .pgt{border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.mask.pg .pgt:has(.bwsv):has(.hwhy){display:grid;grid-template-columns:minmax(44px,1fr) auto 44px minmax(44px,1fr);gap:0}
+.mask.pg .pgt:has(.bwsv):has(.hwhy)>:is(span,b):not(.sp){margin:0 0 0 44px}
+.mask .sheet>h3 .bwk{flex:none;margin:-8px 0}
+.bwk:disabled{opacity:.35}
 .bwk{justify-self:end;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
 .bwk svg{width:22px;height:22px}
 .bwk:active{scale:.92}
 .bwsv{color:var(--muted);transition:color .2s}
-.bwsv.on{color:var(--ac-text)}
+.bwsv:is(.on,.go){color:var(--ac-text)}
 .bwgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;user-select:none;-webkit-user-select:none}
 .bwlib,.bwbowls{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
 .bwlib::-webkit-scrollbar,.bwbowls::-webkit-scrollbar,.bwl::-webkit-scrollbar{display:none}

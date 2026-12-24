@@ -81,7 +81,7 @@
 :root[data-theme="paper"] .opt,:root[data-theme="paper"] .calpill,:root[data-theme="paper"] .thc,:root[data-theme="paper"] .preset,:root[data-theme="paper"] .mask input,:root[data-theme="paper"] .mask select,:root[data-theme="paper"] .mask textarea{background:var(--sub);border-color:transparent;border-radius:4px;box-shadow:var(--tray)}
 :root[data-theme="paper"] .opt[aria-pressed="true"],:root[data-theme="paper"] .preset.on,:root[data-theme="paper"] .thc.on{background:var(--fib),var(--sheen),var(--card);background-size:200px 200px,100% 100%,100% 100%;background-blend-mode:soft-light,normal,normal;color:var(--ink);border-color:var(--line);box-shadow:0 1.5px 0 var(--edge),var(--float1)}
 :root[data-theme="paper"] .opt[aria-checked="true"] .sw{background:var(--ac)}
-:root[data-theme="paper"]{--sg-r:4px;--sg-bg:var(--sub);--sg-line:color-mix(in srgb,var(--ink) 14%,transparent);--sg-sh:var(--tray);--sg-on:var(--ac);--sg-on-ink:var(--on-ac);--sg-on-sh:0 1.5px 0 var(--edge-dk),var(--float1)}
+:root[data-theme="paper"]{--sg-r:4px;--sg-bg:var(--sub);--sg-line:color-mix(in srgb,var(--ink) 14%,transparent);--sg-sh:var(--tray);}
 :root[data-theme="paper"] .bricks{border-radius:4px;background:var(--fib),var(--sub);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal;box-shadow:var(--tray)}
 :root[data-theme="paper"] .dark .bricks{background:var(--dark-bricks-bg);box-shadow:var(--dark-bricks-sh)}
 
