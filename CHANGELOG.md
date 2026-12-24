@@ -17,6 +17,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Widgets wear the cover's colours**, and the picker shows them as they really are; the 4×1 has larger play and next keys at the right.
 
 ### 改进 / Changed
+- ‹ **训练日页**：左边多了「练过的」，最近两周做过的动作直接挑；加进碗里时看得见它飞过去。
+  **Training days**: a "Done lately" group with the moves of the last two weeks, and a move is seen flying into its bowl.
 - ‹ **设定页重做**：分成五组平卡片，每项右边直接看到当前值。
   **Settings redone**: five groups of flat cards, each row showing what it's set to.
 

@@ -1,5 +1,5 @@
 /* The training days as five bowls (Settings › Training days): the moves by body part on the left (js/moves.js and the user's
-   own), the bowls on the right; a move is dragged across, or tapped into the bowl picked (the arrow beside it fills up).
+   own, and those done lately), the bowls on the right; a move is dragged across, or tapped into the bowl picked (the arrow beside it fills up).
    A move already in a bowl is not added to it again; in the library it wears a tick with how many bowls hold it. As many bowls as hold
    something is the split; none is free training. Each bowl has its own switch for the engine (AI). Starting templates and
    saved ones (js/tpl.js) only fill bowls; nothing changes until the page is saved (engine.js setDays).
@@ -32,7 +32,9 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   const known=new Map(knownMoves().map(m=>[m.id,m])),gone=mvGone(),own=[...known.values()].filter(m=>!MOVE_OF[m.id]&&m.id!=="stretch"&&!gone.includes(m.id)).map(m=>({id:m.id,name:clean(m),en:(m.en||clean(m)).replace(/\s*\(.*\)/,""),unit:m.unit}));
   /* a move of one's own in a bowl is in the list too, trained or not */
   const ownAll=()=>{const h=new Set(own.map(m=>m.id));B.forEach(b=>b.ex.forEach(e=>{if(!MOVE_OF[e.id]&&e.id!=="stretch"&&!h.has(e.id)){h.add(e.id);own.push({id:e.id,name:e.name,en:e.en,unit:e.unit})}}));return own};
-  const parts=()=>[["own",T("自己的","Your own"),ownAll()]].concat(MOVE_PARTS.map(([p,z,e])=>[p,T(z,e),MOVE_LIB[p].map(([i])=>MOVE_OF[i]).concat(p==="core"?[STRETCH_E]:[]).filter(m=>!own.some(o=>nm(o)===nm(m)))]));
+  /* done in the last two weeks, newest first, ten at most (also listed under their own part); no group when there are none */
+  const lately=[...known.values()].filter(m=>m.date>ymdAdd(today(),-14)&&(MOVE_OF[m.id]||own.some(o=>o.id===m.id))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(m=>m.id);
+  const parts=()=>(lately.length?[["done",T("练过的","Done lately"),lately.map(mvOf)]]:[]).concat([["own",T("自定义","Custom"),ownAll()]]).concat(MOVE_PARTS.map(([p,z,e])=>[p,T(z,e),MOVE_LIB[p].map(([i])=>MOVE_OF[i]).concat(p==="core"?[STRETCH_E]:[]).filter(m=>!own.some(o=>nm(o)===nm(m)))]));
   if(openPart==null)openPart="chest";
   const mvOf=i=>i==="stretch"?STRETCH_E:own.find(m=>m.id===i)||MOVE_OF[i];
   const held=i=>B.filter(b=>b.ex.some(e=>e.id===i)).length,GRIP6='<i class="bwgr" aria-hidden="true">'+ICON.grip+'</i>';
@@ -42,14 +44,28 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   const paint=()=>{paintLib();const y=bow.scrollTop,ys=[...bow.querySelectorAll(".bwl")].map(x=>x.scrollTop);
     bow.innerHTML=B.map((b,i)=>'<section class="bowl'+(i===sel?" sel":"")+(b.ex.length?"":" mt")+'" data-b="'+i+'" style="--kc:var(--k'+b.kind+')"><i class="bwar" aria-hidden="true">'+ARROW+'<i><i>'+ARROW+'</i></i></i><div class="bwhd"><button class="bwn" type="button" data-n="'+i+'"><i class="kd"></i><span>'+esc(dn(i))+'</span></button>'
       +(b.ex.length?'<button class="bwai" type="button" role="switch" data-ai="'+i+'" aria-checked="'+b.ai+'" aria-label="'+T("自适应引擎","Adaptive engine")+'"><span>'+SPARK+'AI</span></button>':'')+'</div>'
-      +'<div class="bwl">'+b.ex.map((e,j)=>'<div class="bwm" data-m="'+i+':'+j+'"><button class="bwe" type="button"><b>'+esc(nm(e))+'</b><span class="n">'+amount(e)+'</span></button><button class="bwx" type="button" data-out aria-label="'+T("从这个碗里拿掉","Take it out of this bowl")+'">'+ICON.trash+'</button></div>').join("")+'</div></section>').join("");
+      +'<div class="bwl">'+b.ex.map((e,j)=>'<div class="bwm'+(air.has(b.kind+e.id)?" air":"")+'" data-m="'+i+':'+j+'"><button class="bwe" type="button"><b>'+esc(nm(e))+'</b><span class="n">'+amount(e)+'</span></button><button class="bwx" type="button" data-out aria-label="'+T("从这个碗里拿掉","Take it out of this bowl")+'">'+ICON.trash+'</button></div>').join("")+'</div></section>').join("");
     bow.scrollTop=y;bow.querySelectorAll(".bwl").forEach((x,i)=>x.scrollTop=ys[i]||0);ends()};
   /* the up / down keys show while there is more that way */
   const ends=()=>{const y=bow.scrollTop;grid.querySelectorAll(".bwsc").forEach(b=>b.classList.toggle("on",b.dataset.sc==="1"?y<bow.scrollHeight-bow.clientHeight-4:y>4))};bow.addEventListener("scroll",ends,{passive:true});new ResizeObserver(ends).observe(bow);
   const pick=i=>{sel=i;bow.querySelectorAll(".bowl").forEach((x,k)=>x.classList.toggle("sel",k===i))};
-  const land=(i,id)=>{pick(i);paint();const j=B[i].ex.findIndex(e=>e.id===id),el=bow.querySelector('[data-m="'+i+':'+j+'"]');if(el){const l=el.parentNode;l.scrollTop=el.offsetTop-l.offsetTop-l.clientHeight+el.offsetHeight+8;el.classList.add("bwland")}SFX.land();buzz(12)};
+  /* a move put into bowl i. from: where it comes from ({r: its place on the screen, el: how it looked}): a copy of it flies
+     over to its row, which stays empty until it's there; the bowl, and the list in it, slide to that row meanwhile */
+  const air=new Set(),still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const land=(i,id,from)=>{pick(i);const key=B[i].kind+id,go=from&&!air.has(key)&&!still();if(go)air.add(key);paint();
+    const row=()=>bow.querySelector('[data-m="'+i+':'+B[i].ex.findIndex(e=>e.id===id)+'"]'),hit=()=>{const x=row();if(x)x.classList.add("bwland");SFX.land();buzz(12)},el=row();if(!el)return hit();
+    const slide=(x,y)=>{y=Math.max(0,Math.min(y,x.scrollHeight-x.clientHeight));const by=y-x.scrollTop;if(Math.abs(by)<1)return 0;x.scrollTo({top:y,behavior:still()?"auto":"smooth"});return by};
+    const l=el.parentNode,lr=l.getBoundingClientRect(),r=el.getBoundingClientRect(),b=l.parentNode.getBoundingClientRect(),w=bow.getBoundingClientRect(),pad=8;
+    const up=slide(l,r.bottom+pad>lr.bottom?l.scrollTop+r.bottom+pad-lr.bottom:r.top<lr.top?l.scrollTop+r.top-lr.top:l.scrollTop)
+      +slide(bow,b.top<w.top+pad?bow.scrollTop+b.top-w.top-pad:b.bottom>w.bottom-pad?bow.scrollTop+b.bottom-w.bottom+pad:bow.scrollTop);
+    if(!go)return hit();
+    const g=from.el;g.className="bwghost card";["data-m","data-t"].forEach(k=>g.removeAttribute(k));g.style.width=from.r.width+"px";document.body.appendChild(g);buzz(6);
+    const at=(x,y,s)=>"translate("+x+"px,"+y+"px) scale("+s+")",x0=from.r.left,y0=from.r.top,x1=r.left-4,y1=r.top-up;g.style.transformOrigin="0 0";
+    const end=()=>{g.remove();air.delete(key);const x=row();if(x)x.classList.remove("air");if(S.m.isConnected)hit()};
+    g.animate([{transform:at(x0,y0,1),easing:"ease-out"},{transform:at(x0+(x1-x0)*.08,y0-8,1.06),offset:.22,easing:"cubic-bezier(.5,0,.2,1)"},{transform:at(x1,y1,.96)}],{duration:620,fill:"forwards"}).finished.then(end,end)};
+  const copyOf=el=>({r:el.getBoundingClientRect(),el:el.cloneNode(true)});
   /* one a bowl already has stays as it is (its row lights up); j: the place it was dropped at */
-  const put=(i,e,j)=>{const x=B[i].ex;if(!x.some(q=>q.id===e.id))x.splice(j==null?x.length:j,0,e);land(i,e.id)};
+  const put=(i,e,j,from)=>{const x=B[i].ex,has=x.some(q=>q.id===e.id);if(!has)x.splice(j==null?x.length:j,0,e);land(i,e.id,has?null:from)};
   paint();S.m._sig=pgSig(S.m);
   if(first)tplPick();
 
@@ -64,21 +80,21 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     const s=o&&slot(o,d.y),el=s&&s.r.length?s.r[s.j]||s.r[s.j-1]:null,c=s&&s.j<s.r.length?"ins":"inb";if(el!==d.el||c!==d.ec){if(d.el)d.el.classList.remove("ins","inb");if(el)el.classList.add(c);d.el=el;d.ec=c}d.raf=requestAnimationFrame(tick)};
   grid.addEventListener("pointerdown",e=>{const t=e.target.closest(".bwt:not(.bwnew),.bwm");if(!t||e.button)return;stop();d={t,gr:!!e.target.closest(".bwgr"),x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,p:e.pointerId}});
   grid.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.p)return;d.x=e.clientX;d.y=e.clientY;
-    if(!d.g){const dx=Math.abs(d.x-d.x0),dy=Math.abs(d.y-d.y0);if(e.pointerType==="mouse"||d.gr?dx+dy<8:dx<8||dx<dy)return;const r=d.t.getBoundingClientRect();d.g=d.t.cloneNode(true);d.g.className="bwghost card";d.g.removeAttribute("data-m");d.g.removeAttribute("data-t");d.g.style.width=r.width+"px";document.body.appendChild(d.g);d.ox=d.x0-r.left;d.oy=d.y0-r.top;d.t.classList.add("lift");buzz(8);try{d.t.setPointerCapture(d.p)}catch(_){}d.raf=requestAnimationFrame(tick)}
+    if(!d.g){const dx=Math.abs(d.x-d.x0),dy=Math.abs(d.y-d.y0);if(e.pointerType==="mouse"||d.gr?dx+dy<8:dx<8||dx<dy)return;const r=d.t.getBoundingClientRect();d.g=d.t.cloneNode(true);d.g.className="bwghost card";d.g.removeAttribute("data-m");d.g.removeAttribute("data-t");d.g.style.width=r.width+"px";document.body.appendChild(d.g);d.ox=d.x0-r.left;d.oy=d.y0-r.top;if(!d.t.dataset.t)d.t.classList.add("lift");buzz(8);try{d.t.setPointerCapture(d.p)}catch(_){}d.raf=requestAnimationFrame(tick)}
     d.g.style.transform="translate("+(d.x-d.ox)+"px,"+(d.y-d.oy)+"px) scale(1.04)"});
   grid.addEventListener("touchmove",e=>{if(d&&d.g&&e.cancelable)e.preventDefault()},{passive:false});
   grid.addEventListener("pointercancel",stop);
-  grid.addEventListener("pointerup",()=>{if(!d)return;if(!d.g){d=null;return}const o=at(d.x,d.y),t=d.t,y=d.y,i=o.b?+o.b.dataset.b:-1,to=i>=0?slot(o.b,y).j:0;stop();fsEatClick();
-    if(t.dataset.t){if(i>=0)put(i,entry(mvOf(t.dataset.t)),to);return}
+  grid.addEventListener("pointerup",()=>{if(!d)return;if(!d.g){d=null;return}const o=at(d.x,d.y),t=d.t,y=d.y,i=o.b?+o.b.dataset.b:-1,to=i>=0?slot(o.b,y).j:0,from=copyOf(d.g);stop();fsEatClick();
+    if(t.dataset.t){if(i>=0)put(i,entry(mvOf(t.dataset.t)),to,from);return}
     const [bi,j]=t.dataset.m.split(":").map(Number);if(i<0&&!o.l)return;if(i>=0&&i!==bi&&B[i].ex.some(q=>q.id===B[bi].ex[j].id)){land(i,B[bi].ex[j].id);return}
-    const e=B[bi].ex.splice(j,1)[0];if(i>=0)put(i,e,i===bi&&to>j?to-1:to);else{paint();SFX.tap();buzz([10,30,10])}});
+    const e=B[bi].ex.splice(j,1)[0];if(i>=0)put(i,e,i===bi&&to>j?to-1:to,from);else{paint();SFX.tap();buzz([10,30,10])}});
 
   S.m.addEventListener("click",e=>{const c=k=>e.target.closest("["+k+"]");let b;
     if((b=c("data-part"))){const p=b.dataset.part,y=b.getBoundingClientRect().top;openPart=openPart===p?"":p;paintLib();
       /* the group above folds away: the heading tapped stays under the finger, or shows at the top */
       const h=lib.querySelector('[data-part="'+p+'"]');lib.scrollTop+=h.getBoundingClientRect().top-y;SFX.tap();return}
     if(c("data-new")){movePick(new Set(own.map(m=>m.id)),mv=>{if(!MOVE_OF[mv.id]&&!own.some(m=>m.id===mv.id)){own.push({id:mv.id,name:mv.name,en:mv.en,unit:mv.unit})}put(sel,entry(mv))});return}
-    if((b=c("data-t"))){put(sel,entry(mvOf(b.dataset.t)));return}
+    if((b=c("data-t"))){put(sel,entry(mvOf(b.dataset.t)),null,copyOf(b));return}
     if((b=c("data-ai"))){const i=+b.dataset.ai;B[i].ai=!B[i].ai;b.setAttribute("aria-checked",B[i].ai);SFX.tap();buzz(8);return}
     if((b=c("data-n"))){pick(+b.dataset.n);nameEdit(+b.dataset.n);return}
     if((b=c("data-sc"))){bow.scrollBy({top:+b.dataset.sc*(bow.querySelector(".bowl").offsetHeight+8),behavior:"smooth"});SFX.tap();return}

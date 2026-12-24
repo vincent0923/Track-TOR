@@ -1,7 +1,7 @@
 /* The training-day page (js/bowls.js): the moves by body part on the left, five bowls on the right (three show, the rest
    scroll), and the questions before the next session. Colours are the theme's own; a bowl's rim is its day's colour (--kc), a body part's heading
    lies on its own (--pc) */
-.bwpg{--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
+.bwpg{--pdone:var(--good);--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
 .mask.pg.bwpg .form-body{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:0 var(--pgx) 56px}
 .bwtop{flex:none;display:flex;align-items:center;gap:8px;min-height:48px}
 .bwtop .btn.recsave{margin-left:auto}
@@ -71,7 +71,7 @@
 .bwm b{font-size:13px;font-weight:600}
 .bwm span{font-size:12px;color:var(--muted)}
 .bwm+.bwm{border-top:1px solid var(--line)}
-.lift{visibility:hidden}
+.lift,.bwm.air>*{visibility:hidden}
 .bwghost :is(.bwx,.bwgr,.bwin){display:none}
 .bwghost .bwe{min-height:0;padding:0}
 .bwghost{position:fixed;left:0;top:0;z-index:90;display:grid;gap:2px;align-content:center;min-height:44px;margin:0;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600;text-align:left;pointer-events:none;box-sizing:border-box}

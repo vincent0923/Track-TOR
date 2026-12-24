@@ -6,6 +6,7 @@
 const MOVE_PARTS=[["chest","胸","Chest"],["back","背","Back"],["shoulder","肩","Shoulders"],["arm","手臂","Arms"],["core","核心","Core"],["leg","腿臀","Legs & glutes"]];
 /* a part's picture (js/bowls.js shows it on the part's own colour, --p<part> in css/parts/bowls.css); own: the user's own moves */
 const PART_ICON=(p=>Object.fromEntries(Object.entries(p).map(([k,d])=>[k,'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'])))({
+  done:'<path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.800"/>',
   own:'<path d="m14.500 5.500 4 4M4 20l1-4.500L16 4.500a1.800 1.800 0 0 1 2.600 0l.9.9a1.800 1.800 0 0 1 0 2.600L8.500 19 4 20z"/>',
   chest:'<path d="M12 8.500C10 6.300 6 6 4 7.800c-1 4.700.7 8.900 4 8.900 2.200 0 4-1.300 4-3.400 0 2.100 1.800 3.400 4 3.400 3.300 0 5-4.200 4-8.900-2-1.800-6-1.500-8 .7zM12 8.500v4.800"/>',
   back:'<path d="M4.500 4.500c2 1.300 4.500 1.700 7.500 1.700s5.500-.4 7.500-1.700c.8 5.500-1.300 9.500-3.700 15H8.200c-2.400-5.500-4.500-9.500-3.700-15zM12 6.200v13.300M7.500 10.500l4.500 2.800 4.500-2.800"/>',
