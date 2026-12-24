@@ -48,4 +48,10 @@ export const audit=()=>{const out=[],W=innerWidth,seen=new Set();
     if(r.left<-1||r.right>W+1){if(!e.closest(".fs-track,[class*=scroll]"))add("键超出屏幕",e,t);continue}
     const x=(c.l+c.r)/2,y=(c.t+c.b)/2;if(y>=innerHeight||y<0)continue;const o=document.elementFromPoint(x,y),k=o&&o.closest("button,[role=button]");
     if(k&&k!==e&&!e.contains(k)&&!k.contains(e)&&!e.closest(".fs-track")&&!k.closest(".dock,.mini-pl")&&!(k.closest(".mask,#sheet")&&!e.closest(".mask,#sheet")))add("键被别的键盖住",e,t+" ／ "+(k.getAttribute("aria-label")||k.textContent).trim())}
+  /* a key drawn twice (a disc inside another key's own disc), or a round key whose icon sits off its middle */
+  const drawn=e=>{const c=getComputedStyle(e);return c.backgroundImage!=="none"||!/^rgba\(.*, 0\)$|^transparent$/.test(c.backgroundColor)||(parseFloat(c.borderTopWidth)>0&&c.borderTopStyle!=="none")||/inset|0px 0px 0px [1-9]/.test(c.boxShadow)};
+  for(const {e,r} of keys){const t=(e.getAttribute("aria-label")||e.textContent).trim(),mx=r.left+r.width/2,my=r.top+r.height/2;
+    if(drawn(e))for(const d of e.querySelectorAll(".circ,.hdisc"))if(vis(d)&&drawn(d))add("键叠成两层",e,t);
+    if(r.width>60||Math.abs(r.width-r.height)>2||e.textContent.trim())continue;const v=[...e.querySelectorAll("svg")].filter(vis);if(v.length!==1)continue;
+    const q=v[0].getBoundingClientRect();if(q.width&&Math.hypot(q.left+q.width/2-mx,q.top+q.height/2-my)>2.5)add("图标不在键的正中",e,t)}
   return out};
