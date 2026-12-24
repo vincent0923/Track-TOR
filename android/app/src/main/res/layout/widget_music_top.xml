@@ -10,13 +10,13 @@
         android:src="@drawable/w_cover" android:importantForAccessibility="no" />
     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
         android:orientation="vertical" android:layout_marginStart="6dp" android:paddingTop="6dp">
-        <!-- the words lie under the small keys where there's height for it (room at their top), else beside them (room at their end): MusicWidget.build -->
+        <!-- the words lie under the small keys where there's height for it (room at their top), else beside them (room at their end): MusicWidget.build. A long title gets smaller, down to 12sp, before it's cut short -->
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
             <LinearLayout android:id="@+id/w_body" android:layout_width="match_parent"
                 android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical"
                 android:paddingEnd="120dp">
-                <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:singleLine="true" android:ellipsize="end" android:textSize="15sp" android:textStyle="bold" android:shadowColor="#66000000" android:shadowRadius="4" android:shadowDy="1"
+                <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="22dp" android:gravity="center_vertical"
+                    android:maxLines="1" android:ellipsize="end" android:textSize="15sp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="12sp" android:autoSizeMaxTextSize="15sp" android:autoSizeStepGranularity="1sp" android:textStyle="bold" android:shadowColor="#66000000" android:shadowRadius="4" android:shadowDy="1"
                     android:text="@string/w_sample_t" android:textColor="#FFFFFFFF" />
                 <TextView android:id="@+id/w_artist" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:singleLine="true" android:ellipsize="end" android:textSize="13sp" android:text="@string/w_sample_a" android:textColor="#D9FFFFFF" />
