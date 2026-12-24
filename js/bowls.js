@@ -40,28 +40,39 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   const held=i=>B.filter(b=>b.ex.some(e=>e.id===i)).length,GRIP6='<i class="bwgr" aria-hidden="true">'+ICON.grip+'</i>';
   const paintLib=()=>{lib.innerHTML=parts().map(([p,t,l])=>{const on=openPart===p;return '<div class="bwg" style="--pc:var(--p'+p+')"><button class="bwh" type="button" data-part="'+p+'" aria-expanded="'+on+'">'+PART_ICON[p]+'<span class="sp">'+t+'</span>'+ICON.chev+'</button>'
       +(on?'<div class="bwts">'+l.map(m=>{const n=held(m.id);return '<button class="bwt" type="button" data-t="'+esc(m.id)+'"><span class="sp">'+esc(nm(m))+'</span>'+(n?'<i class="bwin n" aria-label="'+T("在 "+n+" 个碗里","In "+n+(n>1?" bowls":" bowl"))+'">'+ICON.check+'<b>'+n+'</b></i>':'')+GRIP6+'</button>'}).join("")+(p==="own"?'<button class="bwt bwnew" type="button" data-new aria-label="'+T("新动作","A new move")+'">'+ICON.plus+'</button>':'')+'</div>':'')+'</div>'}).join("")};
+  const air=new Set(),still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dn=i=>{const b=B[i];return b.zh||b.en?T(b.zh||b.en,b.en||b.zh):T(dayLetter(i)+" 日","Day "+dayLetter(i))};
-  const paint=()=>{paintLib();const y=bow.scrollTop,ys=[...bow.querySelectorAll(".bwl")].map(x=>x.scrollTop);
+  const paint=(id,out)=>{paintLib();const y=bow.scrollTop,ys=[...bow.querySelectorAll(".bwl")].map(x=>x.scrollTop),hs=[...bow.children].map(x=>x.offsetHeight);
     bow.innerHTML=B.map((b,i)=>'<section class="bowl'+(i===sel?" sel":"")+(b.ex.length?"":" mt")+'" data-b="'+i+'" style="--kc:var(--k'+b.kind+')"><i class="bwar" aria-hidden="true">'+ARROW+'<i><i>'+ARROW+'</i></i></i><div class="bwhd"><button class="bwn" type="button" data-n="'+i+'"><i class="kd"></i><span>'+esc(dn(i))+'</span></button>'
       +(b.ex.length?'<button class="bwai" type="button" role="switch" data-ai="'+i+'" aria-checked="'+b.ai+'" aria-label="'+T("自适应引擎","Adaptive engine")+'"><span>'+SPARK+'AI</span></button>':'')+'</div>'
       +'<div class="bwl">'+b.ex.map((e,j)=>'<div class="bwm'+(air.has(b.kind+e.id)?" air":"")+'" data-m="'+i+':'+j+'"><button class="bwe" type="button"><b>'+esc(nm(e))+'</b><span class="n">'+amount(e)+'</span></button><button class="bwx" type="button" data-out aria-label="'+T("从这个碗里拿掉","Take it out of this bowl")+'">'+ICON.trash+'</button></div>').join("")+'</div></section>').join("");
-    bow.scrollTop=y;bow.querySelectorAll(".bwl").forEach((x,i)=>x.scrollTop=ys[i]||0);ends()};
+    [...bow.children].forEach((x,i)=>{if(hs[i])x.style.flexBasis=hs[i]+"px"});bow.scrollTop=y;bow.querySelectorAll(".bwl").forEach((x,i)=>x.scrollTop=ys[i]||0);return settle(id,out||!hs.length)};
   /* the up / down keys show while there is more that way */
-  const ends=()=>{const y=bow.scrollTop;grid.querySelectorAll(".bwsc").forEach(b=>b.classList.toggle("on",b.dataset.sc==="1"?y<bow.scrollHeight-bow.clientHeight-4:y>4))};bow.addEventListener("scroll",ends,{passive:true});new ResizeObserver(ends).observe(bow);
-  const pick=i=>{sel=i;bow.querySelectorAll(".bowl").forEach((x,k)=>x.classList.toggle("sel",k===i))};
-  const air=new Set(),still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const slide=(x,y)=>{y=Math.max(0,Math.min(y,x.scrollHeight-x.clientHeight));const by=y-x.scrollTop;if(Math.abs(by)<1)return 0;x.scrollTo({top:y,behavior:still()?"auto":"smooth"});return by};
-  /* a bowl picked while only part of it shows slides all the way in (after any repaint, which would stop the slide) */
-  const whole=i=>{const b=bow.children[i].getBoundingClientRect(),w=bow.getBoundingClientRect();return slide(bow,b.top<w.top+8?bow.scrollTop+b.top-w.top-8:b.bottom>w.bottom-8?bow.scrollTop+b.bottom-w.bottom+8:bow.scrollTop)};
+  const ends=()=>{const y=bow.scrollTop;grid.querySelectorAll(".bwsc").forEach(b=>b.classList.toggle("on",b.dataset.sc==="1"?y<bow.scrollHeight-bow.clientHeight-4:y>4))};bow.addEventListener("scroll",ends,{passive:true});
+  /* a list fades out at the end that has more */
+  const fade=l=>{l.classList.toggle("more",l.scrollHeight-l.clientHeight-l.scrollTop>8);l.classList.toggle("less",l.scrollTop>8)};bow.addEventListener("scroll",e=>{if(e.target!==bow)fade(e.target)},{passive:true,capture:true});
+  /* the bowl picked opens up to show its moves, ten at most (then a bit of the next, fading), the others a third of the
+     column each; heights and scrolling go together in one movement, to where the picked one shows whole. id: a move of
+     its own to bring into view. Gives back that row's place on the screen once all has settled */
+  const TEN=10,GAP=8,EDG=6;let mv=0;
+  const settle=(id,now)=>{cancelAnimationFrame(mv);const xs=[...bow.children],view=bow.clientHeight-2*GAP,base=Math.max(132,(view-2*GAP)/3),l=xs[sel].querySelector(".bwl"),rows=[...l.children],last=rows[Math.min(TEN,rows.length)-1];
+    const h0=xs.map(x=>x.offsetHeight),h1=xs.map((x,i)=>i!==sel||!last?base:Math.min(Math.max(base,view),Math.max(base,last.offsetTop+last.offsetHeight+(rows.length>TEN?28:12)+EDG))),top=[];h1.reduce((a,h,i)=>{top[i]=a;return a+h+GAP},0);
+    const max=Math.max(0,top[xs.length-1]+h1[xs.length-1]-view),y0=bow.scrollTop,ok=top.slice(0,sel+1).map(t=>Math.min(t,max)).filter(t=>top[sel]+h1[sel]<=t+view+1),y1=(ok.length?ok:[Math.min(top[sel],max)]).reduce((a,t)=>Math.abs(t-y0)<Math.abs(a-y0)?t:a);
+    const lh=h1[sel]-EDG-l.offsetTop,end=rows[rows.length-1],lmax=end?Math.max(0,end.offsetTop+end.offsetHeight-l.offsetTop+12-lh):0,el=id&&rows[B[sel].ex.findIndex(e=>e.id===id)],s0=l.scrollTop;let s1=Math.min(s0,lmax);
+    if(el){const t=el.offsetTop-l.offsetTop,pad=el===end?12:32;if(t+el.offsetHeight+pad>s1+lh)s1=t+el.offsetHeight+pad-lh;if(t<s1)s1=t;s1=Math.max(0,Math.min(s1,lmax))}
+    const put=k=>{xs.forEach((x,i)=>x.style.flexBasis=h0[i]+(h1[i]-h0[i])*k+"px");bow.scrollTop=y0+(y1-y0)*k;l.scrollTop=s0+(s1-s0)*k;bow.querySelectorAll(".bwl").forEach(fade)};
+    const done=()=>{put(1);bow.classList.remove("mv");ends()};bow.classList.add("mv");
+    if(now||still())done();else{const t0=performance.now(),go=t=>{const q=Math.min(1,Math.max(0,(t-t0)/340));if(q===1)return done();put(1-Math.pow(1-q,3));mv=requestAnimationFrame(go)};mv=requestAnimationFrame(go)}
+    if(el){const w=bow.getBoundingClientRect(),b=xs[sel].getBoundingClientRect();return {x:l.getBoundingClientRect().left+8,y:w.top+GAP-y1+top[sel]+4+el.offsetTop-s1,w:b.width}}};
+  new ResizeObserver(()=>settle(null,true)).observe(bow);
+  const mark=i=>{sel=i;bow.querySelectorAll(".bowl").forEach((x,k)=>x.classList.toggle("sel",k===i))},pick=i=>{mark(i);settle()};
   /* a move put into bowl i. from: where it comes from ({r: its place on the screen, el: how it looked}): a copy of it flies
-     over to its row, which stays empty until it's there; the bowl, and the list in it, slide to that row meanwhile */
-  const land=(i,id,from)=>{pick(i);const key=B[i].kind+id,go=from&&!air.has(key)&&!still();if(go)air.add(key);paint();
-    const row=()=>bow.querySelector('[data-m="'+i+':'+B[i].ex.findIndex(e=>e.id===id)+'"]'),hit=()=>{const x=row();if(x)x.classList.add("bwland");SFX.land();buzz(12)},el=row();if(!el)return hit();
-    const l=el.parentNode,lr=l.getBoundingClientRect(),r=el.getBoundingClientRect(),pad=8;
-    const up=slide(l,r.bottom+pad>lr.bottom?l.scrollTop+r.bottom+pad-lr.bottom:r.top<lr.top?l.scrollTop+r.top-lr.top:l.scrollTop)+whole(i);
-    if(!go)return hit();
+     over to its row, which stays empty until it's there; the bowl opens and slides to that row meanwhile (settle) */
+  const land=(i,id,from)=>{mark(i);const key=B[i].kind+id,go=from&&!air.has(key)&&!still();if(go)air.add(key);const to=paint(id);
+    const row=()=>bow.querySelector('[data-m="'+i+':'+B[i].ex.findIndex(e=>e.id===id)+'"]'),hit=()=>{const x=row();if(x)x.classList.add("bwland");SFX.land();buzz(12)};
+    if(!go||!to)return hit();
     const g=from.el;g.className="bwghost card";["data-m","data-t"].forEach(k=>g.removeAttribute(k));g.style.width=from.r.width+"px";document.body.appendChild(g);buzz(6);
-    const at=(x,y,s)=>"translate("+x+"px,"+y+"px) scale("+s+")",x0=from.r.left,y0=from.r.top,x1=r.left-4,y1=r.top-up;g.style.transformOrigin="0 0";
+    const at=(x,y,s)=>"translate("+x+"px,"+y+"px) scale("+s+")",x0=from.r.left,y0=from.r.top,x1=to.x-4,y1=to.y;g.style.transformOrigin="0 0";
     const end=()=>{g.remove();air.delete(key);const x=row();if(x)x.classList.remove("air");if(S.m.isConnected)hit()};
     g.animate([{transform:at(x0,y0,1),easing:"ease-out"},{transform:at(x0+(x1-x0)*.08,y0-8,1.06),offset:.22,easing:"cubic-bezier(.5,0,.2,1)"},{transform:at(x1,y1,.96)}],{duration:620,fill:"forwards"}).finished.then(end,end)};
   const copyOf=el=>({r:el.getBoundingClientRect(),el:el.cloneNode(true)});
@@ -97,11 +108,11 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     if(c("data-new")){movePick(new Set(own.map(m=>m.id)),mv=>{if(!MOVE_OF[mv.id]&&!own.some(m=>m.id===mv.id)){own.push({id:mv.id,name:mv.name,en:mv.en,unit:mv.unit})}put(sel,entry(mv))});return}
     if((b=c("data-t"))){put(sel,entry(mvOf(b.dataset.t)),null,copyOf(b));return}
     if((b=c("data-ai"))){const i=+b.dataset.ai;B[i].ai=!B[i].ai;b.setAttribute("aria-checked",B[i].ai);SFX.tap();buzz(8);return}
-    if((b=c("data-n"))){pick(+b.dataset.n);whole(sel);nameEdit(+b.dataset.n);return}
-    if((b=c("data-sc"))){bow.scrollBy({top:+b.dataset.sc*(bow.querySelector(".bowl").offsetHeight+8),behavior:"smooth"});SFX.tap();return}
-    if((b=c("data-out"))){const [i,j]=b.closest("[data-m]").dataset.m.split(":").map(Number);B[i].ex.splice(j,1);pick(i);paint();whole(i);SFX.tap();buzz([10,30,10]);return}
-    if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);if(i!==sel){pick(i);whole(i);SFX.tap();return}whole(i);const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
-    if((b=c("data-b"))){pick(+b.dataset.b);whole(sel);SFX.tap();return}
+    if((b=c("data-n"))){pick(+b.dataset.n);nameEdit(+b.dataset.n);return}
+    if((b=c("data-sc"))){const y=bow.scrollTop,t=[...bow.children].map(x=>x.offsetTop-bow.firstChild.offsetTop);bow.scrollTo({top:b.dataset.sc==="1"?t.find(v=>v>y+4):t.reverse().find(v=>v<y-4)||0,behavior:"smooth"});SFX.tap();return}
+    if((b=c("data-out"))){const [i,j]=b.closest("[data-m]").dataset.m.split(":").map(Number);B[i].ex.splice(j,1);mark(i);paint();SFX.tap();buzz([10,30,10]);return}
+    if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);if(i!==sel){pick(i);SFX.tap();return}settle();const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
+    if((b=c("data-b"))){pick(+b.dataset.b);SFX.tap();return}
     if(c("data-tp")){tplPick();return}
     if(c("data-ok"))save()});
   function nameEdit(i){const b=B[i],D=p1Sheet(dn(i),'<label class="flabel">'+T("名字","Name")+'<input data-bn maxlength="12" value="'+esc(b.zh||b.en?dn(i):"")+'" placeholder="'+esc(T(dayLetter(i)+" 日","Day "+dayLetter(i)))+'"></label>',
@@ -112,11 +123,11 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   function tplPick(){const D=p1Sheet(T("模板","Templates"),'<div class="bwtp">'+PRESETS.map(p=>{const o=planOwned(p.id);return '<button type="button" class="preset'+(o?'':' locked')+'" data-ps="'+p.id+'"'+(o?'':' data-hold')+'><b>'+T(p.zh,p.en)+(o?'':'<span class="pill pprice">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="pdays">'+p.days.map(x=>'<span><i style="background:var(--k'+x.kind+')"></i>'+T(x.zh,x.en)+'</span>').join("")+'</span></button>'}).join("")+'</div>'+TPL.rowsHtml(""),'<span></span>');
     D.m.addEventListener("click",e=>{const g=e.target.closest("[data-tgone]");if(g){const r=g.closest(".tplrw");TPL.drop(g.dataset.tgone);B.forEach(b=>{if(b.tpl===g.dataset.tgone)delete b.tpl});SFX.tap();buzz([10,30,10]);growBox(r.parentNode,()=>r.remove());return}
       const te=e.target.closest("[data-tedit]");if(te){const t=TPL.byId(te.dataset.tedit);D.close();if(t)TPL.edit(t,false);return}
-      const sv=e.target.closest("[data-pre]");if(sv){const t=TPL.byId(sv.dataset.pre.slice(4));if(!t)return;const b=B[sel];b.ex=t.ex.map(pure);b.tpl=t.id;D.close();paint();whole(sel);SFX.land();buzz(12);return}
+      const sv=e.target.closest("[data-pre]");if(sv){const t=TPL.byId(sv.dataset.pre.slice(4));if(!t)return;const b=B[sel];b.ex=t.ex.map(pure);b.tpl=t.id;D.close();paint();SFX.land();buzz(12);return}
       const ps=e.target.closest("[data-ps]");if(!ps)return;const p=PRESETS.find(x=>x.id===ps.dataset.ps);
       if(!planOwned(p.id)){const n=PLAN_G-coinTotal();if(n>0){toast(T("还差 "+n+" G","You need "+n+" more G"));return}
         state.settings.buys=(state.settings.buys||[]).concat([{id:"plan:"+p.id,g:PLAN_G,d:today()}]);lsSave();celebrate(6,1,{t:T("换到了「"+p.zh+"」","You got "+p.en),s:"−"+PLAN_G+" G"})}
-      B.forEach((b,i)=>{const x=p.days[i];b.ex=x?x.ex.map(q=>{const k=known.get(q.id);return pure(k&&k.got&&k.got.length?Object.assign({},q,{sets:k.sets||q.sets,target:k.target||q.target,kg:k.kg,tempo:k.tempo}):q)}):[];b.zh=x?x.zh:"";b.en=x?x.en:"";b.ai=true;delete b.tpl});id=p.id;pick(0);D.close();paint();whole(0);SFX.land();buzz(12)})}
+      B.forEach((b,i)=>{const x=p.days[i];b.ex=x?x.ex.map(q=>{const k=known.get(q.id);return pure(k&&k.got&&k.got.length?Object.assign({},q,{sets:k.sets||q.sets,target:k.target||q.target,kg:k.kg,tempo:k.tempo}):q)}):[];b.zh=x?x.zh:"";b.en=x?x.en:"";b.ai=true;delete b.tpl});id=p.id;mark(0);D.close();paint();SFX.land();buzz(12)})}
   function save(){const days=B.map((b,i)=>Object.assign({},b,{zh:b.zh||dayLetter(i)+" 日",en:b.en||"Day "+dayLetter(i),same:b.was!=null&&b.was===sig(b.ex)})).filter(b=>b.ex.length).map(({was,...b})=>b);
     if(days.length||!free&&(pl||trained)||!pl)setDays(days,id);heroI=null;if(first)PG.stack=[];S.close();renderAll();okTick()}}
 /* the load: a weight, or extra on top of the body's own (js/core.js loadAdd) */

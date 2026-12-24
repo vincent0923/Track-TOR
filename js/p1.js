@@ -1064,7 +1064,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
     :{k:"fat",n:T("减脂","Fat loss"),c:"#FFB020",cur:gap?+(gap.s/7700).toFixed(2):null,start:0,tg:+st.fat||null,u:"kg",show:gap?arrV(-gap.s/7700,2,"kg"):"–"}];
   const hm=(+st.h||0)/100;
   /* a goal with no target isn't a goal: its ring is left out */
-  const GS=G.filter(g=>g.tg);
+  const GS=G.filter(g=>g.tg);[st.p,st.z,st.w,(st.fatv||"")+st.fat].forEach((v,i)=>G[i].raw=String(v));
   /* what each ring's words can show, in tap order: [name, value] */
   const chg=g=>g.cur!=null&&g.start!=null?(Math.abs(g.cur-g.start)<.05?T('持平','Flat'):(g.cur<g.start?'↓':'↑')+Math.abs(g.cur-g.start).toFixed(1)+' '+g.u):"–",
     now=g=>g.cur==null?"–":g.cur+" "+g.u;
@@ -1075,7 +1075,7 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   G[3].vs=st.fatv==="pct"?[[T("体脂率","Body fat"),fpc],[T("减脂","Fat loss"),fkg]]:[[T("减脂","Fat loss"),fkg],[T("体脂率","Body fat"),fpc]];
   return '<section class="'+(GS.length?'dark ':'card ')+'goalcard"><div class="row ghead"><p class="eyebrow sp">'+T('目标','Goals')+'</p>'+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',minmax(0,1fr))">':'<div class="u-gc1 goals4"><button data-act="goal" class="mini gnone" type="button" aria-label="'+T('设目标','Set goals')+'">'+ICON.plus+'</button>')+GS.map(g=>{
     const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
-    if(g.tg&&g.cur!=null)milestone(g.k,pct*100,g.n,{cur:g.cur,start:g.start,tg:g.tg,u:g.u});
+    if(g.tg&&g.cur!=null){milestone(g.k,pct*100,g.n,{cur:g.cur,start:g.start,tg:g.tg,u:g.u,raw:g.raw});if(typeof goalSeen==="function")goalSeen(g,pct>=1)}
     const vi=Math.min(goalView[g.k]||0,g.vs.length-1),v=g.vs[vi];
     return '<button data-pshow data-act="goal" data-gk="'+g.k+'" data-gvs="'+esc(JSON.stringify(g.vs))+'"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
       +'<span class="gtx"><span class="gn">'+v[0]+'</span><br><span class="gv n">'+v[1]+'</span></span></button>'}).join("")+'</div></section>'}

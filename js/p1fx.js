@@ -63,7 +63,9 @@ let msQueue=0,msArmT=0,msPend={};const msArmAt=performance.now()+4000;
 const msSave=()=>{try{localStorage.setItem(MS_KEY,JSON.stringify(MS))}catch(e){}};
 /* o: {cur, start, tg, u} — the figures the letter and the words quote */
 function milestone(k,pct,name,o){const step=Math.floor(pct/2)*2;o=o||{};
-  if(MS[k]==null){MS[k]=step;msSave();return}
+  if(MS[k]==null){MS[k]=step;MS["@"+k]=o.raw;msSave();return}
+  /* a goal set anew counts from where it stands now */
+  if(o.raw!=null&&MS["@"+k]!==o.raw){const had=MS["@"+k]!=null;MS["@"+k]=o.raw;if(had||MS[k]>=100&&step<100)MS[k]=step;msSave()}
   /* the first seconds after opening: synced figures may still be moving, so the newest one waits and is shown then */
   if(performance.now()<msArmAt){if(step>MS[k])msPend[k]=[pct,name,o];else delete msPend[k];
     if(!msArmT)msArmT=setTimeout(()=>{const p=msPend;msPend={};Object.keys(p).forEach(x=>milestone(x,p[x][0],p[x][1],p[x][2]))},msArmAt-performance.now()+50);return}

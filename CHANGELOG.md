@@ -15,14 +15,17 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Sound effects and haptics each get a settings page**: on or off, three levels, and a switch for each kind.
 - ‹ **挂件换上封面的颜色**，添加时的预览图是真实的样子；4×1 把播放和下一首做大、放到最右边。
   **Widgets wear the cover's colours**, and the picker shows them as they really are; the 4×1 has larger play and next keys at the right.
+- ‹ **目标达成就请你换新的**：到 100% 当场弹出三个新目标，点一下就换；没理的话 12 小时后来信再问。
+  **A goal reached asks for the next one**: three to pick from as it hits 100%; unanswered, a letter asks again 12 hours later.
 
 ### 改进 / Changed
-- ‹ **训练日页**：左边多了「练过的」，最近两周做过的动作直接挑；加进碗里时看得见它飞过去。
-  **Training days**: a "Done lately" group with the moves of the last two weeks, and a move is seen flying into its bowl.
+- ‹ **训练日页**：左边多了「练过的」，最近两周做过的动作直接挑；加进碗里时看得见它飞过去；选中的碗会展开，最多露十个动作。
+  **Training days**: a "Done lately" group with the moves of the last two weeks, and a move is seen flying into its bowl; the bowl picked opens up to show ten moves.
 - ‹ **设定页重做**：分成五组平卡片，每项右边直接看到当前值。
   **Settings redone**: five groups of flat cards, each row showing what it's set to.
 
 ### 修好 / Fixed
+- ‹ 换掉已经达成的目标不再扣 500 G，新目标的进步照样庆祝。 / Moving on from a goal you reached no longer costs its 500 G, and progress on the new one is celebrated.
 - ‹ 全屏时切换 App，页面不再往下跳、顶上不再露出一条。 / In full screen, switching apps no longer pushes the page down.
 - ‹ 每个开关都有声音了。 / Every switch now has its sound.
 - ‹ 只能单击的键，按久了松手也算点一下。 / A long press on a tap-only key counts as a tap.

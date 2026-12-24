@@ -190,7 +190,7 @@ function openRecord(key,date,done){
    format is untouched. Each badge pays once. Values follow the plan: training 10, a week with 3 training days 30 (+5
    per week in a row, up to 60), a new strict pull-up best 50 per rep (ticked sets in training only), every 0.5 kg of
    fat 50 (the smaller of the estimate and the drop in 7-day average weight), every cm off the waist 50, the plan at
-   10/20/40 sessions 100/200/400, each goal reached 500. */
+   10/20/40 sessions 100/200/400, each goal reached 500 (kept when the goal is moved on). */
 function coinWeekKey(d){const x=dateObj0(d),k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())}
 function dateObj0(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
 function pullBestTrained(){/* best set of the main exercise ticked in training (a move the user named has none) */
@@ -212,6 +212,8 @@ function coinBadges(){
     const gap=prev?Math.round((dateObj0(k)-dateObj0(prev))/6048e5):1;run=(prev&&gap===1&&run>0)?run+1:1;prev=k;weeks++;weekPts+=Math.min(60,30+5*(run-1))});
   const pb=pullBestTrained(),mb=Math.max(pb,0,...mainSeries().map(x=>x.y)),fat=fatKgSure(),wd=waistDrop(),wt=avg7(wtMerged()),wNow=wt.length?wt[wt.length-1].y:null,zz=series("waist");
   const zNow=zz.length?zz.slice(-3).reduce((s,p)=>s+p.y,0)/Math.min(3,zz.length):null,g=gapAllTime(),fatNow=g?g.s/7700:0;
+  /* goals reached now, and those reached before and since moved on (settings.gdone, js/goalnext.js), each once */
+  const kept=(k,v)=>typeof goalKept==="function"&&goalKept(k,+v),goalN=(st.gdone||[]).length+[[mainEx().id==="pullup"?"pullups":"main:"+mainEx().id,st.p,mb>=+st.p],["waist",st.z,zNow!=null&&zNow<=+st.z],["weight",st.w,wNow!=null&&wNow<=+st.w],["fat",st.fat,fatNow>=+st.fat]].filter(([k,v,ok])=>+v>0&&ok&&!kept(k,v)).length;
   return [
     {k:"train",ic:"dumbbell",name:T("出勤","Turn up"),what:T("每练完一次训练","Every finished session"),pts:done*10,have:done,unit:T("次",""),step:1,per:10},
     {k:"week",ic:"flame",name:T("周连练","Weekly run"),what:T("一周练够 3 日；连着几周越给越多","3 training days in a week; more for each week in a row"),pts:weekPts,have:weeks,unit:T("周","wk"),step:1,per:30},
@@ -219,8 +221,7 @@ function coinBadges(){
     {k:"fat",ic:"drop",name:T("减脂","Fat loss"),what:T("每减 0.5 kg 脂肪（估算和体重变化取小的）","Every 0.5 kg of fat (the smaller of the estimate and the weight trend)"),pts:Math.floor(fat/0.5)*50,have:+fat.toFixed(2),unit:"kg",step:0.5,per:50},
     {k:"waist",ic:"tape",name:T("腰围","Waist"),what:T("比第一次记录每少 1 cm","Every cm off since your first record"),pts:Math.floor(wd)*50,have:+wd.toFixed(1),unit:"cm",step:1,per:50},
     {k:"plan",ic:"flag",name:T("累计训练","Sessions"),what:T("累计练完 10、20、40 次","10, 20 and 40 sessions finished"),pts:(done>=10?100:0)+(done>=20?200:0)+(done>=40?400:0),have:done,unit:T("次",""),tiers:[10,20,40]},
-    {k:"goal",ic:"target",name:T("达成目标","Goals reached"),what:T(mainEx().zh+"、腰围、体重、减脂，每达成一个自己设的目标","Each goal you set and reach: "+(mainEx().en||mainEx().zh)+", waist, weight, fat loss"),pts:500*[+st.p>0&&mb>=+st.p,+st.z>0&&zNow!=null&&zNow<=+st.z,+st.w>0&&wNow!=null&&wNow<=+st.w,+st.fat>0&&fatNow>=+st.fat].filter(Boolean).length,
-      have:[+st.p>0&&mb>=+st.p,+st.z>0&&zNow!=null&&zNow<=+st.z,+st.w>0&&wNow!=null&&wNow<=+st.w,+st.fat>0&&fatNow>=+st.fat].filter(Boolean).length,unit:T("个",""),tiers:[1,2,3,4]},
+    {k:"goal",ic:"target",name:T("达成目标","Goals reached"),what:T(mainEx().zh+"、腰围、体重、减脂，每达成一个自己设的目标","Each goal you set and reach: "+(mainEx().en||mainEx().zh)+", waist, weight, fat loss"),pts:500*goalN,have:goalN,unit:T("个",""),tiers:[1,2,3,4]},
     {k:"adv",ic:"flag",name:T("进阶设置","Advanced setup"),what:T("每连好一项：饮食表格、Spotify","Each one you connect: food table, Spotify"),pts:1000*Object.keys(st.adv||{}).length,have:Object.keys(st.adv||{}).length,unit:T("项",""),tiers:[1,2]}].concat(eggN?[{k:"egg",ic:"drop",name:T("雨中彩蛋","Rain egg"),what:T("下雨时把水珠滚进桶里","A raindrop rolled into the bucket while it rained"),pts:500*eggN,have:eggN,unit:T("次",""),step:1,per:500}]:[])}
 /* G earned minus G spent on themes (settings.buys) */
 /* themes taken out of the app: what was spent on them counts as given back (the records themselves stay) */
