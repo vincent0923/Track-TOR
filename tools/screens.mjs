@@ -20,7 +20,7 @@ export const SCREENS=[
   ["饮食菜单",'dietSheet()'],
   ["五个碗",'p1Open("plan");[...document.querySelectorAll("[data-t]")].slice(0,5).forEach(b=>b.click())'],
   ["碗里的动作",'p1Open("plan");document.querySelector("[data-t]").click();document.querySelector("[data-m]").click()'],
-  ["训练模板",'p1Open("plan");document.querySelector("[data-tp]").click()'],
+  ["训练模板",'bowlsPart("tpl");p1Open("plan")'],
   ["开练前的建议",'setDays([{kind:"push",zh:"推练",en:"Push",ai:true,ex:PRESETS[0].days[0].ex}]);{const d=sessionDoc(nextOf("push").sid);Object.values(d.sets).forEach(a=>a.forEach(x=>x.d=true));d.done=true;d.date=today();engPlanAll()}askDay("push")'],
   ["个人资料",'p1Open("profile")'],
   ["目标",'p1Open("goals")'],

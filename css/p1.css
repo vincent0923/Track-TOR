@@ -430,8 +430,6 @@ button.dd:active b{transform:scale(.9)}
 .preset b{font-size:15px;font-weight:700}
 .preset .muted{font-size:12px}
 .preset.on{border-color:var(--ac);background:var(--ac-soft)}
-.pdays{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700;margin-top:4px}
-.pdays i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 .preset .pdk{font-size:12px;margin-right:4px}
 .pdk i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 .pdiff+.pdiff{margin-top:12px}
@@ -1051,7 +1049,6 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .gcode.no{animation:gNo .35s}
 @keyframes gNo{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 /* a plan you haven't unlocked: a little dimmer, with its price beside the name */
-.preset .pprice{float:right;margin-left:8px;font-size:12px}
 /* changing skin: the old screen dissolves into the new one */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 .f-body:has(.fin){min-height:0;overflow-y:auto;align-content:safe center}
@@ -1760,10 +1757,6 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .tplr .row{align-items:center;gap:8px}
 .tplr .tpls{justify-content:flex-start;margin-top:4px}
 .tpll{display:grid;gap:8px;margin-top:12px}
-.tplrw{display:flex;align-items:center;gap:8px}
-.tplrw .preset{flex:1;min-width:0;padding:8px 12px;background:var(--card)}
-.tplrw .preset .muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tplrw .mini{flex:none}
 /* the save-as-template key: a green tick on its corner while the session is saved as a template (js/tpl.js keyHtml) */
 .tplk{position:relative}
 .plan1 .row .dtpl{margin-right:8px}

@@ -1,10 +1,10 @@
 /* The training-day page (js/bowls.js): the moves by body part on the left, five bowls on the right (the one picked opens
    up, the rest scroll), and the questions before the next session. Colours are the theme's own; a picked bowl's rim is its day's colour (--kc), a body part's icon
    lies on its own (--pc) */
-.bwpg,.mpick-mask{--pdone:var(--good);--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
+.bwpg,.mpick-mask{--ptpl:var(--ac);--pdone:var(--good);--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
 .mask.pg.bwpg .form-body{display:flex;flex-direction:column;overflow:visible;padding:0 var(--pgx) calc(8px + env(safe-area-inset-bottom))}
 /* the header holds the page's keys, plain icons, and a line parts it from the two columns */
-.mask.pg.bwpg .pgt{display:grid;grid-template-columns:minmax(44px,1fr) auto 44px minmax(44px,1fr) 44px;gap:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
+.mask.pg.bwpg .pgt{display:grid;grid-template-columns:minmax(44px,1fr) auto 44px minmax(44px,1fr);gap:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}
 .mask.pg.bwpg .pgt>:is(span,b):not(.sp){margin:0 0 0 44px}
 .bwk{justify-self:end;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
 .bwk svg{width:22px;height:22px}
@@ -42,6 +42,19 @@
 .bwin svg{position:absolute;left:0;bottom:0;width:16px;height:16px}
 .bwin b{position:absolute;right:0;top:-4px;font-size:12px;line-height:1;font-style:normal}
 .bwt{display:flex;align-items:center;gap:4px;overflow-wrap:anywhere;min-height:44px;padding:8px 4px 8px 0;color:var(--ink);font-size:13px;font-weight:500;text-align:left;touch-action:pan-y}
+/* templates: a day's name over its moves; the user's own with a pen, the starting ones under what they are for */
+.bwtr{display:flex;align-items:center}
+.bwtr .bwt{flex:1;min-width:0;padding:8px 4px 8px 0}
+:is(.bwtr,.bwghost) .sp{display:grid;gap:2px}
+.bwok{display:inline-grid;vertical-align:-2px;color:var(--ac-text)}
+.bwok svg{width:16px;height:16px}
+.bwtr .bwx{margin-left:-8px}
+.bwtr b{font-weight:600}
+:is(.bwtr,.bwghost) small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;font-weight:400;color:var(--muted)}
+.bwtr .lock b{color:var(--muted)}
+.bwsub{display:flex;align-items:center;min-height:32px;padding:4px 0 0;font-size:12px;font-weight:600;color:var(--muted)}
+.bwsub+.bwtr{border-top:0}
+.bwsub .pprice{display:inline-flex;align-items:center;gap:4px;min-width:44px;min-height:44px;padding:0 8px;font-size:12px;font-weight:700;color:var(--ink)}
 .bwnew{display:grid;place-items:center;padding:0 12px 0 0;color:var(--ac-text)}
 .bwnew svg{width:20px;height:20px}
 /* let go of, the bowls settle with whole ones in view (not while a move is dragged: that scrolls them itself) */
@@ -50,6 +63,7 @@
 .bowl{scroll-snap-align:start}
 .bowl{flex:0 0 calc((100% - 16px) / 3);min-height:132px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px 12px 24px 24px;transition:border-color .2s,box-shadow .2s,scale .25s var(--spring)}
 .bowl.mt{border:1px dashed color-mix(in srgb,var(--ink) 24%,transparent)}
+.bowl.mt.sel{border-style:solid}
 .bowl.sel{border-color:var(--kc);box-shadow:0 0 0 1px var(--kc),0 0 12px color-mix(in srgb,var(--kc) 40%,transparent)}
 .bowl:not(.sel) .bwx{visibility:hidden}
 .bowl.over{border-color:var(--ac);scale:1.02}
@@ -87,13 +101,12 @@
 .bwm span{font-size:12px;color:var(--muted)}
 .bwm+.bwm{border-top:1px solid var(--line)}
 .lift,.bwm.air>*{visibility:hidden}
-.bwghost :is(.bwx,.bwgr,.bwin){display:none}
+.bwghost :is(.bwx,.bwgr,.bwin,.bwok){display:none}
 .bwghost .bwe{min-height:0;padding:0}
 .bwghost{position:fixed;left:0;top:0;z-index:90;display:grid;gap:2px;align-content:center;min-height:44px;margin:0;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600;text-align:left;pointer-events:none;box-sizing:border-box}
 .bwh .sp{min-width:0;overflow-wrap:anywhere}
 /* a narrow phone keeps the room for the words: the open group shows itself */
 @media(max-width:350px){.bwh>svg:last-child{display:none}.bwts{padding-left:8px}.bwh{gap:4px;padding:0 4px}.bwl{padding-left:4px}.mask .bwcol .bwbowls{padding-left:24px}.bwar,.bwar svg{width:24px;height:24px}.bwar{margin:-12px 0 0}}
-.bwtp{display:grid;gap:8px}
 .bwed{display:grid;gap:12px}
 .bwed .row{min-height:44px;align-items:center}
 .bwed .sed button{width:44px;height:44px}
@@ -112,9 +125,6 @@
 /* a short screen has no spare room under the number: the pill gets its own */
 @media(max-height:700px){.f-num:has(.fkg){margin-bottom:48px}.f-num:has(.fkg) b{font-size:56px!important}}
 .fkg{position:absolute;left:50%;top:calc(100% + 4px);translate:-50% 0;min-width:64px;min-height:44px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:700;color:var(--ink);background:var(--sub);white-space:nowrap}
-.bwtp .pdays{display:flex;flex-wrap:wrap;gap:4px 16px}
-.bwtp .pdays span{display:inline-flex;align-items:center;gap:8px}
-.bwtp .pdays i{margin:0}
 /* the move picker's rows, plain inside a part's card too */
 .mask .bwts .mp-rw{gap:0;margin:0}
 .mask .bwts .mp-row{background:none;box-shadow:none;border:0;border-radius:0;padding-left:0;font-weight:500}

@@ -3,10 +3,9 @@
    One comes from a finished session (the finish page offers it when the moves or sets differ from the last session of
    the same kind; any day's record offers it too). Saving a new one, or editing the one a day follows, puts it on its
    training day: from today the next session of that kind starts from these moves and the engine builds on them
-   (apply; js/engine.js setDays). The saved ones are listed with the starting templates to pick again. */
+   (apply; js/engine.js setDays). The saved ones stand on the left of the training days page (js/bowls.js), above the starting ones, to be dragged into a bowl. */
 (function(){
 const TPL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h4"/></svg>';
-const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const list=()=>state.settings.tpls||(state.settings.tpls=[]);
 const defName=d=>(d||today()).replace(/-/g,"")+T("训练模板"," template");
 const nameOf=t=>t.zh||defName(t.d);
@@ -35,9 +34,8 @@ function apply(t){const pl=state.settings.plan,on=pl&&pl.days&&pl.days.find(d=>d
     day={kind:k,zh:q.zh,en:q.en||q.zh,ex:t.ex.map(e=>Object.assign({},e)),ai:!(o&&o.ai===false),tpl:t.id};
   setDays(o?old.map(d=>d.kind===k?day:Object.assign({},d,{same:true})):old.map(d=>Object.assign({},d,{same:true})).concat([day]),pl&&pl.days?pl.id:"custom")}
 const following=t=>{const pl=state.settings.plan;return !!(pl&&pl.days&&pl.days.some(d=>d.tpl===t.id))};
-/* three places, like game saves: each template keeps its place (t.s); ones saved before places get the free ones. Kept
-   from the time there were five: more than three saved stay, each in a place of its own, until deleted */
-const MAX=3;
+/* five places, like game saves: each template keeps its place (t.s); ones saved before places get the free ones. */
+const MAX=5;
 function slots(){const l=list(),out=new Array(Math.max(MAX,l.length)).fill(null);l.forEach(t=>{if(t.s>=0&&t.s<out.length&&!out[t.s])out[t.s]=t;else t.s=null});
   l.forEach(t=>{if(t.s==null){const i=out.indexOf(null);if(i>=0){t.s=i;out[i]=t}}});return out}
 const sumOf=t=>work(t.ex).map(e=>esc(mvT(e.id,e.name,e.en))+" "+moveAmount(e)).join(T("、",", "));
@@ -46,13 +44,13 @@ const key=n=>String(n||"").trim().toLowerCase();
    keep it (pulling the panel away keeps it too) */
 function askFollow(t,done){const S=p1Sheet(T("以后照这个模板练？","Train by this template from now on?"),'<p class="u-m0 muted">'+esc(nameOf(t))+'</p>',
     '<button class="btn ghost recsave tplgo" type="button" data-keep>'+T("只存起来","Just keep it")+'</button><button class="btn recsave tplgo" type="button" data-follow>'+T("以后照它练","Train by it")+'</button>');
-  /* either way, the starting templates open next, the new one among them (picked when followed) */
-  let did=false;const end=f=>{if(did)return;did=true;if(f)apply(t);renderAll();if(done)done(t);setTimeout(()=>{if(typeof p1Open!=="function")return;p1Open("plan");
-    setTimeout(()=>{const r=document.querySelector('.tpll [data-pre="tpl:'+t.id+'"]');if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("tplland")}},380)},320)};
+  /* either way, the training days page opens next with the templates unfolded, the new one lit for a moment */
+  let did=false;const end=f=>{if(did)return;did=true;if(f)apply(t);renderAll();if(done)done(t);setTimeout(()=>{if(typeof p1Open!=="function")return;bowlsPart("tpl");p1Open("plan");
+    setTimeout(()=>{const r=document.querySelector('[data-tl="t:'+t.id+'"]');if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("bwland")}},380)},320)};
   S.q("[data-keep]").addEventListener("click",()=>{SFX.tap();S.close();okTick();end(false)});
   S.q("[data-follow]").addEventListener("click",()=>{SFX.tap();S.close();okTick();end(true)});
   new MutationObserver((_,o)=>{if(!S.m.isConnected){o.disconnect();end(false)}}).observe(document.body,{childList:true})}
-/* where a new one goes, shown, not said: the one being saved on top with an arrow down to the three places under it.
+/* where a new one goes, shown, not said: the one being saved on top with an arrow down to the five places under it.
    An empty place is a dashed outline with a +: a tap puts it there. A taken one shows what's in it with a swap mark;
    held, what's there fades and is struck through while the new one shows through it, and at the end it's replaced.
    Saved there at once (named after what it replaced, when that had a name), then asked whether to train by it */
@@ -94,7 +92,7 @@ function edit(t0,isNew,done,slot,occ){const t=JSON.parse(JSON.stringify(t0));if(
     if(!isNew){const i=l.findIndex(x=>x.id===t.id);if(i>=0)l[i]=t;else l.push(t);if(following(t))apply(t);else lsSave();S.close();renderAll();okTick();if(done)done(t);return}
     if(occ)drop(occ.id);t.id="t"+Date.now().toString(36);t.s=slot;list().push(t);lsSave();askFollow(t,done);S.close()})}
 /* the save key: with a green tick while this session's content is saved as a template it opens that template;
-   otherwise it asks which place to save into and saves it there (the pen in the starting templates edits it) */
+   otherwise it asks which place to save into and saves it there (the pen beside it on the training days page edits it) */
 /* a free session has no day of its own: asked first, only a template to pick again, or a day of its own in the rotation */
 function saveFree(t,done){const S=p1Sheet(T("留下这次练的？","Keep this session?"),'<p class="u-m0 muted">'+sumOf(t)+'</p>',
     '<button class="btn ghost recsave tplgo" type="button" data-one>'+T("只存成模板","Just a template")+'</button><button class="btn recsave tplgo" type="button" data-day>'+T("变成训练日","A training day")+'</button>');
@@ -103,14 +101,8 @@ function saveFree(t,done){const S=p1Sheet(T("留下这次练的？","Keep this s
 function saveFrom(sid,done){const had=savedOf(sid);if(had){edit(had,false,done);return}const t=fromSid(sid);if(!t)return;t.zh="";t.src=sid;t.ss=full(sid);if(t.kind==="free"){saveFree(t,done);return}
   pickSlot(t,(i,occ)=>{if(occ){t.zh=occ.zh||"";drop(occ.id)}t.id="t"+Date.now().toString(36);t.s=i;list().push(t);lsSave();askFollow(t,done)})}
 const keyHtml=(sid,cls,act)=>{const on=!!savedOf(sid);return '<button type="button" class="mini tplk'+(cls?" "+cls:"")+(on?" saved":"")+'" data-act="'+act+'" data-sid="'+sid+'" aria-label="'+(on?T("已存成训练模板","Saved as a template"):T("存成训练模板","Save as a template"))+'">'+TPL_ICON+'<i class="tplok" aria-hidden="true"></i></button>'};
-/* the saved ones in the starting-template panel: a row each (its day's colour, name, moves), a pen to edit it */
-function rowsHtml(pick){const l=slots().filter(Boolean);if(!l.length)return "";
-  return '<span class="tpll">'+l.map(t=>'<span class="tplrw"><button type="button" class="preset tpl'+(pick==="tpl:"+t.id?' on':'')+'" aria-pressed="'+(pick==="tpl:"+t.id)+'" data-pre="tpl:'+t.id+'"><b class="pdk"><i style="background:var(--k'+t.kind+')"></i>'+esc(nameOf(t))+'</b>'
-    +'<span class="muted">'+sumOf(t)+'</span></button>'
-    +'<button type="button" class="mini" data-tedit="'+t.id+'" aria-label="'+T("改这个模板","Edit this template")+'">'+PEN+'</button>'
-    +'<button type="button" class="mini" data-hold data-tgone="'+t.id+'" aria-label="'+T("长按：删掉这个模板","Hold: delete this template")+'">'+ICON.trash+'</button></span>').join("")+'</span>'}
 /* a template deleted (held): gone from the list; a day that followed it keeps its moves */
 function drop(id){const l=list(),i=l.findIndex(x=>x.id===id);if(i<0)return;l.splice(i,1);const pl=state.settings.plan;if(pl&&pl.days)pl.days.forEach(d=>{if(d.tpl===id)delete d.tpl});lsSave()}
 const byId=id=>list().find(t=>t.id===id);
-window.TPL={icon:TPL_ICON,keyHtml,savedOf,differs,saveFrom,edit,apply,rowsHtml,byId,drop,name:nameOf};
+window.TPL={icon:TPL_ICON,keyHtml,savedOf,differs,saveFrom,edit,apply,all:()=>slots().filter(Boolean),byId,drop,name:nameOf};
 })();

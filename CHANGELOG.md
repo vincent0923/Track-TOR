@@ -19,6 +19,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **About the training engine**: the i on the training card and the training days page says what it does in one line; open it up for a flow chart of how it thinks.
 - ‹ **训练日页清爽了**：键都收进标题栏、只留图标，动作排成一张张卡，两头渐隐。
   **A calmer training days page**: its keys are plain icons in the header, moves sit in cards, and long lists fade at the ends.
+- ‹ **模板搬进动作库**：训练日页左边最上面就是模板，自己存的（最多五个）和自带的都在，拖进碗里就开始练；单独的模板页没有了。
+  **Templates live in the library**: at the top left of the training days page, your own (up to five) and the built-in ones; drag one into a bowl and train by it. The separate templates panel is gone.
 - ‹ **目标达成就请你换新的**：到 100% 当场弹出三个新目标，点一下就换；没理的话 12 小时后来信再问。
   **A goal reached asks for the next one**: three to pick from as it hits 100%; unanswered, a letter asks again 12 hours later.
 

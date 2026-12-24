@@ -1,8 +1,8 @@
 /* The training days as five bowls (Settings › Training days): the moves by body part on the left (js/moves.js and the user's
    own, and those done lately), the bowls on the right; a move is dragged across, or tapped into the bowl picked (the arrow beside it fills up).
-   A move already in a bowl is not added to it again; in the library it wears a tick with how many bowls hold it. As many bowls as hold
-   something is the split; none is free training. Each bowl has its own switch for the engine (AI). Starting templates and
-   saved ones (js/tpl.js) only fill bowls; nothing changes until the page is saved (engine.js setDays).
+   A move already in a bowl is not added to it again; in the library it wears a tick with how many bowls hold it. Above the moves are the templates: whole days (saved ones, js/tpl.js, and the starting ones) dragged into a bowl the same way. As many bowls as hold
+   something is the split; none is free training. Each bowl has its own switch for the engine (AI). Nothing
+   changes until the page is saved (engine.js setDays).
    Also here: what the engine asks before the next session (askDay), and the free session beside the plan (freeGo). */
 (function(){
 const SPARK=ICON.ai;
@@ -28,8 +28,8 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   let sel=Math.max(0,B.findIndex(b=>!b.ex.length));if(sel<0||B.some(b=>b.ex.length))sel=0;
   const S=p1Sheet(T("训练日","Training days"),'<div class="bwgrid" data-noswipe><div class="bwlib"></div><div class="bwcol"><button class="bwsc up" type="button" data-sc="-1" aria-label="'+T("往上","Up")+'">'+ICON.chev+'</button><div class="bwbowls"></div><button class="bwsc" type="button" data-sc="1" aria-label="'+T("往下","Down")+'">'+ICON.chev+'</button></div></div>','<span></span>');
   S.m.classList.add("bwpg");
-  /* the header carries the page's keys: the i by the title, templates and save at the right (save lit once something changed) */
-  S.m.querySelector(".pgt").insertAdjacentHTML("beforeend",'<button class="hwhy info" type="button" data-eng aria-label="'+T("训练引擎","Training engine")+'">'+ICON.info+'</button><button class="bwk" type="button" data-tp aria-label="'+T("模板","Templates")+'">'+ICON.template+'</button><button class="bwk bwsv" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button>');
+  /* the header carries the page's keys: the i by the title, save at the right (lit once something changed) */
+  S.m.querySelector(".pgt").insertAdjacentHTML("beforeend",'<button class="hwhy info" type="button" data-eng aria-label="'+T("训练引擎","Training engine")+'">'+ICON.info+'</button><button class="bwk bwsv" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button>');
   const now=()=>JSON.stringify(B.map(b=>[b.ex,b.zh,b.ai])),was0=now(),lit=()=>S.q("[data-ok]").classList.toggle("on",now()!==was0);
   const lib=S.q(".bwlib"),bow=S.q(".bwbowls"),grid=S.q(".bwgrid");
   const known=new Map(knownMoves().map(m=>[m.id,m])),gone=mvGone(),own=[...known.values()].filter(m=>!MOVE_OF[m.id]&&m.id!=="stretch"&&!gone.includes(m.id)).map(m=>({id:m.id,name:clean(m),en:(m.en||clean(m)).replace(/\s*\(.*\)/,""),unit:m.unit}));
@@ -37,12 +37,21 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   const ownAll=()=>{const h=new Set(own.map(m=>m.id));B.forEach(b=>b.ex.forEach(e=>{if(!MOVE_OF[e.id]&&e.id!=="stretch"&&!h.has(e.id)){h.add(e.id);own.push({id:e.id,name:e.name,en:e.en,unit:e.unit})}}));return own};
   /* done in the last two weeks, newest first, ten at most (also listed under their own part); no group when there are none */
   const lately=[...known.values()].filter(m=>m.date>ymdAdd(today(),-14)&&(MOVE_OF[m.id]||own.some(o=>o.id===m.id))).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10).map(m=>m.id);
-  const parts=()=>(lately.length?[["done",T("练过的","Done lately"),lately.map(mvOf)]]:[]).concat([["own",T("自定义","Custom"),ownAll()]]).concat(MOVE_PARTS.map(([p,z,e])=>[p,T(z,e),MOVE_LIB[p].map(([i])=>MOVE_OF[i]).concat(p==="core"?[STRETCH_E]:[]).filter(m=>!own.some(o=>nm(o)===nm(m)))]));
-  if(openPart==null)openPart="chest";
+  const parts=()=>[["tpl",T("模板","Templates"),[]]].concat(lately.length?[["done",T("练过的","Done lately"),lately.map(mvOf)]]:[]).concat([["own",T("自定义","Custom"),ownAll()]]).concat(MOVE_PARTS.map(([p,z,e])=>[p,T(z,e),MOVE_LIB[p].map(([i])=>MOVE_OF[i]).concat(p==="core"?[STRETCH_E]:[]).filter(m=>!own.some(o=>nm(o)===nm(m)))]));
+  if(openPart==null)openPart=first?"tpl":"chest";
+  /* whole training days, ready to go into a bowl: the user's own templates (js/tpl.js) first, then the starting ones a day at a
+     time, under what they are for (some cost G). A starting one takes the numbers of moves done before */
+  const tplOf=k=>{if(k[0]==="t"){const t=TPL.byId(k.slice(2));return t&&{ex:t.ex,zh:t.zh?nameCap(t.zh):"",en:t.zh?nameCap(t.zh):"",tpl:t.id}}
+    const [,id,n]=k.split(":"),x=PRESETS.find(p=>p.id===id).days[+n];return {zh:x.zh,en:x.en,ex:x.ex.map(q=>{const m=known.get(q.id);return m&&m.got&&m.got.length?Object.assign({},q,{sets:m.sets||q.sets,target:m.target||q.target,kg:m.kg,tempo:m.tempo}):q})}};
+  const tplRow=(k,name,own,lock)=>{const ex=tplOf(k).ex.map(pure),g=sig(ex),is=!lock&&B.some(b=>b.ex.length&&sig(b.ex)===g);
+    return '<div class="bwtr"><button class="bwt'+(lock?" lock":"")+'" type="button" '+(lock?'data-hold data-ps="'+lock+'"':'data-tl="'+k+'"')+'><span class="sp"><b>'+esc(name)+(is?' <i class="bwok" role="img" aria-label="'+T("已经在碗里","In a bowl")+'">'+ICON.check+'</i>':'')+'</b><small>'+esc(ex.filter(e=>e.unit!=="分钟").map(nm).join(T("、",", ")))+'</small></span>'+(lock?'':GRIP6)+'</button>'
+      +(own?'<button class="bwx" type="button" data-tedit="'+own+'" aria-label="'+T("改这个模板","Edit this template")+'">'+ICON.pen+'</button>':'')+'</div>'};
+  const tplHtml=()=>TPL.all().map(t=>tplRow("t:"+t.id,TPL.name(t),t.id)).join("")+PRESETS.map(p=>{const o=planOwned(p.id);
+    return '<div class="bwsub"><span class="sp">'+T(p.zh.split("：")[0],p.en.split(":")[0])+'</span>'+(o?'':'<button class="pprice" type="button" data-hold data-ps="'+p.id+'" aria-label="'+T("长按：用 "+PLAN_G+" G 换","Hold: get it for "+PLAN_G+" G")+'">'+COIN+' '+PLAN_G+'</button>')+'</div>'+p.days.map((d,i)=>tplRow("p:"+p.id+":"+i,T(d.zh,d.en),"",o?"":p.id)).join("")}).join("");
   const mvOf=i=>i==="stretch"?STRETCH_E:own.find(m=>m.id===i)||MOVE_OF[i];
   const held=i=>B.filter(b=>b.ex.some(e=>e.id===i)).length,GRIP6='<i class="bwgr" aria-hidden="true">'+ICON.grip+'</i>';
-  const paintLib=()=>{lit();lib.innerHTML=parts().map(([p,t,l])=>{const on=openPart===p;return '<div class="bwg" style="--pc:var(--p'+p+')"><button class="bwh" type="button" data-part="'+p+'" aria-expanded="'+on+'"><i class="bwi" aria-hidden="true">'+PART_ICON[p]+'</i><span class="sp">'+t+'</span>'+ICON.chev+'</button>'
-      +(on?'<div class="bwts">'+l.map(m=>{const n=held(m.id);return '<button class="bwt" type="button" data-t="'+esc(m.id)+'"><span class="sp">'+esc(nm(m))+'</span>'+(n?'<i class="bwin n" aria-label="'+T("在 "+n+" 个碗里","In "+n+(n>1?" bowls":" bowl"))+'">'+ICON.check+'<b>'+n+'</b></i>':'')+GRIP6+'</button>'}).join("")+(p==="own"?'<button class="bwt bwnew" type="button" data-new aria-label="'+T("新动作","A new move")+'">'+ICON.plus+'</button>':'')+'</div>':'')+'</div>'}).join("");fade(lib)};
+  const paintLib=()=>{lit();lib.innerHTML=parts().map(([p,t,l])=>{const on=openPart===p;return '<div class="bwg" style="--pc:var(--p'+p+')"><button class="bwh" type="button" data-part="'+p+'" aria-expanded="'+on+'"><i class="bwi" aria-hidden="true">'+(p==="tpl"?ICON.template:PART_ICON[p])+'</i><span class="sp">'+t+'</span>'+ICON.chev+'</button>'
+      +(on?'<div class="bwts">'+(p==="tpl"?tplHtml():"")+l.map(m=>{const n=held(m.id);return '<button class="bwt" type="button" data-t="'+esc(m.id)+'"><span class="sp">'+esc(nm(m))+'</span>'+(n?'<i class="bwin n" aria-label="'+T("在 "+n+" 个碗里","In "+n+(n>1?" bowls":" bowl"))+'">'+ICON.check+'<b>'+n+'</b></i>':'')+GRIP6+'</button>'}).join("")+(p==="own"?'<button class="bwt bwnew" type="button" data-new aria-label="'+T("新动作","A new move")+'">'+ICON.plus+'</button>':'')+'</div>':'')+'</div>'}).join("");fade(lib)};
   const air=new Set(),still=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dn=i=>{const b=B[i];return b.zh||b.en?T(b.zh||b.en,b.en||b.zh):T(dayLetter(i)+" 日","Day "+dayLetter(i))};
   const paint=(id,out)=>{paintLib();const y=bow.scrollTop,ys=[...bow.querySelectorAll(".bwl")].map(x=>x.scrollTop),hs=[...bow.children].map(x=>x.offsetHeight);
@@ -74,15 +83,16 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   const land=(i,id,from)=>{mark(i);const key=B[i].kind+id,go=from&&!air.has(key)&&!still();if(go)air.add(key);const to=paint(id);
     const row=()=>bow.querySelector('[data-m="'+i+':'+B[i].ex.findIndex(e=>e.id===id)+'"]'),hit=()=>{const x=row();if(x)x.classList.add("bwland");SFX.land();buzz(12)};
     if(!go||!to)return hit();
-    const g=from.el;g.className="bwghost card";["data-m","data-t"].forEach(k=>g.removeAttribute(k));g.style.width=from.r.width+"px";document.body.appendChild(g);buzz(6);
+    const g=from.el;g.className="bwghost card";["data-m","data-t","data-tl"].forEach(k=>g.removeAttribute(k));g.style.width=from.r.width+"px";document.body.appendChild(g);buzz(6);
     const at=(x,y,s)=>"translate("+x+"px,"+y+"px) scale("+s+")",x0=from.r.left,y0=from.r.top,x1=to.x-4,y1=to.y;g.style.transformOrigin="0 0";
     const end=()=>{g.remove();air.delete(key);const x=row();if(x)x.classList.remove("air");if(S.m.isConnected)hit()};
     g.animate([{transform:at(x0,y0,1),easing:"ease-out"},{transform:at(x0+(x1-x0)*.08,y0-8,1.06),offset:.22,easing:"cubic-bezier(.5,0,.2,1)"},{transform:at(x1,y1,.96)}],{duration:620,fill:"forwards"}).finished.then(end,end)};
+  /* a template into bowl i: its moves instead of what was there, and its name when it has one */
+  const fill=(i,k,from)=>{const x=tplOf(k),b=B[i];if(!x||!x.ex.length)return;b.ex=x.ex.map(pure);if(x.zh){b.zh=x.zh;b.en=x.en}if(x.tpl)b.tpl=x.tpl;else delete b.tpl;land(i,b.ex[0].id,from)};
   const copyOf=el=>({r:el.getBoundingClientRect(),el:el.cloneNode(true)});
   /* one a bowl already has stays as it is (its row lights up); j: the place it was dropped at */
   const put=(i,e,j,from)=>{const x=B[i].ex,has=x.some(q=>q.id===e.id);if(!has)x.splice(j==null?x.length:j,0,e);land(i,e.id,has?null:from)};
   paint();S.m._sig=pgSig(S.m);
-  if(first)tplPick();
 
   /* dragging: sideways takes the move along (up and down still scrolls the lists), by its six dots any way does; a line
      shows where it lands, also in its own bowl; from a bowl back to the left takes it out. The bowls scroll only while the
@@ -92,14 +102,15 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   const EDGE=72,slot=(b,y)=>{const r=[...b.querySelectorAll(".bwm")];let j=r.findIndex(x=>{const q=x.getBoundingClientRect();return y<q.top+q.height/2});return {j:j<0?r.length:j,r}};
   const tick=()=>{if(!d||!d.g)return;const h=innerHeight,k=d.y>h-EDGE?d.y-h+EDGE:d.y<EDGE?d.y-EDGE:0;if(k)bow.scrollTop+=Math.sign(k)*Math.min(12,2+Math.abs(k)/6);
     const o=at(d.x,d.y).b;if(o!==d.o){if(d.o)d.o.classList.remove("over");if(o){o.classList.add("over");buzz(6)}d.o=o}
-    const s=o&&slot(o,d.y),el=s&&s.r.length?s.r[s.j]||s.r[s.j-1]:null,c=s&&s.j<s.r.length?"ins":"inb";if(el!==d.el||c!==d.ec){if(d.el)d.el.classList.remove("ins","inb");if(el)el.classList.add(c);d.el=el;d.ec=c}d.raf=requestAnimationFrame(tick)};
-  grid.addEventListener("pointerdown",e=>{const t=e.target.closest(".bwt:not(.bwnew),.bwm");if(!t||e.button)return;stop();d={t,gr:!!e.target.closest(".bwgr"),x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,p:e.pointerId}});
+    const s=o&&!d.t.dataset.tl&&slot(o,d.y),el=s&&s.r.length?s.r[s.j]||s.r[s.j-1]:null,c=s&&s.j<s.r.length?"ins":"inb";if(el!==d.el||c!==d.ec){if(d.el)d.el.classList.remove("ins","inb");if(el)el.classList.add(c);d.el=el;d.ec=c}d.raf=requestAnimationFrame(tick)};
+  grid.addEventListener("pointerdown",e=>{const t=e.target.closest(".bwt:not(.bwnew,.lock),.bwm");if(!t||e.button)return;stop();d={t,gr:!!e.target.closest(".bwgr"),x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,p:e.pointerId}});
   grid.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.p)return;d.x=e.clientX;d.y=e.clientY;
-    if(!d.g){const dx=Math.abs(d.x-d.x0),dy=Math.abs(d.y-d.y0);if(e.pointerType==="mouse"||d.gr?dx+dy<8:dx<8||dx<dy)return;const r=d.t.getBoundingClientRect();d.g=d.t.cloneNode(true);d.g.className="bwghost card";d.g.removeAttribute("data-m");d.g.removeAttribute("data-t");d.g.style.width=r.width+"px";document.body.appendChild(d.g);bow.classList.add("drag");d.ox=d.x0-r.left;d.oy=d.y0-r.top;if(!d.t.dataset.t)d.t.classList.add("lift");buzz(8);try{d.t.setPointerCapture(d.p)}catch(_){}d.raf=requestAnimationFrame(tick)}
+    if(!d.g){const dx=Math.abs(d.x-d.x0),dy=Math.abs(d.y-d.y0);if(e.pointerType==="mouse"||d.gr?dx+dy<8:dx<8||dx<dy)return;const r=d.t.getBoundingClientRect();d.g=d.t.cloneNode(true);d.g.className="bwghost card";d.g.removeAttribute("data-m");d.g.removeAttribute("data-t");d.g.removeAttribute("data-tl");d.g.style.width=r.width+"px";document.body.appendChild(d.g);bow.classList.add("drag");d.ox=d.x0-r.left;d.oy=d.y0-r.top;if(d.t.dataset.m)d.t.classList.add("lift");buzz(8);try{d.t.setPointerCapture(d.p)}catch(_){}d.raf=requestAnimationFrame(tick)}
     d.g.style.transform="translate("+(d.x-d.ox)+"px,"+(d.y-d.oy)+"px) scale(1.04)"});
   grid.addEventListener("touchmove",e=>{if(d&&d.g&&e.cancelable)e.preventDefault()},{passive:false});
   grid.addEventListener("pointercancel",stop);
   grid.addEventListener("pointerup",()=>{if(!d)return;if(!d.g){d=null;return}const o=at(d.x,d.y),t=d.t,y=d.y,i=o.b?+o.b.dataset.b:-1,to=i>=0?slot(o.b,y).j:0,from=copyOf(d.g);stop();fsEatClick();
+    if(t.dataset.tl){if(i>=0)fill(i,t.dataset.tl,from);return}
     if(t.dataset.t){if(i>=0)put(i,entry(mvOf(t.dataset.t)),to,from);return}
     const [bi,j]=t.dataset.m.split(":").map(Number);if(i<0&&!o.l)return;if(i>=0&&i!==bi&&B[i].ex.some(q=>q.id===B[bi].ex[j].id)){land(i,B[bi].ex[j].id);return}
     const e=B[bi].ex.splice(j,1)[0];if(i>=0)put(i,e,i===bi&&to>j?to-1:to,from);else{paint();SFX.tap();buzz([10,30,10])}});
@@ -109,6 +120,11 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
       /* the group above folds away: the heading tapped stays under the finger, or shows at the top */
       const h=lib.querySelector('[data-part="'+p+'"]');lib.scrollTop+=h.getBoundingClientRect().top-y;SFX.tap();return}
     if(c("data-new")){movePick(new Set(own.map(m=>m.id)),mv=>{if(!MOVE_OF[mv.id]&&!own.some(m=>m.id===mv.id)){own.push({id:mv.id,name:mv.name,en:mv.en,unit:mv.unit})}put(sel,entry(mv))});return}
+    /* a template tapped goes into the bowl picked while that is empty, else into the first empty one: only a drag puts it over moves already there */
+    if((b=c("data-tl"))){const i=B[sel].ex.length?B.findIndex(x=>!x.ex.length):sel;fill(i<0?sel:i,b.dataset.tl,copyOf(b));return}
+    if((b=c("data-tedit"))){const id=b.dataset.tedit;TPL.edit(TPL.byId(id),false,t=>{B.forEach(x=>{if(x.tpl!==id)return;if(t)x.ex=t.ex.map(pure);else delete x.tpl});paint()});return}
+    if((b=c("data-ps"))){const p=PRESETS.find(x=>x.id===b.dataset.ps),n=PLAN_G-coinTotal();if(n>0){toast(T("还差 "+n+" G","You need "+n+" more G"));return}
+      state.settings.buys=(state.settings.buys||[]).concat([{id:"plan:"+p.id,g:PLAN_G,d:today()}]);lsSave();paintLib();celebrate(6,1,{t:T("换到了「"+p.zh+"」","You got "+p.en),s:"−"+PLAN_G+" G"});return}
     if((b=c("data-t"))){put(sel,entry(mvOf(b.dataset.t)),null,copyOf(b));return}
     if((b=c("data-ai"))){const i=+b.dataset.ai;B[i].ai=!B[i].ai;b.setAttribute("aria-checked",B[i].ai);lit();SFX.tap();buzz(8);return}
     if((b=c("data-n"))){pick(+b.dataset.n);nameEdit(+b.dataset.n);return}
@@ -116,22 +132,12 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     if((b=c("data-out"))){const [i,j]=b.closest("[data-m]").dataset.m.split(":").map(Number);B[i].ex.splice(j,1);mark(i);paint();SFX.tap();buzz([10,30,10]);return}
     if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);if(i!==sel){pick(i);SFX.tap();return}settle();const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
     if((b=c("data-b"))){pick(+b.dataset.b);SFX.tap();return}
-    if(c("data-tp")){tplPick();return}
     if(c("data-eng")){SFX.tap();p1Sheet(T("训练引擎","Training engine"),engFlow(),'<span></span>');return}
     if(c("data-ok"))save()});
   function nameEdit(i){const b=B[i],D=p1Sheet(dn(i),'<label class="flabel">'+T("名字","Name")+'<input data-bn maxlength="12" value="'+esc(b.zh||b.en?dn(i):"")+'" placeholder="'+esc(T(dayLetter(i)+" 日","Day "+dayLetter(i)))+'"></label>',
       b.ex.length?'<button class="btn ghost recsave" type="button" data-hold data-emp aria-label="'+T("倒空（长按）","Empty it (hold)")+'">'+ICON.trash+'</button>':'<span></span>');
     D.q("[data-bn]").addEventListener("input",e=>{const v=nameCap(e.target.value.trim());if(!v){b.zh=b.en=""}else if(LANG==="en"){b.en=v;b.zh=b.zh||v}else{b.zh=v;if(!b.en||/^Day [A-E]$/.test(b.en))b.en=v}paint()});
     const x=D.q("[data-emp]");if(x)x.addEventListener("click",()=>{b.ex=[];delete b.tpl;D.close();paint();SFX.tap();buzz([10,30,10])})}
-  /* the templates: a starting one fills the bowls from the first, a saved day fills the bowl picked */
-  function tplPick(){const D=p1Sheet(T("模板","Templates"),'<div class="bwtp">'+PRESETS.map(p=>{const o=planOwned(p.id);return '<button type="button" class="preset'+(o?'':' locked')+'" data-ps="'+p.id+'"'+(o?'':' data-hold')+'><b>'+T(p.zh,p.en)+(o?'':'<span class="pill pprice">'+COIN+' '+PLAN_G+'</span>')+'</b><span class="pdays">'+p.days.map(x=>'<span><i style="background:var(--k'+x.kind+')"></i>'+T(x.zh,x.en)+'</span>').join("")+'</span></button>'}).join("")+'</div>'+TPL.rowsHtml(""),'<span></span>');
-    D.m.addEventListener("click",e=>{const g=e.target.closest("[data-tgone]");if(g){const r=g.closest(".tplrw");TPL.drop(g.dataset.tgone);B.forEach(b=>{if(b.tpl===g.dataset.tgone)delete b.tpl});SFX.tap();buzz([10,30,10]);growBox(r.parentNode,()=>r.remove());return}
-      const te=e.target.closest("[data-tedit]");if(te){const t=TPL.byId(te.dataset.tedit);D.close();if(t)TPL.edit(t,false);return}
-      const sv=e.target.closest("[data-pre]");if(sv){const t=TPL.byId(sv.dataset.pre.slice(4));if(!t)return;const b=B[sel];b.ex=t.ex.map(pure);b.tpl=t.id;D.close();paint();SFX.land();buzz(12);return}
-      const ps=e.target.closest("[data-ps]");if(!ps)return;const p=PRESETS.find(x=>x.id===ps.dataset.ps);
-      if(!planOwned(p.id)){const n=PLAN_G-coinTotal();if(n>0){toast(T("还差 "+n+" G","You need "+n+" more G"));return}
-        state.settings.buys=(state.settings.buys||[]).concat([{id:"plan:"+p.id,g:PLAN_G,d:today()}]);lsSave();celebrate(6,1,{t:T("换到了「"+p.zh+"」","You got "+p.en),s:"−"+PLAN_G+" G"})}
-      B.forEach((b,i)=>{const x=p.days[i];b.ex=x?x.ex.map(q=>{const k=known.get(q.id);return pure(k&&k.got&&k.got.length?Object.assign({},q,{sets:k.sets||q.sets,target:k.target||q.target,kg:k.kg,tempo:k.tempo}):q)}):[];b.zh=x?x.zh:"";b.en=x?x.en:"";b.ai=true;delete b.tpl});id=p.id;mark(0);D.close();paint();SFX.land();buzz(12)})}
   function save(){const days=B.map((b,i)=>Object.assign({},b,{zh:b.zh||dayLetter(i)+" 日",en:b.en||"Day "+dayLetter(i),same:b.was!=null&&b.was===sig(b.ex)})).filter(b=>b.ex.length).map(({was,...b})=>b);
     if(days.length||!free&&(pl||trained)||!pl)setDays(days,id);heroI=null;if(first)PG.stack=[];S.close();renderAll();okTick()}}
 /* the load: a weight, or extra on top of the body's own (js/core.js loadAdd) */
@@ -183,6 +189,6 @@ function focusKg(){if(!run||run.finished)return;const e=run.p.ex[run.ex],r=run,D
   const draw=()=>box.innerHTML='<div class="row"><span class="sp">'+T("负重","Load")+'</span><span class="sed on"><button type="button" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n">'+kgVal(e)+'</span><button type="button" data-d="1" aria-label="'+T("加","More")+'">+</button></span></div>'+loadSeg(e);draw();
   D.m.addEventListener("click",x=>{if(run!==r)return;const l=x.target.closest("[data-ld]");if(l){loadPick(e,l.dataset.ld==="add");lsSave();SFX.tap();buzz(6);draw();renderFocus();return}const b=x.target.closest("[data-d]");if(!b)return;const s=+b.dataset.d;e.kg=Math.max(0,Math.min(KG_MAX,(e.kg||0)+s*kgStep(e.kg||0,s)))||null;
     if(!run.doc.ex)run.doc.ex=run.p.ex;run.doc.edited=true;lsSave();SFX.tap();buzz(6);draw();renderFocus()})}
-window.openBowls=openBowls;window.askDay=askDay;window.freeGo=freeGo;window.freeDrop=freeDrop;window.addDay=addDay;window.focusKg=focusKg;
+window.openBowls=openBowls;window.bowlsPart=p=>{openPart=p};window.askDay=askDay;window.freeGo=freeGo;window.freeDrop=freeDrop;window.addDay=addDay;window.focusKg=focusKg;
 p1Reg("plan",()=>openBowls(false));
 })();
