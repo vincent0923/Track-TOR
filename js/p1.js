@@ -390,7 +390,7 @@ function renderTrainView(){heroCloseStale();const v=$("#v-train");v.innerHTML=fr
 function planSheet(){
   openSheet('<div class="sh-h"><h3>'+T('为什么这样练','Why this plan')+'</h3></div>'
     +'<div class="planlead"><p class="muted">'+T('照上次的练法；要改什么，先问你。','The same as last time; anything to change, you are asked first.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
-    +'<div class="theory" hidden>'+infoHtml("days")+infoHtml("plan")+'</div>')}
+    +'<div class="theory" hidden>'+infoHtml("days")+infoHtml("plan")+'</div>'+infoFlow("engine"))}
 /* the note that what lies ahead changed, read in a glance: one big sign and one short line. Done well, the next
    session steps up; struggled, it eases off and holds steady. The reasons stay behind ✨ on the card; tap to close,
    it goes by itself after a few seconds */

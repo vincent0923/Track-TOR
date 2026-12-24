@@ -21,14 +21,21 @@ const blocks=(id,vars)=>{const it=item(id);if(!it)return [];
   /* health knowledge always ends with the short disclaimer: whoever reads the advice reads that too */
   return it.kind==="sci"&&id!=="disclaimer.short"?bs.concat(blocks("disclaimer.short").map(b=>"> "+b)):bs};
 /* the i as html: paragraphs, bold heads, numbered lists, grey lines */
-window.infoHtml=function(id,vars){let h="",ol=false;
-  for(const b of blocks(id,vars)){const li=b.startsWith("- ");
+window.infoHtml=function(id,vars){return html(blocks(id,vars))};
+function html(bs){let h="",ol=false;
+  for(const b of bs){const li=b.startsWith("- ");
     if(li&&!ol){h+='<ol class="whyl">';ol=true}else if(!li&&ol){h+='</ol>';ol=false}
     if(li)h+='<li>'+b.slice(2)+'</li>';
     else if(b.startsWith("> "))h+='<p class="muted u-f12">'+b.slice(2)+'</p>';
     else if(b.startsWith("~ "))h+='<p class="muted">'+b.slice(2)+'</p>';
     else{const m=/^\*\*(.+?)\*\*([\s\S]*)$/.exec(b);h+=m?'<p><b>'+m[1]+'</b>'+m[2]+'</p>':'<p>'+b+'</p>'}}
-  return ol?h+'</ol>':h};
+  return ol?h+'</ol>':h}
+/* an item drawn as a flow chart (the engine): "= " a step, "! " a step that changes something by itself, "x | y" a branch,
+   when → what ("+ " more, "- " less, "= " neither); steps are joined by arrows. Its plain blocks (the reasoning, the sources) follow as text */
+window.infoFlow=function(id){const all=blocks(id),st=b=>/^[=!+-] /.test(b),bs=all.filter(st),b1=b=>{const m=/^\*\*(.+?)\*\*([\s\S]*)$/.exec(b);return m?'<b>'+m[1]+'</b>'+(m[2]?'<span>'+m[2]+'</span>':''):'<span>'+b+'</span>'},
+    AR='<i class="flar" aria-hidden="true">'+ICON.chev+'</i>';
+  return '<div class="flow">'+bs.map((b,i)=>{const c={"+":"flup","-":"fldn","!":"fldn"}[b[0]]||"",t=b.slice(2),k=t.split(" | ");
+    return (i&&!(k[1]&&bs[i-1].includes(" | "))?AR:'')+(k[1]?'<div class="flbr"><span>'+k[0]+'</span>'+AR+'<span class="flb '+c+'">'+k[1]+'</span></div>':'<div class="flb '+c+'">'+b1(t)+'</div>')}).join("")+'</div><div class="flwhy">'+html(all.filter(b=>!st(b)))+'</div>'};
 /* one item's text with no markup, for pieces put into another item's {name} */
 window.infoText=function(id,vars){return blocks(id,vars).join(" ")};
 

@@ -257,6 +257,57 @@ window.INFO_BUILT={
     "> Sources: Morton et al. meta-analysis (British Journal of Sports Medicine, 2018); Jäger et al., ISSN position stand (JISSN, 2017); Helms et al., nutrition for contest preparation (JISSN, 2014); Schoenfeld & Aragon, \"How much protein can the body use in a single meal?\" (JISSN, 2018); USDA & HHS, Dietary Guidelines for Americans 2025–2030"
    ]
   },
+  "engine": {
+   "kind": "sci",
+   "where": "训练页 › 训练卡 i、设定 › 训练日 › i（流程图和依据）",
+   "tags": [
+    "训练",
+    "自适应引擎",
+    "渐进超负荷",
+    "留余力",
+    "减量",
+    "次数",
+    "组数"
+   ],
+   "zh": [
+    "= **练完一次，看打勾的组**每个动作单独看最近 2 次；最好成绩看近 90 天，加练和手记的也算。",
+    "= **先照旧**下一次等于上一次；你多做了几组，就照多的排。",
+    "! **再查峰值**目标到了你的最好成绩（或差得很远），上次又没有每组都做到：每组自动降到最好成绩的 85%（2 组）、80%（3 组）、75%（4 组）、70%（5 组起），并写信告诉你。",
+    "= **然后看表现，有建议才亮 ✨**从上往下，符合哪条就用哪条。",
+    "- 连着 2 次没做它 | 问要不要拿掉",
+    "- 连着 2 次，都有两个以上动作没达标 | 问要不要把组数减到六成",
+    "+ 连着 2 次每组都到上限 | 问加重、放慢、加一组，或换更难的",
+    "+ 上次每组都做到 | 问加个数、加一组、放慢或加重；要加到最好成绩或更高，得连着 2 次都做到",
+    "- 连着 2 次没达标 | 问少一点、少一组、减重，或恢复正常速度",
+    "= 都不是 | 不问，照上次练",
+    "= **你点了才改**取消的照旧。AI 关着的训练日什么都不问，也不会自动降。",
+    "**为什么一点点加**肌肉会适应，练得一直一样就慢慢不长了，所以要比上次多一点。这叫渐进超负荷。多做几个和加重量，八周下来肌肉都长（Plotkin 等 2022），所以引擎几种都给你选。",
+    "**为什么每组比最好成绩少**一组接一组，能做的个数会往下掉，歇 3–5 分钟也一样，大约从第三组开始掉（Senna 等 2011）。也不用每组都练到做不动：留 1–2 个和做到力竭，八周肌肉长得差不多（Refalo 等 2024）；美国运动医学会 2026 年的立场声明也说，不必练到力竭。",
+    "**为什么要看两次**一次好坏可能只是没睡好。美国运动医学会 2009 年的建议是：连着两次都比目标多做 1–2 个，再加 2–10% 的重量。App 借用了「连着两次」这个想法。",
+    "**为什么没达标就减**练得累积了疲劳，减几组、缓一缓，再接着练，教练们普遍这样安排，叫减量（Bell 等 2023）。",
+    "**哪些是 App 自己定的**85% 到 70% 这几个比例、六成的组数、每次加 1 个，研究没有给出准确的数，是照上面的方向取的。美国运动医学会也说，该留几个余力，现在的证据还定不出来。觉得太轻或太重，直接改数就好，引擎会从你做到的接着排。",
+    "> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；美国运动医学会立场声明《健康成人的力量训练处方：综述的综述》（Medicine & Science in Sports & Exercise，2026）；Plotkin 等《不加负荷的渐进超负荷？》（PeerJ，2022）；Senna 等《组间休息长短对多关节和单关节动作表现的影响》（Journal of Strength and Conditioning Research，2011）；Refalo 等《练到力竭或留有余力，八周肌肉增长相近》（Journal of Sports Sciences，2024）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）"
+   ],
+   "en": [
+    "= **A session done: the sets you ticked**Each move on its own, its last 2 sessions; your best is from the last 90 days, extras and hand-logged ones too.",
+    "= **First, the same again**Next time is the last time; if you did more sets, those count.",
+    "! **Then your best**When the goal is at your best (or far off) and not every set made it: each set comes down to 85% of your best (2 sets), 80% (3), 75% (4) or 70% (5 or more), and a letter tells you.",
+    "= **Then how it went; ✨ lights up if there is something to ask**From the top, the first that fits.",
+    "- Not done 2 times in a row | Asks whether to take it out",
+    "- Two or more moves short, 2 times in a row | Asks whether to cut to 60% of the sets",
+    "+ Every set at the top, 2 times in a row | Asks: heavier, slower, a set more, or a harder move",
+    "+ Every set done last time | Asks: more reps, a set more, slower or heavier; reaching your best or past it takes 2 full sessions in a row",
+    "- Short 2 times in a row | Asks: a little less, a set less, lighter, or normal speed",
+    "= None of these | No question, the same again",
+    "= **Only what you pick changes**The rest stays. A day with AI off asks nothing and lowers nothing.",
+    "**Why a little more each time**Muscle adapts, so the same work forever stops building it. That's progressive overload. Adding reps and adding weight both built muscle over eight weeks (Plotkin et al., 2022), so the engine offers several ways.",
+    "**Why each set is below your best**Reps fall from set to set; even with 3–5 minutes' rest they drop from about the third (Senna et al., 2011). Nor does every set have to go to failure: stopping 1–2 short built about the same muscle over eight weeks (Refalo et al., 2024), and the American College of Sports Medicine's 2026 position stand says failure isn't needed.",
+    "**Why it waits for two sessions**One good or bad day may just be sleep. The ACSM's 2009 advice is to add 2–10% load after beating the target by 1–2 reps in two sessions in a row. The app borrows the two in a row.",
+    "**Why it eases off**Fatigue builds up; a few sets fewer lets it clear before you go on. Coaches widely plan this and call it a deload (Bell et al., 2023).",
+    "**What the app decided itself**The 85% to 70% shares, 60% of the sets and one rep at a time: no study gives exact figures, so these follow the direction above. The ACSM too says the evidence can't yet set how many reps to leave. If it feels too light or too hard, just change the numbers; the engine carries on from what you do.",
+    "> Sources: ACSM position stand, \"Progression models in resistance training for healthy adults\" (Medicine & Science in Sports & Exercise, 2009); ACSM position stand, \"Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews\" (Medicine & Science in Sports & Exercise, 2026); Plotkin et al., \"Progressive overload without progressing load?\" (PeerJ, 2022); Senna et al., rest interval length and exercise performance (Journal of Strength and Conditioning Research, 2011); Refalo et al., similar hypertrophy to failure or with repetitions in reserve (Journal of Sports Sciences, 2024); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023)"
+   ]
+  },
   "days": {
    "kind": "app",
    "where": "训练页 › 训练卡 i、训练日 › AI",
@@ -300,22 +351,22 @@ window.INFO_BUILT={
    "zh": [
     "**怎么才会长**肌肉要一直面对比上次稍高一点的负担。多做一个、多一组、放慢一点、加点重量，都算。只加次数不加重量，练几周下来肌肉照样长（Plotkin 等 2022）。所以 App 会把几种加法都列出来，挑你喜欢的。",
     "**每组几个**练到接近做不动时，次数少和次数多的增肌效果差不多（Schoenfeld、Grgic 等 2017）。App 一般建议 5–10 个，用重量的 8–12 个，核心动作 10–15 个。",
-    "**留一点余力**最好的一组能做 10 个，不代表每组都做得到：一组接一组，能做的个数会往下掉（Willardson 2006）。也不用每组都练到做不动，留 1–2 个，八周下来肌肉长得差不多（Refalo 等 2024）。所以组数越多，App 给每组排得越比你最好的成绩少一些。",
+    "**留一点余力**最好的一组能做 10 个，不代表每组都做得到：一组接一组，能做的个数会往下掉（Senna 等 2011）。也不用每组都练到做不动，留 1–2 个，八周下来肌肉长得差不多（Refalo 等 2024）。所以组数越多，App 给每组排得越比你最好的成绩少一些。",
     "**放慢**一个动作做 0.5–8 秒，增肌效果差不多；慢到 10 秒以上可能反而差一点，不过这方面的研究还不多（Schoenfeld 等 2015）。所以 App 里的慢速大约 5 秒一个，超慢速大约 8 秒，再慢就不建议了。",
     "**练多少**每周的组数多一些，肌肉长得也多一些，每个肌群每周 10 组以上更好（Schoenfeld 等 2017）。不用挤在一天练完，分几次就好。",
     "**什么时候加**睡得好不好、吃得够不够，都会影响一次的表现。做满了，可以先多做一个试试；连着两次都做到顶，再加重、放慢或换难的。美国运动医学会也建议连着两次都超过目标，再加重量，每次加 2–10%。",
     "**什么时候减**同一个动作连着两次没做到，就少一点；好几个动作都这样，就把组数减到六成左右，让身体缓一缓。这叫减量，练得再好的人也会安排（Bell 等 2023；Pritchard 等 2015）。",
-    "> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Plotkin 等《不加负荷的渐进超负荷？加重量和加次数对肌肉的影响》（PeerJ，2022）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）；Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）；Refalo 等《练到力竭或留有余力，八周肌肉增长相近》（Journal of Sports Sciences，2024）；Willardson《影响组间休息时长的因素》综述（Journal of Strength and Conditioning Research，2006）；Schoenfeld、Ogborn、Krieger《每次动作时长对肌肥大的影响》荟萃分析（Sports Medicine，2015）"
+    "> 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；Plotkin 等《不加负荷的渐进超负荷？加重量和加次数对肌肉的影响》（PeerJ，2022）；Schoenfeld、Grgic、Ogborn、Krieger《低负荷与高负荷训练的力量和肌肥大》荟萃分析（Journal of Strength and Conditioning Research，2017）；Schoenfeld、Ogborn、Krieger《每周训练量与肌肉增长的剂量反应》荟萃分析（Journal of Sports Sciences，2017）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）；Pritchard 等《减量期提高最大力量的效果和机制》综述（Strength and Conditioning Journal，2015）；Refalo 等《练到力竭或留有余力，八周肌肉增长相近》（Journal of Sports Sciences，2024）；Senna 等《组间休息长短对多关节和单关节动作表现的影响》（Journal of Strength and Conditioning Research，2011）；Schoenfeld、Ogborn、Krieger《每次动作时长对肌肥大的影响》荟萃分析（Sports Medicine，2015）"
    ],
    "en": [
     "**What makes muscle grow**A little more than last time, again and again. One more rep, one more set, a slower rep or a bit more weight all count. Adding only reps, not load, still builds muscle over the weeks (Plotkin et al., 2022). So the app lists the ways to add and you pick the one you like.",
     "**How many reps**Taken close to failure, low and high reps build similar muscle (Schoenfeld, Grgic et al., 2017). The app usually suggests 5–10, 8–12 with weights and 10–15 for core moves.",
-    "**A little in reserve**A best set of 10 doesn't mean 10 in every set: reps fall from one set to the next (Willardson, 2006). Nor does every set need to go to failure; stopping 1–2 short built about the same muscle over eight weeks (Refalo et al., 2024). So the more sets there are, the further below your best the app sets each one.",
+    "**A little in reserve**A best set of 10 doesn't mean 10 in every set: reps fall from one set to the next (Senna et al., 2011). Nor does every set need to go to failure; stopping 1–2 short built about the same muscle over eight weeks (Refalo et al., 2024). So the more sets there are, the further below your best the app sets each one.",
     "**Going slower**Reps lasting 0.5 to 8 seconds build similar muscle; past 10 seconds may be a little worse, though there aren't many studies yet (Schoenfeld et al., 2015). So in the app slow is about 5 seconds a rep, very slow about 8, and nothing slower is suggested.",
     "**How much**More sets a week, more muscle, with 10 or more per muscle doing better (Schoenfeld et al., 2017). No need to cram them into one day; spread them out.",
     "**When to add**Sleep and food sway any single session. Hit every set and you can try one more rep; reach the top twice in a row, then go heavier, slower or harder. The American College of Sports Medicine also advises adding load, 2–10% at a time, after beating the target in two sessions in a row.",
     "**When to ease off**One move short twice in a row: do a little less of it. Several moves short: cut to about 60% of the sets and let your body catch up. That's a deload, and even very strong people plan them (Bell et al., 2023; Pritchard et al., 2015).",
-    "> Sources: ACSM position stand, \"Progression models in resistance training for healthy adults\" (Medicine & Science in Sports & Exercise, 2009); Plotkin et al., \"Progressive overload without progressing load?\" (PeerJ, 2022); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015); Refalo et al., similar hypertrophy to failure or with repetitions in reserve (Journal of Sports Sciences, 2024); Willardson, factors affecting the rest interval between sets, review (Journal of Strength and Conditioning Research, 2006); Schoenfeld, Ogborn & Krieger, repetition duration and hypertrophy meta-analysis (Sports Medicine, 2015)"
+    "> Sources: ACSM position stand, \"Progression models in resistance training for healthy adults\" (Medicine & Science in Sports & Exercise, 2009); Plotkin et al., \"Progressive overload without progressing load?\" (PeerJ, 2022); Schoenfeld, Grgic, Ogborn & Krieger, low- vs high-load training meta-analysis (Journal of Strength and Conditioning Research, 2017); Schoenfeld, Ogborn & Krieger, weekly volume dose-response meta-analysis (Journal of Sports Sciences, 2017); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023); Pritchard et al., tapering for maximal strength review (Strength and Conditioning Journal, 2015); Refalo et al., similar hypertrophy to failure or with repetitions in reserve (Journal of Sports Sciences, 2024); Senna et al., rest interval length and exercise performance (Journal of Strength and Conditioning Research, 2011); Schoenfeld, Ogborn & Krieger, repetition duration and hypertrophy meta-analysis (Sports Medicine, 2015)"
    ]
   },
   "few": {

@@ -15,6 +15,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Sound effects and haptics each get a settings page**: on or off, three levels, and a switch for each kind.
 - ‹ **挂件换上封面的颜色**，添加时的预览图是真实的样子；4×1 把播放和下一首做大、放到最右边。
   **Widgets wear the cover's colours**, and the picker shows them as they really are; the 4×1 has larger play and next keys at the right.
+- ‹ **自适应引擎有流程图了**：训练卡的 i 和训练日页的 i 里，看它怎么决定下一次。
+  **The engine explained in a flow chart**: behind the i on the training card and on the training days page.
 - ‹ **目标达成就请你换新的**：到 100% 当场弹出三个新目标，点一下就换；没理的话 12 小时后来信再问。
   **A goal reached asks for the next one**: three to pick from as it hits 100%; unanswered, a letter asks again 12 hours later.
 

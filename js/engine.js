@@ -97,8 +97,8 @@ const engMin=a=>a.length?Math.min(...a):0;
 function engVerdict(h,lo,hi){const full=h.got.length>=h.planned&&h.got.length>0,mn=engMin(h.got);
   return {top:full&&mn>=hi,ok:full&&mn>=h.target,miss:!full||h.got.filter(v=>v<=h.target-2).length>=Math.ceil(h.planned/2)}}
 /* the best single set of a move (engBest) is not what every set of it can be: with several, each leaves a few in reserve
-   (Refalo et al. 2024: 1–2 in reserve grow muscle like failure; Willardson 2006: reps fall from set to set), 15–30% by
-   how many sets there are. Whoever does all their sets at a number has a best above it: they carry on from there */
+   (Refalo et al. 2024: 1–2 in reserve grow muscle like failure; Senna et al. 2011: reps fall from set to set), 15–30% by
+   how many sets there are (the shares are the app's own: no study sets them). Whoever does all their sets at a number has a best above it: they carry on from there */
 const engShare=n=>[1,1,.85,.8,.75][n]||.7;
 /* the best of the last 90 days (of all time with none), extras and hand-logged ones too; slow or loaded sets count on their own */
 function engBest(e){const tp=engTempo(e),kg=+e.kg||0,out=[];

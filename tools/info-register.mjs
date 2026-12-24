@@ -21,15 +21,17 @@ for(const id of ids){const it=items[id];
 /* ids the code asks for, written out as infoHtml("…") / infoText("…") / a ternary of them, and "why."+key */
 for(const f of fs.readdirSync(path.join(ROOT,"js")).filter(f=>f.endsWith(".js")&&f!=="infodata.js")){
   const s=fs.readFileSync(path.join(ROOT,"js",f),"utf8");
-  for(const m of s.matchAll(/info(?:Html|Text)\(([^)]*)\)/g))for(const q of m[1].matchAll(/(?<!=)"([a-z][\w.]*)"/g))
+  for(const m of s.matchAll(/info(?:Html|Text|Flow)\(([^)]*)\)/g))for(const q of m[1].matchAll(/(?<!=)"([a-z][\w.]*)"/g))
     if(!q[1].endsWith(".")&&!items[q[1]])bad.push(f+" asks for "+q[1]+", which js/infodata.js doesn't have")}
-/* the Markdown of one text */
-const md=bs=>{let n=0;return bs.map(b=>{if(b.startsWith("- "))return (++n)+". "+b.slice(2);n=0;
+/* the Markdown of one text; a flow chart (js/info.js infoFlow) is a list of its steps and branches */
+const md=bs=>{let n=0;const flow=bs.some(b=>/^[=!+] /.test(b));return bs.map(b=>{
+  if(flow&&/^[=!+-] /.test(b)){const k=b.slice(2).replace(/^\*\*(.+?)\*\*/,"**$1**：").split(" | ");return k[1]?"  - "+k[0]+" → "+k[1]:"- "+k[0]}
+  if(b.startsWith("- "))return (++n)+". "+b.slice(2);n=0;
   if(b.startsWith("> "))return "> "+b.slice(2);if(b.startsWith("~ "))return "*"+b.slice(2)+"*";
   const m=/^\*\*(.+?)\*\*([\s\S]*)$/.exec(b);return m?"**"+m[1]+"**"+(m[2]?"："+m[2]:""):b}).join("\n\n").replace(/\n\n(?=\d+\. )/g,"\n").replace(/^(\d+\. .*)\n(?!\d)/gm,"$1\n\n")};
 const anchor=id=>"i-"+id.replace(/\./g,"-");
 const tags={};for(const id of ids)for(const t of items[id].tags||[])(tags[t]=tags[t]||[]).push(id);
-const KINDS=[["sci","科普","健康和训练的知识，要谨慎、要有出处，改字先给用户看。App 显示时每条最后自动加上 disclaimer.short 那句。"],["app","操作说明","App 怎么用、数据怎么走，以 App 现在的设计为准，App 改了就跟着改。"],["legal","声明","免责声明：合规、说人话，改字先给用户看。"]];
+const KINDS=[["sci","科普","健康和训练的知识，要谨慎、要有出处，App 改了牵涉到的就跟着改。App 显示时每条最后自动加上 disclaimer.short 那句。"],["app","操作说明","App 怎么用、数据怎么走，以 App 现在的设计为准，App 改了就跟着改。"],["legal","声明","免责声明：合规、说人话，改字先给用户看。"]];
 const of=k=>ids.filter(id=>items[id].kind===k);
 let out="# i 登记表\n\n薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。\n"
   +"改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。\n\n"
