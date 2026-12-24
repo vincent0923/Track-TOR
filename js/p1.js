@@ -194,7 +194,7 @@ const holdDone=(b,fn)=>fn();
      anything that throws records away, spends G, switches the plan, leaves a session, or undoes a change
    - hold to open: holdBind(el, fn) on things that also answer a tap (a goal ring, a set chip, the light switch)
    The tick key and the iPod's centre button hold the same 0.5 s with their own fill (the check). */
-const HOLD_MS=500,HOLD_LONG_MS=1000;
+const HOLD_MS=500,HOLD_LONG_MS=1000;let holdAt=0;   /* when a hold last did its thing */
 /* a ring (a goal ring, the food ring) is held like a card, not filled like a key: a fill is a rectangle and cuts across it */
 const holdIsKey=el=>el.matches("button,[role=button]")&&!el.matches(".ring");
 function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMedia("(prefers-reduced-motion: reduce)").matches;let f=null;
@@ -205,13 +205,25 @@ function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMe
   const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel,true));
   const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off();drop()}};
   ["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel,true));
-  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),260)}if(typeof SFX!=="undefined")SFX.tap();buzz(18);fn()},HOLD_MS)}
+  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),260)}holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz(18);fn()},HOLD_MS)}
 function holdBind(el,fn){if(!el||el._hb)return;el._hb=1;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("pointerdown",e=>holdArm(el,e,fn))}
 const holdOpen=holdBind;
 /* data-hold keys: the hold fires a click of its own (detail 0, like a keyboard's); a finger's tap only nudges the key */
 addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest("[data-hold]");if(!k||k.disabled)return;holdArm(k,e,()=>k.click())},true);
 addEventListener("click",e=>{const k=e.target.closest&&e.target.closest("[data-hold]");if(!k||e.detail===0)return;e.stopImmediatePropagation();e.preventDefault();
   k.classList.remove("hnudge");void k.offsetWidth;k.classList.add("hnudge");buzz(6);holdHint(k)},true);
+/* a finger resting on a key that only answers a tap is still a tap: the browser drops the click of a long press, so it's
+   sent here once the finger lifts where it went down, unless a click came, a hold did its thing, or it's a key that must be
+   held (data-hold, the tick and the iPod's wheel, which have holds of their own) */
+(function(){let d=null;const no=".tickb,.ip-wheel,[data-hold],input,textarea,select";
+  addEventListener("pointerdown",e=>{const t=e.target,k=t.closest&&t.closest('button,a[href],[role="button"],[role="switch"],[role="radio"],[role="tab"],[data-act]');
+    d=e.isPrimary&&e.pointerType!=="mouse"&&k&&!k.disabled&&!t.closest(no)?{t,k,x:e.clientX,y:e.clientY,at:Date.now(),id:e.pointerId}:null},true);
+  addEventListener("pointermove",e=>{if(d&&e.pointerId===d.id&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>10)d=null},{capture:true,passive:true});
+  addEventListener("pointercancel",()=>{d=null},true);
+  addEventListener("click",()=>{d=null},true);
+  addEventListener("pointerup",e=>{const p=d;if(!p||e.pointerId!==p.id||Date.now()-p.at<300)return;
+    setTimeout(()=>{if(d!==p)return;d=null;if(holdAt>=p.at||!p.t.isConnected)return;
+      p.t.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:p.x,clientY:p.y}))},60)},true)})();
 /* a held key tapped twice in a row: a little note says to hold it */
 let hintId=null,hintAt=0;
 function holdHint(el){const id=el.dataset.act||el.className,now=Date.now();
@@ -1103,7 +1115,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
 function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],button,a,[role=button],[role=switch],[role=tab],input,select,textarea,label,.bricks,.fs-peek,.chart,.mchart'))return false}return true}
 /* the hold itself: a long hold (HOLD_LONG_MS, a second) still, so a short hold never starts arranging by accident. The browser's own long press (text selection, its menu) is kept off the
    cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or lifted */
-function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();buzz(18);SFX.tap();fsEatClick();fire()},HOLD_LONG_MS);
+function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();holdAt=Date.now();buzz(18);SFX.tap();fsEatClick();fire()},HOLD_LONG_MS);
   const far=(cx,cy)=>Math.hypot(cx-x,cy-y)>12;
   const pm=ev=>{if(far(ev.clientX,ev.clientY))stop()},tm2=ev=>{const t=ev.touches[0];if(t&&far(t.clientX,t.clientY))stop()},stop=()=>{clearTimeout(tm);off()};
   const L=[["pointermove",pm],["touchmove",tm2],["pointerup",stop],["touchend",stop]];
@@ -1404,11 +1416,15 @@ crApply();
 /* the step nearest to what the cards have now (a theme's own corners when none was picked) */
 function crNow(){const v=crGet();if(v!=null)return v;const c=document.querySelector(".view.on .card,.view.on .dark,.view.on .tile");const r=c?parseFloat(getComputedStyle(c).borderTopLeftRadius)||24:24;
   let b=0;CR_STEPS.forEach((x,i)=>{if(Math.abs(x-r)<Math.abs(CR_STEPS[b]-r))b=i});return b}
-function crHtml(){const v=crNow();return '<div class="setlist"><div class="opt crrow"><input class="crs" type="range" min="0" max="3" step="1" value="'+v+'" aria-label="'+T('卡片圆角','Card corners')+'" aria-valuetext="'+CR_STEPS[v]+' px">'
-  +'<span class="crt" aria-hidden="true">'+CR_STEPS.map((r,i)=>'<button type="button" tabindex="-1" data-cr="'+i+'" aria-current="'+(i===v)+'"><i style="border-radius:'+[1,3,5,8][i]+'px"></i></button>').join("")+'</span></div></div>'}
-function crBind(){const r=document.querySelector("#sheet .crs"),t=document.querySelector("#sheet .crt");if(!r)return;
-  const set=i=>{i=Math.max(0,Math.min(3,+i));if(String(crGet())===String(i))return;try{localStorage.setItem(CR_K,String(i))}catch(e){}r.value=i;r.setAttribute("aria-valuetext",CR_STEPS[i]+" px");t.querySelectorAll("[data-cr]").forEach(b=>b.setAttribute("aria-current",String(+b.dataset.cr===i)));crApply();buzz(6);SFX.tap()};
-  r.addEventListener("input",()=>set(r.value));t.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(b)set(b.dataset.cr)})}
+/* the corner as a line, to true scale: each key shows exactly the curve it gives */
+const crLine=r=>'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 30V'+(4+r)+(r?'A'+r+' '+r+' 0 0 1 '+(4+r)+' 4':'')+'H30"/></svg>';
+/* a small card of the theme's own (it bends with the choice), and the four corners on the same kind of key as light / dark */
+function crHtml(){const v=crNow(),H=[34,52,44,68,60,82,100];
+  return '<div class="crdemo" aria-hidden="true" style="--cr:'+CR_STEPS[v]+'px"><div class="card"><i class="crring"></i><span class="crln"><i></i><i></i></span><span class="crbars">'+H.map(h=>'<i style="height:'+h+'%"></i>').join("")+'</span></div></div>'
+  +'<div class="seg crseg" role="group" aria-label="'+T('卡片圆角','Card corners')+'">'+CR_STEPS.map((r,i)=>'<button type="button" class="segic" data-cr="'+i+'" aria-pressed="'+(i===v)+'" aria-label="'+r+' px">'+crLine(r)+'</button>').join("")+'</div>'}
+function crBind(){const t=document.querySelector("#sheet .crseg"),d=document.querySelector("#sheet .crdemo");if(!t)return;
+  t.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(!b||b.getAttribute("aria-pressed")==="true")return;const i=+b.dataset.cr;try{localStorage.setItem(CR_K,String(i))}catch(err){}
+    t.querySelectorAll("[data-cr]").forEach(x=>x.setAttribute("aria-pressed",x===b));d.style.setProperty("--cr",CR_STEPS[i]+"px");crApply();buzz(6)})}
 /* Appearance: the cards' corners, the light (a knob), weather, dust after days off, celebrations */
 function fxSheet(){const sw=(act,on,ic,t)=>'<button class="opt" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
   openSheet('<div class="sh-h"><h3>'+T('圆角与特效','Corners & effects')+'</h3></div>'

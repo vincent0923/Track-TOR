@@ -105,7 +105,7 @@ function pgAsk(el){const S=p1Sheet(T("改动还没存","Changes not saved"),'','
   S.q("[data-pgyes]").addEventListener("click",()=>{S.m.remove();const ok=el.querySelector("[data-ok]");if(ok)ok.click()})}
 
 /* ---------- the swipe ---------- */
-const PG_NO="input,textarea,select,.bricks,.fstack,.tchart,.chart,.ovs-pad,.knob,.lygrip,.crrow,.lampk,[data-noswipe]";
+const PG_NO="input,textarea,select,.bricks,.fstack,.tchart,.chart,.ovs-pad,.knob,.lygrip,.lampk,[data-noswipe]";
 function pgSwipe(el){let s=null;
   el.addEventListener("touchstart",e=>{s=null;if(e.touches.length>1||!el.classList.contains("pg")||pgEl()!==el||document.querySelector(".mask:not(.pg),.smenu-mask")||e.target.closest(PG_NO))return;
     for(let n=e.target;n&&n!==el;n=n.parentElement)if(n.scrollWidth>n.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(n).overflowX)&&n.scrollLeft>0)return;

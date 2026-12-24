@@ -747,11 +747,13 @@
   "screen": true
  },
  "crs": {
-  "zh": "卡片圆角滑杆",
+  "zh": "卡片圆角：样卡和四个角",
   "own": [
-   "crrow",
-   "crs",
-   "crt"
+   "crdemo",
+   "crseg",
+   "crring",
+   "crln",
+   "crbars"
   ],
   "screen": true
  },

@@ -14,6 +14,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - ‹ **大封面挂件（4×4）**：「正在放的歌 · 大封面」，封面铺满整张挂件，底下一条长胶囊放歌名和按键；CD、MD、黑胶会整张立在上面。
   **Big cover widget (4×4)**: "Now playing · big cover" fills the whole widget with the cover, with the title and keys in one long bar along the bottom; CDs, MDs and records stand whole above it.
 
+### 修好 / Fixed
+- ‹ 全屏时切换 App，页面不再往下跳、顶上不再露出一条。 / In full screen, switching apps no longer pushes the page down.
+- ‹ 每个开关都有声音了。 / Every switch now has its sound.
+- ‹ 只能单击的键，按久了松手也算点一下。 / A long press on a tap-only key counts as a tap.
+- ‹ 卡片圆角换成一张样卡加四个角。 / Card corners: a sample card and four corners to pick from.
+
 ## [v2.26a] — 2026-12-23
 
 ### 新增 / Added

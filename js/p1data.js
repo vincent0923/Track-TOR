@@ -100,15 +100,22 @@ function sndPlay(n,vol,solo,vary){vary=vary||.05;sndLoad(n);const t0=performance
   SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.playbackRate.value=1+(Math.random()-.5)*vary;g.gain.value=vol==null?1:vol;s.connect(g).connect(AC.destination);
     if(solo){const o=SOLO[n];if(o){o.g.gain.setTargetAtTime(0,t,.004);o.s.stop(t+.03)}SOLO[n]={s,g}}s.start()})}
 /* what each action sounds like (the user's own pick, docs/DESIGN.md) */
-let tapN=0;
+let tapN=0,tapAt=-1e9;
 const SFX={tick(){sndPlay("tick",.65)},          /* a set ticked: a metal ballpoint */
   ex(){setTimeout(()=>sndPlay("ex",.85),130)},   /* a move done: a clip pushed home, just after the last tick */
   done(){sndPlay("lever",.98)},                  /* the session done: a lever thrown */
-  tap(){tapN^=1;sndPlay("tap"+(tapN+1),.26)},             /* a key: a torch's button */
+  /* a key: a torch's button; quiet in the click a switch has already sounded in, and once a click at most */
+  tap(){const t=performance.now();if(t-tapAt<60)return;tapAt=t;tapN^=1;sndPlay("tap"+(tapN+1),.26)},
+  sw(){tapAt=performance.now();sndPlay("detent",.55,1)},      /* a switch turned on or off: the toggle switch */
   open(){sndPlay("open",.26)},back(){sndPlay("back",.24)},/* a page in: a page turned; a page out: a lighter's click */
   up(){sndPlay("open",.17)},down(){sndPlay("back",.16)},  /* a panel rising and settling away: the same, softer */
   detent(){sndPlay("detent",.21,1)},                      /* one notch of a number or the move dial: a toggle switch */
   land(){sndPlay("lever",.46)}};                          /* put in place: the lever again, softer */
+/* every switch and every segmented key sounds by itself, in one place, so a new one can't be left silent (capture: before
+   its own handler, which may redraw it away) */
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const s=t.closest('[role="switch"]');
+  if(s){if(!s.disabled&&s.getAttribute("aria-disabled")!=="true"&&!s.closest('[aria-disabled="true"]'))SFX.sw();return}
+  if(t.closest(".seg button:not(:disabled),.mode-tabs button:not(:disabled)"))SFX.tap()},true);
 /* ready before the first tap */
 addEventListener("load",()=>setTimeout(()=>sndLoad("tick","ex","lever","tap1","tap2","open","back","detent"),600));
 /* in the app, window.hap (js/app.js) plays the phone's own haptics; on the web it's the plain vibration */

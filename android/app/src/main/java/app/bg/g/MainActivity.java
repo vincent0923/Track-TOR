@@ -17,6 +17,16 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     static volatile float cutTop = 0;
+    /* full screen as set (BgNativePlugin.fullscreen), kept so the next start is full from the first frame */
+    static boolean full;
+    void hideBars() {
+        androidx.core.view.WindowInsetsControllerCompat ic = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        ic.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        ic.hide(WindowInsetsCompat.Type.systemBars());
+    }
+    /* back from the app switcher or a dialog: the bars it brought in go away again */
+    @Override
+    public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (has && full) hideBars(); }
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BgNativePlugin.class);
@@ -24,6 +34,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MediaPlugin.class);
         registerPlugin(GDrivePlugin.class);
         registerPlugin(WidgetPlugin.class);
+        full = getSharedPreferences("bg", MODE_PRIVATE).getBoolean("full", false);
         super.onCreate(savedInstanceState);
         /* the page keeps clear of the status bar, the navigation bar, a camera cut-out and the keyboard: the window
            draws edge to edge (Android 15 insists on it), and the web view is inset by whichever of them takes the
@@ -31,14 +42,16 @@ public class MainActivity extends BridgeActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WebView wv = getBridge().getWebView();
         ViewCompat.setOnApplyWindowInsetsListener(wv, (v, wi) -> {
-            Insets bars = wi.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            /* full screen: only the setting counts, not whether the bars show this moment. The app-switch gesture, a swipe
+               from the edge or another window lets them in over the page for a while; the page must not move for them */
+            Insets cut = wi.getInsets(WindowInsetsCompat.Type.displayCutout());
+            Insets bars = full ? cut : wi.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = wi.getInsets(WindowInsetsCompat.Type.ime());
             MarginLayoutParams m = (MarginLayoutParams) v.getLayoutParams();
             int bottom = Math.max(bars.bottom, ime.bottom);
             /* full screen: the status bar is gone but the camera cut-out stays. The page then runs up to the top edge
                (its own background, not a flat strip) and keeps its content clear of the cut-out itself (--cut-top,
                BgNativePlugin.cut) */
-            boolean full = !wi.isVisible(WindowInsetsCompat.Type.statusBars());
             int top = full ? 0 : bars.top;
             cutTop = full ? bars.top / v.getResources().getDisplayMetrics().density : 0;
             if (m.leftMargin != bars.left || m.topMargin != top || m.rightMargin != bars.right || m.bottomMargin != bottom) {
@@ -48,6 +61,7 @@ public class MainActivity extends BridgeActivity {
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(wv);
+        if (full) hideBars();
         /* an app doesn't zoom: no pinch, no double-tap zoom, no zoom buttons (the page's viewport says the same) */
         WebSettings ws = wv.getSettings();
         ws.setSupportZoom(false); ws.setBuiltInZoomControls(false); ws.setDisplayZoomControls(false);

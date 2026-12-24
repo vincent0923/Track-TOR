@@ -33,10 +33,11 @@ public class BgNativePlugin extends Plugin {
     public void fullscreen(PluginCall call) {
         boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
         getActivity().runOnUiThread(() -> {
+            MainActivity.full = on; getContext().getSharedPreferences("bg", android.content.Context.MODE_PRIVATE).edit().putBoolean("full", on).apply();
             android.view.Window w = getActivity().getWindow();
-            androidx.core.view.WindowInsetsControllerCompat ic = androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView());
-            ic.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            if (on) ic.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars()); else ic.show(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            if (on) ((MainActivity) getActivity()).hideBars();
+            else androidx.core.view.WindowCompat.getInsetsController(w, w.getDecorView()).show(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            androidx.core.view.ViewCompat.requestApplyInsets(w.getDecorView());
             call.resolve();
         });
     }
