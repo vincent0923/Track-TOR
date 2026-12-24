@@ -47,12 +47,13 @@ function mvRecent(){try{const a=JSON.parse(localStorage.getItem(MV_RECENT)||"[]"
 function mvRemember(c){try{localStorage.setItem(MV_RECENT,JSON.stringify([c.slice(0,4)].concat(mvRecent().filter(x=>x[0]!==c[0])).slice(0,3)))}catch(e){}}
 /* have: moves already in (the session, the day's extras; a Map id → {name, en, unit}): listed with a small 「已有」 and picked they come back with
    have set, for the caller to add sets to that one rather than a second copy of it */
-/* the list when nothing is typed: the ones added lately (three at most), then two each of what's been done before and the
-   common ones; their headings open the rest (MP_FEW) */
+/* the list when nothing is typed is laid out like the training days' (js/bowls.js): those done in the last two weeks, one's
+   own, then the body parts, each group in its colour, one open at a time. The words typed look through all of them, each
+   hit wearing its group's icon */
 /* cur: the move being edited ({id, name, en}, the pencil of a move on the focus page, the ⌄ of a day's extra): a field on
    top holds its name, and its disk key renames it everywhere (mvRename), sets kept; an empty name brings the first one
    back; renamed() is called after. The list below swaps it for another move */
-const MP_FEW=2;
+const mvPart=id=>id==="stretch"?"core":id==="pushup"?"chest":MOVE_OF[id]?MOVE_OF[id].part:"own";
 function movePick(exclude,pick,title,have,cur,renamed){title=title||T('加一个动作','Add a move');have=have||new Map();const seenN=new Set(),all0=xChoices(),rec=mvRecent().map(r=>{const c=all0.find(x=>x[0]===r[0]);return c?c.slice():[r[0],r[1],r[2],r[3],null,1]});
   rec.forEach(c=>c[5]=2);const all=rec.concat(all0.filter(c=>!rec.some(r=>r[0]===c[0]))).filter(c=>!exclude.has(c[0])&&!seenN.has(T(c[1],c[2]))&&seenN.add(T(c[1],c[2]))),m=document.createElement("div");m.className="mask mpick-mask";
   /* each one already in shows once, as itself: another move of the same name gives way to it */
@@ -63,7 +64,10 @@ function movePick(exclude,pick,title,have,cur,renamed){title=title||T('加一个
     +(cur?'<div class="mp-nm"><p class="mp-h" id="mpNm">'+T('名字','Name')+'</p><div class="row"><input type="text" data-nm enterkeyhint="done" autocomplete="off" aria-labelledby="mpNm" placeholder="'+esc(cur0)+'" value="'+esc(curN)+'"><button class="mini mp-sv" type="button" data-sv aria-label="'+T('存好名字','Save the name')+'">'+SAVE_ICON+'</button></div><p class="mp-h">'+T('换成','Swap for')+'</p></div>':'')
     +'<div class="mp-q"><input type="search" data-mq maxlength="15" enterkeyhint="done" placeholder="'+T('搜索，或写一个新动作','Search, or name a new move')+'" aria-label="'+T('动作名字','Name of the move')+'"></div>'
     +'<div class="form-body mp-list" role="listbox"></div></div>';
-  document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove(),open=new Set();if(cur)m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
+  document.body.appendChild(m);const list=m.querySelector(".mp-list"),inp=m.querySelector("[data-mq]"),close=()=>m.remove(),ids=Object.keys(MOVE_OF),when=new Map(knownMoves().map(k=>[k.id,k.date||""])),day=c=>when.get(c[0])||"",
+      parts=[["done",T('练过的','Done lately'),()=>all.filter(c=>day(c)>ymdAdd(today(),-14)).sort((a,b)=>day(b).localeCompare(day(a))).slice(0,10)],["own",T('自定义','Custom'),()=>all.filter(c=>mvPart(c[0])==="own")]].concat(MOVE_PARTS.map(([p,z,e])=>[p,T(z,e),()=>all.filter(c=>mvPart(c[0])===p).sort((a,b)=>(ids.indexOf(a[0])+1||999)-(ids.indexOf(b[0])+1||999))]));
+  /* open at first: the group of the move being swapped, otherwise what's been done lately */
+  let open=cur&&mvPart(cur.id)!=="own"?mvPart(cur.id):parts[0][2]().length?"done":"chest";if(cur)m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
   /* one's own name keeps to nameCap's length, or to the length the move came with if that is longer */
   if(cur){const f=m.querySelector("[data-nm]"),sv=m.querySelector("[data-sv]"),wide=[...cur0].reduce((w,c)=>w+(/[\u2e80-\u9fff]/.test(c)?2.4:1),0),val=()=>nameCap(f.value.trim(),Math.max(12,wide)),
       same=()=>(val()||cur0)===curN,sync=()=>sv.classList.toggle("on",!same()),
@@ -71,22 +75,20 @@ function movePick(exclude,pick,title,have,cur,renamed){title=title||T('加一个
     f.addEventListener("input",e=>{if(!e.isComposing){const c=nameCap(f.value,Math.max(12,wide));if(c!==f.value)f.value=c}sync()});
     f.addEventListener("compositionend",()=>{f.value=nameCap(f.value,Math.max(12,wide));sync()});
     f.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)save()});sv.addEventListener("click",save)}
-  const lib=new Set(xLibrary().map(q=>q[0]));(typeof PRESETS!=="undefined"?PRESETS:[]).forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>lib.add(e.id))));const own=c=>!lib.has(c[0])&&!qOf(c[0])&&c[0]!=="stretch",nm=c=>mvT(c[0],c[1],c[2]),row=c=>'<div class="mp-rw"><button class="mp-row" role="option" data-mv="'+esc(c[0])+'"><span class="sp">'+esc(nm(c))+(have.has(c[0])?'<small class="mp-have">'+T('已有','Already in')+'</small>':'')+'</span>'+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>'
+  const lib=new Set(xLibrary().map(q=>q[0]));(typeof PRESETS!=="undefined"?PRESETS:[]).forEach(p=>p.days.forEach(d=>d.ex.forEach(e=>lib.add(e.id))));const own=c=>!lib.has(c[0])&&!qOf(c[0])&&c[0]!=="stretch",nm=c=>mvT(c[0],c[1],c[2]),row=(c,ic)=>'<div class="mp-rw"><button class="mp-row" role="option" data-mv="'+esc(c[0])+'">'+(ic===true?'<i class="mp-ic" style="--pc:var(--p'+mvPart(c[0])+')" aria-hidden="true">'+PART_ICON[mvPart(c[0])]+'</i>':'')+'<span class="sp">'+esc(nm(c))+(have.has(c[0])?'</span><i class="bwin" role="img" aria-label="'+T('已有','Already in')+'">'+ICON.check+'</i>':'</span>')+(c[4]>0?'<small class="n">'+c[4]+(c[3]==="秒"?T(' 秒',' s'):'')+'</small>':c[3]==="秒"?'<small>'+XU_SECS+'</small>':'')+'</button>'
     +(own(c)?'<button class="mini mp-del" data-del="'+esc(c[0])+'" data-hold aria-label="'+T('按住删掉这个动作','Hold to delete this move')+'">'+ICON.trash+'</button>':'')+'</div>';
   const paint=()=>{const q=inp.value.trim();let h="";
-    if(!q){const R=all.filter(c=>c[5]===2),H=all.filter(c=>c[5]===1),C=all.filter(c=>!c[5]);
-      /* two of each at first; the heading turns its arrow and shows the rest */
-      const grp=(k,t,L)=>{if(!L.length)return "";const more=L.length>MP_FEW,on=open.has(k);
-        return '<div class="mp-g" data-g="'+k+'">'+(more?'<button class="mp-h mp-more" type="button" data-more="'+k+'" aria-expanded="'+on+'"><span>'+t+'</span>'+ICON.chev+'</button>':'<p class="mp-h">'+t+'</p>')+(more&&!on?L.slice(0,MP_FEW):L).map(row).join("")+'</div>'};
-      h=(R.length?'<div class="mp-g"><p class="mp-h">'+T('最近加的','Added lately')+'</p>'+R.map(row).join("")+'</div>':"")+grp("h",T('练过的','Done before'),H)+grp("c",T('常用','Common'),C)}
+    if(!q)h=parts.map(([p,t,L])=>{const l=L(),on=open===p;return l.length?'<div class="bwg" style="--pc:var(--p'+p+')"><button class="bwh" type="button" data-part="'+p+'" aria-expanded="'+on+'">'+PART_ICON[p]+'<span class="sp">'+t+'</span>'+ICON.chev+'</button>'+(on?'<div class="bwts">'+l.map(row).join("")+'</div>':'')+'</div>':""}).join("");
     else{const hits=all.map(c=>[Math.max(xMatch(q,nm(c)),mvAka(c[0])?xMatch(q,T(c[1],c[2])):0,LANG==="en"?0:xMatch(q,c[2])*.5)+(c[5]?20:0),c]).filter(x=>x[0]>25).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
       const exact=hits.some(c=>nm(c).toLowerCase()===q.toLowerCase());
-      h=hits.map(row).join("")+(exact?"":'<div class="mp-new"><span class="sp">+ 「'+esc(q)+'」</span><button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>')}
+      h=hits.map(c=>row(c,true)).join("")+(exact?"":'<div class="mp-new"><span class="sp">+ 「'+esc(q)+'」</span><button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>')}
     list.innerHTML=h};
   paint();inp.addEventListener("input",()=>{const c=nameCap(inp.value);if(c!==inp.value)inp.value=c;paint()});
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});
   m.addEventListener("click",e=>{if(e.target===m&&armed){close();return}
-    const mo=e.target.closest("[data-more]");if(mo){const k=mo.dataset.more,g=()=>list.querySelector('[data-g="'+k+'"]'),h0=g().offsetHeight,y=list.scrollTop;open.has(k)?open.delete(k):open.add(k);paint();list.scrollTop=y;growFrom(g(),h0);if(typeof SFX!=="undefined")SFX.tap();return}
+    const mo=e.target.closest("[data-part]");if(mo){const p=mo.dataset.part,y=mo.getBoundingClientRect().top;open=open===p?"":p;paint();
+      /* the group above folds away: the heading tapped stays under the finger */
+      list.scrollTop+=list.querySelector('[data-part="'+p+'"]').getBoundingClientRect().top-y;SFX.tap();return}
     const dl=e.target.closest("[data-del]");if(dl){const id=dl.dataset.del,g=state.settings;g.mvgone=mvGone().concat([id]);const i=all.findIndex(c=>c[0]===id);if(i>=0)all.splice(i,1);
       if(typeof lsSave==="function")lsSave();if(typeof SFX!=="undefined")SFX.tap();paint();return}
     const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;

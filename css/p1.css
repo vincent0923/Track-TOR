@@ -1475,7 +1475,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* playlists being read: tiles the size of the real ones, pulsing */
 .sp-grid .sp-skel .sp-cover{background:var(--sub);animation:aiPulse 1s ease-in-out infinite alternate}.sp-grid .sp-skel .sp-name{display:block;height:12px;width:70%;margin:8px auto 0;border-radius:8px;background:var(--sub);animation:aiPulse 1s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.sp-lyr.sync .ly-in p{transition:none;transform:none}}
-/* the move picker: a search box, then the list (practised, then common); typed names narrow it */
+/* the move picker: a search box, then the list by group; typed names narrow it */
 .mpick-mask .sheet{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:min(78dvh,620px)}
 /* pulled down to close: the handle takes a row of its own on top */
 .mpick-mask .sheet.pull{grid-template-rows:auto auto auto minmax(0,1fr)}
@@ -1483,12 +1483,6 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .mpick-mask .mp-list{display:block;gap:0;align-content:start}
 .mp-h{margin:8px 2px 2px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
 .mp-h:first-child{margin-top:0}
-.mp-g+.mp-g>.mp-h{margin-top:16px}
-/* a heading with more under it: the arrow opens the rest */
-.mp-more{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:0;padding:0 4px 0 2px;background:none;text-align:left}
-.mp-g+.mp-g>.mp-more,.mp-g:first-child>.mp-more{margin-top:4px}
-.mp-more svg{width:16px;height:16px;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
-.mp-more[aria-expanded="true"] svg{transform:rotate(180deg)}
 /* editing a move: its name with a disk key on top (lit once the name is another), the list to swap it for below */
 .mpick-mask .sheet.mp-ed{grid-template-rows:auto auto auto minmax(0,1fr)}
 .mp-nm .row{display:flex;align-items:center;gap:8px}
@@ -1497,13 +1491,14 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .mp-nm .row+.mp-h{margin-top:16px;margin-bottom:0}
 .mp-sv{flex:none}
 .mp-sv.on{background:var(--ac);color:var(--on-ac)}
-.mp-row{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 4px;border-bottom:1px solid var(--line);color:var(--ink);font-size:15px;font-weight:600;text-align:left;background:none}
-.mp-row:active{background:var(--sub)}
-/* a move the session or the day already has: a small tag after its name; picked, it gets one more set (js/p1day.js movePick) */
-.mp-row .mp-have{margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--sub);color:var(--muted);font-size:12px;font-weight:600;vertical-align:2px}
-.mp-rw{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
-.mp-rw .mp-row{border-bottom:0;flex:1;min-width:0}
-.mp-rw .mp-row .sp{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the moves lie in their groups like the training days' (css/parts/bowls.css) */
+.mp-row{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:44px;padding:8px 12px;border-radius:12px;background:var(--sub);color:var(--ink);font-size:15px;font-weight:600;text-align:left}
+.mp-row .sp{min-width:0;overflow-wrap:anywhere}
+.mp-rw{display:flex;align-items:center;gap:4px}
+.mp-list>.mp-rw{padding-bottom:4px}
+/* found by typing: the group it's from, in its colour */
+.mp-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;margin-left:-4px;border-radius:8px;background:color-mix(in srgb,var(--pc) 24%,var(--card))}
+.mp-ic svg{width:20px;height:20px}
 .mp-del{flex:none}
 /* a tile's title and figures stay on one line; anything too long ends in … instead of pushing the card wider */
 :is(.tile,.mcard) :is(.tl,.tv){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

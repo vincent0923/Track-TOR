@@ -1,7 +1,7 @@
 /* The training-day page (js/bowls.js): the moves by body part on the left, five bowls on the right (the one picked opens
    up, the rest scroll), and the questions before the next session. Colours are the theme's own; a bowl's rim is its day's colour (--kc), a body part's heading
    lies on its own (--pc) */
-.bwpg{--pdone:var(--good);--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
+.bwpg,.mpick-mask{--pdone:var(--good);--pown:var(--muted);--pchest:var(--kpush);--pback:var(--kpull);--pshoulder:var(--fourth);--parm:var(--fifth);--pcore:var(--bad);--pleg:var(--kthird)}
 .mask.pg.bwpg .form-body{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:0 var(--pgx) 56px}
 .bwtop{flex:none;display:flex;align-items:center;gap:8px;min-height:48px}
 .bwtop .btn.recsave{margin-left:auto}

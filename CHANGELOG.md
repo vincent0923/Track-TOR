@@ -23,6 +23,8 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
   **Training days**: a "Done lately" group with the moves of the last two weeks, and a move is seen flying into its bowl; the bowl picked opens up to show ten moves.
 - ‹ **设定页重做**：分成五组平卡片，每项右边直接看到当前值。
   **Settings redone**: five groups of flat cards, each row showing what it's set to.
+- ‹ **加动作、换动作的列表**改成和训练日页一样：练过的、自定义、按部位分组，每组一个颜色。
+  **Adding or swapping a move** lists them like the training days do: done lately, custom, then by body part, each in its colour.
 
 ### 修好 / Fixed
 - ‹ 换掉已经达成的目标不再扣 500 G，新目标的进步照样庆祝。 / Moving on from a goal you reached no longer costs its 500 G, and progress on the new one is celebrated.
