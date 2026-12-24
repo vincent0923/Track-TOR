@@ -18,7 +18,8 @@ import android.widget.RemoteViews
 import androidx.core.app.NotificationManagerCompat
 
 /* The music widget on the home screen, laid out like Apple Music's, fixed sizes: 4 × 2 (this), 4 × 1
-   (MusicWidgetMini), 4 × 4 with lyrics (MusicWidgetTall) and 4 × 2 that is mostly cover (MusicWidgetCover, buildCover). What the phone is playing (any app's media session, 薄g's own included), its cover in the widget's
+   (MusicWidgetMini), 4 × 4 with lyrics (MusicWidgetTall) 4 × 2 that is mostly cover (MusicWidgetCover, buildCover)
+   and 4 × 4 that is one big cover (MusicWidgetPoster, buildPoster). What the phone is playing (any app's media session, 薄g's own included), its cover in the widget's
    cover style, floating (Covers), previous / play-pause / next and the lyrics key, which puts the lyrics over other apps
    (LyricOverlay). Its colours follow the phone's light or dark by themselves; how see-through it is is set in its
    settings (the thin gear in the corner: WidgetSetup). Nothing
@@ -91,9 +92,9 @@ open class MusicWidget : AppWidgetProvider() {
             val mgr = AppWidgetManager.getInstance(ctx)
             val big = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidget::class.java)); val mini = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetMini::class.java))
             val tall = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetTall::class.java)); runCatching { WidgetLyrics.ids(ctx, tall) }
-            val cov = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetCover::class.java))
-            runCatching { WidgetKeep.schedule(ctx, big.isNotEmpty() || mini.isNotEmpty() || tall.isNotEmpty() || cov.isNotEmpty()) }.onFailure { fail(ctx, "keep", it) }
-            if (big.isEmpty() && mini.isEmpty() && tall.isEmpty() && cov.isEmpty()) return
+            val cov = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetCover::class.java)); val pos = mgr.getAppWidgetIds(ComponentName(ctx, MusicWidgetPoster::class.java))
+            runCatching { WidgetKeep.schedule(ctx, big.isNotEmpty() || mini.isNotEmpty() || tall.isNotEmpty() || cov.isNotEmpty() || pos.isNotEmpty()) }.onFailure { fail(ctx, "keep", it) }
+            if (big.isEmpty() && mini.isEmpty() && tall.isEmpty() && cov.isEmpty() && pos.isEmpty()) return
             val ok = granted(ctx); val all = if (ok) sessions(ctx) else emptyList()   /* asked of the phone once per redraw */
             val c = if (ok) Players.target(ctx, all) else null; val m = c?.metadata
             /* the music app it's for (playing, or the one play would start), in grey beside the song's name */
@@ -104,10 +105,10 @@ open class MusicWidget : AppWidgetProvider() {
             val art = m?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) }
             val on = c != null && playing(c); val sk = songKey(c)
             val k = listOf(ok, c?.packageName, pk, title, artist, on, art?.let { System.identityHashCode(it) }, Wg.style(ctx), Wg.md(ctx, sk), Wg.lysub(ctx),
-                ctx.getSharedPreferences("bgw", 0).all.hashCode(), ctx.resources.configuration.uiMode, big.size, mini.size, tall.size, cov.size).joinToString("|")
+                ctx.getSharedPreferences("bgw", 0).all.hashCode(), ctx.resources.configuration.uiMode, big.size, mini.size, tall.size, cov.size, pos.size).joinToString("|")
             if (!force && k == lastKey) return; lastKey = k
             val sq = art?.let { runCatching { val s = minOf(it.width, it.height); val b = Bitmap.createBitmap(it, (it.width - s) / 2, (it.height - s) / 2, s, s)
-                val top = if (cov.isEmpty()) 400 else 600; if (s > top) Bitmap.createScaledBitmap(b, top, top, true) else b }.getOrNull() }
+                val top = if (pos.isNotEmpty()) 900 else if (cov.isNotEmpty()) 600 else 400; if (s > top) Bitmap.createScaledBitmap(b, top, top, true) else b }.getOrNull() }
             val S = Song(ok, title, artist, sq, on, sk, pk)
             /* each size on its own: built, then put up; a failure is tried once more without the cover */
             fun put(ids: IntArray, make: (Song) -> RemoteViews) { if (ids.isEmpty()) return
@@ -118,6 +119,7 @@ open class MusicWidget : AppWidgetProvider() {
             put(tall) { s -> build(ctx, s, true, R.layout.widget_music_tall).also { v -> runCatching { WidgetLyrics.fill(ctx, v) }.onFailure { fail(ctx, "lines", it) } } }
             put(mini) { build(ctx, it, false) }
             for (id in cov) put(intArrayOf(id)) { buildCover(ctx, it, mgr.getAppWidgetOptions(id)) }
+            for (id in pos) put(intArrayOf(id)) { buildPoster(ctx, it, mgr.getAppWidgetOptions(id)) }
         }
         private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String, val app: String?)
 
@@ -144,12 +146,34 @@ open class MusicWidget : AppWidgetProvider() {
             v.setTextViewText(R.id.w_title, s.title?.takeIf { it.isNotBlank() } ?: ctx.getString(if (s.ok) R.string.w_none else R.string.app_name))
             v.setTextViewText(R.id.w_artist, if (!s.ok) ctx.getString(R.string.w_allow) else s.artist ?: "") }
 
+        /* a widget's size upright in dp: the narrow width, the tall height (dh when the launcher doesn't say, or says nonsense) */
+        private fun size(o: Bundle?, hs: IntRange, dh: Int) = (o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0).let { if (it in 200..700) it else 330 } to
+            (o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0).let { if (it in hs) it else dh }
+
+        /* one big cover: the plain one over the whole card while that cuts off no more than an eighth of it, anything else
+           whole, over the bar, on a card of its own colours */
+        private fun buildPoster(ctx: Context, s: Song, o: Bundle?): RemoteViews {
+            val d = minOf(ctx.resources.displayMetrics.density, 3f); val v = RemoteViews(ctx.packageName, R.layout.widget_music_poster)
+            val (w, h) = size(o, 200..700, 330); val look = Wg.coverLook(ctx); val st = Wg.style(ctx)
+            val full = s.art != null && st == "plain" && minOf(w, h) >= maxOf(w, h) * .875f
+            val (card, deep) = Covers.wash(s.art, w, h, 22f, look.ac, true)
+            v.setImageViewBitmap(R.id.w_bgimg, card); v.setInt(R.id.w_bgimg, "setImageAlpha", if (full) 0 else Wg.BG_ALPHA[Wg.bgA(ctx)])
+            v.setViewVisibility(R.id.w_full, if (full) android.view.View.VISIBLE else android.view.View.GONE); v.setViewVisibility(R.id.w_art, if (full) android.view.View.GONE else android.view.View.VISIBLE)
+            if (full) v.setImageViewBitmap(R.id.w_full, if (Build.VERSION.SDK_INT >= 31) s.art else Covers.round(s.art!!, w, h, 22f))
+            else { val px = (minOf(w - 8, h - 78) * d).toInt().coerceIn(200, 800)
+                v.setImageViewBitmap(R.id.w_art, runCatching { Covers.draw(ctx, st, s.art, px, true, s.playing, Wg.md(ctx, s.key), s.key, look) }
+                    .getOrElse { fail(ctx, "cover", it); Covers.draw(ctx, "plain", null, 400, true, s.playing, null, s.key, look) }) }
+            words(ctx, v, s); wire(ctx, v, s, true)
+            v.setViewVisibility(R.id.w_ly_top, if (full) android.view.View.VISIBLE else android.view.View.GONE); v.setViewVisibility(R.id.w_ly_low, if (full) android.view.View.GONE else android.view.View.VISIBLE)
+            v.setOnClickPendingIntent(R.id.w_lyric2, tap(ctx, "lyric")); v.setInt(R.id.w_lyric2, "setImageAlpha", if (Wg.lysub(ctx) == true) 255 else 120)
+            v.setInt(R.id.w_band, "setColorFilter", deep); v.setInt(R.id.w_band, "setImageAlpha", 224)
+            v.setInt(R.id.w_toggle, "setColorFilter", deep); v.setInt(R.id.w_lyric, "setImageAlpha", if (Wg.lysub(ctx) == true) 255 else 120)
+            return v }
+
         /* the one that is mostly cover: the cover as tall as the widget, on a card of its own colours (Covers.edge, wash) */
         private fun buildCover(ctx: Context, s: Song, o: Bundle?): RemoteViews {
             val d = minOf(ctx.resources.displayMetrics.density, 3f); val v = RemoteViews(ctx.packageName, R.layout.widget_music_cover)
-            /* its size upright: the narrow width, the tall height */
-            val w = (o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0).let { if (it in 200..700) it else 330 }
-            val h = (o?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0).let { if (it in 100..320) it else 156 }
+            val (w, h) = size(o, 100..320, 156)
             val look = Wg.coverLook(ctx); val st = Wg.style(ctx); val rad = 22 * d
             val (card, deep) = Covers.wash(s.art, (w * d).toInt(), (h * d).toInt(), rad, look.ac)
             v.setImageViewBitmap(R.id.w_bgimg, card); v.setInt(R.id.w_bgimg, "setImageAlpha", Wg.BG_ALPHA[Wg.bgA(ctx)])
@@ -201,6 +225,9 @@ class MusicWidgetTall : MusicWidget()
 
 /* the 4 × 2 music widget that is mostly cover (MusicWidget.buildCover) */
 class MusicWidgetCover : MusicWidget()
+
+/* the 4 × 4 music widget that is one big cover (MusicWidget.buildPoster) */
+class MusicWidgetPoster : MusicWidget()
 
 /* the 4 × 1 music widget: the same as the 4 × 2 one, drawn small (MusicWidget.render draws both) */
 class MusicWidgetMini : MusicWidget()

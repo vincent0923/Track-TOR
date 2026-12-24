@@ -57,9 +57,14 @@ object Covers {
         cv.drawRect(S - 1, 0f, S + sh, S, Paint().apply { shader = LinearGradient(S, 0f, S + sh, 0f, intArrayOf(0x59000000, 0x1F000000, 0), floatArrayOf(0f, .4f, 1f), Shader.TileMode.CLAMP) })
         cv.save(); cv.clipPath(p); fill(cv, art, RectF(0f, 0f, S, S), look.ac); cv.restore(); return out }
 
+    /* a cover cut to a w × h card (dp) with round corners of its own: before Android 12 a widget can't clip its own */
+    fun round(art: Bitmap, w: Int, h: Int, rad: Float): Bitmap { val k = 2f; val out = Bitmap.createBitmap((w * k).toInt(), (h * k).toInt(), Bitmap.Config.ARGB_8888)
+        fill(Canvas(out), art, RectF(0f, 0f, w * k, h * k), 0, rad * k); return out }
+
     /* the cover widget's card: the cover's own colours washed out, mirrored so they go on from its right edge, every spot
-       darkened until white words read on it (luminance at most .1). Also gives its deepest colour, for the play key */
-    fun wash(art: Bitmap?, w: Int, h: Int, rad: Float, ac: Int): Pair<Bitmap, Int> {
+       darkened until white words read on it (luminance at most .1). Also gives its deepest colour, for the play key and the poster's bar.
+       whole: over the whole card (MusicWidgetPoster), not only from the cover's right edge on */
+    fun wash(art: Bitmap?, w: Int, h: Int, rad: Float, ac: Int, whole: Boolean = false): Pair<Bitmap, Int> {
         val n = 7; val src = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888); val c0 = Canvas(src)
         if (art != null) { var b: Bitmap = art; while (b.width > n * 4) b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
             c0.drawBitmap(b, null, RectF(0f, 0f, n.toFloat(), n.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG)) } else c0.drawColor(ac)
@@ -71,7 +76,7 @@ object Covers {
         val av = Color.rgb(rr / (n * n), gg / (n * n), bb / (n * n)); for (i in g.indices) g[i] = mix(g[i], av, .5f); val t = Bitmap.createBitmap(g, n, n, Bitmap.Config.ARGB_8888)
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         val soft = Bitmap.createScaledBitmap(Bitmap.createScaledBitmap(t, 28, 28, true), 112, 112, true)
-        val sh = BitmapShader(soft, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); val at = minOf(h.toFloat(), w * .5f)
+        val sh = BitmapShader(soft, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); val at = if (whole) 0f else minOf(h.toFloat(), w * .5f)
         sh.setLocalMatrix(Matrix().apply { setScale((w - at) / 112f, h / 112f); postTranslate(at, 0f) }); p.shader = sh
         Canvas(out).drawRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), rad, rad, p); return out to mix(av, Color.BLACK, .35f) }
 
