@@ -21,12 +21,10 @@ for(const id of ids){const it=items[id];
 /* ids the code asks for, written out as infoHtml("…") / infoText("…") / a ternary of them, and "why."+key */
 for(const f of fs.readdirSync(path.join(ROOT,"js")).filter(f=>f.endsWith(".js")&&f!=="infodata.js")){
   const s=fs.readFileSync(path.join(ROOT,"js",f),"utf8");
-  for(const m of s.matchAll(/info(?:Html|Text|Flow)\(([^)]*)\)/g))for(const q of m[1].matchAll(/(?<!=)"([a-z][\w.]*)"/g))
+  for(const m of s.matchAll(/info(?:Html|Text)\(([^)]*)\)/g))for(const q of m[1].matchAll(/(?<!=)"([a-z][\w.]*)"/g))
     if(!q[1].endsWith(".")&&!items[q[1]])bad.push(f+" asks for "+q[1]+", which js/infodata.js doesn't have")}
-/* the Markdown of one text; a flow chart (js/info.js infoFlow) is a list of its steps and branches */
-const md=bs=>{let n=0;const flow=bs.some(b=>/^[=!+] /.test(b));return bs.map(b=>{
-  if(flow&&/^[=!+-] /.test(b)){const k=b.slice(2).replace(/^\*\*(.+?)\*\*/,"**$1**：").split(" | ");return k[1]?"  - "+k[0]+" → "+k[1]:"- "+k[0]}
-  if(b.startsWith("- "))return (++n)+". "+b.slice(2);n=0;
+/* the Markdown of one text */
+const md=bs=>{let n=0;return bs.map(b=>{if(b.startsWith("- "))return (++n)+". "+b.slice(2);n=0;
   if(b.startsWith("> "))return "> "+b.slice(2);if(b.startsWith("~ "))return "*"+b.slice(2)+"*";
   const m=/^\*\*(.+?)\*\*([\s\S]*)$/.exec(b);return m?"**"+m[1]+"**"+(m[2]?"："+m[2]:""):b}).join("\n\n").replace(/\n\n(?=\d+\. )/g,"\n").replace(/^(\d+\. .*)\n(?!\d)/gm,"$1\n\n")};
 const anchor=id=>"i-"+id.replace(/\./g,"-");

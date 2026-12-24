@@ -38,9 +38,8 @@ function chRows(c){const o=c.from,n=c.to,row=(l,a,b)=>'<div class="row'+(a===b?'
   if(!n)return row(T("这次","This time"),null,T("去掉","Left out"));
   return row(T("组数","Sets"),x&&x.s,n.s)+row(n.u?T("每组时间","Time a set"):T("每组个数","Reps a set"),x&&(x.t===n.t?amt(n):String(x.t)),amt(n))
     +(n.tp||x&&x.tp?row(T("速度","Speed"),x&&(x.tp?T("慢速","Slow"):T("正常","Normal")),n.tp?T("慢速","Slow"):T("正常","Normal")):'')}
-function planBody(m){const L=m.L||[];return '<p>'+T('还没练的'+(L.length>1?'这几次':'这一次')+'，照你最近的记录调整了：','Not done yet, adjusted from your latest records:')+'</p>'
-  +L.map(x=>'<p><b>'+LAB(x)+'</b></p>'+x.ch.map(c=>{const wz=c.to?c.to.wz:c.wz,we=c.to?c.to.we:c.we;return '<div class="card lch"><b>'+esc(T(c.z,c.e))+'</b><div class="setlist">'+chRows(c)+'</div>'
-    +(wz||we?'<p class="muted">'+esc(T(wz,we))+'</p>':'')+'</div>'}).join('')).join('')}
+function planBody(m){return (m.L||[]).map(x=>'<p>'+T('根据最近训练记录，下次“'+LAB(x)+'”内容已作以下调整：','From your latest training, the next “'+LAB(x)+'” has been adjusted:')+'</p>'
+  +x.ch.map(c=>'<div class="card lch"><b>'+esc(T(c.z,c.e))+'</b><div class="setlist">'+chRows(c)+'</div></div>').join('')).join('')}
 function body(m){if(KX(m))return KX(m).body(m);if(m.k==="plan")return planBody(m);if(m.k!=="stale")return "";const name=LAB({kind:m.kind,day:m.day}),o=dateObj(m.d),md=(o.getMonth()+1)+"."+o.getDate(),
     mdEn=MON_EN[o.getMonth()]+" "+o.getDate(),rel=dayLabel(m.d),when=rel===md?md:rel+"（"+md+"）",whenEn=rel===md?mdEn:rel+" ("+mdEn+")";
   return '<p>'+T(when+'你没有练完'+name+'，但记录不会丢：练过的 '+m.n+' 组都记下了，算作 '+md+' 的加练。',whenEn+" you didn't finish "+name+", but nothing is lost: the "+m.n+" set"+(m.n>1?"s":"")+" you did are saved as extra practice on "+mdEn+".")+'</p>'

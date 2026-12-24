@@ -285,7 +285,7 @@ function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i class="gflip"
 function heroCard(p,lock,cnt,at){const asks=!lock&&typeof engAsks==="function"?engAsks(p.kind).length:0,bare=!p.ex.length,sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
   return '<section class="dark hero hcard'+(heroOpen?' open':'')+(lock?' locked':'')+'" style="--kc:var(--'+p.kind+')"><i class="glowring"></i>'
     /* top right: the ✨ explanation (before it is started, or on a locked one) and the start key */
-    +'<div class="htop">'+(asks&&!dn?'<button class="hwhy hask" data-act="hask" data-k="'+p.kind+'" aria-label="'+T('有 '+asks+' 个建议等你定',asks+' suggestions to decide')+'">'+ICON.ai+'<b class="n">'+asks+'</b></button>':p.kind==="free"?'':lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('为什么这样练','Why this plan')+'">'+ICON.info+'</button>':'')+(lock?''
+    +'<div class="htop">'+(asks&&!dn?'<button class="hwhy hask" data-act="hask" data-k="'+p.kind+'" aria-label="'+T('有 '+asks+' 个建议等你定',asks+' suggestions to decide')+'">'+ICON.ai+'<b class="n">'+asks+'</b></button>':p.kind==="free"?'':lock||!dn?'<button class="hwhy" data-act="why" data-k="'+p.kind+'" aria-label="'+T('引擎怎么想','How the engine thinks')+'">'+ICON.info+'</button>':'')+(lock?''
       :(dn||p.kind==="free"&&!bare?'<button class="mini hreset" data-act="hreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')
       +'<button class="hgo" data-act="start" data-hold data-sid="'+p.sid+'" aria-label="'+(dn?T('按住接着练','Hold to carry on'):T('按住开练','Hold to start'))+'">'+ICON.play+(dn?'<span>'+dn+'/'+tot+'</span>':'<i class="hgo-db" aria-hidden="true">'+ICON.dumbbell+'</i>')+'</button>')+'</div>'
     +'<div class="hhead"'+(cnt>1?' data-act="hflip" role="button" tabindex="0" aria-label="'+T('下一天','Next day')+'"':' data-act="hopen"')+'><p class="eyebrow">'+(lock?ICON.lock+T('待解锁','Locked'):engFree()?T('按你最近练的建议','From your recent training'):T('可练','Ready'))
@@ -388,9 +388,8 @@ function renderTrainView(){heroCloseStale();const v=$("#v-train");v.innerHTML=fr
 /* what the engine planned: the next session of a kind (or of each kind), each exercise with its reason */
 /* ✨ on the card: one line on where the suggestion comes from, and the reasoning behind "i" (the sessions themselves are the deck) */
 function planSheet(){
-  openSheet('<div class="sh-h"><h3>'+T('为什么这样练','Why this plan')+'</h3></div>'
-    +'<div class="planlead"><p class="muted">'+T('照上次的练法；要改什么，先问你。','The same as last time; anything to change, you are asked first.')+'</p><button class="mini more" data-act="theory" aria-expanded="false" aria-label="'+T('依据','The reasoning')+'">'+ICON.chev+'</button></div>'
-    +'<div class="theory" hidden>'+infoHtml("days")+infoHtml("plan")+'</div>'+infoFlow("engine"))}
+  openSheet('<div class="sh-h"><h3>'+T('引擎怎么想','How the engine thinks')+'</h3></div>'
+    +engFlow())}
 /* the note that what lies ahead changed, read in a glance: one big sign and one short line. Done well, the next
    session steps up; struggled, it eases off and holds steady. The reasons stay behind ✨ on the card; tap to close,
    it goes by itself after a few seconds */

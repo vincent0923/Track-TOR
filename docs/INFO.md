@@ -3,7 +3,7 @@
 薄g 里每个「i」背后的文字。原文只在 `js/infodata.js`，这一页由 `tools/info-register.mjs` 从它生成，不要手改。
 改那个文件推到 `main`，App 打开几秒后自己换上新文字，不用出包（`js/info.js`）。`{名字}` 是 App 当场填的数。
 
-共 31 条（科普 12、操作说明 17、声明 2），110 个标签。
+共 30 条（科普 12、操作说明 16、声明 2），107 个标签。
 
 ## 标签
 
@@ -18,13 +18,12 @@
 - **#密码**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)、[cloud.setup.fb](#i-cloud-setup-fb)
 - **#体重**：[why.wt](#i-why-wt)、[eta](#i-eta)、[coros](#i-coros)、[hc](#i-hc)
 - **#同步**：[table](#i-table)、[coros](#i-coros)、[strava](#i-strava)、[hc](#i-hc)
-- **#训练**：[engine](#i-engine)、[days](#i-days)、[plan](#i-plan)、[few](#i-few)
 - **#HRV**：[why.hrv](#i-why-hrv)、[coros](#i-coros)、[hc](#i-hc)、[hrvlow](#i-hrvlow)
 - **#蛋白质**：[why.wt](#i-why-wt)、[why.prot](#i-why-prot)、[protein](#i-protein)
 - **#静息心率**：[why.rhr](#i-why-rhr)、[coros](#i-coros)、[hc](#i-hc)
+- **#训练**：[engine](#i-engine)、[plan](#i-plan)、[few](#i-few)
 - **#隐私备份**：[cloud.priv](#i-cloud-priv)、[cloud.pin.new](#i-cloud-pin-new)、[cloud.pin.same](#i-cloud-pin-same)
 - **#增肌**：[why.prot](#i-why-prot)、[plan](#i-plan)、[protein](#i-protein)
-- **#AI**：[days](#i-days)、[report](#i-report)、[aifmt](#i-aifmt)
 - **#Firebase**：[cloud.pin.same](#i-cloud-pin-same)、[cloud.fb](#i-cloud-fb)、[cloud.setup.fb](#i-cloud-setup-fb)
 - **#备份**：[report](#i-report)、[backup](#i-backup)
 - **#步数**：[coros](#i-coros)、[hc](#i-hc)
@@ -53,8 +52,8 @@
 - **#隐私**：[table](#i-table)、[cloud.setup](#i-cloud-setup)
 - **#有氧**：[why.hrv](#i-why-hrv)、[why.rhr](#i-why-rhr)
 - **#自动备份**：[cloud.gd](#i-cloud-gd)、[cloud.fb](#i-cloud-fb)
-- **#自适应引擎**：[engine](#i-engine)、[days](#i-days)
 - **#组数**：[engine](#i-engine)、[plan](#i-plan)
+- **#AI**：[report](#i-report)、[aifmt](#i-aifmt)
 - **#Google Drive**：[cloud.gd](#i-cloud-gd)、[cloud.setup](#i-cloud-setup)
 - **#Health Connect**：[hc](#i-hc)、[cloud.priv](#i-cloud-priv)
 - **#Strava**：[strava](#i-strava)、[cloud.priv](#i-cloud-priv)
@@ -75,7 +74,6 @@
 - **#功率计**：[watchcal](#i-watchcal)
 - **#光照**：[why.sleep](#i-why-sleep)
 - **#记账**：[aifmt](#i-aifmt)
-- **#建议**：[days](#i-days)
 - **#健走**：[watchcal](#i-watchcal)
 - **#教练**：[report](#i-report)
 - **#咖啡因**：[why.sleep](#i-why-sleep)
@@ -102,7 +100,6 @@
 - **#心肺**：[why.rhr](#i-why-rhr)
 - **#新手**：[few](#i-few)
 - **#训练强度**：[hrvlow](#i-hrvlow)
-- **#训练日**：[days](#i-days)
 - **#压力**：[why.hrv](#i-why-hrv)
 - **#腰高比**：[why.waist](#i-why-waist)
 - **#腰围**：[why.waist](#i-why-waist)
@@ -110,7 +107,7 @@
 - **#运动**：[strava](#i-strava)
 - **#重量**：[plan](#i-plan)
 - **#主屏幕**：[icons](#i-icons)
-- **#自由练**：[days](#i-days)
+- **#自适应引擎**：[engine](#i-engine)
 - **#作息**：[why.sleep](#i-why-sleep)
 - **#App 图标**：[icons](#i-icons)
 - **#G**：[icons](#i-icons)
@@ -427,77 +424,37 @@ In healthy people, studies have found no harm from eating this much long term; i
 <a id="i-engine"></a>
 ### engine
 
-位置：训练页 › 训练卡 i、设定 › 训练日 › i（流程图和依据）
+位置：训练页 › 训练卡 i、设定 › 训练日 › i（流程图下面的箭头）
 
 标签：#训练 #自适应引擎 #渐进超负荷 #留余力 #减量 #次数 #组数
 
-- **练完一次，看打勾的组**：每个动作单独看最近 2 次；最好成绩看近 90 天，加练和手记的也算。
+**为什么要加**：一直练一样的，身体习惯了就不长了。多做几个或加点重量，练八周肌肉都会长（Plotkin 等 2022）。
 
-- **先照旧**：下一次等于上一次；你多做了几组，就照多的排。
+**为什么不顶着最好成绩排**：最好能做 10 个，不等于每组都能 10 个。越往后越没力气，歇够 3–5 分钟，从第三组起也会少（Senna 等 2011）。留 1–2 个不做，八周下来肌肉长得差不多（Refalo 等 2024）。所以 2 组排最好成绩的 85%，3 组 80%，4 组 75%，5 组起 70%。
 
-- **再查峰值**：目标到了你的最好成绩（或差得很远），上次又没有每组都做到：每组自动降到最好成绩的 85%（2 组）、80%（3 组）、75%（4 组）、70%（5 组起），并写信告诉你。
+**为什么有时要等两次**：一次做得好或不好，可能只是昨晚睡得怎样。要加到最好成绩以上、换更难的、或者减量，都看连着两次。这是借了美国运动医学会的做法：连着两次都超过目标，才加重（2009）。
 
-- **然后看表现，有建议才亮 ✨**：从上往下，符合哪条就用哪条。
+**为什么要减**：累了硬撑没有好处，少练一点，缓过来再加。教练们也这样安排（Bell 等 2023）。好几个动作连着两次都吃力，它会问你要不要把组数减到六成；一个动作连着两次都没练，会问你要不要拿掉。
 
-  - 连着 2 次没做它 → 问要不要拿掉
+**它看什么**：只看你打了勾的组，最近两次。最好成绩看最近 90 天，加练和自己记的也算。把训练日的 AI 关掉，它就什么都不问、也不改。
 
-  - 连着 2 次，都有两个以上动作没达标 → 问要不要把组数减到六成
-
-  - 连着 2 次每组都到上限 → 问加重、放慢、加一组，或换更难的
-
-  - 上次每组都做到 → 问加个数、加一组、放慢或加重；要加到最好成绩或更高，得连着 2 次都做到
-
-  - 连着 2 次没达标 → 问少一点、少一组、减重，或恢复正常速度
-
-  - 都不是 → 不问，照上次练
-
-- **你点了才改**：取消的照旧。AI 关着的训练日什么都不问，也不会自动降。
-
-**为什么一点点加**：肌肉会适应，练得一直一样就慢慢不长了，所以要比上次多一点。这叫渐进超负荷。多做几个和加重量，八周下来肌肉都长（Plotkin 等 2022），所以引擎几种都给你选。
-
-**为什么每组比最好成绩少**：一组接一组，能做的个数会往下掉，歇 3–5 分钟也一样，大约从第三组开始掉（Senna 等 2011）。也不用每组都练到做不动：留 1–2 个和做到力竭，八周肌肉长得差不多（Refalo 等 2024）；美国运动医学会 2026 年的立场声明也说，不必练到力竭。
-
-**为什么要看两次**：一次好坏可能只是没睡好。美国运动医学会 2009 年的建议是：连着两次都比目标多做 1–2 个，再加 2–10% 的重量。App 借用了「连着两次」这个想法。
-
-**为什么没达标就减**：练得累积了疲劳，减几组、缓一缓，再接着练，教练们普遍这样安排，叫减量（Bell 等 2023）。
-
-**哪些是 App 自己定的**：85% 到 70% 这几个比例、六成的组数、每次加 1 个，研究没有给出准确的数，是照上面的方向取的。美国运动医学会也说，该留几个余力，现在的证据还定不出来。觉得太轻或太重，直接改数就好，引擎会从你做到的接着排。
+**哪些是 App 自己定的**：85% 到 70%、六成、每次加 1 个，这几个数研究没有给出准确答案，是我们照研究的方向定的（美国运动医学会 2026 年也说，该留几个还定不出来）。不合适就直接改，它会接着你做到的来。
 
 > 出处：美国运动医学会立场声明《健康成人力量训练的进阶模式》（Medicine & Science in Sports & Exercise，2009）；美国运动医学会立场声明《健康成人的力量训练处方：综述的综述》（Medicine & Science in Sports & Exercise，2026）；Plotkin 等《不加负荷的渐进超负荷？》（PeerJ，2022）；Senna 等《组间休息长短对多关节和单关节动作表现的影响》（Journal of Strength and Conditioning Research，2011）；Refalo 等《练到力竭或留有余力，八周肌肉增长相近》（Journal of Sports Sciences，2024）；Bell 等《把减量周期融入力量和健美训练》国际德尔菲共识（Sports Medicine – Open，2023）
 
 <details><summary>English</summary>
 
-- **A session done: the sets you ticked**：Each move on its own, its last 2 sessions; your best is from the last 90 days, extras and hand-logged ones too.
+**Why add**：Do the same thing forever and your body stops growing. A few more reps or a little more weight both build muscle over eight weeks (Plotkin et al., 2022).
 
-- **First, the same again**：Next time is the last time; if you did more sets, those count.
+**Why not your best every time**：A best of 10 isn't 10 in every set. You tire: even after 3–5 minutes' rest, reps drop from about the third set (Senna et al., 2011). Leaving 1–2 undone built about the same muscle over eight weeks (Refalo et al., 2024). So 2 sets go at 85% of your best, 3 at 80%, 4 at 75%, 5 or more at 70%.
 
-- **Then your best**：When the goal is at your best (or far off) and not every set made it: each set comes down to 85% of your best (2 sets), 80% (3), 75% (4) or 70% (5 or more), and a letter tells you.
+**Why it sometimes waits for two**：One good or bad day may just be last night's sleep. Going past your best, moving to something harder and easing off all take two sessions in a row. That's borrowed from the ACSM, which adds weight only after two sessions above the target (2009).
 
-- **Then how it went; ✨ lights up if there is something to ask**：From the top, the first that fits.
+**Why ease off**：Pushing on when you're worn out doesn't help. Do less, recover, then add again; coaches plan it this way too (Bell et al., 2023). When several moves are hard two times in a row it asks about cutting to 60% of the sets; a move not done twice in a row, whether to take it out.
 
-  - Not done 2 times in a row → Asks whether to take it out
+**What it looks at**：Only the sets you ticked, in the last two sessions. Your best is from the last 90 days, extras and hand-logged ones too. Turn AI off for a training day and it asks nothing and changes nothing.
 
-  - Two or more moves short, 2 times in a row → Asks whether to cut to 60% of the sets
-
-  - Every set at the top, 2 times in a row → Asks: heavier, slower, a set more, or a harder move
-
-  - Every set done last time → Asks: more reps, a set more, slower or heavier; reaching your best or past it takes 2 full sessions in a row
-
-  - Short 2 times in a row → Asks: a little less, a set less, lighter, or normal speed
-
-  - None of these → No question, the same again
-
-- **Only what you pick changes**：The rest stays. A day with AI off asks nothing and lowers nothing.
-
-**Why a little more each time**：Muscle adapts, so the same work forever stops building it. That's progressive overload. Adding reps and adding weight both built muscle over eight weeks (Plotkin et al., 2022), so the engine offers several ways.
-
-**Why each set is below your best**：Reps fall from set to set; even with 3–5 minutes' rest they drop from about the third (Senna et al., 2011). Nor does every set have to go to failure: stopping 1–2 short built about the same muscle over eight weeks (Refalo et al., 2024), and the American College of Sports Medicine's 2026 position stand says failure isn't needed.
-
-**Why it waits for two sessions**：One good or bad day may just be sleep. The ACSM's 2009 advice is to add 2–10% load after beating the target by 1–2 reps in two sessions in a row. The app borrows the two in a row.
-
-**Why it eases off**：Fatigue builds up; a few sets fewer lets it clear before you go on. Coaches widely plan this and call it a deload (Bell et al., 2023).
-
-**What the app decided itself**：The 85% to 70% shares, 60% of the sets and one rep at a time: no study gives exact figures, so these follow the direction above. The ACSM too says the evidence can't yet set how many reps to leave. If it feels too light or too hard, just change the numbers; the engine carries on from what you do.
+**What the app decided itself**：85% to 70%, 60%, one rep at a time: research gives no exact figures, so we set them in the direction it points (the ACSM said in 2026 that how many to leave can't be pinned down yet). If they don't suit you, just change them; it carries on from what you do.
 
 > Sources: ACSM position stand, "Progression models in resistance training for healthy adults" (Medicine & Science in Sports & Exercise, 2009); ACSM position stand, "Resistance training prescription for muscle function, hypertrophy, and physical performance in healthy adults: an overview of reviews" (Medicine & Science in Sports & Exercise, 2026); Plotkin et al., "Progressive overload without progressing load?" (PeerJ, 2022); Senna et al., rest interval length and exercise performance (Journal of Strength and Conditioning Research, 2011); Refalo et al., similar hypertrophy to failure or with repetitions in reserve (Journal of Sports Sciences, 2024); Bell et al., deloading Delphi consensus (Sports Medicine – Open, 2023)
 
@@ -693,33 +650,6 @@ HRV (heart rate variability) is the small variation between heartbeats. A night'
 ## 操作说明
 
 App 怎么用、数据怎么走，以 App 现在的设计为准，App 改了就跟着改。
-
-<a id="i-days"></a>
-### days
-
-位置：训练页 › 训练卡 i、训练日 › AI
-
-标签：#训练 #训练日 #AI #自适应引擎 #自由练 #建议
-
-**下一次**：每个训练日接着上次的练法排，组数、次数、重量和速度都不会自己变。只有一种例外：AI 开着时，每组的数排到了你的最好成绩、上次又没有每组都做到，会自动降到留有余力的数，并写信告诉你。
-
-**AI 开着**：练完以后按最近两次的表现想好可以怎么改（加个数、加一组、放慢、加重，或者减量），开练前问你，你点了才改；取消掉的就照旧。
-
-**AI 关着**：下一次跟上次练的一样，什么都不问。
-
-**自由练**：一直在训练卡的最后一张，想练什么就加什么；练完可以只存成模板，或变成一个训练日。
-
-<details><summary>English</summary>
-
-**Next time**：Each training day carries on from its last session; sets, reps, weight and speed never change by themselves. One exception, with AI on: a number at your best that you didn't manage in every set comes down to leave some in reserve, and a letter tells you.
-
-**AI on**：From your last two sessions it works out what could change (more reps, a set more, slower, heavier, or easing off) and asks before you start; only what you pick changes, the rest stays.
-
-**AI off**：The next session is the same as the last, with no questions.
-
-**Free training**：Always the last training card: add whatever you like. Afterwards keep it as a template, or make it a training day.
-
-</details>
 
 <a id="i-icons"></a>
 ### icons

@@ -275,11 +275,6 @@ function engPlanAll(){const pid=()=>{const p=state.settings.plan;return typeof p
       A.ex.forEach(o=>{if(B.ex.some(e=>e.id===o.id)||B.ex.some((e,i)=>A.ex[i]===o))return;const sk=engSkipped(engRef(B.kind),o.id);
         ch.push({z:o.z,e:o.e,from:o,wz:sk?"最近两次都没做，先拿掉":"",we:sk?"Skipped the last two times; left out for now":""})});
       if(ch.length)L.push({kind:B.kind,day:B.day,ch})});
-    /* a change with no reason of the engine's own is last time's result carried over: the letter says what was done then */
-    L.forEach(x=>{const l=engRef(x.kind).pop(),dn=l&&dayName(l.kind);if(l)x.ch.forEach(c=>{const g=c.to&&!c.to.wz&&engResult(l,c.to.id);if(!g||g.got.length!==c.to.s)return;
-      const n=g.got.length,v=setsTxt(g.got,c.to.u?"秒":"个"),same=g.got.every(y=>y===g.got[0]);
-      c.to.wz="上次（"+dn.zh+" D"+l.day+"）你做了 "+n+" 组，"+(same?"每组 "+g.got[0]+(c.to.u?" 秒":" 个"):"分别是 "+v+(c.to.u?" 秒":" 个"))+"，下次就从这里接着练";
-      c.to.we="Last time you did "+n+(n>1?" sets":" set")+(same?" of "+g.got[0]+(c.to.u?" s":""):": "+v+(c.to.u?" s":""))+", so the next one carries on from there"})});
     if(L.length)inboxAdd({id:"plan:"+Date.now(),k:"plan",L})}
   return r}
 /* the days not yet started, as the letter needs them: names and reasons in both languages, the figures bare */

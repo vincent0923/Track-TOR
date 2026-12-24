@@ -26,7 +26,7 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   let id=pl&&pl.days&&!free?pl.id:"custom";
   if(groups){const ms=knownMoves().filter(m=>m.unit!=="分钟");groups.forEach((g,i)=>{if(B[i])B[i].ex=ms.filter(m=>g.includes(freeGroup(m.id))).map(entry)})}
   let sel=Math.max(0,B.findIndex(b=>!b.ex.length));if(sel<0||B.some(b=>b.ex.length))sel=0;
-  const S=p1Sheet(T("训练日","Training days"),'<div class="bwtop"><button class="chip" type="button" data-tp>'+ICON.template+T("模板","Templates")+'</button><button class="mini" type="button" data-eng aria-label="'+T("引擎怎么排","How the engine plans")+'">'+ICON.info+'</button><button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button></div>'
+  const S=p1Sheet(T("训练日","Training days"),'<div class="bwtop"><button class="chip" type="button" data-tp>'+ICON.template+T("模板","Templates")+'</button><button class="mini" type="button" data-eng aria-label="'+T("引擎怎么想","How the engine thinks")+'">'+ICON.info+'</button><button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE_ICON+'</button></div>'
     +'<div class="bwgrid" data-noswipe><div class="bwlib"></div><div class="bwcol"><button class="bwsc up" type="button" data-sc="-1" aria-label="'+T("往上","Up")+'">'+ICON.chev+'</button><div class="bwbowls"></div><button class="bwsc" type="button" data-sc="1" aria-label="'+T("往下","Down")+'">'+ICON.chev+'</button></div></div>','<span></span>');
   S.m.classList.add("bwpg");const lib=S.q(".bwlib"),bow=S.q(".bwbowls"),grid=S.q(".bwgrid");
   const known=new Map(knownMoves().map(m=>[m.id,m])),gone=mvGone(),own=[...known.values()].filter(m=>!MOVE_OF[m.id]&&m.id!=="stretch"&&!gone.includes(m.id)).map(m=>({id:m.id,name:clean(m),en:(m.en||clean(m)).replace(/\s*\(.*\)/,""),unit:m.unit}));
@@ -114,7 +114,7 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);if(i!==sel){pick(i);SFX.tap();return}settle();const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
     if((b=c("data-b"))){pick(+b.dataset.b);SFX.tap();return}
     if(c("data-tp")){tplPick();return}
-    if(c("data-eng")){SFX.tap();p1Sheet(T("引擎怎么排","How the engine plans"),infoFlow("engine"),'<span></span>');return}
+    if(c("data-eng")){SFX.tap();p1Sheet(T("引擎怎么想","How the engine thinks"),engFlow(),'<span></span>');return}
     if(c("data-ok"))save()});
   function nameEdit(i){const b=B[i],D=p1Sheet(dn(i),'<label class="flabel">'+T("名字","Name")+'<input data-bn maxlength="12" value="'+esc(b.zh||b.en?dn(i):"")+'" placeholder="'+esc(T(dayLetter(i)+" 日","Day "+dayLetter(i)))+'"></label>',
       b.ex.length?'<button class="btn ghost recsave" type="button" data-hold data-emp aria-label="'+T("倒空（长按）","Empty it (hold)")+'">'+ICON.trash+'</button>':'<span></span>');
