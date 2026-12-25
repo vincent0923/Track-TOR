@@ -16,7 +16,7 @@ object MdPick {
     /* one disc a line: "id": {"neu": 0, "h": 226, …} */
     fun parse(js: String): Map<String, Shell> { val out = LinkedHashMap<String, Shell>()
         val body = js.substringAfter("const MD_SHELLS = {", "").substringBefore("\n};")
-        for (m in Regex("\"(\\w+)\":\\s*\\{([^}]*)\\}").findAll(body)) {
+        for (m in Regex("\"([\\w-]+)\":\\s*\\{([^}]*)\\}").findAll(body)) {
             val v = Regex("\"(\\w+)\":\\s*([\\d.]+)").findAll(m.groupValues[2]).associate { it.groupValues[1] to it.groupValues[2].toDouble() }
             out[m.groupValues[1]] = Shell((v["neu"] ?: 0.0) > 0, (v["bw"] ?: 0.0) > 0, v["h"] ?: 0.0, v["l"] ?: 0.0, v["s"] ?: 0.0, (v["light"] ?: 0.0).toInt()) }
         return out }

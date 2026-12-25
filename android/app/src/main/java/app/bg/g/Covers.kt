@@ -84,7 +84,7 @@ object Covers {
                 asset(ctx, "img/mdflow/$id.webp")?.let { b -> val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
                     val sh = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); sh.setLocalMatrix(Matrix().apply { setScale(S / b.width, S / b.height) }); p.shader = sh
                     cv.drawRoundRect(RectF(0f, 0f, S, S), .05f * S, .05f * S, p) }
-                val r = RectF(.081f * S, .122f * S, .584f * S, .89f * S); val cut = r.width() * .07f
+                val r = RectF(.081f * S, (if (id.startsWith("chum-")) .18f else .122f) * S, .584f * S, .89f * S); val cut = r.width() * .07f
                 cv.save(); cv.clipPath(Path().apply { moveTo(r.left, r.top); lineTo(r.right, r.top); lineTo(r.right, r.bottom - cut); lineTo(r.right - cut, r.bottom); lineTo(r.left, r.bottom); close() })
                 fill(cv, art, r, look.ac, S * .012f, .25f); cv.restore()
             }

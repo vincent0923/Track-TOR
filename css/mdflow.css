@@ -52,6 +52,12 @@
 .md-shell[data-md="magenta"]{--md-info-bg:#2E0C1F;--md-rgb:46,12,31;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="scarlet"]{--md-info-bg:#280C0E;--md-rgb:40,12,14;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="lime"]{--md-info-bg:#12260A;--md-rgb:18,38,10;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="chum-aqua"]{--md-info-bg:#0A2A2A;--md-rgb:10,42,42;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="chum-blue"]{--md-info-bg:#06263A;--md-rgb:6,38,58;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="chum-lime"]{--md-info-bg:#1C2A08;--md-rgb:28,42,8;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="chum-orange"]{--md-info-bg:#2E1C04;--md-rgb:46,28,4;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="chum-pink"]{--md-info-bg:#340E1C;--md-rgb:52,14,28;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="myour"]{--md-info-bg:#0A1A30;--md-rgb:10,26,48;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 /* Exact physical recessed sticker pocket with clean flat bottom-right 45deg corner cut:
    left=8.1%, top=12.2%, width=50.3%, height=76.8% */
 .md-sticker{
@@ -70,6 +76,8 @@
   box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(255,255,255,.12);
   clip-path:polygon(0 0,100% 0,100% calc(100% - var(--md-cut)),calc(100% - var(--md-cut)) 100%,0 100%);
 }
+/* the Chum 80s have their name printed above the pocket: the label starts under it (Covers.kt the same) */
+.md-shell[data-md^="chum-"] .md-sticker{top:18%;height:71%}
 /* Tiny vintage "▲ INSERT THIS END" top indicator bar (SVG viewBox prevents mobile min-font clamping) */
 .md-head{
   flex:none;

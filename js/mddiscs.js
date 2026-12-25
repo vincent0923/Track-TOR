@@ -33,7 +33,13 @@ const MD_SHELLS = {
   "lemon": {"neu": 0, "h": 52, "l": 52, "s": 0.9, "light": 1},
   "magenta": {"neu": 0, "h": 330, "l": 52, "s": 0.85, "light": 1},
   "scarlet": {"neu": 0, "h": 4, "l": 40, "s": 0.75, "light": 0},
-  "lime": {"neu": 0, "h": 98, "l": 42, "s": 0.75, "light": 1}
+  "lime": {"neu": 0, "h": 98, "l": 42, "s": 0.75, "light": 1},
+  "chum-aqua": {"neu": 0, "h": 179, "l": 72, "s": 0.64, "light": 1},
+  "chum-blue": {"neu": 0, "h": 194, "l": 54, "s": 0.92, "light": 1},
+  "chum-lime": {"neu": 0, "h": 83, "l": 64, "s": 0.86, "light": 1},
+  "chum-orange": {"neu": 0, "h": 38, "l": 60, "s": 0.92, "light": 1},
+  "chum-pink": {"neu": 0, "h": 341, "l": 54, "s": 0.9, "light": 1},
+  "myour": {"neu": 0, "h": 213, "l": 22, "s": 0.7, "light": 0}
 };
 
 function mdHash(s){
