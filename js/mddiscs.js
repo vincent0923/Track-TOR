@@ -58,46 +58,39 @@ function mdOneOf(ids, seed){
   }
   return best;
 }
-/* a cover's main colour: the one that covers most of it, not a mix of them all. From 128 × 128 pixels (r, g, b, a) in
-   32 × 32 cells: each cell is black, grey, white or one of 24 hues; a hue counts with its two neighbours; the biggest
-   share wins and its cells' average is the colour. { r, g, b, h, covL (light), chroma, bw (high-contrast, no colour) } */
+/* a cover's colour from 128 × 128 pixels (r, g, b, a), averaged down to 16 × 16: vivid cells count for
+   more, and the outer two cells all round 4 times (MD_RIM): that edge is what meets the disc; { r, g, b, h, covL, chroma, avgS, bw } */
+const MD_RIM = 4;
 function mdCoverFeat(px){
-  const K = 27, n = Array(K).fill(0), sr = Array(K).fill(0), sg = Array(K).fill(0), sb = Array(K).fill(0);
-  let dark = 0, light = 0;
-  for(let row = 0; row < 32; row++) for(let col = 0; col < 32; col++){
+  let sumL = 0, sumL2 = 0, dark = 0, light = 0, wr = 0, wg = 0, wb = 0, ws = 0, mr = 0, mg = 0, mb = 0, el = 0, es = 0, en = 0;
+  for(let row = 0; row < 16; row++) for(let col = 0; col < 16; col++){
     let R = 0, G = 0, B = 0;
-    for(let y = 0; y < 4; y++) for(let x = 0; x < 4; x++){ const i = ((row * 4 + y) * 128 + col * 4 + x) * 4; R += px[i]; G += px[i + 1]; B += px[i + 2]; }
-    R /= 16; G /= 16; B /= 16;
-    const mx = Math.max(R, G, B), d = mx - Math.min(R, G, B), l = .299 * R + .587 * G + .114 * B;
-    if(l < 65) dark++; if(l > 190) light++;
-    let k;
-    if(d < 26 || d < mx * .2) k = l < 70 ? 24 : l > 185 ? 26 : 25;
-    else{
-      const h = mx === R ? ((G - B) / d + (G < B ? 6 : 0)) : mx === G ? ((B - R) / d + 2) : ((R - G) / d + 4);
-      k = Math.floor(h * 4) % 24;
-    }
-    n[k]++; sr[k] += R; sg[k] += G; sb[k] += B;
+    for(let y = 0; y < 8; y++) for(let x = 0; x < 8; x++){ const i = ((row * 8 + y) * 128 + col * 8 + x) * 4; R += px[i]; G += px[i + 1]; B += px[i + 2]; }
+    R /= 64; G /= 64; B /= 64;
+    const mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = .299 * R + .587 * G + .114 * B, s = mx > 24 ? (mx - mn) / mx : 0;
+    sumL += l; sumL2 += l * l; if(l < 65) dark++; if(l > 190) light++;
+    const e = row < 2 || row > 13 || col < 2 || col > 13 ? MD_RIM : 1;
+    mr += R * e; mg += G * e; mb += B * e; el += l * e; es += s * e; en += e;
+    const w = (.5 + s * s) * e;
+    wr += R * w; wg += G * w; wb += B * w; ws += w;
   }
-  let best = 0, bn = -1;
-  for(let k = 0; k < K; k++){ const c = k < 24 ? n[k] + n[(k + 1) % 24] + n[(k + 23) % 24] : n[k]; if(c > bn){ bn = c; best = k; } }
-  const own = best < 24 ? [best, (best + 1) % 24, (best + 23) % 24] : [best];
-  let r = 0, g = 0, b = 0;
-  for(const k of own){ r += sr[k]; g += sg[k]; b += sb[k]; }
-  r /= bn; g /= bn; b /= bn;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, sum = (mx + mn) / 255;
-  const h = d > 1e-5 ? (mx === r ? ((g - b) / d + (g < b ? 6 : 0)) : mx === g ? ((b - r) / d + 2) : ((r - g) / d + 4)) * 60 : 0;
-  const hs = d > 1e-5 ? d / 255 / (1 - Math.abs(sum - 1)) : 0;
-  return { r, g, b, h, covL: (.299 * r + .587 * g + .114 * b) / 2.55, chroma: best < 24 ? Math.max(hs, .16) : Math.min(hs, .1), bw: best >= 24 && dark >= 164 && light >= 164 };
+  const n = 256, avgL = sumL / n, avgS = es / en, lStd = Math.sqrt(Math.max(0, sumL2 / n - avgL * avgL)), dF = dark / n, lF = light / n;
+  const bw = (dF >= .16 && lF >= .16) || (lStd >= 66 && dF >= .10 && lF >= .10), bl = Math.max(0, Math.min(1, (avgS - .10) / .12));
+  const r = mr / en * (1 - bl) + wr / ws * bl, g = mg / en * (1 - bl) + wg / ws * bl, b = mb / en * (1 - bl) + wb / ws * bl;
+  const a = r / 255, c = g / 255, e = b / 255, mx = Math.max(a, c, e), mn = Math.min(a, c, e), d = mx - mn;
+  const h = d > 1e-5 ? (mx === a ? ((c - e) / d + (c < e ? 6 : 0)) : mx === c ? ((e - a) / d + 2) : ((a - c) / d + 4)) * 60 : 0;
+  const hs = d > 1e-5 ? d / (1 - Math.abs(mx + mn - 1)) : 0, covL = el / en / 2.55;
+  return { r, g, b, h, covL, chroma: covL < 16 && hs < .22 ? Math.min(hs, avgS) : Math.max(hs, avgS * .85), avgS, bw };
 }
 /* how badly a disc goes with a cover (lower is better) */
 function mdScoreDisc(id, f){
   const p = MD_SHELLS[id];
   if(!p || !f) return 1e6;
-  const { covL, chroma } = f;
+  const { covL, chroma, avgS } = f;
   /* the black and white shell only with high-contrast black and white covers */
-  if(p.bw) return f.bw ? 4 + chroma * 40 : 260;
+  if(p.bw) return f.bw && chroma < .22 ? 4 + chroma * 40 : 260;
   let sc;
-  if(p.neu) sc = Math.abs(covL - p.l) * 1.85 + Math.abs(chroma - p.s) * 95 + (chroma > .16 ? (chroma - .16) * 340 : 0);
+  if(p.neu) sc = Math.abs(covL - p.l) * 1.85 + Math.abs(avgS - p.s) * 95 + (chroma > .16 ? (chroma - .16) * 340 : 0);
   else{
     let dh = Math.abs(f.h - p.h);
     if(dh > 180) dh = 360 - dh;
@@ -111,7 +104,7 @@ function mdScoreDisc(id, f){
 }
 /* every disc near enough the cover's colour (MD_NEAR) has the same chance, however near; where fewer than three are, the
    nearest three share it (MD_FAR at the most), so covers of one colour don't all get one disc. The song picks */
-const MD_NEAR = 42, MD_FAR = 62;
+const MD_NEAR = 42, MD_FAR = 68;
 function mdNearDiscs(ids, f){
   const sc = ids.map(id => mdScoreDisc(id, f)), up = sc.slice().sort((a, b) => a - b);
   const max = Math.max(up[0], MD_NEAR, Math.min(MD_FAR, up[Math.min(2, up.length - 1)]));
