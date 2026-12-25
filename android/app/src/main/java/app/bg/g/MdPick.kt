@@ -65,6 +65,6 @@ object MdPick {
         return sc }
     fun pick(all: Map<String, Shell>, f: Feat, seed: String): String {
         val sc = all.mapValues { score(it.value, f) }; val up = sc.values.sorted()
-        val max = maxOf(up[0], 42.0, minOf(68.0, up[minOf(2, up.size - 1)]))
+        val max = maxOf(up[0], 42.0, minOf(80.0, up[minOf(2, up.size - 1)]))
         return oneOf(sc.filterValues { it <= max }.keys, seed) }
 }

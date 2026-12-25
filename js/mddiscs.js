@@ -3,43 +3,43 @@
    img/mdflow/<id>.webp, its label colour is in css/mdflow.css.
    The choice below is worked out the same way in MdPick.kt, step for step: change one, change the other. It depends only
    on the song (title|artist) and its cover, never on chance, so a song has the same disc in the App and on the widget.
-   MD_SHELLS is plain JSON (one disc a line): neu a clear or grey shell, bw the black and white one, h hue, l lightness,
+   MD_SHELLS is plain JSON (one disc a line), measured from the pictures by tools/mdcolor.py, not guessed: neu a clear or grey shell, bw the black and white one, h hue, l lightness,
    s how colourful, light 1 pale / 2 white */
 const MD_SHELLS = {
-  "cobalt": {"neu": 0, "h": 226, "l": 34, "s": 0.68, "light": 0},
-  "smoke": {"neu": 1, "h": 220, "l": 36, "s": 0.08, "light": 0},
-  "amber": {"neu": 0, "h": 26, "l": 52, "s": 0.7, "light": 0},
-  "clear": {"neu": 1, "h": 210, "l": 55, "s": 0.08, "light": 1},
-  "mint": {"neu": 0, "h": 165, "l": 64, "s": 0.46, "light": 1},
-  "sony80": {"neu": 1, "h": 215, "l": 70, "s": 0.07, "light": 1},
-  "sonyes": {"neu": 1, "h": 45, "l": 86, "s": 0.06, "light": 2},
-  "victor": {"neu": 0, "h": 206, "l": 58, "s": 0.64, "light": 0},
-  "axia": {"neu": 1, "h": 220, "l": 22, "s": 0.08, "light": 0},
-  "himd": {"neu": 0, "h": 218, "l": 40, "s": 0.72, "light": 0},
-  "crimson": {"neu": 0, "h": 356, "l": 42, "s": 0.7, "light": 0},
-  "sailor": {"neu": 0, "h": 335, "l": 70, "s": 0.36, "light": 1},
-  "butterfly": {"neu": 0, "h": 198, "l": 44, "s": 0.68, "light": 0},
-  "emerald": {"neu": 0, "h": 142, "l": 44, "s": 0.65, "light": 0},
-  "bronze": {"neu": 0, "h": 32, "l": 34, "s": 0.42, "light": 0},
-  "obsidian": {"neu": 1, "h": 240, "l": 11, "s": 0.06, "light": 0},
-  "gold": {"neu": 0, "h": 46, "l": 64, "s": 0.56, "light": 1},
-  "violet": {"neu": 0, "h": 274, "l": 46, "s": 0.58, "light": 0},
-  "teal": {"neu": 0, "h": 182, "l": 36, "s": 0.56, "light": 0},
-  "skyline": {"neu": 0, "h": 196, "l": 55, "s": 0.8, "light": 1},
-  "bridge": {"neu": 0, "h": 64, "l": 55, "s": 0.7, "light": 1},
-  "dusk": {"neu": 0, "h": 284, "l": 28, "s": 0.5, "light": 0},
-  "signal": {"neu": 1, "bw": 1, "h": 0, "l": 55, "s": 0.03, "light": 1},
-  "tangerine": {"neu": 0, "h": 36, "l": 50, "s": 0.85, "light": 1},
-  "lemon": {"neu": 0, "h": 52, "l": 52, "s": 0.9, "light": 1},
-  "magenta": {"neu": 0, "h": 330, "l": 52, "s": 0.85, "light": 1},
-  "scarlet": {"neu": 0, "h": 4, "l": 40, "s": 0.75, "light": 0},
-  "lime": {"neu": 0, "h": 98, "l": 42, "s": 0.75, "light": 1},
-  "chum-aqua": {"neu": 0, "h": 179, "l": 72, "s": 0.64, "light": 1},
-  "chum-blue": {"neu": 0, "h": 194, "l": 54, "s": 0.92, "light": 1},
-  "chum-lime": {"neu": 0, "h": 83, "l": 64, "s": 0.86, "light": 1},
-  "chum-orange": {"neu": 0, "h": 38, "l": 60, "s": 0.92, "light": 1},
-  "chum-pink": {"neu": 0, "h": 341, "l": 54, "s": 0.9, "light": 1},
-  "myour": {"neu": 0, "h": 213, "l": 22, "s": 0.7, "light": 0}
+  "cobalt": {"neu": 0, "h": 217, "l": 18, "s": 0.92, "light": 0},
+  "smoke": {"neu": 1, "h": 207, "l": 36, "s": 0.06, "light": 0},
+  "amber": {"neu": 0, "h": 39, "l": 40, "s": 0.57, "light": 0},
+  "clear": {"neu": 1, "h": 200, "l": 60, "s": 0.06, "light": 1},
+  "mint": {"neu": 1, "h": 200, "l": 35, "s": 0.08, "light": 0},
+  "sony80": {"neu": 1, "h": 250, "l": 83, "s": 0.07, "light": 2},
+  "sonyes": {"neu": 1, "h": 50, "l": 89, "s": 0.09, "light": 2},
+  "victor": {"neu": 0, "h": 198, "l": 45, "s": 0.39, "light": 0},
+  "axia": {"neu": 1, "h": 220, "l": 28, "s": 0.06, "light": 0},
+  "himd": {"neu": 0, "h": 226, "l": 15, "s": 0.95, "light": 0},
+  "crimson": {"neu": 0, "h": 350, "l": 18, "s": 0.67, "light": 0},
+  "sailor": {"neu": 0, "h": 342, "l": 50, "s": 0.28, "light": 1},
+  "butterfly": {"neu": 0, "h": 194, "l": 20, "s": 0.31, "light": 0},
+  "emerald": {"neu": 0, "h": 161, "l": 44, "s": 0.88, "light": 0},
+  "bronze": {"neu": 0, "h": 32, "l": 17, "s": 0.2, "light": 0},
+  "obsidian": {"neu": 1, "h": 240, "l": 15, "s": 0.05, "light": 0},
+  "gold": {"neu": 0, "h": 30, "l": 32, "s": 0.6, "light": 0},
+  "violet": {"neu": 0, "h": 262, "l": 33, "s": 0.44, "light": 0},
+  "teal": {"neu": 0, "h": 177, "l": 25, "s": 0.58, "light": 0},
+  "skyline": {"neu": 0, "h": 193, "l": 52, "s": 0.98, "light": 1},
+  "bridge": {"neu": 0, "h": 160, "l": 34, "s": 0.36, "light": 0},
+  "dusk": {"neu": 0, "h": 298, "l": 18, "s": 0.28, "light": 0},
+  "signal": {"neu": 1, "bw": 1, "h": 207, "l": 89, "s": 0.17, "light": 2},
+  "tangerine": {"neu": 0, "h": 40, "l": 64, "s": 0.95, "light": 1},
+  "lemon": {"neu": 0, "h": 48, "l": 76, "s": 0.98, "light": 1},
+  "magenta": {"neu": 0, "h": 334, "l": 46, "s": 0.85, "light": 0},
+  "scarlet": {"neu": 0, "h": 356, "l": 20, "s": 0.58, "light": 0},
+  "lime": {"neu": 0, "h": 91, "l": 51, "s": 0.94, "light": 1},
+  "chum-aqua": {"neu": 0, "h": 181, "l": 81, "s": 0.73, "light": 1},
+  "chum-blue": {"neu": 0, "h": 195, "l": 55, "s": 0.99, "light": 1},
+  "chum-lime": {"neu": 0, "h": 85, "l": 74, "s": 0.9, "light": 1},
+  "chum-orange": {"neu": 0, "h": 38, "l": 67, "s": 0.99, "light": 1},
+  "chum-pink": {"neu": 0, "h": 345, "l": 50, "s": 0.99, "light": 1},
+  "myour": {"neu": 0, "h": 213, "l": 14, "s": 0.75, "light": 0}
 };
 
 function mdHash(s){
@@ -104,7 +104,7 @@ function mdScoreDisc(id, f){
 }
 /* every disc near enough the cover's colour (MD_NEAR) has the same chance, however near; where fewer than three are, the
    nearest three share it (MD_FAR at the most), so covers of one colour don't all get one disc. The song picks */
-const MD_NEAR = 42, MD_FAR = 68;
+const MD_NEAR = 42, MD_FAR = 80;
 function mdNearDiscs(ids, f){
   const sc = ids.map(id => mdScoreDisc(id, f)), up = sc.slice().sort((a, b) => a - b);
   const max = Math.max(up[0], MD_NEAR, Math.min(MD_FAR, up[Math.min(2, up.length - 1)]));
