@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the music widget, put down as 4 × 2 and stretched to any height: one row is the 4 × 1 look, two the 4 × 2, more the big cover (MusicWidget.wide); long-press › settings: colours, cover style, lyrics (WidgetSetup) -->
+<!-- the music widget, put down as 4 × 2 and stretched up to 4 × 4 (maxResize*, Android 12 on; home screens round it up to whole cells): one row is the 4 × 1 look, two the 4 × 2, three or four the big cover (MusicWidget.wide); long-press › settings: colours, cover style, lyrics (WidgetSetup) -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp" android:minHeight="110dp"
-    android:targetCellWidth="4" android:targetCellHeight="2" android:resizeMode="horizontal|vertical" android:minResizeHeight="40dp"
+    android:targetCellWidth="4" android:targetCellHeight="2" android:resizeMode="horizontal|vertical" android:minResizeHeight="40dp" android:maxResizeWidth="260dp" android:maxResizeHeight="330dp"
     android:updatePeriodMillis="0" android:initialLayout="@layout/widget_music_big" android:previewImage="@drawable/wp_big"
     android:configure="app.bg.g.WidgetSetup" android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/w_name" android:widgetCategory="home_screen" />

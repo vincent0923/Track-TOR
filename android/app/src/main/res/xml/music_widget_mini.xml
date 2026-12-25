@@ -2,7 +2,7 @@
 <!-- the music widget, put down as 4 × 1 before the 4 × 2 one could be resized: the same widget, no longer offered (hide_from_picker), kept for those on a home screen -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp" android:minHeight="40dp"
-    android:targetCellWidth="4" android:targetCellHeight="1" android:resizeMode="horizontal|vertical" android:minResizeHeight="40dp"
+    android:targetCellWidth="4" android:targetCellHeight="1" android:resizeMode="horizontal|vertical" android:minResizeHeight="40dp" android:maxResizeWidth="260dp" android:maxResizeHeight="330dp"
     android:updatePeriodMillis="0" android:initialLayout="@layout/widget_music" android:previewImage="@drawable/wp_mini"
     android:configure="app.bg.g.WidgetSetup" android:widgetFeatures="reconfigurable|configuration_optional|hide_from_picker"
     android:description="@string/w_name_mini" android:widgetCategory="home_screen" />

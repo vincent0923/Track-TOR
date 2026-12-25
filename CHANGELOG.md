@@ -9,7 +9,7 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 ## [v2.27a] — 2026-12-24
 
 ### 新增 / Added
-- ‹ **挂件能拉大拉小**：一行高是 4×1，两行是 4×2，再高就是封面铺满的大封面；CD、MD、黑胶会整张立着。歌词版单独选。
+- ‹ **挂件能拉大拉小**：一行高是 4×1，两行是 4×2，三、四行是封面铺满的大封面；CD、MD、黑胶会整张立着。歌词版单独选。
   **The widget can be resized**: one row is the 4×1, two rows the 4×2, taller fills it with the cover; CDs, MDs and records stand whole. The lyrics one is chosen by itself.
 - ‹ **音效和触感各有一页设定**：总开关、三档大小，按键、翻页、打勾、庆祝等可以分开关。
   **Sound effects and haptics each get a settings page**: on or off, three levels, and a switch for each kind.
@@ -39,6 +39,7 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 - ‹ 饮食表格连上后有绿点；饮食某天的面板多了同步键，消耗和饮食表格一起更新。 / A linked food table shows a green dot; a day's food panel has a sync key for both burn and food.
 
 ### 修好 / Fixed
+- ‹ 挂件最大拉到 4×4，不再拉出一大块空白。 / The widget stretches to 4×4 at most, no longer into empty space.
 - ‹ 自行车主题里有些开关是粉红色，现在都跟主题的颜色。 / In the bicycle theme some switches were pink; all now take the theme's colour.
 - ‹ 记饮食面板里「总热量 / 逐样」的切换被压成一条线，现在看得见了。 / The total / item switch in the food panel, squeezed to a line, shows again.
 - ‹ **引擎不再把你的最好成绩排成每一组的目标**：组数越多，每组比峰值少得越多；全都做到了才往上加。
