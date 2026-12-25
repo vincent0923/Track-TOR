@@ -128,7 +128,6 @@
     return ok.length ? ok : MD_DISCS;
   }
 
-  const MD_PAL = MD_SHELLS;
   const MD_ART_META = new Map();
   const MD_ART_PEND = new Map();
 
@@ -298,10 +297,8 @@
   /* ---------- 2. Cover Flow cards as MiniDiscs (cfCard) ---------- */
   /* how far apart two discs look: hue (only where both have colour), lightness, and clear vs coloured */
   function mdDiscDist(a, b){
-    const p = MD_PAL[a] || {}, q = MD_PAL[b] || {};
-    let dh = Math.abs((p.h || 0) - (q.h || 0));
-    if(dh > 180) dh = 360 - dh;
-    return dh * Math.min(1, Math.min(p.s || 0, q.s || 0) * 2.5) + Math.abs((p.l || 0) - (q.l || 0)) * 1.2 + ((p.neu ? 1 : 0) !== (q.neu ? 1 : 0) ? 40 : 0);
+    const p = MD_SHELLS[a], q = MD_SHELLS[b];
+    return p && q ? mdFar(mdLab(p.r, p.g, p.b), mdLab(q.r, q.g, q.b)) * 300 : 0;
   }
   /* this session's discs: a different one per exercise, each as unlike the ones before as it can be (a random first,
      then the farthest each time, a little random), kept for the whole session; a move added later gets the next */

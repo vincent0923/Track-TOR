@@ -3,43 +3,44 @@
    img/mdflow/<id>.webp, its label colour is in css/mdflow.css.
    The choice below is worked out the same way in MdPick.kt, step for step: change one, change the other. It depends only
    on the song (title|artist) and its cover, never on chance, so a song has the same disc in the App and on the widget.
-   MD_SHELLS is plain JSON (one disc a line), measured from the pictures by tools/mdcolor.py, not guessed: neu a clear or grey shell, bw the black and white one, h hue, l lightness,
-   s how colourful, light 1 pale / 2 white */
+   MD_SHELLS is plain JSON (one disc a line): r, g, b the shell's colour, measured from the picture by
+   tools/mdcolor.py, not guessed; mix how much other colour is
+   printed on it; r2 g2 b2 and r3 g3 b3 its accents, the strong other colours on it; bw the black and white one */
 const MD_SHELLS = {
-  "cobalt": {"neu": 0, "h": 217, "l": 18, "s": 0.92, "light": 0},
-  "smoke": {"neu": 1, "h": 207, "l": 36, "s": 0.06, "light": 0},
-  "amber": {"neu": 0, "h": 39, "l": 40, "s": 0.57, "light": 0},
-  "clear": {"neu": 1, "h": 200, "l": 60, "s": 0.06, "light": 1},
-  "mint": {"neu": 1, "h": 200, "l": 35, "s": 0.08, "light": 0},
-  "sony80": {"neu": 1, "h": 250, "l": 83, "s": 0.07, "light": 2},
-  "sonyes": {"neu": 1, "h": 50, "l": 89, "s": 0.09, "light": 2},
-  "victor": {"neu": 0, "h": 198, "l": 45, "s": 0.39, "light": 0},
-  "axia": {"neu": 1, "h": 220, "l": 28, "s": 0.06, "light": 0},
-  "himd": {"neu": 0, "h": 226, "l": 15, "s": 0.95, "light": 0},
-  "crimson": {"neu": 0, "h": 350, "l": 18, "s": 0.67, "light": 0},
-  "sailor": {"neu": 0, "h": 342, "l": 50, "s": 0.28, "light": 1},
-  "butterfly": {"neu": 0, "h": 194, "l": 20, "s": 0.31, "light": 0},
-  "emerald": {"neu": 0, "h": 161, "l": 44, "s": 0.88, "light": 0},
-  "bronze": {"neu": 0, "h": 32, "l": 17, "s": 0.2, "light": 0},
-  "obsidian": {"neu": 1, "h": 240, "l": 15, "s": 0.05, "light": 0},
-  "gold": {"neu": 0, "h": 30, "l": 32, "s": 0.6, "light": 0},
-  "violet": {"neu": 0, "h": 262, "l": 33, "s": 0.44, "light": 0},
-  "teal": {"neu": 0, "h": 177, "l": 25, "s": 0.58, "light": 0},
-  "skyline": {"neu": 0, "h": 193, "l": 52, "s": 0.98, "light": 1},
-  "bridge": {"neu": 0, "h": 160, "l": 34, "s": 0.36, "light": 0},
-  "dusk": {"neu": 0, "h": 298, "l": 18, "s": 0.28, "light": 0},
-  "signal": {"neu": 1, "bw": 1, "h": 207, "l": 89, "s": 0.17, "light": 2},
-  "tangerine": {"neu": 0, "h": 40, "l": 64, "s": 0.95, "light": 1},
-  "lemon": {"neu": 0, "h": 48, "l": 76, "s": 0.98, "light": 1},
-  "magenta": {"neu": 0, "h": 334, "l": 46, "s": 0.85, "light": 0},
-  "scarlet": {"neu": 0, "h": 356, "l": 20, "s": 0.58, "light": 0},
-  "lime": {"neu": 0, "h": 91, "l": 51, "s": 0.94, "light": 1},
-  "chum-aqua": {"neu": 0, "h": 181, "l": 81, "s": 0.73, "light": 1},
-  "chum-blue": {"neu": 0, "h": 195, "l": 55, "s": 0.99, "light": 1},
-  "chum-lime": {"neu": 0, "h": 85, "l": 74, "s": 0.9, "light": 1},
-  "chum-orange": {"neu": 0, "h": 38, "l": 67, "s": 0.99, "light": 1},
-  "chum-pink": {"neu": 0, "h": 345, "l": 50, "s": 0.99, "light": 1},
-  "myour": {"neu": 0, "h": 213, "l": 14, "s": 0.75, "light": 0}
+  "cobalt": {"r": 4, "g": 56, "b": 128, "mix": 0.09, "r2": 6, "g2": 174, "b2": 217},
+  "smoke": {"r": 87, "g": 93, "b": 99, "mix": 0.02},
+  "amber": {"r": 137, "g": 101, "b": 40, "mix": 0.08},
+  "clear": {"r": 147, "g": 156, "b": 160, "mix": 0.02},
+  "mint": {"r": 43, "g": 73, "b": 75, "mix": 0.08, "r2": 90, "g2": 254, "b2": 227, "r3": 252, "g3": 166, "b3": 160},
+  "sony80": {"r": 209, "g": 208, "b": 214, "mix": 0.03},
+  "sonyes": {"r": 227, "g": 226, "b": 221, "mix": 0.01},
+  "victor": {"r": 67, "g": 124, "b": 155, "mix": 0.07},
+  "axia": {"r": 69, "g": 73, "b": 80, "mix": 0.03},
+  "himd": {"r": 7, "g": 43, "b": 151, "mix": 0.14},
+  "crimson": {"r": 103, "g": 21, "b": 34, "mix": 0.11},
+  "sailor": {"r": 169, "g": 111, "b": 127, "mix": 0.09},
+  "butterfly": {"r": 53, "g": 73, "b": 84, "mix": 0.08, "r2": 37, "g2": 134, "b2": 222, "r3": 13, "g3": 206, "b3": 226},
+  "emerald": {"r": 11, "g": 165, "b": 107, "mix": 0.13},
+  "bronze": {"r": 55, "g": 46, "b": 37, "mix": 0.07, "r2": 174, "g2": 115, "b2": 36},
+  "obsidian": {"r": 39, "g": 39, "b": 43, "mix": 0.02, "r2": 162, "g2": 43, "b2": 36},
+  "gold": {"r": 128, "g": 83, "b": 38, "mix": 0.08},
+  "violet": {"r": 95, "g": 61, "b": 157, "mix": 0.14},
+  "teal": {"r": 29, "g": 93, "b": 90, "mix": 0.08},
+  "skyline": {"r": 2, "g": 182, "b": 230, "mix": 0.14},
+  "bridge": {"r": 177, "g": 190, "b": 98, "mix": 0.26, "r2": 1, "g2": 84, "b2": 165},
+  "dusk": {"r": 69, "g": 41, "b": 63, "mix": 0.13, "r2": 242, "g2": 170, "b2": 49},
+  "signal": {"r": 221, "g": 227, "b": 232, "mix": 0.04, "r2": 106, "g2": 22, "b2": 42, "bw": 1},
+  "tangerine": {"r": 232, "g": 160, "b": 8, "mix": 0.13, "r2": 253, "g2": 64, "b2": 23, "r3": 195, "g3": 214, "b3": 8},
+  "lemon": {"r": 250, "g": 203, "b": 5, "mix": 0.08},
+  "magenta": {"r": 238, "g": 50, "b": 131, "mix": 0.12},
+  "scarlet": {"r": 174, "g": 29, "b": 32, "mix": 0.18},
+  "lime": {"r": 86, "g": 177, "b": 10, "mix": 0.15},
+  "chum-aqua": {"r": 137, "g": 236, "b": 236, "mix": 0.02},
+  "chum-blue": {"r": 2, "g": 191, "b": 254, "mix": 0.04},
+  "chum-lime": {"r": 145, "g": 242, "b": 9, "mix": 0.06},
+  "chum-orange": {"r": 254, "g": 159, "b": 2, "mix": 0.04},
+  "chum-pink": {"r": 253, "g": 65, "b": 111, "mix": 0.07},
+  "myour": {"r": 10, "g": 42, "b": 81, "mix": 0.12, "r2": 243, "g2": 97, "b2": 1}
 };
 
 function mdHash(s){
@@ -58,56 +59,71 @@ function mdOneOf(ids, seed){
   }
   return best;
 }
-/* a cover's colour from 128 × 128 pixels (r, g, b, a), averaged down to 16 × 16: vivid cells count for
-   more, and the outer two cells all round 4 times (MD_RIM): that edge is what meets the disc; { r, g, b, h, covL, chroma, avgS, bw } */
+/* a colour as the eye measures it (OKLab: l light, a and b the colour), and how far apart two are: 0 the same, .1 near,
+   .3 plainly different, however light, dark or pale they are */
+function mdLab(r, g, b){
+  const f = c => { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }, R = f(r), G = f(g), B = f(b);
+  const l = Math.cbrt(.4122214708 * R + .5363325363 * G + .0514459929 * B), m = Math.cbrt(.2119034982 * R + .6806995451 * G + .1073969566 * B), s = Math.cbrt(.0883024619 * R + .2817188376 * G + .6299787005 * B);
+  return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s];
+}
+function mdFar(p, q){ const l = (p[0] - q[0]) * .7, a = (p[1] - q[1]) * 2.2, b = (p[2] - q[2]) * 2.2; return Math.sqrt(l * l + a * a + b * b); }
+/* a cover's colour: the weighted average of what the label shows of it, from 128 × 128 pixels (r, g, b, a) in 16 × 16
+   cells. The label is narrow, so the sides are cut off (columns 3 to 12 are left); colourful cells count for up to three
+   times, and the outer two all round four times (MD_RIM): that edge is what meets the disc. { r, g, b, lab, bw,
+   cells: each cell's colour, for the accents } */
 const MD_RIM = 4;
 function mdCoverFeat(px){
-  let sumL = 0, sumL2 = 0, dark = 0, light = 0, wr = 0, wg = 0, wb = 0, ws = 0, mr = 0, mg = 0, mb = 0, el = 0, es = 0, en = 0;
-  for(let row = 0; row < 16; row++) for(let col = 0; col < 16; col++){
+  const cells = [];
+  let dark = 0, light = 0, col = 0, r = 0, g = 0, b = 0, ws = 0;
+  for(let y0 = 0; y0 < 16; y0++) for(let x0 = 3; x0 < 13; x0++){
     let R = 0, G = 0, B = 0;
-    for(let y = 0; y < 8; y++) for(let x = 0; x < 8; x++){ const i = ((row * 8 + y) * 128 + col * 8 + x) * 4; R += px[i]; G += px[i + 1]; B += px[i + 2]; }
+    for(let y = 0; y < 8; y++) for(let x = 0; x < 8; x++){ const i = ((y0 * 8 + y) * 128 + x0 * 8 + x) * 4; R += px[i]; G += px[i + 1]; B += px[i + 2]; }
     R /= 64; G /= 64; B /= 64;
-    const mx = Math.max(R, G, B), mn = Math.min(R, G, B), l = .299 * R + .587 * G + .114 * B, s = mx > 24 ? (mx - mn) / mx : 0;
-    sumL += l; sumL2 += l * l; if(l < 65) dark++; if(l > 190) light++;
-    const e = row < 2 || row > 13 || col < 2 || col > 13 ? MD_RIM : 1;
-    mr += R * e; mg += G * e; mb += B * e; el += l * e; es += s * e; en += e;
-    const w = (.5 + s * s) * e;
-    wr += R * w; wg += G * w; wb += B * w; ws += w;
+    const c = (Math.max(R, G, B) - Math.min(R, G, B)) / 255, l = .299 * R + .587 * G + .114 * B;
+    if(l < 65) dark++; if(l > 190) light++; if(c > .16) col++;
+    cells.push(mdLab(R, G, B));
+    const w = (.5 + c) * (y0 < 2 || y0 > 13 || x0 < 5 || x0 > 10 ? MD_RIM : 1);
+    r += R * w; g += G * w; b += B * w; ws += w;
   }
-  const n = 256, avgL = sumL / n, avgS = es / en, lStd = Math.sqrt(Math.max(0, sumL2 / n - avgL * avgL)), dF = dark / n, lF = light / n;
-  const bw = (dF >= .16 && lF >= .16) || (lStd >= 66 && dF >= .10 && lF >= .10), bl = Math.max(0, Math.min(1, (avgS - .10) / .12));
-  const r = mr / en * (1 - bl) + wr / ws * bl, g = mg / en * (1 - bl) + wg / ws * bl, b = mb / en * (1 - bl) + wb / ws * bl;
-  const a = r / 255, c = g / 255, e = b / 255, mx = Math.max(a, c, e), mn = Math.min(a, c, e), d = mx - mn;
-  const h = d > 1e-5 ? (mx === a ? ((c - e) / d + (c < e ? 6 : 0)) : mx === c ? ((e - a) / d + 2) : ((a - c) / d + 4)) * 60 : 0;
-  const hs = d > 1e-5 ? d / (1 - Math.abs(mx + mn - 1)) : 0, covL = el / en / 2.55;
-  return { r, g, b, h, covL, chroma: covL < 16 && hs < .22 ? Math.min(hs, avgS) : Math.max(hs, avgS * .85), avgS, bw };
+  r /= ws; g /= ws; b /= ws;
+  return { r, g, b, lab: mdLab(r, g, b), bw: dark >= 20 && light >= 20 && col < 10, cells };
 }
-/* how badly a disc goes with a cover (lower is better) */
+/* a disc's colours as mdLab gives them, worked out once: the shell's, then its accents */
+function mdInks(p){ return p.inks || (p.inks = [mdLab(p.r, p.g, p.b), ...[2, 3].filter(n => p["r" + n] !== undefined).map(n => mdLab(p["r" + n], p["g" + n], p["b" + n]))]); }
+/* how much of a disc's accents a cover has too (0 none, 1 plenty): cells of the same hue, 3% to 12% of them */
+function mdEcho(p, f){
+  let best = 0;
+  for(const q of mdInks(p).slice(1)){
+    const cq = Math.sqrt(q[1] * q[1] + q[2] * q[2]);
+    let n = 0;
+    for(const c of f.cells){ const cc = Math.sqrt(c[1] * c[1] + c[2] * c[2]); if(cc > .05 && (c[1] * q[1] + c[2] * q[2]) > .95 * cc * cq) n++; }
+    best = Math.max(best, Math.min(1, Math.max(0, (n / f.cells.length - .03) / .09)));
+  }
+  return best;
+}
+/* how far a disc is from a cover (lower is better); the black and white one only with black and white covers,
+   or with its accent's */
 function mdScoreDisc(id, f){
   const p = MD_SHELLS[id];
   if(!p || !f) return 1e6;
-  const { covL, chroma, avgS } = f;
-  /* the black and white shell only with high-contrast black and white covers */
-  if(p.bw) return f.bw && chroma < .22 ? 4 + chroma * 40 : 260;
-  let sc;
-  if(p.neu) sc = Math.abs(covL - p.l) * 1.85 + Math.abs(avgS - p.s) * 95 + (chroma > .16 ? (chroma - .16) * 340 : 0);
-  else{
-    let dh = Math.abs(f.h - p.h);
-    if(dh > 180) dh = 360 - dh;
-    sc = dh * 1.45 + Math.abs(covL - p.l) * .85 + Math.abs(chroma - p.s) * 42 + (chroma < .15 ? (.15 - chroma) * 380 : 0);
-  }
-  /* no white shell on a black cover, or the other way round */
-  if(covL < 38 && p.light === 2) sc += 180;
-  else if(covL < 28 && p.light === 1) sc += 95;
-  else if(covL > 76 && p.l < 26) sc += 130;
-  return sc;
+  const echo = mdEcho(p, f);
+  if(p.bw && (f.bw || echo < .35)) return f.bw ? 0 : 1e3;
+  /* the disc's other colours show most beside a cover of little colour (a grey cover gets a quiet disc), unless the
+     cover has them too: then it looks made for it */
+  const q = mdInks(p)[0], cc = Math.sqrt(f.lab[1] * f.lab[1] + f.lab[2] * f.lab[2]), cq = Math.sqrt(q[1] * q[1] + q[2] * q[2]);
+  const grey = Math.max(0, 1 - cc / .08);
+  /* a tinted cover wants a shell of its tint: a grey one counts half against it, the opposite tint in full */
+  const tint = Math.min(1, Math.max(0, cc - .03) / .02), same = cc > 0 && cq > 0 ? (f.lab[1] * q[1] + f.lab[2] * q[2]) / (cc * cq) * Math.min(1, cq / .03) : 0;
+  return mdFar(q, f.lab) + tint * (1 - same) * .1 * (1 - echo) + (p.mix * grey * .9 + Math.max(0, p.mix - .15) * .6) * (1 - echo);
 }
-/* every disc near enough the cover's colour (MD_NEAR) has the same chance, however near; where fewer than three are, the
-   nearest three share it (MD_FAR at the most), so covers of one colour don't all get one disc. The song picks */
-const MD_NEAR = 42, MD_FAR = 80;
+/* the discs a cover may get, all with the same chance; the song picks one. First those made for it: the shell near the
+   cover's colour (MD_MADE) and an accent the cover has too, with any as good as the same colour (MD_SAME). Where there
+   are none, every disc near enough (MD_NEAR), or the nearest three if that is fewer (MD_FAR at the most) */
+const MD_NEAR = .13, MD_FAR = .24, MD_MADE = .12, MD_SAME = .065;
 function mdNearDiscs(ids, f){
-  const sc = ids.map(id => mdScoreDisc(id, f)), up = sc.slice().sort((a, b) => a - b);
-  const max = Math.max(up[0], MD_NEAR, Math.min(MD_FAR, up[Math.min(2, up.length - 1)]));
+  const sc = ids.map(id => mdScoreDisc(id, f)), made = ids.map((id, i) => sc[i] <= MD_MADE && mdEcho(MD_SHELLS[id], f) >= .35);
+  if(made.includes(true)) return ids.filter((id, i) => made[i] || sc[i] <= MD_SAME);
+  const up = sc.slice().sort((a, b) => a - b), max = Math.max(up[0], MD_NEAR, Math.min(MD_FAR, up[Math.min(2, up.length - 1)]));
   return ids.filter((id, i) => sc[i] <= max);
 }
 function mdPickDisc(ids, f, seed){ return mdOneOf(mdNearDiscs(ids, f), seed); }
