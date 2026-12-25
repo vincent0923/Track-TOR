@@ -24,7 +24,7 @@ object MdPick {
     /* the page's word for this song first (what the App shows), else its cover's colours, else its name */
     fun forSong(ctx: Context, said: String?, art: Bitmap?, seed: String): String { val all = list(ctx)
         if (said != null && said in all) return said
-        if (all.isEmpty()) return "cobalt"
+        if (all.isEmpty()) return "bronze"
         return art?.let { a -> runCatching { pick(all, feat(pixels(a)), seed) }.getOrNull() } ?: oneOf(all.keys, seed) }
 
     /* 128 × 128, halved on the way down so a big cover isn't read from a few stray pixels */

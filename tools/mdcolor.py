@@ -9,8 +9,10 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 JS = os.path.join(ROOT, "js", "mddiscs.js")
 
-# half green shell, half salmon disc showing through: only the green is its colour
-GREEN = {"mint"}
+# half green shell, half salmon disc showing through: only the green is its colour; a pale one with a pink rim: the pink
+TINT = {"mint": (1, 0, 1.25), "natural-pink": (0, 1, 1.13)}
+# stripes at the left, white on the rest: measured over all that shows
+WHOLE = {"couler"}
 
 def lab(p):                                                           # OKLab, as mdLab
     c = p / 255; c = np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
@@ -23,8 +25,8 @@ def measure(i):
     top = .18 if i.startswith("chum-") else .122            # the label, css/mdflow.css .md-sticker
     label = (x > .081) & (x < .584) & (y > top) & (y < .89)
     seen = (a[..., 3] > 200) & ~label
-    near = a[seen & (x < .584)][:, :3]; near = near[:: max(1, len(near) // 2500)]    # the shell left of, above and under it
-    if i in GREEN: near = near[near[:, 1] > near[:, 0] * 1.25]
+    near = a[seen & (x < (1 if i in WHOLE else .584))][:, :3]; near = near[:: max(1, len(near) // 2500)]    # the shell left of, above and under it
+    if i in TINT: c, d, k = TINT[i]; near = near[near[:, c] > near[:, d] * k]
     q = lab(near) * [.7, 2.2, 2.2]; w = .5 + 2 * (near.max(1) - near.min(1)) / 255
     k = np.argmin([(np.sqrt(((q - v) ** 2).sum(1)) * w).sum() for v in q]); m = near[k]
     every = lab(a[seen][:, :3]) * [0, 2.2, 2.2]                                      # colour only, not light and shade

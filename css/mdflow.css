@@ -24,10 +24,6 @@
   border-radius:5%!important;
   box-shadow:0 8px 14px -6px rgba(0,0,0,.48);
 }
-.md-shell[data-md="cobalt"]{--md-info-bg:#241926;--md-rgb:36,25,38;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
-.md-shell[data-md="smoke"]{--md-info-bg:#151820;--md-rgb:21,24,32;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
-.md-shell[data-md="amber"]{--md-info-bg:#1F1A12;--md-rgb:31,26,18;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
-.md-shell[data-md="clear"]{--md-info-bg:#18181D;--md-rgb:24,24,29;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="mint"]{--md-info-bg:#162426;--md-rgb:22,36,38;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="sony80"]{--md-info-bg:#171A21;--md-rgb:23,26,33;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="sonyes"]{--md-info-bg:#F3F2EE;--md-rgb:243,242,238;--md-info-ink:#141418;--md-info-mut:rgba(20,20,24,.68)}
@@ -40,7 +36,6 @@
 .md-shell[data-md="himd"]{--md-info-bg:#0E1E38;--md-rgb:14,30,56;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="crimson"]{--md-info-bg:#241114;--md-rgb:36,17,20;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="sailor"]{--md-info-bg:#2A1520;--md-rgb:42,21,32;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
-.md-shell[data-md="butterfly"]{--md-info-bg:#071722;--md-rgb:7,23,34;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="emerald"]{--md-info-bg:#0B2618;--md-rgb:11,38,24;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="bronze"]{--md-info-bg:#21180E;--md-rgb:33,24,14;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="obsidian"]{--md-info-bg:#121216;--md-rgb:18,18,22;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
@@ -58,6 +53,22 @@
 .md-shell[data-md="chum-orange"]{--md-info-bg:#2E1C04;--md-rgb:46,28,4;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="chum-pink"]{--md-info-bg:#340E1C;--md-rgb:52,14,28;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="myour"]{--md-info-bg:#0A1A30;--md-rgb:10,26,48;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="bianca"]{--md-info-bg:#F2F3F4;--md-rgb:242,243,244;--md-info-ink:#141418;--md-info-mut:rgba(20,20,24,.68)}
+.md-shell[data-md="cutipop-grey"]{--md-info-bg:#1C2228;--md-rgb:28,34,40;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="cutipop-ivory"]{--md-info-bg:#F2EDE3;--md-rgb:242,237,227;--md-info-ink:#141418;--md-info-mut:rgba(20,20,24,.68)}
+.md-shell[data-md="pocop-blue"]{--md-info-bg:#0A223C;--md-rgb:10,34,60;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="pocop-pink"]{--md-info-bg:#30121E;--md-rgb:48,18,30;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="pocop-yellow"]{--md-info-bg:#2A220C;--md-rgb:42,34,12;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="sony-plum"]{--md-info-bg:#1E1422;--md-rgb:30,20,34;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="tdk-runner"]{--md-info-bg:#04262E;--md-rgb:4,38,46;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="tdk-xsiv"]{--md-info-bg:#0E1A2E;--md-rgb:14,26,46;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="axia-im"]{--md-info-bg:#300C26;--md-rgb:48,12,38;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="axia-mds"]{--md-info-bg:#0C162E;--md-rgb:12,22,46;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="axia-pro"]{--md-info-bg:#141414;--md-rgb:20,20,20;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="couler"]{--md-info-bg:#300E24;--md-rgb:48,14,36;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="hello-kitty"]{--md-info-bg:#0C2234;--md-rgb:12,34,52;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="natural-pink"]{--md-info-bg:#2A181C;--md-rgb:42,24,28;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="tdk-wa"]{--md-info-bg:#141214;--md-rgb:20,18,20;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 /* Exact physical recessed sticker pocket with clean flat bottom-right 45deg corner cut:
    left=8.1%, top=12.2%, width=50.3%, height=76.8% */
 .md-sticker{

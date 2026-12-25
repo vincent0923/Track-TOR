@@ -1,7 +1,7 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
    Won from the blind box in the G shop (100 G a scratch), then switched in Effects.
    On iPod themes only the music player changes; the iPod's own training screen stays as it is.
-   Uses 34 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
+   Uses 45 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
 (function(){
   const MDF_BUY_ID = "fx:mdflow";
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";

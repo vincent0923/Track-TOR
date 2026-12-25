@@ -6,12 +6,8 @@
    MD_SHELLS is plain JSON (one disc a line): r, g, b the shell's colour, measured from the picture by
    tools/mdcolor.py, not guessed; mix how much other colour is
    printed on it; r2 g2 b2 and r3 g3 b3 its accents, the strong other colours on it; bw the black and white one; shy (hundredths)
-   keeps back one that would come up too often: the clear disc is the only middle grey, so every mixed cover is near it */
+   keeps back one that would come up too often: the grey one is the only middle grey, so every mixed cover is near it */
 const MD_SHELLS = {
-  "cobalt": {"r": 4, "g": 56, "b": 128, "mix": 0.09, "r2": 6, "g2": 174, "b2": 217},
-  "smoke": {"r": 87, "g": 93, "b": 99, "mix": 0.02},
-  "amber": {"r": 137, "g": 101, "b": 40, "mix": 0.08},
-  "clear": {"r": 147, "g": 156, "b": 160, "mix": 0.02, "shy": 8},
   "mint": {"r": 43, "g": 73, "b": 75, "mix": 0.08, "r2": 90, "g2": 254, "b2": 227, "r3": 252, "g3": 166, "b3": 160},
   "sony80": {"r": 209, "g": 208, "b": 214, "mix": 0.03},
   "sonyes": {"r": 227, "g": 226, "b": 221, "mix": 0.01},
@@ -20,7 +16,6 @@ const MD_SHELLS = {
   "himd": {"r": 7, "g": 43, "b": 151, "mix": 0.14},
   "crimson": {"r": 103, "g": 21, "b": 34, "mix": 0.11},
   "sailor": {"r": 169, "g": 111, "b": 127, "mix": 0.09},
-  "butterfly": {"r": 53, "g": 73, "b": 84, "mix": 0.08, "r2": 37, "g2": 134, "b2": 222, "r3": 13, "g3": 206, "b3": 226},
   "emerald": {"r": 11, "g": 165, "b": 107, "mix": 0.13},
   "bronze": {"r": 55, "g": 46, "b": 37, "mix": 0.07, "r2": 174, "g2": 115, "b2": 36},
   "obsidian": {"r": 39, "g": 39, "b": 43, "mix": 0.02, "r2": 162, "g2": 43, "b2": 36},
@@ -41,7 +36,23 @@ const MD_SHELLS = {
   "chum-lime": {"r": 145, "g": 242, "b": 9, "mix": 0.06},
   "chum-orange": {"r": 254, "g": 159, "b": 2, "mix": 0.04},
   "chum-pink": {"r": 253, "g": 65, "b": 111, "mix": 0.07},
-  "myour": {"r": 10, "g": 42, "b": 81, "mix": 0.12, "r2": 243, "g2": 97, "b2": 1}
+  "myour": {"r": 10, "g": 42, "b": 81, "mix": 0.12, "r2": 243, "g2": 97, "b2": 1},
+  "bianca": {"r": 218, "g": 220, "b": 224, "mix": 0.02},
+  "cutipop-grey": {"r": 196, "g": 195, "b": 190, "mix": 0.02, "shy": 5},
+  "cutipop-ivory": {"r": 234, "g": 227, "b": 214, "mix": 0.01},
+  "pocop-blue": {"r": 124, "g": 183, "b": 236, "mix": 0.07},
+  "pocop-pink": {"r": 240, "g": 189, "b": 204, "mix": 0.05},
+  "pocop-yellow": {"r": 240, "g": 224, "b": 147, "mix": 0.05},
+  "sony-plum": {"r": 65, "g": 48, "b": 68, "mix": 0.01},
+  "tdk-runner": {"r": 0, "g": 188, "b": 220, "mix": 0.08},
+  "tdk-xsiv": {"r": 62, "g": 89, "b": 123, "mix": 0.11, "r2": 233, "g2": 80, "b2": 99},
+  "axia-im": {"r": 226, "g": 214, "b": 217, "mix": 0.1, "r2": 251, "g2": 68, "b2": 193},
+  "axia-mds": {"r": 34, "g": 54, "b": 98, "mix": 0.1, "r2": 197, "g2": 171, "b2": 97},
+  "axia-pro": {"r": 37, "g": 41, "b": 44, "mix": 0.02},
+  "couler": {"r": 229, "g": 229, "b": 229, "mix": 0.05, "r2": 253, "g2": 126, "b2": 200},
+  "hello-kitty": {"r": 129, "g": 181, "b": 216, "mix": 0.09},
+  "natural-pink": {"r": 200, "g": 165, "b": 174, "mix": 0.05},
+  "tdk-wa": {"r": 23, "g": 24, "b": 27, "mix": 0.1, "r2": 247, "g2": 76, "b2": 169}
 };
 
 function mdHash(s){
