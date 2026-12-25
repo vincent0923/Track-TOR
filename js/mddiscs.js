@@ -5,12 +5,13 @@
    on the song (title|artist) and its cover, never on chance, so a song has the same disc in the App and on the widget.
    MD_SHELLS is plain JSON (one disc a line): r, g, b the shell's colour, measured from the picture by
    tools/mdcolor.py, not guessed; mix how much other colour is
-   printed on it; r2 g2 b2 and r3 g3 b3 its accents, the strong other colours on it; bw the black and white one */
+   printed on it; r2 g2 b2 and r3 g3 b3 its accents, the strong other colours on it; bw the black and white one; shy (hundredths)
+   keeps back one that would come up too often: the clear disc is the only middle grey, so every mixed cover is near it */
 const MD_SHELLS = {
   "cobalt": {"r": 4, "g": 56, "b": 128, "mix": 0.09, "r2": 6, "g2": 174, "b2": 217},
   "smoke": {"r": 87, "g": 93, "b": 99, "mix": 0.02},
   "amber": {"r": 137, "g": 101, "b": 40, "mix": 0.08},
-  "clear": {"r": 147, "g": 156, "b": 160, "mix": 0.02},
+  "clear": {"r": 147, "g": 156, "b": 160, "mix": 0.02, "shy": 8},
   "mint": {"r": 43, "g": 73, "b": 75, "mix": 0.08, "r2": 90, "g2": 254, "b2": 227, "r3": 252, "g3": 166, "b3": 160},
   "sony80": {"r": 209, "g": 208, "b": 214, "mix": 0.03},
   "sonyes": {"r": 227, "g": 226, "b": 221, "mix": 0.01},
@@ -70,10 +71,50 @@ function mdFar(p, q){ const l = (p[0] - q[0]) * .7, a = (p[1] - q[1]) * 2.2, b =
 /* a cover's colour: the weighted average of what the label shows of it, from 128 × 128 pixels (r, g, b, a) in 16 × 16
    cells. The label is narrow, so the sides are cut off (columns 3 to 12 are left); colourful cells count for up to three
    times, and the outer two all round four times (MD_RIM): that edge is what meets the disc. { r, g, b, lab, bw,
-   cells: each cell's colour, for the accents } */
+   cells: each cell's colour, for the accents,
+   parts: the colours to match, that average or the two halves of a split cover, and
+   its one strong colour } */
 const MD_RIM = 4;
+/* a cover in two plainly unlike halves (a pale sky over a dark town) averages to a grey that is nowhere in it: such a
+   cover counts as its two halves, each the weighted average of its own cells, the bigger first. null when it is one */
+function mdHalves(cells, wt){
+  let a = cells[0], b = cells[0], wa = 0, wb = 0;
+  for(const c of cells){ if(c[0] < a[0]) a = c; if(c[0] > b[0]) b = c; }
+  for(let n = 0; n < 6; n++){
+    const A = [0, 0, 0], B = [0, 0, 0];
+    wa = 0; wb = 0;
+    cells.forEach((c, i) => {
+      const w = wt[i], inA = mdFar(c, a) <= mdFar(c, b), S = inA ? A : B;
+      S[0] += c[0] * w; S[1] += c[1] * w; S[2] += c[2] * w;
+      if(inA) wa += w; else wb += w;
+    });
+    if(!wa || !wb) return null;
+    a = A.map(v => v / wa); b = B.map(v => v / wb);
+  }
+  if(Math.min(wa, wb) / (wa + wb) < MD_HALF || mdFar(a, b) < MD_SPLIT) return null;
+  return wa >= wb ? [a, b] : [b, a];
+}
+/* the cover's one strong colour, where it has it: the hue (within 25 degrees) on most of its colourful cells, if that is
+   a quarter of the cover or more; their weighted average, in a list of one, or an empty list */
+const MD_HUE = .25;
+function mdMainHue(cells, wt){
+  const ch = cells.map(c => Math.sqrt(c[1] * c[1] + c[2] * c[2]));
+  let best = 0, out = [];
+  cells.forEach((q, k) => {
+    if(ch[k] < .05) return;
+    let n = 0, sum = 0;
+    const S = [0, 0, 0];
+    cells.forEach((c, i) => {
+      if(ch[i] < .05 || c[1] * q[1] + c[2] * q[2] < .9 * ch[i] * ch[k]) return;
+      n++; sum += wt[i]; S[0] += c[0] * wt[i]; S[1] += c[1] * wt[i]; S[2] += c[2] * wt[i];
+    });
+    if(n > best){ best = n; out = [S.map(v => v / sum)]; }
+  });
+  return best / cells.length >= MD_HUE ? out : [];
+}
+const MD_HALF = .3, MD_SPLIT = .36;
 function mdCoverFeat(px){
-  const cells = [];
+  const cells = [], wt = [];
   let dark = 0, light = 0, col = 0, r = 0, g = 0, b = 0, ws = 0;
   for(let y0 = 0; y0 < 16; y0++) for(let x0 = 3; x0 < 13; x0++){
     let R = 0, G = 0, B = 0;
@@ -83,10 +124,12 @@ function mdCoverFeat(px){
     if(l < 65) dark++; if(l > 190) light++; if(c > .16) col++;
     cells.push(mdLab(R, G, B));
     const w = (.5 + c) * (y0 < 2 || y0 > 13 || x0 < 5 || x0 > 10 ? MD_RIM : 1);
+    wt.push(w);
     r += R * w; g += G * w; b += B * w; ws += w;
   }
   r /= ws; g /= ws; b /= ws;
-  return { r, g, b, lab: mdLab(r, g, b), bw: dark >= 20 && light >= 20 && col < 10, cells };
+  const lab = mdLab(r, g, b);
+  return { r, g, b, lab, parts: [...(mdHalves(cells, wt) || [lab]), ...mdMainHue(cells, wt)], bw: dark >= 20 && light >= 20 && col < 10, cells };
 }
 /* a disc's colours as mdLab gives them, worked out once: the shell's, then its accents */
 function mdInks(p){ return p.inks || (p.inks = [mdLab(p.r, p.g, p.b), ...[2, 3].filter(n => p["r" + n] !== undefined).map(n => mdLab(p["r" + n], p["g" + n], p["b" + n]))]); }
@@ -109,12 +152,22 @@ function mdScoreDisc(id, f){
   const echo = mdEcho(p, f);
   if(p.bw && (f.bw || echo < .35)) return f.bw ? 0 : 1e3;
   /* the disc's other colours show most beside a cover of little colour (a grey cover gets a quiet disc), unless the
-     cover has them too: then it looks made for it */
-  const q = mdInks(p)[0], cc = Math.sqrt(f.lab[1] * f.lab[1] + f.lab[2] * f.lab[2]), cq = Math.sqrt(q[1] * q[1] + q[2] * q[2]);
-  const grey = Math.max(0, 1 - cc / .08);
-  /* a tinted cover wants a shell of its tint: a grey one counts half against it, the opposite tint in full */
-  const tint = Math.min(1, Math.max(0, cc - .03) / .02), same = cc > 0 && cq > 0 ? (f.lab[1] * q[1] + f.lab[2] * q[2]) / (cc * cq) * Math.min(1, cq / .03) : 0;
-  return mdFar(q, f.lab) + tint * (1 - same) * .1 * (1 - echo) + (p.mix * grey * .9 + Math.max(0, p.mix - .15) * .6) * (1 - echo);
+     cover has them too: then it looks made for it. And however near the average, the shell's own colour has to be in
+     the cover: greens and reds average to a grey, but a grey disc belongs to covers that are grey */
+  const q = mdInks(p)[0], odd = (1 - mdShare(q, f)) * MD_ODD;
+  return (p.shy || 0) / 100 + Math.min(...f.parts.map(c => mdFar(q, c) + (odd + p.mix * Math.max(0, 1 - Math.sqrt(c[1] * c[1] + c[2] * c[2]) / .08) * .9 + Math.max(0, p.mix - .15) * .6) * (1 - echo)));
+}
+/* how much of a cover is the shell's colour (1 from 40% of its cells, a grey one's from 60%): the same hue, or for a grey
+   shell grey */
+const MD_ODD = .15;
+function mdShare(q, f){
+  const cq = Math.sqrt(q[1] * q[1] + q[2] * q[2]);
+  let n = 0;
+  for(const c of f.cells){
+    const cc = Math.sqrt(c[1] * c[1] + c[2] * c[2]);
+    if(cq < .03 ? cc < .03 : cc >= .025 && (c[1] * q[1] + c[2] * q[2]) > .85 * cc * cq) n++;
+  }
+  return Math.min(1, n / f.cells.length / (cq < .03 ? .6 : .4));
 }
 /* the discs a cover may get, all with the same chance; the song picks one. First those made for it: the shell near the
    cover's colour (MD_MADE) and an accent the cover has too, with any as good as the same colour (MD_SAME). Where there

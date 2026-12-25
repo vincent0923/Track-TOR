@@ -2,7 +2,7 @@
 """The MiniDiscs' colours in js/mddiscs.js (MD_SHELLS), measured from their pictures (img/mdflow/<id>.webp): what shows
 of the shell round the label, where a song's cover meets it; the one real colour closest to all the others (vivid
 parts count for more), so a two-coloured one counts as what it has most of, not a mix. Run after adding a disc or changing a picture:  python3 tools/mdcolor.py
-r, g, b the shell's colour; r2 g2 b2 and r3 g3 b3 its accents; mix how much of it is other colours; bw (black and white, for black and white covers only) is set by hand."""
+r, g, b the shell's colour; r2 g2 b2 and r3 g3 b3 its accents; mix how much of it is other colours; bw (black and white, for black and white covers only) and shy are set by hand."""
 import json, os, re
 import numpy as np
 from PIL import Image
@@ -51,7 +51,7 @@ def main():
     old = json.loads("{" + body + "}"); rows = []
     for i, v in old.items():
         (r, g, b), mix, acc = measure(i)
-        rows.append(f'  "{i}": {{"r": {r}, "g": {g}, "b": {b}, "mix": {mix}' + "".join(f', "r{n}": {v[0]}, "g{n}": {v[1]}, "b{n}": {v[2]}' for n, v in enumerate(acc, 2)) + (', "bw": 1' if v.get("bw") else "") + "}")
+        rows.append(f'  "{i}": {{"r": {r}, "g": {g}, "b": {b}, "mix": {mix}' + "".join(f', "r{n}": {v[0]}, "g{n}": {v[1]}, "b{n}": {v[2]}' for n, v in enumerate(acc, 2)) + "".join(f', "{k}": {old[i][k]}' for k in ("bw", "shy") if old[i].get(k)) + "}")
         print(f"{i:13s} {v.get('r')} {v.get('g')} {v.get('b')}  ->  {r} {g} {b}  mix {mix}  {acc}")
     open(JS, "w", encoding="utf-8").write(head + "const MD_SHELLS = {\n" + ",\n".join(rows) + "\n};" + tail)
 
