@@ -775,11 +775,11 @@ Changes only the estimated burn, gap and fat loss; synced numbers stay as they a
 
 标签：#高驰 #同步 #睡眠 #HRV #静息心率 #活动热量 #步数 #体重 #断开
 
-点同步键（两个弯箭头）就同步，转的时候就是正在同步，长按它到「数据来源」。不点的话，App 开着时最多一小时自己同步一次，点别的地方不会触发，App 关着时不同步。从高驰读的是睡眠、HRV、静息心率、活动热量、步数和体重。断开（链条）留下同步来的数据；删除（垃圾桶）断开并清掉高驰同步来的数据，手动记的不动。两样都要长按。
+点同步键（两个弯箭头）就同步，转的时候就是正在同步：先读饮食表格，再读消耗；长按它到「数据来源」。不点的话，App 开着时最多一小时自己同步一次，点别的地方不会触发，App 关着时不同步。从高驰读的是睡眠、HRV、静息心率、活动热量、步数和体重。断开（链条）留下同步来的数据；删除（垃圾桶）断开并清掉高驰同步来的数据，手动记的不动。两样都要长按。
 
 <details><summary>English</summary>
 
-Tap the sync key (two curved arrows) to sync, turning while it works; hold it for Data sources. Left alone, it syncs at most once an hour while the app is open; no other tap starts a sync, and nothing syncs while the app is closed. From COROS it reads sleep, HRV, resting heart rate, active calories, steps and weight. Disconnect (the chain) keeps what was synced; delete (the bin) disconnects and removes what COROS synced, keeping what you logged yourself. Hold either to use it.
+Tap the sync key (two curved arrows) to sync, turning while it works: the food table first, then the burn; hold it for Data sources. Left alone, it syncs at most once an hour while the app is open; no other tap starts a sync, and nothing syncs while the app is closed. From COROS it reads sleep, HRV, resting heart rate, active calories, steps and weight. Disconnect (the chain) keeps what was synced; delete (the bin) disconnects and removes what COROS synced, keeping what you logged yourself. Hold either to use it.
 
 </details>
 

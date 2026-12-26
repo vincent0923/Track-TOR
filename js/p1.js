@@ -696,7 +696,7 @@ const pageTop=()=>scrollY;
   document.addEventListener("touchcancel",()=>{lastH=-1;y0=null;const p=$("#ptr");if(p){p.style.height="";p.classList.remove("ready")}})})();
 /* the day's sync key, once anything is linked: what was burned (COROS, Strava, Health Connect) and what was eaten (the
    food table) both come in, then the day is drawn again */
-const DSYNC=d=>anyLinked()?'<button class="mini msyncb" data-act="daysync" data-d="'+d+'" aria-label="'+T('同步消耗和饮食表格','Sync the burn and the food table')+'">'+ICON.sync+'</button>':'';
+const DSYNC=d=>anyLinked()?'<button class="mini msyncb'+(p1SyncOn()?' spin':'')+'" data-act="daysync" data-d="'+d+'" aria-label="'+T('同步消耗和饮食表格','Sync the burn and the food table')+'">'+ICON.sync+'</button>':'';
 function daySheet(d){const day=state.diet[d]||{},items=day.items||[],tt=dietTotals(day),a=intakeOf(d),b=burnOfDate(d),g=dietGapOf(d);
   const f1=x=>x==null||x===""?"–":(+x).toFixed(0);
   openSheet('<div class="sh-h"><h3>'+dayLabel(d)+(/^\d/.test(dayLabel(d))?"":' · '+(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate())+'</h3>'+DSYNC(d)+(items.length?'<button class="mini" data-act="dshare" data-d="'+d+'" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'
@@ -1734,25 +1734,38 @@ addEventListener("resize",()=>placePc(false));
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>{if(!dockDrag.on)placePc(true)}),d=document.querySelector(".dock");ro.observe(d);d.querySelectorAll("[data-v]").forEach(b=>ro.observe(b))}
 if(document.fonts)document.fonts.ready.then(()=>placePc(false));
 $("#meBtn").addEventListener("click",()=>pgOpen(meSheet));
-/* Sync, one thing everywhere (the header's key, a panel's, pulling Diet down): what was burned (COROS, Strava, in the
-   app Health Connect) and what was eaten (the food table) come in together. It runs when the person asks for it; left
+/* Sync, one thing everywhere (the header's key, a panel's, pulling Diet down): what was eaten (the food table) comes in
+   first, then what was burned (COROS, Strava, in the app Health Connect). It runs when the person asks for it; left
    alone, at most once an hour while the app is open (autoSync), quietly, the key staying still. Nothing else may start
    one: no tap that does something else, no page opening. SYNCAT: when the last one ended, whoever started it. */
 let p1Syncing=false;const SYNCAT=PK+"syncat";
 function burnSource(){return typeof mcp!=="undefined"&&!!mcp||typeof stravaOn==="function"&&stravaOn()||typeof hcOn==="function"&&hcOn()}
 function sheetLinked(){try{return !!extractUrl(localStorage.getItem(SHEET_URL_K)||"")}catch(e){return false}}
 const anyLinked=()=>burnSource()||sheetLinked();
-function p1SyncUI(){syncSpin((typeof syncing!=="undefined"&&syncing||p1Syncing)&&!window.P1Quiet)}
-async function p1Sync(quiet){
-  /* asked for while one runs by itself: that one is now theirs, and shows */
-  if(typeof syncing!=="undefined"&&syncing||p1Syncing){if(!quiet&&window.P1Quiet){window.P1Quiet=false;p1SyncUI()}return}
-  if(!anyLinked()){if(!quiet)promptCorosToken();return}
+function p1SyncUI(){syncSpin(p1SyncOn())}
+const p1SyncOn=()=>(typeof syncing!=="undefined"&&syncing||p1Syncing)&&!window.P1Quiet;
+/* the food table first: it's what people wait to see, so it lands on the page and in the open day, and says so, before
+   the burn is asked for */
+async function syncFood(){if(!sheetLinked())return;const r=await pullSheetQuiet({silent:true});if(r.note==="busy")return;
+  if(r.ok){renderAll();if(!window.P1Quiet)dayRedraw();syncMsg(T("饮食账本已同步","Food log synced"))}else syncMsg(r.note)}
+let p1SyncP=null;
+function p1Sync(quiet){
+  /* asked for while one runs by itself: that one is now theirs, and shows; the food is read again at once unless it is being read */
+  if(p1Syncing||typeof syncing!=="undefined"&&syncing){
+    if(!quiet&&window.P1Quiet){window.P1Quiet=false;p1SyncUI();const was=p1SyncP;p1SyncP=Promise.all([was,syncFood()])}
+    return p1SyncP||Promise.resolve()}
+  if(!anyLinked()){if(!quiet)promptCorosToken();return Promise.resolve()}
+  return p1SyncP=p1SyncRun(quiet)}
+async function p1SyncRun(quiet){
   window.P1Quiet=!!quiet;p1Syncing=true;p1SyncUI();
-  try{if(mcp)await doSync();
+  try{await syncFood();
+    if(mcp)await doSync();
     if(typeof stravaOn==="function"&&stravaOn()){const m=await stravaSync();if(m&&/没同步成|didn't sync/.test(m))syncMsg(m)}
-    if(typeof hcOn==="function"&&hcOn()){const m=await hcFill();if(m)syncMsg(m)}
-    if(sheetLinked()){const r=await pullSheetQuiet({silent:true});if(!r.ok&&r.note!=="busy")syncMsg(r.note)}}
+    if(typeof hcOn==="function"&&hcOn()){const m=await hcFill();if(m)syncMsg(m)}}
   finally{try{localStorage.setItem(SYNCAT,String(Date.now()))}catch(e){}p1Syncing=false;window.P1Quiet=false;p1SyncUI();renderAll()}}
+/* the open day drawn again with what came in, where it was */
+function dayRedraw(){const b=$("#sheet").classList.contains("on")&&$('#sheetBody [data-act="daysync"]');if(!b)return;
+  const up=SHEET_UP,y=shPane()?shPane().scrollTop:0;daySheet(b.dataset.d);SHEET_UP=up;if(shPane())shPane().scrollTop=y}
 function autoSync(){let t=0;try{t=+localStorage.getItem(SYNCAT)||0}catch(e){}
   if(!document.hidden&&navigator.onLine!==false&&anyLinked()&&Math.abs(Date.now()-t)>=36e5)p1Sync(true)}
 window.p1Sync=p1Sync;
@@ -1802,9 +1815,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="etan"){etaStep();SFX.tap();buzz(6);etaSheet()}
   else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=b.dataset.r!=null?+b.dataset.r:mk&&mk.all?0:30;if(!mRangeOk(mk,chartRange))chartRange=0;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
-  else if(a==="daysync"){buzz(6);const d=b.dataset.d,up=SHEET_UP;p1Sync(false).finally(()=>{if($("#sheet").classList.contains("on")&&$('#sheetBody [data-act="daysync"]')){daySheet(d);SHEET_UP=up}})}
+  else if(a==="daysync"){if(p1SyncOn())return;buzz(6);p1Sync(false).finally(dayRedraw)}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
-    if((typeof syncing!=="undefined"&&syncing||p1Syncing)&&!window.P1Quiet)return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
+    if(p1SyncOn())return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
     p1Sync(false).finally(()=>{if($("#sheet").classList.contains("on")&&$("#chart,.mhead")&&metricSheet.redraw)metricSheet.redraw()})}
   else if(a==="aiset"){if(typeof aiPanel==="function"){buzz(6);p1Open("ai")}}
   else if(a==="aishot"){if(typeof aiPick==="function")aiPick(b.dataset.cam==="1",b.dataset.d,()=>closeSheet())}
