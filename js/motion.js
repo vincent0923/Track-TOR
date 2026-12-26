@@ -28,15 +28,21 @@ const Motion = (function(){
     start(p, at){ x = p; t = at; v = 0; }, move(p, at){ const d = at - t; if(d > 0){ v = .6 * (p - x) / d + .4 * v; x = p; t = at; } }, end: at => at - t > 90 ? 0 : v }; }
 
   /* ---------- panels from the bottom: #sheet and every .mask ---------- */
+  /* they come and go short and quick: a small step up while they appear, a small sink while they fade. Nothing large
+     travels across the screen, so there is nothing to see stepping, whatever rate the phone draws at */
+  const GONE = 160, SINK = 56;
   /* the shade behind a panel follows the finger: its fade, held at a point */
   function shade(host, p){ if(!host || !host.animate || calm()) return; let a = host._sh;
     if(!a){ try{ a = host._sh = host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, fill: "both", pseudoElement: "::before" }); a.pause(); }catch(e){ return; } }
     a.currentTime = Math.max(0, Math.min(1, p)) * 999; }
   function shadeTo(host, to){ const s = host._sh; host._sh = null; if(!host.animate) return; const p = s ? s.currentTime / 999 : to ? 0 : 1; if(s) s.cancel();
-    try{ return host.animate([{ opacity: 1 - p }, { opacity: 1 - to }], { duration: 280, easing: "ease-out", fill: "both", pseudoElement: "::before" }); }catch(e){} }
-  /* down and away, from y at speed v; then done */
+    try{ return host.animate([{ opacity: 1 - p }, { opacity: 1 - to }], { duration: to ? GONE + 40 : GONE, easing: "ease-out", fill: "both", pseudoElement: "::before" }); }catch(e){} }
+  /* sinks a little from y (further when thrown) and fades; then done */
   function leave(host, pnl, y, v, done){ const sh = shadeTo(host, 1);
-    return run(pnl, y, pnl.offsetHeight + 60, { v, out: 1, resp: .4, stay: 1, done: () => { done(); if(sh) sh.cancel(); } }); }
+    const end = () => { done(); if(sh) sh.cancel(); }; if(calm() || !pnl.animate){ end(); return null; }
+    const to = y + Math.max(SINK, Math.min(140, (v || 0) * GONE * .7));
+    const a = pnl.animate([{ transform: "translateY(" + y + "px)", opacity: 1 }, { transform: "translateY(" + to + "px)", opacity: 0 }], { duration: GONE, easing: "cubic-bezier(.3,.3,.7,1)", fill: "both" });
+    a.onfinish = end; return a; }
   /* back up, or on up again after it had begun to leave */
   function rise(host, pnl, y, v){ const sh = shadeTo(host, 0); run(pnl, y, 0, { v, done: () => { if(sh) sh.cancel(); } }); }
   const where = pnl => { const m = getComputedStyle(pnl).transform; return m && m !== "none" ? new DOMMatrixReadOnly(m).m42 : 0; };
@@ -46,7 +52,7 @@ const Motion = (function(){
     let a = null; a = leave(sh, pnl, g.y, g.v, () => { if(!a || pnl._out !== a) return; pnl._out = null; pnl.style.visibility = ""; void pnl.offsetWidth; pnl.style.transition = ""; a.cancel(); });
     pnl._out = a; if(!a) pnl.style.visibility = pnl.style.transition = ""; }
   /* opened again before it was gone: up from where it is */
-  function sheetIn(sh, pnl){ const a = pnl._out; if(!a) return; const y = where(pnl); pnl._out = null; a.cancel(); pnl.style.visibility = ""; pnl.style.transition = "none"; void pnl.offsetWidth; rise(sh, pnl, y, 0); setTimeout(() => { pnl.style.transition = ""; }, 50); }
+  function sheetIn(sh, pnl){ const a = pnl._out; if(!a) return; const y = where(pnl), o = getComputedStyle(pnl).opacity; pnl._out = null; a.cancel(); pnl.style.visibility = ""; pnl.style.transition = "none"; void pnl.offsetWidth; pnl.animate([{ opacity: o }, { opacity: 1 }], { duration: 120 }); rise(sh, pnl, y, 0); setTimeout(() => { pnl.style.transition = ""; }, 50); }
 
   /* the separate panels are simply taken out of the page (m.remove()) by the code that made them: a still copy slides away
      in their place. A panel that takes another's place doesn't rise again: its height follows from the last one's */

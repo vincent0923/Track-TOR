@@ -1328,12 +1328,12 @@ function dimShot(){const P=IN_APP&&window.Capacitor&&window.Capacitor.Plugins.Bg
       let el=document.getElementById("dimShot");if(!el){el=document.createElement("div");el.id="dimShot";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
       el.style.backgroundImage="url("+url+")";el.style.backgroundSize=W0+"px "+H0+"px";
       /* it fades in over the sharp page, and only then is the page itself put away */
-      de.classList.add("presnap");const a=el.animate([{opacity:0},{opacity:1}],{duration:Motion.calm()?1:240,easing:"ease-out"});a.onfinish=()=>{if(n!==DIM_N)return;de.classList.remove("presnap");de.classList.add("snap")}};im.src=url}).catch(bad)}
+      de.classList.add("presnap");const a=el.animate([{opacity:0},{opacity:1}],{duration:Motion.calm()?1:160,easing:"ease-out"});a.onfinish=()=>{if(n!==DIM_N)return;de.classList.remove("presnap");de.classList.add("snap")}};im.src=url}).catch(bad)}
 /* closing: the page is there again at once, sharp, and the blurred picture over it fades away */
 function dimShotOff(){const n=++DIM_N,de=document.documentElement,el=document.getElementById("dimShot"),on=el&&(de.classList.contains("snap")||de.classList.contains("presnap"));
   const o=on?+getComputedStyle(el).opacity:0,end=()=>{if(n!==DIM_N)return;de.classList.remove("unsnap","shot");if(el)el.style.backgroundImage=""};
   if(on)de.classList.add("unsnap");de.classList.remove("snap","presnap");if(!on||Motion.calm()||!el.animate){end();return}
-  el.getAnimations().forEach(a=>a.cancel());const a=el.animate([{opacity:o},{opacity:0}],{duration:320,easing:"ease-out",fill:"both"});a.onfinish=()=>{end();a.cancel()}}
+  el.getAnimations().forEach(a=>a.cancel());const a=el.animate([{opacity:o},{opacity:0}],{duration:200,easing:"ease-out",fill:"both"});a.onfinish=()=>{end();a.cancel()}}
 if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim);const go=()=>{mo.observe(document.body,{childList:true});const sh=document.getElementById("sheet");if(sh)mo.observe(sh,{attributes:true,attributeFilter:["class"]});sheetDim()};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 /* a panel opening rises with a soft note; going one level in (a different title) slides in from the right, going back
    (SHEET_BACK, set by closeSheet) from the left, with the letter-box notes; a panel redrawn in place doesn't move */
@@ -1398,7 +1398,7 @@ function smoothPanel(P,live){if(!P||P._smooth||typeof MutationObserver!=="functi
   if(typeof ResizeObserver==="function")new ResizeObserver(()=>{if(!anim)last=P._h=h()}).observe(P)}
 (function(){const P=document.querySelector("#sheet .panel");if(!P)return;const SH=P.parentNode;let upAt=0;
   new MutationObserver(()=>{if(SH.classList.contains("on")){if(!upAt)upAt=Date.now()}else upAt=0}).observe(SH,{attributes:true,attributeFilter:["class"]});
-  smoothPanel(P,()=>SH.classList.contains("on")&&upAt&&Date.now()-upAt>520);
+  smoothPanel(P,()=>SH.classList.contains("on")&&upAt&&Date.now()-upAt>300);
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains("mask")){const t=Date.now(),sh=n.querySelector(".sheet");if(sh)smoothPanel(sh,()=>n.isConnected&&Date.now()-t>450)}})))
     .observe(document.body,{childList:true})})();
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});

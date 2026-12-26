@@ -163,14 +163,14 @@ h1,h2,h3,p{margin:0}
 /* bottom sheet */
 .sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 /* the shade behind a panel fades by opacity (a layer of its own), not by its colour: a colour change repaints the whole screen every frame */
-.sheet::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .3s var(--ease);pointer-events:none}
+.sheet::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .2s ease-out;pointer-events:none}
 .sheet.on{pointer-events:auto}
 .sheet.on::before{opacity:1}
 .sheet>.panel{position:relative}
-.sheet:not(.on) .panel{visibility:hidden;transition:transform .5s var(--ease-sheet),visibility 0s .5s}
+.sheet:not(.on) .panel{visibility:hidden;transition:transform .16s ease-out,opacity .16s ease-out,visibility 0s .16s}
 .sheet .panel{width:calc(100% - 20px);max-width:460px;max-height:86dvh;overflow:hidden auto;background:var(--card);border-radius:24px;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:12px 16px 20px;
-  transform:translateY(calc(100% + 60px));transition:transform .5s var(--ease-sheet);box-shadow:0 -10px 40px -10px rgba(0,0,0,.3)}
-.sheet.on .panel{transform:none}
+  transform:translateY(56px);opacity:0;transition:transform .26s var(--ease),opacity .16s ease-out;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3)}
+.sheet.on .panel{transform:none;opacity:1}
 .grab{width:38px;height:5px;border-radius:999px;background:var(--seg);margin:0 auto 12px}
 .mask .sheet.pull>.grab{align-self:center;justify-self:center;flex:none;margin:-4px auto 8px}
 .sh-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}
@@ -299,14 +299,14 @@ h1,h2,h3,p{margin:0}
 .mask{--surface:var(--card);--sunk:var(--sub);--cta:var(--ac);--push:var(--bad);--f-num:var(--num);--f-body:var(--body);
   position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
 /* the shade is a layer of its own that fades (see .sheet::before) */
-.mask::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42);pointer-events:none;animation:mIn .3s var(--ease)}
+.mask::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42);pointer-events:none;animation:mIn .2s ease-out}
 @keyframes mIn{from{opacity:0}}
 .mask .sheet{position:relative;inset:auto;z-index:auto;pointer-events:auto;align-items:stretch;justify-content:normal;transition:none;width:calc(100% - 20px);max-width:460px!important;max-height:88dvh;margin:0 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;align-content:start;background:var(--card);color:var(--ink);
-  border-radius:24px;padding:16px 16px 16px;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3);animation:sUp .5s var(--ease-sheet);will-change:transform}
+  border-radius:24px;padding:16px 16px 16px;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3);animation:sUp .26s var(--ease);will-change:transform}
 /* one that took another's place doesn't rise again; #mbye: the copy of a closed one on its way down (js/motion.js) */
 .mask.swap::before,.mask.swap>.sheet{animation:none}
 #mbye{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:clip}#mbye:empty{display:none}#mbye>.mask{position:absolute}#mbye *,#mbye>.mask::before{animation:none!important;transition:none!important;pointer-events:none!important}
-@keyframes sUp{from{transform:translateY(calc(100% + 20px))}}
+@keyframes sUp{from{transform:translateY(56px);opacity:0}60%{opacity:1}}
 .mask .sheet>h3,.mask .sheet>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 /* the pull handle is a row of its own: the title keeps its height and the body is the one that scrolls */
 .mask:not(.pg):not(.mpick-mask) .sheet.pull{grid-template-rows:auto auto minmax(0,1fr)}
@@ -945,13 +945,11 @@ html.groove .hero .hgo{animation-name:grooveKey}
    redo on every frame) */
 /* the blur grows with the panel as it rises. In the app it isn't drawn at all: a still picture fades in instead (dimShot). html.dim / .dim2 are set by js/p1.js (sheetDim), not body:has(…), which the browser
    would check again on every change anywhere in the page */
-.top,main,.dock,.mini-pl,.focus{transition:filter .3s ease-out}
+.top,main,.dock,.mini-pl,.focus{transition:filter .18s ease-out}
 html.dim :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(6px) saturate(.9)}
 /* nothing moves under the blur: a beat there would redo the blur on every frame */
 html.dim.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-state:paused}
 /* panels stacked on panels: the one underneath goes out of focus too, at once, under the shade that is coming up */
-#sheet .panel{transition:transform .5s var(--ease-sheet)}
-#sheet:not(.on) .panel{transition:transform .5s var(--ease-sheet),visibility 0s .5s}
 html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
 @media (prefers-reduced-motion: reduce){.top,main,.dock,.mini-pl,.focus,#sheet .panel,.mask>.sheet{transition:none}}
 /* in the app: the still blurred picture of the page (js/p1.js dimShot) stands in for the live layers while a panel is open */
