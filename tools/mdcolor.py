@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The MiniDiscs' palettes in js/mddiscs.js (MD_SHELLS), measured from their pictures (img/mdflow/<id>.webp): the two to
-five colours of what shows round the label, each as [r, g, b, how much of it in hundredths]. A song's cover is matched
+five colours of what shows round the label, each as [r, g, b, how much of it in hundredths]; and the label's
+colour for a new one (a label already there is kept). A song's cover is matched
 against them. Run after adding a disc or changing a picture:  python3 tools/mdcolor.py"""
 import json, os, re
 import numpy as np
@@ -48,11 +49,17 @@ def palette(every):
         hues.append(t); out.append([*np.median(every[s][np.argsort(-c[s])[:max(20, s.sum() // 2)]], 0), 100 * s.mean()])
     return [[int(round(v)) for v in c] for c in out]
 
+def label(pal):
+    """the colour under the words on its label: the disc's most telling colour, taken down to a deep shade"""
+    def tell(c): return (max(c[:3]) - min(c[:3])) / 255 * max(.05, c[3] / 100) ** .5
+    c = np.array(max(pal, key=tell)[:3], float); c = c.mean() + (c - c.mean()) * .8; return "#%02X%02X%02X" % tuple(int(round(v)) for v in np.clip(c * 34 / max(1, c @ [.299, .587, .114]), 0, 90))
+
 def main():
     js = open(JS, encoding="utf-8").read()
     head, body = js.split("const MD_SHELLS = {\n"); body, tail = body.split("\n};", 1); rows = []
     for i in re.findall(r'^  "([\w-]+)"', body, re.M):
-        pal = measure(i); rows.append(f'  "{i}": {{"pal": {json.dumps(pal)}}}'); print(f"{i:16s}{pal}")
+        pal = measure(i); had = re.search(rf'"{i}": {{"label": "(#\w+)"', body); lb = had[1] if had else label(pal)
+        rows.append(f'  "{i}": {{"label": "{lb}", "pal": {json.dumps(pal)}}}'); print(f"{i:16s}{lb} {pal}")
     open(JS, "w", encoding="utf-8").write(head + "const MD_SHELLS = {\n" + ",\n".join(rows) + "\n};" + tail)
 
 main()

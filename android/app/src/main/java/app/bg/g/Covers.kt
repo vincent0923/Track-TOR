@@ -18,9 +18,12 @@ import android.graphics.Shader
    CD jewel case; the sleeve with its record peeking out; a MiniDisc with the cover on its sticker; each lifted off the
    widget by a soft shadow */
 object Covers {
-    private val cache = mutableMapOf<String, Bitmap?>()
-    private fun asset(ctx: Context, path: String): Bitmap? = cache.getOrPut(path) {
-        runCatching { ctx.assets.open("public/$path").use { BitmapFactory.decodeStream(it) } }.getOrNull() }
+    /* the last few pictures used: there are many discs, and each is a few MB once opened */
+    private val cache = object : LinkedHashMap<String, Bitmap?>(8, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Bitmap?>) = size > 5 }
+    fun reset() = synchronized(cache) { cache.clear() }
+    private fun asset(ctx: Context, path: String): Bitmap? = synchronized(cache) { cache.getOrPut(path) {
+        runCatching { ctx.assets.open("public/$path").use { BitmapFactory.decodeStream(it) } }.getOrNull() } }
+    private fun disc(ctx: Context, id: String): Bitmap? = synchronized(cache) { cache["md:$id"] ?: MdDiscs.picture(ctx, id)?.also { cache["md:$id"] = it } } ?: asset(ctx, "img/mdflow/$id.webp")
     /* the art, cut to fill a box like background-size:cover (fy: where the cut sits up and down, 0 top … 1 bottom) */
     private fun fill(cv: Canvas, art: Bitmap?, r: RectF, ac: Int, radius: Float = 0f, fy: Float = .5f, oval: Boolean = false) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -81,7 +84,7 @@ object Covers {
             }
             "md" -> {
                 val id = MdPick.forSong(ctx, md, art, seed)
-                asset(ctx, "img/mdflow/$id.webp")?.let { b -> val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                disc(ctx, id)?.let { b -> val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
                     val sh = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); sh.setLocalMatrix(Matrix().apply { setScale(S / b.width, S / b.height) }); p.shader = sh
                     cv.drawRoundRect(RectF(0f, 0f, S, S), .05f * S, .05f * S, p) }
                 val r = RectF(.081f * S, (if (id.startsWith("chum-")) .18f else .122f) * S, .584f * S, .89f * S); val cut = r.width() * .07f

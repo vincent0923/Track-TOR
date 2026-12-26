@@ -46,6 +46,10 @@ for name in ("index.html",):
 print("stamp", stamp, "(updated)" if changed else "(unchanged)")
 ver = re.search(r'<span id="ver"[^>]*>([^<]+)<', (root / "index.html").read_text(encoding="utf-8")).group(1).strip()
 man = tdir / "manifest.json"
-txt = json.dumps({"ver": ver, "th": th, "css": cs, "reg": reg}, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
+# the MiniDiscs: the list (the lines of MD_SHELLS) and every picture (js/mdota.js)
+dl = (root / "js" / "mddiscs.js").read_text(encoding="utf-8").split("const MD_SHELLS = {", 1)[1].split("\n};", 1)[0]
+sha = lambda b: hashlib.sha1(b).hexdigest()[:8]
+md = {"list": sha(dl.encode()), "img": {f.stem: sha(f.read_bytes()) for f in sorted((root / "img" / "mdflow").glob("*.webp"))}}
+txt = json.dumps({"ver": ver, "th": th, "css": cs, "reg": reg, "md": md}, ensure_ascii=False, separators=(",", ":"), sort_keys=True) + "\n"
 if not man.exists() or man.read_text(encoding="utf-8") != txt:
     man.write_text(txt, encoding="utf-8"); print("themes manifest updated")

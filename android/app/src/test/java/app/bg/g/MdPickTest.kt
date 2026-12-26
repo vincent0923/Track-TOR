@@ -26,4 +26,18 @@ class MdPickTest {
             MdPick.pick(all, MdPick.feat(px), p[0]) != p[8] || MdPick.oneOf(all.keys, p[0]) != p[9] }
         assertEquals(601, lines.size); assertEquals(emptyList<String>(), bad)
     }
+
+    /* new discs over the air (MdDiscs): the list and the pictures have the hashes tools/stamp.py wrote, and a disc left
+       out leaves a list that still reads */
+    @Test fun overTheAir() {
+        val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "js/mddiscs.js").exists() }
+        val list = MdDiscs.body(File(root, "js/mddiscs.js").readText()); val man = File(root, "css/themes/manifest.json").readText().substringAfter("\"md\":")
+        assertEquals(Regex("\"list\":\"(\\w+)\"").find(man)!!.groupValues[1], MdDiscs.hash(list.toByteArray()))
+        val ids = MdPick.parse("const MD_SHELLS = {$list\n};").keys.toList()
+        for (id in ids) assertEquals(id, Regex("\"$id\":\"(\\w+)\"").find(man)!!.groupValues[1], MdDiscs.hash(File(root, "img/mdflow/$id.webp").readBytes()))
+        val gone = setOf(ids.first(), ids[5], ids.last()); val left = MdDiscs.without(list, gone)
+        assertEquals(ids - gone, MdPick.parse("const MD_SHELLS = {$left\n};").keys.toList())
+        val f = File.createTempFile("mddiscs", ".js"); f.writeText("console.log(Object.keys(JSON.parse(" + "`{$left\n}`" + ")).length)")
+        assertEquals("${ids.size - 3}", ProcessBuilder("node", f.path).redirectErrorStream(true).start().inputStream.bufferedReader().readText().trim()); f.delete()
+    }
 }

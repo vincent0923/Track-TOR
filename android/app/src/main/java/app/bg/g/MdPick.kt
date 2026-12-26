@@ -3,7 +3,7 @@ package app.bg.g
 import android.content.Context
 import android.graphics.Bitmap
 
-/* Which MiniDisc goes with a song on the widget: the page's own list (MD_SHELLS, read out of its js/mddiscs.js) and the
+/* Which MiniDisc goes with a song on the widget: the page's own list (MD_SHELLS, read out of its js/mddiscs.js, or the newer list MdDiscs has) and the
    page's own choice, step for step (mdOneOf, mdLab, mdWeigh, mdCoverFeat, mdAlike, mdNearDiscs there: change one, change the other),
    so a song has the same disc here and in the App, whether the App is open or not */
 object MdPick {
@@ -13,7 +13,9 @@ object MdPick {
 
     @Volatile private var shells: Map<String, List<Ink>>? = null
     private fun list(ctx: Context): Map<String, List<Ink>> = shells ?: runCatching {
-        parse(ctx.assets.open("public/js/mddiscs.js").use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrDefault(emptyMap()).also { if (it.isNotEmpty()) shells = it }
+        parse(MdDiscs.kept(ctx)?.let { "const MD_SHELLS = {${it.list}\n};" } ?: ctx.assets.open("public/js/mddiscs.js").use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrDefault(emptyMap()).also { if (it.isNotEmpty()) shells = it }
+    /* the list was swapped (MdDiscs): read it again */
+    fun reset() { shells = null }
     /* one disc a line: "id": {"pal": [[41, 35, 26, 67], …]} */
     fun parse(js: String): Map<String, List<Ink>> { val out = LinkedHashMap<String, List<Ink>>()
         val body = js.substringAfter("const MD_SHELLS = {", "").substringBefore("\n};")

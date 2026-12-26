@@ -22,6 +22,7 @@
 ## 发版
 - 现在的版本号是 v2.27a。只有加了新功能才升版本号；只改视觉或音效的不升、不写 CHANGELOG。
 - 只改了样式或主题（`css/` 下任何文件：主题、共用样式、零件、主题登记表 `css/themes/registry.json`，加主题、删主题、改庆祝也算）：推到 `main` 就行，App 会自己换上新样式（`js/themeota.js`），不用出包、不升版本号。主题用的新图片（贴图、缩略图）App 会读网上那份，也不用出包；改了 `js/` 或 `index.html` 的功能要出包。升了版本号以后，旧版本的 App 不再收样式更新，要装新包。
+- 只改了 MD 碟（加、删、换图、改标签颜色：`img/mdflow/` 和 `js/mddiscs.js` 的名单 `MD_SHELLS`）：推到 `main` 就行，App 和小组件自己下载换上（`js/mdota.js`、`MdDiscs.kt`），不升版本号、不出包；改选碟的算法要出包。
 - 只改了 i 的文字（`js/infodata.js`）：同样推到 `main` 就行，App 打开几秒后自己换上（`js/info.js`），不升版本号、不出包；新加的 i 要代码去显示，那部分照常出包。
 - 版本号三处同步：`index.html` 里的 `#ver`，`README.md` 中英文各一处。`CHANGELOG.md` 加一条，中英双语。产品有变化时同步 `docs/PRODUCT.md`。
 - 出包：`npm run sync`，再 `cd android && /opt/gradle/bin/gradle assembleGcRelease`（给用户的一律是 release 包；包在 `app/build/outputs/apk/gc/release/`；mFlow 是 `assembleMflowRelease`，见 `docs/DEV.md`「mFlow」），装包发给用户。安装包的版本名取 `index.html` 的 `#ver`，版本号取提交总数加 10000（`build.gradle` 的 `bgCode`），不手改；新会话的仓库常是浅克隆（只有最近几十个提交），先 `git fetch --unshallow origin`，不然版本号变小、手机装不上（`build.gradle` 遇到浅克隆会直接报错）。

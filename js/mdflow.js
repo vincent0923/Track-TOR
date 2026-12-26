@@ -1,7 +1,7 @@
 /* 薄g · MDFlow: Photorealistic MiniDisc Cover Flow & Music Player Artwork
    Won from the blind box in the G shop (100 G a scratch), then switched in Effects.
    On iPod themes only the music player changes; the iPod's own training screen stays as it is.
-   Uses 56 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
+   Uses 77 photorealistic MiniDisc shells (img/mdflow/<id>.webp, window.MD_ART below), each with its own shutter. */
 (function(){
   const MDF_BUY_ID = "fx:mdflow";
   const PREFIX = typeof PK === "string" ? PK : "tracktor-p1-";
@@ -10,7 +10,16 @@
   /* the artwork is plain files (768 px shells, each with its own shutter), referenced only by rules under html.mdflow, so the
      phone reads them only once MDFlow is on */
   const MD_DIR = "img/mdflow/";
-  window.MD_ART = Object.fromEntries(MD_DISCS.map(id => [id, MD_DIR + id + ".webp"]));
+  const mdArt = () => { window.MD_ART = Object.fromEntries(MD_DISCS.map(id => [id, (window.MD_OTA_ART || {})[id] || MD_DIR + id + ".webp"])); };
+  mdArt();
+  /* js/mdota.js swapped the list for a newer one: the same array and stylesheet, filled again */
+  window.mdListChanged = () => {
+    MD_DISCS.splice(0, MD_DISCS.length, ...Object.keys(MD_SHELLS));
+    MD_BAD.clear(); MD_VERIFIED.clear(); mdArt();
+    /* the training on screen is drawn again only when one of its discs is gone */
+    const out = typeof run !== "undefined" && run && run.mdDiscs && run.mdDiscs.some(id => !MD_SHELLS[id]);
+    mdSync(!!out);
+  };
   const MD_SALT = Math.floor(Math.random() * 1e6);
 
   const MD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -78,6 +87,9 @@
     for(const id of MD_DISCS){
       const u = (!MD_BAD.has(id) && art[id]) || fallback;
       if(u) rules.push('html.mdflow .md-shell[data-md="' + id + '"]{background-image:url(\'' + u + '\')}');
+      const l = /^#[0-9a-f]{6}$/i.test(MD_SHELLS[id].label) && [1, 3, 5].map(k => parseInt(MD_SHELLS[id].label.slice(k, k + 2), 16));
+      if(l) rules.push('.md-shell[data-md="' + id + '"]{--md-info-bg:' + MD_SHELLS[id].label + ';--md-rgb:' + l.join(",") + ';'
+        + (.299 * l[0] + .587 * l[1] + .114 * l[2] < 128 ? '--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}' : '--md-info-ink:#141418;--md-info-mut:rgba(20,20,24,.68)}'));
     }
     let st = document.getElementById("md-art-css");
     if(!st){
@@ -306,7 +318,7 @@
   function mdRunDiscs(){
     const n = run.p.ex.length, out = (run.mdDiscs || []).slice();
     /* a disc whose file turned out not to load (mdCheck) gives its place to one still unused */
-    for(let k = 0; k < out.length; k++) if(MD_BAD.has(out[k])){ const pool = mdAvailDiscs().filter(id => !out.includes(id)); out[k] = pool[0] || mdAvailDiscs()[0]; run.mdDiscs = out; }
+    for(let k = 0; k < out.length; k++) if(MD_BAD.has(out[k]) || !MD_SHELLS[out[k]]){ const pool = mdAvailDiscs().filter(id => !out.includes(id)); out[k] = pool[0] || mdAvailDiscs()[0]; run.mdDiscs = out; }
     if(out.length >= n) return out;
     const avail = mdAvailDiscs();
     let seed = mdHash((run.sid || "md") + ":" + MD_SALT) || 1;

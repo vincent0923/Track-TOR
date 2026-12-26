@@ -128,6 +128,12 @@ class WidgetPlugin : Plugin() {
         call.getBoolean("on")?.let { Wg.setLysub(context, it) }
         call.getDouble("y")?.let { Wg.setLyY(context, it.toFloat()) }
         MusicWidget.render(context, true); call.resolve() }
+    /* new MiniDiscs from the web (MdDiscs): looks, then says what is kept: list (JSON, none when the App's own is the one)
+       and art { id: the picture's path } */
+    @PluginMethod fun discs(call: PluginCall) { Thread {
+        if (runCatching { MdDiscs.check(context) }.getOrDefault(false)) MusicWidget.render(context, true)
+        val o = JSObject(); MdDiscs.kept(context)?.let { k -> o.put("list", "{" + k.list + "\n}"); o.put("art", JSObject().also { a -> MdDiscs.paths(context).forEach { (id, p) -> a.put(id, p) } }) }
+        call.resolve(o) }.start() }
     /* the system page where lyrics are allowed over other apps */
     @PluginMethod fun ask(call: PluginCall) {
         runCatching { activity.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName))) }
