@@ -17,11 +17,11 @@ def lab(p):                                                           # OKLab, a
     l = np.cbrt(c @ np.array([[.4122214708, .2119034982, .0883024619], [.5363325363, .6806995451, .2817188376], [.0514459929, .1073969566, .6299787005]]))
     return l @ np.array([[.2104542553, 1.9779984951, .0259040371], [.793617785, -2.428592205, .7827717662], [-.0040720468, .4505937099, -.808675766]])
 
-def measure(i):
+def measure(i, at):
     a = np.asarray(Image.open(os.path.join(ROOT, "img", "mdflow", i + ".webp")).convert("RGBA").resize((256, 256))).astype(float)
     y, x = (np.mgrid[0:256, 0:256] + .5) / 256
-    top = .18 if i.startswith("chum-") else .122            # the label, css/mdflow.css .md-sticker
-    label = (x > .066) & (x < .569) & (y > top) & (y < .89)
+    l, t, w, h = [int(v) / 1000 for v in (at or "67 128 503 782").split()]          # the label (at, or the usual place: css/mdflow.css)
+    label = (x > l) & (x < l + w) & (y > t) & (y < t + h)
     return PAL.get(i) or palette(a[(a[..., 3] > 200) & ~label][:, :3])
 
 def palette(every):
@@ -54,12 +54,14 @@ def label(pal):
     def tell(c): return (max(c[:3]) - min(c[:3])) / 255 * max(.05, c[3] / 100) ** .5
     c = np.array(max(pal, key=tell)[:3], float); c = c.mean() + (c - c.mean()) * .8; return "#%02X%02X%02X" % tuple(int(round(v)) for v in np.clip(c * 34 / max(1, c @ [.299, .587, .114]), 0, 90))
 
+def put(at): return f'"at": "{at}", ' if at else ""
+
 def main():
     js = open(JS, encoding="utf-8").read()
     head, body = js.split("const MD_SHELLS = {\n"); body, tail = body.split("\n};", 1); rows = []
     for i in re.findall(r'^  "([\w-]+)"', body, re.M):
-        pal = measure(i); had = re.search(rf'"{i}": {{"label": "(#\w+)"', body); lb = had[1] if had else label(pal)
-        rows.append(f'  "{i}": {{"label": "{lb}", "pal": {json.dumps(pal)}}}'); print(f"{i:16s}{lb} {pal}")
+        at = re.search(rf'"{i}": {{[^}}]*"at": "([\d ]+)"', body); at = at and at[1]; pal = measure(i, at); had = re.search(rf'"{i}": {{"label": "(#\w+)"', body); lb = had[1] if had else label(pal)
+        rows.append(f'  "{i}": {{"label": "{lb}", {put(at)}"pal": {json.dumps(pal)}}}'); print(f"{i:16s}{lb} {pal}")
     open(JS, "w", encoding="utf-8").write(head + "const MD_SHELLS = {\n" + ",\n".join(rows) + "\n};" + tail)
 
 main()

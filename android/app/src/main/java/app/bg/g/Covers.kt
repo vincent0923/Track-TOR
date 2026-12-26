@@ -119,11 +119,11 @@ object Covers {
                 disc(ctx, id)?.let { b -> val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
                     val sh = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); sh.setLocalMatrix(Matrix().apply { setScale(S / b.width, S / b.height) }); p.shader = sh
                     cv.drawRoundRect(RectF(0f, 0f, S, S), .05f * S, .05f * S, p) }
-                val r = RectF(.066f * S, (if (id.startsWith("chum-")) .18f else .122f) * S, (.066f + .503f) * S, .89f * S); val cut = if (words != null) S * 10 / 184 else r.width() * .07f; val q = if (words != null) S * 2.5f / 184 else 0f
-                cv.save(); cv.clipPath(Path().apply { moveTo(r.left, r.top + q); quadTo(r.left, r.top, r.left + q, r.top); lineTo(r.right - q, r.top); quadTo(r.right, r.top, r.right, r.top + q); lineTo(r.right, r.bottom - cut); lineTo(r.right - cut, r.bottom); lineTo(r.left + q, r.bottom); quadTo(r.left, r.bottom, r.left, r.bottom - q); close() })
+                val at = MdPick.at(id); val r = RectF(at[0] * S, at[1] * S, (at[0] + at[2]) * S, (at[1] + at[3]) * S); val q = S * (if (words != null) 2.5f / 184 else .03f)
+                cv.save(); cv.clipPath(Path().apply { addRoundRect(r, q, q, Path.Direction.CW) })
                 if (words != null) sticker(ctx, cv, art, r, S / 184f, look.ac, words) else fill(cv, art, r, look.ac, S * .012f, .25f); cv.restore()
-                if (words != null) asset(ctx, "img/mdwear/wear-${MdPick.wear(seed)}.webp")?.let { val e = .045f * S
-                    cv.drawBitmap(it, null, RectF(r.left - e, r.top - e, r.right + e, r.bottom + e), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)) }
+                if (words != null) asset(ctx, "img/mdwear/wear-${MdPick.wear(seed)}.webp")?.let { val e = .0895f * r.width(); val f = .0586f * r.height()
+                    cv.drawBitmap(it, null, RectF(r.left - e, r.top - f, r.right + e, r.bottom + f), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)) }
             }
             "vinyl" -> {
                 val sleeve = RectF(0f, 0f, S, S); val d = .92f * S; val dx = d * .24f

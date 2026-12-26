@@ -31,12 +31,11 @@ def dots(n=128):
 
 # ---- the wear: canvas = label (.503 x .768 of the disc) and .045 around it
 S = 1012; M = .045; LW, LH = .503, .768; W, H = round((LW + 2 * M) * S), round((LH + 2 * M) * S); K = 3
-CUT, RAD = 10 / 184, 2.5 / 184
+RAD = 2.5 / 184
 
 def label_mask(k):
     s = S * k; im = Image.new("L", (W * k, H * k)); d = ImageDraw.Draw(im); x0 = y0 = M * s; x1, y1 = x0 + LW * s, y0 + LH * s; r = RAD * s
-    d.rounded_rectangle([x0, y0, x1, y1], r, fill=255); c = CUT * s
-    d.polygon([(x1 - c, y1 + 2), (x1 + 2, y1 - c), (x1 + 2, y1 + 2)], fill=0); return np.asarray(im) > 127
+    d.rounded_rectangle([x0, y0, x1, y1], r, fill=255); return np.asarray(im) > 127
 
 def noise(rng, shape, s):
     n = gaussian_filter(rng.standard_normal(shape), s, mode="wrap"); return n / n.std()
@@ -55,7 +54,7 @@ def wear(i):
     low = np.clip((yy - y0) / (LH * S), 0, 1)
     over((6, 6, 9), np.where(~big, np.exp(-out / 1.7) * (.34 + .22 * low), 0))
     corner = sum(w * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (2 * 15 ** 2)) for cx, cy, w in
-                 ((x0, y0, rng.uniform(.7, 1)), (x1, y0, rng.uniform(.6, 1)), (x0, y1, rng.uniform(.7, 1)), (x1 - CUT * S, y1, .55), (x1, y1 - CUT * S, .6)))
+                 ((x0, y0, rng.uniform(.7, 1)), (x1, y0, rng.uniform(.6, 1)), (x0, y1, rng.uniform(.7, 1)), (x1, y1, rng.uniform(.7, 1))))
     slow, mid, fine = noise(rng, big.shape, 26 * K), noise(rng, big.shape, 4 * K), noise(rng, big.shape, .7 * K)
     # ink worn thin toward the edge, blotchy
     over((236, 230, 218), np.where(big, np.exp(-ins / 5) * np.clip(.07 + .05 * slow + .28 * corner + .03 * mid, 0, .3), 0))
@@ -88,12 +87,12 @@ def wear(i):
     for _ in range(9):   # hairline scratches
         x, y = rng.uniform(x0 + 15, x1 - 15), rng.uniform(y0 + 15, y1 - 15); stroke(curl(x, y, int(rng.integers(12, 60)), rng.uniform(0, 6.3), .006, 1.6), .45, (255, 252, 245), rng.uniform(.10, .24))
     for _ in range(46):  # dust on the print
-        x, y = rng.uniform(x0, x1), rng.uniform(y0, y1 - CUT * S); stroke([(x, y)], rng.choice([.7, .9, 1.2, 1.7], p=[.4, .35, .18, .07]), rng.choice([(250, 246, 236), (226, 214, 188), (30, 28, 30)], p=[.6, .25, .15]), rng.uniform(.25, .7))
+        x, y = rng.uniform(x0, x1), rng.uniform(y0, y1); stroke([(x, y)], rng.choice([.7, .9, 1.2, 1.7], p=[.4, .35, .18, .07]), rng.choice([(250, 246, 236), (226, 214, 188), (30, 28, 30)], p=[.6, .25, .15]), rng.uniform(.25, .7))
     for _ in range(3):   # a stray fibre or two on it
         stroke(curl(rng.uniform(x0 + 20, x1 - 40), rng.uniform(y0 + 20, y1 - 60), int(rng.integers(8, 20)), rng.uniform(0, 6.3), .16), .5, (244, 238, 224), rng.uniform(.3, .5))
     # lint in the glue: caught against the edge, in clumps, most along the top and left
     LINT = [(214, 200, 166), (236, 230, 214), (178, 152, 108), (150, 132, 104), (246, 243, 236), (196, 120, 92)]
-    def along(side, t, d): return {"t": (x0 + t * (x1 - x0), y0 - d), "l": (x0 - d, y0 + t * (y1 - y0)), "b": (x0 + t * (x1 - x0 - CUT * S), y1 + d), "r": (x1 + d, y0 + t * (y1 - y0 - CUT * S))}[side]
+    def along(side, t, d): return {"t": (x0 + t * (x1 - x0), y0 - d), "l": (x0 - d, y0 + t * (y1 - y0)), "b": (x0 + t * (x1 - x0), y1 + d), "r": (x1 + d, y0 + t * (y1 - y0))}[side]
     for side, clumps, each in (("t", 9, 15), ("l", 8, 9), ("b", 4, 5), ("r", 4, 5)):
         for _ in range(clumps):
             c = rng.uniform(.02, .98); spread = rng.uniform(.015, .075)

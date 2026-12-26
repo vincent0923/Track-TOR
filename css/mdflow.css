@@ -14,7 +14,6 @@
   --md-rgb:34,26,36;
   --md-info-ink:#F5F3F7;
   --md-info-mut:rgba(245,243,247,.68);
-  --md-cut:6px;
   position:relative;
   overflow:hidden;
   background-color:transparent!important;
@@ -24,28 +23,24 @@
   border-radius:5%!important;
   box-shadow:0 8px 14px -6px rgba(0,0,0,.48);
 }
-/* Exact physical recessed sticker pocket with clean flat bottom-right 45deg corner cut:
-   left=6.6% (--md-x), top=12.2%, width=50.3%, height=76.8%. The pocket runs from 5.9% to 57.7% of the disc (measured), the
-   label sits in the middle of it (Covers.kt the same) */
-.md-shell{--md-x:6.6%}
+/* the label lies in the disc's pocket with an even gap round it. Pockets differ from maker to maker, so each disc has its own
+   place (MD_SHELLS' at, js/mddiscs.js; set by mdRebuildArtCss); this is the usual one, for discs whose pocket can't be seen */
+.md-shell{--md-x:6.7%;--md-y:12.8%;--md-w:50.3%;--md-h:78.2%}
 .md-sticker{
   position:absolute;
   left:var(--md-x);
-  top:12.2%;
-  width:50.3%;
-  height:76.8%;
+  top:var(--md-y);
+  width:var(--md-w);
+  height:var(--md-h);
   z-index:2;
-  border-radius:2.5px 2.5px 0 2.5px;
+  border-radius:2.5px;
   overflow:hidden;
   display:flex;
   flex-direction:column;
   contain:layout style paint;
   background:var(--md-info-bg);
   box-shadow:0 1px 2px rgba(0,0,0,.45),inset 0 0 0 .5px rgba(255,255,255,.12);
-  clip-path:polygon(0 0,100% 0,100% calc(100% - var(--md-cut)),calc(100% - var(--md-cut)) 100%,0 100%);
 }
-/* the Chum 80s have their name printed above the pocket: the label starts under it (Covers.kt the same) */
-.md-shell[data-md^="chum-"] .md-sticker{top:18%;height:71%}
 /* Tiny vintage "▲ INSERT THIS END" top indicator bar (SVG viewBox prevents mobile min-font clamping) */
 .md-head{
   flex:none;
@@ -105,7 +100,6 @@ html.mdflow:not([data-ipod]) .cflow .cf-card.cf-card.md-shell{
   backface-visibility:hidden;
   -webkit-box-reflect:below 4px linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0) 72%,rgba(0,0,0,.07) 88%,rgba(0,0,0,.20) 100%);
 }
-html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell{--md-cut:calc(var(--cf)*.0543)}
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-head{position:relative;z-index:3;height:10.5px;padding:0 5px;border-bottom:none}
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-art{background-position:center 25%}
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-info{
@@ -190,7 +184,6 @@ html.mdflow .sp-art.md-shell{
   box-shadow:0 18px 34px -10px rgba(0,0,0,.62);
 }
 /* the label's own sizes, for a disc 224 wide (Covers.kt has them for 184) */
-html.mdflow .sp-art.md-shell{--md-cut:12px}
 html.mdflow .sp-art.md-shell .md-head{height:13.4px;padding:0 6px}
 /* A real old label (the player sheet, the large mini-player and the Cover Flow cards; Covers.kt draws the same pictures on the
    widget): fine printing dots on the paper, under the words, never on the cover picture, which stays clear; over it all the paper's white core along the cut, worn corners,
@@ -212,17 +205,16 @@ html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-info::before{
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell::before,html.mdflow .sp-art.md-shell::before,html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell::before{
   content:"";
   position:absolute;
-  left:calc(var(--md-x) - 4.5%);
-  top:7.7%;
-  width:59.3%;
-  height:85.8%;
+  left:calc(var(--md-x) - var(--md-w)*.0895);
+  top:calc(var(--md-y) - var(--md-h)*.0586);
+  width:calc(var(--md-w)*1.179);
+  height:calc(var(--md-h)*1.1172);
   z-index:3;
   pointer-events:none;
   background:url(../img/mdwear/wear-1.webp) 0 0/100% 100% no-repeat;
 }
 html.mdflow .md-shell[data-wear="2"]::before{background-image:url(../img/mdwear/wear-2.webp)!important}
 html.mdflow .md-shell[data-wear="3"]::before{background-image:url(../img/mdwear/wear-3.webp)!important}
-html.mdflow .md-shell[data-md^="chum-"]::before{top:13.5%!important;height:80%!important}
 html.mdflow .sp-art.md-shell .md-foot{
   flex:none;
   padding:5.5px 7.3px;
@@ -248,7 +240,6 @@ html.mdflow .sp-art.md-shell .md-foot small{
   font-size:calc(var(--md-af,8px)*1.217);
   font-weight:500;
   line-height:1.12;
-  padding-right:10px;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
@@ -261,16 +252,14 @@ html.mdflow .mp-art.md-shell{
   box-shadow:0 4px 10px -3px rgba(0,0,0,.48);
 }
 html.mdflow .mp-art.md-shell .md-head,html.mdflow .mp-art.md-shell .md-foot{display:none}
-html.mdflow .mp-art.md-shell{--md-cut:2.5px}
-html.mdflow .mp-art.md-shell .md-sticker{border-radius:1.5px 1.5px 0 1.5px}
+html.mdflow .mp-art.md-shell .md-sticker{border-radius:1.5px}
 html.mdflow .mp-art.md-shell .md-art svg{width:56%;height:56%}
 
 /* Large mini-player variant (mini-big, 136x136) */
-html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell{--md-cut:7.4px}
 html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell .md-head{display:flex;height:6.5px;padding:0 3px}
-html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell .md-foot{display:flex;flex:none;flex-direction:column;gap:1px;padding:3px 6px 3.5px 4.5px;color:var(--md-info-ink);text-align:left}
+html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell .md-foot{display:flex;flex:none;flex-direction:column;gap:1px;padding:3px 4.5px 3.5px;color:var(--md-info-ink);text-align:left}
 html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell .md-foot b{font-size:calc(var(--md-tf,9.5px) * .82);font-weight:700;color:var(--md-info-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.14}
-html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell .md-foot small{font-size:calc(var(--md-af,8px) * .82);font-weight:500;color:var(--md-info-mut);padding-right:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell .md-foot small{font-size:calc(var(--md-af,8px) * .82);font-weight:500;color:var(--md-info-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* ---------- Dark mode subtle 1px rim & gentle dimming (keeps white Sony ES crisp) ---------- */
 html.mdflow[data-mode="dark"] .md-shell::after{

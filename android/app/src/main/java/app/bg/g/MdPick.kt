@@ -13,9 +13,15 @@ object MdPick {
 
     @Volatile private var shells: Map<String, List<Ink>>? = null
     private fun list(ctx: Context): Map<String, List<Ink>> = shells ?: runCatching {
-        parse(MdDiscs.kept(ctx)?.let { "const MD_SHELLS = {${it.list}\n};" } ?: ctx.assets.open("public/js/mddiscs.js").use { it.readBytes().toString(Charsets.UTF_8) }) }.getOrDefault(emptyMap()).also { if (it.isNotEmpty()) shells = it }
+        (MdDiscs.kept(ctx)?.let { "const MD_SHELLS = {${it.list}\n};" } ?: ctx.assets.open("public/js/mddiscs.js").use { it.readBytes().toString(Charsets.UTF_8) }).also { js -> places = spots(js) }.let(::parse) }.getOrDefault(emptyMap()).also { if (it.isNotEmpty()) shells = it }
+    /* where each disc's label goes, in parts of the disc: left, top, width, height ("at" in the list; css/mdflow.css has the usual place too) */
+    private val AT = floatArrayOf(.067f, .128f, .503f, .782f)
+    @Volatile private var places: Map<String, FloatArray> = emptyMap()
+    fun at(id: String): FloatArray = places[id] ?: AT
     /* the list was swapped (MdDiscs): read it again */
     fun reset() { shells = null }
+    private fun spots(js: String) = Regex("\"([\\w-]+)\": \\{[^}]*\"at\": \"(\\d+) (\\d+) (\\d+) (\\d+)\"").findAll(js)
+        .associate { m -> m.groupValues[1] to FloatArray(4) { m.groupValues[it + 2].toInt() / 1000f } }
     /* one disc a line: "id": {"pal": [[41, 35, 26, 67], …]} */
     fun parse(js: String): Map<String, List<Ink>> { val out = LinkedHashMap<String, List<Ink>>()
         val body = js.substringAfter("const MD_SHELLS = {", "").substringBefore("\n};")

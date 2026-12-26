@@ -85,6 +85,8 @@
     const fallback = art[avail[0]] || "";
     const rules = [];
     for(const id of MD_DISCS){
+      const at = /^\d+( \d+){3}$/.test(MD_SHELLS[id].at) && MD_SHELLS[id].at.split(" ").map(v => v / 10 + "%");
+      if(at) rules.push('.md-shell[data-md="' + id + '"]{--md-x:' + at[0] + ';--md-y:' + at[1] + ';--md-w:' + at[2] + ';--md-h:' + at[3] + '}');
       const u = (!MD_BAD.has(id) && art[id]) || fallback;
       if(u) rules.push('html.mdflow .md-shell[data-md="' + id + '"]{background-image:url(\'' + u + '\')}');
       const l = /^#[0-9a-f]{6}$/i.test(MD_SHELLS[id].label) && [1, 3, 5].map(k => parseInt(MD_SHELLS[id].label.slice(k, k + 2), 16));
