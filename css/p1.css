@@ -813,8 +813,10 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 .sp-full{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:8px;padding:0 0 4px}
 /* covers changing (the old one leaving, the new one coming in) always share one cell: one left out of it took a row of
    its own and the panel grew by a whole cover */
-.sp-full>.sp-art{grid-area:1/1}
-.sp-art{width:min(46vw,184px);aspect-ratio:1;border-radius:0;box-shadow:0 14px 30px -12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45);transform:scale(.94);transition:transform .5s var(--spring)}
+.sp-full>.sp-art{grid-area:1/1;margin:16px 0 24px}
+.sp-full>.sp-prog,.sp-full>.sp-ctl{margin-top:8px}
+/* the big player's cover: as wide as the disc on the 4 x 4 widget (56% of the screen); smaller where the screen is low */
+.sp-art{width:min(56vw,224px,34dvh);aspect-ratio:1;border-radius:0;box-shadow:0 14px 30px -12px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45);transform:scale(.94);transition:transform .5s var(--spring)}
 .sp-art.on{transform:none}
 .sp-art svg{width:64px;height:64px}
 .sp-meta{display:grid;justify-items:center;text-align:center;gap:2px;max-width:100%}

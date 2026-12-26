@@ -187,8 +187,9 @@ html.mdflow .sp-art.md-shell{
   display:block;
   box-shadow:0 18px 34px -10px rgba(0,0,0,.62);
 }
-html.mdflow .sp-art.md-shell{--md-cut:10px}
-html.mdflow .sp-art.md-shell .md-head{height:11px;padding:0 5px}
+/* the label's own sizes, for a disc 224 wide (Covers.kt has them for 184) */
+html.mdflow .sp-art.md-shell{--md-cut:12px}
+html.mdflow .sp-art.md-shell .md-head{height:13.4px;padding:0 6px}
 /* A real old label (the player sheet and the large mini-player; Covers.kt draws the same pictures on the widget): fine printing
    dots over the cover and the paper, under the words; over it all the paper's white core along the cut, worn corners,
    scratches, dust and the lint caught in the glue around it. Three different ones, a song keeps its own (data-wear). Pictures: tools/mdwear.py */
@@ -198,6 +199,8 @@ html.mdflow .sp-art.md-shell .md-art::after,html.mdflow:not(.infocus.infocus) bo
 html.mdflow .sp-art.md-shell :is(.md-head,.md-foot),html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell :is(.md-head,.md-foot){
   background:url(../img/mdwear/dots.webp) 0 0/13.34px 13.34px var(--md-info-bg);
 }
+html.mdflow .sp-art.md-shell .md-art::after{background-size:16.24px 16.24px,auto}
+html.mdflow .sp-art.md-shell :is(.md-head,.md-foot){background-size:16.24px 16.24px}
 html.mdflow .sp-art.md-shell::before,html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell::before{
   content:"";
   position:absolute;
@@ -214,14 +217,14 @@ html.mdflow .md-shell[data-wear="3"]::before{background-image:url(../img/mdwear/
 html.mdflow .md-shell[data-md^="chum-"]::before{top:13.5%!important;height:80%!important}
 html.mdflow .sp-art.md-shell .md-foot{
   flex:none;
-  padding:4.5px 6px 4.5px 6px;
+  padding:5.5px 7.3px;
   color:var(--md-info-ink);
   display:flex;
   flex-direction:column;
-  gap:1.5px;
+  gap:1.8px;
 }
 html.mdflow .sp-art.md-shell .md-foot b{
-  font-size:var(--md-tf,9.5px);
+  font-size:calc(var(--md-tf,9.5px)*1.217);
   font-weight:700;
   line-height:1.14;
   letter-spacing:-.01em;
@@ -234,10 +237,10 @@ html.mdflow .sp-art.md-shell .md-foot b{
   color:var(--md-info-ink);
 }
 html.mdflow .sp-art.md-shell .md-foot small{
-  font-size:var(--md-af,8px);
+  font-size:calc(var(--md-af,8px)*1.217);
   font-weight:500;
   line-height:1.12;
-  padding-right:8px;
+  padding-right:10px;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
