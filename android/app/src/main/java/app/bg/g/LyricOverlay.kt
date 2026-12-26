@@ -209,7 +209,7 @@ object LyricOverlay {
 object LyClock {
     const val IDLE = 3000L
     private var watching = false
-    fun kick() { LyricOverlay.kick(); WidgetLyrics.kick() }
+    fun kick() { LyricOverlay.kick(); WidgetLyrics.kick(); MusicNote.kick() }
     /* the screen is off: the caller stops, and is called back when it comes on */
     fun off(c: Context): Boolean {
         if (!watching) { watching = true

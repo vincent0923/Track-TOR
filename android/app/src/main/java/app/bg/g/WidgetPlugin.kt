@@ -12,13 +12,15 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
+import com.getcapacitor.annotation.Permission
+import com.getcapacitor.annotation.PermissionCallback
 
 /* The page's side of the home-screen music widget and the lyrics over other apps (js/widget.js): it sends the theme's
    accent and the cover styles owned (look), the song's MD disc and lyrics (song), the lyrics key (lysub) and the lyric
    servers (lysrc; "lysrc" events when the widget's settings change them). state() says how many widgets there are, whether
    lyrics may go over other apps and the key as the widget left it; "lysub" events say when the widget or the
    subtitles themselves turned it on or off */
-@CapacitorPlugin(name = "BgWidget")
+@CapacitorPlugin(name = "BgWidget", permissions = [Permission(alias = "note", strings = ["android.permission.POST_NOTIFICATIONS"])])
 class WidgetPlugin : Plugin() {
     companion object {
         private var self: WidgetPlugin? = null
@@ -70,9 +72,9 @@ class WidgetPlugin : Plugin() {
         val mgr = AppWidgetManager.getInstance(context)
         val n = MusicWidget.KINDS.sumOf { mgr.getAppWidgetIds(ComponentName(context, it)).size }
         /* a widget out and the app on screen: the media listener asked to reconnect, the background question asked once */
-        if (n > 0) { runCatching { android.service.notification.NotificationListenerService.requestRebind(ComponentName(context, MediaListener::class.java)) }
+        if (n > 0 || MusicNote.on(context)) { runCatching { android.service.notification.NotificationListenerService.requestRebind(ComponentName(context, MediaListener::class.java)) }
             activity?.let { WidgetKeep.ask(it) } }
-        val o = JSObject().put("widgets", n).put("overlay", Settings.canDrawOverlays(context)).put("y", Wg.lyY(context).toDouble())
+        val o = JSObject().put("widgets", n).put("note", MusicNote.on(context) && MusicNote.allowed(context) && MusicWidget.granted(context)).put("overlay", Settings.canDrawOverlays(context)).put("y", Wg.lyY(context).toDouble())
         Wg.lysub(context)?.let { o.put("lysub", it) }
         o.put("lysrc", srcJs(context)); o.put("look", lookJs(context))
         o.put("picks", JSObject.fromJSONObject(org.json.JSONObject(context.getSharedPreferences("bgw", android.content.Context.MODE_PRIVATE).getString("lypick", "{}") ?: "{}")))
@@ -134,6 +136,19 @@ class WidgetPlugin : Plugin() {
         if (runCatching { MdDiscs.check(context) }.getOrDefault(false)) MusicWidget.render(context, true)
         val o = JSObject(); MdDiscs.kept(context)?.let { k -> o.put("list", "{" + k.list + "\n}"); o.put("art", JSObject().also { a -> MdDiscs.paths(context).forEach { (id, p) -> a.put(id, p) } }) }
         call.resolve(o) }.start() }
+    /* the song playing as a notification (MusicNote), on or off. Turned on it needs notifications allowed (asked by the phone, 13
+       and up; refused before, its page opens) and to see what's playing (that page opens): on comes back true once both are */
+    @PluginMethod fun note(call: PluginCall) {
+        if (call.getBoolean("on") != true) { MusicNote.set(context, false); return call.resolve(JSObject().put("on", false)) }
+        if (!MusicNote.allowed(context) && android.os.Build.VERSION.SDK_INT >= 33) requestPermissionForAlias("note", call, "noteAsked") else noteOn(call) }
+    @PermissionCallback private fun noteAsked(call: PluginCall) { noteOn(call) }
+    private fun noteOn(call: PluginCall) {
+        val ok = MusicNote.allowed(context); val see = MusicWidget.granted(context)
+        /* kept on: it starts by itself once what's missing is allowed */
+        MusicNote.set(context, true)
+        if (!ok) runCatching { activity.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)) }
+        else if (!see) runCatching { activity.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+        call.resolve(JSObject().put("on", ok && see).put("need", if (!ok) "note" else if (!see) "see" else "")) }
     /* the system page where lyrics are allowed over other apps */
     @PluginMethod fun ask(call: PluginCall) {
         runCatching { activity.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName))) }

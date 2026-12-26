@@ -675,7 +675,8 @@ function openMusic(){const mode=spMode(),con=!!SP.tok,cid=spCid();let tab=mode==
   /* everything else about music: lyrics, records with song covers, beat */
   const sw=(act,on,ic,t)=>'<button class="opt" type="button" data-act="'+act+'" role="switch" aria-checked="'+on+'">'+ic+'<span class="sp">'+t+'</span><span class="sw" aria-hidden="true"></span></button>';
   const more='<div class="setlist" style="margin-top:16px">'+go("lyrics",LY_ICON,T("歌词来源","Lyric sources"))
-    +sw("cfart",typeof cfMusicOn==="function"&&cfMusicOn(),ICON.covtrain,T("动作卡片跟随歌曲封面","Exercise cards follow the song cover"))+sw("groove",typeof grooveOn==="function"&&grooveOn(),ICON.music,T("音乐律动","Move with the music"))+'</div>';
+    +sw("cfart",typeof cfMusicOn==="function"&&cfMusicOn(),ICON.covtrain,T("动作卡片跟随歌曲封面","Exercise cards follow the song cover"))+sw("groove",typeof grooveOn==="function"&&grooveOn(),ICON.music,T("音乐律动","Move with the music"))
+    +(window.wNote?sw("",wNote.on(),ICON.bell,T("在通知里显示正在放的歌","Song playing in a notification")).replace('data-act=""','data-note'):'')+'</div>';
   const S=p1Sheet(T("音乐","Music"),list+more,' ');
   S.m.addEventListener("click",e=>{const g=e.target.closest("[data-mgo]");if(!g)return;const k=g.dataset.mgo;p1Open(k)});
   const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.setAttribute("aria-checked",String(x.dataset.msrc===tab)));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
@@ -685,6 +686,11 @@ function openMusic(){const mode=spMode(),con=!!SP.tok,cid=spCid();let tab=mode==
   const c=S.q("[data-spc]");if(c)c.addEventListener("click",()=>{save();if(!spCid()){toast(T("先填 Client ID","Fill in the Client ID first"));inp.focus();return}if(spMode()==="demo"){spSetMode("");spStop()}spConnect()});
   const x=S.q("[data-spx]");if(x)holdBind(x,()=>{if(!SP.tok)return;SP.tok=null;spSave();spSetMode("");spStop();spwStop();buzz(18);S.close()});
   S.q("[data-frpick]").addEventListener("click",()=>{closeSheet(true);spOpen();spPlView()});
+  /* the song as a notification: the phone may ask first; back from its page the switch says what came of it */
+  const nb=S.q("[data-note]");if(nb){const set=()=>{if(nb.isConnected)nb.setAttribute("aria-checked",String(wNote.on()))};
+    nb.addEventListener("click",async()=>{buzz(8);if(typeof SFX!=="undefined")SFX.tap();const on=nb.getAttribute("aria-checked")!=="true";nb.setAttribute("aria-checked",String(on));
+      try{const r=await wNote.set(on);if(on&&!r.on)toast(r.need==="see"?T("还要允许薄g读取正在播放","bG also needs to see what's playing"):T("还要允许薄g发通知","bG also needs to be allowed notifications"))}catch(e){}set()});
+    const back=()=>{if(!nb.isConnected){document.removeEventListener("visibilitychange",back);return}if(!document.hidden)setTimeout(set,900)};document.addEventListener("visibilitychange",back)}
   /* the phone player: the permission row shows only while it's missing */
   const sg=S.q("[data-sysgrant]");if(sg&&typeof sysBM==="function"&&sysBM()){sysBM().status().then(r=>{const w=S.q("[data-sysgrantw]");if(w)w.hidden=!!r.granted}).catch(()=>{});
     sg.addEventListener("click",()=>sysBM().grant())}

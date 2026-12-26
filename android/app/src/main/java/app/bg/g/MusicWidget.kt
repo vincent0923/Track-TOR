@@ -33,7 +33,7 @@ open class MusicWidget : AppWidgetProvider() {
         super.onReceive(ctx, intent)
         val a = intent.action ?: return
         if (!a.startsWith(ACT)) return
-        val what = a.removePrefix(ACT); if (what !in listOf("prev", "next", "toggle")) return
+        val what = a.removePrefix(ACT); if (what == "swiped") { MusicNote.swiped(); return }; if (what !in listOf("prev", "next", "toggle")) return
         /* skips at most one per 0.7 s, like the app's player (SP_SKIP_MS): taps in between are dropped, not queued */
         if (what != "toggle") { val n = android.os.SystemClock.elapsedRealtime(); if (n - lastSkip < SKIP_MS) return; lastSkip = n }
         val c = runCatching { Players.target(ctx) ?: controller(ctx) }.getOrNull() ?: return
@@ -77,7 +77,7 @@ open class MusicWidget : AppWidgetProvider() {
         fun songKey(c: MediaController?) = (title(c?.metadata) ?: "") + "|" + (artist(c?.metadata) ?: "")
 
         fun openIntent(ctx: Context) = Intent(Intent.ACTION_VIEW, Uri.parse(ctx.getString(R.string.scheme) + "://localhost/player")).setPackage(ctx.packageName)
-        private fun key(ctx: Context, what: String) = PendingIntent.getBroadcast(ctx, what.hashCode(),
+        fun key(ctx: Context, what: String) = PendingIntent.getBroadcast(ctx, what.hashCode(),
             Intent(ctx, MusicWidget::class.java).setAction(ACT + what), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         private fun tap(ctx: Context, what: String) = PendingIntent.getActivity(ctx, ("tap" + what).hashCode(),
             Intent(ctx, WidgetTap::class.java).setAction(what), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -98,8 +98,8 @@ open class MusicWidget : AppWidgetProvider() {
             val n = big.size + mini.size + tall.size + pos.size; runCatching { WidgetLyrics.ids(ctx, tall) }
             /* all but the lyrics one: what each is now, by its size (the size it was put down as, when the launcher doesn't say) */
             val wide = listOf(big to 156, mini to 62, pos to 330).flatMap { (ids, dh) -> ids.map { it to size(mgr.getAppWidgetOptions(it), dh) } }
-            runCatching { WidgetKeep.schedule(ctx, n > 0) }.onFailure { fail(ctx, "keep", it) }
-            if (n == 0) return
+            runCatching { WidgetKeep.schedule(ctx, n > 0 || MusicNote.on(ctx)) }.onFailure { fail(ctx, "keep", it) }
+            if (n == 0 && !MusicNote.on(ctx)) return
             val ok = granted(ctx); val all = if (ok) sessions(ctx) else emptyList()   /* asked of the phone once per redraw */
             val c = if (ok) Players.target(ctx, all) else null; val m = c?.metadata
             /* the music app it's for (playing, or the one play would start), in grey beside the song's name */
@@ -115,6 +115,8 @@ open class MusicWidget : AppWidgetProvider() {
             val sq = art?.let { runCatching { val s = minOf(it.width, it.height); val b = Bitmap.createBitmap(it, (it.width - s) / 2, (it.height - s) / 2, s, s)
                 val top = if (wide.any { it.second.second >= BIG_H }) 900 else 400; if (s > top) Bitmap.createScaledBitmap(b, top, top, true) else b }.getOrNull() }
             val S = Song(ok, title, artist, sq, on, sk, pk)
+            /* the same song as a notification, when that's on (MusicNote) */
+            if (MusicNote.on(ctx)) runCatching { MusicNote.show(ctx, sk, title, artist, sq, on, pk) }.onFailure { fail(ctx, "note", it) }
             /* each size on its own: built, then put up; a failure is tried once more without the cover */
             fun put(ids: IntArray, make: (Song) -> RemoteViews) { if (ids.isEmpty()) return
                 val v = runCatching { make(S) }.getOrElse { fail(ctx, "build", it); runCatching { make(Song(S.ok, S.title, S.artist, null, S.playing, S.key, null)) }.getOrNull() } ?: return

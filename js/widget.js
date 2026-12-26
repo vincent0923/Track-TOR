@@ -22,7 +22,10 @@
     else{ const m = v.match(/[\d.]+/g) || [0, 0, 0]; r = +m[0]; g = +m[1]; b = +m[2]; if(m[3] != null) a = +m[3]; }
     return ((Math.round(a * 255) << 24) | (r << 16) | (g << 8) | b) | 0;
   }
-  const widgets = () => !!(info && info.widgets);
+  const widgets = () => !!(info && (info.widgets || info.note));   /* the notification draws like a widget */
+  /* the song as a notification (Settings › Music): on or off, asking the phone for what it needs */
+  window.wNote = { on: () => !!(info && info.note),
+    async set(on){ const w = W(); if(!w) return { on: false }; const r = await w.note({ on }); if(info) info.note = !!r.on; if(r.on){ lookK = ""; songK = ""; tick(); } return r; } };
 
   function look(){
     const w = W(); if(!w || !widgets()) return;

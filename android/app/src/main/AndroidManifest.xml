@@ -151,6 +151,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- the lyrics over other apps (LyricOverlay), asked for only when they're turned on -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- the song playing as a notification (MusicNote), asked for only when it is turned on -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- the music widget: asked once to run in the background (WidgetKeep), and its job kept across restarts -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

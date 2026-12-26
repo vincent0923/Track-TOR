@@ -29,8 +29,8 @@ object WidgetLyrics {
     fun kick() { main.post { if (running) { main.removeCallbacks(tick); tick.run() } } }
 
     /* now: the four lines (one before, the one sung, two after) and the song's place: ms played, length, playing */
-    private class St(val lines: Array<String>, val pos: Long, val dur: Long, val on: Boolean, val wait: Long)
-    private fun state(c: Context): St {
+    class St(val lines: Array<String>, val pos: Long, val dur: Long, val on: Boolean, val wait: Long)
+    fun state(c: Context): St {
         val mc = MusicWidget.controller(c); val w = LyricOverlay.now(c, mc); val ls = w.lines
         val out = Array(4) { "" }
         when {
@@ -46,13 +46,15 @@ object WidgetLyrics {
     private fun step(dur: Long) = maxOf(2000L, dur / 300)
     private fun mmss(ms: Long) = (ms / 1000).let { "%d:%02d".format(it / 60, it % 60) }
     /* into the views: the lines, and the bar; the time played counts by itself (a chronometer) */
-    private fun put(v: RemoteViews, t: St) {
+    fun put(v: RemoteViews, t: St) {
         for (i in 0..3) v.setTextViewText(L[i], t.lines[i])
         val has = t.dur > 0; v.setViewVisibility(R.id.w_progrow, if (has) android.view.View.VISIBLE else android.view.View.GONE)
         if (has) { v.setProgressBar(R.id.w_prog, 1000, (t.pos * 1000 / t.dur).toInt(), false)
             v.setChronometer(R.id.w_pos, android.os.SystemClock.elapsedRealtime() - t.pos, null, t.on); v.setTextViewText(R.id.w_dur, mmss(t.dur)) } }
     /* what's drawn: the lines, and the bar to a thousandth of the song every two seconds or so */
-    private fun sig(t: St) = t.lines.joinToString("\n") + "|" + t.on + "|" + t.dur + "|" + (if (t.dur > 0) t.pos / step(t.dur) else 0) + "|" + (if (t.on) 0 else t.pos / 1000)
+    fun sig(t: St) = t.lines.joinToString("\n") + "|" + t.on + "|" + t.dur + "|" + (if (t.dur > 0) t.pos / step(t.dur) else 0) + "|" + (if (t.on) 0 else t.pos / 1000)
+    /* how long until there may be something new to draw */
+    fun next(t: St) = if (t.lines[1] == "···") t.wait else if (!t.on) LyClock.IDLE else if (t.dur > 0) minOf(t.wait, step(t.dur) - t.pos % step(t.dur) + 10) else t.wait
     /* the lines into a whole redraw of the widget */
     fun fill(ctx: Context, v: RemoteViews) { val t = state(ctx.applicationContext); put(v, t); last = sig(t) }
 
@@ -63,5 +65,5 @@ object WidgetLyrics {
         if (k != last) { last = k
             runCatching { val v = RemoteViews(c.packageName, R.layout.widget_music_tall); put(v, t)
                 AppWidgetManager.getInstance(c).partiallyUpdateAppWidget(ids, v) }.onFailure { MusicWidget.fail(c, "lines", it) } }
-        main.postDelayed(this, if (t.lines[1] == "···") t.wait else if (!t.on) LyClock.IDLE else if (t.dur > 0) minOf(t.wait, step(t.dur) - t.pos % step(t.dur) + 10) else t.wait) } }
+        main.postDelayed(this, next(t)) } }
 }

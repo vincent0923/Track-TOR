@@ -126,7 +126,7 @@
 
 **授权能撑多久：** access token 约 30 天，refresh token 约 180 天。网页在剩余不足 15 天时自动续期，所以约半年内打开过一次，就不用重新授权。同一份授权恢复到两台设备上时，一台续期后另一台可能要重新授权一次。
 
-- **音乐（设定 › 音乐，从进阶里独立出来）：** 音源三选一：关、免费电台、Spotify。免费电台不用登录：七个网络电台：Smooth Chill、Deep House、Ibiza Chillout、Chillsynth、Datawave、Radio Paradise Mellow 和 Global（深浩斯、Chill、合成器、柔和摇滚世界音乐，‹ › 换台），和 Audius 按风格排的歌（Melodic House、Organic House、Deep House、Downtempo、Chillwave、Melodic Techno，‹ › 切歌、有时长和封面）。在博G 里直接播放，锁屏和通知栏能控制；选台在播放器的「歌单」按钮里。 设定 › 音乐 只放键和开关、不写说明；连着 Spotify 时显示图标、打勾和断开键（长按）。
+- **音乐（设定 › 音乐，从进阶里独立出来）：** 音源三选一：关、免费电台、Spotify。免费电台不用登录：七个网络电台：Smooth Chill、Deep House、Ibiza Chillout、Chillsynth、Datawave、Radio Paradise Mellow 和 Global（深浩斯、Chill、合成器、柔和摇滚世界音乐，‹ › 换台），和 Audius 按风格排的歌（Melodic House、Organic House、Deep House、Downtempo、Chillwave、Melodic Techno，‹ › 切歌、有时长和封面）。在博G 里直接播放，锁屏和通知栏能控制；App 里可以打开「在通知里显示正在放的歌」：手机上任何播放器在放的歌都有一张薄g 自己的通知，MD 碟、按键、进度和歌词和挂件一致；选台在播放器的「歌单」按钮里。 设定 › 音乐 只放键和开关、不写说明；连着 Spotify 时显示图标、打勾和断开键（长按）。
 - 特效里「使用音乐封面」（原「动作唱片用常听的歌」）和「音乐律动」不再只靠 Spotify：免费电台时，唱片封面用电台和 Audius 歌曲的封面；律动从正在播放的声音里实时听鼓点（低频能量的自相关，70–180 BPM，每 2 秒更新一次），只在律动开着时才分析声音。
 - 免费电台里，连不上或 10 秒还没出声的台自动跳到下一个，不提示；所有台都连不上才说一句。
 - 迷你播放器第二行（歌手那行）开头像一个字那样放一个小的灰色标志，标出音乐来源：免费电台（网络电台和 Audius）一律是同一个透明底的广播标志，Spotify 是它的 App 图标。完整播放器不写「正在播放」，左上角是同一个来源标志（长按打开音乐设置），关闭键回到右上角；免费电台时，最外侧两个键（Spotify 的随机和循环）换成上一个台、下一个台。
