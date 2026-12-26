@@ -9,7 +9,7 @@ import android.graphics.Bitmap
 object MdPick {
     /* one colour of a palette (as lab gives it) and how much it counts */
     class Ink(val q: DoubleArray, val w: Double)
-    class Feat(val pal: List<Ink>, val lab: DoubleArray)
+    class Feat(val pal: List<Ink>, val lab: DoubleArray, val rgb: DoubleArray)
 
     @Volatile private var shells: Map<String, List<Ink>>? = null
     private fun list(ctx: Context): Map<String, List<Ink>> = shells ?: runCatching {
@@ -35,6 +35,18 @@ object MdPick {
     private fun pixels(art: Bitmap): IntArray { var b = if (art.config == Bitmap.Config.HARDWARE) art.copy(Bitmap.Config.ARGB_8888, false) else art
         while (b.width >= 256 && b.height >= 256) b = Bitmap.createScaledBitmap(b, b.width / 2, b.height / 2, true)
         val sm = Bitmap.createScaledBitmap(b, 128, 128, true); return IntArray(128 * 128).also { sm.getPixels(it, 0, 128, 0, 0, 128, 128) } }
+
+    /* the label's ground and the ink on it, from the cover's average colour: the page's mdStickerPalette, step for step (dark or light
+       ink, whichever reads better; a middling colour moved until it does, 5.5:1). No cover: the page's own dark label */
+    fun label(art: Bitmap?): Pair<Int, Boolean> {
+        val m = art?.let { runCatching { feat(pixels(it)).rgb }.getOrNull() } ?: return 0xFF221A24.toInt() to false
+        fun lin(v: Int): Double { val c = v / 255.0; return if (c <= .03928) c / 12.92 else Math.pow((c + .055) / 1.055, 2.4) }
+        fun rel(r: Int, g: Int, b: Int) = .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b)
+        fun cr(a: Double, b: Double) = (maxOf(a, b) + .05) / (minOf(a, b) + .05)
+        val lw = rel(247, 246, 250); val ld = rel(20, 20, 24); val c = IntArray(3) { Math.round(m[it]).toInt() }
+        var y = rel(c[0], c[1], c[2]); val dark = cr(lw, y) >= cr(y, ld); var k = 0
+        while (k++ < 6 && maxOf(cr(lw, y), cr(y, ld)) < 5.5) { for (i in 0..2) c[i] = Math.round(if (dark) c[i] * .86 else c[i] + (255 - c[i]) * .18).toInt(); y = rel(c[0], c[1], c[2]) }
+        return android.graphics.Color.rgb(c[0], c[1], c[2]) to (cr(y, ld) > cr(lw, y)) }
 
     private fun hash(s: String): Int { var h = -2128831035; for (c in s) h = (h xor c.code) * 16777619; return h }
     fun oneOf(ids: Collection<String>, seed: String): String { var best = ids.first(); var bh = -1L
@@ -76,7 +88,7 @@ object MdPick {
             mids += q }
         val size = DoubleArray(mids.size); var all = 0.0
         cells.forEachIndexed { i, c -> var best = 0; var bd = 9.0; mids.forEachIndexed { k, q -> val d = far(q, c); if (d < bd) { bd = d; best = k } }; size[best] += rim[i]; all += rim[i] }
-        return Feat(mids.mapIndexed { k, q -> Ink(q, weigh(q, size[k] / all)) }, lab(r / ws, g / ws, b / ws)) }
+        return Feat(mids.mapIndexed { k, q -> Ink(q, weigh(q, size[k] / all)) }, lab(r / ws, g / ws, b / ws), doubleArrayOf(r / ws, g / ws, b / ws)) }
 
     private fun alike(disc: List<Ink>, cover: List<Ink>): Double { var more = 0.0; var stray = 0.0
         fun found(P: List<Ink>, Q: List<Ink>, count: Boolean): Double { var sum = 0.0; var all = 0.0

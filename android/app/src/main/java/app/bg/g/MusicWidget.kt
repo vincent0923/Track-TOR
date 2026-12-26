@@ -196,7 +196,7 @@ open class MusicWidget : AppWidgetProvider() {
             if (full) v.setImageViewBitmap(R.id.w_full, if (Build.VERSION.SDK_INT >= 31) s.art else Covers.round(s.art!!, w, h, 22f))
             /* clear of the small keys at the right */
             else { v.setViewPadding(R.id.w_art, 0, 0, (46 * ctx.resources.displayMetrics.density).toInt(), 0); val px = (minOf(w - 50, h - 78) * d).toInt().coerceIn(200, 800)
-                v.setImageViewBitmap(R.id.w_art, runCatching { Covers.draw(ctx, st, s.art, px, true, s.playing, Wg.md(ctx, s.key), s.key, look) }
+                v.setImageViewBitmap(R.id.w_art, runCatching { Covers.draw(ctx, st, s.art, px, true, s.playing, Wg.md(ctx, s.key), s.key, look, s.title?.takeIf { it.isNotBlank() }?.let { it to (s.artist ?: "") }) }
                     .getOrElse { fail(ctx, "cover", it); Covers.draw(ctx, "plain", null, 400, true, s.playing, null, s.key, look) }) }
             words(ctx, v, s); wire(ctx, v, s, true)
             app(ctx, v, s, d)
