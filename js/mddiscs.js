@@ -200,10 +200,12 @@ function mdCoverFeat(px){
 function mdInks(p){ return p.inks || (p.inks = p.pal.map(c => { const q = mdLab(c[0], c[1], c[2]); return { q, w: mdWeigh(q, c[3] / 100) }; })); }
 /* how alike two palettes are (0 to about 1.2): how much of each is found in the other, half and half, and a bit more for every colour
    they share after the first (MD_MORE; a black, white or grey is half a colour), so a disc with three of the cover's
-   colours goes before one with two, and that before a plain one */
-const MD_REACH = .17, MD_MORE = .1;
+   colours goes before one with two, and that before a plain one. A real colour of the disc that the cover doesn't have
+   counts against it by how much of the disc it is (MD_STRAY), most on a cover without colour, hardly on a vivid one: greys in
+   common don't put a pink shell on a black-and-white cover */
+const MD_REACH = .17, MD_MORE = .1, MD_STRAY = .8;
 function mdAlike(disc, cover){
-  let more = 0;
+  let more = 0, stray = 0;
   const found = (P, Q, count) => {
     let sum = 0, all = 0;
     for(const p of P){
@@ -211,11 +213,14 @@ function mdAlike(disc, cover){
       for(const q of Q) d = Math.min(d, mdFar(p.q, q.q));
       const hit = Math.exp(-(d * d) / (MD_REACH * MD_REACH));
       all += p.w; sum += p.w * hit;
-      if(count) more += hit * (.5 + .5 * mdVivid(p.q));
+      if(count){
+        const v = mdVivid(p.q), s = p.w / (1 + MD_COLOUR * v); /* s * s: how much of the disc it is */
+        more += hit * (.5 + .5 * v); stray += s * s * v * (1 - hit);
+      }
     }
     return all ? sum / all : 0;
   };
-  return (found(disc, cover, true) + found(cover, disc, false)) / 2 + MD_MORE * Math.max(0, Math.min(3, more) - 1);
+  return (found(disc, cover, true) + found(cover, disc, false)) / 2 + MD_MORE * Math.max(0, Math.min(3, more) - 1) - MD_STRAY * (1 - .9 * Math.max(0, ...cover.map(p => mdVivid(p.q)))) * stray;
 }
 /* the discs a cover may get, all with the same chance; the song picks one: those whose palette is the most like the
    cover's, with any nearly as good (MD_BAND). Where not even the best is much like it (MD_LEAST), the shells nearest
