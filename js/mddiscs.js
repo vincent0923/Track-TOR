@@ -199,7 +199,7 @@ function mdCoverFeat(px){
 /* a disc's palette the same way, worked out once */
 function mdInks(p){ return p.inks || (p.inks = p.pal.map(c => { const q = mdLab(c[0], c[1], c[2]); return { q, w: mdWeigh(q, c[3] / 100) }; })); }
 /* how alike two palettes are (0 to about 1.2): how much of each is found in the other, half and half, and a bit more for every colour
-   they share after the first (MD_MORE; a black, white or grey is half a colour), so a disc with three of the cover's
+   they share after the first (MD_MORE; a black, white or grey is a quarter of one), so a disc with three of the cover's
    colours goes before one with two, and that before a plain one. A real colour of the disc that the cover doesn't have
    counts against it by how much of the disc it is (MD_STRAY), most on a cover without colour, hardly on a vivid one: greys in
    common don't put a pink shell on a black-and-white cover */
@@ -215,7 +215,7 @@ function mdAlike(disc, cover){
       all += p.w; sum += p.w * hit;
       if(count){
         const v = mdVivid(p.q), s = p.w / (1 + MD_COLOUR * v); /* s * s: how much of the disc it is */
-        more += hit * (.5 + .5 * v); stray += s * s * v * (1 - hit);
+        more += hit * (.25 + .75 * v); stray += s * s * v * (1 - hit);
       }
     }
     return all ? sum / all : 0;
@@ -225,7 +225,7 @@ function mdAlike(disc, cover){
 /* the discs a cover may get, all with the same chance; the song picks one: those whose palette is the most like the
    cover's, with any nearly as good (MD_BAND). Where not even the best is much like it (MD_LEAST), the shells nearest
    to the cover's average colour */
-const MD_BAND = .1, MD_LEAST = .5;
+const MD_BAND = .14, MD_LEAST = .5;
 function mdNearDiscs(ids, f){
   const like = ids.map(id => mdAlike(mdInks(MD_SHELLS[id]), f.pal)), top = Math.max(...like);
   if(top >= MD_LEAST) return ids.filter((id, i) => like[i] >= top - MD_BAND);

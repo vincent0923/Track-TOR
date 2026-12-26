@@ -81,12 +81,12 @@ object MdPick {
     private fun alike(disc: List<Ink>, cover: List<Ink>): Double { var more = 0.0; var stray = 0.0
         fun found(P: List<Ink>, Q: List<Ink>, count: Boolean): Double { var sum = 0.0; var all = 0.0
             for (p in P) { var d = 9.0; for (q in Q) d = minOf(d, far(p.q, q.q))
-                val hit = Math.exp(-(d * d) / (.17 * .17)); all += p.w; sum += p.w * hit; if (count) { val v = vivid(p.q); val s = p.w / (1 + 2 * v); more += hit * (.5 + .5 * v); stray += s * s * v * (1 - hit) } }
+                val hit = Math.exp(-(d * d) / (.17 * .17)); all += p.w; sum += p.w * hit; if (count) { val v = vivid(p.q); val s = p.w / (1 + 2 * v); more += hit * (.25 + .75 * v); stray += s * s * v * (1 - hit) } }
             return if (all > 0) sum / all else 0.0 }
         return (found(disc, cover, true) + found(cover, disc, false)) / 2 + .1 * maxOf(0.0, minOf(3.0, more) - 1) - .8 * (1 - .9 * (cover.maxOfOrNull { vivid(it.q) } ?: 0.0)) * stray }
     fun pick(all: Map<String, List<Ink>>, f: Feat, seed: String): String {
         val like = all.mapValues { alike(it.value, f.pal) }; val top = like.values.max()
-        if (top >= .5) return oneOf(like.filterValues { it >= top - .1 }.keys, seed)
+        if (top >= .5) return oneOf(like.filterValues { it >= top - .14 }.keys, seed)
         val far = all.mapValues { far(it.value[0].q, f.lab) }; val min = far.values.min()
-        return oneOf(far.filterValues { it <= min + .1 }.keys, seed) }
+        return oneOf(far.filterValues { it <= min + .14 }.keys, seed) }
 }
