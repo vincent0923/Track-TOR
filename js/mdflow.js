@@ -407,7 +407,7 @@
           });
         });
       }
-      return '<div class="cf-card md-shell' + (blank ? ' md-blank' : '') + (cls || "") + '" data-md="' + disc + '"'
+      return '<div class="cf-card md-shell' + (blank ? ' md-blank' : '') + (cls || "") + '" data-md="' + disc + '" data-wear="' + (1 + i % 3) + '"'
         + (cov ? ' data-md-art="' + esc(cov) + '"' : '')
         + (cardStyle ? ' style="' + cardStyle + '"' : '')
         + ' data-i="' + i + '" role="option" aria-selected="' + (i === run.ex) + '">'

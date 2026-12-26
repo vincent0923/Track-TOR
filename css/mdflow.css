@@ -103,7 +103,7 @@ html.mdflow:not([data-ipod]) .cflow .cf-card.cf-card.md-shell{
   backface-visibility:hidden;
   -webkit-box-reflect:below 4px linear-gradient(rgba(0,0,0,0) 0%,rgba(0,0,0,0) 72%,rgba(0,0,0,.07) 88%,rgba(0,0,0,.20) 100%);
 }
-html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell{--md-cut:9px}
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell{--md-cut:calc(var(--cf)*.0543)}
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-head{position:relative;z-index:3;height:10.5px;padding:0 5px;border-bottom:none}
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-art{background-position:center 25%}
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-info{
@@ -190,18 +190,24 @@ html.mdflow .sp-art.md-shell{
 /* the label's own sizes, for a disc 224 wide (Covers.kt has them for 184) */
 html.mdflow .sp-art.md-shell{--md-cut:12px}
 html.mdflow .sp-art.md-shell .md-head{height:13.4px;padding:0 6px}
-/* A real old label (the player sheet and the large mini-player; Covers.kt draws the same pictures on the widget): fine printing
-   dots over the cover and the paper, under the words; over it all the paper's white core along the cut, worn corners,
+/* A real old label (the player sheet, the large mini-player and the Cover Flow cards; Covers.kt draws the same pictures on the
+   widget): fine printing dots on the paper, under the words, never on the cover picture, which stays clear; over it all the paper's white core along the cut, worn corners,
    scratches, dust and the lint caught in the glue around it. Three different ones, a song keeps its own (data-wear). Pictures: tools/mdwear.py */
-html.mdflow .sp-art.md-shell .md-art::after,html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell .md-art::after{
-  background:url(../img/mdwear/dots.webp) 0 0/13.34px 13.34px,linear-gradient(155deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,0) 42%,rgba(0,0,0,.18) 100%);
-}
 html.mdflow .sp-art.md-shell :is(.md-head,.md-foot),html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell :is(.md-head,.md-foot){
   background:url(../img/mdwear/dots.webp) 0 0/13.34px 13.34px var(--md-info-bg);
 }
-html.mdflow .sp-art.md-shell .md-art::after{background-size:16.24px 16.24px,auto}
 html.mdflow .sp-art.md-shell :is(.md-head,.md-foot){background-size:16.24px 16.24px}
-html.mdflow .sp-art.md-shell::before,html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell::before{
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-head{background:url(../img/mdwear/dots.webp) 0 0/calc(var(--cf)*.0725) calc(var(--cf)*.0725) var(--md-info-bg)}
+/* on a card the paper comes up out of the cover: the dots only where it is solid */
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-info::before{
+  content:"";
+  position:absolute;
+  inset:46% 0 0;
+  z-index:-1;
+  pointer-events:none;
+  background:url(../img/mdwear/dots.webp) 0 0/calc(var(--cf)*.0725) calc(var(--cf)*.0725);
+}
+html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell::before,html.mdflow .sp-art.md-shell::before,html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell::before{
   content:"";
   position:absolute;
   left:3.6%;

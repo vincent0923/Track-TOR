@@ -75,7 +75,7 @@ object Covers {
 
     /* the whole printed label, as on the page's big cover (mdDecorateArt, .sp-art.md-shell in css/mdflow.css; u: one of its px at
        184 across): ▲ INSERT THIS END along the top, the cover, under it the song and the artist, on the cover's average colour,
-       printed in fine dots (img/mdwear, tools/mdwear.py; the wear itself goes over it in face). Change one, change the other */
+       its paper (not the cover, which stays clear) printed in fine dots (img/mdwear, tools/mdwear.py; the wear itself goes over it in face). Change one, change the other */
     private fun sticker(ctx: Context, cv: Canvas, art: Bitmap?, r: RectF, u: Float, ac: Int, words: Pair<String, String>) {
         val (bg, darkInk) = MdPick.label(art); val ink = if (darkInk) 0xFF141418.toInt() else 0xFFF7F6FA.toInt(); val mut = if (darkInk) 0xAD141418.toInt() else 0xC2F7F6FA.toInt()
         cv.drawRect(r, Paint().apply { color = bg })
@@ -95,7 +95,8 @@ object Covers {
         fill(cv, art, box, ac)
         cv.drawRect(box, Paint().apply { shader = LinearGradient(box.left, box.top, box.left + box.width() * .42f, box.bottom, intArrayOf(0x24FFFFFF, 0x00FFFFFF, 0x2E000000), floatArrayOf(0f, .42f, 1f), Shader.TileMode.CLAMP) })
         asset(ctx, "img/mdwear/dots.webp")?.let { b -> val sh = BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
-            val k = 13.34f * u / b.width; sh.setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate(r.left, r.top) }); cv.drawRect(r, Paint(Paint.FILTER_BITMAP_FLAG).apply { shader = sh }) }
+            val k = 13.34f * u / b.width; sh.setLocalMatrix(Matrix().apply { setScale(k, k); postTranslate(r.left, r.top) }); val p = Paint(Paint.FILTER_BITMAP_FLAG).apply { shader = sh }
+            cv.drawRect(r.left, r.top, r.right, box.top, p); cv.drawRect(r.left, box.bottom, r.right, r.bottom, p) }
         cv.save(); cv.translate(r.left + 6 * u, top + 4.5f * u); t.draw(cv); cv.translate(0f, t.height + 1.5f * u); a?.draw(cv); cv.restore()
         /* the head: drawn 160 × 15 across the label, 5 in from each side */
         val k = (r.width() - 10 * u) / 160; val head = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; alpha = 214 }
