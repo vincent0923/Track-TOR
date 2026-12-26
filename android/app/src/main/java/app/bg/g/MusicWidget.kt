@@ -19,7 +19,7 @@ import androidx.core.app.NotificationManagerCompat
 
 /* The music widget on the home screen, laid out like Apple Music's. One widget, stretched to any height: one row (widget_music),
    two (widget_music_big), more: one big cover (widget_music_poster); see wide. The lyrics one (MusicWidgetTall) is chosen
-   by itself and stays 4 × 4. What the phone is playing (any app's media session, 薄g's own included), its cover in the widget's
+   by itself and stays 4 × 4. At 4 × 4 a tap on the cover turns that widget over: the big cover to the lyrics, and back (flip). What the phone is playing (any app's media session, 薄g's own included), its cover in the widget's
    cover style, floating (Covers), previous / play-pause / next and the lyrics key, which puts the lyrics over other apps
    (LyricOverlay). Its colours are the cover's (Covers.wash); how see-through it is is set in its
    settings (the thin gear in the corner: WidgetSetup). Nothing
@@ -29,11 +29,15 @@ open class MusicWidget : AppWidgetProvider() {
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { render(ctx, true) }
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle?) { render(ctx, true) }
 
+    override fun onDeleted(ctx: Context, ids: IntArray) { val f = flips(ctx); if (ids.any { it in f }) setFlips(ctx, f - ids.toSet()) }
+
     override fun onReceive(ctx: Context, intent: Intent) {
         super.onReceive(ctx, intent)
         val a = intent.action ?: return
         if (!a.startsWith(ACT)) return
-        val what = a.removePrefix(ACT); if (what == "swiped") { MusicNote.swiped(); return }; if (what !in listOf("prev", "next", "toggle")) return
+        val what = a.removePrefix(ACT); if (what == "swiped") { MusicNote.swiped(); return }
+        if (what == "flip") { flip(ctx, intent.getIntExtra("id", 0)); render(ctx, true); return }
+        if (what !in listOf("prev", "next", "toggle")) return
         /* skips at most one per 0.7 s, like the app's player (SP_SKIP_MS): taps in between are dropped, not queued */
         if (what != "toggle") { val n = android.os.SystemClock.elapsedRealtime(); if (n - lastSkip < SKIP_MS) return; lastSkip = n }
         val c = runCatching { Players.target(ctx) ?: controller(ctx) }.getOrNull() ?: return
@@ -48,6 +52,12 @@ open class MusicWidget : AppWidgetProvider() {
         /* where the look changes, in dp: one row, two rows, more */
         private const val MID_H = 125; private const val BIG_H = 245
         private var lastKey = ""
+        /* the 4 × 4 widgets turned over by a tap on their cover, kept by id: a big cover showing the lyrics, or the lyrics one the big cover */
+        private fun flips(ctx: Context): Set<Int> = ctx.getSharedPreferences("bgw", 0).getStringSet("flip", null)?.mapNotNull { it.toIntOrNull() }?.toSet() ?: emptySet()
+        private fun setFlips(ctx: Context, s: Set<Int>) { ctx.getSharedPreferences("bgw", 0).edit().putStringSet("flip", s.map { it.toString() }.toSet()).apply() }
+        private fun flip(ctx: Context, id: Int) { if (id != 0) flips(ctx).let { setFlips(ctx, if (id in it) it - id else it + id) } }
+        private fun flipKey(ctx: Context, id: Int) = PendingIntent.getBroadcast(ctx, id, Intent(ctx, MusicWidget::class.java).setAction(ACT + "flip").putExtra("id", id),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         private const val SKIP_MS = 700L; private var lastSkip = 0L
 
         fun granted(ctx: Context) = NotificationManagerCompat.getEnabledListenerPackages(ctx).contains(ctx.packageName)
@@ -94,10 +104,14 @@ open class MusicWidget : AppWidgetProvider() {
             runCatching { LyricOverlay.sync(ctx) }.onFailure { fail(ctx, "lyrics", it) }
             runCatching { RainOverlay.sync(ctx) }.onFailure { fail(ctx, "rain", it) }
             val mgr = AppWidgetManager.getInstance(ctx)
-            val (big, mini, tall, pos) = KINDS.map { mgr.getAppWidgetIds(ComponentName(ctx, it)) }
-            val n = big.size + mini.size + tall.size + pos.size; runCatching { WidgetLyrics.ids(ctx, tall) }
+            val (big, mini, lyr, pos) = KINDS.map { mgr.getAppWidgetIds(ComponentName(ctx, it)) }
+            val n = big.size + mini.size + lyr.size + pos.size; val turned = flips(ctx)
             /* all but the lyrics one: what each is now, by its size (the size it was put down as, when the launcher doesn't say) */
-            val wide = listOf(big to 156, mini to 62, pos to 330).flatMap { (ids, dh) -> ids.map { it to size(mgr.getAppWidgetOptions(it), dh) } }
+            val wide = listOf(big to 156, mini to 62, pos to 330).flatMap { (ids, dh) -> ids.map { it to size(mgr.getAppWidgetOptions(it), dh) } } +
+                lyr.filter { it in turned }.map { it to size(mgr.getAppWidgetOptions(it), 330).let { (w, h) -> w to h.coerceAtLeast(BIG_H) } }
+            /* the ones showing the lyrics now: the lyrics widget, and a big cover turned over */
+            val tall = (lyr.filter { it !in turned } + wide.filter { (id, o) -> id !in lyr && id in turned && o.second >= BIG_H }.map { it.first }).toIntArray()
+            runCatching { WidgetLyrics.ids(ctx, tall) }
             runCatching { WidgetKeep.schedule(ctx, n > 0 || MusicNote.on(ctx)) }.onFailure { fail(ctx, "keep", it) }
             if (n == 0 && !MusicNote.on(ctx)) return
             val ok = granted(ctx); val all = if (ok) sessions(ctx) else emptyList()   /* asked of the phone once per redraw */
@@ -110,7 +124,7 @@ open class MusicWidget : AppWidgetProvider() {
             val art = m?.let { it.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_ART) ?: it.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) }
             val on = c != null && playing(c); val sk = songKey(c)
             val k = listOf(ok, c?.packageName, pk, title, artist, on, art?.let { System.identityHashCode(it) }, Wg.style(ctx), Wg.md(ctx, sk), Wg.lysub(ctx),
-                ctx.getSharedPreferences("bgw", 0).all.hashCode(), ctx.resources.configuration.uiMode, wide, tall.size).joinToString("|")
+                ctx.getSharedPreferences("bgw", 0).all.hashCode(), ctx.resources.configuration.uiMode, wide, tall.toList()).joinToString("|")
             if (!force && k == lastKey) return; lastKey = k
             val sq = art?.let { runCatching { val s = minOf(it.width, it.height); val b = Bitmap.createBitmap(it, (it.width - s) / 2, (it.height - s) / 2, s, s)
                 val top = if (wide.any { it.second.second >= BIG_H }) 900 else 400; if (s > top) Bitmap.createScaledBitmap(b, top, top, true) else b }.getOrNull() }
@@ -122,8 +136,9 @@ open class MusicWidget : AppWidgetProvider() {
                 val v = runCatching { make(S) }.getOrElse { fail(ctx, "build", it); runCatching { make(Song(S.ok, S.title, S.artist, null, S.playing, S.key, null)) }.getOrNull() } ?: return
                 for (id in ids) runCatching { mgr.updateAppWidget(id, v) }.onFailure { fail(ctx, "update", it)
                     runCatching { mgr.updateAppWidget(id, make(Song(S.ok, S.title, S.artist, null, S.playing, S.key, null))) } } }
-            for ((id, o) in wide) put(intArrayOf(id)) { wide(ctx, it, o.first, o.second) }
-            for (id in tall) put(intArrayOf(id)) { s -> size(mgr.getAppWidgetOptions(id), 330).let { (w, h) -> build(ctx, s, w, h.coerceAtLeast(200), R.layout.widget_music_tall) }.also { v -> runCatching { WidgetLyrics.fill(ctx, v) }.onFailure { fail(ctx, "lines", it) } } }
+            fun turn(v: RemoteViews, id: Int, s: Song) { if (s.ok) { val f = flipKey(ctx, id); v.setOnClickPendingIntent(R.id.w_art, f); v.setOnClickPendingIntent(R.id.w_full, f) } }
+            for ((id, o) in wide) if (id !in tall) put(intArrayOf(id)) { s -> wide(ctx, s, o.first, o.second).also { v -> if (o.second >= BIG_H) turn(v, id, s) } }
+            for (id in tall) put(intArrayOf(id)) { s -> size(mgr.getAppWidgetOptions(id), 330).let { (w, h) -> build(ctx, s, w, h.coerceAtLeast(200), R.layout.widget_music_tall) }.also { v -> turn(v, id, s); runCatching { WidgetLyrics.fill(ctx, v) }.onFailure { fail(ctx, "lines", it) } } }
         }
         private class Song(val ok: Boolean, val title: String?, val artist: String?, val art: Bitmap?, val playing: Boolean, val key: String, val app: String?)
 
