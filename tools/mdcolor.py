@@ -9,8 +9,9 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 JS = os.path.join(ROOT, "js", "mddiscs.js")
 
-# half green shell, half salmon disc showing through: only the green is its colour; a pale one with a pink rim: the pink
-TINT = {"mint": (1, 0, 1.25), "natural-pink": (0, 1, 1.13)}
+# half green shell, half salmon disc showing through: only the green is its colour; a pale one with a pink rim: the pink;
+# grey corners round a teal field: the teal
+TINT = {"mint": (1, 0, 1.25), "natural-pink": (0, 1, 1.13), "music-jack": (2, 0, 1.12)}
 # stripes at the left, white on the rest: measured over all that shows
 WHOLE = {"couler"}
 

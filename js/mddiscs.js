@@ -53,7 +53,12 @@ const MD_SHELLS = {
   "hello-kitty": {"r": 129, "g": 181, "b": 216, "mix": 0.09},
   "natural-pink": {"r": 200, "g": 165, "b": 174, "mix": 0.05},
   "tdk-wa": {"r": 23, "g": 24, "b": 27, "mix": 0.1, "r2": 247, "g2": 76, "b2": 169},
-  "netmd": {"r": 93, "g": 65, "b": 160, "mix": 0.14}
+  "netmd": {"r": 93, "g": 65, "b": 160, "mix": 0.14},
+  "memorex-apricot": {"r": 232, "g": 172, "b": 97, "mix": 0.02},
+  "memorex-sage": {"r": 178, "g": 199, "b": 181, "mix": 0.01},
+  "music-jack": {"r": 34, "g": 74, "b": 86, "mix": 0.08},
+  "tdk-poshe": {"r": 227, "g": 183, "b": 84, "mix": 0.23, "r2": 92, "g2": 188, "b2": 242},
+  "tdk-excellent": {"r": 35, "g": 72, "b": 54, "mix": 0.1, "r2": 228, "g2": 170, "b2": 47}
 };
 
 function mdHash(s){
