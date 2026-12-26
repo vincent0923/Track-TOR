@@ -21,7 +21,7 @@ def measure(i):
     a = np.asarray(Image.open(os.path.join(ROOT, "img", "mdflow", i + ".webp")).convert("RGBA").resize((256, 256))).astype(float)
     y, x = (np.mgrid[0:256, 0:256] + .5) / 256
     top = .18 if i.startswith("chum-") else .122            # the label, css/mdflow.css .md-sticker
-    label = (x > .081) & (x < .584) & (y > top) & (y < .89)
+    label = (x > .066) & (x < .569) & (y > top) & (y < .89)
     return PAL.get(i) or palette(a[(a[..., 3] > 200) & ~label][:, :3])
 
 def palette(every):
