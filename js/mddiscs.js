@@ -3,62 +3,61 @@
    img/mdflow/<id>.webp, its label colour is in css/mdflow.css.
    The choice below is worked out the same way in MdPick.kt, step for step: change one, change the other. It depends only
    on the song (title|artist) and its cover, never on chance, so a song has the same disc in the App and on the widget.
-   MD_SHELLS is plain JSON (one disc a line): r, g, b the shell's colour, measured from the picture by
-   tools/mdcolor.py, not guessed; mix how much other colour is
-   printed on it; r2 g2 b2 and r3 g3 b3 its accents, the strong other colours on it; bw the black and white one; shy (hundredths)
-   keeps back one that would come up too often: the grey one is the only middle grey, so every mixed cover is near it */
+   MD_SHELLS is plain JSON (one disc a line): pal is the disc's palette, up to five colours as [r, g, b, how much of it in
+   hundredths], the biggest first, small print (a red logo, green lettering) last; measured from the picture by
+   tools/mdcolor.py, not guessed */
 const MD_SHELLS = {
-  "mint": {"r": 43, "g": 73, "b": 75, "mix": 0.08, "r2": 90, "g2": 254, "b2": 227, "r3": 252, "g3": 166, "b3": 160},
-  "sony80": {"r": 209, "g": 208, "b": 214, "mix": 0.03},
-  "sonyes": {"r": 227, "g": 226, "b": 221, "mix": 0.01},
-  "victor": {"r": 67, "g": 124, "b": 155, "mix": 0.07},
-  "axia": {"r": 69, "g": 73, "b": 80, "mix": 0.03},
-  "himd": {"r": 7, "g": 43, "b": 151, "mix": 0.14},
-  "crimson": {"r": 103, "g": 21, "b": 34, "mix": 0.11},
-  "sailor": {"r": 169, "g": 111, "b": 127, "mix": 0.09},
-  "emerald": {"r": 11, "g": 165, "b": 107, "mix": 0.13},
-  "bronze": {"r": 55, "g": 46, "b": 37, "mix": 0.07, "r2": 174, "g2": 115, "b2": 36},
-  "obsidian": {"r": 39, "g": 39, "b": 43, "mix": 0.02, "r2": 162, "g2": 43, "b2": 36},
-  "gold": {"r": 128, "g": 83, "b": 38, "mix": 0.08},
-  "violet": {"r": 95, "g": 61, "b": 157, "mix": 0.14},
-  "teal": {"r": 29, "g": 93, "b": 90, "mix": 0.08},
-  "skyline": {"r": 2, "g": 182, "b": 230, "mix": 0.14},
-  "bridge": {"r": 177, "g": 190, "b": 98, "mix": 0.26, "r2": 1, "g2": 84, "b2": 165},
-  "dusk": {"r": 69, "g": 41, "b": 63, "mix": 0.13, "r2": 242, "g2": 170, "b2": 49},
-  "signal": {"r": 221, "g": 227, "b": 232, "mix": 0.04, "r2": 106, "g2": 22, "b2": 42, "bw": 1},
-  "tangerine": {"r": 232, "g": 160, "b": 8, "mix": 0.13, "r2": 253, "g2": 64, "b2": 23, "r3": 195, "g3": 214, "b3": 8},
-  "lemon": {"r": 250, "g": 203, "b": 5, "mix": 0.08},
-  "magenta": {"r": 238, "g": 50, "b": 131, "mix": 0.12},
-  "scarlet": {"r": 174, "g": 29, "b": 32, "mix": 0.18},
-  "lime": {"r": 86, "g": 177, "b": 10, "mix": 0.15},
-  "chum-aqua": {"r": 137, "g": 236, "b": 236, "mix": 0.02},
-  "chum-blue": {"r": 2, "g": 191, "b": 254, "mix": 0.04},
-  "chum-lime": {"r": 145, "g": 242, "b": 9, "mix": 0.06},
-  "chum-orange": {"r": 254, "g": 159, "b": 2, "mix": 0.04},
-  "chum-pink": {"r": 253, "g": 65, "b": 111, "mix": 0.07},
-  "myour": {"r": 10, "g": 42, "b": 81, "mix": 0.12, "r2": 243, "g2": 97, "b2": 1},
-  "bianca": {"r": 218, "g": 220, "b": 224, "mix": 0.02},
-  "cutipop-grey": {"r": 196, "g": 195, "b": 190, "mix": 0.02, "shy": 5},
-  "cutipop-ivory": {"r": 234, "g": 227, "b": 214, "mix": 0.01},
-  "pocop-blue": {"r": 124, "g": 183, "b": 236, "mix": 0.07},
-  "pocop-pink": {"r": 240, "g": 189, "b": 204, "mix": 0.05},
-  "pocop-yellow": {"r": 240, "g": 224, "b": 147, "mix": 0.05},
-  "sony-plum": {"r": 65, "g": 48, "b": 68, "mix": 0.01},
-  "tdk-runner": {"r": 0, "g": 188, "b": 220, "mix": 0.08},
-  "tdk-xsiv": {"r": 62, "g": 89, "b": 123, "mix": 0.11, "r2": 233, "g2": 80, "b2": 99},
-  "axia-im": {"r": 226, "g": 214, "b": 217, "mix": 0.1, "r2": 251, "g2": 68, "b2": 193},
-  "axia-mds": {"r": 34, "g": 54, "b": 98, "mix": 0.1, "r2": 197, "g2": 171, "b2": 97},
-  "axia-pro": {"r": 37, "g": 41, "b": 44, "mix": 0.02},
-  "couler": {"r": 229, "g": 229, "b": 229, "mix": 0.05, "r2": 253, "g2": 126, "b2": 200},
-  "hello-kitty": {"r": 129, "g": 181, "b": 216, "mix": 0.09},
-  "natural-pink": {"r": 200, "g": 165, "b": 174, "mix": 0.05},
-  "tdk-wa": {"r": 23, "g": 24, "b": 27, "mix": 0.1, "r2": 247, "g2": 76, "b2": 169},
-  "netmd": {"r": 93, "g": 65, "b": 160, "mix": 0.14},
-  "memorex-apricot": {"r": 232, "g": 172, "b": 97, "mix": 0.02},
-  "memorex-sage": {"r": 178, "g": 199, "b": 181, "mix": 0.01},
-  "music-jack": {"r": 34, "g": 74, "b": 86, "mix": 0.08},
-  "tdk-poshe": {"r": 227, "g": 183, "b": 84, "mix": 0.23, "r2": 92, "g2": 188, "b2": 242},
-  "tdk-excellent": {"r": 35, "g": 72, "b": 54, "mix": 0.1, "r2": 228, "g2": 170, "b2": 47}
+  "mint": {"pal": [[76, 88, 93, 66], [167, 170, 175, 27], [93, 254, 226, 7], [251, 159, 158, 2]]},
+  "sony80": {"pal": [[211, 212, 215, 81], [99, 116, 126, 19]]},
+  "sonyes": {"pal": [[226, 224, 220, 100]]},
+  "victor": {"pal": [[104, 157, 183, 69], [39, 74, 100, 31]]},
+  "axia": {"pal": [[54, 57, 64, 68], [157, 162, 166, 32]]},
+  "himd": {"pal": [[4, 56, 163, 73], [1, 2, 14, 27]]},
+  "crimson": {"pal": [[74, 12, 26, 76], [238, 73, 55, 14], [158, 129, 143, 10]]},
+  "sailor": {"pal": [[191, 136, 155, 61], [202, 202, 202, 21], [72, 63, 68, 18]]},
+  "emerald": {"pal": [[2, 159, 97, 46], [157, 158, 163, 25], [10, 236, 182, 19], [17, 76, 64, 10]]},
+  "bronze": {"pal": [[41, 35, 26, 67], [181, 128, 88, 33], [153, 107, 32, 3]]},
+  "obsidian": {"pal": [[28, 28, 32, 100], [170, 43, 36, 3]]},
+  "gold": {"pal": [[181, 134, 60, 58], [68, 39, 12, 42]]},
+  "violet": {"pal": [[92, 54, 160, 63], [153, 148, 159, 37]]},
+  "teal": {"pal": [[9, 61, 59, 57], [38, 148, 141, 25], [160, 151, 127, 17], [1, 212, 253, 2], [1, 231, 150, 2]]},
+  "skyline": {"pal": [[1, 184, 232, 54], [181, 195, 200, 46]]},
+  "bridge": {"pal": [[7, 77, 80, 43], [203, 211, 90, 24], [180, 179, 175, 19], [1, 82, 160, 13]]},
+  "dusk": {"pal": [[47, 20, 50, 50], [179, 179, 179, 18], [239, 168, 58, 17], [123, 78, 39, 15]]},
+  "signal": {"pal": [[220, 227, 233, 66], [27, 13, 16, 34], [112, 15, 38, 4]]},
+  "tangerine": {"pal": [[236, 166, 7, 81], [252, 66, 22, 19], [254, 235, 40, 2]]},
+  "lemon": {"pal": [[252, 201, 2, 87], [218, 217, 206, 13], [255, 248, 17, 1]]},
+  "magenta": {"pal": [[239, 59, 140, 84], [205, 198, 200, 16]]},
+  "scarlet": {"pal": [[84, 33, 42, 55], [219, 39, 35, 45]]},
+  "lime": {"pal": [[86, 178, 3, 59], [192, 200, 196, 23], [17, 108, 3, 18]]},
+  "chum-aqua": {"pal": [[134, 236, 236, 100]]},
+  "chum-blue": {"pal": [[0, 192, 254, 100]]},
+  "chum-lime": {"pal": [[148, 242, 8, 100]]},
+  "chum-orange": {"pal": [[254, 160, 1, 100]]},
+  "chum-pink": {"pal": [[254, 65, 115, 100]]},
+  "myour": {"pal": [[14, 42, 75, 83], [238, 93, 1, 17]]},
+  "bianca": {"pal": [[218, 221, 224, 100], [68, 100, 31, 1]]},
+  "cutipop-grey": {"pal": [[197, 196, 189, 85], [49, 77, 93, 15]]},
+  "cutipop-ivory": {"pal": [[230, 224, 211, 100]]},
+  "pocop-blue": {"pal": [[131, 190, 241, 82], [214, 207, 203, 18]]},
+  "pocop-pink": {"pal": [[237, 183, 201, 100]]},
+  "pocop-yellow": {"pal": [[242, 227, 153, 82], [194, 186, 180, 18]]},
+  "sony-plum": {"pal": [[68, 51, 70, 100]]},
+  "tdk-runner": {"pal": [[1, 189, 220, 81], [204, 210, 207, 19], [86, 248, 200, 2]]},
+  "tdk-xsiv": {"pal": [[70, 97, 136, 53], [70, 63, 65, 47], [233, 79, 96, 3], [239, 91, 183, 2]]},
+  "axia-im": {"pal": [[226, 219, 216, 82], [238, 149, 205, 9], [250, 72, 194, 9]]},
+  "axia-mds": {"pal": [[42, 60, 100, 82], [199, 174, 105, 18]]},
+  "axia-pro": {"pal": [[37, 41, 44, 100]]},
+  "couler": {"pal": [[229, 230, 230, 90], [253, 130, 202, 10]]},
+  "hello-kitty": {"pal": [[163, 192, 213, 100], [85, 162, 217, 17]]},
+  "natural-pink": {"pal": [[200, 165, 174, 48], [214, 210, 214, 40], [217, 130, 135, 12]]},
+  "tdk-wa": {"pal": [[28, 28, 32, 76], [244, 102, 173, 24]]},
+  "netmd": {"pal": [[68, 54, 126, 43], [173, 119, 242, 35], [65, 72, 79, 21]]},
+  "memorex-apricot": {"pal": [[233, 172, 97, 100]]},
+  "memorex-sage": {"pal": [[178, 199, 181, 100]]},
+  "music-jack": {"pal": [[132, 150, 145, 46], [7, 25, 45, 33], [1, 115, 142, 21]]},
+  "tdk-poshe": {"pal": [[238, 240, 232, 55], [234, 181, 69, 31], [92, 188, 240, 13]]},
+  "tdk-excellent": {"pal": [[32, 69, 53, 67], [223, 171, 50, 27], [2, 183, 174, 6]]}
 };
 
 function mdHash(s){
@@ -77,123 +76,104 @@ function mdOneOf(ids, seed){
   }
   return best;
 }
-/* a colour as the eye measures it (OKLab: l light, a and b the colour), and how far apart two are: 0 the same, .1 near,
-   .3 plainly different, however light, dark or pale they are */
+/* a colour as the eye measures it (OKLab: l light, a and b the colour), with pale and muted colours spread out (MD_PALE):
+   a dusty rose is still seen as a rose, not a grey. mdFar is how far apart two are: 0 the same, .1 near, .3 plainly
+   different */
+const MD_PALE = .65;
 function mdLab(r, g, b){
   const f = c => { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }, R = f(r), G = f(g), B = f(b);
   const l = Math.cbrt(.4122214708 * R + .5363325363 * G + .0514459929 * B), m = Math.cbrt(.2119034982 * R + .6806995451 * G + .1073969566 * B), s = Math.cbrt(.0883024619 * R + .2817188376 * G + .6299787005 * B);
-  return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s];
+  const x = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, y = .0259040371 * l + .7827717662 * m - .808675766 * s, c = Math.sqrt(x * x + y * y);
+  const k = c > .002 ? Math.pow(c / .1, MD_PALE - 1) : 1;
+  return [.2104542553 * l + .793617785 * m - .0040720468 * s, x * k, y * k];
 }
 function mdFar(p, q){ const l = (p[0] - q[0]) * .7, a = (p[1] - q[1]) * 2.2, b = (p[2] - q[2]) * 2.2; return Math.sqrt(l * l + a * a + b * b); }
-/* a cover's colour: the weighted average of what the label shows of it, from 128 × 128 pixels (r, g, b, a) in 16 × 16
-   cells. The label is narrow, so the sides are cut off (columns 3 to 12 are left); colourful cells count for up to three
-   times, and the outer two all round four times (MD_RIM): that edge is what meets the disc. { r, g, b, lab, bw,
-   cells: each cell's colour, for the accents,
-   parts: the colours to match, that average or the two halves of a split cover, and
-   its one strong colour } */
-const MD_RIM = 4;
-/* a cover in two plainly unlike halves (a pale sky over a dark town) averages to a grey that is nowhere in it: such a
-   cover counts as its two halves, each the weighted average of its own cells, the bigger first. null when it is one */
-function mdHalves(cells, wt){
-  let a = cells[0], b = cells[0], wa = 0, wb = 0;
-  for(const c of cells){ if(c[0] < a[0]) a = c; if(c[0] > b[0]) b = c; }
-  for(let n = 0; n < 6; n++){
-    const A = [0, 0, 0], B = [0, 0, 0];
-    wa = 0; wb = 0;
-    cells.forEach((c, i) => {
-      const w = wt[i], inA = mdFar(c, a) <= mdFar(c, b), S = inA ? A : B;
-      S[0] += c[0] * w; S[1] += c[1] * w; S[2] += c[2] * w;
-      if(inA) wa += w; else wb += w;
-    });
-    if(!wa || !wb) return null;
-    a = A.map(v => v / wa); b = B.map(v => v / wb);
-  }
-  if(Math.min(wa, wb) / (wa + wb) < MD_HALF || mdFar(a, b) < MD_SPLIT) return null;
-  return wa >= wb ? [a, b] : [b, a];
-}
-/* the cover's one strong colour, where it has it: the hue (within 25 degrees) on most of its colourful cells, if that is
-   a quarter of the cover or more; their weighted average, in a list of one, or an empty list */
-const MD_HUE = .25;
-function mdMainHue(cells, wt){
-  const ch = cells.map(c => Math.sqrt(c[1] * c[1] + c[2] * c[2]));
-  let best = 0, out = [];
-  cells.forEach((q, k) => {
-    if(ch[k] < .05) return;
-    let n = 0, sum = 0;
-    const S = [0, 0, 0];
-    cells.forEach((c, i) => {
-      if(ch[i] < .05 || c[1] * q[1] + c[2] * q[2] < .9 * ch[i] * ch[k]) return;
-      n++; sum += wt[i]; S[0] += c[0] * wt[i]; S[1] += c[1] * wt[i]; S[2] += c[2] * wt[i];
-    });
-    if(n > best){ best = n; out = [S.map(v => v / sum)]; }
-  });
-  return best / cells.length >= MD_HUE ? out : [];
-}
-const MD_HALF = .3, MD_SPLIT = .36;
+const mdStrong = q => Math.sqrt(q[1] * q[1] + q[2] * q[2]);
+/* how much one colour of a palette counts: small ones more than their size (a red logo is seen at once), real colours
+   up to three times as much as a black, white or grey */
+const mdVivid = q => Math.min(1, mdStrong(q) / .1);
+const MD_BIG = .5, MD_COLOUR = 2;
+const mdWeigh = (q, share) => Math.pow(Math.max(.05, share), MD_BIG) * (1 + MD_COLOUR * mdVivid(q));
+/* a cover's palette, from 128 × 128 pixels (r, g, b, a) in 32 × 32 cells. The label is narrow, so the sides are cut off
+   (columns 6 to 25 are left). Up to five colours: the one the most cells are near (MD_SAME), its cells set aside, then
+   the next, down to 4% of the cover. { pal: [{ q: the colour, w: how much it counts }], r, g, b and lab: the weighted average
+   (colourful cells up to three times, the outer four all round, that meet the disc, four times) } */
+const MD_SAME = .11, MD_APART = .16, MD_RIM = 4;
 function mdCoverFeat(px){
-  const cells = [], wt = [];
-  let dark = 0, light = 0, col = 0, r = 0, g = 0, b = 0, ws = 0;
-  for(let y0 = 0; y0 < 16; y0++) for(let x0 = 3; x0 < 13; x0++){
+  const cells = [], heavy = [], rim = [], avg = [0, 0, 0];
+  let ws = 0;
+  for(let y0 = 0; y0 < 32; y0++) for(let x0 = 6; x0 < 26; x0++){
     let R = 0, G = 0, B = 0;
-    for(let y = 0; y < 8; y++) for(let x = 0; x < 8; x++){ const i = ((y0 * 8 + y) * 128 + x0 * 8 + x) * 4; R += px[i]; G += px[i + 1]; B += px[i + 2]; }
-    R /= 64; G /= 64; B /= 64;
-    const c = (Math.max(R, G, B) - Math.min(R, G, B)) / 255, l = .299 * R + .587 * G + .114 * B;
-    if(l < 65) dark++; if(l > 190) light++; if(c > .16) col++;
-    cells.push(mdLab(R, G, B));
-    const w = (.5 + c) * (y0 < 2 || y0 > 13 || x0 < 5 || x0 > 10 ? MD_RIM : 1);
-    wt.push(w);
-    r += R * w; g += G * w; b += B * w; ws += w;
+    for(let y = 0; y < 4; y++) for(let x = 0; x < 4; x++){ const i = ((y0 * 4 + y) * 128 + x0 * 4 + x) * 4; R += px[i]; G += px[i + 1]; B += px[i + 2]; }
+    R /= 16; G /= 16; B /= 16;
+    const q = mdLab(R, G, B), e = y0 < 4 || y0 > 27 || x0 < 10 || x0 > 21 ? MD_RIM : 1, w = (.5 + (Math.max(R, G, B) - Math.min(R, G, B)) / 255) * e;
+    cells.push(q); rim.push(e); heavy.push(1 + 2 * mdVivid(q));
+    avg[0] += R * w; avg[1] += G * w; avg[2] += B * w; ws += w;
   }
-  r /= ws; g /= ws; b /= ws;
-  const lab = mdLab(r, g, b);
-  return { r, g, b, lab, parts: [...(mdHalves(cells, wt) || [lab]), ...mdMainHue(cells, wt)], bw: dark >= 20 && light >= 20 && col < 10, cells };
-}
-/* a disc's colours as mdLab gives them, worked out once: the shell's, then its accents */
-function mdInks(p){ return p.inks || (p.inks = [mdLab(p.r, p.g, p.b), ...[2, 3].filter(n => p["r" + n] !== undefined).map(n => mdLab(p["r" + n], p["g" + n], p["b" + n]))]); }
-/* how much of a disc's accents a cover has too (0 none, 1 plenty): cells of the same hue, 3% to 12% of them */
-function mdEcho(p, f){
-  let best = 0;
-  for(const q of mdInks(p).slice(1)){
-    const cq = Math.sqrt(q[1] * q[1] + q[2] * q[2]);
+  /* near[k]: the cells k is near to, itself too, in order */
+  const near = cells.map(() => []), left = cells.map(() => true), pal = [];
+  for(let k = 0; k < cells.length; k++) for(let i = 0; i <= k; i++){
+    const p = cells[k], q = cells[i], l = (p[0] - q[0]) * .7, a = (p[1] - q[1]) * 2.2, b = (p[2] - q[2]) * 2.2;
+    if(l * l + a * a + b * b < MD_SAME * MD_SAME){ near[k].push(i); if(i < k) near[i].push(k); }
+  }
+  const mids = [];
+  while(mids.length < 5){
+    let best = -1, bs = 0;
+    near.forEach((row, k) => {
+      if(!left[k]) return;
+      let sum = 0;
+      for(const i of row) if(left[i]) sum += heavy[i];
+      if(sum > bs){ bs = sum; best = k; }
+    });
+    if(best < 0 || bs / cells.length < .04) break;
+    const mid = [0, 0, 0];
     let n = 0;
-    for(const c of f.cells){ const cc = Math.sqrt(c[1] * c[1] + c[2] * c[2]); if(cc > .05 && (c[1] * q[1] + c[2] * q[2]) > .95 * cc * cq) n++; }
-    best = Math.max(best, Math.min(1, Math.max(0, (n / f.cells.length - .03) / .09)));
+    for(const i of near[best]) if(left[i]){ n++; for(let j = 0; j < 3; j++) mid[j] += cells[i][j]; }
+    const q = mid.map(v => v / n);
+    for(const i of near[best]) left[i] = false;
+    cells.forEach((c, i) => { if(left[i] && mdFar(q, c) < MD_APART) left[i] = false; });
+    mids.push(q);
   }
-  return best;
+  const size = mids.map(() => 0);
+  let all = 0;
+  cells.forEach((c, i) => {
+    let best = 0, bd = 9;
+    mids.forEach((q, k) => { const d = mdFar(q, c); if(d < bd){ bd = d; best = k; } });
+    size[best] += rim[i]; all += rim[i];
+  });
+  mids.forEach((q, k) => pal.push({ q, w: mdWeigh(q, size[k] / all) }));
+  const [r, g, b] = avg.map(v => v / ws);
+  return { r, g, b, pal, lab: mdLab(r, g, b) };
 }
-/* how far a disc is from a cover (lower is better); the black and white one only with black and white covers,
-   or with its accent's */
-function mdScoreDisc(id, f){
-  const p = MD_SHELLS[id];
-  if(!p || !f) return 1e6;
-  const echo = mdEcho(p, f);
-  if(p.bw && (f.bw || echo < .35)) return f.bw ? 0 : 1e3;
-  /* the disc's other colours show most beside a cover of little colour (a grey cover gets a quiet disc), unless the
-     cover has them too: then it looks made for it. And however near the average, the shell's own colour has to be in
-     the cover: greens and reds average to a grey, but a grey disc belongs to covers that are grey */
-  const q = mdInks(p)[0], odd = (1 - mdShare(q, f)) * MD_ODD;
-  return (p.shy || 0) / 100 + Math.min(...f.parts.map(c => mdFar(q, c) + (odd + p.mix * Math.max(0, 1 - Math.sqrt(c[1] * c[1] + c[2] * c[2]) / .08) * .9 + Math.max(0, p.mix - .15) * .6) * (1 - echo)));
+/* a disc's palette the same way, worked out once */
+function mdInks(p){ return p.inks || (p.inks = p.pal.map(c => { const q = mdLab(c[0], c[1], c[2]); return { q, w: mdWeigh(q, c[3] / 100) }; })); }
+/* how alike two palettes are (0 to about 1.2): how much of each is found in the other, half and half, and a bit more for every colour
+   they share after the first (MD_MORE; a black, white or grey is half a colour), so a disc with three of the cover's
+   colours goes before one with two, and that before a plain one */
+const MD_REACH = .17, MD_MORE = .1;
+function mdAlike(disc, cover){
+  let more = 0;
+  const found = (P, Q, count) => {
+    let sum = 0, all = 0;
+    for(const p of P){
+      let d = 9;
+      for(const q of Q) d = Math.min(d, mdFar(p.q, q.q));
+      const hit = Math.exp(-(d * d) / (MD_REACH * MD_REACH));
+      all += p.w; sum += p.w * hit;
+      if(count) more += hit * (.5 + .5 * mdVivid(p.q));
+    }
+    return all ? sum / all : 0;
+  };
+  return (found(disc, cover, true) + found(cover, disc, false)) / 2 + MD_MORE * Math.max(0, Math.min(3, more) - 1);
 }
-/* how much of a cover is the shell's colour (1 from 40% of its cells, a grey one's from 60%): the same hue, or for a grey
-   shell grey */
-const MD_ODD = .15;
-function mdShare(q, f){
-  const cq = Math.sqrt(q[1] * q[1] + q[2] * q[2]);
-  let n = 0;
-  for(const c of f.cells){
-    const cc = Math.sqrt(c[1] * c[1] + c[2] * c[2]);
-    if(cq < .03 ? cc < .03 : cc >= .025 && (c[1] * q[1] + c[2] * q[2]) > .85 * cc * cq) n++;
-  }
-  return Math.min(1, n / f.cells.length / (cq < .03 ? .6 : .4));
-}
-/* the discs a cover may get, all with the same chance; the song picks one. First those made for it: the shell near the
-   cover's colour (MD_MADE) and an accent the cover has too, with any as good as the same colour (MD_SAME). Where there
-   are none, every disc near enough (MD_NEAR), or the nearest three if that is fewer (MD_FAR at the most) */
-const MD_NEAR = .13, MD_FAR = .24, MD_MADE = .12, MD_SAME = .065;
+/* the discs a cover may get, all with the same chance; the song picks one: those whose palette is the most like the
+   cover's, with any nearly as good (MD_BAND). Where not even the best is much like it (MD_LEAST), the shells nearest
+   to the cover's average colour */
+const MD_BAND = .1, MD_LEAST = .5;
 function mdNearDiscs(ids, f){
-  const sc = ids.map(id => mdScoreDisc(id, f)), made = ids.map((id, i) => sc[i] <= MD_MADE && mdEcho(MD_SHELLS[id], f) >= .35);
-  if(made.includes(true)) return ids.filter((id, i) => made[i] || sc[i] <= MD_SAME);
-  const up = sc.slice().sort((a, b) => a - b), max = Math.max(up[0], MD_NEAR, Math.min(MD_FAR, up[Math.min(2, up.length - 1)]));
-  return ids.filter((id, i) => sc[i] <= max);
+  const like = ids.map(id => mdAlike(mdInks(MD_SHELLS[id]), f.pal)), top = Math.max(...like);
+  if(top >= MD_LEAST) return ids.filter((id, i) => like[i] >= top - MD_BAND);
+  const far = ids.map(id => mdFar(mdInks(MD_SHELLS[id])[0].q, f.lab)), min = Math.min(...far);
+  return ids.filter((id, i) => far[i] <= min + MD_BAND);
 }
 function mdPickDisc(ids, f, seed){ return mdOneOf(mdNearDiscs(ids, f), seed); }

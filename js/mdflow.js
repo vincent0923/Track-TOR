@@ -296,10 +296,7 @@
 
   /* ---------- 2. Cover Flow cards as MiniDiscs (cfCard) ---------- */
   /* how far apart two discs look: hue (only where both have colour), lightness, and clear vs coloured */
-  function mdDiscDist(a, b){
-    const p = MD_SHELLS[a], q = MD_SHELLS[b];
-    return p && q ? mdFar(mdLab(p.r, p.g, p.b), mdLab(q.r, q.g, q.b)) * 300 : 0;
-  }
+  function mdDiscDist(a, b){ return mdFar(mdInks(MD_SHELLS[a])[0].q, mdInks(MD_SHELLS[b])[0].q); }
   /* this session's discs: a different one per exercise, each as unlike the ones before as it can be (a random first,
      then the farthest each time, a little random), kept for the whole session; a move added later gets the next */
   /* a move dropped from the session: the cards after it keep their discs and covers, one place down */
@@ -322,7 +319,7 @@
       if(out.length){
         let bd = -1;
         for(const id of pool){
-          const d = Math.min(...out.slice(-6).map(o => mdDiscDist(o, id))) + rnd() * 10;
+          const d = Math.min(...out.slice(-6).map(o => mdDiscDist(o, id))) + rnd() * .03;
           if(d > bd){ bd = d; best = id; }
         }
       }
@@ -344,7 +341,7 @@
       const open = discs.map((d, i) => i).filter(i => !map[i]);
       if(!open.length) break;
       let bi = open[0], bs = 1e9;
-      for(const i of open){ const sc = mdScoreDisc(discs[i], meta.feat); if(sc < bs){ bs = sc; bi = i; } }
+      for(const i of open){ const sc = -mdAlike(mdInks(MD_SHELLS[discs[i]]), meta.feat.pal); if(sc < bs){ bs = sc; bi = i; } }
       map[bi] = u; placed.add(u);
     }
     return map;
