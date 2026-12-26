@@ -18,6 +18,8 @@ import android.graphics.Shader
    CD jewel case; the sleeve with its record peeking out; a MiniDisc with the cover on its sticker; each lifted off the
    widget by a soft shadow */
 object Covers {
+    /** discs whose picture has a dark label of its own, further right than the pocket (--md-x in css/mdflow.css) */
+    private val RIGHT = setOf("amber", "clear", "cobalt", "smoke")
     /* the last few pictures used: there are many discs, and each is a few MB once opened */
     private val cache = object : LinkedHashMap<String, Bitmap?>(8, .75f, true) { override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Bitmap?>) = size > 8 }
     fun reset() = synchronized(cache) { cache.clear() }
@@ -119,7 +121,7 @@ object Covers {
                 disc(ctx, id)?.let { b -> val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
                     val sh = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); sh.setLocalMatrix(Matrix().apply { setScale(S / b.width, S / b.height) }); p.shader = sh
                     cv.drawRoundRect(RectF(0f, 0f, S, S), .05f * S, .05f * S, p) }
-                val r = RectF(.081f * S, (if (id.startsWith("chum-")) .18f else .122f) * S, .584f * S, .89f * S); val cut = if (words != null) S * 10 / 184 else r.width() * .07f; val q = if (words != null) S * 2.5f / 184 else 0f
+                val x = if (id in RIGHT) .081f else .066f; val r = RectF(x * S, (if (id.startsWith("chum-")) .18f else .122f) * S, (x + .503f) * S, .89f * S); val cut = if (words != null) S * 10 / 184 else r.width() * .07f; val q = if (words != null) S * 2.5f / 184 else 0f
                 cv.save(); cv.clipPath(Path().apply { moveTo(r.left, r.top + q); quadTo(r.left, r.top, r.left + q, r.top); lineTo(r.right - q, r.top); quadTo(r.right, r.top, r.right, r.top + q); lineTo(r.right, r.bottom - cut); lineTo(r.right - cut, r.bottom); lineTo(r.left + q, r.bottom); quadTo(r.left, r.bottom, r.left, r.bottom - q); close() })
                 if (words != null) sticker(ctx, cv, art, r, S / 184f, look.ac, words) else fill(cv, art, r, look.ac, S * .012f, .25f); cv.restore()
                 if (words != null) asset(ctx, "img/mdwear/wear-${MdPick.wear(seed)}.webp")?.let { val e = .045f * S

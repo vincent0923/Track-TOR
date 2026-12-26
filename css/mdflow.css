@@ -25,10 +25,14 @@
   box-shadow:0 8px 14px -6px rgba(0,0,0,.48);
 }
 /* Exact physical recessed sticker pocket with clean flat bottom-right 45deg corner cut:
-   left=8.1%, top=12.2%, width=50.3%, height=76.8% */
+   left=6.6% (--md-x), top=12.2%, width=50.3%, height=76.8%. The pocket runs from 5.9% to 57.7% of the disc (measured), the
+   label sits in the middle of it. Four discs' pictures have a dark label of their own further right: there it covers that one
+   (Covers.kt the same) */
+.md-shell{--md-x:6.6%}
+.md-shell:is([data-md="amber"],[data-md="clear"],[data-md="cobalt"],[data-md="smoke"]){--md-x:8.1%}
 .md-sticker{
   position:absolute;
-  left:8.1%;
+  left:var(--md-x);
   top:12.2%;
   width:50.3%;
   height:76.8%;
@@ -210,7 +214,7 @@ html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell .md-info::before{
 html.mdflow:not([data-ipod]) .cflow .cf-card.md-shell::before,html.mdflow .sp-art.md-shell::before,html.mdflow:not(.infocus.infocus) body.mini-big .mini-pl .mp-art.md-shell::before{
   content:"";
   position:absolute;
-  left:3.6%;
+  left:calc(var(--md-x) - 4.5%);
   top:7.7%;
   width:59.3%;
   height:85.8%;
