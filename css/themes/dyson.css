@@ -69,6 +69,7 @@
 /* the goal rings: a colour that stands off the goals card (the colours here are too close to the card's own) */
 :root[data-theme="dyson"]:not([data-mode="dark"]) .goalcard{--ac:#FFE3DC}
 :root[data-theme="dyson"][data-mode="dark"] .goalcard{--ac:#FFF0DC}
+:root[data-theme="dyson"][data-mode="dark"] .bwsv:is(.on,.go){color:#FFF0DC}/* the save and copy keys sit on the bright top of the panel, where the copper is too faint */
 /* icons and text that were too close to the key or card under them (at least 3:1) */
 :root[data-theme="dyson"]:not([data-mode="dark"]) .dock{--dock-ink:#2E1010;--dock-ink-on:#2E1010}
 :root[data-theme="dyson"][data-mode="dark"] .dock{--dock-ink:#3A2614;--dock-ink-on:#3A2614}
