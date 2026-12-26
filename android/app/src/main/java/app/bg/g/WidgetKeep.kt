@@ -20,8 +20,8 @@ import android.service.notification.NotificationListenerService
 class WidgetKeep : JobService() {
     override fun onStartJob(p: JobParameters?): Boolean {
         runCatching { NotificationListenerService.requestRebind(ComponentName(this, MediaListener::class.java)) }
-        runCatching { MusicWidget.render(this, true) }
-        return false }
+        MusicWidget.render(this, true) { jobFinished(p, false) }
+        return true }
     override fun onStopJob(p: JobParameters?) = false
 
     companion object {

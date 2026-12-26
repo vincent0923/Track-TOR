@@ -7,8 +7,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.os.Handler
-import android.os.Looper
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -24,7 +22,7 @@ import androidx.core.app.NotificationManagerCompat
    (only when there's something new, never with the screen off) */
 object MusicNote {
     private const val ID = 7401; private const val CH = "nowplaying"; private const val KEEP = 10 * 60_000L
-    private val main = Handler(Looper.getMainLooper())
+    private val main = Work.h
     private var app: Context? = null
     private var song: Shown? = null
     private var gone: String? = null; private var wasOn = false; private var pausedAt = 0L; private var last = ""

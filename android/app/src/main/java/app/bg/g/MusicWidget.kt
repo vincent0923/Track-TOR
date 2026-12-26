@@ -26,8 +26,10 @@ import androidx.core.app.NotificationManagerCompat
    on it opens the app; until 薄g may see what's playing, a tap on the cover or the words asks for it. It runs without the
    app: the notification listener (MediaListener) redraws it when a session changes */
 open class MusicWidget : AppWidgetProvider() {
-    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { render(ctx, true) }
-    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle?) { render(ctx, true) }
+    /* the broadcast is kept open until the drawing is done, so the system doesn't stop the app before it */
+    private fun redraw(ctx: Context) { val r = goAsync(); render(ctx, true) { r?.finish() } }
+    override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { redraw(ctx) }
+    override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, o: Bundle?) { redraw(ctx) }
 
     override fun onDeleted(ctx: Context, ids: IntArray) { val f = flips(ctx); if (ids.any { it in f }) setFlips(ctx, f - ids.toSet()) }
 
@@ -36,13 +38,13 @@ open class MusicWidget : AppWidgetProvider() {
         val a = intent.action ?: return
         if (!a.startsWith(ACT)) return
         val what = a.removePrefix(ACT); if (what == "swiped") { MusicNote.swiped(); return }
-        if (what == "flip") { flip(ctx, intent.getIntExtra("id", 0)); render(ctx, true); return }
+        if (what == "flip") { flip(ctx, intent.getIntExtra("id", 0)); redraw(ctx); return }
         if (what !in listOf("prev", "next", "toggle")) return
         /* skips at most one per 0.7 s, like the app's player (SP_SKIP_MS): taps in between are dropped, not queued */
         if (what != "toggle") { val n = android.os.SystemClock.elapsedRealtime(); if (n - lastSkip < SKIP_MS) return; lastSkip = n }
         val c = runCatching { Players.target(ctx) ?: controller(ctx) }.getOrNull() ?: return
         val res = goAsync()
-        runCatching { Players.command(ctx, c, what) { runCatching { render(ctx, true) }; res.finish() } }.onFailure { fail(ctx, "key", it); res.finish() }
+        runCatching { Players.command(ctx, c, what) { render(ctx, true) { res.finish() } } }.onFailure { fail(ctx, "key", it); res.finish() }
     }
 
     companion object {
@@ -96,7 +98,9 @@ open class MusicWidget : AppWidgetProvider() {
         /* never lets an error leave the widget blank (the launcher then shows its own empty "loading" box for good): each
            step on its own, a plain cover when the drawn one fails; what went wrong is kept (fail) and shown at the bottom
            of the widget's settings */
-        fun render(ctx: Context, force: Boolean = false) { try { draw(ctx, force) } catch (e: Throwable) { fail(ctx, "render", e) } }
+        /* on the music thread (Work), never the caller's; later: only a song changed, so it may wait for the page's slide; after: once it's drawn */
+        fun render(ctx: Context, force: Boolean = false, later: Boolean = false, after: (() -> Unit)? = null) = Work.redraw(ctx, force, later, after)
+        fun drawNow(ctx: Context, force: Boolean) { try { draw(ctx, force) } catch (e: Throwable) { fail(ctx, "render", e) } }
         fun fail(ctx: Context, where: String, e: Throwable) { runCatching {
             val t = where + ": " + e.javaClass.simpleName + " " + (e.message ?: "").take(160) + " @ " + e.stackTrace.take(3).joinToString(" < ") { it.fileName + ":" + it.lineNumber }
             ctx.getSharedPreferences("bgw", 0).edit().putString("err", t).putLong("errAt", System.currentTimeMillis()).apply() } }

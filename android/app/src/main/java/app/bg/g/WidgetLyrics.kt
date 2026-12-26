@@ -3,8 +3,6 @@ package app.bg.g
 import android.annotation.SuppressLint
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.widget.RemoteViews
 
 /* The lyrics on the 4 × 4 music widget (MusicWidgetTall), always there, on the widget only: the lyrics key still just turns
@@ -16,7 +14,7 @@ import android.widget.RemoteViews
    and a long one gets smaller to fit it (auto-size) */
 @SuppressLint("StaticFieldLeak")
 object WidgetLyrics {
-    private val main = Handler(Looper.getMainLooper())
+    private val main = Work.h
     private var app: Context? = null
     @Volatile private var ids = IntArray(0)
     private var running = false

@@ -42,7 +42,9 @@ class WidgetPlugin : Plugin() {
         fun playerChanged(pkg: String) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("player", JSObject().put("pkg", pkg)) } } }
         fun lysubChanged(on: Boolean) { self?.let { p -> Handler(Looper.getMainLooper()).post { p.notifyListeners("lysub", JSObject().put("on", on)) } } }
     }
-    override fun load() { self = this
+    override fun handleOnStart() { Work.seen(true) }
+    override fun handleOnStop() { Work.seen(false) }
+    override fun load() { self = this; Work.seen(true)
         /* the pictures of the player bar the widget used to be drawn on */
         for (k in listOf("mini", "big")) runCatching { java.io.File(context.filesDir, "w_$k.png").delete() } }
 
@@ -95,7 +97,7 @@ class WidgetPlugin : Plugin() {
             if (pk != null) { if (pk.cid != (call.getString("cid") ?: "") || pk.src != (call.getString("src") ?: "")) lyPicked(key, pk) }
             else { val l = ls.takeIf { it.size > 2 }
                 LyricOverlay.put(key, l?.let { Lyrics.Res(it, call.getString("src") ?: "", call.getString("cid") ?: "", call.getString("nm") ?: "", call.getString("ar") ?: "") }) } }
-        if (call.data.has("md") && Wg.setMd(context, key, call.getString("md"))) MusicWidget.render(context, true)
+        if (call.data.has("md") && Wg.setMd(context, key, call.getString("md"))) MusicWidget.render(context, true, later = true)
         call.resolve() }
 
     /* the page's lyric servers: on (ids), ord (ids, or none for the page's own order), t (when they changed) */

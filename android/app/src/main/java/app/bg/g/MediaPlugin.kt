@@ -50,7 +50,7 @@ class MediaPlugin : Plugin() {
     private fun icon(pkg: String) = runCatching { png(context.packageManager.getApplicationIcon(pkg)) }.getOrNull()
 
     private var lastArtKey = ""; private var lastArt: String? = null
-    private fun describe(c: MediaController): JSObject {
+    @Synchronized private fun describe(c: MediaController): JSObject {
         val m = c.metadata; val st = c.playbackState; val o = JSObject()
         o.put("pkg", c.packageName); o.put("app", label(c.packageName))
         o.put("playing", st?.state == PlaybackState.STATE_PLAYING || st?.state == PlaybackState.STATE_BUFFERING)
@@ -97,7 +97,9 @@ class MediaPlugin : Plugin() {
 
     /* changes: which apps have sessions, and every change in the shown one, as "media" events */
     private val cbs = mutableMapOf<MediaController, MediaController.Callback>()
-    private fun emit() = main.post { val c = current(); notifyListeners("media", JSObject().put("np", c?.let { describe(it) })) }
+    /* read and its cover made ready on the music thread (Work): on the main one it held up the page's frames. A few at once are one */
+    private val tell = Runnable { val c = current(); notifyListeners("media", JSObject().put("np", c?.let { describe(it) })) }
+    private fun emit() { Work.h.removeCallbacks(tell); Work.h.post(tell) }
     private fun hook(list: List<MediaController>?) {
         cbs.forEach { (c, cb) -> runCatching { c.unregisterCallback(cb) } }; cbs.clear()
         (list ?: emptyList()).forEach { c -> val cb = object : MediaController.Callback() {
