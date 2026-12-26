@@ -69,6 +69,7 @@
 .md-shell[data-md="hello-kitty"]{--md-info-bg:#0C2234;--md-rgb:12,34,52;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="natural-pink"]{--md-info-bg:#2A181C;--md-rgb:42,24,28;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="tdk-wa"]{--md-info-bg:#141214;--md-rgb:20,18,20;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="netmd"]{--md-info-bg:#1A1233;--md-rgb:26,18,51;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 /* Exact physical recessed sticker pocket with clean flat bottom-right 45deg corner cut:
    left=8.1%, top=12.2%, width=50.3%, height=76.8% */
 .md-sticker{
