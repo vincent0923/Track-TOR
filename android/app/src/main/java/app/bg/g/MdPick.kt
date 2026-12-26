@@ -48,6 +48,8 @@ object MdPick {
         while (k++ < 6 && maxOf(cr(lw, y), cr(y, ld)) < 5.5) { for (i in 0..2) c[i] = Math.round(if (dark) c[i] * .86 else c[i] + (255 - c[i]) * .18).toInt(); y = rel(c[0], c[1], c[2]) }
         return android.graphics.Color.rgb(c[0], c[1], c[2]) to (cr(y, ld) > cr(lw, y)) }
 
+    /* which of the labels' wear a song has (1 to 3), as on the page */
+    fun wear(seed: String) = 1 + ((hash(seed).toLong() and 0xFFFFFFFFL) % 3).toInt()
     private fun hash(s: String): Int { var h = -2128831035; for (c in s) h = (h xor c.code) * 16777619; return h }
     fun oneOf(ids: Collection<String>, seed: String): String { var best = ids.first(); var bh = -1L
         for (id in ids) { var h = hash("$seed#$id"); h = (h xor (h ushr 15)) * 0x2c1b3c6d; h = h xor (h ushr 13); val u = h.toLong() and 0xFFFFFFFFL

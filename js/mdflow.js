@@ -439,6 +439,7 @@
 
     el.classList.add("md-shell");
     el.dataset.md = disc;
+    el.dataset.wear = 1 + mdHash(seed) % 3;
     mdCheck([disc]);
     el.style.backgroundImage = "";
     el.style.backgroundSize = "";
