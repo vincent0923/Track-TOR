@@ -41,6 +41,41 @@ public class BgNativePlugin extends Plugin {
             call.resolve();
         });
     }
+    /* what the frame meter (js/fpsmeter.js) can't see from the page: hz, the rate the screen runs at; max, the fastest it
+       can; app, how often the system lets this app draw; drawn, how often the window really put a new picture up while
+       something moved (the usual gap between frames, pauses left out), which the page's own count misses: a browser may run
+       a page's scripts at 60 while its slides run at 120. Counts only while the meter is on */
+    private final java.util.ArrayDeque<Long> fDrawn = new java.util.ArrayDeque<>(), fTicks = new java.util.ArrayDeque<>();
+    private android.view.Window.OnFrameMetricsAvailableListener fL;
+    private android.view.Choreographer.FrameCallback fC;
+    private static void keep(java.util.ArrayDeque<Long> q, long t) { q.addLast(t); while (!q.isEmpty() && t - q.peekFirst() > 2_000_000_000L) q.removeFirst(); }
+    private static int rate(java.util.ArrayDeque<Long> q) {
+        java.util.ArrayList<Long> g = new java.util.ArrayList<>(); long last = 0;
+        for (long t : q) { if (last > 0 && t > last && t - last < 60_000_000L) g.add(t - last); last = t; }
+        if (g.size() < 5) return 0;
+        java.util.Collections.sort(g); return (int) Math.round(1e9 / g.get(g.size() / 2));
+    }
+    @PluginMethod
+    public void frames(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", true));
+        getActivity().runOnUiThread(() -> {
+            android.view.Window w = getActivity().getWindow();
+            if (on && fL == null) {
+                fL = (win, m, dropped) -> keep(fDrawn, m.getMetric(android.view.FrameMetrics.INTENDED_VSYNC_TIMESTAMP));
+                w.addOnFrameMetricsAvailableListener(fL, new android.os.Handler(android.os.Looper.getMainLooper()));
+                fC = t -> { if (fC == null) return; keep(fTicks, t); android.view.Choreographer.getInstance().postFrameCallback(fC); };
+                android.view.Choreographer.getInstance().postFrameCallback(fC);
+            } else if (!on && fL != null) {
+                w.removeOnFrameMetricsAvailableListener(fL); fL = null;
+                android.view.Choreographer.getInstance().removeFrameCallback(fC); fC = null; fDrawn.clear(); fTicks.clear();
+            }
+            android.view.Display d = getActivity().getWindowManager().getDefaultDisplay(); float max = d.getRefreshRate();
+            for (android.view.Display.Mode m : d.getSupportedModes()) max = Math.max(max, m.getRefreshRate());
+            JSObject r = new JSObject();
+            r.put("hz", Math.round(d.getRefreshRate())); r.put("max", Math.round(max)); r.put("app", rate(fTicks)); r.put("drawn", rate(fDrawn));
+            call.resolve(r);
+        });
+    }
     /* the page behind an open panel, as one still picture: a CSS blur over the whole page is redone on every frame
        something moves (a scrolling panel, the rain), which a phone's GPU can't keep up with at 60. This copies what the
        web view shows at a quarter size, blurs it (three box passes ≈ a gaussian), and hands it back as a JPEG; the page

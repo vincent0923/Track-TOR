@@ -78,7 +78,9 @@ public class MainActivity extends BridgeActivity {
     /* ask for the screen's highest refresh rate (90/120 Hz) at the current resolution: many phones keep an app at
        60 Hz unless it asks, and a web view can only draw as often as its window is shown */
     private void fastest() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
+        /* Android 15+ also lets the rate sink by itself between and after touches; not in this window: a panel let go
+           would slide on at half the rate the finger had been drawing it at */
+        if (Build.VERSION.SDK_INT >= 35) { getWindow().setFrameRatePowerSavingsBalanced(false); getWindow().setFrameRateBoostOnTouchEnabled(true); }
         Display d = getWindowManager().getDefaultDisplay();
         if (d == null) return;
         Display.Mode cur = d.getMode(), best = cur;
