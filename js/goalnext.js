@@ -24,7 +24,7 @@ const picks=g=>'<div class="card setgrp" data-gk="'+esc(g.k)+'">'+nexts(g).map((
 /* in a letter answered already: the goal as it is now */
 const nowRow=(k,raw)=>{const g=seen[k];return g&&g.raw!==raw?'<div class="setlist"><div class="row"><span class="sp">'+T("新目标","New goal")+'</span><b class="n">'+g.tg+" "+g.u+'</b></div></div>':""};
 /* asked when nothing else is open: not over a panel, a training session or the first seconds of syncing */
-const busyNow=()=>document.hidden||performance.now()<6000||typeof run!=="undefined"&&run||PG.on||document.querySelector(".mask")||$("#sheet").classList.contains("on")||typeof arrEdit!=="undefined"&&arrEdit||tileEdit;
+const busyNow=()=>document.hidden||performance.now()<6000||typeof run!=="undefined"&&run||PG.on||document.querySelector("body>.mask")||$("#sheet").classList.contains("on")||typeof arrEdit!=="undefined"&&arrEdit||tileEdit;
 let tm=0;const waiting=()=>Object.values(seen).find(g=>g.hit&&L[g.k]&&L[g.k].raw===g.raw&&!L[g.k].t);
 function ask(){tm=0;const g=waiting();if(!g)return;if(busyNow()){later(1500);return}L[g.k].t=Date.now();keep();
   const S=p1Sheet(goalName({gk:g.k,n:g.n,u:g.u})+T("达标了"," goal reached"),facts(g)+'<h4 class="sthead">'+T("定个新目标？","Set a new one?")+'</h4>'+picks(g),' ');S.m.classList.add("pick");S.m._gn=S}

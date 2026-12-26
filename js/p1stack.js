@@ -18,21 +18,25 @@ function fsUnder(host,html){const t=document.createElement("div");t.innerHTML=ht
    tab, js/p1.js), so the narrow gaps between cards are easier to hit */
 const FS_EDGE=24;function fsEdge(card,y){const r=card.getBoundingClientRect();return y<r.top+FS_EDGE||y>r.bottom-FS_EDGE}
 function fsBind(id,o){FS[id]=o;const host=fsHost(id);if(!host)return;const top=host.firstElementChild;top.classList.add("fs-top");
-  let x0=null,y0=0,dx=0,lock=null,under=null,udir=0;
+  let x0=null,y0=0,dx=0,eff=0,lock=null,under=null,udir=0;const sp=Motion.speed();
+  const back=v=>{const x=eff;eff=0;top.style.transform="";if(x)Motion.run(top,x,0,{at:FS_AT,v});void top.offsetWidth;top.style.transition=""};
   const drop=()=>{if(under){const u=under;u.classList.remove("clear");setTimeout(()=>u.remove(),300)}under=null;udir=0};
   /* a second finger, or the system taking the touch, lets the card go back */
-  const letGo=()=>{host.classList.remove("fs-touch");if(x0==null)return;x0=null;top.style.transition="";top.style.transform="";drop()};
-  top.addEventListener("touchstart",e=>{if(e.touches.length>1){letGo();return}if(fsEdge(top,e.touches[0].clientY)){x0=null;return}host.classList.add("fs-touch");x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;lock=null;top.style.transition="none"},{passive:true});
+  const letGo=()=>{host.classList.remove("fs-touch");if(x0==null)return;x0=null;back(0);drop()};
+  top.addEventListener("touchstart",e=>{if(e.touches.length>1){letGo();return}if(fsEdge(top,e.touches[0].clientY)){x0=null;return}host.classList.add("fs-touch");x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=eff=0;lock=null;top.style.transition="none";sp.start(x0,e.timeStamp)},{passive:true});
   top.addEventListener("touchmove",e=>{if(x0==null)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;
     if(lock==null&&(Math.abs(mx)>8||Math.abs(my)>8))lock=Math.abs(mx)>Math.abs(my)?"x":"y";if(lock!=="x")return;
-    e.preventDefault();dx=mx;const dir=dx<0?-1:1;
+    e.preventDefault();sp.move(e.touches[0].clientX,e.timeStamp);dx=mx;const dir=dx<0?-1:1;
     if(dir!==udir){drop();const h=o.get(dir);if(h){under=fsUnder(host,h);udir=dir}}
-    const eff=under?dx:dx*.22;top.style.transform="translateX("+eff+"px) rotate("+eff/25+"deg)"},{passive:false});
+    eff=under?dx:dx*.22;top.style.transform=FS_AT(eff)},{passive:false});
   top.addEventListener("touchcancel",letGo);
-  top.addEventListener("touchend",()=>{host.classList.remove("fs-touch");if(x0==null)return;x0=null;top.style.transition="";if(lock!=="x")return;fsEatClick();
-    if(under&&Math.abs(dx)>70)fsFly(id,dx<0?-1:1,top,under);else{top.style.transform="";drop()}})}
-function fsFly(id,dir,top,under){const o=FS[id];if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(10);
-  top.classList.add("fs-fly");top.style.transform="translateX("+dir*120+"%) rotate("+dir*14+"deg)";
+  top.addEventListener("touchend",e=>{host.classList.remove("fs-touch");if(x0==null)return;x0=null;if(lock!=="x"){top.style.transition="";return}fsEatClick();const v=sp.end(e.timeStamp),d=dx<0?-1:1;
+    if(under&&(Math.abs(dx)>70&&v*d>-.2||Math.abs(dx)>24&&v*d>.45))fsFly(id,d,top,under,eff,v);else{back(under?v:v*.22);drop()}})}
+/* a card moved x px aside, tilted a little as it goes */
+const FS_AT=x=>"translateX("+x+"px) rotate("+x/25+"deg)";
+/* it flies off from where the finger left it, at the finger's speed */
+function fsFly(id,dir,top,under,x,v){const o=FS[id];if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(10);
+  top.style.transform="";Motion.run(top,x||0,dir*top.offsetWidth*1.25,{at:FS_AT,v,out:1,resp:.4,stay:1});void top.offsetWidth;top.style.transition="";top.classList.add("fs-fly");
   requestAnimationFrame(()=>under.classList.add("clear"));
   dispatchEvent(new Event("fs-swipe"));
   setTimeout(()=>{o.commit(dir);fsRender(id)},320)}

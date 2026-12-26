@@ -16,15 +16,14 @@ function srcKeys(keys){return '<div class="srckeys">'+keys.map(([a,ic,l,ac])=>'<
 function srcBind(S){const b=S.q("[data-srci]"),p=S.q("[data-srcabout]");if(b&&p)b.addEventListener("click",()=>infoFlip(b,p))}
 window.srcHead=srcHead;window.srcKeys=srcKeys;window.srcBind=srcBind;
 /* a list that reorders moves its rows, never jumps (FLIP): each row's place is noted, the list is redrawn, and each
-   row slides from where it was to where it is on the house spring; new rows fade in. Rows are matched by an
+   row slides from where it was to where it is on the panels' curve; new rows fade in. Rows are matched by an
    attribute (key); root may hold several lists, so a row can travel from one to another. No motion on e-ink. */
 function flipMove(root,sel,key,render){const before=new Map();root.querySelectorAll(sel).forEach(e=>before.set(e.getAttribute(key),e.getBoundingClientRect()));render();
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const spring=getComputedStyle(document.documentElement).getPropertyValue("--spring").trim()||"cubic-bezier(.34,1.3,.64,1)";
   root.querySelectorAll(sel).forEach(e=>{const r0=before.get(e.getAttribute(key)),r=e.getBoundingClientRect();
     if(!r0){e.animate([{opacity:0,transform:"scale(.97)"},{opacity:1,transform:"none"}],{duration:260,easing:"ease-out"});return}
     const dx=r0.left-r.left,dy=r0.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
-    e.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:460,easing:spring})})}
+    e.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:420,easing:Motion.CURVE})})}
 window.flipMove=flipMove;
 window.PASTE_ICON=PASTE_ICON;window.clipRead=clipRead;window.clipCopy=clipCopy;
 /* a box for a key or a link (data-sel) selects all it holds when tapped, so whatever is pasted replaces it */
@@ -45,7 +44,7 @@ function sheet(title,body,actions,about){const m=document.createElement("div");m
   m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span>'+(about?'<button class="hwhy info" type="button" data-shi aria-expanded="false" aria-label="'+T("说明","About")+'">'+ICON.info+'</button>':'')+'<button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
     +'<div class="form-body">'+(about?'<div class="calc-msg theory" data-shabout hidden>'+about+'</div>':'')+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
   /* closing a panel opened from a settings menu goes back to that menu */
-  document.body.appendChild(m);const close=()=>{if(m.classList.contains("pg")){pgClose(m);return}m.remove();if(typeof P1_BACK==="function"&&!document.querySelector(".mask:not(.pg)")){const f=P1_BACK;P1_BACK=null;f()}};
+  document.body.appendChild(m);const close=()=>{if(m.classList.contains("pg")){pgClose(m);return}m.remove();if(typeof P1_BACK==="function"&&!document.querySelector("body>.mask:not(.pg)")){const f=P1_BACK;P1_BACK=null;f()}};
   saveUp(m);if(pgWant())pgMask(m);else if(m.querySelector("[data-ok]"))m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);
   const ib=m.querySelector("[data-shi]");if(ib)ib.addEventListener("click",()=>infoFlip(ib,m.querySelector("[data-shabout]")));
   let armed=false;m.addEventListener("pointerdown",e=>{armed=e.target===m});m.addEventListener("click",e=>{if(e.target===m&&armed)close()});

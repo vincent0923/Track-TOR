@@ -61,7 +61,7 @@ html.split.infocus .bento{grid-template-columns:1fr 1fr}
 html.split.infocus .bento .tile.wide{grid-column:1/-1}
 html.split.infocus .hgo[data-act="start"]{opacity:.4}
 /* panels open over the right half only; the workout stays sharp */
-html.split.infocus :is(#sheet,body>.mask){left:50%}
+html.split.infocus :is(#sheet,body>.mask,#mbye){left:50%}
 html.split.infocus.dim .focus.on{filter:none}
 html.split.infocus #dimShot{left:50%;background-position:-50vw 0!important}
 html.split.infocus.snap .focus.on{visibility:visible}

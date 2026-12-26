@@ -8,7 +8,7 @@
    draw it again. The page left behind isn't kept alive: a still copy of it (its look, its scroll) waits in PG.stack to be
    shown under the swipe, and going back draws it afresh, so its values are up to date. */
 const PG={on:false,stack:[],cur:null,next:0,quiet:0};
-const PG_EASE="cubic-bezier(.22,1,.36,1)",PG_IN=360,PG_UNDER=-24;
+const PG_IN=420,PG_UNDER=-24;
 const pgStill=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* the page showing now (a drawer may be open over it) */
 function pgEl(){const m=[...document.querySelectorAll("body>.mask.pg")].pop();if(m)return m;const s=document.getElementById("sheet");return s&&s.classList.contains("on")&&s.classList.contains("pg")?s:null}
@@ -31,7 +31,8 @@ const pgHome=hide=>document.documentElement.classList.toggle("paged",hide);
 /* while nothing moves only the page itself is drawn: the app behind it is hidden */
 function pgSettle(){pgClear("pgu");pgClear("pgo");pgHome(!!pgEl())}
 let PG_N=0;
-function pgAnim(parts,ms,done){const n=++PG_N;const as=parts.filter(p=>p[0]).map(([e,from,to])=>e.animate([from,to],{duration:ms,easing:PG_EASE,fill:"both"}));
+/* e: how it moves when a finger let it go (Motion.ease), else the panels' own curve */
+function pgAnim(parts,ms,done,e){if(e)ms=e.duration;const n=++PG_N;const as=parts.filter(p=>p[0]).map(([n,from,to])=>n.animate([from,to],{duration:ms,easing:e?e.easing:Motion.CURVE,fill:"both"}));
   const end=()=>{if(n!==PG_N)return;as.forEach(a=>a.cancel());done()};if(!as.length)return end();as[0].onfinish=end;setTimeout(end,ms+120)}
 const pgX=x=>({transform:"translateX("+x+")"}),pgShade=l=>l&&l.querySelector(".pgshade");
 
@@ -68,7 +69,7 @@ function pgClose(m){if(pgEl()===m)pgBack(true);else m.remove()}
 
 /* one level out: the page that leaves slides off as a copy while the one before it, or the app, is already drawn under it.
    dx: how far a finger has taken it */
-function pgBack(sure,dx){const el=pgEl();if(!el)return false;
+function pgBack(sure,dx,v){const el=pgEl();if(!el)return false;
   if(!sure&&pgDirty(el)){pgAsk(el);return true}
   const up=PG.stack.pop(),copy=pgCopy(el),W=el.clientWidth||innerWidth,p=Math.min(1,(dx||0)/W);
   document.activeElement&&el.contains(document.activeElement)&&document.activeElement.blur();
@@ -77,7 +78,7 @@ function pgBack(sure,dx){const el=pgEl();if(!el)return false;
   if(up)pgRe(up);else pgOff();
   if(pgStill()){pgSettle();return true}
   pgHome(!!up);const o=pgLayer("pgo",copy),now=up&&pgEl(),u=pgLayer("pgu");pgAddShade(u);u.classList.add("pgover");
-  pgAnim([[copy,pgX(p*100+"%"),pgX("100%")],[now,pgX(PG_UNDER*(1-p)+"%"),pgX("0")],[pgShade(u),{opacity:1-p},{opacity:0}]],Math.max(200,PG_IN*(1-p*.5)),pgDone);
+  pgAnim([[copy,pgX(p*100+"%"),pgX("100%")],[now,pgX(PG_UNDER*(1-p)+"%"),pgX("0")],[pgShade(u),{opacity:1-p},{opacity:0}]],PG_IN,pgDone,dx?Motion.ease(W-dx,v,1,.4):null);
   return true}
 function pgDone(){const u=document.getElementById("pgu");if(u)u.classList.remove("pgover");pgSettle()}
 function pgRe(up){PG.cur=up.re;PG.quiet=1;PG.on=true;try{if(up.re)up.re();else pgOff()}finally{PG.quiet=0}const s=pgScroller(pgEl());if(s)s.scrollTop=up.copy._y}
@@ -107,7 +108,7 @@ function pgAsk(el){const S=p1Sheet(T("改动还没存","Changes not saved"),'','
 /* ---------- the swipe ---------- */
 const PG_NO="input,textarea,select,.bricks,.fstack,.tchart,.chart,.ovs-pad,.knob,.lygrip,.lampk,[data-noswipe]";
 function pgSwipe(el){let s=null;
-  el.addEventListener("touchstart",e=>{s=null;if(e.touches.length>1||!el.classList.contains("pg")||pgEl()!==el||document.querySelector(".mask:not(.pg),.smenu-mask")||e.target.closest(PG_NO))return;
+  el.addEventListener("touchstart",e=>{s=null;if(e.touches.length>1||!el.classList.contains("pg")||pgEl()!==el||document.querySelector("body>.mask:not(.pg),.smenu-mask")||e.target.closest(PG_NO))return;
     for(let n=e.target;n&&n!==el;n=n.parentElement)if(n.scrollWidth>n.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(n).overflowX)&&n.scrollLeft>0)return;
     const t=e.touches[0];s={x:t.clientX,y:t.clientY,x1:t.clientX,t:e.timeStamp,v:0,on:0,d:0}},{passive:true});
   el.addEventListener("touchmove",e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
@@ -115,10 +116,10 @@ function pgSwipe(el){let s=null;
       s.on=1;s.x=t.clientX;PG_N++;el.getAnimations().forEach(a=>a.cancel());const top=PG.stack[PG.stack.length-1];pgHome(!!top);s.u=pgLayer("pgu",top?top.copy:null);pgAddShade(s.u);s.c=top&&top.copy;s.W=el.clientWidth;el.classList.add("pgdrag")}
     e.preventDefault();const dt=e.timeStamp-s.t;if(dt>0){s.v=.6*(t.clientX-s.x1)/dt+.4*s.v;s.x1=t.clientX;s.t=e.timeStamp}
     s.d=Math.max(0,t.clientX-s.x);const p=s.d/s.W;el.style.transform="translateX("+s.d+"px)";if(s.c)s.c.style.transform="translateX("+PG_UNDER*(1-p)+"%)";const sh=pgShade(s.u);if(sh)sh.style.opacity=1-p},{passive:false});
-  const end=e=>{if(!s)return;const g=s;s=null;if(!g.on)return;el.classList.remove("pgdrag");el.style.transform="";if(g.c)g.c.style.transform="";fsEatClick();
+  const end=e=>{if(!s)return;const g=s;s=null;if(!g.on)return;if(e.timeStamp-g.t>90)g.v=0;el.classList.remove("pgdrag");el.style.transform="";if(g.c)g.c.style.transform="";fsEatClick();
     const go=e.type==="touchend"&&(g.d>g.W*.35&&g.v>-.2||g.d>32&&g.v>.45),ask=go&&pgDirty(el);
-    if(go&&!ask){pgBack(true,g.d);return}
+    if(go&&!ask){pgBack(true,g.d,g.v);return}
     if(pgStill()){pgSettle();if(ask)pgAsk(el);return}
-    const p=g.d/g.W;pgAnim([[el,pgX(g.d+"px"),pgX("0px")],[g.c,pgX(PG_UNDER*(1-p)+"%"),pgX(PG_UNDER+"%")],[pgShade(g.u),{opacity:1-p},{opacity:1}]],240,pgSettle);if(ask)pgAsk(el)};
+    const p=g.d/g.W;pgAnim([[el,pgX(g.d+"px"),pgX("0px")],[g.c,pgX(PG_UNDER*(1-p)+"%"),pgX(PG_UNDER+"%")],[pgShade(g.u),{opacity:1-p},{opacity:1}]],240,pgSettle,Motion.ease(-g.d,g.v));if(ask)pgAsk(el)};
   el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-pgb]"))pgBack()});

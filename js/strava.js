@@ -40,7 +40,7 @@ function connect(){if(stravaOn())return;const cid=get(CID),sec=get(SEC);
   if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u});else location.href=u}
 /* the connect key while Strava is asking: it can't be pressed again; back in the app without an answer, it comes
    back a few seconds later */
-function paintWait(){const b=document.querySelector(".mask [data-svgo]");if(!b)return;const w=waiting&&Date.now()-waiting<120e3&&!stravaOn();
+function paintWait(){const b=document.querySelector("body>.mask [data-svgo]");if(!b)return;const w=waiting&&Date.now()-waiting<120e3&&!stravaOn();
   b.disabled=!!w;b.textContent=w?T("等你在 Strava 里点授权…","Waiting for you to authorize in Strava…"):T("连接 Strava","Connect Strava")}
 document.addEventListener("visibilitychange",()=>{if(document.hidden||!waiting)return;setTimeout(()=>{if(waiting&&!stravaOn()){waiting=0;paintWait()}},4000)});
 /* back from Strava with ?code=…&scope=…&state=… ; true when the address was Strava's answer */

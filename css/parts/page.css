@@ -4,7 +4,7 @@
 .pg{--pgx:max(16px,calc((100% - 560px) / 2));display:block;overflow:clip;animation:none;pointer-events:auto;will-change:transform;
   background:linear-gradient(var(--wall-veil,transparent),var(--wall-veil,transparent)),var(--wall-img,none) center/cover no-repeat,var(--glow,none) var(--bg)}
 .sheet.pg:not(.on){display:none}
-.sheet.pg::before{content:none}
+.sheet.pg::before,.mask.pg::before{content:none}
 #sheet.pg>.panel,.sheet.pg>.panel,.mask.pg>.sheet{display:flex!important;flex-direction:column;gap:0;width:100%!important;max-width:none!important;height:100%;max-height:none!important;margin:0!important;padding:0!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;transform:none;transition:none;animation:none;overflow:hidden}
 .sheet.pg .grab{display:none}

@@ -279,7 +279,7 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
    state) swings in on the spring curve. Used wherever a head carries the flip mark. */
 let FLIP_DIR=1;
 function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)return;el._flip=1;const D=FLIP_DIR;
-  el.style.transition="transform .18s cubic-bezier(.4,0,1,1)";el.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
+  el.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";el.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
   setTimeout(()=>{const k=document.createElement("div");k.innerHTML=html();const n=k.firstElementChild;n.style.transition="none";n.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";
     el.replaceWith(n);if(bind)bind(n);void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.transform=""},520)},180)}
 const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="10" height="15" rx=".5"/><path d="M12.5 4.5h3v15h-3" opacity=".6"/><path d="M15.5 4.5h3v15h-3" opacity=".38"/><path d="M18.5 4.5h3v15h-3" opacity=".2"/></svg>';
@@ -325,7 +325,7 @@ function pageHold(v){if(!v||scrollY<=0)return;const y=scrollY,D=document.documen
   addEventListener("scroll",free,{passive:true})}
 /* to: the index to turn to (default the next one) */
 function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2||heroFlip.busy)return;
-  const D=FLIP_DIR;heroFlip.busy=true;sc._flip=1;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.4,0,1,1)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
+  const D=FLIP_DIR;heroFlip.busy=true;sc._flip=1;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
   setTimeout(()=>{heroI=to!=null?to:heroI+1;const h0=host.offsetHeight;pageHold($("#v-train"));const nn=heroPaint();if(!nn){heroFlip.busy=false;return}growFrom(nn.parentNode,h0);animateRings(nn);
     nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";void nn.offsetWidth;
     nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";nn.style.transform="";heroFlip.busy=false},520)},180);
@@ -505,7 +505,7 @@ function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
     if(!ot||ot===d.t||!box.contains(ot))return;const before=o.before(ot,d.px,d.py),ref=before?ot:ot.nextSibling;if(ref===d.t||ref===d.t.nextSibling&&!before)return;
     const sib=[...box.querySelectorAll(sel)].filter(x=>x!==d.t),r0=new Map(sib.map(x=>[x,x.getBoundingClientRect()])),a=d.t.getBoundingClientRect();
     box.insertBefore(d.t,ref);const b=d.t.getBoundingClientRect();d.x+=b.left-a.left;d.y+=b.top-a.top;put();buzz(6);
-    sib.forEach(x=>{const p=r0.get(x),q=x.getBoundingClientRect(),dx=p.left-q.left,dy=p.top-q.top;if(dx||dy)x.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:240,easing:"cubic-bezier(.2,.8,.2,1)"})})};
+    sib.forEach(x=>{const p=r0.get(x),q=x.getBoundingClientRect(),dx=p.left-q.left,dy=p.top-q.top;if(dx||dy)x.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:280,easing:Motion.CURVE})})};
   const loop=()=>{raf=0;if(!d)return;const s=sc(),win=s===document.scrollingElement,R=win?{top:0,bottom:innerHeight}:s.getBoundingClientRect(),dock=$(".dock"),bot=Math.min(R.bottom,dock?dock.getBoundingClientRect().top:R.bottom),E=80;
     let v=0;if(d.py<R.top+E)v=-Math.min(1,(R.top+E-d.py)/E);else if(d.py>bot-E)v=Math.min(1,(d.py-(bot-E))/E);
     if(v){const b0=s.scrollTop;s.scrollTop+=v*v*Math.sign(v)*18;const dd=s.scrollTop-b0;if(dd){d.y-=dd;d.dirty=1}}
@@ -663,6 +663,7 @@ const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="c
   document.addEventListener("touchmove",e=>{if(y0==null)return;const t=e.touches[0],dy=t.clientY-y0;
     if(!act){if(Math.abs(t.clientX-x0)>Math.abs(dy)+4&&Math.abs(t.clientX-x0)>8){y0=null;return}
       const se=document.scrollingElement,st=win?se.scrollTop:el.scrollTop,h=win?innerHeight:el.clientHeight,sh=win?se.scrollHeight:el.scrollHeight,top=st<=0,bot=st+h>=sh-1;
+      if(dy>5&&top&&el._pull&&!el.closest(".pg"))return;/* a panel being pulled down follows the finger itself (pullClose) */
       if(dy>5&&top&&!(win&&cur==="diet"))dir=1;else if(dy<-5&&bot)dir=-1;else{if(!top&&!bot)y0=t.clientY;return}
       act=true;y0=t.clientY;el.style.transition="none";el.style.willChange="translate"}
     const d=(t.clientY-y0)*dir;el.style.translate=d>0?"0 "+(dir*rubber(d)).toFixed(1)+"px":""},{passive:true});
@@ -686,7 +687,7 @@ const rubber=x=>{const D=innerHeight/3;return(1-1/(x*.55/D+1))*D},BOUNCE_BACK="c
     if(n&&!n.style.translate)bump(n,top?1:-1,v)},{passive:true,capture:true})})();
 const pageTop=()=>scrollY;
 (function(){let y0=null,dy=0;const lim=70;
-  document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||pageTop()>0||(e.target.closest&&e.target.closest(".grip"))||$("#sheet").classList.contains("on")||document.querySelector(".mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
+  document.addEventListener("touchstart",e=>{if(cur!=="diet"||run||pageTop()>0||(e.target.closest&&e.target.closest(".grip"))||$("#sheet").classList.contains("on")||document.querySelector("body>.mask"))return;y0=e.touches[0].clientY;dy=0},{passive:true});
   /* only while actually pulling down at the top: a normal scroll must not touch styles on every move (that made
      every frame restyle the whole page) */
   let lastH=-1;
@@ -1213,14 +1214,14 @@ function thView(id){const th=THEMES.find(t=>t.id===id);if(!th)return;const ps=th
   document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));const box=m.querySelector(".thv-s");
   const paint=()=>{box.innerHTML=ps.map((p,j)=>{const d=(j-k+ps.length)%ps.length;return d>3?'':'<i style="--d:'+d+';'+thPage(th,p)+'"></i>'}).join("");
     m.querySelectorAll(".thv-d i").forEach((x,j)=>x.classList.toggle("on",j===k));const sm=ps[k].m;m.querySelector(".thv-p").dataset.m=sm};
-  const go=dir=>{const top=box.querySelector('i[style*="--d:0"]');if(top){top.classList.add("fly");top.style.setProperty("--fx",dir)}SFX.tap();buzz(6);setTimeout(()=>{k=(k+(dir<0?1:-1)+ps.length)%ps.length;paint()},180)};
+  const go=dir=>{const top=box.querySelector('i[style*="--d:0"]');if(top){top.classList.add("fly");top.style.transition=top.style.transform="";top.style.setProperty("--fx",dir)}SFX.tap();buzz(6);setTimeout(()=>{k=(k+(dir<0?1:-1)+ps.length)%ps.length;paint()},180)};
   /* the top page follows the finger; let go far enough (or flicked) it flies off that way, a tap turns to the next */
   let x0=null,t0=0,top=null;box.addEventListener("pointerdown",e=>{x0=e.clientX;t0=Date.now();top=box.querySelector('i[style*="--d:0"]');box.setPointerCapture(e.pointerId)});
   box.addEventListener("pointermove",e=>{if(x0==null||!top)return;const dx=e.clientX-x0;if(Math.abs(dx)<4)return;top.style.transition="none";top.style.transform="translateX("+dx+"px) rotate("+dx/20+"deg)"});
   const up=e=>{if(x0==null)return;const dx=e.clientX-x0,fast=Math.abs(dx)/Math.max(1,Date.now()-t0)>.5;x0=null;const t=top;top=null;
-    if(t){t.style.transition="";t.style.transform=""}
-    if(Math.abs(dx)<=6){if(e.type==="pointerup")go(-1);return}
-    if(Math.abs(dx)>60||(fast&&Math.abs(dx)>20))go(dx<0?-1:1)};
+    const rest=()=>{if(t){t.style.transition="";t.style.transform=""}};
+    if(Math.abs(dx)<=6){rest();if(e.type==="pointerup")go(-1);return}
+    if(Math.abs(dx)>60||(fast&&Math.abs(dx)>20))go(dx<0?-1:1);else rest()};
   box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
   const close=()=>{m.classList.remove("on");setTimeout(()=>m.remove(),300)};m.addEventListener("click",e=>{if(e.target===m)close()});paint()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-thv]");if(b){e.stopPropagation();thView(b.dataset.thv)}},true);
@@ -1318,15 +1319,21 @@ function sheetDim(){const sh=document.getElementById("sheet"),M=[...document.bod
    picture is taken as the panel starts to rise (it only covers what the panel will cover anyway); until it arrives, and
    in the PWA, the CSS blur stands in */
 let DIM_N=0;
-function dimShot(){const P=IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative;if(!P||!P.backdrop)return;const n=++DIM_N;
+function dimShot(){const P=IN_APP&&window.Capacitor&&window.Capacitor.Plugins.BgNative;if(!P||!P.backdrop)return;const n=++DIM_N,de=document.documentElement,bad=()=>{if(n===DIM_N)de.classList.remove("shot")};de.classList.add("shot");de.classList.remove("unsnap");
   /* the picture keeps the size the page had when it was taken: when the keyboard makes the page shorter, its bottom is cut off instead of the picture being squashed */
   const W0=innerWidth,H0=innerHeight;
-  P.backdrop({r:2}).then(r=>{if(n!==DIM_N||!r||!r.data||!document.documentElement.classList.contains("dim"))return;
+  P.backdrop({r:3}).then(r=>{if(n!==DIM_N||!de.classList.contains("dim"))return;if(!r||!r.data){bad();return}
     const url="data:image/jpeg;base64,"+r.data,im=new Image();
-    im.onload=()=>{if(n!==DIM_N||!document.documentElement.classList.contains("dim"))return;
+    im.onerror=bad;im.onload=()=>{if(n!==DIM_N||!de.classList.contains("dim"))return;
       let el=document.getElementById("dimShot");if(!el){el=document.createElement("div");el.id="dimShot";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
-      el.style.backgroundImage="url("+url+")";el.style.backgroundSize=W0+"px "+H0+"px";document.documentElement.classList.add("snap")};im.src=url}).catch(()=>{})}
-function dimShotOff(){DIM_N++;document.documentElement.classList.remove("snap");const el=document.getElementById("dimShot");if(el)el.style.backgroundImage=""}
+      el.style.backgroundImage="url("+url+")";el.style.backgroundSize=W0+"px "+H0+"px";
+      /* it fades in over the sharp page, and only then is the page itself put away */
+      de.classList.add("presnap");const a=el.animate([{opacity:0},{opacity:1}],{duration:Motion.calm()?1:240,easing:"ease-out"});a.onfinish=()=>{if(n!==DIM_N)return;de.classList.remove("presnap");de.classList.add("snap")}};im.src=url}).catch(bad)}
+/* closing: the page is there again at once, sharp, and the blurred picture over it fades away */
+function dimShotOff(){const n=++DIM_N,de=document.documentElement,el=document.getElementById("dimShot"),on=el&&(de.classList.contains("snap")||de.classList.contains("presnap"));
+  const o=on?+getComputedStyle(el).opacity:0,end=()=>{if(n!==DIM_N)return;de.classList.remove("unsnap","shot");if(el)el.style.backgroundImage=""};
+  if(on)de.classList.add("unsnap");de.classList.remove("snap","presnap");if(!on||Motion.calm()||!el.animate){end();return}
+  el.getAnimations().forEach(a=>a.cancel());const a=el.animate([{opacity:o},{opacity:0}],{duration:320,easing:"ease-out",fill:"both"});a.onfinish=()=>{end();a.cancel()}}
 if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim);const go=()=>{mo.observe(document.body,{childList:true});const sh=document.getElementById("sheet");if(sh)mo.observe(sh,{attributes:true,attributeFilter:["class"]});sheetDim()};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 /* a panel opening rises with a soft note; going one level in (a different title) slides in from the right, going back
    (SHEET_BACK, set by closeSheet) from the left, with the letter-box notes; a panel redrawn in place doesn't move */
@@ -1338,12 +1345,12 @@ function openSheet(html,page){if(!page&&PG.on)pgReset();const sh=$("#sheet"),b=$
   if(page){const y=!PG.next&&pgEl()===sh?b.scrollTop:0;SHEET_UP=null;sh.classList.add("pg");b.innerHTML=html;pgHead(true);sh.classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null;b.scrollTop=y;pgShow(sh);return}
   if(sh.classList.contains("pg")){pgHead(false);sh.classList.remove("pg");void sh.offsetWidth}
   const was=sh.classList.contains("on"),h0=b.querySelector(".sh-h h3"),t0=was&&h0?h0.textContent:null,dir=SHEET_BACK?-1:1;SHEET_BACK=0;
-  b.innerHTML=html;sh.classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null;
+  b.innerHTML=html;sh.classList.add("on");if(!was)Motion.sheetIn(sh,sh.querySelector(".panel"));document.body.style.overflow="hidden";CUR_SHEET=null;
   if(!was){SFX.up();return}const h1=b.querySelector(".sh-h h3");if(t0!=null&&h1&&h1.textContent!==t0)sheetSlide(dir)}
 /* closing goes back up a level when the panel came from a menu; hard=true just closes (opening a separate panel) */
 function closeSheet(hard){const sh=$("#sheet");if(PG.on){if(hard)pgReset();else if(pgEl()===sh){pgBack();return}}
   if(!hard&&SHEET_UP&&sh.classList.contains("on")){const f=SHEET_UP;SHEET_UP=null;SHEET_BACK=1;f();SHEET_BACK=0;return}SHEET_UP=null;
-  const was=sh.classList.contains("on");sh.classList.remove("on");if(!run)document.body.style.overflow="";
+  const was=sh.classList.contains("on");sh.classList.remove("on");if(was)Motion.sheetOut(sh,sh.querySelector(".panel"));if(!run)document.body.style.overflow="";
   /* settling away: a soft note, unless another panel took its place at once */
   if(was)setTimeout(()=>{if(!sh.classList.contains("on"))SFX.down()},0)}
 /* one level in, a swipe to the right follows the finger and, let go far enough, goes back (like the back key) */
@@ -1372,40 +1379,45 @@ function growBox(box,fn){const P=box.closest(".mask .sheet,#sheet .panel");
   const h0=box.hidden?0:box.offsetHeight;fn();const shut=box.hidden;box.hidden=false;const h1=shut?0:box.offsetHeight;
   if(Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches){box.hidden=shut;return}
   const mt=parseFloat(getComputedStyle(box).marginTop)||0;
-  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});
+  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:340,easing:Motion.CURVE});
   a.onfinish=a.oncancel=()=>{box.style.overflow="";box.hidden=shut}}
 /* a box whose content was just replaced (h0: its height before): its height follows from there in 0.28 s, and what's under it moves along */
 function growFrom(el,h0){const h1=el.offsetHeight;if(!h0||Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   /* clipped at the bottom only, so a card stack's peeking cards and shadows at the sides stay */
-  el.style.clipPath="inset(-60px -60px -8px -60px)";const a=el.animate([{height:h0+"px"},{height:h1+"px"}],{duration:280,easing:"cubic-bezier(.2,.8,.2,1)"});a.onfinish=a.oncancel=()=>{el.style.clipPath=""}}
+  el.style.clipPath="inset(-60px -60px -8px -60px)";const a=el.animate([{height:h0+"px"},{height:h1+"px"}],{duration:340,easing:Motion.CURVE});a.onfinish=a.oncancel=()=>{el.style.clipPath=""}}
 /* panels never jump: whenever what's in one changes its height (a row opens, a list arrives, another panel takes its
    place), its height follows in 0.26 s; panels sit on the bottom, so everything in them moves together. Both kinds: the
    app's sheet (#sheet .panel, not while it slides in) and every settings panel (.mask .sheet, js/p1settings.js) */
 function smoothPanel(P,live){if(!P||P._smooth||typeof MutationObserver!=="function")return;P._smooth=1;
-  const rm=matchMedia("(prefers-reduced-motion: reduce)");let last=P.getBoundingClientRect().height,anim=null;
+  const rm=matchMedia("(prefers-reduced-motion: reduce)");let last=P._h=P.getBoundingClientRect().height,anim=null;
   const h=()=>P.getBoundingClientRect().height;
-  new MutationObserver(()=>{const from=anim?h():last;if(anim){anim.cancel();anim=null}const to=h();last=to;
+  new MutationObserver(()=>{const from=anim?h():last;if(anim){anim.cancel();anim=null}const to=h();last=P._h=to;
     if(!live()||rm.matches||!from||Math.abs(to-from)<2)return;
-    const a=anim=P.animate([{height:from+"px"},{height:to+"px"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});a.onfinish=()=>{if(anim===a)anim=null}})
+    const a=anim=P.animate([{height:from+"px"},{height:to+"px"}],{duration:340,easing:Motion.CURVE});a.onfinish=()=>{if(anim===a)anim=null}})
     .observe(P,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class","open"]});
-  if(typeof ResizeObserver==="function")new ResizeObserver(()=>{if(!anim)last=h()}).observe(P)}
+  if(typeof ResizeObserver==="function")new ResizeObserver(()=>{if(!anim)last=P._h=h()}).observe(P)}
 (function(){const P=document.querySelector("#sheet .panel");if(!P)return;const SH=P.parentNode;let upAt=0;
   new MutationObserver(()=>{if(SH.classList.contains("on")){if(!upAt)upAt=Date.now()}else upAt=0}).observe(SH,{attributes:true,attributeFilter:["class"]});
-  smoothPanel(P,()=>SH.classList.contains("on")&&upAt&&Date.now()-upAt>450);
+  smoothPanel(P,()=>SH.classList.contains("on")&&upAt&&Date.now()-upAt>520);
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.classList&&n.classList.contains("mask")){const t=Date.now(),sh=n.querySelector(".sheet");if(sh)smoothPanel(sh,()=>n.isConnected&&Date.now()-t>450)}})))
     .observe(document.body,{childList:true})})();
 $("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 /* pulling a panel down from its top closes it: the main panel (#sheet) and every pop-up panel with nothing to save
    (sheetPull: a handle on top, no ×; a panel that saves keeps × for leaving without saving) */
-function pullClose(pnl,close){let y0=null,dy=0;
+function pullClose(pnl,close){let y0=null,dy=0;const sp=Motion.speed(),host=pnl.parentNode;pnl._pull=1;
   /* a drag that starts inside a list that scrolls on its own (the playlist grid) only scrolls it and never pulls the
      panel down; on the panel itself the pull starts only once it is scrolled to the top */
   const inner=t=>{for(let n=t;n&&n!==pnl;n=n.parentElement){if(n.scrollHeight>n.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(n).overflowY))return true}return false};
-  pnl.addEventListener("touchstart",e=>{y0=null;dy=0;if(pnl.closest(".pg")||inner(e.target))return;y0=pnl.scrollTop>0?-1:e.touches[0].clientY},{passive:true});
-  pnl.addEventListener("touchmove",e=>{if(y0==null)return;const y=e.touches[0].clientY;if(pnl.scrollTop>0||y0<0){y0=pnl.scrollTop>0?-1:y;return}
-    dy=Math.max(0,y-y0);pnl.style.transition="none";pnl.style.transform="translateY("+dy+"px)"},{passive:true});
-  pnl.addEventListener("touchend",()=>{if(y0==null)return;if(y0<0){y0=null;return}pnl.style.transition="";pnl.style.transform="";if(dy>90)close();y0=null});
-  pnl.addEventListener("touchcancel",()=>{y0=null;pnl.style.transition="";pnl.style.transform=""})}
+  pnl.addEventListener("touchstart",e=>{if(dy)rest(0);y0=null;dy=0;if(e.touches.length>1||pnl.closest(".pg")||inner(e.target))return;y0=pnl.scrollTop>0?-1:e.touches[0].clientY;sp.start(e.touches[0].clientY,e.timeStamp)},{passive:true});
+  /* the panel is under the finger, the shade behind it clears as it goes */
+  pnl.addEventListener("touchmove",e=>{if(y0==null)return;const y=e.touches[0].clientY;if(pnl.scrollTop>0||y0<0){y0=pnl.scrollTop>0?-1:y;sp.start(y,e.timeStamp);return}
+    sp.move(y,e.timeStamp);const was=dy;dy=Math.max(0,y-y0);if(!dy&&!was)return;if(!was)pnl.getAnimations().forEach(a=>{if(a.effect.getKeyframes().some(k=>k.transform))a.cancel()});
+    pnl.style.transition=pnl.style.animation="none";pnl.style.transform="translateY("+dy+"px)";Motion.shade(host,dy/(pnl.offsetHeight+40))},{passive:true});
+  const rest=v=>{const y=dy;dy=0;pnl.style.transform="";Motion.rise(host,pnl,y,v);void pnl.offsetWidth;pnl.style.transition=""};
+  /* let go: far enough or thrown down, it leaves at the finger's speed; otherwise (or when closing only went back a level) back up */
+  pnl.addEventListener("touchend",e=>{const s=y0;y0=null;if(s==null||s<0||!dy)return;const v=sp.end(e.timeStamp);
+    if(dy>90&&v>-.2||dy>24&&v>.5){pnl._go={y:dy,v};close();const up=host.isConnected&&(host.id!=="sheet"||host.classList.contains("on"));if(!up){dy=0;return}pnl._go=null;rest(0);return}rest(v)});
+  pnl.addEventListener("touchcancel",()=>{y0=null;if(dy)rest(0)})}
 pullClose($("#sheet .panel"),()=>closeSheet());
 function sheetPull(m,close){const s=m.querySelector(".sheet");if(!s)return;if(pgWant()){pgMask(m);return}const x=s.querySelector(":scope > h3 [data-x],:scope > h3 [data-close],:scope > div > [data-close]");if(x)x.remove();
   s.classList.add("pull");s.insertAdjacentHTML("afterbegin",'<div class="grab"></div>');m._close=close;pullClose(s,close)}
@@ -1581,8 +1593,8 @@ function pageFollow(c){if(!pageCs.length||matchMedia("(prefers-reduced-motion: r
    out in three small steps, so a slow frame doesn't change the feel. Only transform, width, height and two numbers
    change per frame. */
 const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"),still=matchMedia("(prefers-reduced-motion: reduce)");
-  const LEAD={k:460,c:29},TRAIL={k:120,c:13},HOLD={k:700,c:40},PLAIN={k:190,c:17};
-  let x1=0,x2=0,v1=0,v2=0,t1=0,t2=0,L=1,lv=0,drag=false,raf=0,lt=0,init=false,rnd=0,H=48;pc.style.transition="none";pc.style.left="6px";
+  const LEAD={k:460,c:29},TRAIL={k:120,c:13},HOLD={k:700,c:40},PLAIN={k:220,c:27};
+  let x1=0,x2=0,v1=0,v2=0,t1=0,t2=0,L=1,lv=0,drag=false,raf=0,lt=0,init=false,rnd=0,kv=0,H=48;pc.style.transition="none";pc.style.left="6px";
   const put={},set=(k,v)=>{if(put[k]!==v){put[k]=v;if(k[0]==="-")pc.style.setProperty(k,v);else pc.style[k]=v}};
   const lq=()=>document.documentElement.classList.contains("lqt");
   const paint=()=>{const w=Math.max(10,x2-x1),c=(x1+x2)/2;pageFollow(c);
@@ -1599,15 +1611,19 @@ const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"
     if(done){x1=t1;x2=t2;v1=v2=lv=0;L=1;lt=0}paint();if(!done)raf=requestAnimationFrame(step)};
   const go=()=>{if(!raf){lt=0;raf=requestAnimationFrame(step)}};
   return {to(nx,nw,snap){t1=nx;t2=nx+nw;pageTabs();H=pc.offsetHeight&&!lq()?pc.offsetHeight:H;if(snap||!init||still.matches){x1=t1;x2=t2;v1=v2=lv=0;L=1;init=true;rnd=0;paint();return}
-    if(rnd){/* round the end: it grows out of the other edge of the dock */const w=nw*.3;x1=rnd>0?t1:t2-w;x2=x1+w;v1=v2=0;rnd=0;paint()}go()},round(d){rnd=d},
+    if(rnd){/* round the end: it grows out of the other edge of the dock */const w=nw*.3;x1=rnd>0?t1:t2-w;x2=x1+w;v1=v2=0;rnd=0;paint()}if(kv){v1+=kv;v2+=kv;kv=0}go()},round(d){rnd=d},
+    /* v: the finger's speed (px/ms) as it pushed the page over; the page moves 28% of the screen while the highlight goes one tab */
+    /* the page just switched: it stands off to its side at once, before its first frame, not a moment in place first */
+    lead(){pageTabs();if(init&&!rnd)pageFollow((x1+x2)/2)},
+    kick(v){kv=Math.max(-900,Math.min(900,-v*1000*(t2-t1)/(innerWidth*.28)))},
     drag(nx){const w=t2-t1;drag=true;t1=nx;t2=nx+w;go()},release(){drag=false;go()},get x(){return (x1+x2)/2-(t2-t1)/2},get w(){return t2-t1}}})();
 function placePc(anim){if(dockDrag.on)return;const b=document.querySelector('.dock [aria-selected="true"]');if(b)PCS.to(b.offsetLeft-6,b.offsetWidth,!anim)}
 let cur="train";
 /* with the calendar folded on the training page there is room: the mini player grows into a big card */
 function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!monthOpen)}
-function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>{const on=x.id==="v-"+v;x.classList.toggle("on",on);x.style.animation=anim?"none":""});/* with anim it slides in behind the dock's highlight, so it has no rise of its own */
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
-  if(!(VPRE[v]===VDV&&VPRE.cur!==v))VIEWS[v]();VPRE[v]=VDV;VPRE.cur=v;paintHeader(v);requestAnimationFrame(()=>placePc(anim));
+  if(!(VPRE[v]===VDV&&VPRE.cur!==v))VIEWS[v]();VPRE[v]=VDV;VPRE.cur=v;paintHeader(v);if(anim)PCS.lead();requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0});viewsAhead()}
 /* the tabs beside the open one are drawn ahead while the phone is idle, so going to one (a swipe, a tap on the dock)
    only shows it; anything saved (lsSave) or redrawn (renderAll) makes them stale and they are drawn again */
@@ -1617,7 +1633,7 @@ const VIEWS={train:()=>renderTrainView(),diet:()=>renderDietView(),prog:()=>rend
 /* one tab per quiet moment, never while a finger is down or just after (a swipe, a scroll), nor while a panel or
    the focus page is up; a busy moment tries again a little later */
 let VTOUCH=0;const VFAIL={};addEventListener("touchstart",()=>{VTOUCH=Date.now()},{passive:true,capture:true});addEventListener("touchend",()=>{VTOUCH=Date.now()},{passive:true,capture:true});
-function viewsAhead(){clearTimeout(VAT);VAT=setTimeout(()=>{const go=d=>{const quiet=Date.now()-VTOUCH>900&&!(typeof run!=="undefined"&&run)&&!$("#sheet").classList.contains("on")&&!document.querySelector(".mask");
+function viewsAhead(){clearTimeout(VAT);VAT=setTimeout(()=>{const go=d=>{const quiet=Date.now()-VTOUCH>900&&!(typeof run!=="undefined"&&run)&&!$("#sheet").classList.contains("on")&&!document.querySelector("body>.mask");
     if(!quiet||(d&&d.timeRemaining&&d.timeRemaining()<8)){viewsAhead();return}
     const b=dockTabs().find(b=>{const v=b.dataset.v;return v!==cur&&VPRE[v]!==VDV&&VFAIL[v]!==VDV&&VIEWS[v]});if(!b)return;const v=b.dataset.v;
     try{VIEWS[v]();VPRE[v]=VDV;const el=$("#v-"+v);if(el){el.classList.add("warm");void el.offsetHeight;/* its entrance is over before it is seen */el.getAnimations({subtree:true}).forEach(a=>{if(a.effect&&isFinite(a.effect.getComputedTiming().endTime))a.finish()});el.classList.remove("warm")}}catch(e){VFAIL[v]=VDV}viewsAhead()};
@@ -1635,26 +1651,27 @@ document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockE
   const view=()=>document.querySelector(".view.on");
   /* the empty page around the cards: below the last one, beside and between the music bar and the dock */
   const bare=t=>t===document.body||t===document.documentElement||t.matches("main,.wrap");
-  const busy=()=>(typeof run!=="undefined"&&run)||$("#sheet").classList.contains("on")||document.querySelector(".mask")||(typeof arrEdit!=="undefined"&&arrEdit)||(dockEd&&dockEd.on);
-  const reset=(v,anim)=>{if(!v)return;v.style.transition=anim?"transform .35s var(--spring)":"";v.style.transform="";setTimeout(()=>{v.style.transition="";v.style.willChange=""},anim?360:0)};
+  const busy=()=>(typeof run!=="undefined"&&run)||$("#sheet").classList.contains("on")||document.querySelector("body>.mask")||(typeof arrEdit!=="undefined"&&arrEdit)||(dockEd&&dockEd.on);
+  const sp=Motion.speed(),at=x=>"translate3d("+x+"px,0,0)";
+  const reset=(v,anim,vx)=>{if(!v)return;const x=v.style.transform?new DOMMatrixReadOnly(getComputedStyle(v).transform).m41:0,clr=()=>{v.style.willChange=""};v.style.transition=v.style.transform="";if(anim)Motion.run(v,x,0,{at,v:vx,done:clr});else clr()};
   /* whatever ends the swipe other than a lift (a second finger, as in a three-finger screenshot; the system taking the
      touch; the card under the finger redrawn away) puts the page back: it must never stay off to one side */
   const drop=()=>{const s=st;st=null;if(s&&s.v)reset(s.v,true)};
   addEventListener("touchstart",e=>{drop();if(e.touches.length!==1||busy())return;const t=e.target;const y=e.touches[0].clientY,top=t.closest&&t.closest(".fstack>.fs-top"),edge=top&&typeof fsEdge==="function"&&fsEdge(top,y);
     if(!t.closest||!(t.closest(".view.on")||t.closest(".hdr,header")||bare(t))||(t.closest(NO)&&!edge)||flipCard(t))return;
-    st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0,el:t};
+    st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now(),lock:null,dx:0,el:t};sp.start(st.x,e.timeStamp);
     /* a node taken out of the page still gets its touch events, but they no longer reach the window */
     const gone=()=>{if(!t.isConnected)drop()};t.addEventListener("touchend",gone,{once:true,passive:true});t.addEventListener("touchcancel",gone,{once:true,passive:true})},{passive:true});
   addEventListener("touchmove",e=>{if(!st)return;const dx=e.touches[0].clientX-st.x,dy=e.touches[0].clientY-st.y;
     if(!st.lock){if(Math.abs(dx)<12&&Math.abs(dy)<12)return;st.lock=Math.abs(dx)>Math.abs(dy)*2?"x":"y";if(st.lock==="y"||scroller(st.el)){st=null;return}}
-    st.dx=dx;const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),end=(dx<0&&i>=tabs.length-1)||(dx>0&&i<=0),v=view();
+    sp.move(e.touches[0].clientX,e.timeStamp);st.dx=dx;const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),end=(dx<0&&i>=tabs.length-1)||(dx>0&&i<=0),v=view();
     if(v){st.v=v;if(!v.style.willChange)v.style.willChange="transform";v.style.transition="none";v.style.transform="translate3d("+(end?dx/8:dx/3).toFixed(1)+"px,0,0)"}},{passive:true});
-  addEventListener("touchend",()=>{if(!st||st.lock!=="x"){st=null;return}const dx=st.dx,ms=Date.now()-st.t,v=view();st=null;
+  addEventListener("touchend",e=>{if(!st||st.lock!=="x"){st=null;return}const vx=sp.end(e.timeStamp)/3,dx=st.dx,ms=Date.now()-st.t,v=view();st=null;
     const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),j=i+(dx<0?1:-1),far=Math.abs(dx)>innerWidth/3,flick=Math.abs(dx)>64&&Math.abs(dx)/ms>.5;
-    if(!(far||flick)||j<0||j>=tabs.length){reset(v,true);return}
-    if(typeof fsEatClick==="function")fsEatClick();reset(v,false);SFX.tap();buzz(6);show(tabs[j].dataset.v,true);
-    const n=view();if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches){n.style.animation="none";n.style.willChange="transform";n.style.transition="none";n.style.transform="translate3d("+(dx<0?48:-48)+"px,0,0)";
-      requestAnimationFrame(()=>{n.style.transition="transform .38s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.willChange="";n.style.animation=""},400)})}},{passive:true});
+    if(!(far||flick)||j<0||j>=tabs.length){reset(v,true,vx);return}
+    if(typeof fsEatClick==="function")fsEatClick();reset(v,false);SFX.tap();buzz(6);
+    /* the new page comes in with the dock's highlight, on its one spring (pageFollow), which starts at the finger's speed */
+    PCS.kick(vx);show(tabs[j].dataset.v,true)},{passive:true});
   addEventListener("touchcancel",drop,{passive:true})})();
 /* sliding a finger along the dock drags the highlight with it. A flick goes one tab over, never two, however fast: until
    the finger slows down (FLICK_V px/s, and half a second has passed) the highlight stays within a tab of where it began, and
@@ -1722,7 +1739,7 @@ function dockEdClick(e){if(dockEd.moved){dockEd.moved=false;return}
       nb=dx>0?all[i+1]:all[i-1];
     if(nb){const c=nb.offsetLeft+nb.offsetWidth/2;if(dx>0?mid>c:mid<c){const r0=new Map(all.map(x=>[x,x.getBoundingClientRect()]));
       d.insertBefore(g.b,dx>0?nb.nextSibling:nb);const a=r0.get(g.b),nr=g.b.getBoundingClientRect();g.x0+=nr.left-a.left;dx=e.clientX-g.x0;buzz(6);
-      all.forEach(x=>{if(x===g.b)return;const p=r0.get(x),k=p.left-x.getBoundingClientRect().left;if(k)x.animate([{transform:"translateX("+k+"px)"},{transform:"none"}],{duration:220,easing:"cubic-bezier(.2,.8,.2,1)"})})}}
+      all.forEach(x=>{if(x===g.b)return;const p=r0.get(x),k=p.left-x.getBoundingClientRect().left;if(k)x.animate([{transform:"translateX("+k+"px)"},{transform:"none"}],{duration:260,easing:Motion.CURVE})})}}
     g.b.style.transform="translateX("+dx+"px) scale(1.08)"});
   const end=e=>{if(!g||e.pointerId!==g.id)return;const o=g;g=null;if(!o.on)return;o.b.classList.remove("drag");o.b.style.transform="";dockEd.moved=true;setTimeout(()=>{dockEd.moved=false},350);
     const c=dockCfg();c.order=[...d.querySelectorAll("[data-v]")].map(x=>x.dataset.v);dockSave(c)};
@@ -1786,7 +1803,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
-  else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;c.classList.toggle("open",heroOpen);const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
+  else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;const w=c.querySelector(".exwrap>div"),h0=w?w.offsetHeight:0;c.classList.toggle("open",heroOpen);if(w&&!Motion.calm()){const h1=w.offsetHeight;if(h1!==h0)w.animate([{minHeight:"0px",maxHeight:h0+"px"},{minHeight:"0px",maxHeight:h1+"px"}],{duration:380,easing:Motion.CURVE})}const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
   else if(a==="pshare"){buzz(8);waitKey(b,()=>sharePanel())}
   else if(a==="cshare"){buzz(8);const c=b.closest(".goalcard");if(c)waitKey(b,()=>sharePanel(c,T("目标","Goals")))}
   else if(a==="theory"){infoFlip(b,document.querySelector("#sheet .theory"))}

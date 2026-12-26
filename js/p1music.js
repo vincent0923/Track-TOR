@@ -318,13 +318,13 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
       hT=setTimeout(()=>{hT=0;SP.chHeld=holdAt=Date.now();buzz(18);SFX.tap();spCmd("chnext");f.style.transition="opacity .3s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},320)},HOLD_MS)});
     ["pointerup","pointercancel","pointerleave"].forEach(k=>el.addEventListener(k,()=>{if(hT)hEnd()}));
     /* a sideways swipe on the bar changes the song: right for the next, left for the previous (like turning a page forward) */
-    let x0=null,y0=0,dx=0;
+    let x0=null,y0=0,dx=0,ex=0;const sp=Motion.speed(),back=v=>{const x=ex;ex=0;el.style.transition="";el.style.translate="";if(!x||Motion.calm()||!el.animate)return;const m=Motion.ease(-x,v);el.animate([{translate:x+"px 0"},{translate:"0 0"}],m)};
     /* the bar follows with the independent translate property (composited, no restyle of what's inside); the song
        changes once the bar has sprung back, so redrawing it doesn't stall the spring */
-    el.addEventListener("touchstart",e=>{if(spSkipLocked()){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0},{passive:true});
-    el.addEventListener("touchmove",e=>{if(x0==null)return;dx=e.touches[0].clientX-x0;if(Math.abs(dx)>Math.abs(e.touches[0].clientY-y0)&&Math.abs(dx)>8){el.style.transition="none";el.style.translate=Math.max(-60,Math.min(60,dx*.5)).toFixed(1)+"px 0"}},{passive:true});
-    el.addEventListener("touchcancel",()=>{x0=null;el.style.transition="translate "+SP_SKIP_MS+"ms var(--spring)";el.style.translate="";setTimeout(()=>{el.style.transition=""},SP_SKIP_MS+20)},{passive:true});
-    el.addEventListener("touchend",()=>{if(x0==null)return;x0=null;el.style.transition="translate "+SP_SKIP_MS+"ms var(--spring)";el.style.translate="";setTimeout(()=>{el.style.transition=""},SP_SKIP_MS+20);
+    el.addEventListener("touchstart",e=>{if(spSkipLocked()){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;sp.start(x0,e.timeStamp)},{passive:true});
+    el.addEventListener("touchmove",e=>{if(x0==null)return;sp.move(e.touches[0].clientX,e.timeStamp);dx=e.touches[0].clientX-x0;if(Math.abs(dx)>Math.abs(e.touches[0].clientY-y0)&&Math.abs(dx)>8){el.style.transition="none";ex=60*Math.tanh(dx/120);el.style.translate=ex.toFixed(1)+"px 0"}},{passive:true});
+    el.addEventListener("touchcancel",()=>{x0=null;back(0)},{passive:true});
+    el.addEventListener("touchend",e=>{if(x0==null)return;x0=null;back(sp.end(e.timeStamp)/2);
       if(Math.abs(dx)>50){el.dataset.swiped=1;setTimeout(()=>delete el.dataset.swiped,400);el.classList.remove("flick");void el.offsetWidth;el.classList.add("flick");const c=dx>0?"next":"prev";spCmd.at=Date.now();setTimeout(()=>spCmd(c,undefined,true),260)}})}
   const s=SP.st;
   const last=(!s||!s.title)&&spLast();
@@ -533,7 +533,7 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
     const r0=nx.getBoundingClientRect(),gone=cur.cloneNode(true),c0=cur.getBoundingClientRect(),box=el.getBoundingClientRect();
     gone.className="ls-gone";gone.style.cssText="position:absolute;left:"+(c0.left-box.left)+"px;top:"+(c0.top-box.top)+"px;width:"+c0.width+"px;margin:0";el.appendChild(gone);
     cur.textContent=a;nx.textContent=b;el.classList.remove("quiet");
-    const r1=cur.getBoundingClientRect(),E="cubic-bezier(.2,.8,.2,1)",sc=r0.height/(r1.height||1);
+    const r1=cur.getBoundingClientRect(),E=Motion.CURVE,sc=r0.height/(r1.height||1);
     gone.animate([{transform:"none",opacity:1},{transform:"translateY(-70%) scale(.92)",opacity:0}],{duration:420,easing:E}).onfinish=()=>gone.remove();
     cur.animate([{transform:"translate("+((r0.left+r0.width/2)-(r1.left+r1.width/2))+"px,"+(r0.top-r1.top)+"px) scale("+sc+")",opacity:.7},{transform:"none",opacity:1}],{duration:420,easing:E});
     nx.animate([{transform:"translateY(60%)",opacity:0},{transform:"none",opacity:1}],{duration:420,delay:80,easing:E,fill:"backwards"})};

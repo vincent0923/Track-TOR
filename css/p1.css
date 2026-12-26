@@ -11,7 +11,7 @@
   --shadow:0 6px 20px -6px rgba(0,0,0,.05),0 2px 5px rgba(0,0,0,.02);
   --num:"Geist",-apple-system,BlinkMacSystemFont,sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Geist","PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;
-  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1);
+  --ease:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1); --ease-sheet:cubic-bezier(.32,.72,0,1);
   color-scheme:light}
 :root[data-mode="dark"]{
   --bg:#070A10; --glow:none;
@@ -167,9 +167,9 @@ h1,h2,h3,p{margin:0}
 .sheet.on{pointer-events:auto}
 .sheet.on::before{opacity:1}
 .sheet>.panel{position:relative}
-.sheet:not(.on) .panel{visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+.sheet:not(.on) .panel{visibility:hidden;transition:transform .5s var(--ease-sheet),visibility 0s .5s}
 .sheet .panel{width:calc(100% - 20px);max-width:460px;max-height:86dvh;overflow:hidden auto;background:var(--card);border-radius:24px;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:12px 16px 20px;
-  transform:translateY(calc(100% + 60px));transition:transform .45s var(--ease);box-shadow:0 -10px 40px -10px rgba(0,0,0,.3)}
+  transform:translateY(calc(100% + 60px));transition:transform .5s var(--ease-sheet);box-shadow:0 -10px 40px -10px rgba(0,0,0,.3)}
 .sheet.on .panel{transform:none}
 .grab{width:38px;height:5px;border-radius:999px;background:var(--seg);margin:0 auto 12px}
 .mask .sheet.pull>.grab{align-self:center;justify-self:center;flex:none;margin:-4px auto 8px}
@@ -290,17 +290,22 @@ h1,h2,h3,p{margin:0}
 .toast.ok{width:48px;height:48px;padding:0;display:grid;place-items:center;color:var(--good)}
 .toast.ok.leave{color:var(--on-dark,#fff)}
 .toast.ok svg{width:24px;height:24px;stroke-width:3}
-.toast.ok.on svg{animation:okPop .45s cubic-bezier(.2,.9,.3,1.4) both}
+.toast.ok.on svg{animation:okPop .45s var(--spring) both}
 @keyframes okPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- editors shared with the classic page (food: js/diet.js, body records: js/p1data.js) ----------
    They build .mask > .sheet with the classic class names; here they take this page's look. */
 .mask{--surface:var(--card);--sunk:var(--sub);--cta:var(--ac);--push:var(--bad);--f-num:var(--num);--f-body:var(--body);
-  position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.42);animation:mIn .3s var(--ease)}
-@keyframes mIn{from{background:rgba(0,0,0,0)}}
+  position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+/* the shade is a layer of its own that fades (see .sheet::before) */
+.mask::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.42);pointer-events:none;animation:mIn .3s var(--ease)}
+@keyframes mIn{from{opacity:0}}
 .mask .sheet{position:relative;inset:auto;z-index:auto;pointer-events:auto;align-items:stretch;justify-content:normal;transition:none;width:calc(100% - 20px);max-width:460px!important;max-height:88dvh;margin:0 10px calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;align-content:start;background:var(--card);color:var(--ink);
-  border-radius:24px;padding:16px 16px 16px;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3);animation:sUp .45s var(--ease)}
+  border-radius:24px;padding:16px 16px 16px;box-shadow:0 -10px 40px -10px rgba(0,0,0,.3);animation:sUp .5s var(--ease-sheet);will-change:transform}
+/* one that took another's place doesn't rise again; #mbye: the copy of a closed one on its way down (js/motion.js) */
+.mask.swap::before,.mask.swap>.sheet{animation:none}
+#mbye{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:clip}#mbye:empty{display:none}#mbye>.mask{position:absolute}#mbye *,#mbye>.mask::before{animation:none!important;transition:none!important;pointer-events:none!important}
 @keyframes sUp{from{transform:translateY(calc(100% + 20px))}}
 .mask .sheet>h3,.mask .sheet>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
 /* the pull handle is a row of its own: the title keeps its height and the body is the one that scrolls */
@@ -503,7 +508,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .hcard.open .hchev{transform:rotate(180deg)}
 /* folded: the first moves show and fade away downwards, inviting a tap; open: every move and the start button */
 /* folded, every day's card is the same height (free training too, with nothing listed), so turning them moves nothing */
-.exwrap>div{overflow:hidden;min-height:72px;max-height:72px;-webkit-mask-image:linear-gradient(#000 20%,transparent 100%);mask-image:linear-gradient(#000 20%,transparent 100%);transition:max-height .5s var(--spring)}
+.exwrap>div{overflow:hidden;min-height:72px;max-height:72px;-webkit-mask-image:linear-gradient(#000 20%,transparent 100%);mask-image:linear-gradient(#000 20%,transparent 100%)}
 .hcard.open .exwrap>div{max-height:640px;-webkit-mask-image:none;mask-image:none}
 .exwrap .exl{margin:12px 0 0}
 .planlead{display:flex;align-items:flex-start;gap:8px;margin-bottom:12px}
@@ -591,9 +596,9 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .pastebtn:active{transform:translateY(-50%) scale(.92)}
 
 /* frosted swipe stack (js/p1stack.js): training days, calendar, food records */
-.fstack>.fs-top{position:relative;margin-bottom:0;z-index:2;touch-action:pan-y;transition:transform .45s var(--spring),opacity .3s var(--ease)}
+.fstack>.fs-top{position:relative;margin-bottom:0;z-index:2;touch-action:pan-y;transition:transform .4s var(--ease-sheet),opacity .3s var(--ease)}
 .fstack>.hcard.fs-top{cursor:pointer}
-.fstack>.fs-top.fs-fly{opacity:0;transition:transform .26s ease-in,opacity .26s ease-in}
+.fstack>.fs-top.fs-fly{opacity:0;transition:opacity .3s ease-in}
 .fstack>.fs-top.fs-in{opacity:.4;transform:scale(.97);transition:none}
 .fstack>.fs-under{position:absolute;left:0;right:0;top:0;margin:0;z-index:1;pointer-events:none;filter:blur(7px) saturate(1.15);opacity:.8;transform:translateY(8px) scale(.965);transition:filter .3s var(--ease),opacity .3s var(--ease),transform .3s var(--ease)}
 .fstack>.fs-under.clear{filter:none;opacity:1;transform:none}
@@ -644,7 +649,7 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 .fstack{position:relative;margin-bottom:calc(16px + var(--n,0)*6px)}
 .fs-peek{position:absolute;inset:0;z-index:0;padding:0;background:none;border:0}
 .fs-peek i{position:absolute;inset:0;border-radius:24px;background:color-mix(in srgb,var(--card) 90%,var(--ink));border:1px solid var(--line);
-  box-shadow:0 2px 0 var(--line),0 12px 24px -16px rgba(0,0,0,.45);transform:translate(calc(var(--i)*4px),calc(var(--i)*6px));transition:transform .4s cubic-bezier(.3,.9,.3,1)}
+  box-shadow:0 2px 0 var(--line),0 12px 24px -16px rgba(0,0,0,.45);transform:translate(calc(var(--i)*4px),calc(var(--i)*6px));transition:transform .4s var(--ease-sheet)}
 .fstack.fs-touch .fs-peek i{transform:translate(calc(var(--i)*5px),calc(var(--i)*11px))}
 .fstack[data-fs="hero"] .fs-peek i{background:color-mix(in srgb,var(--dark-solid) 88%,#000);border-color:var(--dark-line)}
 .fstack>.fs-top{box-shadow:0 3px 0 var(--line),var(--shadow)}
@@ -860,9 +865,9 @@ h1,.hero h2,.big,.tile .tv,.f-num b,.stats b,.sh-h h3{font-family:var(--disp)}
 .sp-x{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 4px 12px -6px rgba(0,0,0,.3)}
 .sp-x svg{width:24px;height:24px}
 .sp-eq{display:flex;align-items:flex-end;gap:2px;height:14px;flex:none}
-.sp-eq i{width:3px;border-radius:2px;background:var(--ac);animation:spEq .9s ease-in-out infinite alternate}
+.sp-eq i{height:14px;transform-origin:bottom;width:3px;border-radius:2px;background:var(--ac);animation:spEq .9s ease-in-out infinite alternate}
 .sp-eq i:nth-child(2){animation-delay:-.3s}.sp-eq i:nth-child(3){animation-delay:-.6s}
-@keyframes spEq{from{height:3px}to{height:14px}}
+@keyframes spEq{from{transform:scaleY(.22)}to{transform:none}}
 .sp-ctl{gap:clamp(4px,calc(8vw - 20px),12px)}
 .sp-ctl .sp-mode{width:40px;height:40px;color:var(--muted);position:relative}
 .sp-ctl .sp-mode svg{width:20px;height:20px}
@@ -938,26 +943,25 @@ html.groove .hero .hgo{animation-name:grooveKey}
 .sp-x.circ svg{width:20px;height:20px}
 /* an open panel puts what's behind it out of focus: one blur on the page layers (no backdrop-filter, which phones
    redo on every frame) */
-/* the blur comes in three steps, not every frame: each new radius redoes the blur over the whole screen, which on a phone
-   costs more than the frame has. html.dim / .dim2 are set by js/p1.js (sheetDim), not body:has(…), which the browser
+/* the blur grows with the panel as it rises. In the app it isn't drawn at all: a still picture fades in instead (dimShot). html.dim / .dim2 are set by js/p1.js (sheetDim), not body:has(…), which the browser
    would check again on every change anywhere in the page */
-.top,main,.dock,.mini-pl,.focus{transition:filter .24s steps(3,jump-none)}
+.top,main,.dock,.mini-pl,.focus{transition:filter .3s ease-out}
 html.dim :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(6px) saturate(.9)}
 /* nothing moves under the blur: a beat there would redo the blur on every frame */
 html.dim.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-state:paused}
-/* panels stacked on panels: the one underneath goes out of focus too */
-#sheet .panel{transition:transform .45s var(--ease),filter .24s steps(3,jump-none)}
-#sheet:not(.on) .panel{transition:transform .45s var(--ease),visibility 0s .45s,filter .24s steps(3,jump-none)}
-.mask>.sheet{transition:filter .24s steps(3,jump-none)}
+/* panels stacked on panels: the one underneath goes out of focus too, at once, under the shade that is coming up */
+#sheet .panel{transition:transform .5s var(--ease-sheet)}
+#sheet:not(.on) .panel{transition:transform .5s var(--ease-sheet),visibility 0s .5s}
 html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
 @media (prefers-reduced-motion: reduce){.top,main,.dock,.mini-pl,.focus,#sheet .panel,.mask>.sheet{transition:none}}
 /* in the app: the still blurred picture of the page (js/p1.js dimShot) stands in for the live layers while a panel is open */
 #dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) left top/100% 100% no-repeat;display:none}
-html.snap #dimShot{display:block}
+html:is(.presnap,.snap,.unsnap) #dimShot{display:block}
+html.shot :is(.top,main,.dock,.mini-pl,.focus){filter:none!important;transition-property:transform!important}
 html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot):not(.fpsm){visibility:hidden;filter:none!important}
 /* the big player card (training page, calendar folded): cover on the left, title over previous / play / next */
 .mp-p{display:none}
-.mini-pl{transition:transform .4s var(--spring),height .45s var(--spring),border-radius .45s var(--spring),padding .45s var(--spring)}
+.mini-pl{transition:transform .42s var(--ease-sheet),height .42s var(--ease-sheet),border-radius .42s var(--ease-sheet),padding .42s var(--ease-sheet)}
 :not(.infocus.infocus) > body.mini-big .mini-pl{height:184px;display:grid;grid-template-columns:136px repeat(4,minmax(0,1fr));grid-template-rows:1fr auto;column-gap:8px;row-gap:4px;padding:16px 16px 16px 16px;--mp-radius:24px;align-items:center}
 :not(.infocus.infocus) > body.mini-big .mini-pl .mp-art{grid-row:1/3;width:136px;height:136px;border-radius:0;box-shadow:0 10px 22px -10px rgba(0,0,0,.45)}
 :not(.infocus.infocus) > body.mini-big .mini-pl .mp-art svg{width:44px;height:44px}
@@ -1001,11 +1005,11 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .ovs{position:relative;display:flex;flex-direction:column;width:100%;max-width:340px;margin:0 auto;color:var(--ink)}
 .ovs-pad{position:relative;width:100%;aspect-ratio:3/2;overflow:hidden;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:none}
 .ovs.open .ovs-pad{cursor:default;touch-action:auto}
-.ovs-content{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column;transform:scale(.94);transition:transform .45s cubic-bezier(.2,0,0,1)}
+.ovs-content{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;flex-direction:column;transform:scale(.94);transition:transform .45s var(--ease-sheet)}
 .ovs-content b{font-size:20px;font-weight:700}
 .ovs.open .ovs-content{transform:none}
 .ovs-pad canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ovs.open canvas{opacity:0;transition:opacity .45s cubic-bezier(.2,0,0,1)}
+.ovs.open canvas{opacity:0;transition:opacity .45s var(--ease-sheet)}
 .ovs-hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .2s}
 .ovs.touched .ovs-hint,.ovs.open .ovs-hint{opacity:0}
 .ovs-pct{font-variant-numeric:tabular-nums}
@@ -1038,17 +1042,17 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .ovs-toy .ovs-hint span{border-radius:12px;background:#F7C744;padding:8px 16px;font-size:13px;font-weight:700;letter-spacing:.08em;color:#222;text-transform:uppercase;box-shadow:0 4px 0 #C2921A;animation:ovsBob 1.4s ease-in-out infinite}
 @keyframes ovsBob{50%{transform:translateY(-4px)}}
 .ovs-toy .ovs-bar{height:18px;border-radius:999px;background:#B3261A;padding:4px;box-shadow:inset 0 3px 5px rgba(0,0,0,.35)}
-.ovs-toy .ovs-bar i{display:block;height:100%;border-radius:999px;background:#F7C744;box-shadow:inset 0 2px 0 rgba(255,255,255,.45);transform-origin:left;transform:scaleX(var(--ovs-p,0));transition:transform .4s cubic-bezier(.34,1.3,.64,1)}
+.ovs-toy .ovs-bar i{display:block;height:100%;border-radius:999px;background:#F7C744;box-shadow:inset 0 2px 0 rgba(255,255,255,.45);transform-origin:left;transform:scaleX(var(--ovs-p,0));transition:transform .4s var(--ease)}
 .ovs-bit{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-4px 0 0 -4px;border-radius:4px;pointer-events:none;animation:ovsBit .8s ease-out both}
 .ovs-bit.t0{background:#F7C744}.ovs-bit.t1{background:#EB3B24}.ovs-bit.t2{background:#4470f2}
-@keyframes ovsBit{from{opacity:1;transform:scale(.4)}to{opacity:0;left:calc(50% + var(--x));top:calc(50% + var(--y));transform:scale(1) rotate(var(--r))}}
+@keyframes ovsBit{from{opacity:1;transform:scale(.4)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r))}}
 /* craft */
 .ovs-craft{gap:12px;padding:16px 20px 16px;border-radius:8px;background:radial-gradient(circle at 0 50%,var(--card) 9px,transparent 9.5px),radial-gradient(circle at 100% 50%,var(--card) 9px,transparent 9.5px),#F4EEE2;color:#2B2620;transform:rotate(-1deg);box-shadow:0 2px 0 rgba(0,0,0,.06),0 18px 30px -16px rgba(0,0,0,.4)}
 .ovs-craft .ovs-dash{position:absolute;inset:8px;border-radius:4px;border:1.5px dashed rgba(43,38,32,.3);pointer-events:none}
 .ovs-craft .ovs-title{text-align:center;font-size:24px;font-weight:700;letter-spacing:-.01em}
 .ovs-craft .ovs-pad{border-radius:8px;border:2px solid #2B2620;background:#FBF8F1}
-.ovs-craft.open canvas{transition:opacity .5s cubic-bezier(.2,0,0,1)}
-.ovs-craft .ovs-content{transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.ovs-craft.open canvas{transition:opacity .5s var(--ease-sheet)}
+.ovs-craft .ovs-content{transition:transform .7s var(--ease-sheet)}
 .ovs-craft .ovs-hint span,.ovs-craft .ovs-hand{font-family:"Bradley Hand","Segoe Print","Comic Sans MS",cursive;font-weight:700}
 .ovs-craft .ovs-hint span{font-size:28px;transform:rotate(-6deg);text-shadow:var(--emb)}
 .ovs-craft .ovs-foot{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 4px}
@@ -1073,7 +1077,7 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .ovs-skin{gap:8px;padding:12px;border-radius:24px;background:var(--grain,none),var(--card);background-size:160px 160px,auto;background-blend-mode:soft-light,normal;box-shadow:var(--shadow)}
 /* under half scratched the prize is only a blur; past half it comes into focus */
 .ovs-skin .ovs-content{filter:blur(18px) saturate(.6);opacity:.5}
-.ovs-skin.open .ovs-content{filter:none;opacity:1;transition:filter 1.4s var(--ease),opacity 1.4s var(--ease),transform .45s cubic-bezier(.2,0,0,1)}
+.ovs-skin.open .ovs-content{filter:none;opacity:1;transition:filter 1.4s var(--ease),opacity 1.4s var(--ease),transform .45s var(--ease-sheet)}
 .ovs-skin .ovs-pad{aspect-ratio:auto;height:168px;border-radius:16px;background:var(--sub);box-shadow:var(--well-sh,inset 0 2px 6px rgba(0,0,0,.15))}
 .ovs-skin .ovs-hint span{border-radius:999px;background:var(--ac);color:var(--on-ac);padding:8px 16px;font-size:13px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 /* the blind box's kraft wrapping (SCR.tear): the gift sits sharp under the paper, the paper fades once it's off */
@@ -1110,7 +1114,7 @@ body.has-mini.mini-big .wrap{padding-bottom:calc(318px + env(safe-area-inset-bot
 .thv-s{position:relative;height:calc(50dvh - 70px);aspect-ratio:330/714;margin-right:16px;margin-bottom:4px;touch-action:none;cursor:pointer}
 .thv-s i{position:absolute;inset:0;border-radius:16px;background-size:300% 100%;box-shadow:0 0 0 .5px rgba(0,0,0,.2),0 10px 24px -10px rgba(0,0,0,.5);
   transform:translate(calc(var(--d) * 6px),calc(var(--d) * 6px));filter:brightness(calc(1 - var(--d) * .1));z-index:calc(10 - var(--d));transition:transform .35s var(--spring),filter .3s}
-.thv-s i.fly{transform:translateX(calc(var(--fx,-1) * 120%)) rotate(calc(var(--fx,-1) * 12deg));opacity:0;transition:transform .25s ease-in,opacity .25s}
+.thv-s i.fly{transform:translateX(calc(var(--fx,-1) * 120%)) rotate(calc(var(--fx,-1) * 12deg));opacity:0;transition:transform .28s cubic-bezier(.3,.3,.6,1),opacity .25s}
 .thv-d{display:flex;gap:4px}
 .thv-d i{width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 25%,transparent);transition:background .2s,transform .2s}
 .thv-d i.on{background:var(--ac);transform:scale(1.3)}
@@ -1763,7 +1767,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* the save-as-template key: a green tick on its corner while the session is saved as a template (js/tpl.js keyHtml) */
 .tplk{position:relative}
 .plan1 .row .dtpl{margin-right:8px}
-.tplk .tplok{position:absolute;right:-2px;top:-2px;width:16px;height:16px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--card);transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.tplk .tplok{position:absolute;right:-2px;top:-2px;width:16px;height:16px;border-radius:50%;background:var(--good);box-shadow:0 0 0 2px var(--card);transform:scale(0);transition:transform .25s var(--spring);pointer-events:none}
 .tplk .tplok::after{content:"";position:absolute;left:5px;top:3px;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .tplk.saved .tplok{transform:scale(1)}
 .mask .btn.recsave.tplgo{flex:1;width:auto;padding:0 16px}
@@ -1802,7 +1806,7 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* with corners picked, the rows and segmented keys of the panels go along, up to 16; a group of rows bends like a card */
 :root[data-cr]{--cr2:min(var(--cr),16px)}
 :root[data-cr][data-cr][data-cr] :is(.opt,.seg.seg.seg){border-radius:var(--cr2)!important}
-.pg :is(.card,.seg,.opt){transition:border-radius .4s var(--spring)}
+.pg :is(.card,.seg,.opt){transition:border-radius .3s var(--ease)}
 /* ---------- Settings, after Gentler Streak: small grey headings, flat grouped cards, words and bold values, no icons ---------- */
 .sthead{margin:24px 16px 8px;font-size:12px;font-weight:500;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
 html:root .setgrp.setgrp.setgrp{padding:0;margin:0;overflow:hidden;border:0;background:var(--sub);box-shadow:none}
