@@ -152,13 +152,23 @@
   /* a song's name as the widget knows it (MusicWidget.songKey), and its disc: by its cover's colours, or by its name
      while there is no cover to read */
   const mdSeed = s => s && s.title ? s.title + "|" + (s.artist || "") : (s && (s.ctx || s.device)) || "bg-md";
-  const mdDiscOf = (meta, seed) => meta ? mdPickDisc(mdAvailDiscs(), meta.feat, seed) : mdDiscFor(seed, 0);
+  /* the song showing keeps the disc its cover first gave it: players send a cover in steps (small, then sharp), and each
+     step read a little differently. Only a cover that was still the last song's (same picture, a new song) may be corrected */
+  let pin = {};
+  function mdDiscOf(meta, seed, url){
+    if(!meta) return mdDiscFor(seed, 0);
+    const same = pin.seed === seed, good = pin.disc && MD_SHELLS[pin.disc] && !MD_BAD.has(pin.disc);
+    if(same && good && (!pin.loose || pin.url === url)) return pin.disc;
+    const disc = mdPickDisc(mdAvailDiscs(), meta.feat, seed);
+    pin = { seed, disc, url, loose: !same && pin.url === url };
+    return disc;
+  }
   /* the disc of the song playing, for the widget (js/widget.js): nothing while its cover is still being read */
   window.mdSongDisc = function(s){
     if(!mdFlowActive() || !s || !s.title) return null;
     const u = s.art || "", read = /^(https:|data:image\/)/.test(u) && !MD_ART_FAIL.has(u);
     if(read && !MD_ART_META.has(u)) return null;
-    return mdDiscOf(read ? MD_ART_META.get(u) : null, mdSeed(s));
+    return mdDiscOf(read ? MD_ART_META.get(u) : null, mdSeed(s), u);
   };
 
   /* Build a sticker bg color from cover RGB + guaranteed WCAG >= 5.5:1 ink & muted colors */
@@ -208,10 +218,8 @@
     const finish = meta => {
       MD_ART_PEND.delete(url);
       if(!meta) MD_ART_FAIL.add(url);
-      if(meta){
-        MD_ART_META.set(url, meta);
-        list.forEach(fn => { try{ fn(meta); }catch(e){} });
-      }
+      else MD_ART_META.set(url, meta);
+      list.forEach(fn => { try{ fn(meta); }catch(e){} });
     };
     im.onload = () => {
       try{
@@ -290,7 +298,7 @@
     const mini = document.getElementById("mini");
     if(mini) mini._h = "";
     if(typeof spPaint === "function") spPaint();
-    if(typeof spSheetOpen === "function" && spSheetOpen() && typeof spPaintSheet === "function") spPaintSheet();
+    if(typeof spSheetOpen === "function" && spSheetOpen() && typeof spPaintSheet === "function"){ document.querySelector(".sheet.on .sp-full")._h = ""; spPaintSheet(); }
     if(refreshFocus && typeof run !== "undefined" && run && typeof renderFocus === "function"){
       run.cfKey = "";
       renderFocus();
@@ -437,7 +445,7 @@
     const seed = mdSeed(s);
     const artUrl = (s && s.art) || mdExtractUrl(bgImg);
     const cachedMeta = artUrl && MD_ART_META.get(artUrl);
-    const disc = mdDiscOf(cachedMeta, seed);
+    const disc = mdDiscOf(cachedMeta, seed, artUrl);
 
     el.classList.add("md-shell");
     el.dataset.md = disc;
@@ -472,15 +480,17 @@
     }else if(artEl && !bgImg && !innerNote){
       artEl.style.backgroundImage = mdFallbackPattern(mdHash(seed));
     }
-    if(artUrl && !cachedMeta){
+    /* its colours not read yet (the first song shown): kept out of sight until its own disc is known, then faded in, so
+       a stand-in disc is never seen turning into another */
+    if(artUrl && !cachedMeta && /^(https:|data:image\/)/.test(artUrl) && !MD_ART_FAIL.has(artUrl)){
       el.dataset.mdArt = artUrl;
+      el.style.visibility = "hidden";
+      const show = () => { if(!el.style.visibility) return; el.style.visibility = ""; if(el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); };
+      setTimeout(show, 1500);
       mdSampleArtMeta(artUrl, meta => {
-        if(!el.isConnected || el.dataset.mdArt !== artUrl) return;
-        mdApplyStickerColors(el, meta);
-        const own = mdDiscOf(meta, seed);
-        if(el.dataset.md !== own){
-          el.dataset.md = own;
-        }
+        if(el.dataset.mdArt !== artUrl) return;
+        if(meta && el.style.visibility){ mdApplyStickerColors(el, meta); el.dataset.md = mdDiscOf(meta, seed, artUrl); }
+        show();
       });
     }
   }

@@ -1533,7 +1533,7 @@ function meSheet(){
     +setGrp(T('声音与触感','Sound & touch'),menu("sndmenu",T('音效','Sound effects'),lv("snd",SV))+menu("hapmenu",T('触感','Haptics'),lv("hap",LV)))
     +setGrp(T('数据','Data'),menu("dietmenu",T("饮食记账","Food log"),V.diet)+row("sources",T("数据来源","Data sources"),V.sources)+row("music",T("音乐","Music"),V.music))
     +setGrp(T('分享与备份','Share & back up'),menu("board",T("看板","Board"))+row("report",T("给 AI 的报告","Report for your AI"))+row("backup",T("备份进度","Backup"),V.backup))
-    +'<p class="u-f12 u-tc u-mt16 muted">'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'<span data-build>'+(APP_BUILD?' · '+APP_BUILD:'')+'</span></p>'
+    +'<p class="u-f12 u-tc u-mt16 muted" data-fpsver>'+T('薄g ','bG ')+($("#ver")?$("#ver").textContent:"")+'<span data-build>'+(APP_BUILD?' · '+APP_BUILD:'')+'</span></p>'
     +'<div class="u-f12 u-mt8 u-tc muted">'+infoHtml("disclaimer")+'</div>',1);CUR_SHEET=meSheet;
   if(!APP_BUILD)appBuild().then(b=>{const e=document.querySelector("#sheet [data-build]");if(b&&e)e.textContent=" · "+b})}
 /* the installed package's build number (757, 767…) after the version, in the App only: which package is on the phone */

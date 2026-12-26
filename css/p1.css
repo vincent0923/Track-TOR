@@ -954,7 +954,7 @@ html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
 /* in the app: the still blurred picture of the page (js/p1.js dimShot) stands in for the live layers while a panel is open */
 #dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) left top/100% 100% no-repeat;display:none}
 html.snap #dimShot{display:block}
-html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot){visibility:hidden;filter:none!important}
+html.snap body>:not(#sheet):not(.mask):not(.toast):not(#dimShot):not(.fpsm){visibility:hidden;filter:none!important}
 /* the big player card (training page, calendar folded): cover on the left, title over previous / play / next */
 .mp-p{display:none}
 .mini-pl{transition:transform .4s var(--spring),height .45s var(--spring),border-radius .45s var(--spring),padding .45s var(--spring)}
@@ -1813,3 +1813,8 @@ html:root .setgrp.setgrp.setgrp button.opt:active{background:color-mix(in srgb,v
 html:root .setgrp.setgrp.setgrp>*+.opt::after{content:"";position:absolute;inset:0 0 auto 16px;width:auto;height:1px;border-radius:0;background:color-mix(in srgb,var(--ink) 10%,transparent);box-shadow:none}
 html:root .setgrp.setgrp.setgrp .optv{font-size:15px;font-weight:700;color:var(--ink)}
 .stick{flex:none;display:grid;color:var(--ac-text)}.opt:not([aria-checked="true"]) .stick{visibility:hidden}
+html.infocus .fpsm,.fpsm.lab{pointer-events:auto}
+.fpsm.lab{top:calc(40px + var(--sat));border-radius:16px;padding:12px 16px;font-size:13px;line-height:20px}
+.fpsm.lab div{display:grid;grid-template-columns:7em 4.5em 3.5em;gap:4px}.fpsm.lab b,.fpsm.lab small{text-align:right}
+/* the frame meter (js/fpsmeter.js), only when switched on: a small pill at the top, above everything, never taking taps */
+.fpsm{position:fixed;z-index:9999;top:calc(4px + var(--sat));left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--card);font:700 11px/16px var(--num);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}

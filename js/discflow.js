@@ -27,7 +27,7 @@
     const mini = document.getElementById("mini");
     if(mini) mini._h = "";
     if(typeof spPaint === "function") spPaint();
-    if(typeof spSheetOpen === "function" && spSheetOpen() && typeof spPaintSheet === "function") spPaintSheet();
+    if(typeof spSheetOpen === "function" && spSheetOpen() && typeof spPaintSheet === "function"){ document.querySelector(".sheet.on .sp-full")._h = ""; spPaintSheet(); }
     if(refreshFocus && typeof run !== "undefined" && run && typeof renderFocus === "function"){ run.cfKey = ""; renderFocus(); }
   }
   window.dfSync = dfSync;

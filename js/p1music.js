@@ -273,7 +273,13 @@ const SRC_I={radio:'<svg viewBox="-1.5 -1.5 27 27" overflow="visible" fill="none
 /* every free source (radio stations and Audius alike) shows the one generic broadcast mark; Spotify shows its own icon */
 function srcMark(big){const k=big?' big':'';if(SP.sys)return '<i class="mp-src'+k+'">'+sysMark()+'</i>';if(SP.free)return '<i class="mp-src bare'+k+'">'+SRC_I.radio+'</i>';
   return '<i class="mp-src'+k+'">'+(typeof BRAND!=="undefined"?BRAND.sp:'')+'</i>'}
-const spArt=(s,cls)=>{const c=SP.free&&s?(FR.ch||frLast()):null;return '<span class="'+cls+'"'+(c?frLayers(c,s.art):s&&s.art?' style="background-image:url(\''+esc(s.art)+'\')"':'')+'>'+(c||s&&s.art?'':SPI.note)+'</span>'};
+/* the phone's player sends its cover as text (data:, tens of KB): shown through a short blob: address, so a rebuild of the
+   player doesn't read all of it again */
+const SP_BLOB=new Map();
+function spSrc(u){if(!/^data:image\/[\w+.-]+;base64,/.test(u||""))return u;let b=SP_BLOB.get(u);if(b)return b;
+  try{const i=u.indexOf(","),t=atob(u.slice(i+1)),n=new Uint8Array(t.length);for(let k=0;k<n.length;k++)n[k]=t.charCodeAt(k);b=URL.createObjectURL(new Blob([n],{type:u.slice(5,i).split(";")[0]}))}catch(e){return u}
+  SP_BLOB.set(u,b);if(SP_BLOB.size>8){const [k,v]=SP_BLOB.entries().next().value;SP_BLOB.delete(k);URL.revokeObjectURL(v)}return b}
+const spArt=(s,cls)=>{const c=SP.free&&s?(FR.ch||frLast()):null;return '<span class="'+cls+'"'+(c?frLayers(c,s.art):s&&s.art?' style="background-image:url(\''+esc(spSrc(s.art))+'\')"':'')+'>'+(c||s&&s.art?'':SPI.note)+'</span>'};
 /* easter egg: while music plays, the bricks, the days trained and the start key bounce on the beat (css html.groove) */
 /* the beat: each song's tempo and energy from ReccoBeats (free, no key; Spotify no longer gives new apps audio features),
    looked up by the Spotify track id; the moves then land on the song's beats, timed from where it is playing now */
@@ -563,12 +569,14 @@ function lyrSync(){const box=document.querySelector(".sheet.on .sp-lyr.sync");if
   const ps=box.querySelectorAll(".ly-in p");ps.forEach((p,k)=>p.classList.toggle("on",k===i));const p=ps[Math.max(0,i)];
   if(p)box.scrollTo({top:p.offsetTop-box.clientHeight/2+p.offsetHeight/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}
 function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(!f)return;if(LY.on)lyrPaint();SP.view="player";f.classList.toggle("sys",!!SP.sys);const s=SP.st||{};
-  f.innerHTML=spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||T("Spotify 没在播放","Nothing playing"))+'</b><span class="muted">'+esc(s.artist||"")+'</span>'+'<button class="mini sp-lyb'+(LY.on?' on':'')+'" data-lyr aria-pressed="'+LY.on+'" aria-label="'+T('歌词','Lyrics')+'">'+LY_ICON+'</button></div>'
+  const h=spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||T("Spotify 没在播放","Nothing playing"))+'</b><span class="muted">'+esc(s.artist||"")+'</span>'+'<button class="mini sp-lyb'+(LY.on?' on':'')+'" data-lyr aria-pressed="'+LY.on+'" aria-label="'+T('歌词','Lyrics')+'">'+LY_ICON+'</button></div>'
     +'<div class="sp-prog"><i></i></div><div class="sp-time n muted"><span></span><span></span></div>'
     +'<div class="sp-ctl">'+(SP.free?'<button class="mp-b sp-ch" data-sp="chprev" aria-label="'+T("上一个台","Previous channel")+'">'+SRC_I.ch(-1)+'</button>':'<button class="mp-b sp-mode'+(s.shuf||s.smart?' on':'')+'" data-sp="shuf" aria-pressed="'+!!(s.shuf||s.smart)+'" aria-label="'+(s.smart?T("智能随机（在 Spotify 里开的）","Smart shuffle (turned on in Spotify)"):T("随机播放","Shuffle"))+'">'+(s.smart?SPI.smart:SPI.shuf)+'</button>')+'<button class="mp-b" data-sp="prev" aria-label="'+T("上一首","Previous")+'">'+SPI.prev+'</button><button class="mp-b hgo sp-big" data-sp="toggle" aria-label="'+T("播放 / 暂停","Play / pause")+'">'+(s.playing?SPI.pause:SPI.play)+'</button><button class="mp-b" data-sp="next" aria-label="'+T("下一首","Next")+'">'+SPI.next+'</button>'+(SP.free?'<button class="mp-b sp-ch" data-sp="chnext" aria-label="'+T("下一个台","Next channel")+'">'+SRC_I.ch(1)+'</button>':'<button class="mp-b sp-mode'+(s.rep&&s.rep!=="off"?' on':'')+'" data-sp="rep" aria-label="'+T("循环","Repeat")+'">'+(s.rep==="track"?SPI.rep1:SPI.rep)+'</button>')+'</div>'
     +'<label class="sp-vol"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/></svg><input type="range" min="0" max="100" value="'+(s.vol==null?50:s.vol)+'" aria-label="'+T("音量","Volume")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></label>'
     +'<button class="btn ghost sp-plbtn" type="button" data-sppl>'+SPI.list+'<span>'+T('歌单','Playlists')+'</span>'+SPI.down+'</button>'
     ;
+  /* nothing in it changed (the phone reports a song in several steps): left as it is, so a cover sliding isn't torn down */
+  if(f._h===h&&f.querySelector(":scope>.sp-art")){spTick();return}f._h=h;f.innerHTML=h;
   f.querySelectorAll("[data-sp]").forEach(b=>b.addEventListener("click",()=>spCmd(b.dataset.sp)));
 
   {const lb0=f.querySelector("[data-lyr]");if(typeof holdBind==="function")holdBind(lb0,()=>{LY.held=Date.now();lyrSrcOpen()})}

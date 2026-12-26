@@ -504,6 +504,14 @@
   ],
   "screen": true
  },
+ "dev": {
+  "zh": "开发者帧率表",
+  "own": [
+   "fpsm",
+   "fps-*"
+  ],
+  "screen": true
+ },
  "metric": {
   "zh": "数据大图",
   "own": [
