@@ -75,6 +75,11 @@
 .md-shell[data-md="music-jack"]{--md-info-bg:#08222A;--md-rgb:8,34,42;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="tdk-poshe"]{--md-info-bg:#2E2206;--md-rgb:46,34,6;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 .md-shell[data-md="tdk-excellent"]{--md-info-bg:#0A221A;--md-rgb:10,34,26;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="cobalt"]{--md-info-bg:#241926;--md-rgb:36,25,38;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="smoke"]{--md-info-bg:#151820;--md-rgb:21,24,32;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="amber"]{--md-info-bg:#1F1A12;--md-rgb:31,26,18;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="clear"]{--md-info-bg:#18181D;--md-rgb:24,24,29;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
+.md-shell[data-md="butterfly"]{--md-info-bg:#071722;--md-rgb:7,23,34;--md-info-ink:#F7F6FA;--md-info-mut:rgba(247,246,250,.76)}
 /* Exact physical recessed sticker pocket with clean flat bottom-right 45deg corner cut:
    left=8.1%, top=12.2%, width=50.3%, height=76.8% */
 .md-sticker{
