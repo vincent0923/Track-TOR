@@ -62,7 +62,7 @@ function pickSlot(t,then){const sl=slots();
     +sl.map((o,i)=>o?'<button type="button" class="preset tplslot" data-hold data-slot="'+i+'" aria-label="'+T("长按：换掉","Hold: replace")+' '+esc(nameOf(o))+'"><span class="tplold">'+face(o)+'</span><span class="tplin" aria-hidden="true">'+face(t)+'</span><i class="tplsw" aria-hidden="true">'+SWAP+'</i></button>'
       :'<button type="button" class="preset tplempty" data-slot="'+i+'" aria-label="'+T("存到这一格（空）","Save here (empty)")+'">'+ICON.plus+'</button>').join("")+'</span></div>'," ");
   let went=false;
-  S.m.addEventListener("click",e=>{const r=e.target.closest("[data-slot]");if(!r||went)return;went=true;const i=+r.dataset.slot;SFX.tap();buzz(12);
+  S.m.addEventListener("click",e=>{const r=e.target.closest("[data-slot]");if(!r||went)return;went=true;const i=+r.dataset.slot;SFX.tap();
     /* the new one lands in the place: it shows there, then the panel goes */
     r.classList.add("tplland");r.innerHTML='<span class="tplold">'+face(t)+'</span>';okTick();setTimeout(()=>{S.close();setTimeout(()=>then(i,sl[i]),200)},450)})}
 /* the editor: a name, each move's sets and reps (or seconds) with − +, a held × to take a move out. A new one goes
@@ -85,8 +85,8 @@ function edit(t0,isNew,done,slot,occ){const t=JSON.parse(JSON.stringify(t0));if(
       +(e.unit==="分钟"?'':'<div class="row tpls">'+sed(i,"sets",e.sets+T(" 组"," sets"),T("组数","Sets"))+'<span class="muted">×</span>'+sed(i,"target",e.target+u(e),T("每组","Each set"))+'</div>')+'</div>').join("")};
   paint();
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-tv]");if(b){const x=t.ex[+b.dataset.tv],k=b.dataset.k,d=+b.dataset.d;
-      if(k==="sets")x.sets=Math.max(1,Math.min(SET_MAX,x.sets+d));else x.target=Math.max(step(x),setCap(x.target+d*step(x),x.unit,x.target));SFX.tap();buzz(6);paint();return}
-    const r=e.target.closest("[data-tx]");if(r){t.ex.splice(+r.dataset.tx,1);SFX.tap();buzz([10,30,10]);growBox(box,paint);return}
+      if(k==="sets")x.sets=Math.max(1,Math.min(SET_MAX,x.sets+d));else x.target=Math.max(step(x),setCap(x.target+d*step(x),x.unit,x.target));SFX.tap();paint();return}
+    const r=e.target.closest("[data-tx]");if(r){t.ex.splice(+r.dataset.tx,1);SFX.off();growBox(box,paint);return}
     if(e.target.closest("[data-tdel]")){drop(t.id);S.close();okTick();if(done)done(null)}});
   ok.addEventListener("click",()=>{t.zh=isDef(nm(),t.d)?"":nm();const c=clash();if(c)drop(c.id);const l=list();
     if(!isNew){const i=l.findIndex(x=>x.id===t.id);if(i>=0)l[i]=t;else l.push(t);if(following(t))apply(t);else lsSave();S.close();renderAll();okTick();if(done)done(t);return}

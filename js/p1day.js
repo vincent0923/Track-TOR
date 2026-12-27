@@ -159,7 +159,7 @@ function moveItem(k,nd){const doc=xDocFor(curDay,false);if(!doc||!doc.xs||!doc.x
 const CAL_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 /* the date picker: a round key with the phone's own date picker over it, today at the latest */
 const datePick=(mv,k,d,cls)=>'<label class="mini dpick'+(cls||'')+'" aria-label="'+T('改日期','Change the date')+'">'+CAL_ICO+'<input type="date" data-mv="'+mv+'"'+(k!=null?' data-k="'+k+'"':'')+' value="'+d+'" max="'+today()+'"></label>';
-function dropSet(doc,id,i){const arr=doc.sets[id],x=arr[i];if(!x)return;arr.splice(i,1);if(x.d&&x.o)Object.values(doc.sets).forEach(r=>r.forEach(y=>{if(y.o>x.o)y.o--}));if(typeof buzz==="function")buzz(10)}
+function dropSet(doc,id,i){const arr=doc.sets[id],x=arr[i];if(!x)return;arr.splice(i,1);if(x.d&&x.o)Object.values(doc.sets).forEach(r=>r.forEach(y=>{if(y.o>x.o)y.o--}));if(typeof SFX!=="undefined")SFX.off()}
 function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=new Set(items.map(i=>i.id));
   const moving=(editSid&&sessionsOn(d).some(p=>p.sid===editSid))||editX;
   const rows=items.map((it,k)=>{const unit=it.unit==="秒"?T(" 秒"," s"):"",v=pending[it.id]!=null?pending[it.id]:(lastVal(it.id)??(it.id==="pullup"?1:10));pending[it.id]=v;
@@ -171,9 +171,9 @@ function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=n
   return '<p class="xhead">'+T('加练','Extra practice')+(solo?'<button class="pill'+(editX?' ac dsave':'')+'" data-act="xedit"'+(editX?' aria-label="'+T('保存','Save')+'"':'')+'>'+(editX?SAVE_ICON:T('修改','Edit'))+'</button>':'')+'</p>'+rows+'<div class="xadds"><button class="pill xpick" data-act="xpick">'+ICON.plus+T('加一个动作','Add a move')+'</button></div>'}
 /* an extra set's chip: a tap only nudges it (and says to hold); held, the set menu lifts out of it with 🗑 */
 function xDrop(k,i){const doc=xDocFor(curDay,false),it=doc&&doc.xs[k];if(!it)return;const done=it.sets.filter(x=>x.d),x=done[i];if(!x)return;it.sets.splice(it.sets.indexOf(x),1);
-  if(!it.sets.length)doc.xs.splice(k,1);if(doc.xs&&!doc.xs.length&&state.dayx[curDay]===doc&&!doc.note)delete state.dayx[curDay];if(typeof SFX!=="undefined")SFX.tap();buzz([10,30,10]);changed()}
+  if(!it.sets.length)doc.xs.splice(k,1);if(doc.xs&&!doc.xs.length&&state.dayx[curDay]===doc&&!doc.note)delete state.dayx[curDay];SFX.off();changed()}
 function xChips(){document.querySelectorAll("#sheetBody .xchip").forEach(ch=>{holdBind(ch,()=>{ch._held=Date.now();chipMenu(ch,[["drop",ICON.trash,T('删掉这组','Drop set'),1]],()=>xDrop(+ch.dataset.k,+ch.dataset.i))});
-  ch.addEventListener("click",()=>{if(Date.now()-(ch._held||0)<600)return;ch.classList.remove("hnudge");void ch.offsetWidth;ch.classList.add("hnudge");buzz(6);holdHint(ch)})})}
+  ch.addEventListener("click",()=>{if(Date.now()-(ch._held||0)<600)return;ch.classList.remove("hnudge");void ch.offsetWidth;ch.classList.add("hnudge");buzz("key");holdHint(ch)})})}
 function render(){if(xFold(curDay)){lsSave();if(typeof planWatch==="function")planWatch(engPlanAll)}const d=curDay,dt=dateObj(d),ss=sessionsOn(d);
   const head=LANG==="en"?["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dt.getDay()]+", "+MON_EN[dt.getMonth()]+" "+dt.getDate():(dt.getMonth()+1)+"月"+dt.getDate()+"日 周"+WD[dt.getDay()];
   const any=ss.length||(xDocFor(d,false)&&(xDocFor(d,false).xs||[]).some(it=>it.sets.some(x=>x.d)));
@@ -194,11 +194,11 @@ new MutationObserver(()=>{if(!$("#sheet").classList.contains("on")){editX=false;
 function changed(){if(typeof engFree==="function"&&engFree())engPlanAll();lsSave();if(typeof renderAll==="function")renderAll();render();if(typeof finRefresh==="function")finRefresh()}
 document.addEventListener("change",e=>{const t=e.target;if(!t.matches||!t.matches(".dpick input[data-mv]")||!curDay)return;const nd=t.value;
   const ok=t.dataset.mv==="x"?moveItem(+t.dataset.k,nd):editSid?moveSession(editSid,nd):editX&&moveExtras(nd);
-  if(ok){if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(8);lsSave();if(typeof renderAll==="function")renderAll();render();okTick()}else render()});
+  if(ok){if(typeof SFX!=="undefined")SFX.tap();lsSave();if(typeof renderAll==="function")renderAll();render();okTick()}else render()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
   if(a==="cal"){openDay(b.dataset.d);return}
   if(!curDay||!$("#sheet").classList.contains("on")||$("#sheetBody").dataset.day!==curDay)return;
-  if(a==="cyc"){cycToggle(curDay);if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(8);changed();return}
+  if(a==="cyc"){cycToggle(curDay);if(typeof SFX!=="undefined")SFX.tap();changed();return}
   if(a==="tshare"){if(typeof SFX!=="undefined")SFX.tap();finShare(curDay);return}
   if(a==="dreset"){const sid=b.dataset.sid,p=BYID[sid];if(!p)return;
     holdDone(b,()=>{resetSession(sid);lsSave();changed()},T('再点一次，「'+LAB(p)+'」退回没练的样子（加练会留下）','Tap again to put '+LAB(p)+' back as not done (extra practice stays)'));return}
@@ -213,7 +213,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
     if(reopenIfEmpty(sid)){changed();return}
     lsSave();render();return}
   if(a==="xv"){const id=b.dataset.id,it=(xDocFor(curDay,false).xs||[]).find(i=>i.id===id),st=it&&it.unit==="秒"?5:1;pending[id]=setCap((pending[id]||0)+(+b.dataset.dv)*st,it&&it.unit,pending[id]);render();return}
-  if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(typeof buzz==="function")buzz(16);if(curDay===today())celebrate(1,0,T(xName(it)+" 加练 +1 组",xName(it)+" · extra set +1"));changed();return}
+  if(a==="xlog"){const doc=xDocFor(curDay,true),it=doc.xs[+b.dataset.k];if(!(+pending[it.id]>0))return;it.sets.push({v:pending[it.id],d:true});if(curDay===today()&&typeof wxMark==="function")wxMark();if(typeof SFX!=="undefined")SFX.tick();if(curDay===today())celebrate(1,0,T(xName(it)+" 加练 +1 组",xName(it)+" · extra set +1"));changed();return}
   /* an extra picked by mistake: tap its name to pick the right move; its sets stay (a move the day's session has
      takes them in, xFold) */
   if(a==="xren"){const doc=xDocFor(curDay,false),k=+b.dataset.k,it=doc&&doc.xs&&doc.xs[k],d=curDay;if(!it)return;

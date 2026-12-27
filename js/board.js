@@ -148,14 +148,14 @@ function openBoard(){let n=getR(),ks=getK(),pv=privGet(),cv=null;
     +'<div class="card setgrp u-mt12" data-bdk>'+KINDS.map(k=>'<button class="opt" type="button" data-k="'+k+'" role="switch" aria-checked="'+ks.includes(k)+'">'+ARCH_IC[k]()+'<span class="sp">'+nm(k)+'</span><span class="sw" aria-hidden="true"></span></button>').join("")+'</div>',1);
   const im=$("#sheet .bdimg"),paint=()=>{cv=drawBoard(n,ks,pv);im.src=cv.toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
   $("#sheet [data-bdr]").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;try{localStorage.setItem(RK,String(n))}catch(err){}
-    $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));buzz(8);paint()});
-  $("#sheet [data-bdp]").addEventListener("click",e=>{pv=!pv;e.currentTarget.setAttribute("aria-pressed",String(pv));privSet(pv);buzz(8);paint()});
+    $("#sheet [data-bdr]").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));SFX.tap();paint()});
+  $("#sheet [data-bdp]").addEventListener("click",e=>{pv=!pv;e.currentTarget.setAttribute("aria-pressed",String(pv));privSet(pv);SFX.tap();paint()});
   /* at least one kind stays on */
   $("#sheet [data-bdk]").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const on=b.getAttribute("aria-checked")!=="true";
-    if(!on&&ks.length<2){buzz(20);return}b.setAttribute("aria-checked",String(on));ks=KINDS.filter(k=>$('#sheet [data-k="'+k+'"]').getAttribute("aria-checked")==="true");
-    try{localStorage.setItem(BK,JSON.stringify(ks))}catch(err){}buzz(8);paint()});
+    if(!on&&ks.length<2){buzz("no");return}b.setAttribute("aria-checked",String(on));ks=KINDS.filter(k=>$('#sheet [data-k="'+k+'"]').getAttribute("aria-checked")==="true");
+    try{localStorage.setItem(BK,JSON.stringify(ks))}catch(err){}SFX.tap();paint()});
   const stamp=()=>{const o=new Date();return o.getFullYear()+pad(o.getMonth()+1)+pad(o.getDate())};
-  $("#sheet").querySelectorAll("[data-bd]").forEach(b=>b.addEventListener("click",()=>waitKey(b,async()=>{buzz(10);const how=b.dataset.bd,nm=T("薄g看板","bG-board")+"-"+stamp();
+  $("#sheet").querySelectorAll("[data-bd]").forEach(b=>b.addEventListener("click",()=>waitKey(b,async()=>{SFX.tap();const how=b.dataset.bd,nm=T("薄g看板","bG-board")+"-"+stamp();
     if(how==="pdf"){await send(pdfOf(cv),nm+".pdf","share");return}
     const blob=await new Promise(res=>cv.toBlob(res,"image/jpeg",SH_Q));await send(blob,nm+".jpg",how)})))}
 window.openBoard=openBoard;

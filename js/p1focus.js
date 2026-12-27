@@ -21,7 +21,7 @@ const FEEL4=[["easy","轻松","Easy"],["ok","还行","OK"],["tough","有点难",
 /* the sets are the session's own arrays (sessionDoc), so every tick, change and finish is saved as it happens */
 function startRun(sid){
   /* a wide screen shows the app beside the focus page (css/wide.css); one workout at a time */
-  if(run&&$("#focus").classList.contains("on")){buzz(12);return}
+  if(run&&$("#focus").classList.contains("on")){buzz("no");return}
   const p=BYID[sid],doc=sessionDoc(sid),pb=pullSeries();
   run={sid,p,doc,sets:p.ex.map(e=>doc.sets[e.id]),ex:0,t0:Date.now(),best0:pb.length?Math.max(...pb.map(x=>x.y)):0,coins0:coinTotal()};
   run.ex=Math.max(0,run.sets.findIndex(a=>a.some(x=>!x.d)));run.s0=JSON.stringify(run.sets);
@@ -41,7 +41,7 @@ function fiText(){const m=fiMode();
   const s=run?Math.floor((Date.now()-run.t0)/1000):0;return Math.floor(s/60)+":"+pad(s%60)}
 function fiPaint(){if(!run)return;const el=document.getElementById("fTime")||document.getElementById("ipClock");if(el){const t=fiText();if(el.textContent!==t)el.textContent=t}}
 document.addEventListener("click",e=>{if(!run||!e.target.closest||!e.target.closest("#fTime,#ipClock"))return;const m=fiModes(),i=m.indexOf(fiMode());
-  try{localStorage.setItem(FI_K,m[(i+1)%m.length])}catch(err){}SFX.tap();buzz(6);fiPaint()});
+  try{localStorage.setItem(FI_K,m[(i+1)%m.length])}catch(err){}SFX.tap();fiPaint()});
 function closeRun(){clearInterval(clockT);if(run)focusStop();document.documentElement.classList.remove("cfmove");const f=$("#focus");f.classList.remove("on");document.documentElement.classList.remove("infocus");f.setAttribute("aria-hidden","true");document.body.style.overflow="";run=null;renderTrainView()}
 function curSet(){return run.sets[run.ex].findIndex(x=>!x.d)}
 /* the moves are two stacks: the ones still to do and the ones done. The stack in focus is a cover flow, one "record"
@@ -135,10 +135,10 @@ if(typeof applyMode==="function"){const am0=applyMode;applyMode=function(){const
 function cfDesOf(ex,i){const used=new Set();let d=0;for(let j=0;j<=i;j++){d=cfHash(ex[j].id)%8;for(let k=0;k<8&&used.has(d);k++)d=(d+1)%8;used.add(d)}return d}
 /* the feel bar: tap or drag across four bricks; let go and it's kept (touch again within a moment to change it) */
 function feelBind(el){if(!el)return;const bks=[...el.querySelectorAll(".fl-bks i")],lab=el.querySelector(".fl-lab");let lv=0,drag=0,tm=0;
-  const show=n=>{if(n===lv)return;lv=n;bks.forEach((b,i)=>b.classList.toggle("on",i<n));const f=FEEL4[n-1];lab.textContent=T(f[1],f[2]);el.setAttribute("aria-valuenow",n);el.dataset.lv=n;SFX.detent();buzz(6)};
+  const show=n=>{if(n===lv)return;lv=n;bks.forEach((b,i)=>b.classList.toggle("on",i<n));const f=FEEL4[n-1];lab.textContent=T(f[1],f[2]);el.setAttribute("aria-valuenow",n);el.dataset.lv=n;SFX.detent()};
   const at=x=>{const r=el.querySelector(".fl-bks").getBoundingClientRect();return Math.max(1,Math.min(4,Math.ceil((x-r.left)/r.width*4)))};
   const commit=()=>{if(!run||run.askFeel==null||!lv)return;const id=run.p.ex[run.askFeel].id;run.doc.feel=run.doc.feel||{};run.doc.feel[id]=FEEL4[lv-1][0];lsSave();
-    run.askFeel=null;SFX.land();buzz(12);const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true)};
+    run.askFeel=null;SFX.land();const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true)};
   el._show=show;el._commit=commit;
   ["touchstart","touchmove","touchend"].forEach(k=>el.addEventListener(k,e=>e.stopPropagation(),{passive:true}));
   el.addEventListener("pointerdown",e=>{clearTimeout(tm);drag=1;el.setPointerCapture(e.pointerId);show(at(e.clientX))});
@@ -147,17 +147,17 @@ function feelBind(el){if(!el)return;const bks=[...el.querySelectorAll(".fl-bks i
   el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
   el.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();show(Math.max(1,Math.min(4,(lv||0)+(e.key==="ArrowRight"?1:-1))))}else if(e.key==="Enter")commit()})}
 function tickSet(v){const a=run.sets[run.ex],ci=curSet();if(ci<0)return;if(!(+(v!=null?v:a[ci].v)>0)){dropRunSet(ci);return}a[ci].o=maxOrdOf(run.doc)+1;a[ci].d=true;if(v!=null)a[ci].v=v;if(!run.doc.st||a[ci].o===1)run.doc.st=Date.now();lsSave();if(typeof wxMark==="function")wxMark();
-  SFX.tick();if(Date.now()-tickBuzzed>300)buzz(18);
+  SFX.tick();
   const e=run.p.ex[run.ex];
   if(!a.every(x=>x.d))celebrate(1,0);
-  if(a.every(x=>x.d)){SFX.ex();buzz([20,40,30]);popper();celebrate(3,a.some(x=>+x.v>+(e.target||0))?1:0);
+  if(a.every(x=>x.d)){SFX.ex();popper();celebrate(3,a.some(x=>+x.v>+(e.target||0))?1:0);
     {const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true);return}}
   renderFocus(true)}
 /* a set can go: hold its chip (done or not), or bring its number down to 0, where the big button turns into ×.
    Nothing is ever kept at 0; a move left with no sets counts as skipped (the engine eases it next time) */
 function dropRunSet(i){const arr=run.sets[run.ex],x=arr[i];if(!x)return;
   if(x.o){const o=x.o;Object.values(run.doc.sets).forEach(a2=>a2.forEach(y=>{if(y.o>o)y.o--}))}
-  arr.splice(i,1);run.doc.edited=true;run.setsX=null;lsSave();SFX.tap();buzz([10,30,10]);
+  arr.splice(i,1);run.doc.edited=true;run.setsX=null;lsSave();SFX.off();
   if(!x.d&&arr.length&&arr.every(y=>y.d)){SFX.ex();const nx=run.sets.findIndex(y=>y.some(z=>!z.d));if(nx>=0)run.ex=nx}
   /* a move counts as done only with sets actually done. Every done set gone (logged by mistake), or no set left at all:
      the move is back among the ones still to do, with its planned sets if none is left, and without its feel */
@@ -183,7 +183,7 @@ function setMenu(ch,i){chipMenu(ch,[["reset",ICON.reset,T('重设这组','Reset 
     if(sm==="drop"){dropRunSet(i);return}
     const x=run.sets[run.ex][i],e0=run.p.ex[run.ex];if(!x)return;
     if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(a=>a.forEach(y=>{if(y.o>o)y.o--}))}
-    x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();buzz(8);renderFocus(true)})}
+    x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();renderFocus(true)})}
 /* a move's record held (each focus style binds its own records): a menu of three keys, start the move over (its
    planned sets and reps, every tick cleared), edit it (a new name, or another move in the same place), or drop it with its sets
    (at least one move stays). The hold is the care. The record isn't lifted: its style draws it in place */
@@ -210,27 +210,26 @@ function runMoves(ex,at){const doc=run.doc;doc.ex=ex;doc.edited=true;registerPla
   run.sets=run.p.ex.map(x=>doc.sets[x.id]||(doc.sets[x.id]=[]));run.ex=Math.max(0,Math.min(at,run.sets.length-1));run.setsX=null;run.cfPrev=null}
 function restartRunMove(k){const e=run.p.ex[k],doc=run.doc;if(!e)return;closeTicks(e.id);
   doc.sets[e.id]=Array.from({length:Math.max(1,+e.sets||1)},()=>({v:e.target,d:false}));if(doc.feel)delete doc.feel[e.id];doc.edited=true;
-  run.sets[k]=doc.sets[e.id];run.ex=k;run.stk="todo";run.setsX=null;lsSave();SFX.tap();buzz(8);renderFocus()}
+  run.sets[k]=doc.sets[e.id];run.ex=k;run.stk="todo";run.setsX=null;lsSave();SFX.tap();renderFocus()}
 function swapRunMove(k,mv){const old=run.p.ex[k];if(!old)return;const doc=run.doc,e=moveEntry(mv);closeTicks(old.id);
   delete doc.sets[old.id];if(doc.feel)delete doc.feel[old.id];doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}));
-  runMoves(run.p.ex.map((x,j)=>j===k?e:Object.assign({},x)),k);run.stk="todo";lsSave();SFX.land();buzz(12);renderFocus()}
+  runMoves(run.p.ex.map((x,j)=>j===k?e:Object.assign({},x)),k);run.stk="todo";lsSave();SFX.land();renderFocus()}
 function dropRunMove(k){if(!run||run.finished)return;const e=run.p.ex[k];if(!e)return;
-  if(run.p.ex.length<2){toast(T("至少留一个动作","Keep at least one move"));buzz([25,40,25]);return}
+  if(run.p.ex.length<2){toast(T("至少留一个动作","Keep at least one move"));buzz("no");return}
   const doc=run.doc;closeTicks(e.id);delete doc.sets[e.id];if(doc.feel)delete doc.feel[e.id];
   runMoves(run.p.ex.filter((x,j)=>j!==k).map(x=>Object.assign({},x)),run.ex>k?run.ex-1:run.ex);
   document.dispatchEvent(new CustomEvent("focusmovedrop",{detail:k}));
-  lsSave();SFX.tap();buzz([10,30,10]);renderFocus()}
+  lsSave();SFX.off();renderFocus()}
 /* a move has 15 sets at most (the + goes) */
 const SET_MAX=15;
 /* the moment the hold is full: the buzz and the look of the set done go out in the same frame, the bookkeeping
    (and the redraw, the celebration) right after, so the hand feels and sees the tick at once */
-let tickBuzzed=0;
 /* a set chip held: a little menu lifts out of it (reset the set, or drop it), as Superlist does for a list held */
 function setsHold(){document.querySelectorAll(".fs-track i[data-i]").forEach(ch=>holdBind(ch,()=>{run.held=Date.now();setMenu(ch,+ch.dataset.i)}))}
 /* a done set tapped: only a look. The chip pops and the big number shows that set's count for a moment, then the set
    being done comes back; nothing is undone (a hold opens the set's menu to reset or drop it) */
 let peekT=0;
-function peekSet(i,b){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.ex][i];if(!x||!x.d)return;SFX.tap();buzz(6);
+function peekSet(i,b){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.ex][i];if(!x||!x.d)return;SFX.tap();
   const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;if(b&&!RM)b.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:300,easing:"cubic-bezier(.22,1,.36,1)"});
   const v=document.getElementById("fVal");if(!v)return;if(v._v==null)v._v=v.textContent;clearTimeout(peekT);
   v.textContent=x.v;v.style.color="var(--muted)";v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop");
@@ -238,7 +237,7 @@ function peekSet(i,b){if(Date.now()-(run.held||0)<800)return;const x=run.sets[ru
 function finishRun(){run.finished=1;clearInterval(clockT);focusStop();const p=run.p,secs=Math.floor((Date.now()-run.t0)/1000);
   run.doc.done=true;run.doc.date=today();delete run.doc.sd;delete run.doc.st;lsSave();heroSid=null;heroI=null;planWatch(engPlanAll);
   let reps=0,sets=0,pu=0;run.sets.forEach((a,i)=>a.forEach(x=>{if(!x.d)return;sets++;if(p.ex[i].unit==="个")reps+=x.v;if(isMain(p.ex[i]))pu=Math.max(pu,x.v)}));
-  SFX.done();buzz([30,60,30,60,80]);
+  SFX.done();
   cannons();celebrate(10,1);
   run.pu=pu;const bal=coinTotal(),earn=bal-run.coins0;
   $("#focus").innerHTML='<div class="f-top"><span class="sp"></span><button class="mini" data-act="fclose" aria-label="'+T('关闭','Close')+'">'+ICON.x+'</button></div>'
@@ -249,7 +248,7 @@ function finishRun(){run.finished=1;clearInterval(clockT);focusStop();const p=ru
     +'<p class="f-hint">'+(firstOpen()?T('下一次：','Next: ')+LAB(firstOpen()):T('计划全部完成','Plan complete'))+'</p></div>'
     /* trained differently from last time: a key to keep today as a template to train from */
     +(typeof TPL!=="undefined"&&TPL.differs(run.sid)?TPL.keyHtml(run.sid,"f-x ftpl","ftpl"):'<span class="f-x"></span>')+'</div>';
-  const fb=$("#finBrief");finFit();fb.addEventListener("click",e=>{if(e.target.closest("[data-act]")||!fb.classList.contains("long"))return;fb.classList.toggle("open");finFit();buzz(6)});
+  const fb=$("#finBrief");finFit();fb.addEventListener("click",e=>{if(e.target.closest("[data-act]")||!fb.classList.contains("long"))return;fb.classList.toggle("open");finFit();SFX.tap()});
   finRise(earn)}
 /* the G earned rises from the foot of the screen, past the trophy, and fades away (the balance itself isn't shown here:
    a big one would crowd the screen) */
@@ -275,13 +274,13 @@ function focusAct(a,b,e){const K=focusKind();if(K.act&&K.act(a,b,e))return;
     else if(a==="feel"){const id=run.p.ex[run.askFeel].id;if(b.dataset.f){run.doc.feel=run.doc.feel||{};run.doc.feel[id]=b.dataset.f;lsSave()}
       run.askFeel=null;SFX.tap();const nx=run.sets.findIndex(x=>x.some(y=>!y.d));if(nx>=0)run.ex=nx;renderFocus(true)}
     else if(a==="tick")tickSet();
-    else if(a==="addset"){const arr=run.sets[run.ex],l=arr[arr.length-1];if(arr.length>=SET_MAX)return;arr.push({v:l?l.v:run.p.ex[run.ex].target,d:false});run.doc.edited=true;lsSave();run.askFeel=null;SFX.tap();buzz(8);renderFocus(true)}
+    else if(a==="addset"){const arr=run.sets[run.ex],l=arr[arr.length-1];if(arr.length>=SET_MAX)return;arr.push({v:l?l.v:run.p.ex[run.ex].target,d:false});run.doc.edited=true;lsSave();run.askFeel=null;SFX.tap();renderFocus(true)}
     else if(a==="fshare"){SFX.tap();finShare()}
     else if(a==="ftpl"){SFX.tap();TPL.saveFrom(run.sid,()=>{if(!b.isConnected)return;const w=document.createElement("span");w.innerHTML=TPL.differs(run.sid)?TPL.keyHtml(run.sid,"f-x ftpl","ftpl"):'<span class="f-x"></span>';b.replaceWith(w.firstChild)})}
     else if(a==="fmove"){SFX.tap();focusAddMove()}
     else if(a==="rsback")rsBack();
     else if(a==="fkg"){SFX.tap();focusKg()}
-    else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();buzz(8);renderFocus(true)}
+    else if(a==="cfswap"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){run.stk="todo";run.ex=L.todo[0]}else{run.stk="done";run.ex=cfLast(L.done)}run.cfIn=1;SFX.tap();renderFocus(true)}
 }
 /* save and leave (the door key on every kind of focus page, a held key like any other: data-hold); everything ticked
    is already saved */
@@ -296,8 +295,8 @@ function focusLeave(){if(!run)return;if(!run.finished&&run.sets.some(x=>x.some(y
 /* one the session already has (shown 「已有」): no second copy, a set is added to it and it comes to the front */
 function focusAddMove(){if(!run||run.finished||typeof movePick!=="function")return;const r=run;movePick(new Set(),mv=>{if(run!==r||run.finished)return;if(mv.have)focusMoreOf(mv.id);else focusPutMove(mv)},undefined,new Map(run.p.ex.map(e=>[e.id,e])))}
 function focusMoreOf(id){const i=run.p.ex.findIndex(e=>e.id===id);if(i<0)return;const arr=run.sets[i],l=arr[arr.length-1];
-  if(arr.length<SET_MAX)arr.push({v:l?l.v:run.p.ex[i].target,d:false});run.doc.edited=true;run.ex=i;run.stk="todo";run.askFeel=null;lsSave();SFX.land();buzz(12);renderFocus(true)}
+  if(arr.length<SET_MAX)arr.push({v:l?l.v:run.p.ex[i].target,d:false});run.doc.edited=true;run.ex=i;run.stk="todo";run.askFeel=null;lsSave();SFX.land();renderFocus(true)}
 function focusPutMove(mv){const e=moveEntry(mv),doc=run.doc;
   run.p.ex.forEach(x=>{doc.sets[x.id]=doc.sets[x.id]||[]});doc.sets[e.id]=Array.from({length:e.sets},()=>({v:e.target,d:false}));
   runMoves(run.p.ex.map(x=>Object.assign({},x)).concat([e]),run.p.ex.length);run.stk="todo";run.askFeel=null;
-  lsSave();SFX.land();buzz(12);renderFocus(true)}
+  lsSave();SFX.land();renderFocus(true)}

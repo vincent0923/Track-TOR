@@ -23,7 +23,7 @@ const KEYS=[
 function build(){const h=document.createElement("section");h.id="mfHome";h.setAttribute("aria-label","mFlow");
   h.innerHTML='<h1 class="mf-name">mFlow</h1><div class="mf-keys">'+KEYS.map((k,i)=>'<button type="button" class="mf-key" data-mf="'+i+'" aria-label="'+k[1]+'">'+MF_I[k[0]]+'</button>').join("")+'</div>';
   document.body.insertBefore(h,document.body.firstChild);
-  h.addEventListener("click",e=>{const b=e.target.closest("[data-mf]");if(!b)return;if(typeof buzz==="function")buzz(6);KEYS[+b.dataset.mf][2]()})}
+  h.addEventListener("click",e=>{const b=e.target.closest("[data-mf]");if(!b)return;SFX.tap();KEYS[+b.dataset.mf][2]()})}
 /* where the rain and snow are (the weather panel gets a row for it): only in the app (the page draws it, as in 薄gc), on
    the live wallpaper (Glass behind the home screen, the user's photo under it) or over every app. The page tells the
    app the place, the effect mode and the city; over every app the page draws nothing itself (the glass is already on it) */
@@ -47,7 +47,7 @@ function glRow(){const tabs=document.querySelector(".sheet .wxmode,.mask .wxmode
     +'<input type="file" accept="image/*" data-glf hidden>';
   tabs.after(box);
   box.addEventListener("click",async e=>{const o=e.target.closest("[data-gl]");if(o){const v=o.dataset.gl;try{localStorage.setItem(GL_K,v)}catch(err){}
-      box.querySelectorAll("[data-gl]").forEach(x=>x.classList.toggle("active",x===o));box.querySelector(".mf-wall").hidden=v!=="wall";if(typeof buzz==="function")buzz(6);
+      box.querySelectorAll("[data-gl]").forEach(x=>x.classList.toggle("active",x===o));box.querySelector(".mf-wall").hidden=v!=="wall";SFX.tap();
       if(typeof wxRefresh==="function")wxRefresh(false);const r=await glSend();
       if(v==="over"&&r&&r.overlay===false){toast(T("要允许 mFlow 显示在其他 App 上层，雨才能盖在所有 App 上","Allow mFlow to display over other apps so the rain can cover them"));const w=BW();if(w)w.overlayAsk()}
       if(v==="wall"){const w=BW();if(w)w.wallSet()}return}

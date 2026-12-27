@@ -110,13 +110,13 @@ function panel(){const t=tok(),last=+get(LAST)||0;
   const on=(sel,f)=>{const b=S.q(sel);if(b)b.addEventListener("click",f)};if(t)srcBind(S);
   const keep=()=>{["svid","svsec"].forEach(id=>{const i=S.q("#"+id);if(i){i.value=clean[id](i.value||"");put(id==="svid"?CID:SEC,i.value||null)}})};
   ["svid","svsec"].forEach(id=>{const i=S.q("#"+id);if(i)i.addEventListener("change",keep)});
-  on("[data-svweb]",()=>{buzz(8);const u="https://www.strava.com/settings/api";if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});
-  S.m.querySelectorAll("[data-cp]").forEach(b=>b.addEventListener("click",async()=>{buzz(8);(await clipCopy(b.dataset.cp))?okTick():toast(T("复制不了，请长按文字复制","Can't copy; long-press the text"))}));
+  on("[data-svweb]",()=>{SFX.tap();const u="https://www.strava.com/settings/api";if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});
+  S.m.querySelectorAll("[data-cp]").forEach(b=>b.addEventListener("click",async()=>{SFX.tap();(await clipCopy(b.dataset.cp))?okTick():toast(T("复制不了，请长按文字复制","Can't copy; long-press the text"))}));
   S.m.querySelectorAll("[data-paste]").forEach(b=>b.addEventListener("click",async()=>{const i=S.q("#"+b.dataset.paste);let v="";try{v=await clipRead()}catch(e){}
     v=clean[b.dataset.paste](String(v||""));if(!v){toast(T("剪贴板里没找到，先到 Strava 页面复制","Nothing usable on the clipboard; copy it on the Strava page first"));i.focus();return}
-    i.value=v;keep();buzz(10);toast(T("已粘贴","Pasted"))}));
+    i.value=v;keep();SFX.tap();toast(T("已粘贴","Pasted"))}));
   on("[data-svgo]",()=>{keep();connect()});paintWait();
-  on("[data-svicon]",async()=>{buzz(8);if(IN_APP){try{await window.Capacitor.Plugins.BgNative.saveImage({path:"icon-512.png",name:"bG-icon.png"});toast(T("图标存进相册了（薄g 文件夹）","The icon is in your photos (the 薄g album)"))}catch(e){toast(T("存不了，上传时选相册里任意一张图就行","Couldn't save it; any photo will do when uploading"))}return}
+  on("[data-svicon]",async()=>{SFX.tap();if(IN_APP){try{await window.Capacitor.Plugins.BgNative.saveImage({path:"icon-512.png",name:"bG-icon.png"});toast(T("图标存进相册了（薄g 文件夹）","The icon is in your photos (the 薄g album)"))}catch(e){toast(T("存不了，上传时选相册里任意一张图就行","Couldn't save it; any photo will do when uploading"))}return}
     const a=document.createElement("a");a.href="icon-512.png";a.download="bG-icon.png";document.body.appendChild(a);a.click();a.remove()});
   on("[data-svsync]",async e=>{const b=e.currentTarget;b.disabled=true;b.classList.add("spin");const m=await stravaSync();toast(m);refresh()});
   on("[data-svoff]",e=>holdDone(e.currentTarget,()=>{put(K,null);put(ACTS,null);put(LAST,null);

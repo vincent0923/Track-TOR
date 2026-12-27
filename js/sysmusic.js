@@ -83,7 +83,7 @@ async function sysPick(){await sysPlayers();const F=sysFav().map(sysApp).filter(
   const S=p1Sheet(T("用哪个播放器","Which player"),'<div class="setlist">'+list.map(p=>'<button class="opt" type="button" data-pk="'+esc(p.pkg)+'" aria-pressed="'+(p.pkg===cur)+'">'+(p.icon?'<img class="brand" alt="" src="'+p.icon+'">':SPI.note)+'<span class="sp">'+esc(p.app)+'</span>'+(p.pkg===cur?ICON.check:'')+'</button>').join("")
     +'<button class="opt" type="button" data-favs>'+ICON.sliders+'<span class="sp">'+T(F.length?"换常用播放器":"选三个常用播放器…",F.length?"Change favourite players":"Pick three favourite players…")+'</span>'+ICON.right+'</button></div>','<span></span>');
   S.q("[data-favs]").addEventListener("click",()=>{S.m.remove();p1Open("players")});
-  S.m.querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click",async()=>{const pk=b.dataset.pk;try{localStorage.setItem(sysPrefK,pk)}catch(e){}buzz(8);S.close();
+  S.m.querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click",async()=>{const pk=b.dataset.pk;try{localStorage.setItem(sysPrefK,pk)}catch(e){}SFX.tap();S.close();
     try{const n=await sysBM().now({pref:pk});sysApply(n.np&&n.np.pkg===pk?n.np:null)}catch(e){sysIdle()}spPaint();if(document.querySelector(".sheet.on .sp-full"))spPaintSheet();const h=document.querySelector(".sheet.on .sp-srch");if(h)h.innerHTML=srcMark(1)}))}
 /* Settings › Music › Favourite players: the three chosen on top, in their order, each with a grip on the left to drag it
    up or down (like the lyric servers); a tap takes one out. Under them a chevron opens the rest: the music and
@@ -105,12 +105,12 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
   const save=F=>{const raw=sysFavRaw(),hid=raw.indexOf(SYS_SP);if(hid>=0&&sysSkip(SYS_SP)&&!F.includes(SYS_SP))F.splice(Math.min(hid,F.length),0,SYS_SP);
     try{localStorage.setItem(sysFavK,JSON.stringify(F))}catch(e){}if(SP.sys){if(!SP.st||!SP.st.playing)sysIdle();spPaint()}};
   const moved=()=>flipMove(S.m,"[data-fv]","data-fv",draw);
-  const tick=k=>{if(sysSkip(k)){buzz([20,30,20]);return}let F=sysFav();if(F.includes(k))F=F.filter(x=>x!==k);else{if(F.length>=3){toast(T("最多三个，先去掉一个","Three at most; take one out first"));buzz([20,30,20]);return}F.push(k)
+  const tick=k=>{if(sysSkip(k)){buzz("no");return}let F=sysFav();if(F.includes(k))F=F.filter(x=>x!==k);else{if(F.length>=3){toast(T("最多三个，先去掉一个","Three at most; take one out first"));buzz("no");return}F.push(k)
       meta((SYS.all||[]).concat(every||[]).find(x=>x.pkg===k))}
-    save(F);buzz(8);moved()};
+    save(F);SFX.tap();moved()};
   /* an app from all apps: into the list for good, and among the three when there's room */
   const add=k=>{const p=(every||[]).find(x=>x.pkg===k);if(!p)return;meta(p);const A=sysAdded();if(!A.includes(k)){A.push(k);try{localStorage.setItem(sysAddK,JSON.stringify(A))}catch(e){}}
-    SYS.players=null;if(sysFav().length<3&&!sysFav().includes(k))tick(k);else{buzz(8);moved()}};
+    SYS.players=null;if(sysFav().length<3&&!sysFav().includes(k))tick(k);else{SFX.tap();moved()}};
   const others=()=>{const F=sysFav(),seen=new Set(F),out=[],put=p=>{if(p&&!seen.has(p.pkg)){seen.add(p.pkg);out.push(p)}};
     (SYS.all||[]).filter(p=>p.seen).sort((a,b)=>b.seen-a.seen).forEach(put);
     sysAdded().map(sysApp).forEach(put);
@@ -125,16 +125,16 @@ function sysFavPanel(){const bm=sysBM();if(!bm)return;let every=null,q="";
       /* one added by hand: hold it to take it back out of the list (and out of the three) */
       if(sysAdded().includes(b.dataset.fv)&&typeof holdBind==="function")holdBind(b,()=>{b._held=Date.now();const k=b.dataset.fv;
         try{localStorage.setItem(sysAddK,JSON.stringify(sysAdded().filter(x=>x!==k)));localStorage.setItem(sysFavK,JSON.stringify(sysFavRaw().filter(x=>x!==k)))}catch(e){}
-        SYS.players=null;buzz(18);moved();if(SP.sys){if(!SP.st||!SP.st.playing)sysIdle();spPaint()}})});
+        SYS.players=null;buzz("hold");moved();if(SP.sys){if(!SP.st||!SP.st.playing)sysIdle();spPaint()}})});
     const all=S.q("[data-alllist]");if(all){const shown=new Set(F.concat(L.map(p=>p.pkg))),k=q.trim().toLowerCase();
       all.innerHTML=(every||[]).filter(p=>!shown.has(p.pkg)&&(!k||String(p.app).toLowerCase().includes(k)||p.pkg.includes(k))).slice(0,k?60:30).map(p=>'<button class="opt" type="button" data-add="'+esc(p.pkg)+'">'+icon(p)+'<span class="sp">'+esc(p.app)+'</span>'+ICON.plus+'</button>').join("")||'<p class="muted">'+T("没有找到","Nothing found")+'</p>';
       all.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>add(b.dataset.add))}};
-  gripSort(S.q("[data-favtop]"),"data-fv",ids=>{save(ids);buzz(8)});
+  gripSort(S.q("[data-favtop]"),"data-fv",ids=>{save(ids);buzz("land")});
   /* the chevron: the rest opens and closes by growing, nothing jumps */
   const more=S.q("[data-favmore]"),restBox=S.q("[data-favrest]");
   const openRest=o=>{more.setAttribute("aria-expanded",o);growBox(restBox,()=>{restBox.hidden=!o})};
-  more.addEventListener("click",()=>{SFX.tap();buzz(6);const o=more.getAttribute("aria-expanded")!=="true";openRest(o);if(o)setTimeout(()=>{if(more.isConnected)more.scrollIntoView({block:"start",behavior:"smooth"})},300)});
-  S.q("[data-all]").addEventListener("click",async()=>{buzz(6);const box=S.q("[data-allbox]");
+  more.addEventListener("click",()=>{SFX.tap();const o=more.getAttribute("aria-expanded")!=="true";openRest(o);if(o)setTimeout(()=>{if(more.isConnected)more.scrollIntoView({block:"start",behavior:"smooth"})},300)});
+  S.q("[data-all]").addEventListener("click",async()=>{SFX.tap();const box=S.q("[data-allbox]");
     growBox(restBox,()=>{box.innerHTML='<i class="lyc-skel"></i><i class="lyc-skel"></i>'});
     try{every=(await bm.apps()).apps||[]}catch(e){every=[]}
     growBox(restBox,()=>{box.innerHTML='<p class="eyebrow" style="margin:6px 0 8px">'+T("添加别的 App","Add another app")+'</p><input data-sel data-allq placeholder="'+T("搜索 App，比如 潮汐","Search apps, e.g. Tide")+'" autocomplete="off"><div class="setlist" data-alllist style="margin-top:10px"></div>';

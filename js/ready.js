@@ -26,7 +26,7 @@ function readyStart(sid){const doc=state.sessions[sid];
       +'<button class="btn" type="button" data-ready="lite" aria-label="'+T('减量练','Train lighter')+'">'+LITE_ICON+'<span>'+T('减量','Lighter')+'</span></button>'
       +'<button class="btn ghost" type="button" data-ready="rest" aria-label="'+T('改日再练','Another day')+'">'+ICON.moon+'<span>'+T('改日','Rest')+'</span></button>'
     +'</div>');
-  document.querySelectorAll("#sheet [data-ready]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.ready;SFX.tap();buzz(6);closeSheet(true);
+  document.querySelectorAll("#sheet [data-ready]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.ready;SFX.tap();closeSheet(true);
     if(a==="rest")return;readyMark();if(a==="lite")readyLite(sid);startRun(sid)}))}
 /* the session's moves with 40% fewer sets (at least one each; stretching untouched), kept as its own plan */
 function readyLite(sid){const p=BYID[sid];if(!p)return;

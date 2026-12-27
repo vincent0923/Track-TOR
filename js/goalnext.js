@@ -36,7 +36,7 @@ function mail(){Object.values(seen).forEach(g=>{const r=L[g.k];if(!r||!g.hit||r.
 window.goalSeen=(g,hit)=>{seen[g.k]={k:g.k,n:g.n,cur:g.cur,start:g.start,tg:g.tg,u:g.u,raw:g.raw,hit};if(!hit)return;const r=L[g.k];
   if(!r||r.raw!==g.raw){L[g.k]={raw:g.raw};keep()}
   setTimeout(()=>{bank(g.k,+state.settings[keyOf(g.k)]||0,today());mail();if(waiting())later(1800)},0)};
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gnext],[data-gown],[data-gstay]");if(!b)return;const box=b.closest("[data-gk]"),k=box.dataset.gk,m=b.closest(".mask"),S=m&&m._gn,r=L[k]&&Object.assign({},L[k]);SFX.tap();buzz(6);
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-gnext],[data-gown],[data-gstay]");if(!b)return;const box=b.closest("[data-gk]"),k=box.dataset.gk,m=b.closest(".mask"),S=m&&m._gn,r=L[k]&&Object.assign({},L[k]);SFX.tap();
   if(b.hasAttribute("data-gown")){if(S)S.close();setTimeout(()=>p1Open("goals"),S?260:0);return}
   if(b.hasAttribute("data-gstay")){if(L[k]){L[k].ok=1;keep()}}else{state.settings[keyOf(k)]=+b.dataset.gnext;lsSave();renderAll()}
   if(S)S.close();else growBox(box.parentNode,()=>{box.outerHTML=nowRow(k,r&&r.raw)});okTick()});

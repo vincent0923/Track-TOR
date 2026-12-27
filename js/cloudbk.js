@@ -160,7 +160,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)cloudBackup
 window.cloudRows=()=>'<div class="card setgrp">'+["gd","fb"].map(k=>{const c=cfg()[k];return '<button class="opt" type="button" data-cloud="'+SV[k].to+'">'+SV[k].mark()+'<span class="sp">'+SV[k].name+'</span>'
   +(on(k)&&!c.err?'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>':'')+ICON.right+'</button>'}).join("")+'</div>';
 
-const web=u=>{buzz(8);if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")};
+const web=u=>{SFX.tap();if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")};
 const pf=(id,attrs,v)=>'<span class="pastef"><input id="'+id+'" data-sel autocomplete="off" spellcheck="false" '+attrs+' value="'+esc(v||"")+'"><button type="button" class="pastebtn" data-paste="'+id+'" aria-label="'+T("粘贴","Paste")+'">'+PASTE_ICON+'</button></span>';
 const when=t=>new Date(t).toLocaleString(LANG==="en"?"en":"zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
 const empty=()=>!Object.values(state.sessions||{}).some(s=>s&&s.done)&&!Object.keys(state.metrics||{}).length&&!Object.keys(state.diet||{}).length;
@@ -180,10 +180,10 @@ function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
   const askPin=fn=>{pinFor=fn;pinIn.value="";pinBox.hidden=false;pinIn.focus()};
   if(pinIn)pinIn.addEventListener("input",async()=>{pinIn.value=pinIn.value.replace(/\D/g,"").slice(0,6);if(pinIn.value.length<6||!pinFor)return;pinIn.blur();
     const f=pinIn.closest(".pastef");f.classList.add("ai-busy");const ok=await pinFor(pinIn.value);f.classList.remove("ai-busy");
-    if(ok){pinBox.hidden=true;pinFor=null}else{buzz([20,30,20]);f.classList.remove("hnudge");void f.offsetWidth;f.classList.add("hnudge");pinIn.value="";pinIn.focus()}});
+    if(ok){pinBox.hidden=true;pinFor=null}else{buzz("no");f.classList.remove("hnudge");void f.offsetWidth;f.classList.add("hnudge");pinIn.value="";pinIn.focus()}});
   const privOn=async pin=>{const all=cfg();all.priv={on:1};if(pin)all.priv.pin=pin;save(all);pv.setAttribute("aria-checked","true");pv.classList.add("busy");
     try{for(const x of ["gd","fb"])if(on(x))await privPut(x,true);SFX.tap();okTick()}catch(e){toast(T("备份没成功：","Backup failed: ")+(e&&e.message||e))}pv.classList.remove("busy");return true};
-  if(pv)pv.addEventListener("click",async()=>{buzz(8);if(pv.classList.contains("busy"))return;
+  if(pv)pv.addEventListener("click",async()=>{SFX.tap();if(pv.classList.contains("busy"))return;
     if(priv().on){pv.setAttribute("aria-checked","false");pinBox.hidden=true;await privOff();return}
     if(privNeedsPin(k)&&!priv().pin)askPin(privOn);else privOn()});
   /* turned on elsewhere with Firebase's code: here it still needs one of its own */
@@ -202,9 +202,9 @@ function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
     b.disabled=false;b.classList.remove("spin");
     if(list&&list.length){const row=S.q("[data-cbdates]"),fmt=d=>LANG==="en"?(+d.slice(4,6))+"/"+(+d.slice(6)):(+d.slice(4,6))+"月"+(+d.slice(6))+"日";
       row.innerHTML=list.map((it,i)=>'<button type="button" data-i="'+i+'" aria-label="'+d10(it.d)+'">'+fmt(it.d)+'</button>').join("");row.hidden=false;
-      row.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{buzz(6);pick(list[+x.dataset.i],x)}));pick(list[0],row.querySelector("button"));return}
+      row.querySelectorAll("button").forEach(x=>x.addEventListener("click",()=>{SFX.tap();pick(list[+x.dataset.i],x)}));pick(list[0],row.querySelector("button"));return}
     if(!j){if(!autoGet)toast(T("云端还没有备份","No backup in the cloud yet"));return}show(j)};
-  S.q("[data-cbget]").addEventListener("click",()=>{buzz(8);get()});
+  S.q("[data-cbget]").addEventListener("click",()=>{SFX.tap();get()});
   /* the archive in, then the locked sign-ins with it (asking for the code if this phone doesn't know it); with them back
      the app starts again so everything picks them up */
   const back=()=>{SFX.done();okTick();setTimeout(()=>location.reload(),900)};
@@ -218,7 +218,7 @@ function connected(k,autoGet){const s=SV[k],c=cfg()[k];let pending=null;
 /* in the app, Google Drive is one key: the phone's Google sign-in */
 function gSetup(){const s=SV.gd;const S=p1Sheet(s.name,'<div class="srchead">'+s.mark()+'<span class="sp"><b>'+s.name+'</b></span></div>'+srcKeys([["data-gsign",ICON.link,T("用 Google 登录","Sign in with Google"),1]]),'<span></span>',
     T("每天一份存档存进你 Google Drive 的「薄g 备份」文件夹，留最近 30 日。薄g 只能看到它自己存的这些文件。","One archive a day goes to the 「薄g 备份」 folder in your Google Drive, the latest 30 kept. bG can only see the files it saved there."));
-  const b=S.q("[data-gsign]");b.addEventListener("click",async()=>{if(b.classList.contains("spin"))return;buzz(8);b.classList.add("spin");const all=cfg();all.gd={oauth:1};save(all);
+  const b=S.q("[data-gsign]");b.addEventListener("click",async()=>{if(b.classList.contains("spin"))return;SFX.tap();b.classList.add("spin");const all=cfg();all.gd={oauth:1};save(all);
     try{await GD_OAUTH.ping(cfg().gd);const a2=cfg();a2.gd.ok=1;save(a2);SFX.done();if(typeof celebrate==="function")celebrate(6,1,T("连上了 Google Drive","Google Drive connected"));const fresh=empty();S.m.remove();connected("gd",fresh);if(!fresh)cloudBackup(true)}
     catch(e){const a2=cfg();delete a2.gd;save(a2);b.classList.remove("spin");toast(e&&e.message||String(e))}})}
 function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cfg();all.gd=c;save(all)}
@@ -237,9 +237,9 @@ function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cf
   const S=p1Sheet(s.name,body,'<span></span>',infoHtml(k==="fb"?"cloud.setup.fb":"cloud.setup"));
   const clean=id=>k==="gd"?s.clean:s.clean[id];
   S.m.querySelectorAll("[data-cbweb]").forEach(b=>b.addEventListener("click",()=>web(b.dataset.cbweb)));
-  const code=S.q("[data-cbcode]");if(code)code.addEventListener("click",async()=>{buzz(8);const ok=await clipCopy(SCRIPT(cfg().gd.key));if(ok){SFX.tap();okTick()}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
+  const code=S.q("[data-cbcode]");if(code)code.addEventListener("click",async()=>{SFX.tap();const ok=await clipCopy(SCRIPT(cfg().gd.key));if(ok){SFX.tap();okTick()}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
   const fbProj=()=>{const h=SV.fb.clean.cbu(S.q("#cbu").value||"").replace(/^https:\/\//,"").split(".")[0];return {db:h,proj:h.replace(/-default-rtdb$/,"")}};
-  const rc=S.q("[data-cbrules]");if(rc)rc.addEventListener("click",async()=>{buzz(8);if(await clipCopy(FB_RULES)){SFX.tap();okTick()}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
+  const rc=S.q("[data-cbrules]");if(rc)rc.addEventListener("click",async()=>{SFX.tap();if(await clipCopy(FB_RULES)){SFX.tap();okTick()}else toast(T("复制不了，请再试一次","Couldn't copy; try again"))});
   const rp=S.q("[data-cbrpage]");if(rp)rp.addEventListener("click",()=>{const p=fbProj();web(p.db?"https://console.firebase.google.com/project/"+p.proj+"/database/"+p.db+"/rules":"https://console.firebase.google.com/project/_/database")});
   let trying=false;
   const keep=()=>{const all=cfg(),c2=all[k]=all[k]||{};["cbu","cbp"].forEach(id=>{const i=S.q("#"+id);if(i){i.value=clean(id)(i.value||"");c2[id==="cbu"?"url":"pin"]=i.value||""}});if(k==="fb")delete c2.sec;save(all);return c2};
@@ -251,6 +251,6 @@ function setup(k,c){const s=SV[k];if(k==="gd"&&!c.key){c.key=rand();const all=cf
   const pin=S.q("#cbp");if(pin)pin.addEventListener("input",()=>{pin.value=clean("cbp")(pin.value);if(pin.value.length===6){pin.blur();tryIt()}});
   S.m.querySelectorAll("[data-paste]").forEach(b=>b.addEventListener("click",async()=>{const i=S.q("#"+b.dataset.paste);let v="";try{v=await clipRead()}catch(e){}
     v=clean(b.dataset.paste)(String(v||""));if(!v){toast(T("剪贴板里没找到，先到网页上复制","Nothing usable on the clipboard; copy it on the web page first"));i.focus();return}
-    i.value=v;buzz(10);tryIt()}))}
+    i.value=v;SFX.tap();tryIt()}))}
 p1Reg("gdrive",()=>panel("gd"));p1Reg("fbase",()=>panel("fb"));
 })();

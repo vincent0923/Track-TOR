@@ -23,9 +23,9 @@ const ARCH_IC={train:()=>ICON.dumbbell,body:()=>ICON.target,sleep:()=>ICON.moon,
 function archSwHtml(on,have){have=have||ARCH_CATS.map(c=>c[0]);return '<div class="setlist" data-expc>'+ARCH_CATS.filter(c=>have.includes(c[0])).map(([k,z,e])=>'<button class="opt" type="button" data-c="'+k+'" role="switch" aria-checked="'+on.includes(k)+'">'+ARCH_IC[k]()+'<span class="sp">'+T(z,e)+'</span><span class="sw" aria-hidden="true"></span></button>').join("")+'</div>'}
 /* store: remember the pick (the export's); at least one stays on */
 function archSwBind(box,cb,store){box.addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const on=b.getAttribute("aria-checked")!=="true";
-  if(!on&&box.querySelectorAll('[aria-checked="true"]').length<2){buzz(20);return}
+  if(!on&&box.querySelectorAll('[aria-checked="true"]').length<2){buzz("no");return}
   b.setAttribute("aria-checked",String(on));const a=[...box.querySelectorAll('[aria-checked="true"]')].map(x=>x.dataset.c);
-  if(store){try{localStorage.setItem(ARCH_CK,JSON.stringify(a))}catch(err){}}buzz(8);if(cb)cb(a)})}
+  if(store){try{localStorage.setItem(ARCH_CK,JSON.stringify(a))}catch(err){}}SFX.tap();if(cb)cb(a)})}
 /* which kinds an unpacked backup holds, and the same backup cut down to some kinds (it then imports as a partial one) */
 function bkKinds(j){const k=new Set(),P=j.part?new Set(j.part):null;
   if(Object.values(j.sessions||{}).some(s=>s&&s.date)||Object.keys(j.dayx||{}).length)k.add("train");

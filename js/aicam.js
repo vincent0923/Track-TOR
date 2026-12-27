@@ -124,17 +124,17 @@ function aiPick(cam,date,after){if(!aiReady()){toast(T("先设好 AI","Set up th
   const inp=document.createElement("input");inp.type="file";inp.accept="image/*";inp.hidden=true;if(cam)inp.capture="environment";
   document.body.appendChild(inp);setTimeout(()=>inp.remove(),600000);
   inp.addEventListener("change",()=>{inp.remove();const f=inp.files&&inp.files[0];if(!f)return;
-    aiQueuePhoto(f,date).catch(err=>{toast(err.message||String(err));buzz([20,30,20])});
-    if(typeof SFX!=="undefined")SFX.tap();buzz(10);if(after)after()});
+    aiQueuePhoto(f,date).catch(err=>{toast(err.message||String(err));buzz("no")});
+    if(typeof SFX!=="undefined")SFX.tap();if(after)after()});
   inp.click()}
 async function aiRunJob(j){if(AI_RUN.has(j.id))return;AI_RUN.add(j.id);aiMark();delete j.err;delete j.kind;aiJobPut(j);
   try{const r=await aiPhotoAsk(j.jpeg),items=aiFoods(r.txt);
     if(items.length){const d=state.diet[j.date]=state.diet[j.date]||{items:[]};d.items=(d.items||[]).concat(items);lsSave();if(typeof renderAll==="function")renderAll()}
     aiJobPut(Object.assign(j,{keep:false}));document.dispatchEvent(new CustomEvent("aidone",{detail:{date:j.date,items}}));aiCard(j,items,null,r.swapped);
-    if(typeof SFX!=="undefined")SFX.tick();buzz(16)}
+    if(typeof SFX!=="undefined")SFX.tick()}
   catch(e){j.err=e.message||String(e);j.kind=e.kind||"other";aiJobPut(j);
     if((j.kind==="busy"||j.kind==="net")&&(j.auto||0)<2){j.auto=(j.auto||0)+1;aiJobPut(j);setTimeout(()=>aiRunJob(j),60000)}
-    aiCard(j,null,e);buzz([20,30,20])}
+    aiCard(j,null,e);buzz("no")}
   finally{AI_RUN.delete(j.id);aiMark()}}
 /* what each kind of problem says: a picture, one plain sentence, and what the card offers (retry, or the AI set-up) */
 const AI_IC={
@@ -192,21 +192,21 @@ function aiPanel(){const c=aiCfg();let cur=c.prov||"qwen",run=0;
       if(k==="busy")q("#aiModels").innerHTML='<i class="ai-skel"></i><i class="ai-skel"></i><i class="ai-skel"></i>';q("[data-aioff]").hidden=!c.keys[cur]};
   /* the models that answered, as choices: the recommended one in bold, the one in use ticked */
   const list=q("#aiModels"),models=(ids)=>{const sel=c.models[cur];list.innerHTML=(ids||[]).map((id,i)=>'<button class="opt" type="button" role="radio" data-aim="'+esc(id)+'" aria-checked="'+(id===sel)+'"><span class="sp">'+(i?esc(id):'<b>'+esc(id)+'</b> <small class="muted">'+T("推荐","recommended")+'</small>')+'</span>'+(id===sel?ICON.check:'')+'</button>').join("")};
-  list.addEventListener("click",e=>{const b=e.target.closest("[data-aim]");if(!b)return;c.models[cur]=b.dataset.aim;c.prov=cur;aiSave(c);buzz(8);models(c.ok&&c.ok[cur])});
+  list.addEventListener("click",e=>{const b=e.target.closest("[data-aim]");if(!b)return;c.models[cur]=b.dataset.aim;c.prov=cur;aiSave(c);SFX.tap();models(c.ok&&c.ok[cur])});
   const paint=()=>{const p=AI_PROV.find(x=>x.id===cur);q("#aiProv").value=cur;q("#aiKey").value=c.keys[cur]||"";q("#aiBaseL").hidden=cur!=="custom";q("#aiBase").value=c.base||"";q("[data-aikey]").hidden=!p.key;
     say("");models(c.keys[cur]&&c.ok&&c.ok[cur]);state(c.keys[cur]&&c.models[cur]?"ok":"")};
   /* as soon as there's a key: check it and find the model, then keep both */
   const check=async()=>{const key=q("#aiKey").value.trim().replace(/^bearer\s+/i,"").replace(/\s+/g,""),base=q("#aiBase").value.trim();q("#aiKey").value=key;
     if(key.length<8||(cur==="custom"&&!/^https:\/\//.test(base)))return;const me=++run;say("");state("busy");
     try{const ok=await aiProbeModels(cur,key,cur==="custom"?base:null);if(me!==run)return;c.prov=cur;c.keys[cur]=key;if(!ok.includes(c.models[cur]))c.models[cur]=ok[0];if(cur==="custom")c.base=base;
-      c.ok=c.ok||{};c.ok[cur]=ok;aiSave(c);document.dispatchEvent(new Event("aichange"));state("ok");models(ok);buzz(12);if(typeof SFX!=="undefined")SFX.tick()}
-    catch(e){if(me!==run)return;state("");q("#aiModels").innerHTML="";say(aiSay(e)[1]);buzz([20,30,20])}};
+      c.ok=c.ok||{};c.ok[cur]=ok;aiSave(c);document.dispatchEvent(new Event("aichange"));state("ok");models(ok);if(typeof SFX!=="undefined")SFX.tick()}
+    catch(e){if(me!==run)return;state("");q("#aiModels").innerHTML="";say(aiSay(e)[1]);buzz("no")}};
   paint();q("#aiProv").addEventListener("change",e=>{cur=e.target.value;paint();if(c.keys[cur]&&!c.models[cur])check()});
-  q("[data-aikey]").addEventListener("click",()=>{const u=(AI_PROV.find(x=>x.id===cur)||{}).key;if(!u)return;buzz(8);if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});
-  q("[data-aipaste]").addEventListener("click",async()=>{let t="";try{t=await clipRead()}catch(e){q("#aiKey").focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"));return}if(t){q("#aiKey").value=t;buzz(8);check()}});
+  q("[data-aikey]").addEventListener("click",()=>{const u=(AI_PROV.find(x=>x.id===cur)||{}).key;if(!u)return;SFX.tap();if(IN_APP)window.Capacitor.Plugins.BgNative.open({url:u,browser:true});else window.open(u,"_blank")});
+  q("[data-aipaste]").addEventListener("click",async()=>{let t="";try{t=await clipRead()}catch(e){q("#aiKey").focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"));return}if(t){q("#aiKey").value=t;SFX.tap();check()}});
   let tm=0;q("#aiKey").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(check,900)});q("#aiBase").addEventListener("change",check);
   /* disconnect: this service's key and models are forgotten */
-  q("[data-aioff]").addEventListener("click",()=>{delete c.keys[cur];delete c.models[cur];if(c.ok)delete c.ok[cur];if(c.prov===cur)c.prov="";aiSave(c);run++;paint();q("#aiModels").innerHTML="";buzz([10,30,10]);document.dispatchEvent(new Event("aichange"))});
+  q("[data-aioff]").addEventListener("click",()=>{delete c.keys[cur];delete c.models[cur];if(c.ok)delete c.ok[cur];if(c.prov===cur)c.prov="";aiSave(c);run++;paint();q("#aiModels").innerHTML="";SFX.off();document.dispatchEvent(new Event("aichange"))});
   q("[data-ok]").addEventListener("click",()=>{if(c.keys[cur]&&c.models[cur]){c.prov=cur;aiSave(c)}S.close()})}
 if(window.p1Reg)p1Reg("ai",aiPanel);
 window.aiReady=aiReady;window.aiPhotoFoods=aiPhotoFoods;window.aiQueuePhoto=aiQueuePhoto;window.aiPanel=aiPanel;window.aiPick=aiPick;

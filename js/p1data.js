@@ -12,7 +12,7 @@ function waitKey(b,fn){if(!b)return Promise.resolve().then(fn);if(b.classList.co
   const wide=b.offsetWidth>72;b.classList.add("wait");b.classList.toggle("waitw",wide);if(getComputedStyle(b).position==="static")b.classList.add("waitrel");b.setAttribute("aria-busy","true");
   return Promise.resolve().then(fn).catch(e=>{console.error(e)}).finally(()=>{b.classList.remove("wait","waitw","waitrel");b.removeAttribute("aria-busy")})}
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".wait");if(w){e.stopImmediatePropagation();e.preventDefault()}},true);
-function okTick(){iconPop(typeof ICON!=="undefined"?ICON.check:"✓");if(typeof buzz==="function")buzz(10)}
+function okTick(){iconPop(typeof ICON!=="undefined"?ICON.check:"✓");if(typeof SFX!=="undefined")SFX.ok()}
 function toast(t){const el=document.getElementById("toast");if(!el)return;el.classList.remove("ok","leave");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2200)}
 /* v1.02a kept extras by date: move each day into the session done that day, else the latest one before it, else the
    next one (the same as js/train.js, so data opened here first is migrated, not dropped) */
@@ -102,21 +102,32 @@ const SND_VOL=[.4,1,1.8];
 let AC=null;const SND={},SOLO={};
 function sndLoad(...names){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
   names.forEach(n=>{if(!SND[n])SND[n]=fetch("snd/"+n+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>AC.decodeAudioData(b)).catch(()=>{SND[n]=null;return null})})}
-function sndPlay(n,vol,solo,vary){const F=FEEL.get("snd");if(!F.on||F.off.includes(sndKind(n)))return;vol=Math.min(1,(vol==null?1:vol)*SND_VOL[F.v]);vary=vary||.05;sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
+function sndPlay(n,vol,solo,vary,kind){const F=FEEL.get("snd");if(!F.on||F.off.includes(kind||sndKind(n)))return;vol=Math.min(1,(vol==null?1:vol)*SND_VOL[F.v]);vary=vary||.05;sndLoad(n);const t0=performance.now();if(!SND[n])return;if(AC.state!=="running")AC.resume().catch(()=>{});
   SND[n].then(b=>{if(!b||performance.now()-t0>250)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;s.playbackRate.value=1+(Math.random()-.5)*vary;g.gain.value=vol;s.connect(g).connect(AC.destination);
     if(solo){const o=SOLO[n];if(o){o.g.gain.setTargetAtTime(0,t,.004);o.s.stop(t+.03)}SOLO[n]={s,g}}s.start()})}
-/* what each action sounds like (the user's own pick, docs/DESIGN.md) */
-let tapN=0,tapAt=-1e9;
-const SFX={tick(){sndPlay("tick",.65)},          /* a set ticked: a metal ballpoint */
-  ex(){setTimeout(()=>sndPlay("ex",.85),130)},   /* a move done: a clip pushed home, just after the last tick */
-  done(){sndPlay("lever",.98)},                  /* the session done: a lever thrown */
-  /* a key: a torch's button; quiet in the click a switch has already sounded in, and once a click at most */
-  tap(){const t=performance.now();if(t-tapAt<60)return;tapAt=t;tapN^=1;sndPlay("tap"+(tapN+1),.26)},
-  sw(){tapAt=performance.now();sndPlay("detent",.55,1)},      /* a switch turned on or off: the toggle switch */
-  open(){sndPlay("open",.26)},back(){sndPlay("back",.24)},/* a page in: a page turned; a page out: a lighter's click */
-  up(){sndPlay("open",.17)},down(){sndPlay("back",.16)},  /* a panel rising and settling away: the same, softer */
-  detent(){sndPlay("detent",.21,1)},                      /* one notch of a number or the move dial: a toggle switch */
-  land(){sndPlay("lever",.46)}};                          /* put in place: the lever again, softer */
+/* one action, one sound and one buzz. What is asked for within the same few milliseconds is one action (a key that opens a
+   panel, a hold that also ticks a set): only the one that says the most (r) plays, and nothing that says less follows on its
+   heels. Steps (r 1) may run on, up to 28 a second */
+const oneOf=()=>{let q=null,at=-1e9,r0=0;const f=(r,fn)=>{if(q){if(r>q.r)q={r,fn};return}
+    const t=performance.now();if(r<=r0&&t-at<(r===1?35:90))return;q={r,fn};setTimeout(()=>{const x=q;q=null;at=performance.now();r0=x.r;x.fn()},8)};
+  f.since=()=>q?0:performance.now()-at;return f};
+const sndOne=oneOf(),hapOne=oneOf();
+/* every action's sound (the user's own pick, docs/DESIGN.md) and its buzz, side by side: call one of these, not both a
+   sound and a buzz. Going in and out of pages and panels never buzzes: the phone already does for its back gesture */
+let tapN=0;const SFX=(()=>{const a=(r,k,...p)=>{sndOne(r,()=>sndPlay(...p));if(k)buzz(k)};return {
+  detent(){a(1,"step","detent",.21,1)},                 /* one notch of a number, the move dial, the dock: a toggle switch */
+  flip(){a(2,"step","open",.13)},                       /* a card or a tab swiped over: a page turned, barely */
+  tap(){tapN^=1;a(3,"key","tap"+(tapN+1),.26)},          /* a key: a torch's button */
+  sw(){a(4,"key","detent",.55,1)},                      /* a switch turned on or off: the toggle switch, firmer */
+  off(){a(5,"key","back",.24,0,0,"key")},               /* something taken away: a lighter's click */
+  up(){a(6,"","open",.17)},down(){a(6,"","back",.16)},  /* a panel in and out: as a page, softer */
+  open(){a(7,"","open",.26)},back(){a(7,"","back",.24)},/* a page in: a page turned; a page out: a lighter's click */
+  land(){a(8,"land","lever",.46)},                      /* put in place, saved: a lever, softly */
+  tick(){a(9,"set","tick",.65)},                        /* a set ticked: a metal ballpoint */
+  ex(){buzz("done");setTimeout(()=>sndPlay("ex",.85),130)},/* a move done: a clip pushed home, just after the last tick */
+  done(){a(10,"done","lever",.98)},                     /* the session done: a lever thrown */
+  /* it worked: heard and felt only when the key that asked for it was a while ago */
+  ok(){if(Math.min(sndOne.since(),hapOne.since())>400)this.land()}}})();
 /* every switch and every segmented key sounds by itself, in one place, so a new one can't be left silent (capture: before
    its own handler, which may redraw it away) */
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const s=t.closest('[role="switch"]');
@@ -124,10 +135,13 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;cons
   if(t.closest(".seg button:not(:disabled):not([data-own]),.mode-tabs button:not(:disabled)"))SFX.tap()},true);
 /* ready before the first tap */
 addEventListener("load",()=>setTimeout(()=>sndLoad("tick","ex","lever","tap1","tap2","open","back","detent"),600));
-/* in the app, window.hap (js/app.js) plays the phone's own haptics; on the web it's the plain vibration */
-const hapKind=k=>Array.isArray(k)&&k[0]>10||k==="success"?"done":!Array.isArray(k)&&k>=18?"hold":!Array.isArray(k)&&k<=6?"step":"key";
-const buzz=ms=>{try{const F=FEEL.get("hap");if(!F.on||F.off.includes(hapKind(ms)))return;if(typeof window.hap==="function"&&window.hap(ms,F.v))return;
-  const f=[.6,1,1.7][F.v],k=x=>Math.round(x*f);navigator.vibrate&&navigator.vibrate(Array.isArray(ms)?ms.map((x,i)=>i%2?x:k(x)):typeof ms==="number"?k(ms):ms)}catch(e){}};
+/* buzz(what): step a notch, key a key, land put in place, hold a long press reached, set a set ticked, done a move or the
+   session done, no it can't be done. In the app window.hap (js/app.js) plays it on the phone's own motor; on the web it's
+   the plain vibration */
+const HAP={step:[1,"step",5],key:[2,"key",10],no:[3,"key",[14,50,14]],land:[4,"key",14],hold:[5,"hold",20],set:[6,"done",20],done:[7,"done",[16,60,28]]};
+const buzz=what=>{const h=HAP[what];if(!h)return;try{const F=FEEL.get("hap");if(!F.on||F.off.includes(h[1]))return;
+  hapOne(h[0],()=>{try{if(typeof window.hap==="function"&&window.hap(what,F.v))return;
+    const f=[.6,1,1.7][F.v],k=x=>Math.round(x*f);navigator.vibrate&&navigator.vibrate(Array.isArray(h[2])?h[2].map((x,i)=>i%2?x:k(x)):k(h[2]))}catch(e){}})}catch(e){}};
 
 
 /* ---------- records, celebrations ---------- */

@@ -39,7 +39,7 @@ async function spCallback(url){const q=new URLSearchParams(url?(url.split("?")[1
     document.body.appendChild(a);setTimeout(()=>{location.href=to},60);return}
   let saved=null;try{saved=JSON.parse(localStorage.getItem(SP_K+"-v")||"null")}catch(e){}
   if(!url)history.replaceState(null,"",spRedirect());if(!code||!saved||q.get("state")!==saved.state)return;
-  try{await spToken({grant_type:"authorization_code",code,redirect_uri:spRedirect(),code_verifier:saved.v});spSetMode("on");localStorage.removeItem(SP_K+"-v");buzz(12);if(typeof advDone==="function")advDone("spotify");spStart()}
+  try{await spToken({grant_type:"authorization_code",code,redirect_uri:spRedirect(),code_verifier:saved.v});spSetMode("on");localStorage.removeItem(SP_K+"-v");buzz("land");if(typeof advDone==="function")advDone("spotify");spStart()}
   catch(e){toast(T("连接 Spotify 失败","Couldn't connect Spotify"))}}
 async function spAuth(){spLoad();if(!SP.tok)return null;if(Date.now()>SP.tok.x){try{await spToken({grant_type:"refresh_token",refresh_token:SP.tok.r})}catch(e){SP.tok=null;spSave();return null}}return SP.tok.a}
 async function spApi(path,method,body){const a=await spAuth();if(!a)throw new Error("auth");
@@ -89,7 +89,7 @@ async function spPhoneWait(){for(let i=0;i<(IN_APP?12:5);i++){const ph=await spP
    every song it passed) */
 const SP_SKIP_MS=700;
 function spSkipLocked(){return Date.now()-(spCmd.at||0)<SP_SKIP_MS}
-async function spCmd(kind,back,force){if(/^(next|prev)$/.test(kind)&&!force){if(spSkipLocked())return;spCmd.at=Date.now()}const s=SP.st;buzz(8);spwWake();if(typeof SFX!=="undefined")SFX.tap();
+async function spCmd(kind,back,force){if(/^(next|prev)$/.test(kind)&&!force){if(spSkipLocked())return;spCmd.at=Date.now()}const s=SP.st;SFX.tap();spwWake();if(typeof SFX!=="undefined")SFX.tap();
   if(SP.sys){sysCmd(kind);return}
   if(SP.free){if(kind==='shuf'||kind==='rep')return;frCmd(kind);return}if(kind==='chprev'||kind==='chnext')return;
   if(kind==="shuf"||kind==="rep"){if(!s)return;if(kind==="shuf"){if(s.smart){s.smart=false;s.shuf=true}s.shuf=!s.shuf;try{localStorage.setItem(SP_K+"-shuf",s.shuf?"1":"0")}catch(e){}}else s.rep={off:"context",context:"track",track:"off"}[s.rep||"off"];
@@ -248,8 +248,8 @@ function frGrid(f){const old=f.querySelector(".sp-grid"),top=old?old.scrollTop:-
   const g=f.querySelector(".sp-grid"),edge=()=>{g.classList.toggle("up",g.scrollTop>4);g.classList.toggle("dn",g.scrollTop+g.clientHeight<g.scrollHeight-4)};
   /* a re-draw after a pick keeps the place; a fresh open starts at the top, so the stations always show first */
   if(top>0)g.scrollTop=top;edge();g.addEventListener("scroll",edge,{passive:true});
-  f.querySelectorAll("[data-fi]").forEach(b=>b.addEventListener("click",()=>{buzz(10);frPlay(FR_CH[+b.dataset.fi]);frGrid(f)}));
-  f.querySelector("[data-spback]").addEventListener("click",()=>{buzz(6);spPaintSheet()})}
+  f.querySelectorAll("[data-fi]").forEach(b=>b.addEventListener("click",()=>{SFX.tap();frPlay(FR_CH[+b.dataset.fi]);frGrid(f)}));
+  f.querySelector("[data-spback]").addEventListener("click",()=>{SFX.tap();spPaintSheet()})}
 
 /* ---------- the capsule above the dock ---------- */
 const SPI={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
@@ -315,7 +315,7 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
     let hT=0;const hEnd=()=>{clearTimeout(hT);hT=0;const f=el.querySelector(".mp-hold>i");if(f){f.style.transition="transform .2s ease-out";f.style.transform="translateX(-101%)"}};
     el.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-sp="next"]');if(!b||!SP.free)return;const f=el.querySelector(".mp-hold>i");if(!f)return;
       f.style.transition="none";f.style.transform="translateX(-101%)";void f.offsetWidth;f.style.transition="transform .5s linear";f.style.transform="translateX(0)";
-      hT=setTimeout(()=>{hT=0;SP.chHeld=holdAt=Date.now();buzz(18);SFX.tap();spCmd("chnext");f.style.transition="opacity .3s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},320)},HOLD_MS)});
+      hT=setTimeout(()=>{hT=0;SP.chHeld=holdAt=Date.now();buzz("hold");SFX.tap();spCmd("chnext");f.style.transition="opacity .3s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},320)},HOLD_MS)});
     ["pointerup","pointercancel","pointerleave"].forEach(k=>el.addEventListener(k,()=>{if(hT)hEnd()}));
     /* a sideways swipe on the bar changes the song: right for the next, left for the previous (like turning a page forward) */
     let x0=null,y0=0,dx=0,ex=0;const sp=Motion.speed(),back=v=>{const x=ex;ex=0;el.style.transition="";el.style.translate="";if(!x||Motion.calm()||!el.animate)return;const m=Motion.ease(-x,v);el.animate([{translate:x+"px 0"},{translate:"0 0"}],m)};
@@ -348,7 +348,7 @@ const SPLIT_MQ=matchMedia("(min-width:600px) and (min-height:480px)");
 function splitSet(){document.documentElement.classList.toggle("split",SPLIT_MQ.matches);fsidePaint()}
 function fsidePaint(){let el=document.getElementById("fside");if(!SPLIT_MQ.matches||!document.body.classList.contains("has-mini")){if(el)el.remove();return}
   if(!el){el=document.createElement("div");el.id="fside";el.className="fside";document.body.appendChild(el);
-    el.addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(b){if(/^(next|prev)$/.test(b.dataset.sp)&&spSkipLocked())return;spCmd(b.dataset.sp);SFX.tap();buzz(6)}})}
+    el.addEventListener("click",e=>{const b=e.target.closest("[data-sp]");if(b){if(/^(next|prev)$/.test(b.dataset.sp)&&spSkipLocked())return;spCmd(b.dataset.sp);SFX.tap()}})}
   const s=SP.st||{},last=!s.title&&spLast(),
     h='<div class="sp-full">'+spArt(s,"sp-art"+(s.playing?" on":""))+'<div class="sp-meta"><b>'+esc(s.title||(SP.free?frLast().name:last?last.name:T("没在播放","Nothing playing")))+'</b><span class="muted">'+esc(s.artist||"")+'</span></div>'
     +'<div class="sp-prog"><i></i></div><div class="sp-time n muted"><span></span><span></span></div>'
@@ -509,7 +509,7 @@ function lyrLoad(s,key){if(!LY.cache.get(key)){const pk=lyPicks()[key];if(pk&&Ar
 function lySide(){try{return localStorage.getItem(PK+"lyside")==="1"?1:0}catch(e){return 0}}
 function lySideSet(v){try{localStorage.setItem(PK+"lyside",v?"1":"")}catch(e){}if(LS_SUB.el)LS_SUB.el.classList.toggle("right",!!v);if(window.wLySide)wLySide(v)}
 var LS_SUB={on:(()=>{try{return localStorage.getItem(PK+"lysub")==="1"}catch(e){return false}})(),y:(()=>{try{return +localStorage.getItem(PK+"lysuby")||.935}catch(e){return .935}})(),el:null,t:0,at:-2,key:""};
-function lySubToggle(){LS_SUB.on=!LS_SUB.on;try{localStorage.setItem(PK+"lysub",LS_SUB.on?"1":"")}catch(e){}SFX.tap();buzz(6);const m=document.getElementById("mini");if(m)m._h="";spPaint();lySub()}
+function lySubToggle(){LS_SUB.on=!LS_SUB.on;try{localStorage.setItem(PK+"lysub",LS_SUB.on?"1":"")}catch(e){}SFX.tap();const m=document.getElementById("mini");if(m)m._h="";spPaint();lySub()}
 /* in the App with "display over other apps" allowed, the lyrics over other apps show inside the App too (one window,
    js/widget.js wLyOwn): the page's own subtitles only where that can't be */
 function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini")&&!(window.wLyOwn&&wLyOwn());clearInterval(LS_SUB.t);
@@ -519,10 +519,10 @@ function lySub(){const want=LS_SUB.on&&!!document.getElementById("mini")&&!(wind
     el.style.top=(LS_SUB.y*100)+"dvh";el.classList.toggle("right",!!lySide());LS_SUB.at=-2;LS_SUB.key="";
     /* the grip sits on the screen's edge, as over other apps: up and down moves the lyrics, across to the other half of the screen moves it to that edge */
     const g=el.querySelector(".ls-grip");let dy=0,x0=0;
-    g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);dy=e.clientY-el.getBoundingClientRect().top-el.offsetHeight/2;x0=e.clientX;el.classList.add("drag");buzz(6)});
+    g.addEventListener("pointerdown",e=>{g.setPointerCapture(e.pointerId);dy=e.clientY-el.getBoundingClientRect().top-el.offsetHeight/2;x0=e.clientX;el.classList.add("drag");buzz("hold")});
     g.addEventListener("pointermove",e=>{if(!el.classList.contains("drag"))return;const y=Math.max(.08,Math.min(.95,(e.clientY-dy)/innerHeight));LS_SUB.y=y;el.style.top=(y*100)+"dvh"});
     const up=e=>{if(!el.classList.contains("drag"))return;el.classList.remove("drag");try{localStorage.setItem(PK+"lysuby",LS_SUB.y.toFixed(3))}catch(err){}
-      const to=e&&e.clientX>innerWidth/2?1:0;if(e&&Math.abs(e.clientX-x0)>48&&to!==lySide()){lySideSet(to);buzz(8)}};
+      const to=e&&e.clientX>innerWidth/2?1:0;if(e&&Math.abs(e.clientX-x0)>48&&to!==lySide()){lySideSet(to);buzz("land")}};
     g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up)}
   LS_SUB.t=setInterval(lySubTick,250);lySubTick()}
 function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||""),cur=el.querySelector(".ls-cur"),nx=el.querySelector(".ls-nx");
@@ -557,7 +557,7 @@ function lyrPaint(){const w=document.querySelector(".sheet.on .sp-wrap");if(!w)r
   const box=w.querySelector(".sp-lyr"),s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");
   /* a tap on a timed line jumps the song there */
   if(!box._seek){box._seek=1;box.addEventListener("click",e=>{const p=e.target.closest(".ly-in p");if(!p)return;const r=LY.cache.get(LY.key);if(!r||!r.sync)return;
-    const i=[...box.querySelectorAll(".ly-in p")].indexOf(p),l=r.lines[i];if(l&&spSeek(l.t)){SFX.tap();buzz(6)}})}
+    const i=[...box.querySelectorAll(".ly-in p")].indexOf(p),l=r.lines[i];if(l&&spSeek(l.t)){SFX.tap()}})}
   const show=r=>{if(LY.key===key&&box.dataset.k===key)return;LY.key=key;LY.at=-1;box.dataset.k=key;box.classList.toggle("sync",!!(r&&r.sync));
     box.innerHTML=r===undefined?'<p class="ly-msg ly-wait" aria-label="'+T('正在找歌词','Finding lyrics')+'"><i></i><i></i><i></i></p>':!r||!r.lines.length?'<p class="ly-msg muted"><span class="ls-none" role="img" aria-label="'+(r&&r.inst?T('纯音乐','Instrumental'):T('没找到这首歌的歌词','No lyrics found for this song'))+'">'+(r&&r.inst?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>'))+'</span></p>'
       :'<div class="ly-in">'+r.lines.map(l=>l.w?'<p>'+esc(l.w)+'</p>':'<p class="gap"></p>').join("")+'</div>';box.scrollTop=0};
@@ -582,10 +582,10 @@ function spPaintSheet(){const f=document.querySelector(".sheet.on .sp-full");if(
   {const lb0=f.querySelector("[data-lyr]");if(typeof holdBind==="function")holdBind(lb0,()=>{LY.held=Date.now();lyrSrcOpen()})}
   {const pr=f.querySelector(".sp-prog");if(pr&&spCanSeek()){pr.classList.add("seek");let drag=0;
     const at=x=>{const r=pr.getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/r.width))},show=v=>{f.style.setProperty("--p",v);const t=f.querySelectorAll(".sp-time span");if(t.length===2){const ms=v*SP.st.dur;t[0].textContent=spFmt(ms);t[1].textContent="-"+spFmt(SP.st.dur-ms)}};
-    pr.addEventListener("pointerdown",e=>{drag=1;pr.setPointerCapture(e.pointerId);pr.classList.add("drag");show(at(e.clientX));buzz(6)});
+    pr.addEventListener("pointerdown",e=>{drag=1;pr.setPointerCapture(e.pointerId);pr.classList.add("drag");show(at(e.clientX));buzz("step")});
     pr.addEventListener("pointermove",e=>{if(drag)show(at(e.clientX))});
     const up=e=>{if(!drag)return;drag=0;pr.classList.remove("drag");spSeek(at(e.clientX)*SP.st.dur);SFX.tap()};pr.addEventListener("pointerup",up);pr.addEventListener("pointercancel",()=>{drag=0;pr.classList.remove("drag");spTick()})}}
-  f.querySelector("[data-lyr]").addEventListener("click",e=>{if(Date.now()-(LY.held||0)<700)return;const lb=e.currentTarget;LY.on=!LY.on;try{localStorage.setItem(PK+"lyr",LY.on?"1":"")}catch(err){}lb.classList.toggle("on",LY.on);lb.setAttribute("aria-pressed",LY.on);SFX.tap();buzz(6);lyrPaint()});
+  f.querySelector("[data-lyr]").addEventListener("click",e=>{if(Date.now()-(LY.held||0)<700)return;const lb=e.currentTarget;LY.on=!LY.on;try{localStorage.setItem(PK+"lyr",LY.on?"1":"")}catch(err){}lb.classList.toggle("on",LY.on);lb.setAttribute("aria-pressed",LY.on);SFX.tap();lyrPaint()});
   f.querySelector(".sp-vol input").addEventListener("input",e=>spVol(+e.target.value));f.querySelector("[data-sppl]").addEventListener("click",spPlView);spTick()}
 /* ---------- playlists: the user's own and followed ones; tap one to play it from the start (or shuffled) ---------- */
 const SP_DEMO_PL=[["晨练","Morning push"],["引体专用","Pull-up power"],["慢跑","Easy run"],["拉伸放松","Stretch & cool down"],["老歌","Oldies"],["专注","Focus"]].map(([z,e],i)=>({name:T(z,e),uri:"demo:"+i,n:[24,41,58,17,93,30][i],art:"",hue:[12,220,150,280,40,190][i]}));
@@ -634,11 +634,11 @@ async function spRank(list){if(SP.demo||SP.ranked||!SP.rec||!SP.rec.length)retur
   const keep={};list.forEach(p=>{if(cache[p.uri])keep[p.uri]=cache[p.uri]});try{localStorage.setItem(SPT_K,JSON.stringify(keep))}catch(e){}
   list.sort((a,b)=>b.hit-a.hit||b.at-a.at||a.k-b.k);SP.ranked=true;return true}
 /* playlists as a grid of big covers (easy to hit mid-workout) */
-async function spPlView(){const f=document.querySelector(".sheet.on .sp-full");if(!f)return;buzz(6);SP.view="pl";if(SP.free){frGrid(f);return}if(SP.sys)return;spLoad();
+async function spPlView(){const f=document.querySelector(".sheet.on .sp-full");if(!f)return;SFX.tap();SP.view="pl";if(SP.free){frGrid(f);return}if(SP.sys)return;spLoad();
   /* one row along the bottom: the Spotify icon (tap opens the app, hold re-ranks) on the left, back to the player on the right */
   const head='';
   const foot='<div class="sp-plf"><a class="sp-pill" href="spotify:" data-spapp aria-label="'+T('打开 Spotify','Open Spotify')+'">'+BRAND.sp+'</a><button class="circ sp-x" type="button" data-spback aria-label="'+T('返回播放器','Back to the player')+'">'+ICON.x+'</button></div>';
-  const bind=()=>{f.querySelector("[data-spback]").addEventListener("click",()=>{buzz(6);spPaintSheet()});
+  const bind=()=>{f.querySelector("[data-spback]").addEventListener("click",()=>{SFX.tap();spPaintSheet()});
     const ap=f.querySelector("[data-spapp]");let held=0;if(ap&&typeof holdOpen==="function"){holdOpen(ap,()=>{held=Date.now();if(!SP.demo)spReset()});ap.addEventListener("click",e=>{if(Date.now()-held<1500)e.preventDefault()})}
 };
   const reconnect=()=>{
@@ -652,7 +652,7 @@ async function spPlView(){const f=document.querySelector(".sheet.on .sp-full");i
   box.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>spPlayList(list[+b.dataset.i])))};
   draw();spRank(list).then(ch=>{if(ch)draw()}).catch(()=>{})}
 function spLast(){try{return JSON.parse(localStorage.getItem(SP_K+"-last")||"null")}catch(e){return null}}
-async function spPlayList(p,back){buzz(10);spwWake();if(typeof SFX!=="undefined")SFX.tap();
+async function spPlayList(p,back){SFX.tap();spwWake();if(typeof SFX!=="undefined")SFX.tap();
   if(SP.demo){const s=SP.st;s.shuf=spShuf();Object.assign(s,{title:p.name+T(" · 第 1 首"," · track 1"),artist:T("薄g · 预览","bG · preview"),pos:0,playing:true,ctx:p.uri});SP.at=Date.now();spPaint();return}
   try{localStorage.setItem(SP_K+"-last",JSON.stringify({name:p.name,uri:p.uri}));const pl=JSON.parse(localStorage.getItem(SP_K+"-played")||"{}");pl[p.uri]=Date.now();localStorage.setItem(SP_K+"-played",JSON.stringify(pl))}catch(e){}
   const body={context_uri:p.uri};
@@ -690,20 +690,20 @@ function openMusic(){const mode=spMode(),con=!!SP.tok,cid=spCid();let tab=mode==
   const show=()=>{S.m.querySelectorAll("[data-msrc]").forEach(x=>x.setAttribute("aria-checked",String(x.dataset.msrc===tab)));S.m.querySelectorAll("[data-pane]").forEach(x=>x.hidden=x.dataset.pane!==tab)};show();
   const inp=S.q("#spcid")||document.createElement("input"),save=()=>{const v=inp.value.replace(/[^A-Za-z0-9]/g,"").slice(0,64);inp.value=v;try{v?localStorage.setItem(SPC_K,v):localStorage.removeItem(SPC_K)}catch(e){}};
   inp.addEventListener("change",save);inp.addEventListener("focus",()=>setTimeout(()=>inp.select(),0));
-  if(S.q("[data-sppaste]"))S.q("[data-sppaste]").addEventListener("click",async()=>{try{inp.value=await clipRead();save();buzz(10)}catch(e){inp.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"))}});
+  if(S.q("[data-sppaste]"))S.q("[data-sppaste]").addEventListener("click",async()=>{try{inp.value=await clipRead();save();SFX.tap()}catch(e){inp.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"))}});
   const c=S.q("[data-spc]");if(c)c.addEventListener("click",()=>{save();if(!spCid()){toast(T("先填 Client ID","Fill in the Client ID first"));inp.focus();return}if(spMode()==="demo"){spSetMode("");spStop()}spConnect()});
-  const x=S.q("[data-spx]");if(x)holdBind(x,()=>{if(!SP.tok)return;SP.tok=null;spSave();spSetMode("");spStop();spwStop();buzz(18);S.close()});
+  const x=S.q("[data-spx]");if(x)holdBind(x,()=>{if(!SP.tok)return;SP.tok=null;spSave();spSetMode("");spStop();spwStop();buzz("hold");S.close()});
   S.q("[data-frpick]").addEventListener("click",()=>{closeSheet(true);spOpen();spPlView()});
   /* the song as a notification: the phone may ask first; back from its page the switch says what came of it */
   const nb=S.q("[data-note]");if(nb){const set=()=>{if(nb.isConnected)nb.setAttribute("aria-checked",String(wNote.on()))};
-    nb.addEventListener("click",async()=>{buzz(8);if(typeof SFX!=="undefined")SFX.tap();const on=nb.getAttribute("aria-checked")!=="true";nb.setAttribute("aria-checked",String(on));
+    nb.addEventListener("click",async()=>{if(typeof SFX!=="undefined")SFX.tap();const on=nb.getAttribute("aria-checked")!=="true";nb.setAttribute("aria-checked",String(on));
       try{const r=await wNote.set(on);if(on&&!r.on)toast(r.need==="see"?T("还要允许薄g读取正在播放","bG also needs to see what's playing"):T("还要允许薄g发通知","bG also needs to be allowed notifications"))}catch(e){}set()});
     const back=()=>{if(!nb.isConnected){document.removeEventListener("visibilitychange",back);return}if(!document.hidden)setTimeout(set,900)};document.addEventListener("visibilitychange",back)}
   /* the phone player: the permission row shows only while it's missing */
   const sg=S.q("[data-sysgrant]");if(sg&&typeof sysBM==="function"&&sysBM()){sysBM().status().then(r=>{const w=S.q("[data-sysgrantw]");if(w)w.hidden=!!r.granted}).catch(()=>{});
     sg.addEventListener("click",()=>sysBM().grant())}
   /* off, the phone player and free radio take effect at once; Spotify only once it is connected */
-  S.m.querySelectorAll("[data-msrc]").forEach(b=>b.addEventListener("click",()=>{if(tab===b.dataset.msrc)return;tab=b.dataset.msrc;buzz(6);if(typeof SFX!=="undefined")SFX.tap();show();
+  S.m.querySelectorAll("[data-msrc]").forEach(b=>b.addEventListener("click",()=>{if(tab===b.dataset.msrc)return;tab=b.dataset.msrc;if(typeof SFX!=="undefined")SFX.tap();show();
     if(tab==="on"){if(SP.tok&&spMode()!=="on"){spSetMode("on");spStart()}return}
     if(spMode()!==tab){spSetMode(tab);spStart()}}));
 }
@@ -751,34 +751,34 @@ function lyrSrcPanel(){const on=new Set(lySrcOn());
     +esc([(c.artists||[]).map(a=>a.name).filter(Boolean).join(" / ")||T("歌手不详","Unknown artist"),c.duration?spFmt(c.duration):"",nm(c.src)].filter(Boolean).join(" · "))+'</small></span>'+(on?'<span class="lyok" aria-label="'+T("在用","In use")+'">'+ICON.check+'</span>':'')+'</button>'};
   const list=S.m.querySelector(".lylist");lyDrag(list);
   S.m.addEventListener("click",e=>{if(e.target.closest(".lygrip"))return;const sd=e.target.closest("[data-lyside]");
-    if(sd){const v=+sd.dataset.lyside;S.m.querySelectorAll("[data-lyside]").forEach(x=>x.setAttribute("aria-pressed",x===sd));if(v!==lySide()){lySideSet(v);SFX.tap();buzz(6)}return}
+    if(sd){const v=+sd.dataset.lyside;S.m.querySelectorAll("[data-lyside]").forEach(x=>x.setAttribute("aria-pressed",x===sd));if(v!==lySide()){lySideSet(v);SFX.tap()}return}
     const b=e.target.closest("[data-lys]");
-    if(b){const id=b.dataset.lys;if(on.has(id))on.delete(id);else on.add(id);if(!on.size){on.add(id);toast(T("至少留一个","Keep at least one"));buzz([20,30,20]);return}
-      try{localStorage.setItem(LY_SRC_K,JSON.stringify([...on]))}catch(err){}b.setAttribute("aria-checked",on.has(id));buzz(8);[...LY.cache.keys()].forEach(k=>{if(LY.cache.get(k)===null)LY.cache.delete(k)});return}
+    if(b){const id=b.dataset.lys;if(on.has(id))on.delete(id);else on.add(id);if(!on.size){on.add(id);toast(T("至少留一个","Keep at least one"));buzz("no");return}
+      try{localStorage.setItem(LY_SRC_K,JSON.stringify([...on]))}catch(err){}b.setAttribute("aria-checked",on.has(id));SFX.tap();[...LY.cache.keys()].forEach(k=>{if(LY.cache.get(k)===null)LY.cache.delete(k)});return}
     const lc=e.target.closest("[data-lycand]");
-    if(lc){const box=S.m.querySelector(".lycands"),open=lc.getAttribute("aria-expanded")!=="true";lc.setAttribute("aria-expanded",open);SFX.tap();buzz(6);
+    if(lc){const box=S.m.querySelector(".lycands"),open=lc.getAttribute("aria-expanded")!=="true";lc.setAttribute("aria-expanded",open);SFX.tap();
       /* the list opens and closes by growing and shrinking, and the rows waiting for the servers are blocks the size of a
          row, so nothing on screen jumps */
       growBox(box,()=>{box.hidden=!open;if(open&&!box.dataset.done){box.dataset.done="1";box.innerHTML='<i class="lyc-skel"></i><i class="lyc-skel"></i><i class="lyc-skel"></i>';
         lyrCands(SP.st||{}).then(cs=>{cands=cs;if(S.m.isConnected)growBox(box,()=>{box.innerHTML=cs.length?cs.map(crow).join(""):none})})}});
       if(open)setTimeout(()=>{if(box.isConnected)box.scrollIntoView({block:"nearest",behavior:"smooth"})},300);return}
     const pc=e.target.closest("[data-lyc]");
-    if(pc){if(pc.classList.contains("busy"))return;const c=cands[+pc.dataset.lyc];if(!c)return;pc.classList.add("busy");SFX.tap();buzz(6);
+    if(pc){if(pc.classList.contains("busy"))return;const c=cands[+pc.dataset.lyc];if(!c)return;pc.classList.add("busy");SFX.tap();
       /* a server that fails counts as no lyrics (the row shakes), never leaves the row stuck */
       Promise.resolve().then(()=>c.get()).catch(()=>null).then(r=>{pc.classList.remove("busy");if(!S.m.isConnected)return;
         if(r&&(r.lines.length||r.inst)){r.src=c.src;r.cid=String(c.id);r.nm=c.name;r.ar=(c.artists||[]).map(a=>a.name).join(" / ");lyPickSet(key,r);LY.cache.set(key,r);LY.key="";LS_SUB.key="";if(window.wLyPick)wLyPick(key,r);
           LY.last={t:SP.st.title,from:c.src,tried:[c.src],fail:{}};lyrPaint();okTick();S.close()}
-        else{buzz([20,30,20]);pc.classList.remove("hnudge");void pc.offsetWidth;pc.classList.add("hnudge")}});return}
+        else{buzz("no");pc.classList.remove("hnudge");void pc.offsetWidth;pc.classList.add("hnudge")}});return}
     const ag=e.target.closest("[data-lyagain]");
-    if(ag&&!ag.classList.contains("busy")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");lyPickSet(key,null);LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();if(window.wLyPick)wLyPick(key,null);buzz(8);ag.classList.add("busy");
+    if(ag&&!ag.classList.contains("busy")){const s=SP.st||{},key=(s.title||"")+"|"+(s.artist||"");lyPickSet(key,null);LY.cache.delete(key);LY.key="";LS_SUB.key="";SFX.tap();if(window.wLyPick)wLyPick(key,null);SFX.tap();ag.classList.add("busy");
       lyrLoad(s,key);const wait=setInterval(()=>{const r=LY.cache.get(key);if(r===undefined)return;clearInterval(wait);ag.classList.remove("busy");
-        if(!S.m.isConnected)return;if(r){buzz(12);S.m.remove();lyrSrcPanel()}else{buzz([20,30,20]);ag.classList.remove("hnudge");void ag.offsetWidth;ag.classList.add("hnudge")}},300)}})}
+        if(!S.m.isConnected)return;if(r){buzz("land");S.m.remove();lyrSrcPanel()}else{buzz("no");ag.classList.remove("hnudge");void ag.offsetWidth;ag.classList.add("hnudge")}},300)}})}
 /* drag a row up or down by its grip (.lygrip): the others make room; done(ids) gets the new order of the rows' attr on letting go */
 function gripSort(list,attr,done){let d=null;
   list.addEventListener("pointerdown",e=>{const g=e.target.closest(".lygrip");if(!g)return;e.preventDefault();const row=g.closest("["+attr+"]"),rows=[...list.children].filter(r=>r.hasAttribute(attr)),i=rows.indexOf(row);if(i<0)return;
-    d={row,rows,i,to:i,y:e.clientY,step:rows.length>1?rows[1].offsetTop-rows[0].offsetTop:row.offsetHeight};try{g.setPointerCapture(e.pointerId)}catch(err){}row.classList.add("lydrag");buzz(6)});
+    d={row,rows,i,to:i,y:e.clientY,step:rows.length>1?rows[1].offsetTop-rows[0].offsetTop:row.offsetHeight};try{g.setPointerCapture(e.pointerId)}catch(err){}row.classList.add("lydrag");buzz("hold")});
   list.addEventListener("pointermove",e=>{if(!d)return;const dy=e.clientY-d.y,to=Math.max(0,Math.min(d.rows.length-1,Math.round(d.i+dy/d.step)));d.row.style.transform="translateY("+dy+"px)";
-    if(to!==d.to){d.to=to;buzz(4)}d.rows.forEach((r,k)=>{if(r===d.row)return;r.style.transform=d.i<k&&k<=to?"translateY("+(-d.step)+"px)":to<=k&&k<d.i?"translateY("+d.step+"px)":""})});
+    if(to!==d.to){d.to=to;buzz("step")}d.rows.forEach((r,k)=>{if(r===d.row)return;r.style.transform=d.i<k&&k<=to?"translateY("+(-d.step)+"px)":to<=k&&k<d.i?"translateY("+d.step+"px)":""})});
   const end=()=>{if(!d)return;const {row,rows,i,to}=d;d=null;row._dragged=Date.now();const ids=rows.map(r=>r.getAttribute(attr));ids.splice(to,0,ids.splice(i,1)[0]);
     rows.forEach(r=>{r.style.transform="";r.classList.remove("lydrag")});ids.forEach(id=>list.appendChild(list.querySelector("["+attr+'="'+id+'"]')));
     if(to!==i)done(ids)};

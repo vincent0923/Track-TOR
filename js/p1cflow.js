@@ -92,11 +92,11 @@ function cfBind(sc,list){if(!sc)return;cfReflBind(sc);const slots=[...sc.querySe
   const sw=slots[0].offsetWidth||100;
   const idx=()=>Math.max(0,Math.min(n-1,Math.round(sc.scrollLeft/sw)));
   sc.scrollLeft=Math.max(0,list.indexOf(run.ex))*sw;let shown=idx(),lx=sc.scrollLeft,lt=performance.now(),tm=0;
-  const done=()=>{clearTimeout(tm);const ex=list[idx()];if(run&&!run.finished&&run.askFeel==null&&ex!=null&&ex!==run.ex){run.ex=ex;buzz(8);requestAnimationFrame(()=>{if(run&&!run.finished)renderFocus(true)})}};
+  const done=()=>{clearTimeout(tm);const ex=list[idx()];if(run&&!run.finished&&run.askFeel==null&&ex!=null&&ex!==run.ex){run.ex=ex;requestAnimationFrame(()=>{if(run&&!run.finished)renderFocus(true)})}};
   /* coalesce scroll reads into rAF for 120Hz responsiveness; rain stays visible (paced at 30fps via WX.hold) */
   let raf=0;
   const onFrame=()=>{raf=0;const t=performance.now(),x=sc.scrollLeft,i=Math.max(0,Math.min(n-1,Math.round(x/sw)));
-    if(i!==shown){SFX.detent();setTimeout(()=>buzz(4),0);shown=i}
+    if(i!==shown){SFX.detent();shown=i}
     lx=x;lt=t;clearTimeout(tm);tm=setTimeout(done,"onscrollend" in window?600:160)};
   sc.addEventListener("scroll",()=>{if(typeof WX!=="undefined")WX.hold=performance.now()+200;if(!raf)raf=requestAnimationFrame(onFrame)},{passive:true});
   if("onscrollend" in window)sc.addEventListener("scrollend",done);
@@ -109,7 +109,7 @@ function cfBind(sc,list){if(!sc)return;cfReflBind(sc);const slots=[...sc.querySe
       const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel,true)),
         cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off()}};
       ["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel,true));
-      const tm=setTimeout(()=>{off();holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz(18);run.held=Date.now();moveMenu(el.querySelector(".cf-card")||el,list[j])},HOLD_MS)})})}
+      const tm=setTimeout(()=>{off();holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz("hold");run.held=Date.now();moveMenu(el.querySelector(".cf-card")||el,list[j])},HOLD_MS)})})}
 /* a move just finished: its record shrinks into the done stack, which gives a little bump */
 function cfFly(){const c=$(".cf-fly"),m=$(".cf-mini");if(!c)return;
   if(!m||matchMedia("(prefers-reduced-motion: reduce)").matches){c.remove();return}
@@ -131,11 +131,11 @@ function rsSync(){const r=$(".f-rsrow");if(!r||!run)return;const on=exChanged(ru
 const TICK_MS=HOLD_MS,TICK_SVG='<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path class="bg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/><path class="fg" d="M5 12.5l4.5 4.5L19 7.5" pathLength="1"/></svg>';
 function tickHold(b){if(!b)return;let tm=0;
   const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("filling")};
-  b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;stop();try{b.setPointerCapture(e.pointerId)}catch(err){}void b.offsetWidth;b.classList.add("filling");buzz(4);
+  b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;stop();try{b.setPointerCapture(e.pointerId)}catch(err){}void b.offsetWidth;b.classList.add("filling");
     tm=setTimeout(()=>{tm=0;b.classList.remove("filling");b.classList.add("filled");tickNow()},TICK_MS)});
   ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(tm){if(k==="pointerup")holdHint(b);stop()}}));
   b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tickSet()}})}
-function tickNow(){buzz(18);tickBuzzed=Date.now();const c=document.querySelector(".fs-track i.cur");if(c){c.classList.add("dn");c.classList.remove("cur");c.innerHTML=ICON.check+(run.sets[run.ex][curSet()]||{}).v}
+function tickNow(){const c=document.querySelector(".fs-track i.cur");if(c){c.classList.add("dn");c.classList.remove("cur");c.innerHTML=ICON.check+(run.sets[run.ex][curSet()]||{}).v}
   requestAnimationFrame(()=>tickSet())}
 /* the Cover Flow row: the set being done in the middle; what still won't fit stacks behind it (setsFit) */
 function cfSetsX(v,t,at){const xOf=()=>{const c=curChip(t);return v.clientWidth/2-(at(c)+c.offsetWidth/2)};setsFit(v,t,xOf(),at);return xOf()}
@@ -145,7 +145,7 @@ function numFit(){const n=$(".f-num"),b=n&&n.querySelector("b");if(!b)return;b.s
 /* its own keys: − + change the number of the set being done */
 function cfAct(a){if(a!=="inc"&&a!=="dec")return false;
   {const ci=curSet();if(ci<0)return true;run.doc.edited=true;const s=run.sets[run.ex][ci],u=run.p.ex[run.ex].unit,st=u==="秒"?5:1;s.v=setCap((+s.v||0)+(a==="inc"?st:-st),u,s.v);
-      /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();buzz(6);if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;numFit();el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
+      /* only this set: the planned numbers for the rest stay put; the engine adjusts after sessions, never mid-session */lsSave();SFX.tap();if(!$(".tickb.skip")!==s.v>0){renderFocus();return true}const el=$("#fVal");el.textContent=s.v;numFit();el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");rsSync()}
   return true}
 /* the other stack in small: the records themselves, scaled down to a 38px thumbnail (a small MiniDisc, LP, CD or
    cover, whatever the records are), with nothing on them to tap or read out */

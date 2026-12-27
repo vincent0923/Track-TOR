@@ -105,7 +105,7 @@ function bindWaist(q){const a=q("#gz"),b=q("#gzr");if(!a||!b)return;
 function bindFat(q){bindWaist(q);const a=q("#gf"),b=q("#gfp");if(!a||!b)return;
   a.addEventListener("input",()=>{const v=fatPctOf(numOrNull(a.value));b.value=v!=null?+v.toFixed(2):""});
   b.addEventListener("input",()=>{const v=fatKgOf(numOrNull(b.value));a.value=v!=null?+v.toFixed(2):""});
-  q(".fatv .mode-tabs").addEventListener("click",e=>{const t=e.target.closest("[data-fv]");if(!t)return;q(".fatv .mode-tabs").querySelectorAll("button").forEach(x=>{x.classList.toggle("active",x===t);x.setAttribute("aria-pressed",String(x===t))});buzz(6)})}
+  q(".fatv .mode-tabs").addEventListener("click",e=>{const t=e.target.closest("[data-fv]");if(!t)return;q(".fatv .mode-tabs").querySelectorAll("button").forEach(x=>{x.classList.toggle("active",x===t);x.setAttribute("aria-pressed",String(x===t))});SFX.tap()})}
 function openProfile(){const S=sheet(T("个人资料","Profile"),profileBody()+'<p class="calc-msg">'+T("用来算基础代谢和热量缺口。","Used for your resting burn and calorie gap.")+'</p>');
   S.q("[data-ok]").addEventListener("click",()=>{saveProfile(S.q);lsSave();S.close();renderAll();okTick()})}
 function openGoals(){const S=sheet(T("目标","Goals"),goalsBody()+'<p class="calc-msg">'+T("留空就是不设。","Leave blank for no goal.")+'</p>');bindMain(S.q);
@@ -129,7 +129,7 @@ function openTable(){let url="";try{url=localStorage.getItem(SHEET_URL_K)||""}ca
   S.q("[data-paste]").addEventListener("click",async()=>{let t="";
     try{t=await clipRead()}catch(e){tu.focus();toast(T("读不到剪贴板，请长按输入框粘贴","Can't read the clipboard; long-press the box to paste"));return}
     if(!String(t).trim()){toast(T("剪贴板是空的","The clipboard is empty"));return}
-    tu.value=extractUrl(t);save();buzz(10)});
+    tu.value=extractUrl(t);save();SFX.tap()});
   const pl=S.q("[data-pull]");pl.addEventListener("click",()=>waitKey(pl,async()=>{const v=extractUrl(S.q("#tu").value);try{if(v)localStorage.setItem(SHEET_URL_K,v);else localStorage.removeItem(SHEET_URL_K)}catch(e){}
     S.q("#ts").textContent=T("拉取中…","Pulling…");const r=await pullSheetQuiet({});S.q("#ts").textContent=r.ok?r.note:sheetStatusTxt();S.q("#tdot").innerHTML=sheetOK()?SRC_ON():"";if(r.ok)renderAll()}))}
 const SYNCS=[["sleep","睡眠","Sleep"],["hrv","HRV","HRV"],["rhr","静息心率","Resting HR"],["weight","体重","Weight"]];
@@ -139,10 +139,10 @@ function syncOnP(k){const s=st().sync;return !s||s[k]!==false}
 function openWatch(){const full=!!st().watchFull;
   const S=sheet(T("手表热量","Watch calories"),'<div class="mode-tabs" role="group"><button type="button" data-wf="0" class="'+(full?"":"active")+'">'+T("打折","Discounted")+'</button><button type="button" data-wf="1" class="'+(full?"active":"")+'">'+T("全算","In full")+'</button></div>'
     ,'<span></span>',infoHtml("watchcal"));
-  S.m.addEventListener("click",e=>{const w=e.target.closest("[data-wf]");if(!w)return;const on=w.dataset.wf==="1";if(on)st().watchFull=true;else delete st().watchFull;S.m.querySelectorAll("[data-wf]").forEach(b=>b.classList.toggle("active",b===w));lsSave();renderAll();buzz(8)})}
+  S.m.addEventListener("click",e=>{const w=e.target.closest("[data-wf]");if(!w)return;const on=w.dataset.wf==="1";if(on)st().watchFull=true;else delete st().watchFull;S.m.querySelectorAll("[data-wf]").forEach(b=>b.classList.toggle("active",b===w));lsSave();renderAll();SFX.tap()})}
 /* which of COROS's numbers to sync (inside the COROS panel) */
 function syncSwHtml(){return '<p class="u-mt12 eyebrow">'+T("同步哪些","What to sync")+'</p><div class="card setgrp">'+SYNCS.map(([k,z,e])=>'<button type="button" class="opt" data-sync="'+k+'" role="switch" aria-checked="'+syncOnP(k)+'"><span class="sp">'+T(z,e)+'</span><span class="sw" aria-hidden="true"></span></button>').join("")+'</div>'}
-function syncSwBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-checked",String(on));lsSave();renderAll();buzz(8)})}
+function syncSwBind(S){S.m.addEventListener("click",e=>{const c=e.target.closest("[data-sync]");if(!c)return;const s=Object.assign({},st().sync||{}),on=!syncOnP(c.dataset.sync);s[c.dataset.sync]=on;st().sync=s;c.setAttribute("aria-checked",String(on));lsSave();renderAll();SFX.tap()})}
 /* files out: the archive CSV is the backup (older progress files and Markdown exports still restore), the Markdown is a
    report for an AI; iPhone home-screen apps save through the share sheet */
 /* backup: the whole archive CSV, always all kinds; it counts as backed up */
@@ -251,7 +251,7 @@ const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里�
 8. Share the sheet so anyone with the link can view it.`);
 function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<textarea id="aif" readonly rows="12" class="u-f13 u-lh15">'+esc(AI_FMT())+'</textarea>',
     '<button type="button" data-top data-cp aria-label="'+T("复制","Copy")+'">'+ICON.copy+'</button>',infoHtml("aifmt"));
-  S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;okTick();buzz(10)}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
+  S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;okTick();SFX.tap()}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
 /* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.
    Each row says whether it's connected and opens its own panel; closing that panel comes back here. */
 function openSources(){const hc=IN_APP&&OPEN.hc,hcOn=(()=>{try{return localStorage.getItem("tracktor-hc")==="1"}catch(e){return false}})();
@@ -275,7 +275,7 @@ const OPEN={sources:()=>openSources(),coros:openCoros,profile:openProfile,goals:
 OPEN.trip=()=>{const g=state.settings=state.settings||{},t=g.trip||{on:0,kcal:tripDefault()};let on=!!t.on;
   const S=sheet(T("旅行模式","Travel mode"),'<div class="card setgrp"><button class="opt" type="button" data-trip role="switch" aria-checked="'+on+'">'+TRIP_SVG+'<span class="sp">'+T("旅行模式","Travel mode")+'</span><span class="sw" aria-hidden="true"></span></button></div>'
     +num("tripK",T("没记饮食的日子，22:30 自动记（千卡）","Days with no food logged get, at 22:30 (kcal)"),t.kcal||tripDefault(),50));
-  S.q("[data-trip]").addEventListener("click",e=>{on=!on;e.currentTarget.setAttribute("aria-checked",on);buzz(8)});
+  S.q("[data-trip]").addEventListener("click",e=>{on=!on;e.currentTarget.setAttribute("aria-checked",on);SFX.tap()});
   S.q("[data-ok]").addEventListener("click",()=>{const k=Math.round(+S.q("#tripK").value)||tripDefault();g.trip={on:on?1:0,kcal:k,from:on?(t.on&&t.from?t.from:today()):(t.from||today())};
     lsSave();S.close();if(tripFill)tripFill();renderAll();okTick()})};
 window.p1Sheet=sheet;window.p1Reg=(k,f)=>{OPEN[k]=f};
@@ -297,6 +297,6 @@ document.addEventListener("click",e=>{const box=e.target.closest("label,.field")
   const opts=[...sel.options];
   const S=sheet(title,'<div class="card setgrp">'+opts.map((o,i)=>'<button class="opt" type="button" data-i="'+i+'"'+(o.selected?' aria-pressed="true"':'')+'><span class="sp">'+(esc(o.textContent.trim())||T("不填","None"))+'</span>'+(o.selected?ICON.check:'')+'</button>').join("")+'</div>',' ');
   S.m.classList.add("pick");
-  S.m.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>{sel.selectedIndex=+b.dataset.i;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));buzz(6);S.close()}));
+  S.m.querySelectorAll("[data-i]").forEach(b=>b.addEventListener("click",()=>{sel.selectedIndex=+b.dataset.i;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));SFX.tap();S.close()}));
   const cur=S.m.querySelector('[aria-pressed="true"]');if(cur)cur.scrollIntoView({block:"center"})},true);
 })();

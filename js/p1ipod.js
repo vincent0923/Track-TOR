@@ -100,10 +100,10 @@ function ipTurn(d){if(!run||run.finished)return;const fb=$(".feelbar");
 function ipNum(d){if(!run||run.finished||run.askFeel!=null)return;const ci=curSet();if(ci<0){SFX.tap();return}
   if(run.ipT)ipTime(false);
   const s=run.sets[run.ex][ci],st=ipStep(run.p.ex[run.ex]),v=setCap((+s.v||0)+d*st,run.p.ex[run.ex].unit,s.v);if(v===+s.v)return;
-  s.v=v;run.doc.edited=true;lsSave();SFX.detent();buzz(3);ipPaint()}
+  s.v=v;run.doc.edited=true;lsSave();SFX.detent();ipPaint()}
 function ipMove(d,wrap){const {todo,done}=cfLists(),list=run.stk==="done"?done:todo,i=list.indexOf(run.ex);let j=i+d;
   if(wrap&&list.length>1)j=(j+list.length)%list.length;
-  if(j<0||j>=list.length||j===i){SFX.tap();return}if(run.ipT)ipTime(false);run.ex=list[j];run.ipDir=d;SFX.detent();buzz(6);renderFocus(true)}
+  if(j<0||j>=list.length||j===i){SFX.tap();return}if(run.ipT)ipTime(false);run.ex=list[j];run.ipDir=d;SFX.detent();renderFocus(true)}
 /* ▶II on a move in seconds or minutes: counts the set being done up live */
 function ipTime(on){clearInterval(run.ipTm);const T0=run.ipT;run.ipT=null;
   if(!on){if(T0){const e=run.p.ex[T0.ex],x=run.sets[T0.ex][T0.ci];if(x&&!x.d){const s=Math.floor((Date.now()-T0.t0)/1000);x.v=e.unit==="分钟"?Math.max(1,Math.round(s/60)):s;run.doc.edited=true;lsSave()}}renderFocus();return}
@@ -112,14 +112,14 @@ function ipTime(on){clearInterval(run.ipTm);const T0=run.ipT;run.ipT=null;
   run.ipTm=setInterval(()=>{if(!run||!run.ipT){return}const T1=run.ipT,s=Math.floor((Date.now()-T1.t0)/1000);
     const x=run.sets[T1.ex][T1.ci];if(x)x.v=run.p.ex[T1.ex].unit==="分钟"?Math.floor(s/60):s;
     ipPaint()},250);
-  SFX.tap();buzz(8);renderFocus()}
+  SFX.tap();renderFocus()}
 function ipPress(k){if(!run||run.finished)return;
-  if(k==="ok"){if(run.askFeel!=null){const fb=$(".feelbar");if(fb&&fb._commit&&+fb.dataset.lv)fb._commit();else{SFX.tap();buzz(6)}return}
+  if(k==="ok"){if(run.askFeel!=null){const fb=$(".feelbar");if(fb&&fb._commit&&+fb.dataset.lv)fb._commit();else{SFX.tap()}return}
     if(curSet()<0){SFX.tap();return}if(run.ipT)ipTime(false);tickSet();return}
-  if(k==="menu"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){if(!L.todo.length){SFX.tap();return}run.stk="todo";run.ex=L.todo[0]}else{if(!L.done.length){SFX.tap();return}run.stk="done";run.ex=cfLast(L.done)}if(run.ipT)ipTime(false);SFX.tap();buzz(8);renderFocus(true);return}
+  if(k==="menu"){if(run.askFeel!=null)return;const L=cfLists();if(run.stk==="done"){if(!L.todo.length){SFX.tap();return}run.stk="todo";run.ex=L.todo[0]}else{if(!L.done.length){SFX.tap();return}run.stk="done";run.ex=cfLast(L.done)}if(run.ipT)ipTime(false);SFX.tap();renderFocus(true);return}
   if(k==="prev"||k==="next"){ipNum(k==="next"?1:-1);return}
   if(k==="play"){if(run.askFeel!=null)return;
-    if(run.p.ex[run.ex].unit==="个"){if(typeof SP!=="undefined"&&SP.st&&typeof spCmd==="function"){spCmd("toggle");buzz(8)}else SFX.tap();return}
+    if(run.p.ex[run.ex].unit==="个"){if(typeof SP!=="undefined"&&SP.st&&typeof spCmd==="function"){spCmd("toggle");SFX.tap()}else SFX.tap();return}
     ipTime(!run.ipT)}}
 /* holding the centre button: a check shows under the set being done and fills with the accent, glowing, in 0.9 s;
    full, the set is done and the check goes. Let go sooner and it fades. On the feel step it's a plain press */
@@ -132,9 +132,9 @@ function ipHoldBind(b){let h=null;
     if(scr&&cur){const R=scr.getBoundingClientRect(),C=cur.getBoundingClientRect();el=document.createElement("i");el.className="ip-hold";el.setAttribute("aria-hidden","true");
       el.innerHTML='<svg viewBox="0 0 24 24"><path class="bg" d="M4.5 12.5l5 5 10-11" pathLength="1"/><path class="fg" d="M4.5 12.5l5 5 10-11" pathLength="1"/></svg>';
       el.style.left=(C.left+C.width/2-R.left)+"px";el.style.top=(C.bottom-R.top+4)+"px";scr.appendChild(el);void el.offsetWidth;el.classList.add("on")}
-    buzz(4);SFX.detent();try{b.setPointerCapture(e.pointerId)}catch(err){}
+    try{b.setPointerCapture(e.pointerId)}catch(err){}
     /* the buzz of the tick (tickSet) is the set being done, at the very moment the check is full */
-    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();buzz(18);tickBuzzed=Date.now();ipPress("ok")},IP_HOLD)}});
+    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();ipPress("ok")},IP_HOLD)}});
   ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(h&&k==="pointerup")holdHint(b);stop()}))}
 /* the wheel: a finger going round it goes one move every 36°; a touch that hardly turns is a press of the
    button under it; the centre button is a button of its own */

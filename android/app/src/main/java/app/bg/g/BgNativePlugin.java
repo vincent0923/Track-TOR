@@ -27,6 +27,34 @@ public class BgNativePlugin extends Plugin {
         if (uri == null) throw new Exception("no uri");
         try (java.io.OutputStream out = ctx.getContentResolver().openOutputStream(uri)) { out.write(bytes); }
     }
+    /* one short, crisp knock of the phone's motor for one action (js/p1data.js buzz): what it was, v how strong (0–2).
+       A motor that can be told how hard to knock plays the finer kind; others the phone's own tick, click and heavy click */
+    @PluginMethod
+    public void hap(PluginCall call) {
+        call.resolve();
+        String what = call.getString("what", "key"); int v = Math.max(0, Math.min(2, call.getInt("v", 1)));
+        try {
+            android.os.Vibrator m = (android.os.Vibrator) getContext().getSystemService(android.content.Context.VIBRATOR_SERVICE);
+            if (m == null || !m.hasVibrator()) return;
+            int n = "step".equals(what) ? 0 : "key".equals(what) || "no".equals(what) ? 1 : "land".equals(what) ? 2 : 3;
+            boolean two = "no".equals(what) || "done".equals(what);
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                int T = android.os.VibrationEffect.Composition.PRIMITIVE_TICK, C = android.os.VibrationEffect.Composition.PRIMITIVE_CLICK;
+                if (m.areAllPrimitivesSupported(T, C)) {
+                    float f = Math.min(1f, new float[]{.45f, .5f, .75f, 1f}[n] * new float[]{.55f, 1f, 1.6f}[v]);
+                    android.os.VibrationEffect.Composition c = android.os.VibrationEffect.startComposition();
+                    if (two) c.addPrimitive(C, f * .6f).addPrimitive(C, f, 90); else c.addPrimitive(n == 0 ? T : C, f);
+                    m.vibrate(c.compose()); return;
+                }
+            }
+            if (two) { int a = new int[]{90, 160, 255}[v]; m.vibrate(android.os.VibrationEffect.createWaveform(new long[]{0, 12, 90, 18}, new int[]{0, a * 2 / 3, 0, a}, -1)); return; }
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                int k = (n == 0 ? 0 : n < 3 ? 1 : 2) + v - 1;
+                m.vibrate(android.os.VibrationEffect.createPredefined(k <= 0 ? android.os.VibrationEffect.EFFECT_TICK : k == 1 ? android.os.VibrationEffect.EFFECT_CLICK : android.os.VibrationEffect.EFFECT_HEAVY_CLICK)); return;
+            }
+            m.vibrate(android.os.VibrationEffect.createOneShot(new long[]{8, 14, 18, 26}[n], new int[]{80, 150, 240}[v]));
+        } catch (Exception ignored) {}
+    }
     /* full screen (Settings › Look): the status and navigation bars hidden, a swipe from the edge shows them for a
        moment; the web view's insets follow (MainActivity), so the page takes the whole screen but the camera cut-out */
     @PluginMethod

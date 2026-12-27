@@ -109,7 +109,7 @@ function wxEggStart(d){if(WX.egg||WX.fx!=="rain"||!wxRealRain()||((state.setting
   b.style.left=(x-16)+"px";b.style.top=(y-16)+"px";document.body.appendChild(b);requestAnimationFrame(()=>b.classList.add("on"));d.egg=1;d.slide=true;WX.egg={d,x,y,b,t:performance.now()}}
 function wxEggIn(d){const e=WX.egg;return !!e&&Math.hypot(d.x-e.x,d.y-e.y)<18}
 function wxEggWin(){const e=WX.egg;if(!e)return;const s=state.settings;s.eggs=(s.eggs||[]).concat(today()).slice(-400);lsSave();
-  e.b.classList.add("win");if(typeof buzz==="function")buzz(30);
+  e.b.classList.add("win");if(typeof buzz==="function")buzz("done");
   setTimeout(()=>{if(typeof celebrate==="function")celebrate(6,1,{t:"+500 G",s:T("找到了彩蛋","Easter egg found")})},350);wxEggEnd(1200)}
 function wxEggEnd(ms){const e=WX.egg;if(!e)return;WX.egg=null;if(e.d)e.d.egg=0;setTimeout(()=>{e.b.classList.remove("on");setTimeout(()=>e.b.remove(),450)},ms||0)}
 /* a closed smooth path through the bead's outline; running beads stretch into a teardrop behind them */
@@ -287,7 +287,7 @@ function openWeather(){const w=wxSet(),on=!!(w&&w.lat!=null);
   S.q("#wxr").addEventListener("click",e=>{const b=e.target.closest("[data-lat]");if(!b)return;wxPick(b.dataset.n,b.dataset.lat,b.dataset.lon);S.q("#wxq").value="";S.q("#wxr").innerHTML="";line(true)});
   /* the effect: auto needs a city (it points to the search); rain and snow need none; off keeps the city for later */
   S.q(".wxu").addEventListener("click",e=>{const b=e.target.closest("[data-wu]");if(!b||b.classList.contains("active"))return;try{localStorage.setItem(WXU_K,b.dataset.wu)}catch(err){}
-    S.m.querySelectorAll("[data-wu]").forEach(x=>{const on=x===b;x.classList.toggle("active",on);x.setAttribute("aria-pressed",on)});buzz(6);
+    S.m.querySelectorAll("[data-wu]").forEach(x=>{const on=x===b;x.classList.toggle("active",on);x.setAttribute("aria-pressed",on)});SFX.tap();
     S.q("#wxn .wxl").textContent=wxLine(wxCache());wxBadge()});
   S.m.addEventListener("click",e=>{const o=e.target.closest("[data-wm]");if(!o)return;const v=o.dataset.wm;
     if(v==="auto"&&!wxSet()){S.q("#wxq").focus();toast(T("选一个城市，就跟着那里的天气","Pick a city to follow its weather"));return}

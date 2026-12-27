@@ -81,9 +81,9 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   /* a move put into bowl i. from: where it comes from ({r: its place on the screen, el: how it looked}): a copy of it flies
      over to its row, which stays empty until it's there; the bowl opens and slides to that row meanwhile (settle) */
   const land=(i,id,from)=>{mark(i);const key=B[i].kind+id,go=from&&!air.has(key)&&!still();if(go)air.add(key);const to=paint(id);
-    const row=()=>bow.querySelector('[data-m="'+i+':'+B[i].ex.findIndex(e=>e.id===id)+'"]'),hit=()=>{const x=row();if(x)x.classList.add("bwland");SFX.land();buzz(12)};
+    const row=()=>bow.querySelector('[data-m="'+i+':'+B[i].ex.findIndex(e=>e.id===id)+'"]'),hit=()=>{const x=row();if(x)x.classList.add("bwland");SFX.land()};
     if(!go||!to)return hit();
-    const g=from.el;g.className="bwghost card";["data-m","data-t","data-tl"].forEach(k=>g.removeAttribute(k));g.style.width=from.r.width+"px";document.body.appendChild(g);buzz(6);
+    const g=from.el;g.className="bwghost card";["data-m","data-t","data-tl"].forEach(k=>g.removeAttribute(k));g.style.width=from.r.width+"px";document.body.appendChild(g);buzz("step");
     const at=(x,y,s)=>"translate("+x+"px,"+y+"px) scale("+s+")",x0=from.r.left,y0=from.r.top,x1=to.x-4,y1=to.y;g.style.transformOrigin="0 0";
     const end=()=>{g.remove();air.delete(key);const x=row();if(x)x.classList.remove("air");if(S.m.isConnected)hit()};
     g.animate([{transform:at(x0,y0,1),easing:"ease-out"},{transform:at(x0+(x1-x0)*.08,y0-8,1.06),offset:.22,easing:"cubic-bezier(.5,0,.2,1)"},{transform:at(x1,y1,.96)}],{duration:620,fill:"forwards"}).finished.then(end,end)};
@@ -101,11 +101,11 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   const stop=()=>{if(!d)return;cancelAnimationFrame(d.raf);if(d.g)d.g.remove();d.t.classList.remove("lift");bow.classList.remove("drag");grid.querySelectorAll(".over,.ins,.inb").forEach(x=>x.classList.remove("over","ins","inb"));d=null};
   const EDGE=72,slot=(b,y)=>{const r=[...b.querySelectorAll(".bwm")];let j=r.findIndex(x=>{const q=x.getBoundingClientRect();return y<q.top+q.height/2});return {j:j<0?r.length:j,r}};
   const tick=()=>{if(!d||!d.g)return;const h=innerHeight,k=d.y>h-EDGE?d.y-h+EDGE:d.y<EDGE?d.y-EDGE:0;if(k)bow.scrollTop+=Math.sign(k)*Math.min(12,2+Math.abs(k)/6);
-    const o=at(d.x,d.y).b;if(o!==d.o){if(d.o)d.o.classList.remove("over");if(o){o.classList.add("over");buzz(6)}d.o=o}
+    const o=at(d.x,d.y).b;if(o!==d.o){if(d.o)d.o.classList.remove("over");if(o){o.classList.add("over");buzz("step")}d.o=o}
     const s=o&&!d.t.dataset.tl&&slot(o,d.y),el=s&&s.r.length?s.r[s.j]||s.r[s.j-1]:null,c=s&&s.j<s.r.length?"ins":"inb";if(el!==d.el||c!==d.ec){if(d.el)d.el.classList.remove("ins","inb");if(el)el.classList.add(c);d.el=el;d.ec=c}d.raf=requestAnimationFrame(tick)};
   grid.addEventListener("pointerdown",e=>{const t=e.target.closest(".bwt:not(.bwnew,.lock),.bwm");if(!t||e.button)return;stop();d={t,gr:!!e.target.closest(".bwgr"),x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,p:e.pointerId}});
   grid.addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.p)return;d.x=e.clientX;d.y=e.clientY;
-    if(!d.g){const dx=Math.abs(d.x-d.x0),dy=Math.abs(d.y-d.y0);if(e.pointerType==="mouse"||d.gr?dx+dy<8:dx<8||dx<dy)return;const r=d.t.getBoundingClientRect();d.g=d.t.cloneNode(true);d.g.className="bwghost card";d.g.removeAttribute("data-m");d.g.removeAttribute("data-t");d.g.removeAttribute("data-tl");d.g.style.width=r.width+"px";document.body.appendChild(d.g);bow.classList.add("drag");d.ox=d.x0-r.left;d.oy=d.y0-r.top;if(d.t.dataset.m)d.t.classList.add("lift");buzz(8);try{d.t.setPointerCapture(d.p)}catch(_){}d.raf=requestAnimationFrame(tick)}
+    if(!d.g){const dx=Math.abs(d.x-d.x0),dy=Math.abs(d.y-d.y0);if(e.pointerType==="mouse"||d.gr?dx+dy<8:dx<8||dx<dy)return;const r=d.t.getBoundingClientRect();d.g=d.t.cloneNode(true);d.g.className="bwghost card";d.g.removeAttribute("data-m");d.g.removeAttribute("data-t");d.g.removeAttribute("data-tl");d.g.style.width=r.width+"px";document.body.appendChild(d.g);bow.classList.add("drag");d.ox=d.x0-r.left;d.oy=d.y0-r.top;if(d.t.dataset.m)d.t.classList.add("lift");buzz("hold");try{d.t.setPointerCapture(d.p)}catch(_){}d.raf=requestAnimationFrame(tick)}
     d.g.style.transform="translate("+(d.x-d.ox)+"px,"+(d.y-d.oy)+"px) scale(1.04)"});
   grid.addEventListener("touchmove",e=>{if(d&&d.g&&e.cancelable)e.preventDefault()},{passive:false});
   grid.addEventListener("pointercancel",stop);
@@ -113,7 +113,7 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     if(t.dataset.tl){if(i>=0)fill(i,t.dataset.tl,from);return}
     if(t.dataset.t){if(i>=0)put(i,entry(mvOf(t.dataset.t)),to,from);return}
     const [bi,j]=t.dataset.m.split(":").map(Number);if(i<0&&!o.l)return;if(i>=0&&i!==bi&&B[i].ex.some(q=>q.id===B[bi].ex[j].id)){land(i,B[bi].ex[j].id);return}
-    const e=B[bi].ex.splice(j,1)[0];if(i>=0)put(i,e,i===bi&&to>j?to-1:to,from);else{paint();SFX.tap();buzz([10,30,10])}});
+    const e=B[bi].ex.splice(j,1)[0];if(i>=0)put(i,e,i===bi&&to>j?to-1:to,from);else{paint();SFX.off()}});
 
   S.m.addEventListener("click",e=>{const c=k=>e.target.closest("["+k+"]");let b;
     if((b=c("data-part"))){const p=b.dataset.part,y=b.getBoundingClientRect().top;openPart=openPart===p?"":p;paintLib();
@@ -126,10 +126,10 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
     if((b=c("data-ps"))){const p=PRESETS.find(x=>x.id===b.dataset.ps),n=PLAN_G-coinTotal();if(n>0){toast(T("还差 "+n+" G","You need "+n+" more G"));return}
       state.settings.buys=(state.settings.buys||[]).concat([{id:"plan:"+p.id,g:PLAN_G,d:today()}]);lsSave();paintLib();celebrate(6,1,{t:T("换到了「"+p.zh+"」","You got "+p.en),s:"−"+PLAN_G+" G"});return}
     if((b=c("data-t"))){put(sel,entry(mvOf(b.dataset.t)),null,copyOf(b));return}
-    if((b=c("data-ai"))){const i=+b.dataset.ai;B[i].ai=!B[i].ai;b.setAttribute("aria-checked",B[i].ai);lit();SFX.tap();buzz(8);return}
+    if((b=c("data-ai"))){const i=+b.dataset.ai;B[i].ai=!B[i].ai;b.setAttribute("aria-checked",B[i].ai);lit();SFX.tap();return}
     if((b=c("data-n"))){pick(+b.dataset.n);nameEdit(+b.dataset.n);return}
     if((b=c("data-sc"))){const y=bow.scrollTop,t=[...bow.children].map(x=>Math.max(0,x.offsetTop-bow.firstChild.offsetTop+GAP-PK));bow.scrollTo({top:b.dataset.sc==="1"?t.find(v=>v>y+4):t.reverse().find(v=>v<y-4)||0,behavior:"smooth"});SFX.tap();return}
-    if((b=c("data-out"))){const [i,j]=b.closest("[data-m]").dataset.m.split(":").map(Number);B[i].ex.splice(j,1);mark(i);paint();SFX.tap();buzz([10,30,10]);return}
+    if((b=c("data-out"))){const [i,j]=b.closest("[data-m]").dataset.m.split(":").map(Number);B[i].ex.splice(j,1);mark(i);paint();SFX.off();return}
     if((b=c("data-m"))){const [i,j]=b.dataset.m.split(":").map(Number);if(i!==sel){pick(i);SFX.tap();return}settle();const e=B[i].ex[j];moveEdit(e,paint,()=>{B[i].ex.splice(j,1);paint()},{all:()=>parts().flatMap(p=>p[2]),has:id=>B[i].ex.some(x=>x!==e&&x.id===id)});return}
     if((b=c("data-b"))){pick(+b.dataset.b);SFX.tap();return}
     if(c("data-eng")){SFX.tap();p1Sheet(T("训练引擎","Training engine"),engFlow(),'<span></span>');return}
@@ -137,7 +137,7 @@ function openBowls(first,groups){const pl=state.settings.plan,free=!!(pl&&pl.id=
   function nameEdit(i){const b=B[i],D=p1Sheet(dn(i),'<label class="flabel">'+T("名字","Name")+'<input data-bn maxlength="12" value="'+esc(b.zh||b.en?dn(i):"")+'" placeholder="'+esc(T(dayLetter(i)+" 日","Day "+dayLetter(i)))+'"></label>',
       b.ex.length?'<button class="btn ghost recsave" type="button" data-hold data-emp aria-label="'+T("倒空（长按）","Empty it (hold)")+'">'+ICON.trash+'</button>':'<span></span>');
     D.q("[data-bn]").addEventListener("input",e=>{const v=nameCap(e.target.value.trim());if(!v){b.zh=b.en=""}else if(LANG==="en"){b.en=v;b.zh=b.zh||v}else{b.zh=v;if(!b.en||/^Day [A-E]$/.test(b.en))b.en=v}paint()});
-    const x=D.q("[data-emp]");if(x)x.addEventListener("click",()=>{b.ex=[];delete b.tpl;D.close();paint();SFX.tap();buzz([10,30,10])})}
+    const x=D.q("[data-emp]");if(x)x.addEventListener("click",()=>{b.ex=[];delete b.tpl;D.close();paint();SFX.off()})}
   function save(){const days=B.map((b,i)=>Object.assign({},b,{zh:b.zh||dayLetter(i)+" 日",en:b.en||"Day "+dayLetter(i),same:b.was!=null&&b.was===sig(b.ex)})).filter(b=>b.ex.length).map(({was,...b})=>b);
     if(days.length||!free&&(pl||trained)||!pl)setDays(days,id);heroI=null;if(first)PG.stack=[];S.close();renderAll();okTick()}}
 /* the load: a weight, or extra on top of the body's own (js/core.js loadAdd) */
@@ -157,10 +157,10 @@ function moveEdit(e,ch,gone,cx){const was={id:e.id,name:e.name,en:e.en,note:e.no
   const draw=()=>{box.innerHTML=sed("sets",T("组数","Sets"),e.sets)+sed("target",e.unit==="个"?T("每组个数","Reps a set"):T("每组时间","Time a set"),e.target+(e.unit==="个"?"":" "+U(e.unit)))+(e.unit==="分钟"?"":sed("kg",T("负重","Load"),kgVal(e))+loadSeg(e))
     +(e.unit==="个"&&!(MOVE_OF[e.id]&&MOVE_OF[e.id].quick)?'<div class="row"><span class="sp">'+T("速度","Speed")+'</span></div><div class="seg">'+ENG_TEMPO.map(t=>'<button type="button" data-tm="'+(t||"")+'" aria-pressed="'+(tpLab(e.tempo)===tpLab(t))+'">'+(t?tpLab(t):T("正常","Normal"))+'</button>').join("")+'</div>':'')};draw();
   const f=D.q("[data-mn]");if(f){const set=x=>{if(!x.isComposing&&cut(f.value)!==f.value)f.value=cut(f.value);rename(f.value);draw();ch()};f.addEventListener("input",set);f.addEventListener("compositionend",set);f.addEventListener("keydown",x=>{if(x.key==="Enter"&&!x.isComposing)f.blur()})}
-  D.m.addEventListener("click",x=>{if(x.target.closest("[data-rm]")){D.close();SFX.tap();buzz([10,30,10]);gone();return}
+  D.m.addEventListener("click",x=>{if(x.target.closest("[data-rm]")){D.close();SFX.off();gone();return}
     const t=x.target.closest("[data-tm]"),b=x.target.closest("[data-k]"),l=x.target.closest("[data-ld]");if(l){loadPick(e,l.dataset.ld==="add");lsSave()}else if(t)e.tempo=t.dataset.tm||null;
     else if(b){const k=b.dataset.k,s=+b.dataset.d;if(k==="sets")e.sets=Math.max(1,Math.min(SET_MAX,e.sets+s));else if(k==="target")e.target=Math.max(st,setCap(e.target+s*st,e.unit,e.target));else e.kg=Math.max(0,Math.min(KG_MAX,(e.kg||0)+s*kgStep(e.kg||0,s)))||null}else return;
-    SFX.tap();buzz(6);draw();ch()})}
+    SFX.tap();draw();ch()})}
 /* ---------- what could change next time: asked, never done on its own ----------
    Each move with something to say has its choices as keys, the engine's pick on; a tap on it turns it off (stay as it is).
    The tick applies them all; closing without it changes nothing and it can be asked again */
@@ -170,7 +170,7 @@ function askDay(kind,then){const A=engAsks(kind);if(!A.length){if(then)then();re
       +'<div class="askk">'+a.opts.map((o,i)=>'<button type="button" class="chip" data-q="'+esc(a.id)+'" data-o="'+i+'" aria-pressed="'+!i+'"><b>'+ASK[o.k](a.e)+'</b>'+(o.k==="drop"?'':'<span class="n">'+(o.k==="hard"?esc(T(o.to.name,o.to.en))+" ":"")+amount(Object.assign({},a.e,o.to))+'</span>')+'</button>').join("")+'</div></div>').join("")+'</div>',
     '<button class="btn recsave" type="button" data-ok aria-label="'+T("就这样","Go with these")+'">'+ICON.check+'</button>');
   S.m.addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(b){const a=A.find(x=>x.id===b.dataset.q),o=a.opts[+b.dataset.o],on=picks[a.id]!==o;picks[a.id]=on?o:null;
-      S.m.querySelectorAll("[data-q]").forEach(x=>{if(x.dataset.q===a.id)x.setAttribute("aria-pressed",on&&x===b)});SFX.tap();buzz(6);return}
+      S.m.querySelectorAll("[data-q]").forEach(x=>{if(x.dataset.q===a.id)x.setAttribute("aria-pressed",on&&x===b)});SFX.tap();return}
     if(e.target.closest("[data-ok]")){engAnswer(kind,picks);S.close();renderAll();okTick();if(then)then()}})}
 
 /* ---------- the free session beside the plan ---------- */
@@ -187,8 +187,8 @@ function addDay(t){const pl=state.settings.plan,old=engFree()?[]:(pl&&pl.days)||
 /* the weight of the move being done (a tap on it on the focus page) */
 function focusKg(){if(!run||run.finished)return;const e=run.p.ex[run.ex],r=run,D=p1Sheet(nm(e),'<div class="bwed"></div>','<span></span>'),box=D.q(".bwed");
   const draw=()=>box.innerHTML='<div class="row"><span class="sp">'+T("负重","Load")+'</span><span class="sed on"><button type="button" data-d="-1" aria-label="'+T("减","Less")+'">−</button><span class="v n">'+kgVal(e)+'</span><button type="button" data-d="1" aria-label="'+T("加","More")+'">+</button></span></div>'+loadSeg(e);draw();
-  D.m.addEventListener("click",x=>{if(run!==r)return;const l=x.target.closest("[data-ld]");if(l){loadPick(e,l.dataset.ld==="add");lsSave();SFX.tap();buzz(6);draw();renderFocus();return}const b=x.target.closest("[data-d]");if(!b)return;const s=+b.dataset.d;e.kg=Math.max(0,Math.min(KG_MAX,(e.kg||0)+s*kgStep(e.kg||0,s)))||null;
-    if(!run.doc.ex)run.doc.ex=run.p.ex;run.doc.edited=true;lsSave();SFX.tap();buzz(6);draw();renderFocus()})}
+  D.m.addEventListener("click",x=>{if(run!==r)return;const l=x.target.closest("[data-ld]");if(l){loadPick(e,l.dataset.ld==="add");lsSave();SFX.tap();draw();renderFocus();return}const b=x.target.closest("[data-d]");if(!b)return;const s=+b.dataset.d;e.kg=Math.max(0,Math.min(KG_MAX,(e.kg||0)+s*kgStep(e.kg||0,s)))||null;
+    if(!run.doc.ex)run.doc.ex=run.p.ex;run.doc.edited=true;lsSave();SFX.tap();draw();renderFocus()})}
 window.openBowls=openBowls;window.bowlsPart=p=>{openPart=p};window.askDay=askDay;window.freeGo=freeGo;window.freeDrop=freeDrop;window.addDay=addDay;window.focusKg=focusKg;
 p1Reg("plan",()=>openBowls(false));
 })();

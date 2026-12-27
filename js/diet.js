@@ -403,7 +403,7 @@ function openDietEntryModal(initDate){
     holdSync();
     m.querySelector("[data-close]").addEventListener("click", closeIt);
     /* AI photo logging: the photo goes off to be read in the background (js/aicam.js aiQueuePhoto) */
-    m.querySelector("[data-aiset]").addEventListener("click", ()=>{ if(typeof aiPanel==="function"){ buzz(6); aiPanel(); } });
+    m.querySelector("[data-aiset]").addEventListener("click", ()=>{ if(typeof aiPanel==="function"){ SFX.tap(); aiPanel(); } });
     /* the photo is read in the background: the log can be closed now; the rows arrive in this day either way */
     m.querySelectorAll("[data-aishot]").forEach(b=>b.addEventListener("click", ()=>{ if(typeof aiPick==="function") aiPick(b.dataset.aishot==="1", curDate); }));
     m.querySelector("#fdDate").addEventListener("change", e=>{

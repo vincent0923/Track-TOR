@@ -86,7 +86,7 @@
     else if(k && !owned(k)) return;
     choose(k === "md" ? "" : k);
     try{ localStorage.setItem(PREFIX + "mdflow", k === "md" ? "1" : "0"); }catch(err){}
-    if(typeof buzz === "function") buzz(8);
+    SFX.tap();
     if(typeof SFX !== "undefined") SFX.tap();
     if(typeof mdSync === "function") mdSync(false);
     dfSync(true);

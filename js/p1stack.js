@@ -35,7 +35,7 @@ function fsBind(id,o){FS[id]=o;const host=fsHost(id);if(!host)return;const top=h
 /* a card moved x px aside, tilted a little as it goes */
 const FS_AT=x=>"translateX("+x+"px) rotate("+x/25+"deg)";
 /* it flies off from where the finger left it, at the finger's speed */
-function fsFly(id,dir,top,under,x,v){const o=FS[id];if(typeof SFX!=="undefined")SFX.tap();if(typeof buzz==="function")buzz(10);
+function fsFly(id,dir,top,under,x,v){const o=FS[id];if(typeof SFX!=="undefined")SFX.flip();
   top.style.transform="";Motion.run(top,x||0,dir*top.offsetWidth*1.25,{at:FS_AT,v,out:1,resp:.4,stay:1});void top.offsetWidth;top.style.transition="";top.classList.add("fs-fly");
   requestAnimationFrame(()=>under.classList.add("clear"));
   dispatchEvent(new Event("fs-swipe"));

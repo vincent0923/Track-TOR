@@ -110,7 +110,7 @@ const SHW_K=PK+"shwall",shWallOn=()=>{try{return localStorage.getItem(SHW_K)!=="
 const BG_SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="15" height="15" rx="2.5" stroke-dasharray="1.6 3.1"/><path d="M5 6.5h-.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V20M9.5 6.5h6a2 2 0 0 1 2 2v7"/></svg>';
 /* the key: only where the theme has a wallpaper; paint() redraws the preview */
 const SHWALL=()=>WALL.u?'<button class="mini bdpriv" type="button" data-shw aria-pressed="'+shWallOn()+'" aria-label="'+T('背景：模糊壁纸或底色','Background: blurred wallpaper or plain')+'">'+BG_SWAP+'</button>':'';
-function shWallBind(paint){const b=$("#sheet [data-shw]");if(b)b.addEventListener("click",()=>{const on=!shWallOn();try{localStorage.setItem(SHW_K,on?"1":"0")}catch(e){}b.setAttribute("aria-pressed",String(on));buzz(8);paint()})}
+function shWallBind(paint){const b=$("#sheet [data-shw]");if(b)b.addEventListener("click",()=>{const on=!shWallOn();try{localStorage.setItem(SHW_K,on?"1":"0")}catch(e){}b.setAttribute("aria-pressed",String(on));SFX.tap();paint()})}
 /* lays the wallpaper, blurred, over a share picture's whole canvas; false when the theme has none (or it is not loaded
    yet) or the plain colour was chosen. The blur is a shrink and a stretch back (works where canvas filters don't) */
 function wallPaint(c,W,H,on){wallLoad();const im=WALL.im;if(!im||!im.naturalWidth||!(on==null?shWallOn():on))return false;const r=getComputedStyle(document.documentElement);
@@ -145,12 +145,12 @@ function dustApply(){const de=document.documentElement,d=dustOn()?dustDays():0,l
   let el=document.getElementById("dust");if(!el&&lv){el=document.createElement("div");el.id="dust";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
   if(!el)return;if(lv){el.classList.remove("wipe");de.dataset.dust=lv}else if(was){el.classList.add("wipe");delete de.dataset.dust}}
 /* skins with one look have no light/dark switch: a theme key takes its place */
-(function(){const b=$("#themeBtn");if(!b)return;b.innerHTML=ICON.palette;b.addEventListener("click",()=>{buzz(8);SFX.tap();pgOpen(()=>coinSheet(true))})})();
+(function(){const b=$("#themeBtn");if(!b)return;b.innerHTML=ICON.palette;b.addEventListener("click",()=>{SFX.tap();pgOpen(()=>coinSheet(true))})})();
 /* the header switch: tap flips light and dark; hold it for the themes */
 (function(){const b=$("#modeBtn");if(!b)return;b.setAttribute("aria-label",T("亮 / 暗","Light / dark"));let held=0;
   holdBind(b,()=>{held=Date.now();pgOpen(()=>coinSheet(true))});
   b.addEventListener("click",()=>{if(Date.now()-held<800)return;const dark=document.documentElement.dataset.mode==="dark";
-    try{localStorage.setItem(PK+"mode",dark?"light":"dark")}catch(e){}applyMode();SFX.tap();buzz(8)})})();
+    try{localStorage.setItem(PK+"mode",dark?"light":"dark")}catch(e){}applyMode();SFX.tap()})})();
 
 /* ---------- train view ---------- */
 let monthOpen=true,monthOff=0,heroSid=null;
@@ -205,13 +205,13 @@ function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMe
   const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel,true));
   const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off();drop()}};
   ["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel,true));
-  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),260)}holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz(18);fn()},HOLD_MS)}
+  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),260)}holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz("hold");fn()},HOLD_MS)}
 function holdBind(el,fn){if(!el||el._hb)return;el._hb=1;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("pointerdown",e=>holdArm(el,e,fn))}
 const holdOpen=holdBind;
 /* data-hold keys: the hold fires a click of its own (detail 0, like a keyboard's); a finger's tap only nudges the key */
 addEventListener("pointerdown",e=>{const k=e.target.closest&&e.target.closest("[data-hold]");if(!k||k.disabled)return;holdArm(k,e,()=>k.click())},true);
 addEventListener("click",e=>{const k=e.target.closest&&e.target.closest("[data-hold]");if(!k||e.detail===0)return;e.stopImmediatePropagation();e.preventDefault();
-  k.classList.remove("hnudge");void k.offsetWidth;k.classList.add("hnudge");buzz(6);holdHint(k)},true);
+  k.classList.remove("hnudge");void k.offsetWidth;k.classList.add("hnudge");buzz("key");holdHint(k)},true);
 /* a finger resting on a key that only answers a tap is still a tap: the browser drops the click of a long press, so it's
    sent here once the finger lifts where it went down, unless a click came, a hold did its thing, or it's a key that must be
    held (data-hold, the tick and the iPod's wheel, which have holds of their own) */
@@ -325,7 +325,7 @@ function pageHold(v){if(!v||scrollY<=0)return;const y=scrollY,D=document.documen
   addEventListener("scroll",free,{passive:true})}
 /* to: the index to turn to (default the next one) */
 function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2||heroFlip.busy)return;
-  const D=FLIP_DIR;heroFlip.busy=true;sc._flip=1;SFX.tap();buzz(8);sc.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
+  const D=FLIP_DIR;heroFlip.busy=true;sc._flip=1;SFX.tap();sc.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
   setTimeout(()=>{heroI=to!=null?to:heroI+1;const h0=host.offsetHeight;pageHold($("#v-train"));const nn=heroPaint();if(!nn){heroFlip.busy=false;return}growFrom(nn.parentNode,h0);animateRings(nn);
     nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";void nn.offsetWidth;
     nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";nn.style.transform="";heroFlip.busy=false},520)},180);
@@ -504,7 +504,7 @@ function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
   const swap=()=>{d.t.style.pointerEvents="none";const h=document.elementFromPoint(d.px,d.py),ot=h&&h.closest(sel);d.t.style.pointerEvents="";
     if(!ot||ot===d.t||!box.contains(ot))return;const before=o.before(ot,d.px,d.py),ref=before?ot:ot.nextSibling;if(ref===d.t||ref===d.t.nextSibling&&!before)return;
     const sib=[...box.querySelectorAll(sel)].filter(x=>x!==d.t),r0=new Map(sib.map(x=>[x,x.getBoundingClientRect()])),a=d.t.getBoundingClientRect();
-    box.insertBefore(d.t,ref);const b=d.t.getBoundingClientRect();d.x+=b.left-a.left;d.y+=b.top-a.top;put();buzz(6);
+    box.insertBefore(d.t,ref);const b=d.t.getBoundingClientRect();d.x+=b.left-a.left;d.y+=b.top-a.top;put();buzz("step");
     sib.forEach(x=>{const p=r0.get(x),q=x.getBoundingClientRect(),dx=p.left-q.left,dy=p.top-q.top;if(dx||dy)x.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:280,easing:Motion.CURVE})})};
   const loop=()=>{raf=0;if(!d)return;const s=sc(),win=s===document.scrollingElement,R=win?{top:0,bottom:innerHeight}:s.getBoundingClientRect(),dock=$(".dock"),bot=Math.min(R.bottom,dock?dock.getBoundingClientRect().top:R.bottom),E=80;
     let v=0;if(d.py<R.top+E)v=-Math.min(1,(R.top+E-d.py)/E);else if(d.py>bot-E)v=Math.min(1,(d.py-(bot-E))/E);
@@ -516,7 +516,7 @@ function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
   const end=()=>{if(!d)return;const t=d.t,moved=d.moved;d=null;cancelAnimationFrame(raf);raf=0;t.classList.remove("drag");t.style.transform="";if(moved){fsEatClick();o.done()}};
   box.addEventListener("pointerup",end);box.addEventListener("pointercancel",end);
   return e=>{if(!e.target.closest(".grip"))return;const t=e.target.closest(sel);e.preventDefault();const x=e.clientX,y=e.clientY;
-    d={t,x,y,x0:x,y0:y,px:x,py:y,moved:false,dirty:0,sc:scrollerOf(box)};try{t.setPointerCapture(e.pointerId)}catch(_){}t.classList.add("drag");buzz(8);raf=requestAnimationFrame(loop)}}
+    d={t,x,y,x0:x,y0:y,px:x,py:y,moved:false,dirty:0,sc:scrollerOf(box)};try{t.setPointerCapture(e.pointerId)}catch(_){}t.classList.add("drag");buzz("hold");raf=requestAnimationFrame(loop)}}
 /* the drag grip on every card while arranging */
 const GRIP='<span class="grip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>';
 function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
@@ -569,7 +569,7 @@ function bricksHtml(cols,still){return '<div class="bricks'+(still?' still':'')+
   const hit=e=>{const el=document.elementFromPoint(e.clientX,e.clientY),col=el&&el.closest(".bk");if(!col||col===last||!box||!box.contains(col))return;last=col;hits++;
     col.classList.remove("hot");void col.offsetWidth;col.classList.add("hot");const n=col.querySelectorAll("i:not(.ghost)").length;
     const card=box.closest(".card,.tile"),r=card&&card.querySelector(".bkread");if(r&&col.dataset.t){clearTimeout(tm);r.textContent=col.dataset.t;r.classList.add("on")}
-    if(n)buzz(6)};
+    if(n)buzz("step")};
   addEventListener("pointerdown",e=>{box=e.target.closest&&e.target.closest(".bricks:not(.still)");last=null;hits=0;if(box)hit(e)},{passive:true});
   addEventListener("pointermove",e=>{if(box)hit(e)},{passive:true});
   ["pointerup","pointercancel"].forEach(k=>addEventListener(k,()=>{if(!box)return;const card=box.closest(".card,.tile"),r=card&&card.querySelector(".bkread");
@@ -641,7 +641,7 @@ function gapSet(r){gapR=r;clearTimeout(gapBack);if(r!==GAP_DEF)gapBack=setTimeou
 /* a window longer than the log goes back is skipped: 60 and 90 days only come once the first log is that old
    (the default 14 and all time are always there) */
 function gapOk(r){if(!r||r<=GAP_DEF)return true;const first=Object.keys(state.diet).sort()[0];return !!first&&dnum(today())-dnum(first)>=r}
-function gapNext(){let i=GAP_RANGES.indexOf(gapR);do i=(i+1)%GAP_RANGES.length;while(!gapOk(GAP_RANGES[i]));gapSet(GAP_RANGES[i]);flipSwap($("#gapCard"),gapCardHtml,gapBind);SFX.tap();buzz(6)}
+function gapNext(){let i=GAP_RANGES.indexOf(gapR);do i=(i+1)%GAP_RANGES.length;while(!gapOk(GAP_RANGES[i]));gapSet(GAP_RANGES[i]);flipSwap($("#gapCard"),gapCardHtml,gapBind);SFX.tap()}
 function gapBind(){}
 /* every sync key (the header's, a panel's) turns while a sync the person asked for runs */
 function syncSpin(on){document.querySelectorAll("#syncBtn,.msyncb").forEach(b=>{b.classList.toggle("spin",on);b.setAttribute("aria-busy",String(!!on))})}
@@ -693,7 +693,7 @@ const pageTop=()=>scrollY;
   let lastH=-1;
   document.addEventListener("touchmove",e=>{if(y0==null)return;if(pageTop()>0){y0=null;return}dy=Math.max(0,e.touches[0].clientY-y0);const h=Math.round(Math.min(lim,dy*.5));if(h===lastH)return;lastH=h;
     const p=$("#ptr");if(p){p.style.height=h?h+"px":"";p.classList.toggle("ready",dy*.5>=lim-4)}},{passive:true});
-  document.addEventListener("touchend",()=>{lastH=-1;if(y0==null)return;const p=$("#ptr"),go=dy*.5>=lim-4;y0=null;if(p){p.style.height="";p.classList.remove("ready")}if(go&&anyLinked()){buzz(12);p1Sync(false)}});
+  document.addEventListener("touchend",()=>{lastH=-1;if(y0==null)return;const p=$("#ptr"),go=dy*.5>=lim-4;y0=null;if(p){p.style.height="";p.classList.remove("ready")}if(go&&anyLinked()){buzz("hold");p1Sync(false)}});
   document.addEventListener("touchcancel",()=>{lastH=-1;y0=null;const p=$("#ptr");if(p){p.style.height="";p.classList.remove("ready")}})})();
 /* the day's sync key, once anything is linked: what was burned (COROS, Strava, Health Connect) and what was eaten (the
    food table) both come in, then the day is drawn again */
@@ -751,7 +751,7 @@ async function shareDay(d){let burn=true;try{burn=localStorage.getItem(SHB_K)!==
     +'<div class="u-mt12 setlist"><button class="opt" type="button" data-shb role="switch" aria-checked="'+burn+'"><span class="sp">'+T('带上消耗和缺口','Include burn and deficit')+'</span><span class="sw" aria-hidden="true"></span></button></div>');
   SHEET_UP=()=>daySheet(d);
   const im=$("#sheet .shimg"),paint=()=>{cv=drawShare(d,burn);im.src=cv.toDataURL("image/jpeg",.85)};paint();shWallBind(paint);
-  $("#sheet [data-shb]").addEventListener("click",e=>{burn=!burn;e.currentTarget.setAttribute("aria-checked",burn);try{localStorage.setItem(SHB_K,burn?"1":"0")}catch(err){}buzz(8);paint()});
+  $("#sheet [data-shb]").addEventListener("click",e=>{burn=!burn;e.currentTarget.setAttribute("aria-checked",burn);try{localStorage.setItem(SHB_K,burn?"1":"0")}catch(err){}SFX.tap();paint()});
   /* saving: a download, which phones put where the gallery finds it; where the browser can't download (iOS), the share sheet's "Save image" */
   shareImgBind(blobOf,name)}
 /* any data panel as a picture: what the panel shows, drawn as laid out (texts in their own colours and sizes, the
@@ -799,7 +799,7 @@ async function sharePanel(root,title){const back=root?null:panelBack,src=root||$
   let cvs=CVS,pv=hasPv&&privGet();const cur=()=>cvs[pv?1:0],blobOf=()=>new Promise(res=>cur().toBlob(res,"image/jpeg",SH_Q));
   openSheet('<div class="sh-h"><h3>'+T('分享图片','Share picture')+'</h3>'+SHWALL()+(hasPv?'<button class="mini bdpriv" type="button" data-shp aria-pressed="'+pv+'" aria-label="'+T('隐私：体重腰围只给变化','Private: weight and waist as changes only')+'">'+EYE_OFF+'</button>':'')+SHGO()+'</div><img class="shimg" alt="">');
   const im=$("#sheet .shimg"),paint=()=>{im.src=cur().toDataURL("image/jpeg",.88)};
-  if(hasPv)$("#sheet [data-shp]").addEventListener("click",e=>{pv=!pv;privSet(pv);e.currentTarget.setAttribute("aria-pressed",String(pv));buzz(8);paint()});
+  if(hasPv)$("#sheet [data-shp]").addEventListener("click",e=>{pv=!pv;privSet(pv);e.currentTarget.setAttribute("aria-pressed",String(pv));SFX.tap();paint()});
   shWallBind(()=>{cvs=cvs.map(c=>c&&c.alt||c);paint()});
   if(back)SHEET_UP=back;paint();shareImgBind(blobOf,name)}
 function blobB64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(blob)})}
@@ -820,7 +820,7 @@ function shareImgBind(blobOf,name){const btn=$("#sheet [data-shgo]"),im=$("#shee
   const prep=()=>{const p=(async()=>{const blob=await blobOf();return {blob,b64:IN_APP?await blobB64(blob):null}})();p.catch(()=>{});return p};
   const later=()=>{job=null;(window.requestIdleCallback||(f=>setTimeout(f,300)))(()=>{if(!job&&btn.isConnected)job=prep()},{timeout:1500})};
   if(im)new MutationObserver(later).observe(im,{attributes:true,attributeFilter:["src"]});later();
-  btn.addEventListener("click",()=>waitKey(btn,async()=>{buzz(10);const off=()=>{};
+  btn.addEventListener("click",()=>waitKey(btn,async()=>{SFX.tap();const off=()=>{};
     let r;try{r=await(job||(job=prep()))}catch(e){r=null}
     if(!r||!r.blob){off();toast(T("分享不了，请再试一次","Couldn't share; try again"));return}const blob=r.blob;
     if(IN_APP){try{await nativeShare(r.b64,name,"image/jpeg")}catch(e){toast(T("分享不了，请再试一次","Couldn't share; try again"))}off();return}
@@ -1056,7 +1056,7 @@ function deltaOf(m,pts,days,bare){days=days==null?30:days;if(pts.length<2)return
 const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-3.2 4.2M6.6 6.6C4.4 8 2.8 10.2 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 4.6-1.2"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 let goalView={};try{goalView=JSON.parse(localStorage.getItem(PK+"gview")||"{}")||{}}catch(e){}
 function goalStep(b){let vs;try{vs=JSON.parse(b.dataset.gvs||"[]")}catch(e){return}if(vs.length<2)return;const k=b.dataset.gk,i=((goalView[k]||0)+1)%vs.length;
-  goalView[k]=i;try{localStorage.setItem(PK+"gview",JSON.stringify(goalView))}catch(e){}SFX.tap();buzz(6);
+  goalView[k]=i;try{localStorage.setItem(PK+"gview",JSON.stringify(goalView))}catch(e){}SFX.tap();
   const w=b.querySelector(".gtx");if(!w)return;w.querySelector(".gn").textContent=vs[i][0];w.querySelector(".gv").innerHTML=vs[i][1];
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)w.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:220,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* the average daily deficit over the last 7 days with a food log (yesterday back; null with none logged) */
@@ -1123,7 +1123,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
 function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],button,a,[role=button],[role=switch],[role=tab],input,select,textarea,label,.bricks,.fs-peek,.chart,.mchart'))return false}return true}
 /* the hold itself: a long hold (HOLD_LONG_MS, a second) still, so a short hold never starts arranging by accident. The browser's own long press (text selection, its menu) is kept off the
    cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or lifted */
-function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();holdAt=Date.now();buzz(18);SFX.tap();fsEatClick();fire()},HOLD_LONG_MS);
+function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();holdAt=Date.now();buzz("hold");SFX.tap();fsEatClick();fire()},HOLD_LONG_MS);
   const far=(cx,cy)=>Math.hypot(cx-x,cy-y)>12;
   const pm=ev=>{if(far(ev.clientX,ev.clientY))stop()},tm2=ev=>{const t=ev.touches[0];if(t&&far(t.clientX,t.clientY))stop()},stop=()=>{clearTimeout(tm);off()};
   const L=[["pointermove",pm],["touchmove",tm2],["pointerup",stop],["touchend",stop]];
@@ -1178,11 +1178,11 @@ function scrubber(el,pts,m,o){const xs=pts.map(p=>p.x),x0=o.xr?o.xr[0]:Math.min(
     const best=near(raw||pts,fx);if(best===shown)return;shown=best;clearTimeout(tm);
     const px=(best.x-x0)/((x1-x0)||1)*100;cur.style.left=dot.style.left=px+"%";dot.style.top=o.yOf(best.y)+"%";el.classList.add("on");
     L.textContent=dayLabel(best.date);B.innerHTML=mVal(m,best)+'<small>'+m.unit+'</small>';
-    const a=raw&&pts.find(p=>p.x===best.x);if(m.at){const t=m.at(best,a);L.textContent=t.lab;if(F)F.innerHTML=t.foot}else if(a){D.innerHTML='<span class="td muted">'+T((m.ma?m._w:7)+' 日均 ',(m.ma?m._w:7)+'-day avg ')+a.y.toFixed(m.dec)+' '+m.unit+'</span>';D.style.visibility=""}else D.style.visibility="hidden";buzz(3)};
+    const a=raw&&pts.find(p=>p.x===best.x);if(m.at){const t=m.at(best,a);L.textContent=t.lab;if(F)F.innerHTML=t.foot}else if(a){D.innerHTML='<span class="td muted">'+T((m.ma?m._w:7)+' 日均 ',(m.ma?m._w:7)+'-day avg ')+a.y.toFixed(m.dec)+' '+m.unit+'</span>';D.style.visibility=""}else D.style.visibility="hidden";buzz("step")};
   const back=()=>{clearTimeout(tm);clearTimeout(hold);tm=setTimeout(()=>{shown=null;el.classList.remove("on");L.textContent=o.lab;B.innerHTML=o.hf?o.hf.big:(o.last?mVal(m,o.last):"–")+'<small>'+m.unit+'</small>';D.innerHTML=o.hf?o.hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(m.pts()):o.last?deltaOf(m,m.pts(),chartRange):'';D.style.visibility="";if(F)F.innerHTML=o.hf.foot},1500)};
   el.addEventListener("pointerdown",e=>{try{el.setPointerCapture(e.pointerId)}catch(err){}sx=e.clientX;sy=e.clientY;show(e);
     /* a hold on a day opens that day's record to change it (manual metrics only) */
-    clearTimeout(hold);if(rec)hold=setTimeout(()=>{const d=shown&&shown.date;if(!d)return;buzz(18);SFX.tap();openRecord(rec,d,()=>{if(metricSheet.redraw&&$("#chart"))metricSheet.redraw()})},HOLD_MS)});
+    clearTimeout(hold);if(rec)hold=setTimeout(()=>{const d=shown&&shown.date;if(!d)return;buzz("hold");SFX.tap();openRecord(rec,d,()=>{if(metricSheet.redraw&&$("#chart"))metricSheet.redraw()})},HOLD_MS)});
   el.addEventListener("pointermove",e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>10)clearTimeout(hold);if(e.buttons||e.pointerType==="touch")show(e)});
   el.addEventListener("pointerup",back);el.addEventListener("pointercancel",back)}
 
@@ -1214,7 +1214,7 @@ function thView(id){const th=THEMES.find(t=>t.id===id);if(!th)return;const ps=th
   document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));const box=m.querySelector(".thv-s");
   const paint=()=>{box.innerHTML=ps.map((p,j)=>{const d=(j-k+ps.length)%ps.length;return d>3?'':'<i style="--d:'+d+';'+thPage(th,p)+'"></i>'}).join("");
     m.querySelectorAll(".thv-d i").forEach((x,j)=>x.classList.toggle("on",j===k));const sm=ps[k].m;m.querySelector(".thv-p").dataset.m=sm};
-  const go=dir=>{const top=box.querySelector('i[style*="--d:0"]');if(top){top.classList.add("fly");top.style.transition=top.style.transform="";top.style.setProperty("--fx",dir)}SFX.tap();buzz(6);setTimeout(()=>{k=(k+(dir<0?1:-1)+ps.length)%ps.length;paint()},180)};
+  const go=dir=>{const top=box.querySelector('i[style*="--d:0"]');if(top){top.classList.add("fly");top.style.transition=top.style.transform="";top.style.setProperty("--fx",dir)}SFX.tap();setTimeout(()=>{k=(k+(dir<0?1:-1)+ps.length)%ps.length;paint()},180)};
   /* the top page follows the finger; let go far enough (or flicked) it flies off that way, a tap turns to the next */
   let x0=null,t0=0,top=null;box.addEventListener("pointerdown",e=>{x0=e.clientX;t0=Date.now();top=box.querySelector('i[style*="--d:0"]');box.setPointerCapture(e.pointerId)});
   box.addEventListener("pointermove",e=>{if(x0==null||!top)return;const dx=e.clientX-x0;if(Math.abs(dx)<4)return;top.style.transition="none";top.style.transform="translateX("+dx+"px) rotate("+dx/20+"deg)"});
@@ -1243,8 +1243,8 @@ function boxBtnHtml(){const n=boxLeft().length,can=n&&coinTotal()>=BOX_G;return 
 /* a tap opens the card at once; taps after it do nothing until the card is up */
 let boxBusy=0;
 function openBox(btn){btn=btn||$(".boxbtn");if(boxBusy)return;if(window.themeOta)themeOta.check(true);const left=boxLeft();
-  if(!left.length||coinTotal()<BOX_G){if(btn){btn.classList.remove("no");void btn.offsetWidth;btn.classList.add("no")}buzz([25,40,25]);return}
-  boxBusy=1;SFX.tap();buzz(15);if(btn){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}
+  if(!left.length||coinTotal()<BOX_G){if(btn){btn.classList.remove("no");void btn.offsetWidth;btn.classList.add("no")}buzz("no");return}
+  boxBusy=1;SFX.land();if(btn){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop")}
   setTimeout(boxReveal,matchMedia("(prefers-reduced-motion: reduce)").matches?0:160)}
 function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxBusy=0;return}
   /* nothing is spent until the card is scratched past half: close it before that and the box stays shut */
@@ -1262,10 +1262,10 @@ function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxB
   let bz=0;sndLoad("tear");SCR.tear(host,{label:T("盲盒","Blind box"),hint:T("撕开","Tear open"),arrow:ICON.right,
     content:th?thStack(th,1)+'<b>'+T(th.zh,th.en)+(th.fix?'':SUNMOON)+'</b>':'<span class="boxfx"><img src="'+fx.img+'" alt=""></span><b>'+fx.name+'</b>',
     /* real paper tearing (snd/): one rip a swipe, louder for a bigger bite, loudest when it all comes off */
-    onProgress(){const t=performance.now();if(t-bz>45){bz=t;buzz(4)}},
-    onRip(b){sndPlay("tear",b>=1?1:.5+b*1.6,1);buzz(b>=1?[10,20,14]:[8,14,8])},
+    onProgress(){const t=performance.now();if(t-bz>45){bz=t;buzz("step")}},
+    onRip(b){sndPlay("tear",b>=1?1:.5+b*1.6,1);buzz(b>=1?"land":"step")},
     onReveal(){if(owned()||coinTotal()<BOX_G){S.close();return}
-      state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1,{t:T("盲盒开出了「"+(th?th.zh:fx.name)+"」","The blind box gave you "+(th?th.en:fx.name)),s:"−"+BOX_G+" G"});buzz([20,40,30]);act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
+      state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1,{t:T("盲盒开出了「"+(th?th.zh:fx.name)+"」","The blind box gave you "+(th?th.en:fx.name)),s:"−"+BOX_G+" G"});buzz("done");act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
 /* a new skin fades in over the old one, so the eye has a moment (the browser's view transition; a plain swap where
    there is none, or when motion is turned down) */
 function themeFade(fn){if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}try{document.startViewTransition(fn)}catch(e){fn()}}
@@ -1280,9 +1280,9 @@ function openCheat(){const S=p1Sheet("G",'<input id="gcode" class="gcode" type="
   inp.addEventListener("input",async()=>{inp.value=inp.value.replace(/\D/g,"").slice(0,6);if(inp.value.length<6)return;
     const h=await gCodeHash(inp.value);
     if(h===G_LOCK){const keep=b=>String(b.id).startsWith("code:")||(+b.g<0);state.settings.buys=(state.settings.buys||[]).filter(keep);lsSave();S.close();
-      themeFade(()=>{applyMode();coinSheet(false)});SFX.tap();buzz([20,40,20]);toast(T("已全部锁上","All locked"));return}
+      themeFade(()=>{applyMode();coinSheet(false)});SFX.land();toast(T("已全部锁上","All locked"));return}
     if(h===G_CODE){state.settings.buys=(state.settings.buys||[]).concat([{id:"code:"+Date.now(),g:-50000,d:today()}]);lsSave();S.close();celebrate(10,1,{t:"+50,000 G",s:T("兑换码","Code redeemed")});SFX.done();coinSheet(false)}
-    else{inp.classList.remove("no");void inp.offsetWidth;inp.classList.add("no");buzz([30,40,30]);setTimeout(()=>{inp.value=""},350)}})}
+    else{inp.classList.remove("no");void inp.offsetWidth;inp.classList.add("no");buzz("no");setTimeout(()=>{inp.value=""},350)}})}
 function coinSheet(shopFirst){if(window.themeOta)themeOta.check(true);const bs=coinBadges(),tot=coinTotal();
   const nextOf=b=>{if(b.tiers){const n=b.tiers.find(t=>t>b.have);return n==null?null:n}const n=(Math.floor(b.have/b.step+1e-9)+1)*b.step;return +n.toFixed(2)};
   const rows=bs.map(b=>{const n=nextOf(b),prev=b.tiers?([0].concat(b.tiers).filter(t=>t<=b.have).pop()):Math.floor(b.have/b.step+1e-9)*b.step,pct=n==null?1:Math.max(0,Math.min(1,(b.have-prev)/(n-prev)));
@@ -1338,7 +1338,7 @@ if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim)
 /* a panel opening rises with a soft note; going one level in (a different title) slides in from the right, going back
    (SHEET_BACK, set by closeSheet) from the left, with the letter-box notes; a panel redrawn in place doesn't move */
 let SHEET_BACK=0;
-function sheetSlide(dir){const b=$("#sheetBody");SFX[dir>0?"open":"back"]();buzz(6);
+function sheetSlide(dir){const b=$("#sheetBody");SFX[dir>0?"open":"back"]();
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* page: a full page of Settings (js/pages.js) instead of a drawer; drawn again while it shows, it stays where it was scrolled to */
 function openSheet(html,page){if(!page&&PG.on)pgReset();const sh=$("#sheet"),b=$("#sheetBody");
@@ -1366,7 +1366,7 @@ function closeSheet(hard){const sh=$("#sheet");if(PG.on){if(hard)pgReset();else 
     if(!RM())s.b.animate([{transform:"translateX("+s.d+"px)"},{transform:"none"}],{duration:220,easing:"cubic-bezier(.22,1,.36,1)"})};
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
 /* an i (or "the grounds") opens its words: they grow in, never jump, with a light click */
-function infoFlip(btn,box){if(!btn||!box)return;const o=box.hidden;growBox(box,()=>{box.hidden=!o});btn.setAttribute("aria-expanded",String(o));SFX.tap();buzz(6)}
+function infoFlip(btn,box){if(!btn||!box)return;const o=box.hidden;growBox(box,()=>{box.hidden=!o});btn.setAttribute("aria-expanded",String(o));SFX.tap()}
 /* the separate panels (.mask) rise and settle away with the same soft notes as the main one */
 if(typeof MutationObserver==="function"){const mk=n=>n.nodeType===1&&n.classList.contains("mask")&&!n.classList.contains("pg");
   const mo=new MutationObserver(rs=>{let up=0,dn=0;rs.forEach(r=>{r.addedNodes.forEach(n=>{if(mk(n))up=1});r.removedNodes.forEach(n=>{if(mk(n))dn=1})});
@@ -1441,16 +1441,16 @@ const crLine=r=>'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stro
 function crHtml(){const v=crNow();return CR_STEPS.map((q,i)=>setPick('data-cr="'+i+'"',i===v,q+" px",crLine(q))).join("")}
 function crBind(){const t=document.querySelector("#sheet [data-crs]");if(!t)return;
   t.addEventListener("click",e=>{const b=e.target.closest("[data-cr]");if(!b||b.getAttribute("aria-checked")==="true")return;try{localStorage.setItem(CR_K,b.dataset.cr)}catch(err){}
-    setPicked(b);crApply();SFX.tap();buzz(6)})}
+    setPicked(b);crApply();SFX.tap()})}
 /* Settings › Sound effects and › Haptics: all on or off, how loud or strong, then kind by kind; what's just been picked is
    heard or felt at once, as itself */
 const FEEL_UI={
   snd:{t:()=>T('音效','Sound effects'),lv:()=>[T('音量','Volume'),T('小','Low'),T('中','Medium'),T('大','High')],
     k:()=>[["key",T('按键','Keys')],["sw",T('开关和拨数字','Switches and number dials')],["page",T('翻页','Pages')],["done",T('打勾和练完','Sets and sessions done')],["party",T('庆祝和拆礼物','Celebrations and gifts')]],
-    go:k=>({key:()=>{tapAt=-1e9;SFX.tap()},sw:()=>SFX.sw(),page:()=>SFX.open(),done:()=>SFX.tick(),party:()=>sndPlay("fx-conf",.8)})[k]()},
+    go:k=>({key:()=>SFX.tap(),sw:()=>SFX.sw(),page:()=>SFX.open(),done:()=>SFX.tick(),party:()=>sndPlay("fx-conf",.8)})[k]()},
   hap:{t:()=>T('触感','Haptics'),lv:()=>[T('力度','Strength'),T('轻','Low'),T('中','Medium'),T('强','High')],
-    k:()=>[["key",T('按键','Keys')],["step",T('拨动和滑动','Dials and swipes')],["hold",T('长按','Long press')],["done",T('练完和庆祝','Sessions done and celebrations')]],
-    go:k=>buzz({key:12,step:6,hold:18,done:[20,40,30]}[k])}};
+    k:()=>[["key",T('按键','Keys')],["step",T('拨动和滑动','Dials and swipes')],["hold",T('长按','Long press')],["done",T('打勾和练完','Sets and sessions done')]],
+    go:k=>buzz(k)}};
 /* three bars, one to three of them full */
 const lvIcon=n=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+[[4,13,7],[10,8.5,11.5],[16,4,16]].map(([x,y,h],i)=>'<rect x="'+x+'" y="'+y+'" width="4" height="'+h+'" rx="1.5"'+(i>n?' opacity=".28"':'')+'/>').join("")+'</svg>';
 function feelSheet(w){const U=FEEL_UI[w],F=FEEL.get(w),L=U.lv();
@@ -1460,10 +1460,10 @@ function feelSheet(w){const U=FEEL_UI[w],F=FEEL.get(w),L=U.lv();
     +setGrp(T('哪些时候','When'),U.k().map(([k,t])=>setSw('data-own="1" data-feel="'+k+'"',!F.off.includes(k),t)).join(""))+'</div>',1);
   CUR_SHEET=()=>feelSheet(w);const box=$("#sheetBody");
   box.onclick=e=>{const b=e.target.closest("[data-feel],[data-lv]");if(!b||!box.contains(b))return;const F=FEEL.get(w);
-    if(b.dataset.lv){F.v=+b.dataset.lv;FEEL.set(w,F);setPicked(b);SFX.tap();if(w==="hap")buzz(18);return}
-    const k=b.dataset.feel,on=b.getAttribute("aria-checked")!=="true",say=()=>{if(w==="snd"){SFX.sw();buzz(8)}else{SFX.sw();buzz(12)}};
+    if(b.dataset.lv){F.v=+b.dataset.lv;FEEL.set(w,F);setPicked(b);SFX.tap();if(w==="hap")buzz("hold");return}
+    const k=b.dataset.feel,on=b.getAttribute("aria-checked")!=="true",say=()=>SFX.sw();
     if(!on)say();if(k)F.off=on?F.off.filter(x=>x!==k):F.off.concat(k);else F.on=on;FEEL.set(w,F);b.setAttribute("aria-checked",on);
-    if(on){if(k)U.go(k);else say();if(k&&w==="hap")SFX.sw()}
+    if(on){if(k)U.go(k);else say();if(k&&w==="hap")sndPlay("detent",.55,1)}
     if(!k)box.querySelector("[data-feelbox]").hidden=!on}}
 const sndSheet=()=>feelSheet("snd"),hapSheet=()=>feelSheet("hap");
 /* Appearance: the cards' corners, the light (a knob), weather, dust after days off, celebrations */
@@ -1479,7 +1479,7 @@ function fxSheet(){const sw=(act,on,t)=>setSw('data-act="'+act+'"',on,t);
     +'<span class="lampk" role="radiogroup">'+LAMP_STOPS.map(([k,c])=>'<button type="button" class="lk" data-k="'+k+'" role="radio" aria-checked="'+(lampK()===k)+'" style="--c:rgb('+c+')" aria-label="'+k+'"'+(lampTheme()?'':' disabled')+'></button>').join("")+'</span></div>'
 +sw("lampcov",lampCov(),T('灯光跟随歌曲封面','Light follows the song cover'))+'</div>',1);CUR_SHEET=fxSheet;crBind();
   const r=document.querySelector("#sheet .lampk");if(r)r.addEventListener("click",e=>{const b=e.target.closest(".lk");if(!b||!lampTheme())return;try{localStorage.setItem(PK+"lampk:"+lampTh(),b.dataset.k)}catch(err){}
-    r.querySelectorAll(".lk").forEach(x=>x.setAttribute("aria-checked",x===b));buzz(8);SFX.tap();lampSync(true)})}
+    r.querySelectorAll(".lk").forEach(x=>x.setAttribute("aria-checked",x===b));SFX.tap();lampSync(true)})}
 /* ---------- the lamp (THEMES lamp:1): --lamp on the root is the colour every glow is drawn in. A slider sets its
    colour temperature (amber → daylight → sky, the stops of the slider's track); "follow the cover" takes the colour
    of the playing song's cover instead, and when nothing plays it's the slider's colour again. --lamp is a registered
@@ -1527,7 +1527,7 @@ const setPick=(at,on,t,ic)=>'<button class="opt" type="button" '+at+' role="radi
 const setPicked=b=>b.parentNode.querySelectorAll('[role="radio"]').forEach(x=>x.setAttribute("aria-checked",x===b));
 /* the same as a small menu from the bottom, for a row of Settings: list [key, words], go(key) once picked */
 function pickMenu(t,list,cur,go){const S=p1Sheet(t,'<div class="card setgrp" role="radiogroup" translate="no">'+list.map(([k,l])=>setPick('data-k="'+k+'"',k===cur,l)).join("")+'</div>',' ');
-  S.m.classList.add("pick");S.m.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{SFX.tap();buzz(6);const k=b.dataset.k;S.close();if(k!==cur)go(k)}))}
+  S.m.classList.add("pick");S.m.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{SFX.tap();const k=b.dataset.k;S.close();if(k!==cur)go(k)}))}
 const MODES=()=>[["auto",T("跟随手机","Follow the phone")],["light",T("亮","Light")],["dark",T("暗","Dark")]],LANGS=[["zh","简体中文"],["zht","繁體中文"],["en","English"]];
 const langNow=()=>HANT?"zht":LANG,modeNow=()=>{try{return localStorage.getItem(PK+"mode")||"auto"}catch(e){return "auto"}};
 function meSheet(){
@@ -1572,19 +1572,11 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
   /* held on the diet page: travel mode goes on and its panel opens */
   holdBind(t,()=>{if(cur!=="diet")return;const g=state.settings=state.settings||{};if(!(g.trip&&g.trip.on)){g.trip={on:1,kcal:(g.trip&&+g.trip.kcal)||tripDefault(),from:today()};lsSave();paintHeader("diet")}
     if(typeof p1Open==="function")p1Open("trip")});}
-/* the page follows the dock's highlight, so the eye sees what the hand does: the page sits off to the side by how far
-   the highlight is from its tab (one tab apart = 28% of the screen) and fades with it. A tap switches the page at once
-   and the new one slides in behind the highlight on the same spring; dragging switches it as the highlight passes
-   halfway to the next tab. Only main's transform and opacity change, and only while it moves. */
-let pageCs=[];const pageMain=document.querySelector("main");
-function pageTabs(){pageCs=dockTabs().map(b=>({v:b.dataset.v,c:b.offsetLeft-6+b.offsetWidth/2}))}
-function pageFollow(c){if(!pageCs.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  let f=0;const n=pageCs.length;if(c<=pageCs[0].c)f=(c-pageCs[0].c)/Math.max(1,pageCs[1]?pageCs[1].c-pageCs[0].c:1);
-  else if(c>=pageCs[n-1].c)f=n-1+(c-pageCs[n-1].c)/Math.max(1,n>1?pageCs[n-1].c-pageCs[n-2].c:1);
-  else for(let i=0;i<n-1;i++)if(c<pageCs[i+1].c){f=i+(c-pageCs[i].c)/(pageCs[i+1].c-pageCs[i].c);break}
-  const d=pageCs.findIndex(t=>t.v===cur)-f,s=pageMain.style;
-  if(Math.abs(d)<.003){if(s.transform){s.transform="";s.opacity="";s.willChange=""}return}
-  s.willChange="transform,opacity";s.transform="translate3d("+(d*innerWidth*.28).toFixed(1)+"px,0,0)";s.opacity=Math.max(0,1-Math.abs(d)*1.5).toFixed(3)}
+/* a tab switched: the new page takes a short step in from the side it lies on (dir) as it appears, at once and once; no
+   page slides across the screen. main moves, on the phone's compositor */
+const pageMain=document.querySelector("main");
+function pageStep(dir){if(!dir||!pageMain.animate||Motion.calm())return;pageMain.getAnimations().forEach(a=>a.cancel());
+  pageMain.animate([{transform:"translate3d("+dir*40+"px,0,0)",opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* the dock's highlight runs on springs, one for each of its two edges (like tg-music's liquid pill): the edge in front
    is stiff and arrives first, the one behind is soft and catches up, so on the move the highlight stretches into a drop
    and gathers back as it lands (taller when squeezed, flatter when stretched). In the liquid-glass theme (html.lqt,
@@ -1594,10 +1586,10 @@ function pageFollow(c){if(!pageCs.length||matchMedia("(prefers-reduced-motion: r
    change per frame. */
 const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"),still=matchMedia("(prefers-reduced-motion: reduce)");
   const LEAD={k:460,c:29},TRAIL={k:120,c:13},HOLD={k:700,c:40},PLAIN={k:220,c:27};
-  let x1=0,x2=0,v1=0,v2=0,t1=0,t2=0,L=1,lv=0,drag=false,raf=0,lt=0,init=false,rnd=0,kv=0,H=48;pc.style.transition="none";pc.style.left="6px";
+  let x1=0,x2=0,v1=0,v2=0,t1=0,t2=0,L=1,lv=0,drag=false,raf=0,lt=0,init=false,rnd=0,H=48;pc.style.transition="none";pc.style.left="6px";
   const put={},set=(k,v)=>{if(put[k]!==v){put[k]=v;if(k[0]==="-")pc.style.setProperty(k,v);else pc.style[k]=v}};
   const lq=()=>document.documentElement.classList.contains("lqt");
-  const paint=()=>{const w=Math.max(10,x2-x1),c=(x1+x2)/2;pageFollow(c);
+  const paint=()=>{const w=Math.max(10,x2-x1),c=(x1+x2)/2;
     if(lq()){const rest=Math.max(10,t2-t1),sy=Math.max(.8,Math.min(1.12,1-(w-rest)/rest*.2)),up=(L-1)*1.9,G=Math.min(1,Math.max(0,(L-1)/.1)),
         bw=w+up*H,bh=H*(1+up)*sy;set("width",bw.toFixed(1)+"px");set("height",bh.toFixed(1)+"px");
       set("transform","translate("+(c-bw/2).toFixed(1)+"px,"+((H-bh)/2).toFixed(1)+"px)");
@@ -1610,20 +1602,16 @@ const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"
     const done=!drag&&Math.abs(x1-t1)<.2&&Math.abs(x2-t2)<.2&&Math.abs(v1)+Math.abs(v2)<3&&Math.abs(L-1)<.003&&Math.abs(lv)<.02;
     if(done){x1=t1;x2=t2;v1=v2=lv=0;L=1;lt=0}paint();if(!done)raf=requestAnimationFrame(step)};
   const go=()=>{if(!raf){lt=0;raf=requestAnimationFrame(step)}};
-  return {to(nx,nw,snap){t1=nx;t2=nx+nw;pageTabs();H=pc.offsetHeight&&!lq()?pc.offsetHeight:H;if(snap||!init||still.matches){x1=t1;x2=t2;v1=v2=lv=0;L=1;init=true;rnd=0;paint();return}
-    if(rnd){/* round the end: it grows out of the other edge of the dock */const w=nw*.3;x1=rnd>0?t1:t2-w;x2=x1+w;v1=v2=0;rnd=0;paint()}if(kv){v1+=kv;v2+=kv;kv=0}go()},round(d){rnd=d},
-    /* v: the finger's speed (px/ms) as it pushed the page over; the page moves 28% of the screen while the highlight goes one tab */
-    /* the page just switched: it stands off to its side at once, before its first frame, not a moment in place first */
-    lead(){pageTabs();if(init&&!rnd)pageFollow((x1+x2)/2)},
-    kick(v){kv=Math.max(-900,Math.min(900,-v*1000*(t2-t1)/(innerWidth*.28)))},
+  return {to(nx,nw,snap){t1=nx;t2=nx+nw;H=pc.offsetHeight&&!lq()?pc.offsetHeight:H;if(snap||!init||still.matches){x1=t1;x2=t2;v1=v2=lv=0;L=1;init=true;rnd=0;paint();return}
+    if(rnd){/* round the end: it grows out of the other edge of the dock */const w=nw*.3;x1=rnd>0?t1:t2-w;x2=x1+w;v1=v2=0;rnd=0;paint()}go()},round(d){rnd=d},
     drag(nx){const w=t2-t1;drag=true;t1=nx;t2=nx+w;go()},release(){drag=false;go()},get x(){return (x1+x2)/2-(t2-t1)/2},get w(){return t2-t1}}})();
 function placePc(anim){if(dockDrag.on)return;const b=document.querySelector('.dock [aria-selected="true"]');if(b)PCS.to(b.offsetLeft-6,b.offsetWidth,!anim)}
 let cur="train";
 /* with the calendar folded on the training page there is room: the mini player grows into a big card */
 function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!monthOpen)}
-function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>{const on=x.id==="v-"+v;x.classList.toggle("on",on);x.style.animation=anim?"none":""});/* with anim it slides in behind the dock's highlight, so it has no rise of its own */
+function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}const at=k=>dockTabs().findIndex(b=>b.dataset.v===k),dir=anim===true?Math.sign(at(v)-at(cur)):anim||0;cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>{const on=x.id==="v-"+v;x.classList.toggle("on",on);x.style.animation=anim?"none":""});/* anim: it steps in from its side (pageStep; ±1 says which), so it has no rise of its own */
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
-  if(!(VPRE[v]===VDV&&VPRE.cur!==v))VIEWS[v]();VPRE[v]=VDV;VPRE.cur=v;paintHeader(v);if(anim)PCS.lead();requestAnimationFrame(()=>placePc(anim));
+  if(!(VPRE[v]===VDV&&VPRE.cur!==v))VIEWS[v]();VPRE[v]=VDV;VPRE.cur=v;paintHeader(v);pageStep(dir);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0});viewsAhead()}
 /* the tabs beside the open one are drawn ahead while the phone is idle, so going to one (a swipe, a tap on the dock)
    only shows it; anything saved (lsSave) or redrawn (renderAll) makes them stale and they are drawn again */
@@ -1638,7 +1626,7 @@ function viewsAhead(){clearTimeout(VAT);VAT=setTimeout(()=>{const go=d=>{const q
     const b=dockTabs().find(b=>{const v=b.dataset.v;return v!==cur&&VPRE[v]!==VDV&&VFAIL[v]!==VDV&&VIEWS[v]});if(!b)return;const v=b.dataset.v;
     try{VIEWS[v]();VPRE[v]=VDV;const el=$("#v-"+v);if(el){el.classList.add("warm");void el.offsetHeight;/* its entrance is over before it is seen */el.getAnimations({subtree:true}).forEach(a=>{if(a.effect&&isFinite(a.effect.getComputedTiming().endTime))a.finish()});el.classList.remove("warm")}}catch(e){VFAIL[v]=VDV}viewsAhead()};
   if(window.requestIdleCallback)requestIdleCallback(go);else go()},900)}
-document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockEdClick(e);return}if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();buzz(6);show(b.dataset.v,true)}});
+document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockEdClick(e);return}if(dockDrag.done){dockDrag.done=false;return}const b=e.target.closest("[data-v]");if(b&&b.getAttribute("aria-selected")!=="true"){SFX.tap();show(b.dataset.v,true)}});
 /* a sideways swipe on a page goes to the tab beside it (left: the next one). The page follows the finger a little
    (a third, rubber-banded at the ends; transform only); it changes only past a third of the screen, or a quick flick past 64 px, and
    only when the swipe is clearly sideways (twice as far across as down). Not from anything that swipes or drags
@@ -1669,9 +1657,8 @@ document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockE
   addEventListener("touchend",e=>{if(!st||st.lock!=="x"){st=null;return}const vx=sp.end(e.timeStamp)/3,dx=st.dx,ms=Date.now()-st.t,v=view();st=null;
     const tabs=dockTabs(),i=tabs.findIndex(b=>b.dataset.v===cur),j=i+(dx<0?1:-1),far=Math.abs(dx)>innerWidth/3,flick=Math.abs(dx)>64&&Math.abs(dx)/ms>.5;
     if(!(far||flick)||j<0||j>=tabs.length){reset(v,true,vx);return}
-    if(typeof fsEatClick==="function")fsEatClick();reset(v,false);SFX.tap();buzz(6);
-    /* the new page comes in with the dock's highlight, on its one spring (pageFollow), which starts at the finger's speed */
-    PCS.kick(vx);show(tabs[j].dataset.v,true)},{passive:true});
+    if(typeof fsEatClick==="function")fsEatClick();reset(v,false);SFX.flip();
+    show(tabs[j].dataset.v,true)},{passive:true});
   addEventListener("touchcancel",drop,{passive:true})})();
 /* sliding a finger along the dock drags the highlight with it. A flick goes one tab over, never two, however fast: until
    the finger slows down (FLICK_V px/s, and half a second has passed) the highlight stays within a tab of where it began, and
@@ -1689,15 +1676,15 @@ const dockDrag={x0:0,on:false,done:false,base:0};
     const [lo,hi]=lim();raw=dockDrag.base+dx;x=raw<lo?lo-(lo-raw)*.3:raw>hi?hi+(raw-hi)*.3:raw;
     if(quick){const L=bs(),i=at();if(i>0)x=Math.max(x,mid(L[i-1]));if(i<L.length-1)x=Math.min(x,mid(L[i+1]))}
     PCS.drag(x);
-    const b=near(Math.max(lo,Math.min(hi,x))+6+PCS.w/2);if(b!==last){if(last)buzz(5);last=b;if(b.getAttribute("aria-selected")!=="true")show(b.dataset.v,true)}});
+    const b=near(Math.max(lo,Math.min(hi,x))+6+PCS.w/2);if(b!==last){if(last)SFX.detent();last=b;if(b.getAttribute("aria-selected")!=="true")show(b.dataset.v,true)}});
   const end=e=>{if(e.pointerId!==id)return;id=null;if(!dockDrag.on)return;dockDrag.on=false;dockDrag.done=true;setTimeout(()=>{dockDrag.done=false},350);
     if(e.timeStamp-lt>90||e.type==="pointercancel")v=0;
     const L=bs(),n=L.length,i=at(),[lo,hi]=lim(),dir=Math.sign(raw-dockDrag.base),fast=e.type!=="pointercancel"&&(Math.abs(v)>FLICK_V&&Math.sign(v)===dir||(quick&&e.timeStamp-t0<FLICK_MS&&Math.abs(raw-dockDrag.base)>=24));let b=near(Math.max(lo,Math.min(hi,x))+6+PCS.w/2),round=0;
     const j=L.indexOf(b),over=dir>0?raw-hi:lo-raw,out=n>1&&(dir>0?i===n-1:i===0);
     if(out){if(fast||(e.type!=="pointercancel"&&over>L[i].offsetWidth/2)){round=dir;b=L[dir>0?0:n-1]}}
     else if(fast&&Math.abs(j-i)<2&&(j-i)*dir>=0)b=L[i+dir];
-    PCS.release();if(!b)return;if(b.dataset.v!==v0)SFX.tap();
-    if(b.getAttribute("aria-selected")!=="true"){if(round){PCS.round(round);buzz(5)}show(b.dataset.v,true)}else placePc(true)};
+    PCS.release();if(!b)return;
+    if(b.getAttribute("aria-selected")!=="true"){if(round)PCS.round(round);SFX.flip();show(b.dataset.v,round||true)}else placePc(true)};
   d.addEventListener("pointerup",end);d.addEventListener("pointercancel",end)})();
 /* arranging the dock: a long hold (HOLD_LONG_MS) on it starts editing: the tabs wiggle and show only their icons, a
    drag sideways moves one (the others slide aside). Above each tab, clear of it so a drag never hits it, a small key:
@@ -1725,20 +1712,20 @@ function dockEdit(on){const d=document.querySelector(".dock");if(dockEd.on===on)
 /* the back key while arranging: everything goes back to how it was before the hold */
 function dockCancel(){const o=JSON.parse(dockEd.snap||"null");if(o)state.settings.dock=o;else delete state.settings.dock;lsSave();dockEdit(false)}
 function dockEdClick(e){if(dockEd.moved){dockEd.moved=false;return}
-  if(e.target.closest(".dk-done")){SFX.tap();buzz(6);dockEdit(false);return}
+  if(e.target.closest(".dk-done")){SFX.tap();dockEdit(false);return}
   const k=e.target.closest(".dk-b"),b=k&&k.closest("[data-v]");if(!b)return;const c=dockCfg(),v=b.dataset.v,i=c.off.indexOf(v);
-  if(i>=0)c.off.splice(i,1);else if(c.off.length>=2){buzz(12);b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:240});return}
-  else c.off.push(v);SFX.tap();buzz(6);dockSave(c);dockApply()}
+  if(i>=0)c.off.splice(i,1);else if(c.off.length>=2){buzz("no");b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:240});return}
+  else c.off.push(v);SFX.tap();dockSave(c);dockApply()}
 (()=>{const d=document.querySelector(".dock");let g=null;
   d.addEventListener("contextmenu",e=>e.preventDefault());
   d.addEventListener("pointerdown",e=>{if(!dockEd.on){if(e.button>0)return;arrangeHold(e,()=>dockEdit(true));return}
     const b=e.target.closest("[data-v]");if(!b||e.target.closest(".dk-b"))return;g={b,id:e.pointerId,x0:e.clientX,on:false}});
   d.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;let dx=e.clientX-g.x0;
-    if(!g.on){if(Math.abs(dx)<6)return;g.on=true;try{d.setPointerCapture(g.id)}catch(_){}g.b.classList.add("drag");buzz(8)}
+    if(!g.on){if(Math.abs(dx)<6)return;g.on=true;try{d.setPointerCapture(g.id)}catch(_){}g.b.classList.add("drag");buzz("hold")}
     const all=[...d.querySelectorAll("[data-v]")],i=all.indexOf(g.b),mid=g.b.offsetLeft+g.b.offsetWidth/2+dx,
       nb=dx>0?all[i+1]:all[i-1];
     if(nb){const c=nb.offsetLeft+nb.offsetWidth/2;if(dx>0?mid>c:mid<c){const r0=new Map(all.map(x=>[x,x.getBoundingClientRect()]));
-      d.insertBefore(g.b,dx>0?nb.nextSibling:nb);const a=r0.get(g.b),nr=g.b.getBoundingClientRect();g.x0+=nr.left-a.left;dx=e.clientX-g.x0;buzz(6);
+      d.insertBefore(g.b,dx>0?nb.nextSibling:nb);const a=r0.get(g.b),nr=g.b.getBoundingClientRect();g.x0+=nr.left-a.left;dx=e.clientX-g.x0;buzz("step");
       all.forEach(x=>{if(x===g.b)return;const p=r0.get(x),k=p.left-x.getBoundingClientRect().left;if(k)x.animate([{transform:"translateX("+k+"px)"},{transform:"none"}],{duration:260,easing:Motion.CURVE})})}}
     g.b.style.transform="translateX("+dx+"px) scale(1.08)"});
   const end=e=>{if(!g||e.pointerId!==g.id)return;const o=g;g=null;if(!o.on)return;o.b.classList.remove("drag");o.b.style.transform="";dockEd.moved=true;setTimeout(()=>{dockEd.moved=false},350);
@@ -1792,7 +1779,7 @@ holdBind($("#syncBtn"),()=>p1Open("sources"));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;if(arrEdit&&b.closest(".dtiles")&&a!=="arrhide")return;
   if(a==="month"){monthOpen=!monthOpen;monthOff=0;weekOff=0;fsRender("cal");miniSize()}
   /* Today: back to this week or month and pick today, as if its day were tapped: its strip of what was done shows */
-  else if(a==="caltoday"){if(Date.now()-holdAt<800)return;const away=monthOff||weekOff;monthOff=0;weekOff=0;calSel=today();if(away)fsReset("cal");else{SFX.tap();fsRender("cal")}buzz(8);
+  else if(a==="caltoday"){if(Date.now()-holdAt<800)return;const away=monthOff||weekOff;monthOff=0;weekOff=0;calSel=today();if(away)fsReset("cal");else{SFX.tap();fsRender("cal")}SFX.tap();
     /* today swells, dips and settles so the eye finds it */
     setTimeout(()=>{const t=document.querySelector('.fstack[data-fs="cal"] .fs-top .dd.today b')||document.querySelector('.cal .dd.today b');
       if(t){t.classList.remove("tpop");void t.offsetWidth;t.classList.add("tpop")}},away?280:0)}
@@ -1804,8 +1791,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
   else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;const w=c.querySelector(".exwrap>div"),h0=w?w.offsetHeight:0;c.classList.toggle("open",heroOpen);if(w&&!Motion.calm()){const h1=w.offsetHeight;if(h1!==h0)w.animate([{minHeight:"0px",maxHeight:h0+"px"},{minHeight:"0px",maxHeight:h1+"px"}],{duration:380,easing:Motion.CURVE})}const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
-  else if(a==="pshare"){buzz(8);waitKey(b,()=>sharePanel())}
-  else if(a==="cshare"){buzz(8);const c=b.closest(".goalcard");if(c)waitKey(b,()=>sharePanel(c,T("目标","Goals")))}
+  else if(a==="pshare"){SFX.tap();waitKey(b,()=>sharePanel())}
+  else if(a==="cshare"){SFX.tap();const c=b.closest(".goalcard");if(c)waitKey(b,()=>sharePanel(c,T("目标","Goals")))}
   else if(a==="theory"){infoFlip(b,document.querySelector("#sheet .theory"))}
   else if(a==="why")planSheet();
   else if(a==="dshare")waitKey(b,()=>shareDay(b.dataset.d));
@@ -1824,32 +1811,32 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="close")closeSheet();
   else if(a==="dietmenu")pgOpen(dietSheet);
   else if(a==="day"){const inArch=!!b.closest("#sheet .archsh");daySheet(b.dataset.d);if(inArch)SHEET_UP=archSheet}
-  else if(a==="archopen"){if(arrEdit)return;SFX.tap();buzz(6);archSheet()}
+  else if(a==="archopen"){if(arrEdit)return;SFX.tap();archSheet()}
   else if(a==="inbox")pgOpen(inboxOpen);
-  else if(a==="cyc"){if(tileEdit)return;SFX.tap();buzz(6);cycStep(b.dataset.k)}
+  else if(a==="cyc"){if(tileEdit)return;SFX.tap();cycStep(b.dataset.k)}
   else if(a==="bfs"){if(tileEdit)return;etaN=0;etaSheet()}
   else if(a==="eta"){if(tileEdit)return;etaN=14;etaSheet()}
-  else if(a==="etan"){etaStep();SFX.tap();buzz(6);etaSheet()}
+  else if(a==="etan"){etaStep();SFX.tap();etaSheet()}
   else if(a==="metric"){if(tileEdit)return;const mk=METRICS.find(x=>x.k===b.dataset.k);chartRange=b.dataset.r!=null?+b.dataset.r:mk&&mk.all?0:30;if(!mRangeOk(mk,chartRange))chartRange=0;metricSheet(b.dataset.k)}
   else if(a==="range"){chartRange=+b.dataset.r;metricSheet.redraw()}
-  else if(a==="daysync"){if(p1SyncOn())return;buzz(6);p1Sync(false).finally(dayRedraw)}
+  else if(a==="daysync"){if(p1SyncOn())return;SFX.tap();p1Sync(false).finally(dayRedraw)}
   else if(a==="msync"){/* sync in place: the icon turns while it runs, the chart redraws with what came in */
-    if(p1SyncOn())return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}buzz(6);
+    if(p1SyncOn())return;if(typeof mcp==="undefined"||!mcp){p1Sync(false);return}SFX.tap();
     p1Sync(false).finally(()=>{if($("#sheet").classList.contains("on")&&$("#chart,.mhead")&&metricSheet.redraw)metricSheet.redraw()})}
-  else if(a==="aiset"){if(typeof aiPanel==="function"){buzz(6);p1Open("ai")}}
+  else if(a==="aiset"){if(typeof aiPanel==="function"){SFX.tap();p1Open("ai")}}
   else if(a==="aishot"){if(typeof aiPick==="function")aiPick(b.dataset.cam==="1",b.dataset.d,()=>closeSheet())}
-  else if(a==="mainv"){if(tileEdit)return;mainView=(mainView+1)%MAIN_VIEWS.length;try{localStorage.setItem(PK+"mainr",String(mainView))}catch(err){}SFX.tap();buzz(6);const t=$('.tile[data-k="pull"]');if(t)flipSwap(t.querySelector(".mcard"),mainCardHtml)}
-  else if(a==="mrange"){let i=M_RANGES.indexOf(chartRange);do i=(i+1)%M_RANGES.length;while(!mRangeOk(metricSheet.m,M_RANGES[i]));chartRange=M_RANGES[i];SFX.tap();buzz(6);metricSheet.redraw()}
+  else if(a==="mainv"){if(tileEdit)return;mainView=(mainView+1)%MAIN_VIEWS.length;try{localStorage.setItem(PK+"mainr",String(mainView))}catch(err){}SFX.tap();const t=$('.tile[data-k="pull"]');if(t)flipSwap(t.querySelector(".mcard"),mainCardHtml)}
+  else if(a==="mrange"){let i=M_RANGES.indexOf(chartRange);do i=(i+1)%M_RANGES.length;while(!mRangeOk(metricSheet.m,M_RANGES[i]));chartRange=M_RANGES[i];SFX.tap();metricSheet.redraw()}
   else if(a==="gapr"){gapNext()}
-  else if(a==="ringnext"){if(Date.now()-ringHeld<800)return;const i=RING.findIndex(r=>r.k===ringK());try{localStorage.setItem(PK+"ring",RING[(i+1)%RING.length].k)}catch(err){}SFX.tap();buzz(6);ringSwap()}
+  else if(a==="ringnext"){if(Date.now()-ringHeld<800)return;const i=RING.findIndex(r=>r.k===ringK());try{localStorage.setItem(PK+"ring",RING[(i+1)%RING.length].k)}catch(err){}SFX.tap();ringSwap()}
   else if(a==="arrhide"){e.stopPropagation();const id=b.dataset.arr,c=arrCfg(id);if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);arrSave(id,c);SFX.tap();ARR[id].render()}
   else if(a==="arradd"){const id=b.dataset.arr,{hidden}=arrList(id);openSheet('<div class="sh-h"><h3>'+T('加回卡片','Add a card back')+'</h3></div><div class="setlist">'+hidden.map(m=>'<button class="opt" data-act="arrshow" data-arr="'+id+'" data-k="'+m.k+'"><span class="sp">'+T(m.zh,m.en)+'</span>'+ICON.plus+'</button>').join("")+'</div>')}
   else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();ARR[id].render()}
   else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)ARR[id].render()}
   /* only the ring itself (circle and inside) opens anything; a tap on the words under it steps what they show */
-  else if(a==="goal"){/* a ring opens the very panel its figure's card opens (logging and setting the goals are keys in there) */if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}const mk={pullups:"pull",waist:"waist",weight:"wt"}[b.dataset.rec];if(!b.dataset.gk){bridge("goals");return}if(tileEdit)return;SFX.tap();buzz(6);
+  else if(a==="goal"){/* a ring opens the very panel its figure's card opens (logging and setting the goals are keys in there) */if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}const mk={pullups:"pull",waist:"waist",weight:"wt"}[b.dataset.rec];if(!b.dataset.gk){bridge("goals");return}if(tileEdit)return;SFX.tap();
     if(mk){chartRange=30;if(!mRangeOk(METRICS.find(x=>x.k===mk),30))chartRange=0;metricSheet(mk)}else{etaN=0;etaSheet()}}
-  else if(a==="gset"){buzz(6);p1Open("goals")}
+  else if(a==="gset"){SFX.tap();p1Open("goals")}
   else if(a==="coins")pgOpen(()=>coinSheet(false));
   else if(a==="shop")pgOpen(()=>coinSheet(true));
   else if(a==="go"){/* a drawer over the page: once it closes, the page's row shows the new value */
@@ -1860,15 +1847,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="hapmenu")pgOpen(hapSheet);
   else if(a==="board"&&typeof openBoard==="function")pgOpen(openBoard);
   else if(a==="iconmenu")pgOpen(iconSheet);
-  else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();buzz(10);iconSheet()};
+  else if(a==="iconpick"){const k=b.dataset.k,ic=ICONS.find(x=>x[0]===k);if(!ic)return;const name=T(ic[1],ic[2]),use=()=>{try{localStorage.setItem(PK+"icon",k)}catch(err){}iconApply();SFX.tap();iconSheet()};
     if(iconOwned(k)){use();return}
-    const bal=coinTotal(),p=iconPrice(k);if(bal<p){toast(T('「'+name+'」要 '+p+' G，还差 '+(p-bal)+' G',name+' costs '+p+' G; you need '+(p-bal)+' more'));buzz([25,40,25]);return}
+    const bal=coinTotal(),p=iconPrice(k);if(bal<p){toast(T('「'+name+'」要 '+p+' G，还差 '+(p-bal)+' G',name+' costs '+p+' G; you need '+(p-bal)+' more'));buzz("no");return}
     holdDone(b,()=>{state.settings.buys=(state.settings.buys||[]).concat([{id:"icon:"+k,g:p,d:today()}]);lsSave();use();if(typeof celebrate==="function")celebrate(6,1,{t:T('换到了「'+name+'」','Now '+name),s:'−'+p+' G'})},T('再点一下，用 '+p+' G 换「'+name+'」','Tap again to get '+name+' for '+p+' G'))}
-  else if(a==="lampcov"){if(!lampTheme())return;const on=!lampCov();try{localStorage.setItem(PK+"lampcov",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8);lampSync()}
-  else if(a==="groove"){const on=!grooveOn();try{localStorage.setItem(PK+"groove",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8);if(typeof spGroove==="function")spGroove()}
-  else if(a==="cfart"){const on=!cfMusicOn();try{localStorage.setItem(PK+"cfart",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);buzz(8)}
-  else if(a==="full"){const on=!fullOn();try{localStorage.setItem(PK+"full",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);fullApply();buzz(8)}
-  else if(a==="glass"){const on=!glassOn();try{localStorage.setItem(PK+"glass",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);glassApply();buzz(8)}
+  else if(a==="lampcov"){if(!lampTheme())return;const on=!lampCov();try{localStorage.setItem(PK+"lampcov",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);SFX.tap();lampSync()}
+  else if(a==="groove"){const on=!grooveOn();try{localStorage.setItem(PK+"groove",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);SFX.tap();if(typeof spGroove==="function")spGroove()}
+  else if(a==="cfart"){const on=!cfMusicOn();try{localStorage.setItem(PK+"cfart",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);SFX.tap()}
+  else if(a==="full"){const on=!fullOn();try{localStorage.setItem(PK+"full",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);fullApply();SFX.tap()}
+  else if(a==="glass"){const on=!glassOn();try{localStorage.setItem(PK+"glass",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);glassApply();SFX.tap()}
   else if(a==="dust"){const on=!dustOn();try{localStorage.setItem(PK+"dust",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);dustApply()}
   else if(a==="fx"){const on=!fxOn();try{localStorage.setItem("tracktor-p1-fx",on?"1":"0")}catch(err){}b.setAttribute("aria-checked",on);if(on){SFX.tap();celebrate(2,0,T("庆祝效果打开了","Celebrations on"))}}
   else if(a==="modemenu")pickMenu(T("明暗","Light and dark"),MODES(),modeNow(),k=>{try{localStorage.setItem(PK+"mode",k)}catch(err){}applyMode();meSheet()});
