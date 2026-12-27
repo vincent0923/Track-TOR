@@ -5,6 +5,7 @@
 
 ## 怎么测的 / How it was tested
 - [ ] `node tools/check.mjs` 全部通过 / all passed
+- [ ] `node tools/truth.mjs` 全部通过；修的错加了检查 / all passed; a fixed bug has its check
 - [ ] 改到的页面在亮、暗两种明暗下看过 / looked at in light and dark
 - [ ] （改了界面的话）附截图 / screenshots if the UI changed
 

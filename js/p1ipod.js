@@ -134,7 +134,7 @@ function ipHoldBind(b){let h=null;
       el.style.left=(C.left+C.width/2-R.left)+"px";el.style.top=(C.bottom-R.top+4)+"px";scr.appendChild(el);void el.offsetWidth;el.classList.add("on")}
     try{b.setPointerCapture(e.pointerId)}catch(err){}
     /* the buzz of the tick (tickSet) is the set being done, at the very moment the check is full */
-    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();ipPress("ok")},IP_HOLD)}});
+    h={el,tm:setTimeout(()=>{const c=h&&h.el;h=null;if(c)c.remove();holdAt=Date.now();ipPress("ok")},IP_HOLD)}});
   ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(h&&k==="pointerup")holdHint(b);stop()}))}
 /* the wheel: a finger going round it goes one move every 36°; a touch that hardly turns is a press of the
    button under it; the centre button is a button of its own */

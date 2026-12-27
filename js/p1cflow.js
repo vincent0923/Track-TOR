@@ -132,7 +132,7 @@ const TICK_MS=HOLD_MS,TICK_SVG='<svg class="tk" viewBox="0 0 24 24" aria-hidden=
 function tickHold(b){if(!b)return;let tm=0;
   const stop=()=>{clearTimeout(tm);tm=0;b.classList.remove("filling")};
   b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;stop();try{b.setPointerCapture(e.pointerId)}catch(err){}void b.offsetWidth;b.classList.add("filling");
-    tm=setTimeout(()=>{tm=0;b.classList.remove("filling");b.classList.add("filled");tickNow()},TICK_MS)});
+    tm=setTimeout(()=>{tm=0;b.classList.remove("filling");b.classList.add("filled");holdAt=Date.now();tickNow()},TICK_MS)});
   ["pointerup","pointercancel","lostpointercapture"].forEach(k=>b.addEventListener(k,()=>{if(tm){if(k==="pointerup")holdHint(b);stop()}}));
   b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tickSet()}})}
 function tickNow(){const c=document.querySelector(".fs-track i.cur");if(c){c.classList.add("dn");c.classList.remove("cur");c.innerHTML=ICON.check+(run.sets[run.ex][curSet()]||{}).v}

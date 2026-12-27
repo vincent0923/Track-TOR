@@ -224,6 +224,11 @@ addEventListener("click",e=>{const k=e.target.closest&&e.target.closest("[data-h
   addEventListener("pointerup",e=>{const p=d;if(!p||e.pointerId!==p.id||Date.now()-p.at<300)return;
     setTimeout(()=>{if(d!==p)return;d=null;if(holdAt>=p.at||!p.t.isConnected)return;
       p.t.dispatchEvent(new MouseEvent("click",{bubbles:true,cancelable:true,composed:true,view:window,detail:1,clientX:p.x,clientY:p.y}))},60)},true)})();
+/* a press whose hold did its thing is over: where the phone takes longer than that to call it a long press, letting go would
+   still click whatever is under the finger by then (the done page's key, after the last tick) */
+(function(){let at=0;addEventListener("pointerdown",e=>{if(e.isPrimary)at=Date.now()},true);
+  addEventListener("pointerup",()=>{if(!at||holdAt<at)return;const stop=e=>{if(!e.isTrusted)return;e.stopImmediatePropagation();e.preventDefault()};
+    addEventListener("click",stop,true);setTimeout(()=>removeEventListener("click",stop,true),80)},true)})();
 /* today's free training has a set ticked and isn't finished: the Today key's dumbbell lights */
 const freeTicked=p=>!!p&&setsOf(p.sid).some(a=>a.some(x=>x.d)),freeBegun=()=>!engFree()&&freeTicked(nextOf("free"));
 /* the calendar's Today key, held: free training today (js/bowls.js freeGo); a tap still brings today back */

@@ -11,6 +11,16 @@ if ("git rev-parse --is-shallow-repository".execute(null, file("../..")).text.tr
 /* plus 10000: a build with a higher code was once installed from elsewhere, so the count alone no longer installed over it */
 def bgCode = "git rev-list --count HEAD".execute(null, file("../..")).text.trim().toInteger() + 10000
 
+/* a release package only from a version that passed the acceptance (node tools/accept.mjs, docs/ACCEPTANCE.md): it leaves the
+   accepted files' hash in .git/accept.json, and anything changed since, committed or not, needs it run again */
+gradle.taskGraph.whenReady { g ->
+    if (!g.allTasks.any { it.project == project && it.name ==~ /(assemble|bundle|package).*Release/ }) return
+    def git = { String a -> ("git " + a).execute(null, file("../..")).text.trim() }
+    def f = new File(file("../.."), git("rev-parse --git-path accept.json"))
+    def ok = f.exists() && new groovy.json.JsonSlurper().parse(f).tree == git("rev-parse HEAD^{tree}") && git("status --porcelain").isEmpty()
+    if (!ok) throw new GradleException("Not accepted: run node tools/accept.mjs on this exact version first")
+}
+
 /* the app's own signing key (~/.bgc/keystore.properties: storeFile, storePassword, keyAlias, keyPassword; kept out
    of the repository). Debug and release both use it, so any build installs over any other; without it the build
    falls back to this machine's debug key, which can't update the app already on the phone */

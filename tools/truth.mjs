@@ -1,0 +1,123 @@
+/* Are the answers right? node tools/truth.mjs [word]        (part of the acceptance, docs/ACCEPTANCE.md)
+   Three parts: "numbers" — made-up records whose answers were worked out by hand, and the same figure read everywhere it is
+   shown; "bugs" — every bug the user reported that a browser can see, one check each, never taken out; "journey" — a finger
+   goes from starting a session to the backup and back. With a word, only the checks whose name has it. APP=<folder>: another copy of the app (an old
+   version with the bug still in: its check must fail there).
+   A new bug: write its check first, see it fail, then fix it. An expected value here is changed only when the rule itself
+   was changed on purpose, never to make a failing check pass. Exit code 1 when anything is wrong. */
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {launch,serve,open} from "./page.mjs";
+const ROOT=process.env.APP||path.join(path.dirname(fileURLToPath(import.meta.url)),".."),ONLY=process.argv[2]||"";
+const srv=await serve(ROOT),b=await launch(),T=[];const t=(part,name,fn)=>T.push({part,name,fn});
+const eq=(got,want,what="")=>{const a=JSON.stringify(got),w=JSON.stringify(want);if(a!==w)throw new Error((what?what+"：":"")+"应该是 "+w+"，现在是 "+a)};
+const yes=(v,what)=>{if(!v)throw new Error(what)};
+
+/* ---------- records with known answers ---------- */
+const E=(id,name,sets,target,x)=>Object.assign({id,name,en:name,unit:"个",sets,target,note:null,noteEn:null,tempo:null,kg:null},x);
+const done=(sid,date,ex,sets)=>({sid,done:true,date,ex,sets:Object.fromEntries(ex.map((e,i)=>[e.id,sets[i].map(v=>({v,d:true}))]))});
+const PU=E("pullup","引体向上",3,8),SQ=E("squat","深蹲",3,15),DAY=(ex,kind="push")=>({kind,zh:"综合",en:"All",ai:true,ex,at:1,n:0});
+/* four sessions: Mon 14, Wed 16, Fri 18 December (a week of three) and Mon 21. Best pull-ups 8, 9, 9, 10 */
+const HIST={sessions:{"push-01":done("push-01","2026-12-14",[PU,SQ],[[8,7,6],[15,15,15]]),"push-02":done("push-02","2026-12-16",[PU,SQ],[[9,7,6],[15,15,15]]),
+    "push-03":done("push-03","2026-12-18",[PU,SQ],[[9,8,7],[15,15,15]]),"push-04":done("push-04","2026-12-21",[PU,SQ],[[10,8,7],[20,15,15]])},
+  settings:{plan:{id:"custom",from:null,days:[DAY([PU,SQ])]},sex:"m",h:178,b:"1990-05",p:12,fat:3,w:68,buys:[]},
+  metrics:Object.fromEntries(["2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26"].map(d=>[d,{date:d,weight:70,active:400}])),
+  /* a week of 2000 in and 2550 out: 550 a day, 3850 in all, half a kilo of fat at 7700 kcal a kilo */
+  diet:Object.fromEntries(["2026-12-20","2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-25","2026-12-26"].map(d=>[d,{expendOverride:2550,items:[{name:"饭",p:100,c:200,f:50,veg:0,kcal:1200},{name:"面",p:20,c:100,f:10,veg:0,kcal:800}]}]))};
+const hist=()=>JSON.parse(JSON.stringify(HIST));
+const text=(pg,sel)=>pg.evaluate(s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g," ").trim():null},sel);
+
+/* ---------- numbers ---------- */
+t("数字","主项最好成绩 10，圆环 83%",async()=>{const o=await open(b,srv.url,hist());await o.pg.evaluate(()=>show("prog"));await o.wait(400);
+  eq(await o.pg.evaluate(()=>mainSeries().map(p=>p.y)),[8,9,9,10],"每次的最好");
+  const r=await text(o.pg,'[data-gk="pullups"]');yes(/83%/.test(r)&&/\b10 个/.test(r),"圆环应该写 83% 和 10 个，现在写："+r)});
+t("数字","热量：7 日共缺 3850，合 0.5 公斤脂肪",async()=>{const o=await open(b,srv.url,hist());
+  eq(await o.pg.evaluate(()=>[intakeOf("2026-12-22"),burnOfDate("2026-12-22"),dietGapOf("2026-12-22"),gapAllTime()]),[2000,2550,550,{s:3850,c:7}]);
+  await o.pg.evaluate(()=>show("prog"));await o.wait(400);const r=await text(o.pg,'[data-gk="fat"]');yes(/0\.50? ?kg/.test(r)&&/17%/.test(r),"减脂圆环应该是 0.5 kg、17%，现在写："+r)});
+t("数字","基础代谢 1638（70 公斤、178、36 岁、男），消化 173",async()=>{const o=await open(b,srv.url,hist());
+  /* 10×70 + 6.25×178 − 5×36 + 5 = 1637.5; 100×4×.25 + 200×4×.08 + 50×9×.02 = 173 */
+  eq(await o.pg.evaluate(()=>[bmrOfDate("2026-12-26"),Math.round(tefFor([{p:100,c:200,f:50}],1650))]),[1637.5,173])});
+t("数字","G：4 次训练、一周 3 日、最好 10 个",async()=>{const o=await open(b,srv.url,hist());
+  /* 4×10; one week of three days 30; 10 reps ×50; no fat, waist or goal yet */
+  eq(await o.pg.evaluate(()=>{const m={};coinBadges().forEach(x=>m[x.k]=x.pts);return [m.train,m.week,m.pr,m.plan,m.goal,coinTotal()-m.fat]}),[40,30,500,0,0,570])});
+t("数字","上周小结和记录一致",async()=>{const d=hist();const o=await open(b,srv.url,d);
+  await o.wait(1500);const w=await o.pg.evaluate(()=>(JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]")).find(m=>m.k==="week"));yes(w,"没有写上周小结");
+  eq([w.from,w.n,w.days,w.sets,w.main.v],["2026-12-14",3,3,18,9])});
+/* the same set done in each place it can be done: every place that shows the best agrees */
+for(const [k,n] of [["push","训练日"],["free","自由练"],["x","加练"]])t("数字","在「"+n+"」做到 11 个，每个地方都是 11",async()=>{const d=hist();
+  if(k==="x")d.dayx={"2026-12-27":{date:"2026-12-27",xs:[{id:"pullup",name:"引体向上",unit:"个",sets:[{v:11,d:true}]}]}};
+  else d.sessions[k==="free"?"free-01":"push-05"]=done(k==="free"?"free-01":"push-05","2026-12-27",[PU],[[11]]);
+  const o=await open(b,srv.url,d);await o.pg.evaluate(()=>show("prog"));await o.wait(400);
+  const ring=await text(o.pg,'[data-gk="pullups"]'),card=await text(o.pg,'.tile[data-k="pull"]');
+  eq(await o.pg.evaluate(()=>[mainSeries().slice(-1)[0].y,coinBadges().find(x=>x.k==="pr").have]),[11,11],"最好成绩、G");
+  yes(/\b11 个/.test(ring)&&/92%/.test(ring),"圆环写："+ring);yes(/\b11\b/.test(card),"主项卡写："+card)});
+
+/* ---------- bugs reported before ---------- */
+/* what the engine plans and asks after the sessions given (3 days apart, the last today) */
+const engine=async(plan,sess)=>{const o=await open(b,srv.url,{sessions:Object.fromEntries(sess.map((s,i)=>{const sid="push-0"+(i+1),dd=27-3*(sess.length-1-i);return [sid,done(sid,"2026-12-"+dd,plan,plan.map((e,k)=>s[k]||[]))]})),settings:{plan:{id:"custom",from:null,days:[DAY(plan)]}}});
+  return o.pg.evaluate(()=>({next:nextOf("push").ex.map(e=>e.sets+"×"+e.target),asks:Object.fromEntries(engAsks("push").map(a=>[a.id,a.opts.map(x=>x.k+(x.to&&x.to.target||""))]))}))};
+t("旧错","排 7 组只做 1 组 11 个：不许建议 7×12",async()=>{const r=await engine([E("pullup","引体向上",7,11)],[[[11]]]);eq(r.next,["1×11"]);yes(!r.asks.pullup||!r.asks.pullup.some(x=>x==="rep12")||r.asks.pullup.length===0,"还在建议 "+r.asks.pullup)});
+t("旧错","12 月 27 日那次：做了 5、4、5、5，不许再排 10",async()=>{const S={tempo:"3-1-1"},P=[E("diamond","钻石俯卧撑",3,12,S),E("chinup","反手引体",1,10),E("widepull","宽握引体",1,10),E("closepull","窄握引体",1,10),E("neutpull","对握引体",1,10),E("plank","平板支撑",2,60,{unit:"秒"}),E("kneeraise","悬垂举膝",3,10),E("pullup","引体向上",7,11),E("situp","仰卧起坐",3,15,S),E("squat","深蹲",3,15),E("std","标准俯卧撑",3,20,S)];
+  const r=await engine(P,[[[12],[5],[4],[5],[5],[60],[9],[11],[15],[15],[20]]]);eq(r.next,["1×12","1×5","1×4","1×5","1×5","1×60","1×9","1×11","1×15","1×15","1×20"]);
+  eq(r.asks,{chinup:["rep6"],widepull:["rep5"],closepull:["rep6"],neutpull:["rep6"]},"建议")});
+t("旧错","真的每组都做到了，照样会建议往上加",async()=>{const r=await engine([E("pullup","引体向上",7,6)],[[[6,6,6,6,6,6,6]],[[6,6,6,6,6,6,6]]]);eq(r.next,["7×6"]);yes((r.asks.pullup||[]).includes("rep7"),"没有建议加到 7")});
+t("旧错","没练过的握法不许随手排 10 个",async()=>{const o=await open(b,srv.url,hist());const v=await o.pg.evaluate(()=>moveEntry({id:"chinup",name:"反手引体",en:"Chin-ups",unit:"个"}).target);yes(v<=8,"最好 10 个，反手却排了 "+v)});
+t("旧错","自己加的动作一直在练过的列表里",async()=>{const d=hist();d.dayx={"2026-12-10":{date:"2026-12-10",xs:[{id:"cm1",name:"标准引体",unit:"个",sets:[{v:6,d:true}]}]}};
+  const o=await open(b,srv.url,d);yes(await o.pg.evaluate(()=>knownMoves().some(m=>m.id==="cm1")),"标准引体不见了")});
+t("旧错","合并动作：记录一组不少，拆开后和原来一样",async()=>{const d=hist();d.dayx={"2026-12-10":{date:"2026-12-10",xs:[{id:"cm1",name:"标准引体",unit:"个",sets:[{v:6,d:true},{v:5,d:true}]}]}};
+  const o=await open(b,srv.url,d);const r=await o.pg.evaluate(()=>{const sum=()=>Object.values(moveSetCounts()).reduce((a,x)=>a+x,0),rec=()=>JSON.stringify([setsOfMove("pullup"),setsOfMove("cm1"),setsOfMove("squat")]),a=sum(),r0=rec();
+    mvMerge([["cm1","标准引体","标准引体",2]],{id:"pullup",zh:"引体向上",en:"Pull-ups",unit:"个"},"");const m=sum(),n=setsOfMove("pullup").length;mvUnmerge(0);return {a,m,n,back:sum(),same:rec()===r0}});
+  eq(r,{a:26,m:26,n:14,back:26,same:true})});
+t("旧错","目标有进步：信箱里有一封信",async()=>{const o=await open(b,srv.url,hist(),{"tracktor-milestones":JSON.stringify({})});
+  await o.pg.evaluate(()=>show("prog"));await o.wait(5000);await o.pg.evaluate(()=>{state.dayx["2026-12-27"]={date:"2026-12-27",xs:[{id:"pullup",name:"引体向上",unit:"个",sets:[{v:11,d:true}]}]};lsSave();renderAll()});await o.wait(3500);
+  yes(await o.pg.evaluate(()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]").some(m=>m.k==="goal")),"没有写信")});
+t("旧错","只能单击的键按久了，照样算单击",async()=>{const o=await open(b,srv.url,hist());await o.hold('[data-act="hopen"].hchev',800);await o.wait(500);eq(await o.pg.evaluate(()=>document.querySelector(".hchev").getAttribute("aria-expanded")),"true","训练卡展开")});
+t("旧错","在底栏上左右划会换页",async()=>{const o=await open(b,srv.url,hist()),r=await o.pg.locator(".dock").boundingBox(),y=r.y+r.height/2;await o.pg.evaluate(()=>show("train"));await o.wait(400);
+  const was=await o.pg.evaluate(()=>cur);await o.drag(r.x+r.width/2,y,r.x+r.width-12,y);await o.wait(600);yes(await o.pg.evaluate(()=>cur)!==was,"划了没反应")});
+t("旧错","按住打完最后一个勾，松手不会误点到练完页的键",async()=>{const d=hist();d.settings.plan.days=[DAY([E("squat","深蹲",1,15)])];const o=await open(b,srv.url,d);await o.pg.evaluate(()=>{delete state.settings.nx;startRun(heroDeck()[0].p.sid);run.sets.forEach((a,i)=>a.forEach((x,j)=>{x.d=!(i===0&&j===0)}));renderFocus()});await o.wait(600);
+  await o.hold(".tickb[data-tick]",900);await o.wait(1500);yes(await o.pg.evaluate(()=>!!run&&!!run.finished&&document.querySelector("#focus").classList.contains("on")),"练完页一出来就关掉了")});
+t("旧错","同一首歌每次配到同一张碟",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(()=>{const k=mdInks(MD_SHELLS.mint),f={pal:k,lab:k[0].q},ids=Object.keys(MD_SHELLS);const a=[ids,ids.slice().reverse()].map(l=>mdPickDisc(l,f,"歌|人"));return a[0]===a[1]&&ids.includes(a[0])}),true)});
+t("旧错","设定里的每一页都打得开、退得回",async()=>{const o=await open(b,srv.url,hist());for(const k of ["plan","profile","goals","sources","coros","table","aifmt","backup","report","merge"]){await o.pg.evaluate(()=>{meSheet()});await o.pg.evaluate(k=>p1Open(k),k);await o.wait(250);
+    yes(await o.pg.evaluate(()=>PG.on),k+" 没打开");await o.pg.evaluate(()=>pgReset());await o.wait(80)}});
+
+/* ---------- the journey, with a finger ---------- */
+const PLAN=[E("pullup","引体向上",2,8),E("squat","深蹲",1,15)];
+t("全程","开练 → 打勾 → 练完 → 统计 → 备份 → 清空 → 恢复",async()=>{const d=hist();d.settings.plan.days=[DAY(PLAN)];const o=await open(b,srv.url,d),{pg}=o;
+  await pg.evaluate(()=>show("train"));await o.wait(300);const g0=await pg.evaluate(()=>coinTotal());
+  /* a tap must not start it; a hold does */
+  await o.tap('[data-act="start"]');await o.wait(400);yes(!await pg.evaluate(()=>!!run),"点一下就开练了，应该按住");
+  await o.hold('[data-act="start"]');await o.wait(900);
+  if(!await pg.evaluate(()=>!!run)){yes(await pg.locator("body>.mask,#sheet.on").count(),"按住开练没反应");
+    await pg.evaluate(()=>{const m=document.querySelector(".pg.on,body>.mask:last-of-type,#sheet.on");const k=[...document.querySelectorAll("[data-top],[data-go],[data-ok]")].filter(x=>x.offsetParent).pop();if(k)k.click()});await o.wait(900)}
+  yes(await pg.evaluate(()=>!!run),"进不了专注页");
+  const plan=await pg.evaluate(()=>run.sets.map(a=>a.map(x=>+x.v)));
+  /* one more than planned on the first set, then every set held to a tick */
+  await o.tap('[data-act="inc"]');await o.wait(150);const n=plan.flat().length;
+  for(let i=0;i<n;i++){await o.hold('.tickb[data-tick]',900);await o.wait(1100);eq(await pg.evaluate(()=>run.sets.flat().filter(x=>x.d).length),i+1,"打了第 "+(i+1)+" 个勾")}
+  await pg.waitForFunction(()=>run&&run.finished,null,{timeout:6000});await o.wait(500);
+  const fin=await pg.evaluate(()=>document.querySelector("#focus").innerText.replace(/\s+/g," "));yes(fin.includes([plan[0][0]+1].concat(plan[0].slice(1)).join("·")),"练完页的个数不对："+fin);
+  await o.tap('.btn[data-act="fclose"]');await o.wait(900);
+  eq(await pg.evaluate(()=>{const s=Object.values(state.sessions).filter(x=>x&&x.done&&x.date==="2026-12-27");return [s.length,(s[0].sets.pullup||[]).map(x=>+x.v),(s[0].sets.squat||[]).map(x=>+x.v)]}),[1,[plan[0][0]+1].concat(plan[0].slice(1)),plan[1]],"记下来的训练");
+  eq(await pg.evaluate(()=>coinTotal())-g0>=10,true,"G 应该多了");
+  yes(await pg.evaluate(()=>!!document.querySelector('.dd.today.trn,.dd.today[class*=trn]')||[...dayMarks()["2026-12-27"]||[]].length>0),"日历上今天没有记号");
+  /* closing the app and opening it again keeps it */
+  await pg.reload();await o.wait(1200);const rec=()=>pg.evaluate(()=>{const c=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(a=>[a,v[a]])):v),p=pack();return c([p.s,p.m,p.d,p.dx,p.g])}),full=await rec();
+  yes(await pg.evaluate(()=>Object.values(state.sessions).some(x=>x&&x.done&&x.date==="2026-12-27")),"重开以后今天的训练没了");
+  /* out as a backup, everything wiped, back in from the text alone */
+  const csv=await pg.evaluate(()=>archiveCsv({}));await pg.evaluate(()=>{localStorage.removeItem("tracktor-data")});await pg.reload();await o.wait(1000);
+  eq(await pg.evaluate(()=>Object.values(state.sessions).filter(x=>x&&x.done).length),0,"清空以后");
+  await pg.evaluate(async c=>{p1Import(await decodeBackup(c))},csv);await o.wait(500);yes(await rec()===full,"恢复以后和备份前不一样");
+  await pg.reload();await o.wait(900);yes(await rec()===full,"恢复以后重开，又不一样了")});
+t("全程","旧版进度文件还读得进来",async()=>{const o=await open(b,srv.url,{});
+  /* a file as v1 wrote it: one push day done, two sets of 12 and one of 10 left undone (a negative number is an unticked set) */
+  const r=await o.pg.evaluate(async()=>{const j={v:4,s:{u1:[1,"261201","",[[12,12,-11]]]},m:[["261201",9,70.5,82]],g:{sex:"m"},d:{"2026-12-01":{items:[{name:"饭",kcal:500}]}},pe:{u1:[[{id:"std",name:"标准俯卧撑",en:"Push-ups",unit:"个",sets:3,target:12}],null]}};
+    const z=await new Response(new Blob([JSON.stringify(j)]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer();let s="";new Uint8Array(z).forEach(c=>s+=String.fromCharCode(c));
+    p1Import(await decodeBackup("PP2z:"+btoa(s)));const d=state.sessions["push-01"];return [d.done,d.date,d.sets.std.map(x=>[+x.v,!!x.d]),state.metrics["2026-12-01"].pullups,state.metrics["2026-12-01"].weight,state.metrics["2026-12-01"].waist,intakeOf("2026-12-01")]});
+  eq(r,[true,"2026-12-01",[[12,true],[12,true],[10,false]],9,70.5,82,500])});
+t("全程","记一顿饭，饮食页和统计页都跟着变",async()=>{const o=await open(b,srv.url,hist());await o.pg.evaluate(()=>{state.diet["2026-12-27"]={items:[{name:"鸡胸",p:40,c:0,f:5,veg:0,kcal:205}]};lsSave();renderAll();show("diet")});await o.wait(400);
+  const r=await text(o.pg,".dtoday")+" "+await text(o.pg,"#protRing");yes(/40/.test(r),"蛋白质 40 没显示："+r);eq(await o.pg.evaluate(()=>[intakeOf("2026-12-27"),gapAllTime().s]),[205,3850],"今天还没过完，不算进累计")});
+
+const res=[];let next=0;const list=T.filter(x=>(x.part+x.name).includes(ONLY));
+await Promise.all([0,1,2,3].map(async()=>{while(next<list.length){const i=next++,x=list[i];let e="";try{await x.fn()}catch(er){e=er.message.split("\n")[0]}res[i]=e}}));
+await b.close();srv.close();let bad=0;list.forEach((x,i)=>{if(res[i])bad++;console.log((res[i]?"✗ ":"✓ ")+x.part+" · "+x.name+(res[i]?"\n    "+res[i]:""))});
+console.log(bad?bad+" 项不对":list.length+" 项全对");process.exit(bad?1:0);
