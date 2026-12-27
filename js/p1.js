@@ -1536,7 +1536,7 @@ function meSheet(){
     lv=(k,L)=>{const F=FEEL.get(k);return optVal(F.on?L[F.v]:T("关","Off"))};
   openSheet('<div class="sh-h"><h3>'+T('设定','Settings')+'</h3></div>'
     +(typeof inboxCount==="function"&&inboxCount()?setGrp("",menu("inbox",T('信箱','Inbox'),inboxUnread()?'<b class="ibadge in">'+inboxUnread()+'</b>':'')):'')
-    +setGrp(T('训练','Training'),row("plan",T("训练日","Training days"),V.plan)+row("goals",T("目标","Goals"),V.goals)+row("profile",T("个人资料","Profile"),V.profile))
+    +setGrp(T('训练','Training'),row("plan",T("训练日","Training days"),V.plan)+row("merge",T("合并动作","Merge moves"))+row("goals",T("目标","Goals"),V.goals)+row("profile",T("个人资料","Profile"),V.profile))
     +setGrp(T('外观','Appearance'),
       (fixed?'':menu("modemenu",T('明暗','Light and dark'),optVal(MODES().find(x=>x[0]===modeNow())[1])))
       +menu("langmenu",T('语言','Language'),'<span translate="no">'+optVal(LANGS.find(x=>x[0]===langNow())[1])+'</span>')

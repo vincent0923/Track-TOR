@@ -21,7 +21,8 @@ function xLibrary(){const out=[],seen=new Set(),add=(id,zh,en,u)=>{if(seen.has(i
 function xChoices(){const hist=(typeof knownMoves==="function"?knownMoves():[]).filter(m=>m.unit==="个"||m.unit==="秒"||!m.unit)
     .sort((a,b)=>(b.date||"").localeCompare(a.date||"")).map(m=>{const q=qOf(m.id),last=m.got&&m.got.length?m.got[m.got.length-1]:null;
       return q?[q[0],q[1],q[2],q[3],last,1]:[m.id,m.name.replace(/（.*）/,""),(m.en||m.name).replace(/\s*\(.*\)/,""),m.unit==="秒"?"秒":"个",last,1]});
-  const have=new Set(hist.map(h=>h[0])),g=mvGone();return hist.filter(h=>!g.includes(h[0])).concat(xLibrary().filter(q=>!have.has(q[0])))}
+  const have=new Set(hist.map(h=>h[0])),g=mvGone();/* the ones merged into another (js/mvmerge.js) are gone as well */
+  const mg=mvMerged();return hist.filter(h=>!g.includes(h[0])).concat(xLibrary().filter(q=>!have.has(q[0]))).filter(h=>!mg.has(h[0]))}
 /* how close a typed name is to a move's name, in the language on screen: 0 is no match. A name that contains what was
    typed ranks first (the shorter the closer), then the typed letters in order with gaps, then most of them anywhere */
 function xMatch(q,name){const n=x=>(typeof HANT!=="undefined"&&HANT&&typeof s2t==="function"?s2t(String(x||"")):String(x||"")).toLowerCase().replace(/[\s\-–—_·.,()（）]/g,"");q=n(q);name=n(name);if(!q)return 1;if(!name)return 0;
@@ -43,7 +44,7 @@ window.nameCap=nameCap;
 function mvGone(){const g=state.settings&&state.settings.mvgone;return Array.isArray(g)?g:[]}
 window.mvGone=mvGone;
 const MV_RECENT=PK+"mvrecent";
-function mvRecent(){try{const a=JSON.parse(localStorage.getItem(MV_RECENT)||"[]"),g=mvGone();return Array.isArray(a)?a.filter(r=>!g.includes(r[0])):[]}catch(e){return []}}
+function mvRecent(){try{const a=JSON.parse(localStorage.getItem(MV_RECENT)||"[]"),g=mvGone(),mg=mvMerged();return Array.isArray(a)?a.filter(r=>!g.includes(r[0])&&!mg.has(r[0])):[]}catch(e){return []}}
 function mvRemember(c){try{localStorage.setItem(MV_RECENT,JSON.stringify([c.slice(0,4)].concat(mvRecent().filter(x=>x[0]!==c[0])).slice(0,3)))}catch(e){}}
 /* have: moves already in (the session, the day's extras; a Map id → {name, en, unit}): listed with a small 「已有」 and picked they come back with
    have set, for the caller to add sets to that one rather than a second copy of it */
@@ -79,8 +80,8 @@ function movePick(exclude,pick,title,have,cur,renamed){title=title||T('加一个
     +(own(c)?'<button class="mini mp-del" data-del="'+esc(c[0])+'" data-hold aria-label="'+T('按住删掉这个动作','Hold to delete this move')+'">'+ICON.trash+'</button>':'')+'</div>';
   const paint=()=>{const q=inp.value.trim();let h="";
     if(!q)h=parts.map(([p,t,L])=>{const l=L(),on=open===p;return l.length?'<div class="bwg" style="--pc:var(--p'+p+')"><button class="bwh" type="button" data-part="'+p+'" aria-expanded="'+on+'"><i class="bwi" aria-hidden="true">'+PART_ICON[p]+'</i><span class="sp">'+t+'</span>'+ICON.chev+'</button>'+(on?'<div class="bwts">'+l.map(row).join("")+'</div>':'')+'</div>':""}).join("");
-    else{const hits=all.map(c=>[Math.max(xMatch(q,nm(c)),mvAka(c[0])?xMatch(q,T(c[1],c[2])):0,c[0]==="pullup"?xMatch(q,T("标准引体","Strict pull-ups")):0,LANG==="en"?0:xMatch(q,c[2])*.5)+(c[5]?20:0),c]).filter(x=>x[0]>25).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
-      const exact=hits.some(c=>nm(c).toLowerCase()===q.toLowerCase()||c[0]==="pullup"&&/^(标准引体(向上)?|標準引體(向上)?|strict pull-ups?)$/i.test(q));
+    else{const hits=all.map(c=>[Math.max(xMatch(q,nm(c)),mvAka(c[0])?xMatch(q,T(c[1],c[2])):0,c[0]==="pullup"?xMatch(q,T("标准引体","Strict pull-ups")):0,LANG==="en"?0:xMatch(q,c[2])*.5,...mvWas(c[0]).map(n=>xMatch(q,n)))+(c[5]?20:0),c]).filter(x=>x[0]>25).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+      const exact=hits.some(c=>nm(c).toLowerCase()===q.toLowerCase()||mvWas(c[0]).some(n=>n.toLowerCase()===q.toLowerCase())||c[0]==="pullup"&&/^(标准引体(向上)?|標準引體(向上)?|strict pull-ups?)$/i.test(q));
       h=hits.map(c=>row(c,true)).join("")+(exact?"":'<div class="mp-new"><span class="sp">+ 「'+esc(q)+'」</span><button class="mini" data-u="个" aria-label="'+T('按个数','Counts reps')+'">'+XU_REPS+'</button><button class="mini" data-u="秒" aria-label="'+T('按秒','Counts seconds')+'">'+XU_SECS+'</button></div>')}
     list.innerHTML=h};
   paint();inp.addEventListener("input",()=>{const c=nameCap(inp.value);if(c!==inp.value)inp.value=c;paint()});

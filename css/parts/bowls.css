@@ -132,3 +132,19 @@
 /* the move picker's rows, plain inside a part's card too */
 .mask .bwts .mp-rw{gap:0;margin:0}
 .mask .bwts .mp-row{background:none;box-shadow:none;border:0;border-radius:0;padding-left:0;font-weight:500}
+
+/* merging moves (js/mvmerge.js): one bowl as tall as there is room, the name and the key under it */
+.bwmg{gap:12px;padding:8px 0 8px 12px;min-width:0}
+.bwmg .bowl{flex:1 1 auto;--kc:var(--ac)}
+.bwmg .bwl{padding:8px 0 12px 8px}
+.bwmge{display:grid;place-items:center;height:100%;color:var(--muted)}
+.bwmge svg{width:32px;height:32px;transform:rotate(90deg)}
+.bwmg input{min-width:0;width:100%;box-sizing:border-box}
+/* the names to pick from: their row is always there, so nothing moves when they come */
+.bwmgc{display:flex;gap:4px;height:44px;overflow:auto hidden;scrollbar-width:none}
+.bwmgc::-webkit-scrollbar{display:none}
+.mask .bwmgc .chip{flex:none;height:44px;padding:0 12px;white-space:nowrap}
+.mask .bwmgc .chip:not([aria-pressed="true"]){color:var(--ink)}
+.bwmg .btn.recsave{align-self:center}
+.bwt>.sp>small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.bwt>.bwin:last-child{width:20px}

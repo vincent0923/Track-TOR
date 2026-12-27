@@ -21,6 +21,7 @@ export const SCREENS=[
   ["五个碗",'p1Open("plan");[...document.querySelectorAll("[data-t]")].slice(0,5).forEach(b=>b.click())'],
   ["碗里的动作",'p1Open("plan");document.querySelector("[data-t]").click();document.querySelector("[data-m]").click()'],
   ["训练模板",'bowlsPart("tpl");p1Open("plan")'],
+  ["合并动作",'{const X=(id,zh)=>({id,name:zh,unit:"个",sets:[{v:8,d:true},{v:7,d:true}]}),D=ymdAdd(today(),-3);state.dayx[D]={date:D,xs:[X("cm1","俯卧撑。"),X("cm2","俯卧 撑")]}}p1Open("merge");document.querySelector("[data-g]").click()'],
   ["开练前的建议",'setDays([{kind:"push",zh:"推练",en:"Push",ai:true,ex:PRESETS[0].days[0].ex}]);{const d=sessionDoc(nextOf("push").sid);Object.values(d.sets).forEach(a=>a.forEach(x=>x.d=true));d.done=true;d.date=today();engPlanAll()}askDay("push")'],
   ["个人资料",'p1Open("profile")'],
   ["目标",'p1Open("goals")'],

@@ -6,6 +6,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.28a] — 2026-12-27
+
+### 新增 / Added
+- ‹ **合并动作**：设定 › 训练 › 合并动作。自己写的动作，名字和内置动作相近的（多了空格、符号，少打一个字）会列出来；拖进碗里，定一个名字，按住合并，记录归到一起，一组不少。合错了随时能拆开。
+  **Merge moves**: Settings › Training › Merge moves. Moves you typed in whose names are close to a built-in one (a stray space or symbol, a slip) are listed; drag them into the bowl, settle on a name and hold to merge. Every set is kept, and a merge can be taken apart again.
+
 ## [v2.27a] — 2026-12-24
 
 ### 新增 / Added
