@@ -50,8 +50,8 @@ function mainName(){const m=mainEx();return mvT(m.id,m.zh,m.en)}
 function mainUnit(){const u=mainEx().unit;return typeof U==="function"?U(u):u}
 function mainManualOf(m){const id=mainEx().id;return id==="pullup"?m.pullups:(m.gm&&m.gm[id])}
 /* every ticked set of a move, [date, value, where], from sessions, their extras and extras on days without a session */
-function setsOfMove(id,kind){const out=[];
-  Object.entries(state.sessions).forEach(([sid,s])=>{if(!s||!BYID[sid]||(kind&&BYID[sid].kind!==kind))return;const d=s.date||today();
+function setsOfMove(id){const out=[];
+  Object.entries(state.sessions).forEach(([sid,s])=>{if(!s||!BYID[sid])return;const d=s.date||today();
     ((s.sets&&s.sets[id])||[]).forEach(x=>{if(x.d)out.push([d,+x.v||0,sid])});
     (s.xs||[]).forEach(it=>{if(it.id===id)it.sets.forEach(x=>{if(x.d)out.push([d,+x.v||0,sid])})})});
   Object.entries(state.dayx||{}).forEach(([d,x])=>((x&&x.xs)||[]).forEach(it=>{if(it.id===id)(it.sets||[]).forEach(z=>{if(z.d)out.push([d,+z.v||0,"x:"+d])})}));
@@ -62,10 +62,11 @@ function moveSetCounts(){const n={},add=(id,sets)=>(sets||[]).forEach(z=>{if(z&&
   Object.values(state.dayx||{}).forEach(x=>((x&&x.xs)||[]).forEach(it=>add(it.id,it.sets)));return n}
 /* the main exercise over time is a personal best: it only goes up, when a set trained beats it or a higher number is
    logged by hand. A weaker day (6 after 8) leaves it where it is; only a lower number logged by hand brings it down
-   (that's the user saying so), and training goes on from there */
+   (that's the user saying so), and training goes on from there. Every set counts wherever it was done (any training day,
+   free training, extras), the same as the main card's (js/p1.js mainStats) */
 function mainSeries(){const m=mainEx(),manual={},tr={};
   Object.values(state.metrics).forEach(r=>{const v=r.date&&mainManualOf(r);if(v!=null)manual[r.date]=+v});
-  if(!m.custom){const by={};setsOfMove(m.id,m.id==="pullup"?"pull":null).forEach(([d,v,sid])=>{const k=sid;by[k]=by[k]||{d,v:0};by[k].v=Math.max(by[k].v,v);if(d<by[k].d)by[k].d=d});
+  if(!m.custom){const by={};setsOfMove(m.id).forEach(([d,v,sid])=>{const k=sid;by[k]=by[k]||{d,v:0};by[k].v=Math.max(by[k].v,v);if(d<by[k].d)by[k].d=d});
     Object.values(by).forEach(({d,v})=>{tr[d]=Math.max(tr[d]||0,v)})}
   const days=[...new Set(Object.keys(manual).concat(Object.keys(tr)))].sort(),out=[];let pr=null;
   days.forEach(d=>{if(manual[d]!=null)pr=manual[d];if(tr[d]!=null)pr=Math.max(pr==null?0:pr,tr[d]);
