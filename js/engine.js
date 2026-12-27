@@ -368,6 +368,8 @@ function engAsks(kind){if(engFree()||!engAiOn(kind)||!planKinds().includes(kind)
       heavy=()=>{if(kg&&kg+engKgStep(kg)<=KG_MAX)add("kg",{kg:kg+engKgStep(kg),target:Math.min(e.target,lo)})},hard=()=>{const s=ENG_STEP[e.id],n=s&&!isMain(e)&&ENG_LADDERS[s.li][s.i+1];if(n&&!have.has(n.id))add("hard",{id:n.id,name:n.name,en:n.en,tempo:null,note:null,noteEn:null,target:engRange0(Object.assign({},e,n))[0]+1})};
     if(deload){if(e.sets>1)add("less",{sets:Math.max(1,Math.round(e.sets*.6))});return out(-1,"连着两次好几个动作没达标","Several moves short, two times in a row")}
     if(tops>=2){heavy();if(e.id==="pullup"){setUp();slow()}else{slow();setUp()}hard();return out(1,"连着两次到顶","At the top two times in a row")}
+    /* done once so far, every set of it: one more than what it came to, whatever number it was first given */
+    if(H.length===1&&l.got.length>=Math.max(l.plan,e.sets)&&engMin(l.got)>=e.target&&e.target+step<=hi){add("rep",{target:e.target+step});return out(1,"第一次练它","First time doing it")}
     if(lv.ok){if(e.target+step>hi)return null;if(!engMoreOk(e,H,e.target+step))return null;add("rep",{target:e.target+step});setUp();slow();heavy();return out(1,"全做到了","All done")}
     /* already brought down to what every set can be */
     if(misses>=2&&e.target<l.target)return null;
