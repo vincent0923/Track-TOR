@@ -471,7 +471,7 @@ In healthy people, studies have found no harm from eating this much long term; i
 
 **每组几个**：练到接近做不动时，次数少和次数多的增肌效果差不多（Schoenfeld、Grgic 等 2017）。App 一般建议 5–10 个，用重量的 8–12 个，核心动作 10–15 个。
 
-**留一点余力**：最好的一组能做 10 个，不代表每组都做得到：一组接一组，能做的个数会往下掉（Senna 等 2011）。也不用每组都练到做不动，留 1–2 个，八周下来肌肉长得差不多（Refalo 等 2024）。所以组数越多，App 给每组排得越比你最好的成绩少一些。
+**留一点余力**：最好的一组能做 10 个，不代表每组都做得到：一组接一组，能做的个数会往下掉（Senna 等 2011）。也不用每组都练到做不动，留 1–2 个，八周下来肌肉长得差不多（Refalo 等 2024）。所以组数越多，App 给每组排得越比你最好的成绩少一些。练同一处的几个动作（像几种握法的引体）组数加在一起算。
 
 **放慢**：一个动作做 0.5–8 秒，增肌效果差不多；慢到 10 秒以上可能反而差一点，不过这方面的研究还不多（Schoenfeld 等 2015）。所以 App 里的慢速大约 5 秒一个，超慢速大约 8 秒，再慢就不建议了。
 
@@ -489,7 +489,7 @@ In healthy people, studies have found no harm from eating this much long term; i
 
 **How many reps**：Taken close to failure, low and high reps build similar muscle (Schoenfeld, Grgic et al., 2017). The app usually suggests 5–10, 8–12 with weights and 10–15 for core moves.
 
-**A little in reserve**：A best set of 10 doesn't mean 10 in every set: reps fall from one set to the next (Senna et al., 2011). Nor does every set need to go to failure; stopping 1–2 short built about the same muscle over eight weeks (Refalo et al., 2024). So the more sets there are, the further below your best the app sets each one.
+**A little in reserve**：A best set of 10 doesn't mean 10 in every set: reps fall from one set to the next (Senna et al., 2011). Nor does every set need to go to failure; stopping 1–2 short built about the same muscle over eight weeks (Refalo et al., 2024). So the more sets there are, the further below your best the app sets each one. Moves that work the same muscles, like several pull-up grips, are counted together.
 
 **Going slower**：Reps lasting 0.5 to 8 seconds build similar muscle; past 10 seconds may be a little worse, though there aren't many studies yet (Schoenfeld et al., 2015). So in the app slow is about 5 seconds a rep, very slow about 8, and nothing slower is suggested.
 

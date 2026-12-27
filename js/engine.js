@@ -90,12 +90,14 @@ const engCustom=()=>!!(state.settings.plan&&(state.settings.plan.id==="custom"||
    template or in free training; only the sessions do */
 function engResult(p,id){const doc=state.sessions[p.sid],e=p.ex.find(x=>x.id===id);if(!e)return null;const a=(doc.sets&&doc.sets[id])||[];
   /* how a session felt (old records have it) is not used: only what was done counts */
-  return {target:e.target,planned:a.length||e.sets,got:a.filter(x=>x.d).map(x=>+x.v||0),tempo:engTempo(e),kg:+e.kg||0}}
+  return {target:e.target,plan:+e.sets||0,planned:a.length||e.sets,got:a.filter(x=>x.d).map(x=>+x.v||0),tempo:engTempo(e),kg:+e.kg||0}}
 /* the old programme wrote the tempo into the name */
 function engTempo(e){return e.tempo||(/慢速\s*3-1-1/.test(e.name||"")?"3-1-1":null)}
 const engMin=a=>a.length?Math.min(...a):0;
-function engVerdict(h,lo,hi){const full=h.got.length>=h.planned&&h.got.length>0,mn=engMin(h.got);
-  return {top:full&&mn>=hi,ok:full&&mn>=h.target,miss:!full||h.got.filter(v=>v<=h.target-2).length>=Math.ceil(h.planned/2)}}
+/* n: how many sets it is about; one good set of a session whose others were taken out says nothing about seven of them,
+   so with fewer done than n, or than the session had planned (h.plan), it is neither all done nor at the top */
+function engVerdict(h,lo,hi,n){const full=h.got.length>=h.planned&&h.got.length>0,all=full&&h.got.length>=Math.max(n||0,h.plan||0),mn=engMin(h.got);
+  return {top:all&&mn>=hi,ok:all&&mn>=h.target,miss:!full||h.got.filter(v=>v<=h.target-2).length>=Math.ceil(h.planned/2)}}
 /* the best single set of a move (engBest) is not what every set of it can be: with several, each leaves a few in reserve
    (Refalo et al. 2024: 1–2 in reserve grow muscle like failure; Senna et al. 2011: reps fall from set to set), 15–30% by
    how many sets there are (the shares are the app's own: no study sets them). Whoever does all their sets at a number has a best above it: they carry on from there */
@@ -108,16 +110,31 @@ function engBest(e){const tp=engTempo(e),kg=+e.kg||0,out=[];
 /* the most each of n sets should ask for after result h */
 function engCapOf(e,h,n){const ok=h.got.length>=h.planned&&h.got.length>0,mn=ok?engMin(h.got):0,st=e.unit==="秒"?5:1;
   return Math.max(st,Math.floor(engShare(n)*Math.max(engBest(e),mn/engShare(h.got.length))/st+1e-6)*st,n<=h.got.length?mn:0)}
+/* moves that tire the same muscles: chin-ups, wide pull-ups and pull-ups in one session are one long row of sets, not each a
+   fresh start. A move whose number is its best (or that has no record yet: a pull-up grip is then taken at 80% of the best
+   grip, an estimate of the app's own) comes down to what that many sets leave room for, unless that was done lately (engHeld) */
+const ENG_GRIPS=["pullup","chinup","widepull","closepull","neutpull"],
+  ENG_KIN=[ENG_GRIPS.concat("ecc","bandpu"),["std","incline","decline","diamond","archer","widepu","kneepu","closepu","pushup","pike","pikeft","dip","benchdip"]];
+const engFam=e=>e.unit==="个"&&!+e.kg&&ENG_KIN.find(l=>l.includes(e.id));
+/* the sets of the session that work what e works, by ex, or (sets given) those done */
+const engKin=(ex,e,sets)=>{const f=engFam(e),n=x=>sets?(sets[x.id]||[]).filter(y=>y.d).length:+x.sets||0;return ex.filter(x=>x.id===e.id||f&&f.includes(x.id)&&engFam(x)).reduce((a,x)=>a+n(x),0)};
+/* done lately: all of e's sets at its number, among as many sets for the same muscles */
+const engHeld=(e,kin)=>engRefAll().slice(-12).some(p=>{const r=engResult(p,e.id);return r&&r.tempo===engTempo(e)&&r.kg===(+e.kg||0)&&r.got.length>=e.sets&&engMin(r.got)>=e.target&&(e.sets>1||engKin(p.ex,e,state.sessions[p.sid].sets||{})>=kin)});
+function engGuess(e){const b=engBest(e);if(b||!ENG_GRIPS.includes(e.id))return b;
+  return Math.max(0,...ENG_GRIPS.map(id=>engBest({id,unit:"个"})))*.8*(engTempo(e)?.7:1)}
+function engTogether(ex){return ex.map(e=>{const n=engKin(ex,e);if(n<=e.sets)return e;const b=engGuess(e),c=Math.max(1,Math.floor(engShare(n)*b+1e-6));
+  if(!b||e.target<b||e.target<=c||engHeld(e,n))return e;
+  return Object.assign({},e,{target:c,why:"这次练同一处的动作加起来有 "+n+" 组，不会每组都到最好，所以每组排 "+c+" 个，留一点余力",whyEn:n+" sets in this session work the same muscles; not every one can be your best, so each is "+c+", with a little in reserve"})})}
 /* a number not managed in every set, and at the best or far off, comes down to that; otherwise it stays */
-function engEase(e,h,n,t){const v=engVerdict(h,1,9999);if(n<2||v.ok||e.unit==="分钟"||!h.got.length)return t;const c=engCapOf(e,h,n);return t>c&&(v.miss||t>=engBest(e))?c:t}
+function engEase(e,h,n,t){const v=engVerdict(h,1,9999,n);if(v.ok||e.unit==="分钟"||!h.got.length)return t;const c=engCapOf(e,h,n);return t>c&&(v.miss||t>=engBest(e))?c:t}
 /* one more a set than the last time: at once while that is under the best, at the best or past it only after two sessions in
    a row with every set done */
-function engMoreOk(e,H,t){const l=H[H.length-1],n=l.got.length,b=engBest(e);return n<2||t<b||H.length>1&&H.slice(-2).every(h=>engVerdict(h,1,9999).ok)}
+function engMoreOk(e,H,t){const b=engBest(e);return t<b||H.length>1&&H.slice(-2).every(h=>engVerdict(h,1,9999,e.sets).ok)}
 const engEaseWhy=(e,t)=>{const b=engBest(e),s=e.unit==="秒";return {why:"你最好的一组是 "+b+(s?" 秒":" 个")+"，不会每组都做得到，所以每组排 "+t+(s?" 秒":" 个")+"，留一点余力",whyEn:"Your best set is "+b+(s?" s":"")+"; not every set can be that, so each is "+t+(s?" s":"")+", with a little in reserve"}};
 function engHist(h){return h.got.length?h.got.join("·"):"没做"}
 /* plan one exercise from its history (oldest first); returns the new definition and why */
 function engPlanEx(e,H,inSession){
-  const n=Object.assign({},e),[lo,hi]=engRange(e),last=H[H.length-1],V=H.map(h=>engVerdict(h,lo,hi)),lv=V[V.length-1];
+  const n=Object.assign({},e),[lo,hi]=engRange(e),last=H[H.length-1],V=H.map(h=>engVerdict(h,lo,hi,e.sets)),lv=V[V.length-1];
   /* the second session ahead is planned as if the one before goes to plan: say so, it is not a real record */
   const LZ=last&&last.sim?"如果上一次照计划练完：":"上次 ",LE=last&&last.sim?"If the session before goes to plan: ":"Last time ";
   const say=(zh,en)=>{n.why=zh.replace(/^上次 /,LZ);n.whyEn=en.replace(/^Last time /,LE);return n};
@@ -192,6 +209,7 @@ function engPlanSession(kind,hist,sim,base){
     Object.assign(n,engName(n));return n});
   ex=engCap(ex);
   if(deload)ex.forEach(e=>{if(e.unit!=="分钟"){e.sets=Math.max(ENG_SETS_MIN,Math.round(e.sets*0.6));e.why="连续两次多个动作没达标，这次减量恢复";e.whyEn="Two rough sessions in a row: a lighter one to recover"}});
+  ex=engTogether(ex);
   return ex.map(e=>({id:e.id,name:e.name,en:e.en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:e.tempo||null,kg:e.kg||null,why:e.why,whyEn:e.whyEn}))}
 function engBaseFor(kind,hist){const pl=state.settings.plan,day=pl&&pl.days&&pl.days.find(d=>d.kind===kind),last=hist[hist.length-1];
   const ld=last&&state.sessions[last.sid].date||"";
@@ -311,21 +329,23 @@ function engPlanCore(){let changed=false;
 const engDayOf=kind=>{const pl=state.settings.plan;return pl&&pl.days&&pl.days.find(d=>d.kind===kind)||null};
 const engAiOn=kind=>{const d=engDayOf(kind);return !(d&&d.ai===false)};
 /* settings.nx = {kind: {sig, ex}}: the next session as the user answered it, good only while what it was built on (sig) stands.
+   The number the sig starts with goes up when the suggestions themselves were wrong: what was answered before is asked again.
    _old marks the first run after an update from the engine that set numbers by itself */
 function engNx(){return state.settings.nx||(state.settings.nx={_old:1})}
 function engSig(kind){const h=engDone(kind),l=h[h.length-1],d=engDayOf(kind);
-  return (d&&d.at||"")+"/"+(l?l.sid+":"+l.ex.map(e=>e.id+"="+((state.sessions[l.sid].sets||{})[e.id]||[]).filter(x=>x.d).map(x=>x.v).join(".")).join(";"):"")}
-/* the last session again. With the engine off, exactly as it was done; with it on, its targets stay (falling short is
+  return "2/"+(d&&d.at||"")+"/"+(l?l.sid+":"+l.ex.map(e=>e.id+"="+((state.sessions[l.sid].sets||{})[e.id]||[]).filter(x=>x.d).map(x=>x.v).join(".")).join(";"):"")}
+/* the last session again, with as many sets as were done (a session only ends with every set ticked or taken out, so fewer
+   is the user's own choice). With the engine off, exactly as it was done; with it on, its targets stay (falling short is
    something to ask about) unless more was done than planned */
 function engRepeat(p,ai){const doc=state.sessions[p.sid];return p.ex.map(e=>{const n=Object.assign({},e);delete n.why;delete n.whyEn;if(e.unit==="分钟")return n;
     const got=((doc.sets||{})[e.id]||[]).filter(x=>x.d).map(x=>+x.v||0).sort((a,b)=>a-b);if(!got.length)return n;
-    const mid=got[Math.floor((got.length-1)/2)];n.sets=ai?Math.max(e.sets,got.length):got.length;
+    const mid=got[Math.floor((got.length-1)/2)];n.sets=got.length;
     /* a set ticked at 0 (nothing managed) is no target: the last one stands */
     n.target=Math.max(1,ai?Math.max(+e.target||0,got[0]):mid||+e.target||1);
     if(ai){const h=engResult(p,e.id),c=engEase(e,h,n.sets,n.target);if(c<n.target){n.target=c;Object.assign(n,engEaseWhy(e,c))}}return n})}
 function engNext(kind){const x=engNx()[kind];if(x&&x.sig===engSig(kind))return x.ex;
   const hist=engRef(kind),last=hist[hist.length-1],day=engDayOf(kind);
-  const ex=day&&day.n!=null&&(!last||last.day<=day.n)?day.ex.map(e=>Object.assign({},e)):!last?engPlanSession(kind,hist,null,null):engRepeat(last,engAiOn(kind));
+  const ex=day&&day.n!=null&&(!last||last.day<=day.n)?day.ex.map(e=>Object.assign({},e)):!last?engPlanSession(kind,hist,null,null):engAiOn(kind)?engTogether(engRepeat(last,true)):engRepeat(last,false);
   return ex.map(e=>Object.assign({id:e.id,name:engName(Object.assign({},e,{tempo:engTempo(e)})).name,en:engName(Object.assign({},e,{tempo:engTempo(e)})).en,unit:e.unit,target:e.target,sets:e.sets,note:e.note||null,noteEn:e.noteEn||null,tempo:engTempo(e),kg:e.kg||null},e.why?{why:e.why,whyEn:e.whyEn}:{}))}
 /* slower, a step at a time: seconds down, held, up; the slowest is 8 s a rep */
 const ENG_TEMPO=[null,"3-1-1","4-0-4"];
@@ -343,7 +363,7 @@ function engAsks(kind){if(engFree()||!engAiOn(kind)||!planKinds().includes(kind)
       out=(dir,why,whyEn)=>opts.length?{id:e.id,e,got:H[H.length-1].got,dir,why,whyEn,opts}:null;
     if(!isMain(e)&&engSkipped(hist,e.id)){const H=[{got:[]}];add("drop",null);return {id:e.id,e,got:[],dir:-1,why:"最近没练它",whyEn:"Not done lately",opts}}
     const H=engMoveHist(e.id).filter(h=>h.tempo===tp&&h.kg===kg).slice(-ENG_LOOK),l=H[H.length-1];if(!l)return null;
-    const V=H.map(h=>engVerdict(h,lo,hi)),lv=V[V.length-1],tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length;
+    const V=H.map(h=>engVerdict(h,lo,hi,e.sets)),lv=V[V.length-1],tops=V.filter(v=>v.top).length,misses=V.filter(v=>v.miss).length;
     const setUp=()=>{if(e.sets<ENG_SETS_MAX&&total<ENG_SESSION_MAX)add("set",{sets:e.sets+1,target:Math.min(e.target,engCapOf(e,l,e.sets+1))})},slow=()=>{const t=e.unit!=="秒"&&!(MOVE_OF[e.id]&&MOVE_OF[e.id].quick)&&engTempoUp(tp);if(t)add("slow",{tempo:t,target:Math.max(lo===1?1:Math.min(lo,e.target),Math.round(e.target*.7))})},
       heavy=()=>{if(kg&&kg+engKgStep(kg)<=KG_MAX)add("kg",{kg:kg+engKgStep(kg),target:Math.min(e.target,lo)})},hard=()=>{const s=ENG_STEP[e.id],n=s&&!isMain(e)&&ENG_LADDERS[s.li][s.i+1];if(n&&!have.has(n.id))add("hard",{id:n.id,name:n.name,en:n.en,tempo:null,note:null,noteEn:null,target:engRange0(Object.assign({},e,n))[0]+1})};
     if(deload){if(e.sets>1)add("less",{sets:Math.max(1,Math.round(e.sets*.6))});return out(-1,"连着两次好几个动作没达标","Several moves short, two times in a row")}

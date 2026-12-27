@@ -203,7 +203,8 @@ function closeTicks(id){const doc=run.doc,gone=(doc.sets[id]||[]).map(y=>y.o).fi
   if(gone.length)Object.keys(doc.sets).forEach(j=>{if(j!==id)(doc.sets[j]||[]).forEach(y=>{if(y.o)y.o-=gone.filter(o=>o<y.o).length})})}
 /* a new move as the session takes it: the last numbers it was done with, else sensible ones */
 function moveEntry(mv){const known=(typeof knownMoves==="function"?knownMoves():[]).find(k=>k.id===mv.id),
-    target=+mv.last>0?+mv.last:known&&known.target?known.target:mv.id==="pullup"?5:mv.unit==="秒"?30:10;
+    grip=typeof engGuess==="function"?Math.floor(engGuess({id:mv.id,unit:mv.unit})*.85):0,
+    target=+mv.last>0?+mv.last:known&&known.target?(known.got&&known.got.length?Math.min(known.target,Math.max(...known.got)):known.target):grip>0?Math.min(10,grip):ENG_GRIPS.includes(mv.id)?5:mv.unit==="秒"?30:10;
   return {id:mv.id,name:mv.name,en:mv.en||mv.name,unit:mv.unit,kg:known&&known.kg||null,target,sets:Math.max(1,Math.min(SET_MAX,known?known.sets:3)),note:null,noteEn:null,tempo:known&&known.tempo||null}}
 /* the moves of the session rewritten (doc.ex), then the run picks them up again */
 function runMoves(ex,at){const doc=run.doc;doc.ex=ex;doc.edited=true;registerPlanned({[run.sid]:doc});run.p=BYID[run.sid];
