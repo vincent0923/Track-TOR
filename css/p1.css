@@ -292,7 +292,10 @@ h1,h2,h3,p{margin:0}
 .toast.ok svg{width:24px;height:24px;stroke-width:3}
 .toast.ok.on svg{animation:okPop .45s var(--spring) both}
 @keyframes okPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* less motion asked for: nothing moves, grows or blurs; what comes and goes still fades (js/motion.js does the leaving) */
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-property:opacity!important}
+  body>.mask,.sheet.on .panel,.view.on,.focus.on,.toast.ok.on svg{animation:calmIn .16s ease-out!important}}
+@keyframes calmIn{0%{opacity:0}100%{opacity:1}}
 
 /* ---------- editors shared with the classic page (food: js/diet.js, body records: js/p1data.js) ----------
    They build .mask > .sheet with the classic class names; here they take this page's look. */
@@ -675,7 +678,7 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 @keyframes tPop{0%{scale:1}25%{scale:1.45}50%{scale:.88}75%{scale:1.12}100%{scale:1}}.cal .wk-h b{font-size:15px}
 .cal .days{row-gap:4px}
 .cal .dw{font-size:12px;padding-bottom:2px}
-.cal .dd{padding:0;gap:0}
+.cal .dd{padding:0;gap:0;height:40px;align-content:center}
 .cal .dd b{width:30px;height:30px;font-size:13px;font-weight:600}
 .cal .dd.trn b{background:color-mix(in srgb,var(--kc) 22%,transparent);color:color-mix(in srgb,var(--kc) 80%,var(--ink));font-weight:700}
 .cal .dd.xo b{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--muted) 70%,transparent)}
@@ -741,6 +744,8 @@ body.has-mini.mini-big .tilebar{bottom:calc(288px + env(safe-area-inset-bottom))
 /* round two: theme type, gloss on the toy, controls that look like the hardware (faders, levers, rockers, key banks), quieter premium polish on the two everyday themes */
 /* Chinese in the dot-matrix skins: a cut of Fusion Pixel (OFL, renamed as its licence asks), cut down to the app's own characters and the 3,755 common ones */
 @font-face{font-family:"bG Pixel SC";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/bg-pixel-sc.woff2) format("woff2");unicode-range:U+2E80-2FFF,U+3000-303F,U+3400-9FFF,U+F900-FAFF,U+FF00-FFEF}
+/* the paper theme's figures: a serif whose digits are all one width (a cut of Noto Serif: digits and signs only) */
+@font-face{font-family:"bG Paper Num";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/paper-num-wght.woff2) format("woff2")}
 @font-face{font-family:"Doto";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/doto-wght.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/inter-tight-wght.woff2) format("woff2")}
 /* display type: page titles, card headlines and the big numbers take --disp (a theme's voice); small numbers keep --num */
@@ -951,7 +956,6 @@ html.dim :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(6px) saturate(.9)}
 html.dim.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-state:paused}
 /* panels stacked on panels: the one underneath goes out of focus too, at once, under the shade that is coming up */
 html.dim2 #sheet.on .panel,.mask.under>.sheet{filter:blur(5px) saturate(.9)}
-@media (prefers-reduced-motion: reduce){.top,main,.dock,.mini-pl,.focus,#sheet .panel,.mask>.sheet{transition:none}}
 /* in the app: the still blurred picture of the page (js/p1.js dimShot) stands in for the live layers while a panel is open */
 #dimShot{position:fixed;inset:0;z-index:30;pointer-events:none;background:var(--bg) left top/100% 100% no-repeat;display:none}
 html:is(.presnap,.snap,.unsnap) #dimShot{display:block}
@@ -1494,6 +1498,11 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .stats b,.mask .burn-preview b,.ovs-retro{font-variant-numeric:tabular-nums}
 :where(.opt,.chip,.preset,.thc,button.pill){transition:scale .1s ease-out}
 :where(.opt,.chip,.preset,.thc,button.pill):active{scale:.96}
+/* everything that answers a tap gives a little under the finger: small keys shrink, wide areas dim */
+:where(.hchev,.fs-peek,.modesw,.gshare,.goals4 button,.dl button,.dring,.bwh,.bwt,.bwsc,.bwn,.bwai,.bwe,.bwx,.bwsub button,.sed button,.sp-srch,.sp-lyb,.f-time,.dock button svg){transition:scale .1s ease-out}
+:where(.hchev,.fs-peek,.modesw,.gshare,.goals4 button,.dl button,.dring,.bwt,.bwn,.bwe,.bwsub button):active{scale:.96}
+:where(.bwh,.bwsc,.bwai,.bwx,.sed button,.sp-srch,.sp-lyb,.f-time):active,:where(.dock button:active svg){scale:.88}
+:where(.hhead,.exwrap,.gchart,.tchart):active{opacity:.75}
 :where(.card[role=button],.mbody[role=button]){transition:scale .12s ease-out}
 :where(.card[role=button],.mbody[role=button]):active{scale:.985}
 
@@ -1658,13 +1667,15 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 .btn.spback .brand{width:22px;height:22px}
 
 /* tap targets: every key takes at least a 44×44 touch (Apple HIG). Keys drawn smaller keep their look and get an
-   invisible larger hit area from a pseudo-element; calendar days reach 44 tall by overlapping the row gap */
-.circ::before,.modesw::before,.hchev::before,:root:not([data-theme="aqua"]) :is(.hgo,.calnow)::before,.cal .dd::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);border-radius:inherit;background:none!important;box-shadow:none!important}
-.hchev,.calnow,.hgo,.cal .dd{position:relative}
+   invisible larger hit area from a pseudo-element; calendar rows are 44 apart, so a day has all of its own */
+.circ::before,.modesw::before,.hchev::before,.sp-srch::before,.pastebtn::before,[data-pull]::before,:root:not([data-theme="aqua"]) :is(.hgo,.calnow)::before,.cal .dd::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);border-radius:inherit;background:none!important;box-shadow:none!important}
+.hchev,.calnow,.hgo,.cal .dd,.sp-srch,[data-pull]{position:relative}
 .cal .dd::before{width:100%}
+/* keys side by side in a panel's header: far enough apart for a finger each, where there is the width */
+@media (min-width:360px){.mask .sheet>h3 .ai-keys{gap:12px;margin-right:4px}.mini[data-act="gset"]:not(:last-child){margin-right:8px}}
 .goalcard .gnone{justify-self:center;width:44px;height:44px}
 /* menstrual cycle (js/cycle.js): a dot under period days, a ring on the expected ones; a faint band on the charts */
-.cal .dd .cycm{position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:999px;background:var(--cyc,var(--bad));pointer-events:none}
+.cal .dd .cycm{position:absolute;left:50%;bottom:6px;width:4px;height:4px;margin-left:-2px;border-radius:999px;background:var(--cyc,var(--bad));pointer-events:none}
 .cal .dd .cycm.fut{background:none;box-shadow:inset 0 0 0 1px var(--cyc,var(--bad))}
 .mchart .cycband{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--cyc,var(--bad)) 10%,transparent);pointer-events:none}
 .mini.cyck[aria-pressed="true"]{--mini-ink:var(--cyc,var(--bad))}

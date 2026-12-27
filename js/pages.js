@@ -50,9 +50,8 @@ function pgShow(el){const go=PG.next||!PG.on;PG.next=0;if(!PG.on){PG.on=true;PG.
   if(el.id!=="sheet")pgWatch(el);
   if(PG.quiet||!go)return;
   SFX.open();const sc=pgScroller(el);if(sc)sc.scrollTop=0;
-  if(pgStill()){pgSettle();return}
   pgClear("pgo");pgHome(false);const top=PG.stack[PG.stack.length-1],u=pgLayer("pgu",top?top.copy:null);if(top)pgHome(true);
-  pgAnim([[el,pgX(PG_STEP,0),pgX(0)]],PG_IN,pgSettle,"cubic-bezier(.22,1,.36,1)")}
+  pgAnim([[el,pgX(pgStill()?0:PG_STEP,0),pgX(0)]],PG_IN,pgSettle,"cubic-bezier(.22,1,.36,1)")}
 function pgAddShade(l){const s=document.createElement("i");s.className="pgshade";l.appendChild(s)}
 /* the header of a page: the arrow, then the title and its keys. The main panel's header (.sh-h) is lifted out of what scrolls */
 const pgArrow=()=>'<button class="pgb" type="button" data-pgb aria-label="'+T("返回","Back")+'">'+ICON.left+'</button>';
@@ -77,9 +76,8 @@ function pgBack(sure,dx,v){const el=pgEl();if(!el)return false;
   if(el.id==="sheet")el.classList.remove("on");else el.remove();
   SFX.back();pgClear("pgu");
   if(up)pgRe(up);else pgOff();
-  if(pgStill()){pgSettle();return true}
   pgHome(!!up);pgLayer("pgo",copy);const u=pgLayer("pgu");if(x){pgAddShade(u);u.classList.add("pgover")}
-  pgAnim([[copy,pgX(x),pgX(x+Math.max(PG_STEP,Math.min(160,(v||0)*PG_OUT*.7)),0)],[pgShade(u),{opacity:1-p},{opacity:0}]],PG_OUT,pgDone,"cubic-bezier(.3,.3,.7,1)");
+  pgAnim([[copy,pgX(x),pgX(pgStill()?x:x+Math.max(PG_STEP,Math.min(160,(v||0)*PG_OUT*.7)),0)],[pgShade(u),{opacity:1-p},{opacity:0}]],PG_OUT,pgDone,"cubic-bezier(.3,.3,.7,1)");
   return true}
 function pgDone(){const u=document.getElementById("pgu");if(u)u.classList.remove("pgover");pgSettle()}
 function pgRe(up){PG.cur=up.re;PG.quiet=1;PG.on=true;try{if(up.re)up.re();else pgOff()}finally{PG.quiet=0}const s=pgScroller(pgEl());if(s)s.scrollTop=up.copy._y}

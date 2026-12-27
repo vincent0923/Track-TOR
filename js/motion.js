@@ -32,15 +32,15 @@ const Motion = (function(){
      travels across the screen, so there is nothing to see stepping, whatever rate the phone draws at */
   const GONE = 160, SINK = 56;
   /* the shade behind a panel follows the finger: its fade, held at a point */
-  function shade(host, p){ if(!host || !host.animate || calm()) return; let a = host._sh;
+  function shade(host, p){ if(!host || !host.animate) return; let a = host._sh;
     if(!a){ try{ a = host._sh = host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, fill: "both", pseudoElement: "::before" }); a.pause(); }catch(e){ return; } }
     a.currentTime = Math.max(0, Math.min(1, p)) * 999; }
   function shadeTo(host, to){ const s = host._sh; host._sh = null; if(!host.animate) return; const p = s ? s.currentTime / 999 : to ? 0 : 1; if(s) s.cancel();
     try{ return host.animate([{ opacity: 1 - p }, { opacity: 1 - to }], { duration: to ? GONE + 40 : GONE, easing: "ease-out", fill: "both", pseudoElement: "::before" }); }catch(e){} }
   /* sinks a little from y (further when thrown) and fades; then done */
   function leave(host, pnl, y, v, done){ const sh = shadeTo(host, 1);
-    const end = () => { done(); if(sh) sh.cancel(); }; if(calm() || !pnl.animate){ end(); return null; }
-    const to = y + Math.max(SINK, Math.min(140, (v || 0) * GONE * .7));
+    const end = () => { done(); if(sh) sh.cancel(); }; if(!pnl.animate){ end(); return null; }
+    const to = calm() ? y : y + Math.max(SINK, Math.min(140, (v || 0) * GONE * .7));
     const a = pnl.animate([{ transform: "translateY(" + y + "px)", opacity: 1 }, { transform: "translateY(" + to + "px)", opacity: 0 }], { duration: GONE, easing: "cubic-bezier(.3,.3,.7,1)", fill: "both" });
     a.onfinish = end; return a; }
   /* back up, or on up again after it had begun to leave */
@@ -48,7 +48,7 @@ const Motion = (function(){
   const where = pnl => { const m = getComputedStyle(pnl).transform; return m && m !== "none" ? new DOMMatrixReadOnly(m).m42 : 0; };
 
   /* the main panel: closeSheet took its .on away; the panel is still where the finger left it (_go) */
-  function sheetOut(sh, pnl){ if(calm()){ pnl._go = null; pnl.style.transform = pnl.style.transition = ""; return; } const g = pnl._go || { y: where(pnl), v: 0 }; pnl._go = null; pnl.style.visibility = "visible"; pnl.style.transition = "none"; pnl.style.transform = ""; pnl.getAnimations().forEach(a => a.cancel());
+  function sheetOut(sh, pnl){ const g = pnl._go || { y: where(pnl), v: 0 }; pnl._go = null; pnl.style.visibility = "visible"; pnl.style.transition = "none"; pnl.style.transform = ""; pnl.getAnimations().forEach(a => a.cancel());
     let a = null; a = leave(sh, pnl, g.y, g.v, () => { if(!a || pnl._out !== a) return; pnl._out = null; pnl.style.visibility = ""; void pnl.offsetWidth; pnl.style.transition = ""; a.cancel(); });
     pnl._out = a; if(!a) pnl.style.visibility = pnl.style.transition = ""; }
   /* opened again before it was gone: up from where it is */
@@ -64,11 +64,16 @@ const Motion = (function(){
     if(!leave(c, p, g.y, g.v, () => c.remove())) c.remove(); }
   function watch(){ new MutationObserver(rs => { const gone = [], come = [];
       rs.forEach(r => { r.removedNodes.forEach(n => { if(mask(n) && !n.isConnected) gone.push(n); }); r.addedNodes.forEach(n => { if(mask(n) && n.isConnected) come.push(n); }); });
-      if(!gone.length || calm()) return;
+      if(!gone.length || calm() && come.length) return;
       if(come.length){ const n = come[come.length - 1], s = n.querySelector(":scope>.sheet"), h0 = gone[0].querySelector(":scope>.sheet")._h, h1 = s.offsetHeight; n.classList.add("swap");
         if(h0 && Math.abs(h1 - h0) > 2) s.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 340, easing: CURVE }); return; }
       ghost(gone[gone.length - 1]); }).observe(document.body, { childList: true }); }
   if(typeof MutationObserver === "function"){ if(document.body) watch(); else document.addEventListener("DOMContentLoaded", watch); }
 
-  return { CURVE, ease, run, speed, shade, rise, sheetOut, sheetIn, calm };
+  /* a key's icon that has become another one: it comes up out of a fade instead of being there at once */
+  function icon(el){ if(el && el.animate) el.animate(calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 160, easing: "ease-out" }); }
+  /* what stands in for something that would have moved: a fade, for whoever asked for less motion */
+  function fade(el){ if(el && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); }
+
+  return { CURVE, icon, fade, ease, run, speed, shade, rise, sheetOut, sheetIn, calm };
 })();

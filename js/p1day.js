@@ -110,6 +110,8 @@ function xDocFor(d,make){const ss=sessionsOn(d);if(ss.length)return state.sessio
 function lastVal(id){let best=null,bd="";const look=(doc,date)=>{(doc&&doc.xs||[]).forEach(it=>{if(it.id!==id)return;const s=it.sets.filter(x=>x.d);if(s.length&&(date||"")>=bd){bd=date||"";best=+s[s.length-1].v}})};
   Object.values(state.sessions).forEach(s=>look(s,s&&s.date));Object.values(state.dayx||{}).forEach(x=>look(x,x&&x.date));return best}
 const pending={};let editX=false,planDirty=false;   /* editX: editing a day of extras only (to move them); planDirty: a record moved, so re-plan when done */   /* the value waiting in each extra's stepper */
+/* edit has become save, or back: what is on the key now comes in */
+function editKeyIn(a,sid){const k=[...document.querySelectorAll('#sheetBody [data-act="'+a+'"]')].find(x=>!sid||x.dataset.sid===sid);if(k)Motion.icon(k.querySelector("svg")||k)}
 function sessHtml(p){const doc=state.sessions[p.sid],ed=editSid===p.sid;
   return '<div class="plan1"><div class="row"><i class="kd" style="background:var(--'+p.kind+')"></i><b class="sp">'+LAB(p)+'</b>'+(ed?'<button class="mini dreset" data-act="dreset" data-hold data-sid="'+p.sid+'" aria-label="'+T('重置这次训练','Reset this session')+'">'+ICON.reset+'</button>':'')+(!ed&&typeof TPL!=="undefined"&&doc.done?TPL.keyHtml(p.sid,"dtpl","dtpl"):'')+'<button class="pill'+(ed?' ac dsave':'')+'" data-act="dedit" data-sid="'+p.sid+'"'+(ed?' aria-label="'+T('保存','Save')+'"':'')+'>'+(ed?SAVE_ICON:T('修改','Edit'))+'</button></div>'
     +p.ex.map(e=>{const a=(doc.sets&&doc.sets[e.id])||[];
@@ -204,8 +206,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="dreset"){const sid=b.dataset.sid,p=BYID[sid];if(!p)return;
     holdDone(b,()=>{resetSession(sid);lsSave();changed()},T('再点一次，「'+LAB(p)+'」退回没练的样子（加练会留下）','Tap again to put '+LAB(p)+' back as not done (extra practice stays)'));return}
   if(a==="dtpl"){if(typeof SFX!=="undefined")SFX.tap();TPL.saveFrom(b.dataset.sid,()=>render());return}
-  if(a==="dedit"){const was=editSid;editSid=was===b.dataset.sid?null:b.dataset.sid;if(was&&!editSid){planDirty=false;planWatch(engPlanAll);changed();okTick()}else render();return}
-  if(a==="xedit"){editX=!editX;if(!editX){replan();okTick()}render();return}
+  if(a==="dedit"){const was=editSid;editSid=was===b.dataset.sid?null:b.dataset.sid;if(was&&!editSid){planDirty=false;planWatch(engPlanAll);changed();okTick()}else render();editKeyIn(a,b.dataset.sid);return}
+  if(a==="xedit"){editX=!editX;if(!editX){replan();okTick()}render();editKeyIn(a);return}
   if(a==="dsv"||a==="dst"||a==="ddel"||a==="dadd"){const sid=b.dataset.sid,doc=state.sessions[sid],id=b.dataset.e,arr=doc.sets[id]=doc.sets[id]||[],i=+b.dataset.i,x=arr[i],e=BYID[sid].ex.find(y=>y.id===id);
     if(a==="dadd"){const l=arr[arr.length-1];arr.push({v:l?l.v:(e?e.target:1),d:true,o:maxOrdOf(doc)+1});if(typeof SFX!=="undefined")SFX.tap()}
     else if(a==="ddel")dropSet(doc,id,i);

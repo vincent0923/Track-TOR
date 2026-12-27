@@ -283,10 +283,11 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 /* turn a card over: it swings away to its edge, the new face (built when it's needed, so quick taps show the latest
    state) swings in on the spring curve. Used wherever a head carries the flip mark. */
 let FLIP_DIR=1;
-function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)return;el._flip=1;const D=FLIP_DIR;
-  el.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";el.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
-  setTimeout(()=>{const k=document.createElement("div");k.innerHTML=html();const n=k.firstElementChild;n.style.transition="none";n.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";
-    el.replaceWith(n);if(bind)bind(n);void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";setTimeout(()=>{n.style.transition="";n.style.transform=""},520)},180)}
+function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)return;el._flip=1;const D=FLIP_DIR,calm=Motion.calm();clearTimeout(el._rest);
+  const swap=()=>{const k=document.createElement("div");k.innerHTML=html();const n=k.firstElementChild;if(!calm){n.style.transition="none";n.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)"}
+    el.replaceWith(n);if(bind)bind(n);if(calm){Motion.fade(n);return}void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";n._rest=setTimeout(()=>{n.style.transition="";n.style.transform=""},520)};
+  if(calm){swap();return}
+  el.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";el.style.transform="perspective(1100px) rotateY("+90*D+"deg)";setTimeout(swap,180)}
 const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="10" height="15" rx=".5"/><path d="M12.5 4.5h3v15h-3" opacity=".6"/><path d="M15.5 4.5h3v15h-3" opacity=".38"/><path d="M18.5 4.5h3v15h-3" opacity=".2"/></svg>';
 function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i class="gflip" title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
 function heroCard(p,lock,cnt,at){const asks=!lock&&typeof engAsks==="function"?engAsks(p.kind).length:0,sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
@@ -328,12 +329,16 @@ function pageHold(v){if(!v||scrollY<=0)return;const y=scrollY,D=document.documen
   const free=()=>{const l=v.lastElementChild,r=l?v.getBoundingClientRect().bottom-l.getBoundingClientRect().bottom:0;
     if(v.offsetHeight&&scrollY>0&&scrollY+innerHeight>document.documentElement.scrollHeight-r)return;v.style.minHeight="";v._hold=0;removeEventListener("scroll",free)};
   addEventListener("scroll",free,{passive:true})}
-/* to: the index to turn to (default the next one) */
-function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2||heroFlip.busy)return;
-  const D=FLIP_DIR;heroFlip.busy=true;sc._flip=1;SFX.tap();sc.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)";
-  setTimeout(()=>{heroI=to!=null?to:heroI+1;const h0=host.offsetHeight;pageHold($("#v-train"));const nn=heroPaint();if(!nn){heroFlip.busy=false;return}growFrom(nn.parentNode,h0);animateRings(nn);
+/* to: the index to turn to (default the next one). Never waits for a turn to end: asked again while the card is turning
+   away, it comes back as the one asked for last; while the new one is swinging in, that one turns away from where it is */
+function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2)return;const F=heroFlip;
+  if(F.out){F.to=to!=null?to:F.to+1;SFX.tap();return}
+  const D=FLIP_DIR,calm=Motion.calm();clearTimeout(F.t);F.out=true;F.to=to!=null?to:heroI+1;sc._flip=1;SFX.tap();
+  if(!calm){sc.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)"}
+  const turn=()=>{F.out=false;heroI=F.to;const h0=host.offsetHeight;pageHold($("#v-train"));const nn=heroPaint();if(!nn)return;growFrom(nn.parentNode,h0);animateRings(nn);if(calm){Motion.fade(nn);return}
     nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";void nn.offsetWidth;
-    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";setTimeout(()=>{nn.style.transition="";nn.style.transform="";heroFlip.busy=false},520)},180);
+    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";F.t=setTimeout(()=>{nn.style.transition="";nn.style.transform=""},520)};
+  if(calm)turn();else setTimeout(turn,180);
   heroBackLater()}
 /* 15 s without a touch while another card is on top: back to the session being done */
 let heroBackT=0;
@@ -1271,9 +1276,9 @@ function boxReveal(){const now=boxLeft();if(!now.length||coinTotal()<BOX_G){boxB
     onRip(b){sndPlay("tear",b>=1?1:.5+b*1.6,1);buzz(b>=1?"land":"step")},
     onReveal(){if(owned()||coinTotal()<BOX_G){S.close();return}
       state.settings.buys=(state.settings.buys||[]).concat([{id,g:BOX_G,d:today(),box:1}]);lsSave();celebrate(8,1,{t:T("盲盒开出了「"+(th?th.zh:fx.name)+"」","The blind box gave you "+(th?th.en:fx.name)),s:"−"+BOX_G+" G"});buzz("done");act.querySelectorAll("[hidden]").forEach(x=>x.hidden=false)}})}
-/* a new skin fades in over the old one, so the eye has a moment (the browser's view transition; a plain swap where
-   there is none, or when motion is turned down) */
-function themeFade(fn){if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches){fn();return}try{document.startViewTransition(fn)}catch(e){fn()}}
+/* a new skin fades in over the old one, so the eye has a moment (the browser's view transition, only a fade; a plain
+   swap where there is none) */
+function themeFade(fn){if(!document.startViewTransition){fn();return}try{document.startViewTransition(fn)}catch(e){fn()}}
 /* a balance past what fits on screen shows as ∞, until it is spent back down to 999,999 */
 const gShow=n=>n>999999?"∞":fmt(n);
 /* hold the big G coin for a six-digit code; only its SHA-256 fingerprint lives here */
@@ -1344,7 +1349,7 @@ if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim)
    (SHEET_BACK, set by closeSheet) from the left, with the letter-box notes; a panel redrawn in place doesn't move */
 let SHEET_BACK=0;
 function sheetSlide(dir){const b=$("#sheetBody");SFX[dir>0?"open":"back"]();
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
+  if(Motion.calm())Motion.fade(b);else b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* page: a full page of Settings (js/pages.js) instead of a drawer; drawn again while it shows, it stays where it was scrolled to */
 function openSheet(html,page){if(!page&&PG.on)pgReset();const sh=$("#sheet"),b=$("#sheetBody");
   if(page){const y=!PG.next&&pgEl()===sh?b.scrollTop:0;SHEET_UP=null;sh.classList.add("pg");b.innerHTML=html;pgHead(true);sh.classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null;b.scrollTop=y;pgShow(sh);return}
@@ -1580,7 +1585,7 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
 /* a tab switched: the new page takes a short step in from the side it lies on (dir) as it appears, at once and once; no
    page slides across the screen. main moves, on the phone's compositor */
 const pageMain=document.querySelector("main");
-function pageStep(dir){if(!dir||!pageMain.animate||Motion.calm())return;pageMain.getAnimations().forEach(a=>a.cancel());
+function pageStep(dir){if(!dir||!pageMain.animate)return;pageMain.getAnimations().forEach(a=>a.cancel());if(Motion.calm()){Motion.fade(pageMain);return}
   pageMain.animate([{transform:"translate3d("+dir*40+"px,0,0)",opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* the dock's highlight runs on springs, one for each of its two edges (like tg-music's liquid pill): the edge in front
    is stiff and arrives first, the one behind is soft and catches up, so on the move the highlight stretches into a drop

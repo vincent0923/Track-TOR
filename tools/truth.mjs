@@ -80,6 +80,19 @@ t("旧错","同一首歌每次配到同一张碟",async()=>{const o=await open(b
 t("旧错","设定里的每一页都打得开、退得回",async()=>{const o=await open(b,srv.url,hist());for(const k of ["plan","profile","goals","sources","coros","table","aifmt","backup","report","merge"]){await o.pg.evaluate(()=>{meSheet()});await o.pg.evaluate(k=>p1Open(k),k);await o.wait(250);
     yes(await o.pg.evaluate(()=>PG.on),k+" 没打开");await o.pg.evaluate(()=>pgReset());await o.wait(80)}});
 
+t("旧错","训练卡翻到一半再点，不会没反应",async()=>{const d=hist();d.settings.plan.days=[DAY([PU]),DAY([SQ],"pull"),DAY([E("std","标准俯卧撑",3,10)],"third")];const o=await open(b,srv.url,d);
+  eq(await o.pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),top=()=>document.querySelector('.fstack[data-fs="hero"] .fs-top h2').innerText,want=i=>LAB(heroDeck()[i%heroDeck().length].p),out=[];heroI=0;renderAll();
+    heroFlip();await w(60);heroFlip();await w(900);out.push(top().trim()===want(2));heroI=0;renderAll();heroFlip();await w(300);heroFlip();await w(900);out.push(top().trim()===want(2));
+    const c=document.querySelector('.fstack[data-fs="hero"] .fs-top');out.push(/none|matrix\(1, 0, 0, 1, 0, 0\)/.test(getComputedStyle(c).transform));return out}),[true,true,true],"翻走时点、转进来时点、停正")});
+t("旧错","每套主题的数字一样宽，跳动时不晃",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(async()=>{const bad=[],m=document.createElement("span");m.style.cssText="position:absolute;white-space:pre";document.body.appendChild(m);
+    for(const t of THEMES){document.documentElement.dataset.theme=t.id;for(const c of ["n","big"]){m.className=c;m.textContent="0123456789";await new Promise(r=>setTimeout(r,60));await document.fonts.ready;const w=[..."0123456789"].map(x=>{m.textContent=x.repeat(10);return m.getBoundingClientRect().width});if(Math.max(...w)-Math.min(...w)>1)bad.push(t.id+"."+c)}}return bad}),[])});
+t("旧错","减少动态效果：没有东西移动，只淡入淡出",async()=>{const o=await open(b,srv.url,hist());await o.pg.emulateMedia({reducedMotion:"reduce"});await o.pg.reload();await o.wait(900);
+  const r=await o.pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),move=new Set();let fades=0;const look=()=>document.getAnimations().forEach(a=>{const k=a.effect.getKeyframes(),v=p=>new Set(k.map(x=>x[p]).filter(x=>x!=null&&x!=="auto")).size>1;["transform","translate","scale","filter","height"].forEach(p=>{if(v(p))move.add(p+" "+(a.effect.target&&a.effect.target.className))});if(v("opacity"))fades++});
+    for(const f of [()=>show("prog",true),()=>show("train",true),()=>heroFlip(),()=>meSheet(),()=>p1Open("goals"),()=>pgBack(),()=>pgReset(),()=>daySheet(today()),()=>closeSheet()]){const n=fades;f();await w(20);look();await w(60);look();if(n===fades&&!/heroFlip|pgReset/.test(f))move.add("没有淡入淡出 "+f);await w(260)}
+    return [[...move],getComputedStyle(document.querySelector("#sheet .panel")).transform!==""]});eq(r,[[],true])});
+t("旧错","播放变暂停、修改变保存：图标淡入，不硬切",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),on=e=>!!e&&e.getAnimations().length>0;SP.demo=false;SP.free=true;SP.st={title:"S",artist:"A",dur:2e5,pos:1e3,playing:true,vol:50};SP.at=Date.now();spPaint();await w(400);SP.st.playing=false;spPaint();const a=on(document.querySelector('#mini [data-sp="toggle"] svg'));
+    p1OpenDay("2026-12-21");await w(400);document.querySelector('[data-act="dedit"]').click();return [a,on(document.querySelector('[data-act="dedit"] svg'))]}),[true,true])});
+
 /* ---------- the journey, with a finger ---------- */
 const PLAN=[E("pullup","引体向上",2,8),E("squat","深蹲",1,15)];
 t("全程","开练 → 打勾 → 练完 → 统计 → 备份 → 清空 → 恢复",async()=>{const d=hist();d.settings.plan.days=[DAY(PLAN)];const o=await open(b,srv.url,d),{pg}=o;

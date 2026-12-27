@@ -15,7 +15,7 @@ const end=()=>{const bad=sheet.filter(r=>!r[0]).length;console.log(bad?"\n没过
 fs.rmSync(slip,{force:true});
 if(git("status","--porcelain")){row(false,"版本","有还没提交的改动，先提交再验收");end()}
 const tree=git("rev-parse","HEAD^{tree}");
-for(const [name,file] of [["基础关","check.mjs"],["数字关、旧错关、全程关","truth.mjs"],["流畅关","smooth.mjs"]]){const t0=Date.now(),r=spawnSync(process.execPath,[path.join(ROOT,"tools",file)],{cwd:ROOT,encoding:"utf8",maxBuffer:1<<26}),o=(r.stdout||"")+(r.stderr||"");
+for(const [name,file] of [["基础关","check.mjs"],["数字关、旧错关、全程关","truth.mjs"],["手感关","touch.mjs"],["流畅关","smooth.mjs"]]){const t0=Date.now(),r=spawnSync(process.execPath,[path.join(ROOT,"tools",file)],{cwd:ROOT,encoding:"utf8",maxBuffer:1<<26}),o=(r.stdout||"")+(r.stderr||"");
   const no=o.split("\n").filter(l=>l&&!l.startsWith("✓")),n=o.split("\n").filter(l=>l.startsWith("✓")).length;
   row(r.status===0,name,(r.status===0?n+" 项全过":"没过")+"（"+Math.round((Date.now()-t0)/1000)+" 秒）");if(r.status!==0)console.log(no.join("\n").slice(0,6000))}
 if(sheet.some(r=>!r[0]))end();

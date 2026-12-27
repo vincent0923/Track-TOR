@@ -4,3 +4,5 @@ Copyright 2024-2024 The Doto Project Authors (https://github.com/oliverlalan/Dot
 Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
 
 Copyright (c) 2022, TakWolf (https://takwolf.com), with Reserved Font Name 'Fusion Pixel'. fonts/bg-pixel-sc.woff2 is a subset of it (the app's own characters and the 3,755 common Simplified Chinese characters), renamed "bG Pixel SC".
+
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic). fonts/paper-num-wght.woff2 is a subset of Noto Serif (digits and signs), named "bG Paper Num" in css/p1.css.
