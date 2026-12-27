@@ -60,7 +60,7 @@ function profileBody(){const s=st();
     +num("hh",T("身高（cm）","Height (cm)"),s.h,0.5)+num("cw",T("现在体重（kg）","Weight now (kg)"),"",0.1,lastW()!=null?lastW().toFixed(1):"")+'</div>'+(typeof cycRow==="function"?cycRow():'')}
 /* moves to pick the main exercise from: the plan's days and what's planned next */
 function planMoves(){const seen={},out=[];const add=e=>{if(e&&e.id&&!seen[e.id]&&e.unit!=="分钟"){seen[e.id]=1;out.push({id:e.id,zh:String(e.name).replace(/（.*）/,""),en:String(e.en||e.name).replace(/\s*\(.*\)/,""),unit:e.unit})}};
-  add({id:"pullup",name:"标准引体",en:"Strict pull-ups",unit:"个"});
+  add({id:"pullup",name:"引体向上",en:"Pull-ups",unit:"个"});
   const pl=st().plan;(pl&&pl.days||[]).forEach(d=>d.ex.forEach(add));
   planKinds().forEach(k=>{const n=nextOf(k);if(n)n.ex.forEach(add)});
   /* plus every move you've logged (extras too); the most-logged first, each with its count */

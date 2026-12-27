@@ -43,8 +43,8 @@ function avg7(pts,n=7){return pts.map(p=>{const w=pts.filter(q=>q.x<=p.x&&q.x>p.
    and the engine never swaps it for another move), or one the user names (logged by hand only). Pull-ups unless
    chosen otherwise; their hand-logged numbers stay in metrics.pullups, any other move's in metrics.gm[id].
    settings.mainEx = {id, zh, en, unit, custom}; the goal number is settings.p. */
-const MAIN_DEF={id:"pullup",zh:"标准引体",en:"Strict pull-ups",unit:"个"};
-function mainEx(){const m=state.settings&&state.settings.mainEx;return m&&m.id?m:MAIN_DEF}
+const MAIN_DEF={id:"pullup",zh:"引体向上",en:"Pull-ups",unit:"个"};
+function mainEx(){const m=state.settings&&state.settings.mainEx;return m&&m.id&&m.id!=="pullup"?m:MAIN_DEF}
 const isMain=e=>!!e&&e.id===mainEx().id;
 function mainName(){const m=mainEx();return mvT(m.id,m.zh,m.en)}
 function mainUnit(){const u=mainEx().unit;return typeof U==="function"?U(u):u}
@@ -159,7 +159,7 @@ function saveMetric(date,patch){setMetric(date,patch);lsSave()}
 /* date: open on that day (a hold on a chart's day); done: called after saving */
 function openRecord(key,date,done){
   const mu=mainEx().unit,mdec=mu==="km"||mu==="kg";
-  const def={pullups:mainEx().id==="pullup"?{name:T("标准引体","Strict pull-ups"),unit:T("个","reps"),step:1,mode:"numeric",min:0,max:200,int:true,hint:T("下巴过杠的标准引体向上","Strict reps, chin over the bar")}
+  const def={pullups:mainEx().id==="pullup"?{name:T("引体向上","Pull-ups"),unit:T("个","reps"),step:1,mode:"numeric",min:0,max:200,int:true,hint:T("下巴过杠才算一个","Strict reps, chin over the bar")}
       :{name:mainName(),unit:mainUnit(),step:mdec?0.1:1,mode:mdec?"decimal":"numeric",min:0,max:100000,int:!mdec,hint:T("这次最好的一组 / 一次","Your best set or effort")},
     weight:{name:T("体重","Weight"),unit:"kg",step:0.1,mode:"decimal",min:20,max:300,hint:T("清晨空腹体重","Morning weight, before eating")},
     waist:{name:T("腰围","Waist"),unit:"cm",step:0.1,mode:"decimal",min:30,max:180,hint:T("量三次肚脐眼位置，选最大值或者平均值","Measure 3 times at the navel; take the largest or the average")}}[key];

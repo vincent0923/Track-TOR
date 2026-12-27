@@ -16,7 +16,7 @@ const ENG_SETS_MIN=2,ENG_SETS_MAX=4,ENG_SESSION_MIN=5,ENG_SESSION_MAX=12,ENG_LOO
 const ENG_LADDERS=[
   [{id:"incline",name:"斜板俯卧撑",en:"Incline push-ups"},{id:"std",name:"标准俯卧撑",en:"Push-ups"},{id:"decline",name:"下斜俯卧撑",en:"Decline push-ups"},
    {id:"diamond",name:"钻石俯卧撑",en:"Diamond push-ups"},{id:"archer",name:"弓箭手俯卧撑",en:"Archer push-ups"}],
-  [{id:"ecc",name:"离心引体",en:"Negative pull-ups"},{id:"pullup",name:"标准引体",en:"Strict pull-ups"}],
+  [{id:"ecc",name:"离心引体",en:"Negative pull-ups"},{id:"pullup",name:"引体向上",en:"Pull-ups"}],
   [{id:"row",name:"反向划船",en:"Inverted rows"},{id:"rowft",name:"抬脚反向划船",en:"Feet-up inverted rows"}],
   [{id:"situp",name:"仰卧起坐",en:"Sit-ups"},{id:"kneeraise",name:"悬垂举膝",en:"Hanging knee raises"},{id:"legraise",name:"悬垂举腿",en:"Hanging leg raises"}],
   [{id:"pike",name:"派克俯卧撑",en:"Pike push-ups"},{id:"pikeft",name:"抬脚派克俯卧撑",en:"Feet-up pike push-ups"}],
@@ -32,7 +32,7 @@ const STRETCH_E=E("stretch","拉伸","Stretch","分钟",1,5);
 const PRESETS=[
   {id:"cyclist",zh:"打造上身薄肌：引体 + 俯卧撑",en:"Lean upper body: pull-ups + push-ups",
    days:[{kind:"push",zh:"推练",en:"Push",ex:[E("std","标准俯卧撑","Push-ups","个",3,8),E("incline","斜板俯卧撑","Incline push-ups","个",3,10),E("plank","平板支撑","Plank","秒",2,45),E("situp","仰卧起坐","Sit-ups","个",2,12),STRETCH_E]},
-         {kind:"pull",zh:"拉练",en:"Pull",ex:[E("pullup","标准引体","Strict pull-ups","个",3,3,{note:"第一个做；留 1 个余力",noteEn:"Do first; leave 1 in reserve"}),E("row","反向划船","Inverted rows","个",3,10),E("hang","悬吊","Dead hang","秒",2,30),E("ecc","离心引体","Negative pull-ups","个",2,4),STRETCH_E]}]},
+         {kind:"pull",zh:"拉练",en:"Pull",ex:[E("pullup","引体向上","Pull-ups","个",3,3,{note:"第一个做；留 1 个余力",noteEn:"Do first; leave 1 in reserve"}),E("row","反向划船","Inverted rows","个",3,10),E("hang","悬吊","Dead hang","秒",2,30),E("ecc","离心引体","Negative pull-ups","个",2,4),STRETCH_E]}]},
   {id:"full",zh:"全身紧致：每次练遍全身",en:"Toned all over: the whole body every time",
    days:[{kind:"push",zh:"全身",en:"Full body",ex:[E("std","标准俯卧撑","Push-ups","个",3,10),E("row","反向划船","Inverted rows","个",3,10),E("squat","深蹲","Squats","个",3,10),E("ecc","离心引体","Negative pull-ups","个",2,4),E("plank","平板支撑","Plank","秒",1,40),STRETCH_E]}]},
   {id:"upperlower",zh:"宽肩翘臀：上下肢 AB",en:"Broad shoulders, strong glutes: upper / lower",
@@ -40,7 +40,7 @@ const PRESETS=[
          {kind:"pull",zh:"下肢",en:"Lower",ex:[E("squat","深蹲","Squats","个",3,10),E("splitsq","分腿蹲","Split squats","个",3,8),E("bridge","臀桥","Glute bridges","个",3,10),E("plank","平板支撑","Plank","秒",2,45),STRETCH_E]}]},
   {id:"ppl",zh:"雕刻全身线条：推 / 拉 / 腿",en:"Sculpt every line: push / pull / legs",
    days:[{kind:"push",zh:"推",en:"Push",ex:[E("std","标准俯卧撑","Push-ups","个",3,10),E("pike","派克俯卧撑","Pike push-ups","个",3,8),E("incline","斜板俯卧撑","Incline push-ups","个",2,10),E("plank","平板支撑","Plank","秒",2,45),STRETCH_E]},
-         {kind:"pull",zh:"拉",en:"Pull",ex:[E("pullup","标准引体","Strict pull-ups","个",3,3),E("row","反向划船","Inverted rows","个",3,10),E("hang","悬吊","Dead hang","秒",2,30),E("kneeraise","悬垂举膝","Hanging knee raises","个",2,10),STRETCH_E]},
+         {kind:"pull",zh:"拉",en:"Pull",ex:[E("pullup","引体向上","Pull-ups","个",3,3),E("row","反向划船","Inverted rows","个",3,10),E("hang","悬吊","Dead hang","秒",2,30),E("kneeraise","悬垂举膝","Hanging knee raises","个",2,10),STRETCH_E]},
          {kind:"third",zh:"腿",en:"Legs",ex:[E("squat","深蹲","Squats","个",3,10),E("splitsq","分腿蹲","Split squats","个",3,8),E("bridge","臀桥","Glute bridges","个",3,10),E("wallsit","靠墙静蹲","Wall sit","秒",2,30),STRETCH_E]}]}];
 /* a move's English name from the templates and the 20-day plan, for records kept with only the Chinese one */
 function engEnOf(id){for(const p of PRESETS)for(const d of p.days)for(const e of d.ex)if(e.id===id&&e.en)return engBaseEn(e)||e.en;
@@ -72,7 +72,7 @@ const ENG_STEP={};ENG_LADDERS.forEach((l,li)=>l.forEach((x,i)=>ENG_STEP[x.id]={l
 function engRange(e){if(typeof isMain==="function"&&isMain(e)){const r=engRange0(e);return [r[0],999]}return engRange0(e)}
 function engRange0(e){if(e.unit==="秒")return [20,60];if(e.id==="bridge"||e.id==="slbridge"||e.id==="squat")return [8,15];if(e.unit==="分钟")return [e.target,e.target];
   if(e.id==="situp"||e.id==="kneeraise"||e.id==="legraise")return [10,15];if(MOVE_OF[e.id]&&MOVE_OF[e.id].kg)return [8,12];if(MOVE_OF[e.id]&&MOVE_OF[e.id].part==="core")return [10,15];if(e.id==="pullup")return [1,10];if(e.id==="ecc")return [3,8];return [5,10]}
-const engBase=e=>e.name.replace(/（.*）/,""),engBaseEn=e=>(e.en||"").replace(/\s*\(.*\)/,"");
+const engBase=e=>mvStd(e.id,e.name).replace(/（.*）/,""),engBaseEn=e=>(mvStd(e.id,e.en)||"").replace(/\s*\(.*\)/,"");
 function engName(e){return {name:engBase(e)+(e.tempo?"（慢速 "+e.tempo+"）":""),en:engBaseEn(e)+(e.tempo?" (slow "+e.tempo+")":"")}}
 function engDone(kind){return PROGRAM.filter(p=>p.kind===kind&&state.sessions[p.sid]&&state.sessions[p.sid].done)
   .sort((a,b)=>{const x=state.sessions[a.sid].date||"",y=state.sessions[b.sid].date||"";return x<y?-1:x>y?1:a.day-b.day})}
@@ -229,8 +229,9 @@ function engMoveHist(id){const out=[];
   engRefAll().forEach(p=>{const r=engResult(p,id);if(r&&r.got.length)out.push([state.sessions[p.sid].date||"",r])});
   return out.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(x=>x[1])}
 /* the strength moves of the last 3 weeks, each with its newest record, and which moves each day had; from sessions only
-   (extra practice never feeds the engine); withX also lists moves done as extras, for choosing moves (knownMoves) */
-function freeLog(withX){const cut=ymdAdd(today(),-21),mv={},days={};
+   (extra practice never feeds the engine); withX also lists moves done as extras, however long ago, for choosing moves
+   (knownMoves): a move of one's own never drops out of the lists */
+function freeLog(withX){const cut=withX?"":ymdAdd(today(),-21),mv={},days={};
   const gone=typeof mvGone==="function"?mvGone():[],note=(id,name,en,unit,d,got,sets)=>{if(!d||d<cut||gone.includes(id))return;const m={id,name,en:en||name,unit};if(engActivity(m)||m.unit==="分钟")return;
     const o=mv[id]=mv[id]||Object.assign(m,{last:"",n:0});if(d>=o.last){o.last=d;o.name=name;o.en=en||name;o.unit=unit;o.sets=sets;o.min=Math.min(...got)}o.n++;(days[d]=days[d]||new Set()).add(id)};
   engRefAll().forEach(p=>{const doc=state.sessions[p.sid];p.ex.forEach(e=>{const a=(doc.sets&&doc.sets[e.id])||[],got=a.filter(x=>x.d).map(x=>+x.v||0);if(got.length)note(e.id,engBase(e),engBaseEn(e),e.unit,doc.date,got,a.length)})});
@@ -281,7 +282,7 @@ function engPlanAll(){const pid=()=>{const p=state.settings.plan;return typeof p
 /* only days the engine planned itself (doc.ex): a day without it still shows the fixed programme's old numbers (after
    restoring a file or picking a plan), which were never the user's plan and would make a letter of nothing */
 function engAhead(){const o={};PROGRAM.forEach(p=>{const s=state.sessions[p.sid];if(!s||!s.ex||s.done||engStarted(s))return;
-  o[p.sid]={kind:p.kind,day:p.day,ex:p.ex.map(e=>({id:e.id,z:mvAka(e.id)||(e.name||"").replace(/（.*）/,""),e:mvAka(e.id)||(e.en||e.name||"").replace(/\s*\(.*\)/,""),s:e.sets,t:e.target,tp:e.tempo?1:0,u:e.unit==="秒"?1:0,wz:e.why||"",we:e.whyEn||e.why||""}))}});return o}
+  o[p.sid]={kind:p.kind,day:p.day,ex:p.ex.map(e=>({id:e.id,z:mvAka(e.id)||engBase(e),e:mvAka(e.id)||engBaseEn(e)||engBase(e),s:e.sets,t:e.target,tp:e.tempo?1:0,u:e.unit==="秒"?1:0,wz:e.why||"",we:e.whyEn||e.why||""}))}});return o}
 /* days of a kind past the one just planned, not started: an older version planned two ahead; drop those guesses */
 function engDropBeyond(kind,d){let n=0;PROGRAM.filter(q=>q.kind===kind&&q.day>d).forEach(q=>{const doc=state.sessions[q.sid];if(!doc||doc.done||engStarted(doc))return;
   delete state.sessions[q.sid];n++;const b=baseEx(q.sid);if(b)q.ex=b;else{PROGRAM.splice(PROGRAM.indexOf(q),1);delete BYID[q.sid]}});return n}

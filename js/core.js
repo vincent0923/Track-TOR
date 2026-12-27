@@ -41,8 +41,8 @@ function pushDay(d){
 function pullDay(d){
   const t = d<=5?0:d<=10?1:d<=15?2:3;
   const list = [];
-  if(d>=3) list.push({id:"pullup",name:"标准引体",en:"Strict pull-ups",unit:"个",target:[1,2,3,4][t],sets:[3,4,4,4][t],note:"第一个做；留 1 个余力，组间休息 2–3 分钟",noteEn:"Do first; leave 1 in reserve, rest 2–3 min between sets"});
-  else if(t>=2) list.push({id:"pullup",name:"标准引体",en:"Strict pull-ups",unit:"个",target:[0,0,2,3][t],sets:3,note:"下巴过杠、手臂伸直才算",noteEn:"Chin over bar, arms straight"});
+  if(d>=3) list.push({id:"pullup",name:"引体向上",en:"Pull-ups",unit:"个",target:[1,2,3,4][t],sets:[3,4,4,4][t],note:"第一个做；留 1 个余力，组间休息 2–3 分钟",noteEn:"Do first; leave 1 in reserve, rest 2–3 min between sets"});
+  else if(t>=2) list.push({id:"pullup",name:"引体向上",en:"Pull-ups",unit:"个",target:[0,0,2,3][t],sets:3,note:"下巴过杠、手臂伸直才算",noteEn:"Chin over bar, arms straight"});
   list.push(
     {id:"row",name:"反向划船",en:"Inverted rows",unit:"个",target:d<=2?[10,12,12,15][t]:[10,12,12,12][t],sets:d<=2?3:[3,3,4,4][t],note:t>=2?"身体放更低":"第一组轻松就降 5cm",noteEn:t>=2?"Set your body lower":"Drop 5 cm if set 1 feels easy"},
     {id:"hang",name:"悬吊",en:"Dead hang",unit:"秒",target:[30,30,40,45][t],sets:[2,3,3,3][t]},
@@ -149,13 +149,16 @@ const KG_MAX=500,setMax=u=>u==="秒"?3600:999,setCap=(v,u,was)=>Math.max(0,Math.
 /* moves the user renamed (settings.mvname, {id: name}): a name to show in either language. What is logged keeps the name
    it was logged with (records, plan, templates, progress file), so taking the name away brings the old one back */
 const mvAka=id=>{const a=state.settings&&state.settings.mvname,n=a&&a[id];return typeof n==="string"?plain(n):""};
-const mvT=(id,zh,en)=>mvAka(id)||plain(T(zh,en||zh));
+/* pull-ups were logged as 标准引体 (Strict pull-ups) before they went by one name everywhere: what is stored stays, it shows
+   as 引体向上. The id is the same (pullup), so it is all one move's record */
+const mvStd=(id,s)=>id==="pullup"&&s?String(s).replace(/^标准引体(向上)?/,"引体向上").replace(/^Strict pull-ups/,"Pull-ups"):s;
+const mvT=(id,zh,en)=>mvAka(id)||plain(mvStd(id,T(zh,en||zh)));
 function mvRename(id,name){const s=state.settings,a=Object.assign({},s.mvname);if(name)a[id]=name;else delete a[id];if(Object.keys(a).length)s.mvname=a;else delete s.mvname}
 /* a rep's speed, shown as one of three: normal, slow (about 5 s; 6 s in older records), very slow (about 8 s) */
 const tpLab=t=>!t?"":t==="4-0-4"?T("超慢速","Very slow"):T("慢速","Slow");
 const tpName=s=>s==null?s:String(s).replace(/慢速 4-0-4/,"超慢速").replace(/慢速 \d-\d-\d/,"慢速").replace(/slow 4-0-4/,"very slow").replace(/slow \d-\d-\d/,"slow");
-const N=e=>{const a=mvAka(e.id);if(!a)return plain(tpName(T(e.name,e.en)));const m=tpName(T(e.name,e.en||"")).match(LANG==="en"?/\s*\(.*\)/:/（.*）/);return a+(m?m[0]:"")},
-  NS=e=>mvAka(e.id)||plain(T(e.name.replace(/（.*）/,""),(e.en||e.name).replace(/\s*\(.*\)/,""))), NOTE=e=>T(e.note,e.noteEn);
+const N=e=>{const a=mvAka(e.id);if(!a)return plain(tpName(mvStd(e.id,T(e.name,e.en))));const m=tpName(T(e.name,e.en||"")).match(LANG==="en"?/\s*\(.*\)/:/（.*）/);return a+(m?m[0]:"")},
+  NS=e=>mvT(e.id,e.name.replace(/（.*）/,""),(e.en||e.name).replace(/\s*\(.*\)/,"")), NOTE=e=>T(e.note,e.noteEn);
 const U=u=>T(u,{"个":"reps","秒":"s","分钟":"min"}[u]||u);
 /* a move's done sets on one line: 9·5·5·4; past 15 sets or 24 characters, "15 组 共 70" instead, so a record (panel,
    finish page, share picture) never runs off the edge */

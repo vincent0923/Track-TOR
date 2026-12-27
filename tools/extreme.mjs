@@ -34,8 +34,8 @@ const LONG="单臂跪姿弹力带高位下拉加转体",LONGE="Single-arm half-k
 const WORLDS={
   huge:{days:[0,1,2,3,4].map(d=>[mv("bench","杠铃卧推","Barbell bench press","个",15,999,500),mv("x-long"+d,LONG,LONGE,"个",15,999,497.5),mv("plank","平板支撑","Plank","秒",15,3600),mv("std","标准俯卧撑","Push-ups","个",15,999)]
       .concat(["squat","row","situp","diamond","decline","legraise","incline","kneeraise"].map(i=>mv(i,"动作"+i,"Move "+i,"个",15,999)))),names:["十二个字长的训练日名字呀","胸","","腿","全身"]},
-  fifty:{days:[[mv("std","标准俯卧撑","Push-ups","个",5,50),mv("squat","深蹲","Squats","个",5,100)],[mv("pullup","标准引体","Strict pull-ups","个",10,50)]],names:["推","拉"]},
-  one:{days:[[mv("pullup","标准引体","Strict pull-ups","个",1,1)]],names:["拉"]},
+  fifty:{days:[[mv("std","标准俯卧撑","Push-ups","个",5,50),mv("squat","深蹲","Squats","个",5,100)],[mv("pullup","引体向上","Pull-ups","个",10,50)]],names:["推","拉"]},
+  one:{days:[[mv("pullup","引体向上","Pull-ups","个",1,1)]],names:["拉"]},
   odd:{days:[[mv("x-odd",'<u class=xs>"卧\'推"</u>&',"<u class=xs>\"o'dd\"</u>&",'个',3,8,.5),mv("x-emoji","💪🏽👨‍👩‍👧‍👦💪🏽","💪🏽👨‍👩‍👧‍👦💪🏽","个",3,8)]],names:["<u class=xs>&"]}};
 /* in the page: put a world in, two finished sessions of every day (done exactly), then plan ahead */
 const setUp=([w,lang])=>{const KINDS=["push","pull","third","fourth","fifth"];
