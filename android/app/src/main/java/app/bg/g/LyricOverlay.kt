@@ -39,6 +39,8 @@ object LyricOverlay {
     private val lyr = object : LinkedHashMap<String, List<Pair<Long, String>>?>(16, .75f, true) {
         override fun removeEldestEntry(e: MutableMap.MutableEntry<String, List<Pair<Long, String>>?>?) = size > 40 }
     private val asking = mutableSetOf<String>()
+    /* songs nothing was found for, and when: asked again after three minutes, for a server may only have been out of reach */
+    private val missAt = java.util.concurrent.ConcurrentHashMap<String, Long>()
     fun put(key: String, lines: List<Pair<Long, String>>?) { synchronized(lyr) { lyr[key] = lines } }
     /* which song's lyrics they are (server, its id, name, artist), when known */
     val meta = java.util.concurrent.ConcurrentHashMap<String, Lyrics.Res>()
@@ -184,7 +186,9 @@ object LyricOverlay {
         val m = mc.metadata
         if (!known(key)) Lyrics.pick(c, key)?.let { put(key, it) } ?: run { m?.keySet()?.firstNotNullOfOrNull { runCatching { m.getText(it)?.toString() }.getOrNull()?.let { t -> parse(t) } }?.let { put(key, it) } ?: fetch(key, m) }
         if (!known(key)) return Now(key, -4, null, 400)
-        val ls = lines(key) ?: return Now(key, -5, null)
+        val ls = lines(key) ?: run { val t = missAt.getOrPut(key) { SystemClock.elapsedRealtime() }
+            if (SystemClock.elapsedRealtime() - t > 180000) { missAt.remove(key); synchronized(lyr) { asking.remove(key) }; fetch(key, m) }
+            return Now(key, -5, null) }
         val st = mc.playbackState; var pos = st?.position ?: 0L
         if (st?.state == PlaybackState.STATE_PLAYING) pos += ((SystemClock.elapsedRealtime() - st.lastPositionUpdateTime) * st.playbackSpeed).toLong()
         val k = ls.indexOfLast { it.first <= pos + 150 }
@@ -199,7 +203,7 @@ object LyricOverlay {
         val title = MusicWidget.title(m) ?: return put(key, null as Lyrics.Res?); val artist = MusicWidget.artist(m) ?: ""
         val dur = m?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
         Thread { val r = runCatching { Lyrics.find(c, title, artist, dur) }.getOrNull()
-            synchronized(lyr) { if (lyr[key] == null) { lyr[key] = r?.lines; if (r != null) meta[key] = r } } }.start()
+            synchronized(lyr) { if (lyr[key] == null) { lyr[key] = r?.lines; if (r != null) meta[key] = r } }; if (r != null) LyClock.kick() }.start()
     }
 }
 

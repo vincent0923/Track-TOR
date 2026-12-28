@@ -93,6 +93,14 @@ t("旧错","减少动态效果：没有东西移动，只淡入淡出",async()=>
 t("旧错","播放变暂停、修改变保存：图标淡入，不硬切",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),on=e=>!!e&&e.getAnimations().length>0;SP.demo=false;SP.free=true;SP.st={title:"S",artist:"A",dur:2e5,pos:1e3,playing:true,vol:50};SP.at=Date.now();spPaint();await w(400);SP.st.playing=false;spPaint();const a=on(document.querySelector('#mini [data-sp="toggle"] svg'));
     p1OpenDay("2026-12-21");await w(400);document.querySelector('[data-act="dedit"]').click();return [a,on(document.querySelector('[data-act="dedit"] svg'))]}),[true,true])});
 
+t("旧错","歌名带「温柔版」这类字，也找得到那一版的歌词",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(async()=>{
+    /* what the servers really answered on 2026-12-28 for 情非得已 - 温柔版 by 赵乃吉, 2:55 */
+    const L=t=>({sync:1,lines:[1,2,3].map(i=>({t:i*1000,w:t+i}))}),c=(id,name,d,r)=>({id,name,artists:[{name:"赵乃吉"}],duration:d,get:async()=>r}),plain={sync:0,lines:[{t:0,w:"x"}]},asked=[];
+    LY_SRC.length=0;LY_SRC.push({id:"lrclib",cov:"en",s:async()=>[c(1,"情非得已 (温柔版)",175000,plain)]},{id:"kugou",cov:"zh",s:async t=>{asked.push(t);return [...(/\(温柔版\)/.test(t)?[c(9,"情非得已(温柔版)",175333,L("对"))]:[]),c(2,"情非得已",160679,L("短"))]}});
+    localStorage.setItem(LY_SRC_K,'["lrclib","kugou"]');const r=await lyrFetch("情非得已 - 温柔版","赵乃吉",175000),list=await lyrCands({title:"情非得已 - 温柔版",artist:"赵乃吉",dur:175000});
+    LY_SRC.length=0;LY_SRC.push({id:"qq",cov:"zh",s:async()=>[c(3,"歌",200000,null),c(4,"歌",201000,L("二"))]});localStorage.setItem(LY_SRC_K,'["qq"]');const r2=await lyrFetch("歌","赵乃吉",200000);
+    return [r&&r.sync,r&&r.cid,list.some(x=>x.id===9),r2&&r2.cid,...(typeof lyrFull==="function"?["Song - Remastered 2011","歌 (feat. 某人)","Song - Live"].map(lyrFull):[])]}),[1,"9",true,"4","","","Song (Live)"],"找到带时间的、是温柔版那条、手选列表里有、第一条没歌词就试第二条、重制和合唱不多问")});
+
 /* ---------- the journey, with a finger ---------- */
 const PLAN=[E("pullup","引体向上",2,8),E("squat","深蹲",1,15)];
 t("全程","开练 → 打勾 → 练完 → 统计 → 备份 → 清空 → 恢复",async()=>{const d=hist();d.settings.plan.days=[DAY(PLAN)];const o=await open(b,srv.url,d),{pg}=o;

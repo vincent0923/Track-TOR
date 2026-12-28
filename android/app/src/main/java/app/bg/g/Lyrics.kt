@@ -38,6 +38,10 @@ object Lyrics {
     private val SPLIT = Regex("[\\s,，、&/;《》「」『』“”()（）\\[\\]【】]+|(?<=[\\u3400-\\u9fff])(?=[A-Za-z])|(?<=[A-Za-z])(?=[\\u3400-\\u9fff])")
     private fun parts(a: String) = a.split(SPLIT).map { norm(it) }.filter { partOk(it) }
     fun clean(t: String) = t.replace(Regex("\\s*[(（\\[【][^)）\\]】]*[)）\\]】]\\s*"), " ").replace(Regex("(?i)\\s+-\\s+.*(remaster|live|version|edit|mix|版).*$"), "").trim().ifEmpty { t }
+    /* the name with its version, "情非得已 - 温柔版" as 情非得已 (温柔版), the way the servers write it (the page's lyrFull): asked too when
+       the bare name finds nothing; "" when there is none, or it says nothing about the recording */
+    private val SAME = Regex("remaster|重制|feat|ft\\.|with |soundtrack|原声|主题曲|片头|片尾|插曲", RegexOption.IGNORE_CASE)
+    fun full(t0: String): String { val t = t0.trim(); return if (clean(t) == t || SAME.containsMatchIn(t)) "" else t.replace(Regex("\\s+-\\s+([^()（）]+)$"), " ($1)") }
     fun mainArtist(a: String) = a.split(Regex("(?i)\\s*(?:,|，|、|&|/|;| feat\\.? | ft\\.? | x )\\s*"))[0].trim()
     private val CJK = Regex("[\\u3040-\\u30ff\\u3400-\\u9fff\\uac00-\\ud7af]")
 
@@ -51,16 +55,18 @@ object Lyrics {
         val dd = if (d < 1500) 3 else if (d < 3000) 2 else if (d < 5000) 1 else 0
         val ok = t > 0 && !(d != Long.MAX_VALUE && d > 10000) && (if (want.isNotEmpty()) (if (a > 0) t + a + dd >= 6 else t == 4 && d < 1000) else t + dd >= 6)
         return Fit(t + a + dd + c.pref * .5, t, ok) }
-    private fun pick(cs: List<Cand>, title: String, artist: String, want: String, dur: Long) =
-        cs.map { fit(it, title, artist, want, dur) to it }.filter { it.first.ok }.maxByOrNull { it.first.sc }?.second
+    private fun fits(cs: List<Cand>, title: String, artist: String, want: String, dur: Long) =
+        cs.map { fit(it, title, artist, want, dur) to it }.filter { it.first.ok }.sortedByDescending { it.first.sc }.map { it.second }
+    private fun pick(cs: List<Cand>, title: String, artist: String, want: String, dur: Long) = fits(cs, title, artist, want, dur).firstOrNull()
 
     /* ---- the servers: what each lists for a song (searches with title, artist; dur in ms) ---- */
     private val H163 = mapOf("Referer" to "https://music.163.com/")
     private val HQQ = mapOf("Referer" to "https://y.qq.com/")
     private fun lrclib(title: String, artist: String, dur: Long, want: String): List<Cand> {
         val base = "https://lrclib.net/api/"
-        fun one(j: JSONObject) = if (!j.has("id")) null else Cand("lrclib", j.optString("id"), j.optString("trackName"), listOf(j.optString("artistName")),
-            (j.optDouble("duration", 0.0) * 1000).toLong(), if (j.optString("syncedLyrics").isNotEmpty()) 1 else 0) { LyricOverlay.parse(j.optString("syncedLyrics")) }
+        /* words without timing can't follow the song here: such an entry is left out, or it would stand in the way of a timed one */
+        fun one(j: JSONObject) = if (!j.has("id") || j.isNull("syncedLyrics") || j.optString("syncedLyrics").isEmpty()) null else Cand("lrclib", j.optString("id"), j.optString("trackName"), listOf(j.optString("artistName")),
+            (j.optDouble("duration", 0.0) * 1000).toLong(), 1) { LyricOverlay.parse(j.optString("syncedLyrics")) }
         val out = mutableListOf<Cand>()
         if (artist.isNotEmpty()) json(base + "get?track_name=" + enc(title) + "&artist_name=" + enc(artist) + (if (dur > 0) "&duration=" + Math.round(dur / 1000.0) else ""))?.let { one(it)?.let { c -> out += c } }
         for (u in listOf(base + "search?track_name=" + enc(title) + "&artist_name=" + enc(artist), base + "search?q=" + enc("$title $artist".trim()))) {
@@ -106,15 +112,20 @@ object Lyrics {
     fun notSong(title: String, dur: Long) = dur > 15 * 60000 || NOT_SONG.containsMatchIn(title)
     fun find(ctx: Context, title0: String, artist0: String, dur: Long): Res? {
         if (notSong(title0, dur)) return null
-        val title = clean(title0); val artist = mainArtist(artist0); val cjk = CJK.containsMatchIn(title + artist)
+        val cjk = CJK.containsMatchIn(clean(title0) + mainArtist(artist0))
         val src = Wg.lySrc(ctx); val on = src.on
         val ord = src.ord?.let { o -> compareBy<String> { o.indexOf(it).let { i -> if (i < 0) 99 else i } } } ?: compareBy { if ((it in ZH) == cjk) 0 else 1 }
         val list = ASK.filter { it in on }.sortedWith(ord) + ASK.filter { it !in on }.sortedWith(ord)
+        return look(list, title0, artist0, dur) }
+    /* the servers in this order; from each the ones that fit, best first, until one has timed words (a server lists the same
+       song several times), three at most */
+    fun look(list: List<String>, title0: String, artist0: String, dur: Long): Res? {
+        val title = clean(title0); val artist = mainArtist(artist0); val cjk = CJK.containsMatchIn(title + artist)
         val vars = mutableListOf(title to artist)
         if (cjk) (simp(title) to simp(artist)).let { if (it !in vars) vars += it }
+        full(title0).let { if (it.isNotEmpty()) vars += it to artist }
         if (artist.isNotEmpty()) vars += title to ""
-        for (id in list) for ((t, a) in vars) {
-            val c = pick(search(id, t, a, dur, artist0), t, a, artist0, dur) ?: continue
+        for (id in list) for ((t, a) in vars) for (c in fits(search(id, t, a, dur, artist0), t, a, artist0, dur).take(3)) {
             val ls = runCatching { c.get() }.getOrNull() ?: continue
             return Res(ls, id, c.id, c.name, c.artists.filter { it.isNotEmpty() }.joinToString(" / ")) }
         return null }
@@ -122,12 +133,14 @@ object Lyrics {
     /* everything the servers list for a song whose name is related, best fitting first (at most 12) */
     fun cands(title0: String, artist0: String, dur: Long): List<Cand> {
         val title = clean(title0); val artist = mainArtist(artist0)
-        fun run(a: String): List<Cand> { val out = arrayOfNulls<List<Cand>>(ASK.size)
+        val full = full(title0)
+        fun run(title: String, a: String): List<Cand> { val out = arrayOfNulls<List<Cand>>(ASK.size)
             ASK.mapIndexed { i, id -> Thread { out[i] = search(id, title, a, dur, artist0) }.apply { start() } }.forEach { it.join() }
             return out.filterNotNull().flatten() }
-        var all = run(artist); if (artist.isNotEmpty() && all.size < 6) all = all + run("")
+        var all = run(title, artist); if (full.isNotEmpty()) all = run(full, artist) + all; if (artist.isNotEmpty() && all.size < 6) all = all + run(title, "")
         val seen = HashSet<String>()
-        return all.filter { seen.add(it.src + "|" + it.id) }.map { fit(it, title, artist, artist0, dur) to it }.filter { it.first.t > 0 }
+        return all.filter { seen.add(it.src + "|" + it.id) }.map { c -> val f = fit(c, title, artist, artist0, dur)
+                (if (full.isEmpty()) f else fit(c, full, artist, artist0, dur).let { if (it.sc > f.sc) it else f }) to c }.filter { it.first.t > 0 }
             .sortedByDescending { it.first.sc }.take(12).map { it.second } }
 
     /* ---- picks by hand, by song (title|artist) ---- */

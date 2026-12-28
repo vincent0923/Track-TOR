@@ -420,11 +420,14 @@ function lyrFit(s,title,artist,dur){const tn=lyrNorm(title),n=lyrNorm(s.name),t=
    like a chapter ("Track 1", "Chapter 3 - …", "第 12 章", "01"; a bare "22" or "1999" can be a song) */
 const LY_NOTSONG=/^\s*(?:(?:track|chapter|part|kapitel|disc|cd|ch\.?)\s*\d+|0\d+)(?:\s*[-–—:._].*)?\s*$|^\s*第\s*[\d一二三四五六七八九十百千零〇两]+\s*[章节集回部卷讲课]/i;
 const lyrNotSong=(title,dur)=>dur>15*60000||LY_NOTSONG.test(String(title||""));
-function lyrPickSong(songs,title,artist,dur){const best=(songs||[]).map(s=>[lyrFit(s,title,artist,dur),s]).filter(x=>x[0].ok).sort((x,y)=>y[0].sc-x[0].sc)[0];return best?best[1]:null}
+const lyrFits=(songs,title,artist,dur)=>(songs||[]).map(s=>[lyrFit(s,title,artist,dur),s]).filter(x=>x[0].ok).sort((x,y)=>y[0].sc-x[0].sc).map(x=>x[1]);
+const lyrPickSong=(songs,title,artist,dur)=>lyrFits(songs,title,artist,dur)[0]||null;
 /* each lyric server lists what its search finds ({id, name, artists:[{name}], duration in ms, get() → the lyrics});
-   lyrVia picks the one that fits and fetches its words, keeping which one it was (cid, nm, ar) */
-async function lyrVia(x,title,artist,dur){const cs=await x.s(title,artist,dur),best=lyrPickSong(cs,title,artist,dur);if(!best)return null;
-  const r=await best.get();if(r){r.cid=String(best.id);r.nm=best.name;r.ar=(best.artists||[]).map(a=>a.name).join(" / ")}return r}
+   lyrVia picks the one that fits and fetches its words, keeping which one it was (cid, nm, ar); one without timed words
+   (a server lists the same song several times) leaves it to the next, up to three */
+async function lyrVia(x,title,artist,dur){let first=null;for(const c of lyrFits(await x.s(title,artist,dur),title,artist,dur).slice(0,3)){
+    const r=await c.get();if(!r)continue;r.cid=String(c.id);r.nm=c.name;r.ar=(c.artists||[]).map(a=>a.name).join(" / ");if(r.sync)return r;if(!first)first=r}
+  return first}
 /* NetEase Cloud Music: the most Chinese songs (app only: no CORS) */
 const LY_163={Referer:"https://music.163.com/"};
 async function lysNetease(title,artist,dur){if(!IN_APP)return [];const q=encodeURIComponent((title+" "+(artist||"")).trim());
@@ -473,6 +476,10 @@ function lySrcOrd(){try{const a=JSON.parse(localStorage.getItem(LY_ORD_K));if(Ar
 function lySrcOn(){try{const a=JSON.parse(localStorage.getItem(LY_SRC_K));if(Array.isArray(a))return a}catch(e){}return LY_SRC.filter(x=>x.def).map(x=>x.id)}
 /* the name as a lyric server knows it: no "(Live)", "(feat. …)", "- Remastered 2011"; the first of several artists */
 const lyrClean=t=>String(t||"").replace(/\s*[(（\[【][^)）\]】]*[)）\]】]\s*/g," ").replace(/\s+-\s+.*(remaster|live|version|edit|mix|版).*$/i,"").trim()||String(t||"");
+/* the name with its version, "情非得已 - 温柔版" as 情非得已 (温柔版), the way the servers write it: asked too when the bare name
+   finds nothing, for a version has its own length and its own entry. "" when there is none, or it says nothing about the
+   recording (a remaster, a guest) */
+const lyrFull=t=>{t=String(t||"").trim();if(lyrClean(t)===t||/remaster|重制|feat|ft\.|with |soundtrack|原声|主题曲|片头|片尾|插曲/i.test(t))return "";return t.replace(/\s+-\s+([^()（）]+)$/," ($1)")};
 const lyrArtist=a=>String(a||"").split(/\s*(?:,|，|、|&|\/|;| feat\.? | ft\.? | x )\s*/i)[0].trim();
 async function lyrFetch(title0,artist0,dur){if(lyrNotSong(title0,dur)){LY.last={t:title0,from:"",tried:[],fail:{},notSong:1};return null}const title=lyrClean(title0),artist=lyrArtist(artist0),cjk=/[぀-ヿ㐀-鿿가-힯]/.test(title+artist),on=lySrcOn();
   const uo=lySrcOrd(),ord=uo?(a,b)=>uo.indexOf(a.id)-uo.indexOf(b.id):(a,b)=>((a.cov==="zh")===cjk?0:1)-((b.cov==="zh")===cjk?0:1),ok=x=>!x.app||IN_APP;
@@ -481,9 +488,9 @@ async function lyrFetch(title0,artist0,dur){if(lyrNotSong(title0,dur)){LY.last={
   const list=LY_SRC.filter(x=>on.includes(x.id)&&ok(x)).sort(ord).concat(LY_SRC.filter(x=>!on.includes(x.id)&&ok(x)).sort(ord));
   const vars=[[title,artist]];if(cjk){const sT=lyrT2S(title),sA=lyrT2S(artist),tT=lyrS2T(title),tA=lyrS2T(artist);
     [[sT,sA],[tT,tA]].forEach(v=>{if(!vars.some(w=>w[0]===v[0]&&w[1]===v[1]))vars.push(v)})}
-  if(artist&&!vars.some(v=>!v[1]))vars.push([title,""]);LY.wantA=artist0;
+  const full=lyrFull(title0);if(full)vars.push([full,artist]);if(artist&&!vars.some(v=>!v[1]))vars.push([title,""]);LY.wantA=artist0;
   let plain=null;const tried=[];LY.fail={};
-  for(const x of list){if(plain&&!on.includes(x.id))break;tried.push(x.id);LY.net=0;let r=null;for(const v of vars){try{r=await lyrVia(x,v[0],v[1],dur)}catch(e){r=null}if(r&&(r.sync||r.lines.length||r.inst))break}
+  for(const x of list){if(plain&&!on.includes(x.id))break;tried.push(x.id);LY.net=0;let r=null;for(const v of vars){let q=null;try{q=await lyrVia(x,v[0],v[1],dur)}catch(e){}if(q&&(q.sync||!r&&(q.lines.length||q.inst)))r=q;if(r&&(r.sync||r.inst))break}
     if(!r&&LY.net)(LY.fail=LY.fail||{})[x.id]=LY.net;else if(LY.fail)delete LY.fail[x.id];if(r)r.src=x.id;if(r&&r.sync){LY.last={t:title0,from:x.id,tried,fail:LY.fail};return r}if(r&&!plain&&(r.lines.length||r.inst))plain=[r,x.id]}
   LY.last={t:title0,from:plain?plain[1]:"",tried,fail:LY.fail};return plain?plain[0]:null}
 /* the lyrics of the song playing, once per song: the player's own, else looked up; both views read LY.cache */
@@ -498,8 +505,8 @@ function lyPickSet(key,r){const m=lyPicks();delete m[key];if(r)m[key]=r;const ks
 async function lyrCands(s){const title=lyrClean(s.title),artist=lyrArtist(s.artist),dur=s.dur,seen=new Set();LY.wantA=s.artist;
   const srcs=LY_SRC.filter(x=>x.id!=="ovh"&&(!x.app||IN_APP));
   const run=async(t,a)=>[].concat(...await Promise.all(srcs.map(async x=>{try{return (await x.s(t,a,dur)).map(c=>Object.assign(c,{src:x.id}))}catch(e){return []}})));
-  let all=await run(title,artist);if(artist&&all.length<6)all=all.concat(await run(title,""));
-  return all.filter(c=>{const k=c.src+"|"+c.id;if(seen.has(k))return false;seen.add(k);return true}).map(c=>[lyrFit(c,title,artist,dur),c]).filter(x=>x[0].t)
+  const full=lyrFull(s.title);let all=[].concat(...await Promise.all([run(title,artist)].concat(full?[run(full,artist)]:[])));if(artist&&all.length<6)all=all.concat(await run(title,""));
+  return all.filter(c=>{const k=c.src+"|"+c.id;if(seen.has(k))return false;seen.add(k);return true}).map(c=>{const a=lyrFit(c,title,artist,dur),b=full?lyrFit(c,full,artist,dur):a;return [b.sc>a.sc?b:a,c]}).filter(x=>x[0].t)
     .sort((a,b)=>b[0].sc-a[0].sc).slice(0,12).map(x=>x[1])}
 function lyrLoad(s,key){if(!LY.cache.get(key)){const pk=lyPicks()[key];if(pk&&Array.isArray(pk.lines)){LY.cache.set(key,pk);return}}if(s.lyr&&!LY.cache.get(key)){const r=lyrLrc(s.lyr);if(r){r.src="player";LY.cache.set(key,r);return}}if(LY.cache.has(key)&&!(LY.cache.get(key)===null&&Date.now()-(LY.missAt[key]||0)>180000))return;LY.cache.set(key,undefined);
   /* in the App, what the lyrics over other apps already have for the song comes first (js/widget.js wLyKnown), so both show the same */
