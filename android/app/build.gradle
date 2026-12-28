@@ -11,7 +11,7 @@ if ("git rev-parse --is-shallow-repository".execute(null, file("../..")).text.tr
 /* plus 10000: a build with a higher code was once installed from elsewhere, so the count alone no longer installed over it */
 def bgCode = "git rev-list --count HEAD".execute(null, file("../..")).text.trim().toInteger() + 10000
 
-/* a release package only from a version that passed the acceptance (node tools/accept.mjs, docs/ACCEPTANCE.md): it leaves the
+/* a release package only from a version that passed the acceptance (node tools/accept.mjs, docs/runbooks/acceptance.md): it leaves the
    accepted files' hash in .git/accept.json, and anything changed since, committed or not, needs it run again */
 gradle.taskGraph.whenReady { g ->
     if (!g.allTasks.any { it.project == project && it.name ==~ /(assemble|bundle|package).*Release/ }) return

@@ -1,4 +1,4 @@
-审查时以仓库根目录的 `AGENTS.md` 为准（所有 AI 共用的规矩），另外重点看：
+审查时以仓库根目录的 `AGENTS.md` 为准（所有 AI 共用的规矩），改到 `css/`、`js/` 的再看那个文件夹里的 `AGENTS.md`，另外重点看：
 
 - 有没有改到整合者专属的文件：`index.html` 的 `#ver`、`README.md` 的版本号、`CHANGELOG.md`、`CLAUDE.md`、`.github/`、`android/app/build.gradle` 的签名部分。PR 不是 Claude 开的却改了这些，列为 P1。
 - 备份格式（`js/backupcore.js`）：新字段只能追加在末尾，旧进度文件必须仍能导入。破坏这条列为 P0。

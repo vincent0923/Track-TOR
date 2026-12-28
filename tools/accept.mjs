@@ -1,4 +1,4 @@
-/* The acceptance before a package goes out: node tools/accept.mjs [--apk <folder outside the repo>]     (docs/ACCEPTANCE.md)
+/* The acceptance before a package goes out: node tools/accept.mjs [--apk <folder outside the repo>]     (docs/runbooks/acceptance.md)
    Runs every gate on what is committed, one after the other (the smoothness one needs the computer to itself), prints the
    sheet for the user, and only when all of them pass leaves .git/accept.json, without which android/app/build.gradle builds no
    release. With --apk it goes on to build the package and checks the package itself: signed with the app's key, a version

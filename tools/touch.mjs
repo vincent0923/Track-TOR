@@ -1,4 +1,4 @@
-/* Do the keys feel right under a finger? node tools/touch.mjs [word in a screen's name]     (part of the acceptance, docs/ACCEPTANCE.md)
+/* Do the keys feel right under a finger? node tools/touch.mjs [word in a screen's name]     (part of the acceptance, docs/runbooks/acceptance.md)
    Goes through the screens of tools/screens.mjs and the focus page and tries every key there is:
      - a finger anywhere in the 44 × 44 around its middle must reach it (2 px are let go), or, where another key is closer
        than that, there must be no dead gap between the two and at least 40 each way
@@ -7,11 +7,12 @@
 import path from "node:path";
 import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
-import {launch,serve,open} from "./page.mjs";
+import {launch,serve,open,DAY} from "./page.mjs";
 import {SCREENS,CLOSE} from "./screens.mjs";
-const ROOT=process.env.APP||path.join(path.dirname(fileURLToPath(import.meta.url)),".."),D=createRequire(import.meta.url)("./demo.cjs").demo(),ONLY=process.argv[2]||"";
+const ROOT=process.env.APP||path.join(path.dirname(fileURLToPath(import.meta.url)),".."),D=createRequire(import.meta.url)("./demo.cjs").demo(DAY),ONLY=process.argv[2]||"";
 const SKIP=".ovs-pad,.sp-prog,.ip-wheel,input,textarea,select,.wait";   /* ovs-pad: torn, not pressed; sp-prog: dragged; ip-wheel: turned */
-const LIST=SCREENS.concat([["专注页","startRun(heroDeck()[0].p.sid)"]]).filter(x=>x[0].includes(ONLY)),b=await launch(),s=await serve(ROOT),small={},dead={},seen=new Set();let next=0,keys=0,bad=0;
+const LIST=SCREENS.concat([["专注页","startRun(heroDeck()[0].p.sid)"]]).filter(x=>x[0].includes(ONLY)),b=await launch(),s=await serve(ROOT),small={},dead={},seen=new Set();/* something eaten today, so its rows are there to try */
+const TD=DAY.slice(0,10);D.diet[TD]=Object.assign({},Object.values(D.diet).find(x=>(x.items||[]).length>1),{date:TD});let next=0,keys=0,bad=0;
 const work=async()=>{const {pg,cdp,ctx}=await open(b,s.url,{metrics:D.metrics,diet:D.diet,settings:{plan:"cyclist",sex:"m",h:178,b:"1990-05",p:12,w:68,z:78,fat:3}});await cdp.send("DOM.enable");await cdp.send("CSS.enable");
   await pg.addStyleTag({content:"*,*::before,*::after{transition:none!important;animation:none!important}"});
   while(next<LIST.length){const [n,go]=LIST[next++];try{await pg.evaluate(CLOSE);await pg.evaluate("{"+go+"}").catch(async()=>{/* opened from a key on the statistics page */await pg.evaluate('show("prog")');await pg.waitForTimeout(300);await pg.evaluate("{"+go+"}")})}catch(e){bad++;console.log("✗ "+n+" 打不开："+e.message.split("\n")[0]);continue}await pg.waitForTimeout(450);

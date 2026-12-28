@@ -35,7 +35,7 @@ function cfRender(anim,list,mini,fly){const f=$("#focus"),p=run.p,e=p.ex[run.ex]
   tickHold($('.tickb[data-tick]'));cfMiniScale();
   setsCenter();if(!keep){cfBind($(".cf-scroll"),list);cfFit();if(document.fonts)document.fonts.ready.then(cfFit)}else document.querySelectorAll(".cf-slot > .cf-card").forEach((c,j)=>c.setAttribute("aria-selected",list[j]===run.ex));feelBind($(".feelbar"));setsHold();if(fly!=null)cfFly()}
 /* the words sit in dark ink on a pale veil over the top of the cover, so they read on any art (text on an image
-   always gets a ground of its own: AGENTS.md「字色跟着底色走」) */
+   always gets a ground of its own: css/AGENTS.md「字色跟着底色走」) */
 const CF_SCRIM="linear-gradient(180deg,#fff 0%,#fff 38%,rgba(255,255,255,.95) 43%,rgba(255,255,255,.78) 48%,rgba(255,255,255,.46) 57%,rgba(255,255,255,.18) 66%,rgba(255,255,255,0) 72%)"; // MD Flow's fade, upside down: solid behind the words, then clear
 function cfCard(i,cls){const e=run.p.ex[i],a=run.sets[i],m=N(e).match(/[（(]([^）)]*)[）)]/),sub=[e.kg?kgTxt(e).slice(3):"",m&&m[1],e.note?NOTE(e):""].filter(Boolean).join(" · "),
     vs=a.map(x=>x.v),lo=Math.min(...vs),hi=Math.max(...vs),

@@ -98,4 +98,7 @@ const run=f=>new Promise(res=>{const p=spawn(process.execPath,[path.join(ROOT,"t
   if(d.code===0)ok("other phones (tools/devices.mjs)");else fail("other phones (tools/devices.mjs: run it with a folder to see the pictures)\n"+d.o);
   if(k.code===0)ok("words readable in every theme (tools/contrast.mjs: "+k.o+")");else fail("words too close to the colour behind them (tools/contrast.mjs, docs/DESIGN.md)\n"+k.o)}
 {const x=await run("extreme.mjs");if(x.code===0)ok("the extremes (tools/extreme.mjs)");else fail("the extremes (tools/extreme.mjs: run it with a folder to see the pictures)\n"+x.o)}
+/* what passed is noted, and from now on git itself refuses web files that were not checked (.claude/hooks/pre-commit) */
+try{const sh=(c,...a)=>execFileSync(c,a,{cwd:ROOT,encoding:"utf8"}).trim();sh("git","config","core.hooksPath",".claude/hooks");const slip=path.resolve(ROOT,sh("git","rev-parse","--git-path","check-ok"));
+  if(bad)fs.rmSync(slip,{force:true});else fs.writeFileSync(slip,sh("bash","tools/web-hash.sh","work"))}catch(e){/* not a git checkout */}
 console.log(bad?"\n"+bad+" problem(s): fix before committing.":"\nAll checks passed.");process.exit(bad?1:0);

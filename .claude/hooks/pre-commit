@@ -1,0 +1,9 @@
+#!/bin/bash
+# before every commit, by any AI working here (tools/check.mjs points git at this folder)
+cd "$(git rev-parse --show-toplevel)" || exit 1
+bad=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(www/|keystore\.properties$|coros-token\.json$|diet-data\.json$|train-data\.json$)|\.(p12|jks|keystore|apk|aab)$|\.token\.json$|^android/.*/build/')
+if [ -n "$bad" ]; then echo "不能提交（钥匙、令牌、进度文件或编译产物）："; echo "$bad"; exit 1; fi
+if ! git diff --cached --quiet -- index.html sw.js css js ':!*.md'; then
+  ok=$(cat "$(git rev-parse --git-path check-ok)" 2>/dev/null)
+  if [ "$ok" != "$(bash tools/web-hash.sh staged)" ]; then echo "网页改过以后还没查过：先跑 node tools/check.mjs，全过了再提交"; exit 1; fi
+fi

@@ -344,7 +344,7 @@ h1,h2,h3,p{margin:0}
 .mask .item-row .iname-wrap{grid-column:1/-1;display:flex;gap:4px;align-items:center}
 .mask .item-row .ifield{display:grid;gap:2px;font-size:12px;font-weight:600;color:var(--muted);text-align:center;min-width:0}
 .mask .item-row .ifield input{text-align:center;padding:8px 1px;font-size:15px}
-.mask .item-row .del-btn{border:0;background:none;color:var(--bad);font-size:15px;padding:4px 8px;cursor:pointer}
+.mask .item-row .del-btn{border:0;background:none;color:var(--bad);font-size:15px;min-width:44px;min-height:44px;padding:4px 8px;cursor:pointer}
 .mask .fd-more{border-radius:16px;border:1px solid var(--line);padding:12px;display:grid;gap:8px}
 .mask .fd-more summary{font-size:13px;font-weight:700;cursor:pointer}
 .mask .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1501,8 +1501,8 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* everything that answers a tap gives a little under the finger: small keys shrink, wide areas dim */
 :where(.hchev,.fs-peek,.modesw,.gshare,.goals4 button,.dl button,.dring,.bwh,.bwt,.bwsc,.bwn,.bwai,.bwe,.bwx,.bwsub button,.sed button,.sp-srch,.sp-lyb,.f-time,.dock button svg){transition:scale .1s ease-out}
 :where(.hchev,.fs-peek,.modesw,.gshare,.goals4 button,.dl button,.dring,.bwt,.bwn,.bwe,.bwsub button):active{scale:.96}
-:where(.bwh,.bwsc,.bwai,.bwx,.sed button,.sp-srch,.sp-lyb,.f-time):active,:where(.dock button:active svg){scale:.88}
-:where(.hhead,.exwrap,.gchart,.tchart):active{opacity:.75}
+:where(.bwh,.bwsc,.bwai,.bwx,.sed button,.sp-srch,.sp-lyb,.f-time,.del-btn):active,:where(.dock button:active svg){scale:.88}
+:where(.hhead,.exwrap,.gchart,.tchart,.tfood):active{opacity:.75}
 :where(.card[role=button],.mbody[role=button]){transition:scale .12s ease-out}
 :where(.card[role=button],.mbody[role=button]):active{scale:.985}
 

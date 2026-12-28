@@ -11,16 +11,18 @@ export async function serve(root){const s=http.createServer((q,r)=>{const p=path
     if(!p.startsWith(root)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);r.end();return}
     r.writeHead(200,{"Content-Type":TYPES[path.extname(p)]||"application/octet-stream"});fs.createReadStream(p).pipe(r)});
   await new Promise(res=>s.listen(0,"127.0.0.1",res));return {url:"http://127.0.0.1:"+s.address().port+"/",close:()=>s.close()}}
+/* the moment every check holds the page at; made-up data counts back from it too (demo(DAY)), or what is on screen changes with the real date */
+export const DAY="2026-12-27T10:00:00+08:00";
 /* data: what tracktor-data holds; keys: other localStorage entries. Nothing outside the served copy is reached */
 export async function open(b,url,data,keys={}){
   const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"block",timezoneId:"Asia/Shanghai",locale:"zh-CN"}),pg=await ctx.newPage(),errs=[];
   pg.on("pageerror",e=>errs.push(e.message+" "+((e.stack||"").split("\n")[1]||"").trim()));
   await ctx.route(u=>!u.href.startsWith(url),r=>r.abort());
-  await pg.addInitScript(([d,k])=>{const R=Date,off=new R("2026-12-27T10:00:00+08:00").getTime()-R.now();
+  await pg.addInitScript(([d,k,at])=>{const R=Date,off=new R(at).getTime()-R.now();
     window.Date=class extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+off)}static now(){return R.now()+off}};
     if(sessionStorage.getItem("put"))return;sessionStorage.setItem("put","1");localStorage.clear();
     Object.entries(Object.assign({"tracktor-p1-welcomed":"1","tracktor-lang":"zh","tracktor-p1-fx":"0"},k)).forEach(([a,v])=>localStorage.setItem(a,v));
-    localStorage.setItem("tracktor-data",JSON.stringify(Object.assign({sessions:{},metrics:{},diet:{},settings:{}},d)))},[data||{},keys]);
+    localStorage.setItem("tracktor-data",JSON.stringify(Object.assign({sessions:{},metrics:{},diet:{},settings:{}},d)))},[data||{},keys,DAY]);
   await pg.goto(url+"index.html");await pg.waitForFunction(()=>typeof renderAll==="function"&&typeof heroDeck==="function");await pg.waitForTimeout(900);
   const cdp=await ctx.newCDPSession(pg),touch=(type,x,y)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
   const mid=async sel=>{const l=pg.locator(sel).first();await l.scrollIntoViewIfNeeded();const r=await l.boundingBox();if(!r)throw new Error("看不到 "+sel);return [r.x+r.width/2,r.y+r.height/2]};

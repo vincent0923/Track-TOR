@@ -1,4 +1,4 @@
-/* every i's text: edit here; js/info.js renders it and fetches newer copies (docs/DEV.md「i 的文字和空中更新」) */
+/* every i's text: edit here; js/info.js renders it and fetches newer copies (docs/modules/ui.md「i 的文字和空中更新」) */
 window.INFO_BUILT={
  "schema": 1,
  "items": {

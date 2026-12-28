@@ -1,4 +1,4 @@
-/* Is it as smooth as before? node tools/smooth.mjs        (part of the acceptance, docs/ACCEPTANCE.md)
+/* Is it as smooth as before? node tools/smooth.mjs        (part of the acceptance, docs/runbooks/acceptance.md)
    The same finger movements on this version and on the reference version (REF, an accepted release, taken out of git), in
    turns on a processor slowed down 4 times: how long each keeps the page's own thread busy, and the longest it is stuck
    in one go. Fails when a movement got clearly slower (busy over 15 % and 25 ms longer, or stuck over 25 % and 25 ms longer), the middle one of three rounds. Comparing with
@@ -11,9 +11,9 @@ import os from "node:os";
 import path from "node:path";
 import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
-import {launch,serve,open} from "./page.mjs";
+import {launch,serve,open,DAY} from "./page.mjs";
 const REF="a8ce675",ROUNDS=3,ROOT=process.env.APP||path.join(path.dirname(fileURLToPath(import.meta.url)),"..");
-const D=createRequire(import.meta.url)("./demo.cjs").demo(),old=fs.mkdtempSync(path.join(os.tmpdir(),"bg-ref-"));
+const D=createRequire(import.meta.url)("./demo.cjs").demo(DAY),old=fs.mkdtempSync(path.join(os.tmpdir(),"bg-ref-"));
 execFileSync("bash",["-c",'git archive '+REF+' index.html css js img fonts $(git ls-tree --name-only '+REF+' | grep -E "\\.(json|webmanifest|js|png)$") 2>/dev/null | tar x -C "$0"',old],{cwd:path.dirname(fileURLToPath(import.meta.url))+"/.."});
 if(!fs.existsSync(path.join(old,"js/p1.js"))){console.log("拿不到参照版本 "+REF+"（先 git fetch --unshallow origin）");process.exit(1)}
 const MOVES={

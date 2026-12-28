@@ -1,4 +1,4 @@
-/* Are the answers right? node tools/truth.mjs [word]        (part of the acceptance, docs/ACCEPTANCE.md)
+/* Are the answers right? node tools/truth.mjs [word]        (part of the acceptance, docs/runbooks/acceptance.md)
    Three parts: "numbers" — made-up records whose answers were worked out by hand, and the same figure read everywhere it is
    shown; "bugs" — every bug the user reported that a browser can see, one check each, never taken out; "journey" — a finger
    goes from starting a session to the backup and back. With a word, only the checks whose name has it. APP=<folder>: another copy of the app (an old

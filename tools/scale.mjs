@@ -1,4 +1,4 @@
-/* The size scale (docs/DEV.md「尺寸阶梯」): font sizes, corner radii and spacing in css/p1.css use only these
+/* The size scale (docs/modules/ui.md「尺寸阶梯」): font sizes, corner radii and spacing in css/p1.css use only these
    values. node tools/scale.mjs        → lists off-scale values (tools/check.mjs runs this and fails on any)
         node tools/scale.mjs --snap → rewrites off-scale values to the nearest step
    Values ≥ 40px (display numbers, layout sizes), %, em, var() and calc() are left alone. Focus-page hardware
