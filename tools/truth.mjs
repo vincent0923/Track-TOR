@@ -72,6 +72,16 @@ t("旧错","目标有进步：信箱里有一封信",async()=>{const o=await ope
   await o.pg.evaluate(()=>show("prog"));await o.wait(5000);await o.pg.evaluate(()=>{state.dayx["2026-12-27"]={date:"2026-12-27",xs:[{id:"pullup",name:"引体向上",unit:"个",sets:[{v:11,d:true}]}]};lsSave();renderAll()});await o.wait(3500);
   yes(await o.pg.evaluate(()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]").some(m=>m.k==="goal")),"没有写信")});
 t("旧错","只能单击的键按久了，照样算单击",async()=>{const o=await open(b,srv.url,hist());await o.hold('[data-act="hopen"].hchev',800);await o.wait(500);eq(await o.pg.evaluate(()=>document.querySelector(".hchev").getAttribute("aria-expanded")),"true","训练卡展开")});
+/* frame by frame: the card closed is still there fading, the ones after it slide over, none jumps */
+for(const [v,box,sel,add,show] of [["prog",".bento",".tile","tadd","tshow"],["diet",".dtiles",".dtile","arradd","arrshow"]])t("旧错","整理时关掉、加回卡片：是减号，会慢慢变，不跳（"+(v==="prog"?"统计":"饮食")+"）",async()=>{const o=await open(b,srv.url,hist());
+  const r=await o.pg.evaluate(async([v,box,sel,add,show])=>{window.show(v);const z=ms=>new Promise(f=>setTimeout(f,ms)),fr=()=>new Promise(requestAnimationFrame);await z(500);
+    if(v==="prog"){tileEdit=true;renderProgView()}else{arrEdit="diet";renderDietView()}await z(500);
+    const root=document.querySelector("#v-"+v),cards=()=>[...root.querySelectorAll(box+" "+sel)],mid=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2},c=cards()[0],k=c.dataset.k,next=cards()[1].dataset.k,q=()=>root.querySelector(sel+'[data-k="'+next+'"]'),y0=mid(q());
+    const out={line:(c.querySelector(".tx svg").innerHTML.match(/<path/g)||[]).length+c.querySelector(".tx path").getAttribute("d")};
+    c.querySelector(".tx").click();await fr();await fr();out.stays=c.isConnected&&+getComputedStyle(c).opacity>.3;out.first=Math.abs(mid(q())-y0);await z(700);out.moved=Math.abs(mid(q())-y0);out.gone=!root.querySelector(sel+'[data-k="'+k+'"]')&&!c.isConnected;
+    root.querySelector('[data-act='+add+']').click();await z(500);document.querySelector('#sheet [data-act='+show+']').click();await fr();await fr();
+    const n=root.querySelector(sel+'[data-k="'+k+'"]');out.grows=+getComputedStyle(n).opacity<.5;await z(1000);out.back=+getComputedStyle(n).opacity;return out},[v,box,sel,add,show]);
+  eq(r.line,"1M6 12h12","关掉键的图标");yes(r.stays,"关掉的卡当场消失");yes(r.moved>20&&r.first<r.moved/2,"后面的卡跳过去了："+r.first+" / "+r.moved);yes(r.gone,"关掉的卡还在");yes(r.grows&&r.back===1,"加回的卡是突然出现的")});
 t("旧错","在底栏上左右划会换页",async()=>{const o=await open(b,srv.url,hist()),r=await o.pg.locator(".dock").boundingBox(),y=r.y+r.height/2;await o.pg.evaluate(()=>show("train"));await o.wait(400);
   const was=await o.pg.evaluate(()=>cur);await o.drag(r.x+r.width/2,y,r.x+r.width-12,y);await o.wait(600);yes(await o.pg.evaluate(()=>cur)!==was,"划了没反应")});
 t("旧错","按住打完最后一个勾，松手不会误点到练完页的键",async()=>{const d=hist();d.settings.plan.days=[DAY([E("squat","深蹲",1,15)])];const o=await open(b,srv.url,d);await o.pg.evaluate(()=>{delete state.settings.nx;startRun(heroDeck()[0].p.sid);run.sets.forEach((a,i)=>a.forEach((x,j)=>{x.d=!(i===0&&j===0)}));renderFocus()});await o.wait(600);

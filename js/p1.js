@@ -493,7 +493,7 @@ function openGapGoal(){const own=+state.settings.gd>0?+state.settings.gd:"";
   const S=p1Sheet(T("每日缺口目标","Daily deficit goal"),'<label class="flabel">'+T("每天（kcal）","Per day (kcal)")+'<input id="dgv" type="number" inputmode="numeric" step="10" min="0" value="'+own+'" placeholder="0"></label>');
   S.q("[data-ok]").addEventListener("click",()=>{const v=Math.round(+S.q("#dgv").value);if(v>0)state.settings.gd=v;else delete state.settings.gd;lsSave();S.close();ringSwap();okTick()})}
 /* arranging a page's cards, as on Stats: a hold puts the page into editing (cards wiggle): drag one up or down to move
-   it, × hides it, + brings a hidden one back, ✓ ends. Each page keeps {order, hidden} in settings (dtiles for Diet,
+   it, − closes it (nothing is deleted), + brings a closed one back, ✓ ends. Each page keeps {order, hidden} in settings (dtiles for Diet,
    ttiles for Training) */
 const ARR={diet:{key:"dtiles",view:"#v-diet",cards:[{k:"today",zh:"今天",en:"Today"},{k:"gap",zh:"热量缺口",en:"Calorie gap"},{k:"arch",zh:"归档",en:"Archive"}],render:()=>renderDietView()},
   train:{key:"ttiles",view:"#v-train",cards:[{k:"hero",zh:"训练",en:"Training"},{k:"cal",zh:"日历",en:"Calendar"}],render:()=>renderTrainView()}};
@@ -502,8 +502,8 @@ function arrCfg(id){const t=state.settings[ARR[id].key]||{};return {order:t.orde
 function arrList(id){const c=arrCfg(id),D=ARR[id].cards,pos=k=>{const i=c.order.indexOf(k);return i<0?100+D.findIndex(m=>m.k===k):i},all=D.slice().sort((a,b)=>pos(a.k)-pos(b.k));
   return {shown:all.filter(m=>!c.hidden.includes(m.k)),hidden:all.filter(m=>c.hidden.includes(m.k))}}
 function arrHtml(id,html){const ed=arrEdit===id,{shown,hidden}=arrList(id);
-  return '<div class="dtiles'+(ed?' editing':'')+'" data-arr="'+id+'">'+shown.map(m=>'<div class="dtile" data-k="'+m.k+'">'+html[m.k]()+(ed?GRIP+'<span class="tx" data-act="arrhide" data-arr="'+id+'" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>').join("")+'</div>'
-    +(ed?'<div class="tilebar">'+(hidden.length?'<button class="fsreset" data-act="arradd" data-arr="'+id+'" aria-label="'+T('加回卡片','Add a card back')+'">'+ICON.plus+'</button>':'')+'<button class="fsreset" data-act="arrdone" data-arr="'+id+'" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'')}
+  return '<div class="dtiles'+(ed?' editing':'')+'" data-arr="'+id+'">'+shown.map(m=>'<div class="dtile" data-k="'+m.k+'">'+html[m.k]()+(ed?GRIP+'<span class="tx" data-act="arrhide" data-arr="'+id+'" data-k="'+m.k+'" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</div>').join("")+'</div>'
+    +(ed?'<div class="tilebar">'+(hidden.length?arrAddKey(id):'')+'<button class="fsreset" data-act="arrdone" data-arr="'+id+'" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'')}
 function arrSave(id,c){state.settings[ARR[id].key]=c;lsSave()}
 /* dragging a card to a new place while arranging (Stats tiles, a page's cards): the card follows the finger in a
    frame loop; the cards it passes slide aside (FLIP) instead of jumping; held near the top or bottom edge the page
@@ -529,9 +529,30 @@ function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
     d={t,x,y,x0:x,y0:y,px:x,py:y,moved:false,dirty:0,sc:scrollerOf(box)};try{t.setPointerCapture(e.pointerId)}catch(_){}t.classList.add("drag");buzz("hold");raf=requestAnimationFrame(loop)}}
 /* the drag grip on every card while arranging */
 const GRIP='<span class="grip" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg></span>';
+/* closing, adding back and starting or ending the arranging: nothing jumps. Where every card is gets noted, the page changes, and each
+   card slides from its old place to its new one; a card that wasn't there grows in once they made room (o.wait: a panel is still on its
+   way down). translate and scale are used on their own, so the wiggle goes on underneath. Goal rings stay filled */
+const CARDS=".goalcard,.bento .tile,.dtiles .dtile";
+function cardsMove(v,change,o){o=o||{};const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,list=()=>[...v.querySelectorAll(CARDS)].filter(e=>!e.classList.contains("goner")),
+    mid=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},key=e=>e.dataset.k||"goals",was=new Map(list().map(e=>[key(e),mid(e)])),ed=!!v.querySelector(".tx"),wait=o.wait||0;
+  change();v.querySelectorAll("circle.rv").forEach(c=>{c.style.transition="none";c.style.strokeDashoffset=c.dataset.off});let fresh=null;
+  list().forEach(e=>{const a=was.get(key(e));
+    if(!a){fresh=fresh||e;e.animate([Object.assign({opacity:0},calm?{}:{scale:".8"}),Object.assign({opacity:1},calm?{}:{scale:"1"})],{duration:320,delay:wait+(calm?0:160),easing:Motion.CURVE,fill:"backwards"});return}
+    const b=mid(e),dx=a[0]-b[0],dy=a[1]-b[1];if(!calm&&(Math.abs(dx)>1||Math.abs(dy)>1))e.animate([{translate:dx+"px "+dy+"px"},{translate:"0px 0px"}],{duration:420,delay:wait,easing:Motion.CURVE,fill:"backwards"})});
+  if(!ed&&!calm)v.querySelectorAll(".tx,.grip,.tilebar button").forEach(e=>e.animate([{scale:"0"},{scale:"1"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"}));
+  if(fresh&&o.see){const q=fresh.getBoundingClientRect(),dk=$(".dock");if(q.top<60||q.bottom>(dk?dk.getBoundingClientRect().top:innerHeight))fresh.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})}}
+/* a card closed: it shrinks away towards its − key while the others close up; add: the + key's html, put in the bar when it's the first */
+function cardOff(el,save,add){const v=el.closest(".view")||el.parentElement.parentElement,box=el.parentElement,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,w=el.offsetWidth,h=el.offsetHeight,
+    r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;save();
+  cardsMove(v,()=>{el.classList.add("goner");el.removeAttribute("data-k");box.style.position="relative";Object.assign(el.style,{position:"absolute",gridArea:"auto",margin:"0",left:"0",top:"0",width:w+"px",height:h+"px",pointerEvents:"none",transformOrigin:"0 0"})});
+  const q=box.getBoundingClientRect();el.style.left=x-w/2-q.left-box.clientLeft+"px";el.style.top=y-h/2-q.top-box.clientTop+"px";
+  const a=el.animate([Object.assign({opacity:1},calm?{}:{scale:"1"}),Object.assign({opacity:0},calm?{}:{scale:".7"})],{duration:260,easing:"ease-out",fill:"forwards"});a.onfinish=a.oncancel=()=>el.remove();
+  const bar=v.querySelector(".tilebar");if(bar&&!bar.querySelector("[data-act=tadd],[data-act=arradd]")){bar.insertAdjacentHTML("afterbegin",add);if(!calm)bar.firstElementChild.animate([{scale:"0"},{scale:"1"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"})}}
+const arrAddKey=id=>'<button class="fsreset" data-act="arradd" data-arr="'+id+'" aria-label="'+T('加回卡片','Add a card back')+'">'+ICON.plus+'</button>',tileAddKey=()=>'<button class="fsreset" data-act="tadd" aria-label="'+T('加回图表','Add a chart back')+'">'+ICON.plus+'</button>';
+const arrDraw=(id,o)=>cardsMove($(ARR[id].view),ARR[id].render,o),progDraw=o=>cardsMove($("#v-prog"),renderProgView,o);
 function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(!t||e.target.closest(".tx")||e.target.closest("#protRing"))return;
-    if(arrEdit!==id){if(blankHold(e,t))arrangeHold(e,()=>{arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);ARR[id].render()});return}
+    if(arrEdit!==id){if(blankHold(e,t))arrangeHold(e,()=>{arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);arrDraw(id)});return}
     go(e)});
   /* one column on a phone; two side by side on a wide screen (css/wide.css), where a card can move sideways too */
   const two=()=>getComputedStyle(box).display==="grid";
@@ -1097,23 +1118,23 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
     const vi=Math.min(goalView[g.k]||0,g.vs.length-1),v=g.vs[vi];
     return '<button data-pshow data-act="goal" data-gk="'+g.k+'" data-gvs="'+esc(JSON.stringify(g.vs))+'"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'
       +'<span class="gtx"><span class="gn">'+v[0]+'</span><br><span class="gv n">'+v[1]+'</span></span></button>'}).join("")+'</div></section>'}
-/* tiles: long-press one to edit (drag to reorder, × to hide; the floating + brings hidden ones back, ✓ finishes).
+/* tiles: long-press one to edit (drag to reorder, − to close; the floating + brings closed ones back, ✓ finishes).
    settings.tiles = {order:[k…], hidden:[k…]}; a COROS item switched off in sync settings stays hidden too. */
 let tileEdit=false,tileSnap=null;
 /* Android's back while arranging (here or a page's cards): put back what was there when arranging began and stop */
-function editCancel(){if(tileEdit){state.settings.tiles=JSON.parse(tileSnap);if(!state.settings.tiles)delete state.settings.tiles;lsSave();tileEdit=false;SFX.tap();renderProgView();return true}
-  if(arrEdit){const id=arrEdit,c=JSON.parse(arrSnap);if(c)state.settings[ARR[id].key]=c;else delete state.settings[ARR[id].key];lsSave();arrEdit=null;SFX.tap();ARR[id].render();return true}return false}
+function editCancel(){if(tileEdit){state.settings.tiles=JSON.parse(tileSnap);if(!state.settings.tiles)delete state.settings.tiles;lsSave();tileEdit=false;SFX.tap();progDraw();return true}
+  if(arrEdit){const id=arrEdit,c=JSON.parse(arrSnap);if(c)state.settings[ARR[id].key]=c;else delete state.settings[ARR[id].key];lsSave();arrEdit=null;SFX.tap();arrDraw(id);return true}return false}
 function tileCfg(){const t=state.settings.tiles||{};return {order:t.order||[],hidden:t.hidden||[]}}
 function tileList(){const c=tileCfg(),off=k=>{const s=state.settings.sync;return s&&s[{sleep:"sleep",hrv:"hrv",rhr:"rhr"}[k]]===false};
   const pos=k=>{const i=c.order.indexOf(k);return i<0?100+METRICS.findIndex(m=>m.k===k):i};
   const all=METRICS.filter(m=>!off(m.k)).slice().sort((a,b)=>pos(a.k)-pos(b.k));
   return {shown:all.filter(m=>!c.hidden.includes(m.k)),hidden:all.filter(m=>c.hidden.includes(m.k))}}
 function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
-  const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</div>';if(m.k==="bf")return '<button class="tile plain eta" data-act="bfs" data-k="bf">'+bfHtml(m)+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="bf" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';if(m.k==="eta")return '<button class="tile plain eta" data-act="eta" data-k="eta">'+etaHtml(m)+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="eta" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</button>';const all=m.pts(),pts=m.all?all:recent(m.ma?maOf(all,maW(m,30)):all,30),last=all[all.length-1];
+  const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</div>';if(m.k==="bf")return '<button class="tile plain eta" data-act="bfs" data-k="bf">'+bfHtml(m)+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="bf" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</button>';if(m.k==="eta")return '<button class="tile plain eta" data-act="eta" data-k="eta">'+etaHtml(m)+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="eta" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</button>';const all=m.pts(),pts=m.all?all:recent(m.ma?maOf(all,maW(m,30)):all,30),last=all[all.length-1];
     /* only the chart opens the full chart; a tile with no chart yet opens on a tap anywhere */
     const ch=pts.length>1,tag=ch||m.plain?'div':'button';
     if(CYC[m.k]){const op=!m.plain;return '<'+(op?'button':'div')+' class="tile cyc"'+(op?' data-act="metric"':'')+' data-k="'+m.k+'"><span class="dgh" data-act="cyc" data-k="'+m.k+'" role="button" aria-label="'+T('换天数','Change the period')+'">'+cycHead(m)+'</span>'+cycChart(m,cycCur(m.k))
-      +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+(op?'button':'div')+'>'}
+      +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</'+(op?'button':'div')+'>'}
     return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'">'+(m.per
         /* weight and waist: the name, the period on its own line, what the figure is in small type before it, then the change */
         ?'<span class="tl">'+mIco(m.k,m.c)+m.name+'</span><span class="tper">'+T('过去 30 日','Last 30 days')+'</span><span class="tv">'+(last?'<small class="lead">'+m.sub+'</small>'+(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
@@ -1122,9 +1143,9 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
       +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
       +(m.plain?'':m.ma?maTrend(m,30,0):m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>'))
       +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark",0,0,0,m.ma||m.raw)+'</span>':'')
-      +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('隐藏','Hide')+'">'+ICON.x+'</span>':'')+'</'+tag+'>'}).join("");
+      +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</'+tag+'>'}).join("");
   v.innerHTML=goalsHtml()+'<div class="bento'+(tileEdit?' editing':'')+'">'+tiles+'</div>'
-    +(tileEdit?'<div class="tilebar">'+(hidden.length?'<button class="fsreset" data-act="tadd" aria-label="'+T('加回图表','Add a chart back')+'">'+ICON.plus+'</button>':'')+'<button class="fsreset" data-act="tdone" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'');
+    +(tileEdit?'<div class="tilebar">'+(hidden.length?tileAddKey():'')+'<button class="fsreset" data-act="tdone" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'');
   animateRings(v);tileBind()}
 /* a hold puts a page's cards into arranging from anywhere on a card (a tap still does what it always did), except
    what answers a hold or a drag of its own: a hold key, a ring or chip bound with holdBind, the bricks, a chart to
@@ -1142,7 +1163,7 @@ function tileSave(cfg){state.settings.tiles=cfg;lsSave()}
 function tileBind(){const box=$("#v-prog .bento");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
   /* long-press to edit */
   box.addEventListener("pointerdown",e=>{const t=e.target.closest(".tile");if(!t||e.target.closest(".tx"))return;
-    if(!tileEdit){if(blankHold(e,t))arrangeHold(e,()=>{tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);renderProgView()});return}
+    if(!tileEdit){if(blankHold(e,t))arrangeHold(e,()=>{tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);progDraw()});return}
     /* editing: drag a tile to a new place */
     go(e)});
   const go=dragSort(box,".bento .tile",{before:(ot,x,y)=>{const rb=ot.getBoundingClientRect();return y<rb.top+rb.height/2&&(ot.classList.contains("wide")||x<rb.left+rb.width/2||y<rb.top+rb.height/3)},
@@ -1814,10 +1835,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
       state.settings.buys=(state.settings.buys||[]).concat([{id:th.id,g:th.price,d:today()}]);celebrate(6,1,{t:T("换到了「"+th.zh+"」","You got "+th.en),s:"−"+th.price+" G"})}
     /* redraw the list where it was: the panel keeps its scroll, so the row under your finger stays put */
     const pn=shPane(),y=pn?pn.scrollTop:0;SFX.tap();themeFade(()=>{state.settings.theme=th.id;lsSave();applyMode();coinSheet(false);if(pn)pn.scrollTop=y});setTimeout(()=>celebrate(1,0,T("换上了「"+th.zh+"」","Now wearing "+th.en)),300)}
-  else if(a==="thide"){e.stopPropagation();const c=tileCfg();if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);tileSave(c);SFX.tap();renderProgView()}
+  else if(a==="thide"){e.stopPropagation();SFX.tap();cardOff(b.closest(".tile"),()=>{const c=tileCfg();if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);tileSave(c)},tileAddKey())}
   else if(a==="tadd")tileAddSheet();
-  else if(a==="tshow"){const c=tileCfg();c.hidden=c.hidden.filter(k=>k!==b.dataset.k);tileSave(c);closeSheet();renderProgView()}
-  else if(a==="tdone"){tileEdit=false;SFX.tap();renderProgView()}
+  else if(a==="tshow"){const c=tileCfg();c.hidden=c.hidden.filter(k=>k!==b.dataset.k);tileSave(c);closeSheet();progDraw({wait:160,see:1})}
+  else if(a==="tdone"){tileEdit=false;SFX.tap();progDraw()}
   else if(a==="close")closeSheet();
   else if(a==="dietmenu")pgOpen(dietSheet);
   else if(a==="day"){const inArch=!!b.closest("#sheet .archsh");daySheet(b.dataset.d);if(inArch)SHEET_UP=archSheet}
@@ -1839,10 +1860,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="mrange"){let i=M_RANGES.indexOf(chartRange);do i=(i+1)%M_RANGES.length;while(!mRangeOk(metricSheet.m,M_RANGES[i]));chartRange=M_RANGES[i];SFX.tap();metricSheet.redraw()}
   else if(a==="gapr"){gapNext()}
   else if(a==="ringnext"){if(Date.now()-ringHeld<800)return;const i=RING.findIndex(r=>r.k===ringK());try{localStorage.setItem(PK+"ring",RING[(i+1)%RING.length].k)}catch(err){}SFX.tap();ringSwap()}
-  else if(a==="arrhide"){e.stopPropagation();const id=b.dataset.arr,c=arrCfg(id);if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);arrSave(id,c);SFX.tap();ARR[id].render()}
+  else if(a==="arrhide"){e.stopPropagation();const id=b.dataset.arr;SFX.tap();cardOff(b.closest(".dtile"),()=>{const c=arrCfg(id);if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);arrSave(id,c)},arrAddKey(id))}
   else if(a==="arradd"){const id=b.dataset.arr,{hidden}=arrList(id);openSheet('<div class="sh-h"><h3>'+T('加回卡片','Add a card back')+'</h3></div><div class="setlist">'+hidden.map(m=>'<button class="opt" data-act="arrshow" data-arr="'+id+'" data-k="'+m.k+'"><span class="sp">'+T(m.zh,m.en)+'</span>'+ICON.plus+'</button>').join("")+'</div>')}
-  else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();ARR[id].render()}
-  else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)ARR[id].render()}
+  else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();arrDraw(id,{wait:160,see:1})}
+  else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)arrDraw(id)}
   /* only the ring itself (circle and inside) opens anything; a tap on the words under it steps what they show */
   else if(a==="goal"){/* a ring opens the very panel its figure's card opens (logging and setting the goals are keys in there) */if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}const mk={pullups:"pull",waist:"waist",weight:"wt"}[b.dataset.rec];if(!b.dataset.gk){bridge("goals");return}if(tileEdit)return;SFX.tap();
     if(mk){chartRange=30;if(!mRangeOk(METRICS.find(x=>x.k===mk),30))chartRange=0;metricSheet(mk)}else{etaN=0;etaSheet()}}
