@@ -1312,8 +1312,8 @@ label:has(>select),.field:has(select){cursor:pointer}
 @keyframes busyGlow{from{opacity:1}to{opacity:.55}}
 .mchart .mraw{position:absolute;width:6px;height:6px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--card);border:1.5px solid var(--c);pointer-events:none;opacity:.85}
 .mchart .mraw.faint{width:4px;height:4px;margin:-2px 0 0 -2px;border:0;background:var(--muted);opacity:.5}
-/* while arranging, a stacked tile is held as a whole: its cards don't swipe */
-.bento.editing .tile .fstack{pointer-events:none}
+/* while arranging, nothing in a card can be picked: it only drags by its grip and closes by its − */
+.bento.editing .tile>*:not(.tx):not(.grip),.goalcard:has(~.bento.editing){pointer-events:none}
 .mfoot{margin-top:16px;gap:8px;align-items:center;flex-wrap:nowrap}
 .mfoot .pill{flex:none}
 @media(max-width:359px){.mfoot{gap:4px}.mfoot .pill{padding:4px}}

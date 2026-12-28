@@ -72,6 +72,23 @@ t("旧错","目标有进步：信箱里有一封信",async()=>{const o=await ope
   await o.pg.evaluate(()=>show("prog"));await o.wait(5000);await o.pg.evaluate(()=>{state.dayx["2026-12-27"]={date:"2026-12-27",xs:[{id:"pullup",name:"引体向上",unit:"个",sets:[{v:11,d:true}]}]};lsSave();renderAll()});await o.wait(3500);
   yes(await o.pg.evaluate(()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]").some(m=>m.k==="goal")),"没有写信")});
 t("旧错","只能单击的键按久了，照样算单击",async()=>{const o=await open(b,srv.url,hist());await o.hold('[data-act="hopen"].hchev',800);await o.wait(500);eq(await o.pg.evaluate(()=>document.querySelector(".hchev").getAttribute("aria-expanded")),"true","训练卡展开")});
+/* a finger rests a second on each part of a card in turn: every one starts the arranging, and nothing in the cards answers after */
+t("旧错","长按卡片哪里都能进入整理，进去后里面点不了",async()=>{const o=await open(b,srv.url,hist()),bad=[];
+  const spots={prog:['.goalcard .eyebrow','.tile[data-k=pull] .tl','.tile[data-k=pull] .tv','.tile[data-k=pull] .bkf','.tile[data-k=pull] .bricks','.tile[data-k=wt] .tl','.tile[data-k=wt] .tv','.tile[data-k=wt] .tchart'],diet:['.dtoday','.dtile[data-k=gap] .bricks','.dtile[data-k=gap] .big','.dtile[data-k=arch]'],train:['.dtile[data-k=hero] .big,.dtile[data-k=hero] h2','.dtile[data-k=cal] .dd']};
+  for(const v in spots)for(const s of spots[v]){const n=await o.pg.evaluate(([v,s])=>{show(v);const e=document.querySelector("#v-"+v).querySelector(s);if(e)e.scrollIntoView({block:"center"});return !!e},[v,s]);if(!n){bad.push(v+" 没有 "+s);continue}
+    await o.wait(350);const q="#v-"+v+" "+s.split(",").join(",#v-"+v+" ");await o.hold(q,1150);await o.wait(150);
+    if(!await o.pg.evaluate(()=>{const on=!!(tileEdit||arrEdit)&&!document.querySelector("#sheet.on");editCancel();return on}))bad.push(v+" "+s);await o.pg.evaluate(()=>closeSheet(true));await o.wait(100)}
+  eq(bad,[],"按了没进整理的地方");
+  await o.pg.evaluate(()=>{show("prog");tileEdit=true;renderProgView();document.querySelector(".tile[data-k=pull] .bk").scrollIntoView({block:"center"})});await o.wait(300);
+  /* by place: a card that wiggles never holds still for tap() */
+  const at=q=>o.pg.evaluate(q=>{const e=document.querySelector(q);e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},q);
+  for(const q of ['.tile[data-k=pull] .bk:last-child i:last-child','.goalcard .ring']){const [x,y]=await at(q);await o.drag(x,y,x,y,2);await o.wait(400)}
+  eq(await o.pg.evaluate(()=>[document.querySelectorAll(".bkread.on,.bk.hot").length,!!document.querySelector("#sheet.on"),tileEdit]),[0,false,true],"整理时的读数、面板");
+  /* the grip still drags, and a finger that scrolls from the bricks starts nothing */
+  const ks=()=>o.pg.evaluate(()=>[...document.querySelectorAll(".bento .tile")].map(e=>e.dataset.k)),k0=await ks(),p=await o.pg.evaluate(()=>{const c=[...document.querySelectorAll(".bento .tile")].slice(1,3);c[0].scrollIntoView({block:"center"});const g=c[0].querySelector(".grip").getBoundingClientRect(),t=c[1].getBoundingClientRect();return [g.left+12,g.top+12,t.right-20,t.bottom-20]});
+  await o.drag(...p);await o.wait(400);yes((await ks()).join()!==k0.join(),"握把拖不动了");await o.pg.evaluate(()=>editCancel());await o.wait(600);
+  const y=await o.pg.evaluate(()=>{const e=document.querySelector(".tile[data-k=pull] .bricks");e.scrollIntoView({block:"center"});const r=e.getBoundingClientRect();return [r.left+60,r.top+r.height/2]});
+  await o.drag(y[0],y[1],y[0],y[1]-80,70);await o.wait(1100);yes(!await o.pg.evaluate(()=>tileEdit),"滚页面时进了整理")});
 /* frame by frame: the card closed is still there fading, the ones after it slide over, none jumps */
 for(const [v,box,sel,add,show] of [["prog",".bento",".tile","tadd","tshow"],["diet",".dtiles",".dtile","arradd","arrshow"]])t("旧错","整理时关掉、加回卡片：是减号，会慢慢变，不跳（"+(v==="prog"?"统计":"饮食")+"）",async()=>{const o=await open(b,srv.url,hist());
   const r=await o.pg.evaluate(async([v,box,sel,add,show])=>{window.show(v);const z=ms=>new Promise(f=>setTimeout(f,ms)),fr=()=>new Promise(requestAnimationFrame);await z(500);

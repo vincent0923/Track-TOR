@@ -259,7 +259,7 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lean=(c,deg)=>{if(RM()||c._flip)return;c.style.transition="transform .22s var(--ease)";c.style.transform="perspective(1100px) rotateY("+deg+"deg)";c._lean=1};
   const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .45s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},470)};
-  addEventListener("touchstart",e=>{if(st)back(st.card);st=null;if(e.touches.length!==1||arrEdit)return;const t=e.target;
+  addEventListener("touchstart",e=>{if(st)back(st.card);st=null;if(e.touches.length!==1||arrEdit||tileEdit)return;const t=e.target;
     if(t.closest(".goals4 .ring,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])")||(t.closest("button")&&!t.closest(".goals4")))return;
     /* only the flip cards themselves: a swipe on any other card (the stats tiles under the goals) turns nothing */
     const card=t.closest(".hcard,.goalcard,.mcard,#gapCard");const fl=card&&card.querySelector(".gflip");if(!fl)return;const act=fl.closest("[data-act]");if(!act||!card.contains(act))return;
@@ -551,8 +551,9 @@ function cardOff(el,save,add){const v=el.closest(".view")||el.parentElement.pare
 const arrAddKey=id=>'<button class="fsreset" data-act="arradd" data-arr="'+id+'" aria-label="'+T('加回卡片','Add a card back')+'">'+ICON.plus+'</button>',tileAddKey=()=>'<button class="fsreset" data-act="tadd" aria-label="'+T('加回图表','Add a chart back')+'">'+ICON.plus+'</button>';
 const arrDraw=(id,o)=>cardsMove($(ARR[id].view),ARR[id].render,o),progDraw=o=>cardsMove($("#v-prog"),renderProgView,o);
 function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
-  box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(!t||e.target.closest(".tx")||e.target.closest("#protRing"))return;
-    if(arrEdit!==id){if(blankHold(e,t))arrangeHold(e,()=>{arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);arrDraw(id)});return}
+  box.addEventListener("pointerdown",e=>{const t=e.target.closest(".dtile");if(e.target.closest(".tx"))return;
+    if(arrEdit!==id){if(cardHold(e,box))arrangeHold(e,()=>{arrEdit=id;arrSnap=JSON.stringify(state.settings[ARR[id].key]||null);arrDraw(id)},t);return}
+    if(!t)return;
     go(e)});
   /* one column on a phone; two side by side on a wide screen (css/wide.css), where a card can move sideways too */
   const two=()=>getComputedStyle(box).display==="grid";
@@ -1147,23 +1148,33 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
   v.innerHTML=goalsHtml()+'<div class="bento'+(tileEdit?' editing':'')+'">'+tiles+'</div>'
     +(tileEdit?'<div class="tilebar">'+(hidden.length?tileAddKey():'')+'<button class="fsreset" data-act="tdone" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'');
   animateRings(v);tileBind()}
-/* a hold puts a page's cards into arranging from anywhere on a card (a tap still does what it always did), except
-   what answers a hold or a drag of its own: a hold key, a ring or chip bound with holdBind, the bricks, a chart to
-   scrub, a card stack's peek, a field */
-/* a hold that tidies the cards starts only on a card's blank parts: never on a key or anything else that does something */
-function blankHold(e,card){for(let n=e.target;n&&n!==card;n=n.parentElement){if(n._hb||n.matches('[data-hold],button,a,[role=button],[role=switch],[role=tab],input,select,textarea,label,.bricks,.fs-peek,.chart,.mchart'))return false}return true}
-/* the hold itself: a long hold (HOLD_LONG_MS, a second) still, so a short hold never starts arranging by accident. The browser's own long press (text selection, its menu) is kept off the
-   cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or lifted */
-function arrangeHold(e,fire){const x=e.clientX,y=e.clientY;let tm=setTimeout(()=>{tm=0;off();holdAt=Date.now();buzz("hold");SFX.tap();fsEatClick();fire()},HOLD_LONG_MS);
-  const far=(cx,cy)=>Math.hypot(cx-x,cy-y)>12;
-  const pm=ev=>{if(far(ev.clientX,ev.clientY))stop()},tm2=ev=>{const t=ev.touches[0];if(t&&far(t.clientX,t.clientY))stop()},stop=()=>{clearTimeout(tm);off()};
+/* a long hold anywhere on a page's cards puts them into arranging: on the title, the big figure, the bricks, a chart, a key that only
+   answers a tap (which then isn't tapped), or between two cards. Only what a hold does something else on is left out: a hold key, what
+   holdBind bound (the diet ring), the calendar's Today key, a field */
+function cardHold(e,box){for(let n=e.target;n&&n!==box;n=n.parentElement)if(n._hb||n.matches("[data-hold],.calnow,input,select,textarea,.tx,.tilebar"))return false;return true}
+/* the hold itself: HOLD_LONG_MS, a second, still, so a short hold never starts it by accident. From a quarter of a second on the card
+   (el) sinks slowly, so the finger knows it's heard; let go or moved, it comes back up. The browser's own long press (text selection, its
+   menu) is kept off the cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or
+   lifted. The listeners are on the way down (capture), where the bricks can't keep a move from them */
+function arrangeHold(e,fire,el){if(e.button>0)return;const x=e.clientX,y=e.clientY;let press=null;
+  const up=()=>{if(!press)return;const s=getComputedStyle(el).scale;press.cancel();press=null;if(s!=="none"&&s!=="1")el.animate([{scale:s},{scale:"1"}],{duration:220,easing:"ease-out"})};
+  if(el&&!matchMedia("(prefers-reduced-motion: reduce)").matches)press=el.animate([{scale:"1"},{scale:".95"}],{delay:250,duration:HOLD_LONG_MS-250,easing:"ease-in-out",fill:"forwards"});
+  let tm=setTimeout(()=>{tm=0;off();holdAt=Date.now();buzz("hold");SFX.tap();fsEatClick();up();fire()},HOLD_LONG_MS);
+  const far=(cx,cy)=>Math.hypot(cx-x,cy-y)>14;
+  const pm=ev=>{if(far(ev.clientX,ev.clientY))stop()},tm2=ev=>{const t=ev.touches[0];if(ev.touches.length>1||t&&far(t.clientX,t.clientY))stop()},stop=()=>{clearTimeout(tm);off();up()};
   const L=[["pointermove",pm],["touchmove",tm2],["pointerup",stop],["touchend",stop]];
-  const off=()=>L.forEach(([k,f])=>removeEventListener(k,f));L.forEach(([k,f])=>addEventListener(k,f,{passive:true}))}
+  const off=()=>L.forEach(([k,f])=>removeEventListener(k,f,true));L.forEach(([k,f])=>addEventListener(k,f,{passive:true,capture:true}))}
+/* while arranging everything on the page is locked (css takes the touches off it): only the − keys, the grips and the two round keys answer */
+addEventListener("click",e=>{if(!tileEdit&&!arrEdit)return;const v=e.target.closest&&e.target.closest(".view");
+  if(v&&v.querySelector(".editing")&&!e.target.closest(".tx,.tilebar")){e.stopImmediatePropagation();e.preventDefault()}},true);
 function tileSave(cfg){state.settings.tiles=cfg;lsSave()}
 function tileBind(){const box=$("#v-prog .bento");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
   /* long-press to edit */
-  box.addEventListener("pointerdown",e=>{const t=e.target.closest(".tile");if(!t||e.target.closest(".tx"))return;
-    if(!tileEdit){if(blankHold(e,t))arrangeHold(e,()=>{tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);progDraw()});return}
+  const start=(e,b,t)=>{if(!tileEdit&&cardHold(e,b))arrangeHold(e,()=>{tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);progDraw()},t)},goals=$("#v-prog .goalcard");
+  if(goals)goals.addEventListener("pointerdown",e=>start(e,goals,goals));
+  box.addEventListener("pointerdown",e=>{const t=e.target.closest(".tile");if(e.target.closest(".tx"))return;
+    if(!tileEdit){start(e,box,t);return}
+    if(!t)return;
     /* editing: drag a tile to a new place */
     go(e)});
   const go=dragSort(box,".bento .tile",{before:(ot,x,y)=>{const rb=ot.getBoundingClientRect();return y<rb.top+rb.height/2&&(ot.classList.contains("wide")||x<rb.left+rb.width/2||y<rb.top+rb.height/3)},
@@ -1670,7 +1681,7 @@ document.querySelector(".dock").addEventListener("click",e=>{if(dockEd.on){dockE
   const view=()=>document.querySelector(".view.on");
   /* the empty page around the cards: below the last one, beside and between the music bar and the dock */
   const bare=t=>t===document.body||t===document.documentElement||t.matches("main,.wrap");
-  const busy=()=>(typeof run!=="undefined"&&run)||$("#sheet").classList.contains("on")||document.querySelector("body>.mask")||(typeof arrEdit!=="undefined"&&arrEdit)||(dockEd&&dockEd.on);
+  const busy=()=>(typeof run!=="undefined"&&run)||$("#sheet").classList.contains("on")||document.querySelector("body>.mask")||(typeof arrEdit!=="undefined"&&(arrEdit||tileEdit))||(dockEd&&dockEd.on);
   const sp=Motion.speed(),at=x=>"translate3d("+x+"px,0,0)";
   const reset=(v,anim,vx)=>{if(!v)return;const x=v.style.transform?new DOMMatrixReadOnly(getComputedStyle(v).transform).m41:0,clr=()=>{v.style.willChange=""};v.style.transition=v.style.transform="";if(anim)Motion.run(v,x,0,{at,v:vx,done:clr});else clr()};
   /* whatever ends the swipe other than a lift (a second finger, as in a three-finger screenshot; the system taking the
