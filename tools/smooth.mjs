@@ -1,7 +1,7 @@
 /* Is it as smooth as before? node tools/smooth.mjs        (part of the acceptance, docs/runbooks/acceptance.md)
    The same finger movements on this version and on the reference version (REF, an accepted release, taken out of git), in
    turns on a processor slowed down 4 times: how long each keeps the page's own thread busy, and the longest it is stuck
-   in one go. Fails when a movement got clearly slower (busy over 15 % and 25 ms longer, or stuck over 25 % and 25 ms longer), the middle one of three rounds. Comparing with
+   in one go. Fails when a movement got clearly slower (busy over 15 % and 25 ms longer, or stuck over 25 % and 25 ms longer), the middle one of three rounds, or of nine for one that looks slower. Comparing with
    a fixed version rather than the last one keeps small losses from adding up; REF moves on only when a slower movement was
    agreed to. It also fails when what is dragged isn't where the finger is.
    A computer without a graphics chip can't count a phone's frames: those are read on the phone (Settings, hold the version). */
@@ -28,12 +28,16 @@ const both=[await open(b,A.url,data),await open(b,B.url,data)];
 for(const o of both){await o.cdp.send("Performance.enable");await o.cdp.send("Emulation.setCPUThrottlingRate",{rate:4});
   await o.pg.evaluate(()=>{window.LT=0;new PerformanceObserver(l=>l.getEntries().forEach(e=>{LT=Math.max(LT,e.duration)})).observe({type:"longtask"})})}
 const busy=async o=>(await o.cdp.send("Performance.getMetrics")).metrics.find(m=>m.name==="TaskDuration").value*1000;
-/* a first round to warm up isn't counted; then this version and the reference take turns at going first */
-for(let r=0;r<=ROUNDS;r++)for(const [n,f] of Object.entries(MOVES))for(const i of r%2?[1,0]:[0,1]){const o=both[i];await o.pg.evaluate(()=>{LT=0});const t0=await busy(o);
-  try{await f(o)}catch(e){if(!i)bad.push(n+"：做不完（"+e.message.split("\n")[0]+"）");continue}
-  const t=await busy(o)-t0,l=await o.pg.evaluate(()=>LT);if(r)((res[n]=res[n]||[[],[]])[i]).push([t,l])}
+const once=async(n,r)=>{for(const i of r%2?[1,0]:[0,1]){const o=both[i];await o.pg.evaluate(()=>{LT=0});const t0=await busy(o);
+  try{await MOVES[n](o)}catch(e){if(!i)bad.push(n+"：做不完（"+e.message.split("\n")[0]+"）");continue}
+  const t=await busy(o)-t0,l=await o.pg.evaluate(()=>LT);if(r)((res[n]=res[n]||[[],[]])[i]).push([t,l])}};
 const med=(a,k)=>{const s=a.map(x=>x[k]).sort((x,y)=>x-y);return Math.round(s[s.length>>1])};
-for(const [n,[a,z]] of Object.entries(res)){const [t,t0,l,l0]=[med(a,0),med(z,0),med(a,1),med(z,1)],w=t>t0*1.15+25||Math.max(l,50)>Math.max(l0,50)*1.25+25;/* the browser only reports being stuck for 50 ms or more: 0 means "under 50", not none */if(w)bad.push(n+"变慢了");
+const slow=n=>{const [a,z]=res[n],t=med(a,0),t0=med(z,0),l=med(a,1),l0=med(z,1);return t>t0*1.15+25||Math.max(l,50)>Math.max(l0,50)*1.25+25};
+/* a first round to warm up isn't counted; then this version and the reference take turns at going first */
+for(let r=0;r<=ROUNDS;r++)for(const n in MOVES)await once(n,r);
+/* three rounds can be off by a fifth on a shared computer: what looks slower is measured six times more, and the middle of all nine counts */
+for(const n in res)if(slow(n))for(let r=1;r<=6;r++)await once(n,r);
+for(const [n,[a,z]] of Object.entries(res)){const [t,t0,l,l0]=[med(a,0),med(z,0),med(a,1),med(z,1)],w=slow(n);/* the browser only reports being stuck for 50 ms or more: 0 means "under 50", not none */if(w)bad.push(n+"变慢了");
   console.log((w?"✗ ":"✓ ")+n+"：忙 "+t+" ms（参照 "+t0+"），最长一次卡 "+l+" ms（参照 "+l0+"）")}
 /* follows the finger: a panel pulled down is where the finger is, a page swiped goes a third of the way */
 {const o=both[0];await o.cdp.send("Emulation.setCPUThrottlingRate",{rate:1});const Y=s=>o.pg.evaluate(s=>new DOMMatrix(getComputedStyle(document.querySelector(s)).transform),s);let off=0;
