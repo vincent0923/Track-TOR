@@ -951,7 +951,8 @@ html.groove .hero .hgo{animation-name:grooveKey}
    redo on every frame) */
 /* the blur grows with the panel as it rises. In the app it isn't drawn at all: a still picture fades in instead (dimShot). html.dim / .dim2 are set by js/p1.js (sheetDim), not body:has(…), which the browser
    would check again on every change anywhere in the page */
-.top,main,.dock,.mini-pl,.focus{transition:filter .5s ease-out}
+/* .18s, not .5s: a blur is painted anew every frame, and half a second of it made pulling a panel down 50 % more work */
+.top,main,.dock,.mini-pl,.focus{transition:filter .18s ease-out}
 html.dim :is(.top,main,.dock,.mini-pl,.focus.on){filter:blur(6px) saturate(.9)}
 /* nothing moves under the blur: a beat there would redo the blur on every frame */
 html.dim.groove :is(.bricks .bks,.cal .dd b,.hero .hgo){animation-play-state:paused}
