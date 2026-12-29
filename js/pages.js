@@ -10,7 +10,7 @@
 const PG={on:false,stack:[],cur:null,next:0,quiet:0};
 /* in: a short step from the right as it appears; out: a short step on as it fades (ms, px). Nothing slides across the whole
    screen but under a finger */
-const PG_IN=220,PG_OUT=160,PG_STEP=48;
+const PG_IN=500,PG_OUT=500,PG_STEP=48;
 const pgStill=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* the page showing now (a drawer may be open over it) */
 function pgEl(){const m=[...document.querySelectorAll("body>.mask.pg")].pop();if(m)return m;const s=document.getElementById("sheet");return s&&s.classList.contains("on")&&s.classList.contains("pg")?s:null}

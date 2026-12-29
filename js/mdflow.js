@@ -485,7 +485,7 @@
     if(artUrl && !cachedMeta && /^(https:|data:image\/)/.test(artUrl) && !MD_ART_FAIL.has(artUrl)){
       el.dataset.mdArt = artUrl;
       el.style.visibility = "hidden";
-      const show = () => { if(!el.style.visibility) return; el.style.visibility = ""; if(el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); };
+      const show = () => { if(!el.style.visibility) return; el.style.visibility = ""; if(el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-out" }); };
       setTimeout(show, 1500);
       mdSampleArtMeta(artUrl, meta => {
         if(el.dataset.mdArt !== artUrl) return;

@@ -72,6 +72,16 @@ t("旧错","目标有进步：信箱里有一封信",async()=>{const o=await ope
   await o.pg.evaluate(()=>show("prog"));await o.wait(5000);await o.pg.evaluate(()=>{state.dayx["2026-12-27"]={date:"2026-12-27",xs:[{id:"pullup",name:"引体向上",unit:"个",sets:[{v:11,d:true}]}]};lsSave();renderAll()});await o.wait(3500);
   yes(await o.pg.evaluate(()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]").some(m=>m.k==="goal")),"没有写信")});
 t("旧错","只能单击的键按久了，照样算单击",async()=>{const o=await open(b,srv.url,hist());await o.hold('[data-act="hopen"].hchev',800);await o.wait(500);eq(await o.pg.evaluate(()=>document.querySelector(".hchev").getAttribute("aria-expanded")),"true","训练卡展开")});
+/* half a second for all that moves by itself: read from the style sheets as the browser has them, and caught as panels, pages and cards move.
+   Left out: a touch's own reaction (up to .13s), loops, and the parts of something longer (the dust wiped off, .4s after 1.1s) */
+t("旧错","动画没有短过 0.5 秒的",async()=>{const o=await open(b,srv.url,hist());const bad=await o.pg.evaluate(async()=>{const out=new Set(),sec=v=>v.split(",").map(x=>parseFloat(x)*(/ms$/.test(x.trim())?.001:1)),short=x=>x>.13&&x<.499;
+    const walk=rs=>{for(const r of rs){if(r.style&&r.selectorText&&!/#dust/.test(r.selectorText)){sec(r.style.transitionDuration||"0s").forEach(x=>short(x)&&out.add(r.selectorText+" "+x+"s"));
+      if(!/infinite/.test(r.style.animationIterationCount))sec(r.style.animationDuration||"0s").forEach(x=>short(x)&&out.add(r.selectorText+" "+x+"s"))}if(r.cssRules)walk(r.cssRules)}};
+    for(const s of document.styleSheets)walk(s.cssRules);
+    const an=Element.prototype.animate;Element.prototype.animate=function(k,o){const d=typeof o==="number"?o:o&&o.duration;if(d>130&&d<499)out.add("js "+(this.className||this.tagName)+" "+d+"ms");return an.call(this,k,o)};
+    const z=ms=>new Promise(f=>setTimeout(f,ms));for(const v of ["prog","diet","train","prog"]){show(v);await z(250)}
+    document.querySelector('.tile[data-k=wt] .tchart').click();await z(700);closeSheet();await z(700);document.querySelector('[data-act=mainv]').click();await z(700);
+    pgOpen(()=>coinSheet(true));await z(700);pgBack();await z(700);tileEdit=true;renderProgView();await z(600);document.querySelector(".tile .tx").click();await z(700);editCancel();await z(700);return [...out]});eq(bad,[],"太短的")});
 /* a finger rests a second on each part of a card in turn: every one starts the arranging, and nothing in the cards answers after */
 t("旧错","长按卡片哪里都能进入整理，进去后里面点不了",async()=>{const o=await open(b,srv.url,hist()),bad=[];
   const spots={prog:['.goalcard .eyebrow','.tile[data-k=pull] .tl','.tile[data-k=pull] .tv','.tile[data-k=pull] .bkf','.tile[data-k=pull] .bricks','.tile[data-k=wt] .tl','.tile[data-k=wt] .tv','.tile[data-k=wt] .tchart'],diet:['.dtoday','.dtile[data-k=gap] .bricks','.dtile[data-k=gap] .big','.dtile[data-k=arch]'],train:['.dtile[data-k=hero] .big,.dtile[data-k=hero] h2','.dtile[data-k=cal] .dd']};

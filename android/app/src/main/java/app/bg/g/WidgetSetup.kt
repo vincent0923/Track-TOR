@@ -62,16 +62,16 @@ class WidgetSetup : Activity() {
                 if (t != to) { to = t; row.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     for (i in 0 until list.childCount) { val c = list.getChildAt(i); if (c === row) continue
                         val shift = if (from < to && i in (from + 1)..to) -h else if (from > to && i in to until from) h else 0
-                        c.animate().translationY(shift.toFloat()).setDuration(150).start() } } }
+                        c.animate().translationY(shift.toFloat()).setDuration(500).start() } } }
             android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { row.translationZ = 0f
                 val ids = (0 until list.childCount).map { list.getChildAt(it).tag as String }.toMutableList()
                 val id = ids.removeAt(from); ids.add(to, id)
-                if (to == from) { row.animate().translationY(0f).setDuration(150).start(); return@setOnTouchListener true }
+                if (to == from) { row.animate().translationY(0f).setDuration(500).start(); return@setOnTouchListener true }
                 /* the rows take their new places where they are now on screen, so nothing flashes */
                 val dy = row.translationY - (to - from) * h
                 for (i in 0 until list.childCount) list.getChildAt(i).let { it.animate().cancel(); it.translationY = 0f }
                 list.removeView(row); list.addView(row, to); row.translationY = dy
-                row.animate().translationY(0f).setDuration(150).start(); done(ids) } }
+                row.animate().translationY(0f).setDuration(500).start(); done(ids) } }
             true } }
     /* pulled down by its top far enough (or fast enough) the card slides away and the settings close; else it springs back */
     @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -82,8 +82,8 @@ class WidgetSetup : Activity() {
                 android.view.MotionEvent.ACTION_DOWN -> { y0 = e.rawY; t0 = e.eventTime }
                 android.view.MotionEvent.ACTION_MOVE -> s.translationY = (e.rawY - y0).coerceAtLeast(0f)
                 android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { val dy = e.rawY - y0; val v = dy / ((e.eventTime - t0).coerceAtLeast(1))
-                    if (dy > 90 * d || (v > .6f && dy > 20 * d)) s.animate().translationY(s.height.toFloat()).setDuration(180).withEndAction { finish(); overridePendingTransition(0, 0) }.start()
-                    else s.animate().translationY(0f).setDuration(200).setInterpolator(android.view.animation.OvershootInterpolator(1.2f)).start() } }
+                    if (dy > 90 * d || (v > .6f && dy > 20 * d)) s.animate().translationY(s.height.toFloat()).setDuration(500).withEndAction { finish(); overridePendingTransition(0, 0) }.start()
+                    else s.animate().translationY(0f).setDuration(500).setInterpolator(android.view.animation.OvershootInterpolator(1.2f)).start() } }
             true } }
 
     private fun draw() {
@@ -142,7 +142,7 @@ class WidgetSetup : Activity() {
         pullDown(top, card)
         val panes = FrameLayout(this).apply { addView(paneW, FrameLayout.LayoutParams(-1, -2)); addView(paneL, FrameLayout.LayoutParams(-1, -2)) }
         show()
-        val glide = { g: android.view.ViewGroup -> g.layoutTransition = android.animation.LayoutTransition().apply { enableTransitionType(android.animation.LayoutTransition.CHANGING); setDuration(220) } }
+        val glide = { g: android.view.ViewGroup -> g.layoutTransition = android.animation.LayoutTransition().apply { enableTransitionType(android.animation.LayoutTransition.CHANGING); setDuration(500) } }
         glide(panes); glide(card)
         card.addView(panes, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8f) })
         /* the widget's last error, if one came in the last two days (MusicWidget.fail): small, at the bottom, to send to us */
@@ -242,7 +242,7 @@ class WidgetSetup : Activity() {
                 val side = if (dragging) (if (pg.translationX + px(11f) > v.width / 2f) 1 else 0)
                     else if (e.actionMasked == android.view.MotionEvent.ACTION_UP) (if (downX > v.width / 2f) 1 else 0) else Wg.lySide(this)
                 pg.right = side == 1
-                pg.animate().translationX(if (side == 1) endX() else 0f).setDuration(220).start()
+                pg.animate().translationX(if (side == 1) endX() else 0f).setDuration(500).start()
                 if (side != Wg.lySide(this)) { Wg.setLySide(this, side); v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); LyricOverlay.restyle(this) }
                 dragging = false } }
             true }
@@ -300,7 +300,7 @@ class WidgetSetup : Activity() {
             val srcName = { id: String -> names[id]?.let { getString(it) } ?: id }
             val ok = { v: View -> v.performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.CLOCK_TICK) }
             val nope = { v: View -> v.performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
-                android.animation.ObjectAnimator.ofFloat(v, "translationX", 0f, 8 * d, -6 * d, 4 * d, 0f).setDuration(280).start() }
+                android.animation.ObjectAnimator.ofFloat(v, "translationX", 0f, 8 * d, -6 * d, 4 * d, 0f).setDuration(500).start() }
             fun line(t: String, big: Boolean) = TextView(this).apply { text = t; setTextColor(if (big) ink else muted); maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END; setTextSize(TypedValue.COMPLEX_UNIT_SP, if (big) 15f else 12f) }
             val press = { android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(Wg.alpha(ink, .12f)), null,
@@ -355,7 +355,7 @@ class WidgetSetup : Activity() {
                     LinearLayout.LayoutParams(-1, px(48f)).apply { topMargin = px(6f) }) }
                 Thread { val cs = runCatching { Lyrics.cands(sTitle, sArtist, sDur) }.getOrDefault(emptyList())
                     runOnUiThread { if (isDestroyed) return@runOnUiThread; asking = false; cands = cs; if (open) rows() } }.start() }
-            song.setOnClickListener { v -> open = !open; v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); chev.animate().rotation(if (open) 180f else 0f).setDuration(180).start()
+            song.setOnClickListener { v -> open = !open; v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); chev.animate().rotation(if (open) 180f else 0f).setDuration(500).start()
                 if (!open) box.removeAllViews() else if (cands != null) rows() else load() }
             var spin: android.animation.ObjectAnimator? = null
             again.setOnClickListener { v -> if (spin != null) return@setOnClickListener; v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)

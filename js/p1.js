@@ -201,11 +201,11 @@ function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMe
   if(key){const cs=getComputedStyle(el);f=document.createElement("i");f.className="hfill";f.setAttribute("aria-hidden","true");f.innerHTML="<i></i>";f.style.borderRadius=cs.borderRadius;if(cs.position==="static")el.style.position="relative";
     el.appendChild(f);void f.offsetWidth;f.classList.add("on")}
   else if(!matchMedia("(prefers-reduced-motion: reduce)").matches){el.classList.remove("hpress");void el.offsetWidth;el.classList.add("hpress")}
-  const x=e.clientX,y=e.clientY,drop=()=>{el.classList.remove("hpress");if(f){const g=f;g.classList.remove("on");setTimeout(()=>g.remove(),220)}};
+  const x=e.clientX,y=e.clientY,drop=()=>{el.classList.remove("hpress");if(f){const g=f;g.classList.remove("on");setTimeout(()=>g.remove(),500)}};
   const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel,true));
   const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off();drop()}};
   ["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel,true));
-  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),260)}holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz("hold");fn()},HOLD_MS)}
+  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),500)}holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz("hold");fn()},HOLD_MS)}
 function holdBind(el,fn){if(!el||el._hb)return;el._hb=1;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("pointerdown",e=>holdArm(el,e,fn))}
 const holdOpen=holdBind;
 /* data-hold keys: the hold fires a click of its own (detail 0, like a keyboard's); a finger's tap only nudges the key */
@@ -258,7 +258,7 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
      left leaning: every way out of the gesture springs it back */
   const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lean=(c,deg)=>{if(RM()||c._flip)return;c.style.transition="transform .22s var(--ease)";c.style.transform="perspective(1100px) rotateY("+deg+"deg)";c._lean=1};
-  const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .45s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},470)};
+  const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .5s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},520)};
   addEventListener("touchstart",e=>{if(st)back(st.card);st=null;if(e.touches.length!==1||arrEdit||tileEdit)return;const t=e.target;
     if(t.closest(".goals4 .ring,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])")||(t.closest("button")&&!t.closest(".goals4")))return;
     /* only the flip cards themselves: a swipe on any other card (the stats tiles under the goals) turns nothing */
@@ -415,7 +415,7 @@ function planNote(lines){const old=$(".plannote");if(old)old.remove();const all=
     +(k==="up"?T('下次加点强度','Next time: a step up'):k==="hold"?T('下次缓一缓，稳住','Next time: easing off'):T('下次换了练法','Next time: mixed up'))+'</b>'
     +'<small>'+lines.map(L=>L.lab).join(' · ')+'</small></div>'
     +'<span class="pn-c n">'+(up?'<em class="u">↑'+up+'</em>':'')+(dn?'<em class="d">↓'+dn+'</em>':'')+'</span>';
-  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};n.addEventListener("click",bye);setTimeout(bye,4500)}
+  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),500)};n.addEventListener("click",bye);setTimeout(bye,4500)}
 /* the day's training as a picture (what people post): drawn on a canvas in the skin's colours, previewed, then saved or shared */
 /* a name cut to the width it has on a canvas, with … (a long move name in a share picture) */
 function fitTxt(c,s,font,w){c.save();c.font=font;s=HANT?s2t(s):s;if(c.measureText(s).width>w){while(s.length>1&&c.measureText(s+"…").width>w)s=s.slice(0,-1);s+="…"}c.restore();return s}
@@ -515,7 +515,7 @@ function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
     if(!ot||ot===d.t||!box.contains(ot))return;const before=o.before(ot,d.px,d.py),ref=before?ot:ot.nextSibling;if(ref===d.t||ref===d.t.nextSibling&&!before)return;
     const sib=[...box.querySelectorAll(sel)].filter(x=>x!==d.t),r0=new Map(sib.map(x=>[x,x.getBoundingClientRect()])),a=d.t.getBoundingClientRect();
     box.insertBefore(d.t,ref);const b=d.t.getBoundingClientRect();d.x+=b.left-a.left;d.y+=b.top-a.top;put();buzz("step");
-    sib.forEach(x=>{const p=r0.get(x),q=x.getBoundingClientRect(),dx=p.left-q.left,dy=p.top-q.top;if(dx||dy)x.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:280,easing:Motion.CURVE})})};
+    sib.forEach(x=>{const p=r0.get(x),q=x.getBoundingClientRect(),dx=p.left-q.left,dy=p.top-q.top;if(dx||dy)x.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:500,easing:Motion.CURVE})})};
   const loop=()=>{raf=0;if(!d)return;const s=sc(),win=s===document.scrollingElement,R=win?{top:0,bottom:innerHeight}:s.getBoundingClientRect(),dock=$(".dock"),bot=Math.min(R.bottom,dock?dock.getBoundingClientRect().top:R.bottom),E=80;
     let v=0;if(d.py<R.top+E)v=-Math.min(1,(R.top+E-d.py)/E);else if(d.py>bot-E)v=Math.min(1,(d.py-(bot-E))/E);
     if(v){const b0=s.scrollTop;s.scrollTop+=v*v*Math.sign(v)*18;const dd=s.scrollTop-b0;if(dd){d.y-=dd;d.dirty=1}}
@@ -537,17 +537,17 @@ function cardsMove(v,change,o){o=o||{};const calm=matchMedia("(prefers-reduced-m
     mid=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},key=e=>e.dataset.k||"goals",was=new Map(list().map(e=>[key(e),mid(e)])),ed=!!v.querySelector(".tx"),wait=o.wait||0;
   change();v.querySelectorAll("circle.rv").forEach(c=>{c.style.transition="none";c.style.strokeDashoffset=c.dataset.off});let fresh=null;
   list().forEach(e=>{const a=was.get(key(e));
-    if(!a){fresh=fresh||e;e.animate([Object.assign({opacity:0},calm?{}:{scale:".8"}),Object.assign({opacity:1},calm?{}:{scale:"1"})],{duration:320,delay:wait+(calm?0:160),easing:Motion.CURVE,fill:"backwards"});return}
-    const b=mid(e),dx=a[0]-b[0],dy=a[1]-b[1];if(!calm&&(Math.abs(dx)>1||Math.abs(dy)>1))e.animate([{translate:dx+"px "+dy+"px"},{translate:"0px 0px"}],{duration:420,delay:wait,easing:Motion.CURVE,fill:"backwards"})});
-  if(!ed&&!calm)v.querySelectorAll(".tx,.grip,.tilebar button").forEach(e=>e.animate([{scale:"0"},{scale:"1"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"}));
+    if(!a){fresh=fresh||e;e.animate([Object.assign({opacity:0},calm?{}:{scale:".8"}),Object.assign({opacity:1},calm?{}:{scale:"1"})],{duration:500,delay:wait+(calm?0:160),easing:Motion.CURVE,fill:"backwards"});return}
+    const b=mid(e),dx=a[0]-b[0],dy=a[1]-b[1];if(!calm&&(Math.abs(dx)>1||Math.abs(dy)>1))e.animate([{translate:dx+"px "+dy+"px"},{translate:"0px 0px"}],{duration:500,delay:wait,easing:Motion.CURVE,fill:"backwards"})});
+  if(!ed&&!calm)v.querySelectorAll(".tx,.grip,.tilebar button").forEach(e=>e.animate([{scale:"0"},{scale:"1"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"}));
   if(fresh&&o.see){const q=fresh.getBoundingClientRect(),dk=$(".dock");if(q.top<60||q.bottom>(dk?dk.getBoundingClientRect().top:innerHeight))fresh.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})}}
 /* a card closed: it shrinks away towards its − key while the others close up; add: the + key's html, put in the bar when it's the first */
 function cardOff(el,save,add){const v=el.closest(".view")||el.parentElement.parentElement,box=el.parentElement,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,w=el.offsetWidth,h=el.offsetHeight,
     r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;save();
   cardsMove(v,()=>{el.classList.add("goner");el.removeAttribute("data-k");box.style.position="relative";Object.assign(el.style,{position:"absolute",gridArea:"auto",margin:"0",left:"0",top:"0",width:w+"px",height:h+"px",pointerEvents:"none",transformOrigin:"0 0"})});
   const q=box.getBoundingClientRect();el.style.left=x-w/2-q.left-box.clientLeft+"px";el.style.top=y-h/2-q.top-box.clientTop+"px";
-  const a=el.animate([Object.assign({opacity:1},calm?{}:{scale:"1"}),Object.assign({opacity:0},calm?{}:{scale:".7"})],{duration:260,easing:"ease-out",fill:"forwards"});a.onfinish=a.oncancel=()=>el.remove();
-  const bar=v.querySelector(".tilebar");if(bar&&!bar.querySelector("[data-act=tadd],[data-act=arradd]")){bar.insertAdjacentHTML("afterbegin",add);if(!calm)bar.firstElementChild.animate([{scale:"0"},{scale:"1"}],{duration:260,easing:"cubic-bezier(.22,1,.36,1)"})}}
+  const a=el.animate([Object.assign({opacity:1},calm?{}:{scale:"1"}),Object.assign({opacity:0},calm?{}:{scale:".7"})],{duration:500,easing:"ease-out",fill:"forwards"});a.onfinish=a.oncancel=()=>el.remove();
+  const bar=v.querySelector(".tilebar");if(bar&&!bar.querySelector("[data-act=tadd],[data-act=arradd]")){bar.insertAdjacentHTML("afterbegin",add);if(!calm)bar.firstElementChild.animate([{scale:"0"},{scale:"1"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})}}
 const arrAddKey=id=>'<button class="fsreset" data-act="arradd" data-arr="'+id+'" aria-label="'+T('加回卡片','Add a card back')+'">'+ICON.plus+'</button>',tileAddKey=()=>'<button class="fsreset" data-act="tadd" aria-label="'+T('加回图表','Add a chart back')+'">'+ICON.plus+'</button>';
 const arrDraw=(id,o)=>cardsMove($(ARR[id].view),ARR[id].render,o),progDraw=o=>cardsMove($("#v-prog"),renderProgView,o);
 function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
@@ -1090,7 +1090,7 @@ let goalView={};try{goalView=JSON.parse(localStorage.getItem(PK+"gview")||"{}")|
 function goalStep(b){let vs;try{vs=JSON.parse(b.dataset.gvs||"[]")}catch(e){return}if(vs.length<2)return;const k=b.dataset.gk,i=((goalView[k]||0)+1)%vs.length;
   goalView[k]=i;try{localStorage.setItem(PK+"gview",JSON.stringify(goalView))}catch(e){}SFX.tap();
   const w=b.querySelector(".gtx");if(!w)return;w.querySelector(".gn").textContent=vs[i][0];w.querySelector(".gv").innerHTML=vs[i][1];
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)w.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:220,easing:"cubic-bezier(.22,1,.36,1)"})}
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)w.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* the average daily deficit over the last 7 days with a food log (yesterday back; null with none logged) */
 function gapAvg7(){const to=ymdAdd(today(),-1),k=[];for(let i=6;i>=0;i--){const g=dietGapOf(ymdAdd(to,-i));if(g!=null)k.push(g)}
   return k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length):null}
@@ -1157,7 +1157,7 @@ function cardHold(e,box){for(let n=e.target;n&&n!==box;n=n.parentElement)if(n._h
    menu) is kept off the cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or
    lifted. The listeners are on the way down (capture), where the bricks can't keep a move from them */
 function arrangeHold(e,fire,el){if(e.button>0)return;const x=e.clientX,y=e.clientY;let press=null;
-  const up=()=>{if(!press)return;const s=getComputedStyle(el).scale;press.cancel();press=null;if(s!=="none"&&s!=="1")el.animate([{scale:s},{scale:"1"}],{duration:220,easing:"ease-out"})};
+  const up=()=>{if(!press)return;const s=getComputedStyle(el).scale;press.cancel();press=null;if(s!=="none"&&s!=="1")el.animate([{scale:s},{scale:"1"}],{duration:500,easing:"ease-out"})};
   if(el&&!matchMedia("(prefers-reduced-motion: reduce)").matches)press=el.animate([{scale:"1"},{scale:".95"}],{delay:250,duration:HOLD_LONG_MS-250,easing:"ease-in-out",fill:"forwards"});
   let tm=setTimeout(()=>{tm=0;off();holdAt=Date.now();buzz("hold");SFX.tap();fsEatClick();up();fire()},HOLD_LONG_MS);
   const far=(cx,cy)=>Math.hypot(cx-x,cy-y)>14;
@@ -1265,7 +1265,7 @@ function thView(id){const th=THEMES.find(t=>t.id===id);if(!th)return;const ps=th
     if(Math.abs(dx)<=6){rest();if(e.type==="pointerup")go(-1);return}
     if(Math.abs(dx)>60||(fast&&Math.abs(dx)>20))go(dx<0?-1:1);else rest()};
   box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
-  const close=()=>{m.classList.remove("on");setTimeout(()=>m.remove(),300)};m.addEventListener("click",e=>{if(e.target===m)close()});paint()}
+  const close=()=>{m.classList.remove("on");setTimeout(()=>m.remove(),500)};m.addEventListener("click",e=>{if(e.target===m)close()});paint()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-thv]");if(b){e.stopPropagation();thView(b.dataset.thv)}},true);
 /* the blind box: 100 G for something you don't have yet (a theme, or a cover style for the music player and Cover
    Flow), picked at random, shown on a scratch card. The cover styles can only be had this way */
@@ -1370,18 +1370,18 @@ function dimShot(){const P=IN_APP&&window.Capacitor&&window.Capacitor.Plugins.Bg
       let el=document.getElementById("dimShot");if(!el){el=document.createElement("div");el.id="dimShot";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
       el.style.backgroundImage="url("+url+")";el.style.backgroundSize=W0+"px "+H0+"px";
       /* it fades in over the sharp page, and only then is the page itself put away */
-      de.classList.add("presnap");const a=el.animate([{opacity:0},{opacity:1}],{duration:Motion.calm()?1:160,easing:"ease-out"});a.onfinish=()=>{if(n!==DIM_N)return;de.classList.remove("presnap");de.classList.add("snap")}};im.src=url}).catch(bad)}
+      de.classList.add("presnap");const a=el.animate([{opacity:0},{opacity:1}],{duration:Motion.calm()?1:500,easing:"ease-out"});a.onfinish=()=>{if(n!==DIM_N)return;de.classList.remove("presnap");de.classList.add("snap")}};im.src=url}).catch(bad)}
 /* closing: the page is there again at once, sharp, and the blurred picture over it fades away */
 function dimShotOff(){const n=++DIM_N,de=document.documentElement,el=document.getElementById("dimShot"),on=el&&(de.classList.contains("snap")||de.classList.contains("presnap"));
   const o=on?+getComputedStyle(el).opacity:0,end=()=>{if(n!==DIM_N)return;de.classList.remove("unsnap","shot");if(el)el.style.backgroundImage=""};
   if(on)de.classList.add("unsnap");de.classList.remove("snap","presnap");if(!on||Motion.calm()||!el.animate){end();return}
-  el.getAnimations().forEach(a=>a.cancel());const a=el.animate([{opacity:o},{opacity:0}],{duration:200,easing:"ease-out",fill:"both"});a.onfinish=()=>{end();a.cancel()}}
+  el.getAnimations().forEach(a=>a.cancel());const a=el.animate([{opacity:o},{opacity:0}],{duration:500,easing:"ease-out",fill:"both"});a.onfinish=()=>{end();a.cancel()}}
 if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim);const go=()=>{mo.observe(document.body,{childList:true});const sh=document.getElementById("sheet");if(sh)mo.observe(sh,{attributes:true,attributeFilter:["class"]});sheetDim()};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 /* a panel opening rises with a soft note; going one level in (a different title) slides in from the right, going back
    (SHEET_BACK, set by closeSheet) from the left, with the letter-box notes; a panel redrawn in place doesn't move */
 let SHEET_BACK=0;
 function sheetSlide(dir){const b=$("#sheetBody");SFX[dir>0?"open":"back"]();
-  if(Motion.calm())Motion.fade(b);else b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"})}
+  if(Motion.calm())Motion.fade(b);else b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* page: a full page of Settings (js/pages.js) instead of a drawer; drawn again while it shows, it stays where it was scrolled to */
 function openSheet(html,page){if(!page&&PG.on)pgReset();const sh=$("#sheet"),b=$("#sheetBody");
   if(page){const y=!PG.next&&pgEl()===sh?b.scrollTop:0;SHEET_UP=null;sh.classList.add("pg");b.innerHTML=html;pgHead(true);sh.classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null;b.scrollTop=y;pgShow(sh);return}
@@ -1405,7 +1405,7 @@ function closeSheet(hard){const sh=$("#sheet");if(PG.on){if(hard)pgReset();else 
     sw.d=Math.max(0,dx);sw.b.style.transform="translateX("+sw.d+"px)";sw.b.style.opacity=String(1-Math.min(sw.d/400,.5))},{passive:true});
   const end=()=>{if(!sw)return;const s=sw;sw=null;if(!s.on)return;s.b.style.transform=s.b.style.opacity="";fsEatClick();
     if(s.d>80&&SHEET_UP){closeSheet();return}
-    if(!RM())s.b.animate([{transform:"translateX("+s.d+"px)"},{transform:"none"}],{duration:220,easing:"cubic-bezier(.22,1,.36,1)"})};
+    if(!RM())s.b.animate([{transform:"translateX("+s.d+"px)"},{transform:"none"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})};
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
 /* an i (or "the grounds") opens its words: they grow in, never jump, with a light click */
 function infoFlip(btn,box){if(!btn||!box)return;const o=box.hidden;growBox(box,()=>{box.hidden=!o});btn.setAttribute("aria-expanded",String(o));SFX.tap()}
@@ -1414,28 +1414,28 @@ if(typeof MutationObserver==="function"){const mk=n=>n.nodeType===1&&n.classList
   const mo=new MutationObserver(rs=>{let up=0,dn=0;rs.forEach(r=>{r.addedNodes.forEach(n=>{if(mk(n))up=1});r.removedNodes.forEach(n=>{if(mk(n))dn=1})});
     if(up)SFX.up();else if(dn)SFX.down()});
   const go=()=>mo.observe(document.body,{childList:true});if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
-/* change what a box holds (or whether it shows) and let its height follow in 0.28 s instead of jumping */
+/* change what a box holds (or whether it shows) and let its height follow in half a second instead of jumping */
 function growBox(box,fn){const P=box.closest(".mask .sheet,#sheet .panel");
   /* in a panel the panel itself follows (smoothPanel): the box only fades in */
-  if(P&&P._smooth&&!P.closest(".pg")){const was=box.hidden;fn();if(was&&!box.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)box.animate([{opacity:0},{opacity:1}],{duration:260,easing:"ease-out"});return}
+  if(P&&P._smooth&&!P.closest(".pg")){const was=box.hidden;fn();if(was&&!box.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)box.animate([{opacity:0},{opacity:1}],{duration:500,easing:"ease-out"});return}
   const h0=box.hidden?0:box.offsetHeight;fn();const shut=box.hidden;box.hidden=false;const h1=shut?0:box.offsetHeight;
   if(Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches){box.hidden=shut;return}
   const mt=parseFloat(getComputedStyle(box).marginTop)||0;
-  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:340,easing:Motion.CURVE});
+  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:500,easing:Motion.CURVE});
   a.onfinish=a.oncancel=()=>{box.style.overflow="";box.hidden=shut}}
-/* a box whose content was just replaced (h0: its height before): its height follows from there in 0.28 s, and what's under it moves along */
+/* a box whose content was just replaced (h0: its height before): its height follows from there in half a second, and what's under it moves along */
 function growFrom(el,h0){const h1=el.offsetHeight;if(!h0||Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   /* clipped at the bottom only, so a card stack's peeking cards and shadows at the sides stay */
-  el.style.clipPath="inset(-60px -60px -8px -60px)";const a=el.animate([{height:h0+"px"},{height:h1+"px"}],{duration:340,easing:Motion.CURVE});a.onfinish=a.oncancel=()=>{el.style.clipPath=""}}
+  el.style.clipPath="inset(-60px -60px -8px -60px)";const a=el.animate([{height:h0+"px"},{height:h1+"px"}],{duration:500,easing:Motion.CURVE});a.onfinish=a.oncancel=()=>{el.style.clipPath=""}}
 /* panels never jump: whenever what's in one changes its height (a row opens, a list arrives, another panel takes its
-   place), its height follows in 0.26 s; panels sit on the bottom, so everything in them moves together. Both kinds: the
+   place), its height follows in half a second; panels sit on the bottom, so everything in them moves together. Both kinds: the
    app's sheet (#sheet .panel, not while it slides in) and every settings panel (.mask .sheet, js/p1settings.js) */
 function smoothPanel(P,live){if(!P||P._smooth||typeof MutationObserver!=="function")return;P._smooth=1;
   const rm=matchMedia("(prefers-reduced-motion: reduce)");let last=P._h=P.getBoundingClientRect().height,anim=null;
   const h=()=>P.getBoundingClientRect().height;
   new MutationObserver(()=>{const from=anim?h():last;if(anim){anim.cancel();anim=null}const to=h();last=P._h=to;
     if(!live()||rm.matches||!from||Math.abs(to-from)<2)return;
-    const a=anim=P.animate([{height:from+"px"},{height:to+"px"}],{duration:340,easing:Motion.CURVE});a.onfinish=()=>{if(anim===a)anim=null}})
+    const a=anim=P.animate([{height:from+"px"},{height:to+"px"}],{duration:500,easing:Motion.CURVE});a.onfinish=()=>{if(anim===a)anim=null}})
     .observe(P,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class","open"]});
   if(typeof ResizeObserver==="function")new ResizeObserver(()=>{if(!anim)last=P._h=h()}).observe(P)}
 (function(){const P=document.querySelector("#sheet .panel");if(!P)return;const SH=P.parentNode;let upAt=0;
@@ -1618,7 +1618,7 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
    page slides across the screen. main moves, on the phone's compositor */
 const pageMain=document.querySelector("main");
 function pageStep(dir){if(!dir||!pageMain.animate)return;pageMain.getAnimations().forEach(a=>a.cancel());if(Motion.calm()){Motion.fade(pageMain);return}
-  pageMain.animate([{transform:"translate3d("+dir*40+"px,0,0)",opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"})}
+  pageMain.animate([{transform:"translate3d("+dir*40+"px,0,0)",opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* the dock's highlight runs on springs, one for each of its two edges (like tg-music's liquid pill): the edge in front
    is stiff and arrives first, the one behind is soft and catches up, so on the move the highlight stretches into a drop
    and gathers back as it lands (taller when squeezed, flatter when stretched). In the liquid-glass theme (html.lqt,
@@ -1756,7 +1756,7 @@ function dockCancel(){const o=JSON.parse(dockEd.snap||"null");if(o)state.setting
 function dockEdClick(e){if(dockEd.moved){dockEd.moved=false;return}
   if(e.target.closest(".dk-done")){SFX.tap();dockEdit(false);return}
   const k=e.target.closest(".dk-b"),b=k&&k.closest("[data-v]");if(!b)return;const c=dockCfg(),v=b.dataset.v,i=c.off.indexOf(v);
-  if(i>=0)c.off.splice(i,1);else if(c.off.length>=2){buzz("no");b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:240});return}
+  if(i>=0)c.off.splice(i,1);else if(c.off.length>=2){buzz("no");b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:500});return}
   else c.off.push(v);SFX.tap();dockSave(c);dockApply()}
 (()=>{const d=document.querySelector(".dock");let g=null;
   d.addEventListener("contextmenu",e=>e.preventDefault());
@@ -1768,7 +1768,7 @@ function dockEdClick(e){if(dockEd.moved){dockEd.moved=false;return}
       nb=dx>0?all[i+1]:all[i-1];
     if(nb){const c=nb.offsetLeft+nb.offsetWidth/2;if(dx>0?mid>c:mid<c){const r0=new Map(all.map(x=>[x,x.getBoundingClientRect()]));
       d.insertBefore(g.b,dx>0?nb.nextSibling:nb);const a=r0.get(g.b),nr=g.b.getBoundingClientRect();g.x0+=nr.left-a.left;dx=e.clientX-g.x0;buzz("step");
-      all.forEach(x=>{if(x===g.b)return;const p=r0.get(x),k=p.left-x.getBoundingClientRect().left;if(k)x.animate([{transform:"translateX("+k+"px)"},{transform:"none"}],{duration:260,easing:Motion.CURVE})})}}
+      all.forEach(x=>{if(x===g.b)return;const p=r0.get(x),k=p.left-x.getBoundingClientRect().left;if(k)x.animate([{transform:"translateX("+k+"px)"},{transform:"none"}],{duration:500,easing:Motion.CURVE})})}}
     g.b.style.transform="translateX("+dx+"px) scale(1.08)"});
   const end=e=>{if(!g||e.pointerId!==g.id)return;const o=g;g=null;if(!o.on)return;o.b.classList.remove("drag");o.b.style.transform="";dockEd.moved=true;setTimeout(()=>{dockEd.moved=false},350);
     const c=dockCfg();c.order=[...d.querySelectorAll("[data-v]")].map(x=>x.dataset.v);dockSave(c)};
@@ -1832,7 +1832,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
-  else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;const w=c.querySelector(".exwrap>div"),h0=w?w.offsetHeight:0;c.classList.toggle("open",heroOpen);if(w&&!Motion.calm()){const h1=w.offsetHeight;if(h1!==h0)w.animate([{minHeight:"0px",maxHeight:h0+"px"},{minHeight:"0px",maxHeight:h1+"px"}],{duration:380,easing:Motion.CURVE})}const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
+  else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;const w=c.querySelector(".exwrap>div"),h0=w?w.offsetHeight:0;c.classList.toggle("open",heroOpen);if(w&&!Motion.calm()){const h1=w.offsetHeight;if(h1!==h0)w.animate([{minHeight:"0px",maxHeight:h0+"px"},{minHeight:"0px",maxHeight:h1+"px"}],{duration:500,easing:Motion.CURVE})}const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
   else if(a==="pshare"){SFX.tap();waitKey(b,()=>sharePanel())}
   else if(a==="cshare"){SFX.tap();const c=b.closest(".goalcard");if(c)waitKey(b,()=>sharePanel(c,T("目标","Goals")))}
   else if(a==="theory"){infoFlip(b,document.querySelector("#sheet .theory"))}

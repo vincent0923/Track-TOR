@@ -13,7 +13,7 @@ const Motion = (function(){
     if(out) w = Math.max(w, Math.min(n, 60)); n = Math.max(-w, Math.min(w, n));
     const x = t => 1 - Math.exp(-w * t) * (1 + (w - n) * t);
     let T = .12; while(T < .9 && 1 - x(T) > .002) T += .01;
-    if(!lin) return { duration: Math.round(Math.min(T, .5) * 1000), easing: CURVE };
+    if(!lin) return { duration: 500, easing: CURVE };
     const p = []; for(let i = 0; i <= 40; i++) p.push(i === 40 ? 1 : +x(T * i / 40).toFixed(4));
     return { duration: Math.round(T * 1000), easing: "linear(" + p.join(",") + ")" };
   }
@@ -28,15 +28,15 @@ const Motion = (function(){
     start(p, at){ x = p; t = at; v = 0; }, move(p, at){ const d = at - t; if(d > 0){ v = .6 * (p - x) / d + .4 * v; x = p; t = at; } }, end: at => at - t > 90 ? 0 : v }; }
 
   /* ---------- panels from the bottom: #sheet and every .mask ---------- */
-  /* they come and go short and quick: a small step up while they appear, a small sink while they fade. Nothing large
+  /* they come and go in half a second, like everything that appears, goes or moves by itself (docs/DESIGN.md): a small step up while they appear, a small sink while they fade. Nothing large
      travels across the screen, so there is nothing to see stepping, whatever rate the phone draws at */
-  const GONE = 160, SINK = 56;
+  const GONE = 500, SINK = 56;
   /* the shade behind a panel follows the finger: its fade, held at a point */
   function shade(host, p){ if(!host || !host.animate) return; let a = host._sh;
     if(!a){ try{ a = host._sh = host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, fill: "both", pseudoElement: "::before" }); a.pause(); }catch(e){ return; } }
     a.currentTime = Math.max(0, Math.min(1, p)) * 999; }
   function shadeTo(host, to){ const s = host._sh; host._sh = null; if(!host.animate) return; const p = s ? s.currentTime / 999 : to ? 0 : 1; if(s) s.cancel();
-    try{ return host.animate([{ opacity: 1 - p }, { opacity: 1 - to }], { duration: to ? GONE + 40 : GONE, easing: "ease-out", fill: "both", pseudoElement: "::before" }); }catch(e){} }
+    try{ return host.animate([{ opacity: 1 - p }, { opacity: 1 - to }], { duration: GONE, easing: "ease-out", fill: "both", pseudoElement: "::before" }); }catch(e){} }
   /* sinks a little from y (further when thrown) and fades; then done */
   function leave(host, pnl, y, v, done){ const sh = shadeTo(host, 1);
     const end = () => { done(); if(sh) sh.cancel(); }; if(!pnl.animate){ end(); return null; }
@@ -52,7 +52,7 @@ const Motion = (function(){
     let a = null; a = leave(sh, pnl, g.y, g.v, () => { if(!a || pnl._out !== a) return; pnl._out = null; pnl.style.visibility = ""; void pnl.offsetWidth; pnl.style.transition = ""; a.cancel(); });
     pnl._out = a; if(!a) pnl.style.visibility = pnl.style.transition = ""; }
   /* opened again before it was gone: up from where it is */
-  function sheetIn(sh, pnl){ const a = pnl._out; if(!a) return; const y = where(pnl), o = getComputedStyle(pnl).opacity; pnl._out = null; a.cancel(); pnl.style.visibility = ""; pnl.style.transition = "none"; void pnl.offsetWidth; pnl.animate([{ opacity: o }, { opacity: 1 }], { duration: 120 }); rise(sh, pnl, y, 0); setTimeout(() => { pnl.style.transition = ""; }, 50); }
+  function sheetIn(sh, pnl){ const a = pnl._out; if(!a) return; const y = where(pnl), o = getComputedStyle(pnl).opacity; pnl._out = null; a.cancel(); pnl.style.visibility = ""; pnl.style.transition = "none"; void pnl.offsetWidth; pnl.animate([{ opacity: o }, { opacity: 1 }], { duration: GONE }); rise(sh, pnl, y, 0); setTimeout(() => { pnl.style.transition = ""; }, 50); }
 
   /* the separate panels are simply taken out of the page (m.remove()) by the code that made them: a still copy slides away
      in their place. A panel that takes another's place doesn't rise again: its height follows from the last one's */
@@ -66,14 +66,14 @@ const Motion = (function(){
       rs.forEach(r => { r.removedNodes.forEach(n => { if(mask(n) && !n.isConnected) gone.push(n); }); r.addedNodes.forEach(n => { if(mask(n) && n.isConnected) come.push(n); }); });
       if(!gone.length || calm() && come.length) return;
       if(come.length){ const n = come[come.length - 1], s = n.querySelector(":scope>.sheet"), h0 = gone[0].querySelector(":scope>.sheet")._h, h1 = s.offsetHeight; n.classList.add("swap");
-        if(h0 && Math.abs(h1 - h0) > 2) s.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: 340, easing: CURVE }); return; }
+        if(h0 && Math.abs(h1 - h0) > 2) s.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: GONE, easing: CURVE }); return; }
       ghost(gone[gone.length - 1]); }).observe(document.body, { childList: true }); }
   if(typeof MutationObserver === "function"){ if(document.body) watch(); else document.addEventListener("DOMContentLoaded", watch); }
 
   /* a key's icon that has become another one: it comes up out of a fade instead of being there at once */
-  function icon(el){ if(el && el.animate) el.animate(calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 160, easing: "ease-out" }); }
+  function icon(el){ if(el && el.animate) el.animate(calm() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: GONE, easing: "ease-out" }); }
   /* what stands in for something that would have moved: a fade, for whoever asked for less motion */
-  function fade(el){ if(el && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); }
+  function fade(el){ if(el && el.animate) el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: GONE, easing: "ease-out" }); }
 
   return { CURVE, icon, fade, ease, run, speed, shade, rise, sheetOut, sheetIn, calm };
 })();

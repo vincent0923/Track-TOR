@@ -177,7 +177,7 @@ function chipMenu(ch,keys,pick,noLift){const r=ch.getBoundingClientRect(),m=docu
   m.innerHTML='<div class="smenu'+(up?" up":"")+'" role="menu" style="left:'+x+'px;'+(up?'bottom:'+(innerHeight-r.top+8):'top:'+(r.bottom+8))+'px;transform-origin:'+(r.left+r.width/2-x)+'px '+(up?'100%':'0')+'">'
     +keys.map(k=>'<button role="menuitem" data-sm="'+k[0]+'"'+(k[3]?' class="bad"':'')+' aria-label="'+k[2]+'">'+k[1]+'</button>').join('')+'</div>';
   if(!noLift)m.appendChild(lift);document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
-  const close=()=>{m.classList.remove("on");m.classList.add("off");setTimeout(()=>m.remove(),220)};
+  const close=()=>{m.classList.remove("on");m.classList.add("off");setTimeout(()=>m.remove(),500)};
   m.addEventListener("click",e=>{const b=e.target.closest("[data-sm]");close();if(b)pick(b.dataset.sm)})}
 function setMenu(ch,i){chipMenu(ch,[["reset",ICON.reset,T('重设这组','Reset set')],["drop",ICON.trash,T('删掉这组','Drop set'),1]],sm=>{if(!run)return;
     if(sm==="drop"){dropRunSet(i);return}
@@ -231,7 +231,7 @@ function setsHold(){document.querySelectorAll(".fs-track i[data-i]").forEach(ch=
    being done comes back; nothing is undone (a hold opens the set's menu to reset or drop it) */
 let peekT=0;
 function peekSet(i,b){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.ex][i];if(!x||!x.d)return;SFX.tap();
-  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;if(b&&!RM)b.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:300,easing:"cubic-bezier(.22,1,.36,1)"});
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;if(b&&!RM)b.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"});
   const v=document.getElementById("fVal");if(!v)return;if(v._v==null)v._v=v.textContent;clearTimeout(peekT);
   v.textContent=x.v;v.style.color="var(--muted)";v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop");
   peekT=setTimeout(()=>{if(!v.isConnected)return;v.textContent=v._v;v._v=null;v.style.color="";v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop")},1600)}

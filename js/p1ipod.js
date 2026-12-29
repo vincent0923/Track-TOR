@@ -59,11 +59,11 @@ function ipSnap(){const a=$(".ip-art"),m=$(".ip-np .cf-mini .mc:last-of-type");i
   return {a:a.getBoundingClientRect(),bg:a.style.backgroundImage,plain:a.classList.contains("plain"),m:m?m.getBoundingClientRect():null}}
 function ipSwapFx(S){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const mv=$(".ip-artm"),art=$(".ip-art"),mini=$(".ip-np .cf-mini"),mc=mini&&mini.querySelector(".mc:last-of-type"),info=$(".ip-info");if(!mv||!art)return;
-  const E="cubic-bezier(.22,1,.36,1)",D=460,r=art.getBoundingClientRect();
+  const E="cubic-bezier(.22,1,.36,1)",D=500,r=art.getBoundingClientRect();
   /* the new big cover starts where the small one was */
   if(S.m){const k=S.m.width/r.width;mv.animate([{transform:"translate("+(S.m.left-r.left)+"px,"+(S.m.top-r.top)+"px) scale("+k+")",opacity:.6},{transform:"none",opacity:1}],{duration:D,easing:E})}
   else mv.animate([{transform:"scale(.6)",opacity:0},{transform:"none",opacity:1}],{duration:D,easing:E});
-  if(info)info.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:D*.8,delay:D*.2,easing:E,fill:"backwards"});
+  if(info)info.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:D,delay:D*.2,easing:E,fill:"backwards"});
   /* the old big cover, copied, flies into the small stack, which waits empty until it lands */
   const g=document.createElement("i");g.className="ip-ghost"+(S.plain?" plain":"");g.style.cssText="left:"+S.a.left+"px;top:"+S.a.top+"px;width:"+S.a.width+"px;height:"+S.a.height+"px;"+(S.bg?"background-image:"+S.bg:"");
   document.body.appendChild(g);
@@ -125,7 +125,7 @@ function ipPress(k){if(!run||run.finished)return;
    full, the set is done and the check goes. Let go sooner and it fades. On the feel step it's a plain press */
 const IP_HOLD=HOLD_MS;
 function ipHoldBind(b){let h=null;
-  const stop=()=>{if(!h)return;clearTimeout(h.tm);const c=h.el;h=null;if(c){c.classList.remove("on");c.classList.add("bye");setTimeout(()=>c.remove(),250)}};
+  const stop=()=>{if(!h)return;clearTimeout(h.tm);const c=h.el;h=null;if(c){c.classList.remove("on");c.classList.add("bye");setTimeout(()=>c.remove(),500)}};
   b.addEventListener("pointerdown",e=>{if(!run||run.finished)return;e.preventDefault();
     if(run.askFeel!=null||curSet()<0){ipPress("ok");return}
     stop();const scr=$(".ip-scr"),cur=$(".ip-scr .fs-track i.cur");let el=null;

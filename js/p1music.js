@@ -312,10 +312,10 @@ function spPaint(){spGroove();spOwn();if(typeof lampSync==="function")lampSync()
       spOpen()});
     /* free radio: hold the next button to change channel; a see-through fill sweeps across the cover from the left,
        and when it covers it the channel changes; let go before that and it's an ordinary skip */
-    let hT=0;const hEnd=()=>{clearTimeout(hT);hT=0;const f=el.querySelector(".mp-hold>i");if(f){f.style.transition="transform .2s ease-out";f.style.transform="translateX(-101%)"}};
+    let hT=0;const hEnd=()=>{clearTimeout(hT);hT=0;const f=el.querySelector(".mp-hold>i");if(f){f.style.transition="transform .5s ease-out";f.style.transform="translateX(-101%)"}};
     el.addEventListener("pointerdown",e=>{const b=e.target.closest('[data-sp="next"]');if(!b||!SP.free)return;const f=el.querySelector(".mp-hold>i");if(!f)return;
       f.style.transition="none";f.style.transform="translateX(-101%)";void f.offsetWidth;f.style.transition="transform .5s linear";f.style.transform="translateX(0)";
-      hT=setTimeout(()=>{hT=0;SP.chHeld=holdAt=Date.now();buzz("hold");SFX.tap();spCmd("chnext");f.style.transition="opacity .3s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},320)},HOLD_MS)});
+      hT=setTimeout(()=>{hT=0;SP.chHeld=holdAt=Date.now();buzz("hold");SFX.tap();spCmd("chnext");f.style.transition="opacity .5s";f.style.opacity="0";setTimeout(()=>{f.style.transition="none";f.style.transform="translateX(-101%)";f.style.opacity=""},520)},HOLD_MS)});
     ["pointerup","pointercancel","pointerleave"].forEach(k=>el.addEventListener(k,()=>{if(hT)hEnd()}));
     /* a sideways swipe on the bar changes the song: right for the next, left for the previous (like turning a page forward) */
     let x0=null,y0=0,dx=0,ex=0;const sp=Motion.speed(),back=v=>{const x=ex;ex=0;el.style.transition="";el.style.translate="";if(!x||Motion.calm()||!el.animate)return;const m=Motion.ease(-x,v);el.animate([{translate:x+"px 0"},{translate:"0 0"}],m)};
@@ -543,9 +543,9 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
     gone.className="ls-gone";gone.style.cssText="position:absolute;left:"+(c0.left-box.left)+"px;top:"+(c0.top-box.top)+"px;width:"+c0.width+"px;margin:0";el.appendChild(gone);
     cur.textContent=a;nx.textContent=b;el.classList.remove("quiet");
     const r1=cur.getBoundingClientRect(),E=Motion.CURVE,sc=r0.height/(r1.height||1);
-    gone.animate([{transform:"none",opacity:1},{transform:"translateY(-70%) scale(.92)",opacity:0}],{duration:420,easing:E}).onfinish=()=>gone.remove();
-    cur.animate([{transform:"translate("+((r0.left+r0.width/2)-(r1.left+r1.width/2))+"px,"+(r0.top-r1.top)+"px) scale("+sc+")",opacity:.7},{transform:"none",opacity:1}],{duration:420,easing:E});
-    nx.animate([{transform:"translateY(60%)",opacity:0},{transform:"none",opacity:1}],{duration:420,delay:80,easing:E,fill:"backwards"})};
+    gone.animate([{transform:"none",opacity:1},{transform:"translateY(-70%) scale(.92)",opacity:0}],{duration:500,easing:E}).onfinish=()=>gone.remove();
+    cur.animate([{transform:"translate("+((r0.left+r0.width/2)-(r1.left+r1.width/2))+"px,"+(r0.top-r1.top)+"px) scale("+sc+")",opacity:.7},{transform:"none",opacity:1}],{duration:500,easing:E});
+    nx.animate([{transform:"translateY(60%)",opacity:0},{transform:"none",opacity:1}],{duration:500,delay:80,easing:E,fill:"backwards"})};
   if(!s.title||SP.demo){put("","",-3);return}
   lyrLoad(s,key);const r=LY.cache.get(key);
   /* still looking: three dots breathing, so the key doesn't look broken */
@@ -555,7 +555,7 @@ function lySubTick(){const el=LS_SUB.el;if(!el)return;if(document.hidden)return;
      "no lyrics found" for a moment, then nothing (again each time the lyrics are turned on, or the song changes) */
   if(!r||!r.lines.length){const k=r&&r.inst?-8:-5;if(LS_SUB.at===k&&LS_SUB.key===key)return;put("","",k);el.classList.remove("quiet");
     cur.innerHTML='<span class="ls-none" role="img" aria-label="'+(k===-8?T('纯音乐','Instrumental'):T('未找到歌词','No lyrics found'))+'">'+(k===-8?ICON.music:LY_ICON.replace('</svg>','<path d="M3 3l18 18"/></svg>')+'<b>'+T('未找到歌词','No lyrics found')+'</b>')+'</span>';
-    if(k===-5){clearTimeout(LS_SUB.nt);const c=cur;LS_SUB.nt=setTimeout(()=>{if(LS_SUB.at===-5&&c.isConnected){const a=c.animate([{opacity:1},{opacity:0}],{duration:300,fill:"forwards"});a.onfinish=()=>{if(LS_SUB.at===-5&&c.isConnected){c.innerHTML="";el.classList.add("quiet")}a.cancel()}}},2500)}
+    if(k===-5){clearTimeout(LS_SUB.nt);const c=cur;LS_SUB.nt=setTimeout(()=>{if(LS_SUB.at===-5&&c.isConnected){const a=c.animate([{opacity:1},{opacity:0}],{duration:500,fill:"forwards"});a.onfinish=()=>{if(LS_SUB.at===-5&&c.isConnected){c.innerHTML="";el.classList.add("quiet")}a.cancel()}}},2500)}
     return}
   if(!r.sync){const w=r.lines.find(l=>l.w)?.w||"";put(w,"",-6);return}
   const now=(spNow()||0)+300;let i=-1;for(let k=0;k<r.lines.length&&r.lines[k].t<=now;k++)i=k;
