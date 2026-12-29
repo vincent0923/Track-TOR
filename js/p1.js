@@ -258,7 +258,7 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
      when let go; only a real swipe (far enough, or a quick flick) turns it over. Whatever happens, a card is never
      left leaning: every way out of the gesture springs it back */
   const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lean=(c,deg)=>{if(RM()||c._flip)return;c.style.transition="transform .22s var(--ease)";c.style.transform="perspective(1100px) rotateY("+deg+"deg)";c._lean=1};
+  const lean=(c,deg)=>{if(RM()||c._flip)return;c.style.transition="transform .2s var(--ease)";c.style.transform="perspective(1100px) rotateY("+deg+"deg)";c._lean=1};
   const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .35s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},470)};
   addEventListener("touchstart",e=>{if(st)back(st.card);st=null;if(e.touches.length!==1||arrEdit||tileEdit)return;const t=e.target;
     if(t.closest(".goals4 .ring,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])")||(t.closest("button")&&!t.closest(".goals4")))return;
@@ -286,9 +286,9 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 let FLIP_DIR=1;
 function flipSwap(el,html,bind){if(!el||!el.isConnected)return;if(el._flip)return;el._flip=1;const D=FLIP_DIR,calm=Motion.calm();clearTimeout(el._rest);
   const swap=()=>{const k=document.createElement("div");k.innerHTML=html();const n=k.firstElementChild;if(!calm){n.style.transition="none";n.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)"}
-    el.replaceWith(n);if(bind)bind(n);if(calm){Motion.fade(n);return}void n.offsetWidth;n.style.transition="transform .5s var(--spring)";n.style.transform="";n._rest=setTimeout(()=>{n.style.transition="";n.style.transform=""},520)};
+    el.replaceWith(n);if(bind)bind(n);if(calm){Motion.fade(n);return}void n.offsetWidth;n.style.transition="transform .35s var(--spring)";n.style.transform="";n._rest=setTimeout(()=>{n.style.transition="";n.style.transform=""},520)};
   if(calm){swap();return}
-  el.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";el.style.transform="perspective(1100px) rotateY("+90*D+"deg)";setTimeout(swap,180)}
+  el.style.transition="transform .2s cubic-bezier(.3,.3,.8,.9)";el.style.transform="perspective(1100px) rotateY("+90*D+"deg)";setTimeout(swap,200)}
 const ICON_SLIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="10" height="15" rx=".5"/><path d="M12.5 4.5h3v15h-3" opacity=".6"/><path d="M15.5 4.5h3v15h-3" opacity=".38"/><path d="M18.5 4.5h3v15h-3" opacity=".2"/></svg>';
 function gestHtml(f,sl){return (f||sl)?'<span class="gst">'+(f?'<i class="gflip" title="'+T('点一下翻面','Tap to flip')+'">'+ICON_FLIP+'</i>':'')+(sl?'<i title="'+T('左右划','Swipe sideways')+'">'+ICON_SLIDE+'</i>':'')+'</span>':''}
 function heroCard(p,lock,cnt,at){const asks=!lock&&typeof engAsks==="function"?engAsks(p.kind).length:0,sets=setsOf(p.sid),tot=sets.reduce((a,x)=>a+x.length,0),dn=sets.reduce((a,x)=>a+x.filter(y=>y.d).length,0);
@@ -312,12 +312,12 @@ function freeHintHtml(){const f=typeof freePattern==="function"&&freePattern();i
 /* the hero is one stack: the next session of each kind, least recently trained first. No swiping: a tap on the head (or on the cards peeking
    below) flips the top card over to the next, round and round; dots show where you are. A session started but not
    finished is where the stack rests: flipped away from it, the stack turns back to it after 15 s without a touch. */
-let heroI=null;
+let heroI=null,heroD=null;/* the card shown, and the one shown by itself */
 function heroCurOf(deck){return deck.findIndex(d=>!d.lock&&setsOf(d.p.sid).some(a=>a.some(x=>x.d)))}
 function heroHtml(){const deck=heroDeck(),n=deck.length;
   if(!n)return '<section class="dark hero"><p class="eyebrow">'+T('训练','Training')+'</p><h2>'+T('全部完成','All done')+' 🎉</h2></section>';
   if(heroSid){const k=deck.findIndex(d=>d.p.sid===heroSid);if(k>=0)heroI=k;heroSid=null}
-  else if(heroI==null){const c=heroCurOf(deck);heroI=c>=0?c:0}
+  else if(heroI==null){const c=heroCurOf(deck);heroI=heroD=c>=0?c:0}
   heroI=((heroI%n)+n)%n;const x=deck[heroI];
   return fsWrap("hero",heroCard(x.p,x.lock,n,heroI),0)}
 function heroPaint(){const host=fsHost("hero");if(!host)return null;const k=document.createElement("div");k.innerHTML=heroHtml();const nh=k.firstElementChild;host.replaceWith(nh);
@@ -335,15 +335,17 @@ function pageHold(v){if(!v||scrollY<=0)return;const y=scrollY,D=document.documen
 function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs-top"),n=heroDeck().length;if(!sc||n<2)return;const F=heroFlip;
   if(F.out){F.to=to!=null?to:F.to+1;SFX.tap();return}
   const D=FLIP_DIR,calm=Motion.calm();clearTimeout(F.t);F.out=true;F.to=to!=null?to:heroI+1;sc._flip=1;SFX.tap();
-  if(!calm){sc.style.transition="transform .18s cubic-bezier(.3,.3,.8,.9)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)"}
+  if(!calm){sc.style.transition="transform .2s cubic-bezier(.3,.3,.8,.9)";sc.style.transform="perspective(1100px) rotateY("+90*D+"deg)"}
   const turn=()=>{F.out=false;heroI=F.to;const h0=host.offsetHeight;pageHold($("#v-train"));const nn=heroPaint();if(!nn)return;growFrom(nn.parentNode,h0);animateRings(nn);if(calm){Motion.fade(nn);return}
     nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";void nn.offsetWidth;
-    nn.style.transition="transform .5s var(--spring)";nn.style.transform="";F.t=setTimeout(()=>{nn.style.transition="";nn.style.transform=""},520)};
-  if(calm)turn();else setTimeout(turn,180);
+    nn.style.transition="transform .35s var(--spring)";nn.style.transform="";F.t=setTimeout(()=>{nn.style.transition="";nn.style.transform=""},520)};
+  if(calm)turn();else setTimeout(turn,200);
   }
 /* a card turned to another view stays there while the page is open; going to another page puts it back
    (the session being done, the usual number of days) */
-function viewsBack(){heroI=null;heroSid=null;gapR=GAP_DEF;Object.keys(cycN).forEach(k=>delete cycN[k]);VDV++}
+/* only when something was switched: drawing the pages anew on every change of page would show as a stutter */
+function viewsBack(){const c=Object.keys(cycN);if(heroI!=null&&heroI!==heroD||gapR!==GAP_DEF||c.length){gapR=GAP_DEF;c.forEach(k=>delete cycN[k]);VDV++}
+  if(VPRE.train!==VDV){heroI=null;heroSid=null}}
 /* a session left unfinished past the next 4 am after its first tick (so morning and evening of one day stay one
    session, a late night running past midnight isn't cut, and the next morning starts fresh) was never started:
    the sets done go to the extra practice of the day they were done (that day's finished session, or dayx), and the
