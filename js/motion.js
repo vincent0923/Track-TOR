@@ -4,7 +4,7 @@
    instead. Things that move by themselves use the curves in css/p1.css (:root): --ease-sheet for a panel, a page or a
    height, --ease for small fades and nudges, --spring for a key or a small thing popping. */
 const Motion = (function(){
-  const CURVE = "cubic-bezier(.32,.72,0,1)", calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MOVE = 350, CURVE = "cubic-bezier(.32,.72,0,1)", calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   let lin = false; try{ lin = CSS.supports("transition-timing-function", "linear(0,1)"); }catch(e){}
   /* dist: how far is left (px, signed); v: the finger's speed (px/ms, signed); out: it leaves the screen, so it may go as
      fast as it was thrown; resp: how quick the spring is (s). A critically damped spring from 0 to 1 */
@@ -13,7 +13,7 @@ const Motion = (function(){
     if(out) w = Math.max(w, Math.min(n, 60)); n = Math.max(-w, Math.min(w, n));
     const x = t => 1 - Math.exp(-w * t) * (1 + (w - n) * t);
     let T = .12; while(T < .9 && 1 - x(T) > .002) T += .01;
-    if(!lin) return { duration: 500, easing: CURVE };
+    if(!lin) return { duration: MOVE, easing: CURVE };
     const p = []; for(let i = 0; i <= 40; i++) p.push(i === 40 ? 1 : +x(T * i / 40).toFixed(4));
     return { duration: Math.round(T * 1000), easing: "linear(" + p.join(",") + ")" };
   }
@@ -28,9 +28,9 @@ const Motion = (function(){
     start(p, at){ x = p; t = at; v = 0; }, move(p, at){ const d = at - t; if(d > 0){ v = .6 * (p - x) / d + .4 * v; x = p; t = at; } }, end: at => at - t > 90 ? 0 : v }; }
 
   /* ---------- panels from the bottom: #sheet and every .mask ---------- */
-  /* they come and go in half a second, like everything that appears, goes or moves by itself (docs/DESIGN.md): a small step up while they appear, a small sink while they fade. Nothing large
+  /* they go in 0.2 s and come in 0.35 s, the two lengths every animation here has (docs/DESIGN.md): a small step up while they appear, a small sink while they fade. Nothing large
      travels across the screen, so there is nothing to see stepping, whatever rate the phone draws at */
-  const GONE = 500, SINK = 56;
+  const GONE = 200, SINK = 56;
   /* the shade behind a panel follows the finger: its fade, held at a point */
   function shade(host, p){ if(!host || !host.animate) return; let a = host._sh;
     if(!a){ try{ a = host._sh = host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1000, fill: "both", pseudoElement: "::before" }); a.pause(); }catch(e){ return; } }
@@ -66,7 +66,7 @@ const Motion = (function(){
       rs.forEach(r => { r.removedNodes.forEach(n => { if(mask(n) && !n.isConnected) gone.push(n); }); r.addedNodes.forEach(n => { if(mask(n) && n.isConnected) come.push(n); }); });
       if(!gone.length || calm() && come.length) return;
       if(come.length){ const n = come[come.length - 1], s = n.querySelector(":scope>.sheet"), h0 = gone[0].querySelector(":scope>.sheet")._h, h1 = s.offsetHeight; n.classList.add("swap");
-        if(h0 && Math.abs(h1 - h0) > 2) s.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: GONE, easing: CURVE }); return; }
+        if(h0 && Math.abs(h1 - h0) > 2) s.animate([{ height: h0 + "px" }, { height: h1 + "px" }], { duration: MOVE, easing: CURVE }); return; }
       ghost(gone[gone.length - 1]); }).observe(document.body, { childList: true }); }
   if(typeof MutationObserver === "function"){ if(document.body) watch(); else document.addEventListener("DOMContentLoaded", watch); }
 

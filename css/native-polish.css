@@ -1,8 +1,8 @@
 /* GC native-app feel polish (Capacitor Android + PWA) — standalone zero-conflict layer */
 
 /* P0-1: eliminate layout/all transitions & tighten tactile tap feedback */
-.f-sets i{transition:transform .5s var(--ease),background-color .5s var(--ease),color .5s var(--ease),opacity .5s var(--ease)}
-.toast{transition:transform .5s var(--spring),opacity .5s var(--ease)}
+.f-sets i{transition:transform .2s var(--ease),background-color .2s var(--ease),color .2s var(--ease),opacity .2s var(--ease)}
+.toast{transition:transform .35s var(--spring),opacity .2s var(--ease)}
 .circ{--circ-move:transform .12s var(--ease),opacity .12s var(--ease)}.mini{--mini-move:transform .12s var(--ease),opacity .12s var(--ease)}.btn{--btn-move:transform .12s var(--ease),opacity .12s var(--ease)}
 
 /* P0-2: expand small icon hit targets to 46-48px without altering visual size */

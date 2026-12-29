@@ -43,7 +43,7 @@
 :root[data-theme="tm4"]{font-synthesis-weight:none;--disp:"Doto","bG Pixel SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
 :root[data-theme="tm4"] h1,:root[data-theme="tm4"] .hero h2,:root[data-theme="tm4"] .big,:root[data-theme="tm4"] .tile .tv,:root[data-theme="tm4"] .f-num b,:root[data-theme="tm4"] .stats b,:root[data-theme="tm4"] .sh-h h3{font-weight:900;letter-spacing:.02em}
 :root[data-theme="tm4"] .big,:root[data-theme="tm4"] .tile .tv,:root[data-theme="tm4"] .f-num b,:root[data-theme="tm4"] .stats b{color:#fff;text-shadow:0 0 6px color-mix(in srgb,var(--lamp) 85%,transparent),0 0 16px color-mix(in srgb,var(--lamp) 50%,transparent)}
-:root[data-theme="tm4"] .f-num b{font-size:96px}
+:root[data-theme="tm4"] .f-num b{font-size:calc(96px*var(--tl,1))}
 :root[data-theme="tm4"] .opt .sw{width:56px;height:30px;border-radius:8px;background:linear-gradient(#0000 12px,#061529 12px,#061529 18px,#0000 18px);box-shadow:none}
 :root[data-theme="tm4"] .opt .sw::after{top:0;left:4px;width:16px;height:30px;border-radius:999px;background:linear-gradient(165deg,#4B97E8 0%,#2665AD 58%,#17447A 100%);box-shadow:-3px 6px 8px rgba(4,14,30,.8),0 2px 0 #0F3460,inset 1px 1.5px 1px rgba(255,255,255,.58)}
 :root[data-theme="tm4"] .opt[aria-checked="true"] .sw{background:linear-gradient(#0000 12px,#B1E1F7 12px,#B1E1F7 18px,#0000 18px);filter:drop-shadow(0 0 4px var(--lamp))}

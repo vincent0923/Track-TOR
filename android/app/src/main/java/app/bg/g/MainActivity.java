@@ -93,11 +93,12 @@ public class MainActivity extends BridgeActivity {
         lp.preferredRefreshRate = best.getRefreshRate();
         getWindow().setAttributes(lp);
     }
-    /* the page's text follows the phone's font size, up to 130%: past that the big numbers (the focus page's count, a
-       chart's head) no longer fit a phone screen. tools/devices.mjs checks every page at 130% */
+    /* the page's text follows the phone's font size, up to twice: the page is told by how much (BgNativePlugin.cut) and lets
+       its big figures grow less (js/early.js textBig). tools/devices.mjs checks every page at 130% and 200% */
+    static float tz = 1f;
     private void textZoom() {
-        float f = getResources().getConfiguration().fontScale;
-        getBridge().getWebView().getSettings().setTextZoom(Math.round(Math.max(0.85f, Math.min(f, 1.3f)) * 100));
+        tz = Math.max(0.85f, Math.min(getResources().getConfiguration().fontScale, 2f));
+        getBridge().getWebView().getSettings().setTextZoom(Math.round(tz * 100));
     }
     @Override
     public void onResume() {

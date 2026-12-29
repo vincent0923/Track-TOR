@@ -90,7 +90,7 @@
     ready(neu).then(painted).then(() => {
       if(st.out !== old){ hold.cancel(); return; }
       if(calm){
-        neu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: "ease-in-out", fill: "backwards" }).onfinish = done;
+        neu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-in-out", fill: "backwards" }).onfinish = done;
       }else{
         /* a carousel: the old one slides out to one side and the new one slides in from the other, starting and ending gently */
         const t = { duration: SLIDE_MS, easing: "cubic-bezier(.45,.05,.15,1)" };

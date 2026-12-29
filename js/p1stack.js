@@ -20,7 +20,7 @@ const FS_EDGE=24;function fsEdge(card,y){const r=card.getBoundingClientRect();re
 function fsBind(id,o){FS[id]=o;const host=fsHost(id);if(!host)return;const top=host.firstElementChild;top.classList.add("fs-top");
   let x0=null,y0=0,dx=0,eff=0,lock=null,under=null,udir=0;const sp=Motion.speed();
   const back=v=>{const x=eff;eff=0;top.style.transform="";if(x)Motion.run(top,x,0,{at:FS_AT,v});void top.offsetWidth;top.style.transition=""};
-  const drop=()=>{if(under){const u=under;u.classList.remove("clear");setTimeout(()=>u.remove(),500)}under=null;udir=0};
+  const drop=()=>{if(under){const u=under;u.classList.remove("clear");setTimeout(()=>u.remove(),350)}under=null;udir=0};
   /* a second finger, or the system taking the touch, lets the card go back */
   const letGo=()=>{host.classList.remove("fs-touch");if(x0==null)return;x0=null;back(0);drop()};
   top.addEventListener("touchstart",e=>{if(e.touches.length>1){letGo();return}if(fsEdge(top,e.touches[0].clientY)){x0=null;return}host.classList.add("fs-touch");x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=eff=0;lock=null;top.style.transition="none";sp.start(x0,e.timeStamp)},{passive:true});
@@ -39,7 +39,7 @@ function fsFly(id,dir,top,under,x,v){const o=FS[id];if(typeof SFX!=="undefined")
   top.style.transform="";Motion.run(top,x||0,dir*top.offsetWidth*1.25,{at:FS_AT,v,out:1,resp:.4,stay:1});void top.offsetWidth;top.style.transition="";top.classList.add("fs-fly");
   requestAnimationFrame(()=>under.classList.add("clear"));
   dispatchEvent(new Event("fs-swipe"));
-  setTimeout(()=>{o.commit(dir);fsRender(id)},500)}
+  setTimeout(()=>{o.commit(dir);fsRender(id)},350)}
 /* the same move without a finger (tapping the edges below, or a button) */
 function fsGo(id,dir){const o=FS[id],host=fsHost(id);if(!o||!host)return false;const h=o.get(dir);if(!h)return false;
   fsFly(id,dir,host.firstElementChild,fsUnder(host,h));return true}

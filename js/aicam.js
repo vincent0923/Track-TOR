@@ -169,7 +169,7 @@ function aiCard(j,items,err,swapped){const old=document.querySelector(".aicard")
     +(err?(say[2]==="key"?'<button class="mini" data-ack aria-label="'+T("打开 AI 设置","Open AI settings")+'">'+AI_IC.key+'</button>':'<button class="mini" data-acr aria-label="'+T("现在再试","Try now")+'">'+ICON.reset+'</button>')
       +'<button class="mini" data-acx data-hold aria-label="'+T("不要这张照片了（长按）","Drop this photo (hold)")+'">'+ICON.trash+'</button>':'');
   document.body.appendChild(c);requestAnimationFrame(()=>c.classList.add("on"));
-  const bye=()=>{c.classList.remove("on");setTimeout(()=>c.remove(),500)};let tm=!err||say[2]==="retry"?setTimeout(bye,err?6000:7000):0;
+  const bye=()=>{c.classList.remove("on");setTimeout(()=>c.remove(),400)};let tm=!err||say[2]==="retry"?setTimeout(bye,err?6000:7000):0;
   c.addEventListener("click",e=>{const r=e.target.closest("[data-acr]"),x=e.target.closest("[data-acx]"),k=e.target.closest("[data-ack]");clearTimeout(tm);
     if(r){bye();aiRunJob(j);return}if(x){aiJobPut(Object.assign(j,{keep:false}));bye();return}if(k){bye();aiPanel();return}
     bye();if(items&&items.length&&typeof openDietEntryModal==="function"&&!document.querySelector("body>.mask"))openDietEntryModal(j.date)})}

@@ -41,7 +41,7 @@ try{const A=window.Capacitor.Plugins.App;A.addListener("backButton",()=>{
   if(typeof iconPop==="function")iconPop(LEAVE_SVG,1000,"leave")})}catch(e){}
 /* full screen as it was left (Settings › Look) */
 /* in full screen the page runs up to the top edge; its content keeps clear of the camera cut-out (MainActivity) */
-function cutSync(){try{const P=window.Capacitor.Plugins.BgNative;if(P&&P.cut)P.cut().then(r=>document.documentElement.style.setProperty("--cut-top",((r&&+r.top)||0)+"px")).catch(()=>{})}catch(e){}}
+function cutSync(){try{const P=window.Capacitor.Plugins.BgNative;if(P&&P.cut)P.cut().then(r=>{document.documentElement.style.setProperty("--cut-top",((r&&+r.top)||0)+"px");if(r&&r.tz){localStorage.setItem("tracktor-tz",r.tz);textBig(r.tz)}}).catch(()=>{})}catch(e){}}
 addEventListener("resize",()=>{cutSync();setTimeout(cutSync,400)});
 addEventListener("load",()=>{if(typeof fullApply==="function")fullApply();setTimeout(cutSync,300)});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof fullApply==="function"&&fullOn())fullApply()});

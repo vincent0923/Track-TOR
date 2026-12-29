@@ -90,8 +90,8 @@ function movePick(exclude,pick,title,have,cur,renamed){title=title||T('加一个
     const mo=e.target.closest("[data-part]");if(mo){const p=mo.dataset.part,y=mo.getBoundingClientRect().top;open=open===p?"":p;paint();
       /* the group above folds away: the heading tapped stays under the finger */
       list.scrollTop+=list.querySelector('[data-part="'+p+'"]').getBoundingClientRect().top-y;SFX.tap();return}
-    const dl=e.target.closest("[data-del]");if(dl){const id=dl.dataset.del,g=state.settings;g.mvgone=mvGone().concat([id]);const i=all.findIndex(c=>c[0]===id);if(i>=0)all.splice(i,1);
-      if(typeof lsSave==="function")lsSave();if(typeof SFX!=="undefined")SFX.tap();paint();return}
+    const dl=e.target.closest("[data-del]");if(dl){const id=dl.dataset.del,g=state.settings,i=all.findIndex(c=>c[0]===id),c=all[i];
+      undoable(T("删掉了「"+(c?c[1]:"")+"」","Deleted "+(c?c[2]||c[1]:"")),[[g,"mvgone"]],()=>{g.mvgone=mvGone().concat([id]);if(i>=0)all.splice(i,1);lsSave()},()=>{if(c&&!all.includes(c))all.splice(i,0,c);if(m.isConnected)paint()});if(typeof SFX!=="undefined")SFX.tap();paint();return}
     const b=e.target.closest("[data-mv],[data-u]");if(!b)return;let mv;
     if(b.dataset.mv){const c=all.find(x=>x[0]===b.dataset.mv);if(!c)return;mv={id:c[0],name:c[1],en:c[2],unit:c[3],last:c[4],have:have.has(c[0])}}
     else{const nmv=nameCap(inp.value.trim());if(!nmv)return;mv={id:"c"+Date.now().toString(36),name:nmv,en:nmv,unit:b.dataset.u,last:null}}
@@ -173,7 +173,10 @@ function extrasHtml(d){const doc=xDocFor(d,false),items=(doc&&doc.xs)||[],have=n
   const solo=!sessionsOn(d).length&&items.some(it=>it.sets.some(x=>x.d))&&!editSid;
   return '<p class="xhead">'+T('加练','Extra practice')+(solo?'<button class="pill'+(editX?' ac dsave':'')+'" data-act="xedit"'+(editX?' aria-label="'+T('保存','Save')+'"':'')+'>'+(editX?SAVE_ICON:T('修改','Edit'))+'</button>':'')+'</p>'+rows+'<div class="xadds"><button class="pill xpick" data-act="xpick">'+ICON.plus+T('加一个动作','Add a move')+'</button></div>'}
 /* an extra set's chip: a tap only nudges it (and says to hold); held, the set menu lifts out of it with 🗑 */
-function xDrop(k,i){const doc=xDocFor(curDay,false),it=doc&&doc.xs[k];if(!it)return;const done=it.sets.filter(x=>x.d),x=done[i];if(!x)return;it.sets.splice(it.sets.indexOf(x),1);
+/* a session brought back: the engine plans what follows from the records as they were, the sheet redraws if it is open */
+function dayBack(sid){const doc=state.sessions[sid];if(doc&&BYID[sid]&&doc.ex)registerPlanned({[sid]:doc});engPlanAll();lsSave();if(typeof renderAll==="function")renderAll();if($("#sheet").classList.contains("on")&&$("#sheetBody").dataset.day===curDay)render()}
+function xDrop(k,i){const h=sessionsOn(curDay)[0];undoable(T("删掉了一组","Set deleted"),h?[[state.sessions,h.sid]]:[[state.dayx,curDay]],()=>xDropNow(k,i),()=>dayBack(h&&h.sid))}
+function xDropNow(k,i){const doc=xDocFor(curDay,false),it=doc&&doc.xs[k];if(!it)return;const done=it.sets.filter(x=>x.d),x=done[i];if(!x)return;it.sets.splice(it.sets.indexOf(x),1);
   if(!it.sets.length)doc.xs.splice(k,1);if(doc.xs&&!doc.xs.length&&state.dayx[curDay]===doc&&!doc.note)delete state.dayx[curDay];SFX.off();changed()}
 function xChips(){document.querySelectorAll("#sheetBody .xchip").forEach(ch=>{holdBind(ch,()=>{ch._held=Date.now();chipMenu(ch,[["drop",ICON.trash,T('删掉这组','Drop set'),1]],()=>xDrop(+ch.dataset.k,+ch.dataset.i))});
   ch.addEventListener("click",()=>{if(Date.now()-(ch._held||0)<600)return;ch.classList.remove("hnudge");void ch.offsetWidth;ch.classList.add("hnudge");buzz("key");holdHint(ch)})})}
@@ -204,13 +207,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(a==="cyc"){cycToggle(curDay);if(typeof SFX!=="undefined")SFX.tap();changed();return}
   if(a==="tshare"){if(typeof SFX!=="undefined")SFX.tap();finShare(curDay);return}
   if(a==="dreset"){const sid=b.dataset.sid,p=BYID[sid];if(!p)return;
-    holdDone(b,()=>{resetSession(sid);lsSave();changed()},T('再点一次，「'+LAB(p)+'」退回没练的样子（加练会留下）','Tap again to put '+LAB(p)+' back as not done (extra practice stays)'));return}
+    holdDone(b,()=>{undoable(LAB(p)+T(" 回到可练"," is ready again"),[[state.sessions,sid],[state.dayx,curDay]],()=>{resetSession(sid);lsSave()},()=>dayBack(sid));changed()},T('再点一次，「'+LAB(p)+'」退回没练的样子（加练会留下）','Tap again to put '+LAB(p)+' back as not done (extra practice stays)'));return}
   if(a==="dtpl"){if(typeof SFX!=="undefined")SFX.tap();TPL.saveFrom(b.dataset.sid,()=>render());return}
   if(a==="dedit"){const was=editSid;editSid=was===b.dataset.sid?null:b.dataset.sid;if(was&&!editSid){planDirty=false;planWatch(engPlanAll);changed();okTick()}else render();editKeyIn(a,b.dataset.sid);return}
   if(a==="xedit"){editX=!editX;if(!editX){replan();okTick()}render();editKeyIn(a);return}
   if(a==="dsv"||a==="dst"||a==="ddel"||a==="dadd"){const sid=b.dataset.sid,doc=state.sessions[sid],id=b.dataset.e,arr=doc.sets[id]=doc.sets[id]||[],i=+b.dataset.i,x=arr[i],e=BYID[sid].ex.find(y=>y.id===id);
     if(a==="dadd"){const l=arr[arr.length-1];arr.push({v:l?l.v:(e?e.target:1),d:true,o:maxOrdOf(doc)+1});if(typeof SFX!=="undefined")SFX.tap()}
-    else if(a==="ddel")dropSet(doc,id,i);
+    else if(a==="ddel"){undoable(T("删掉了一组","Set deleted"),[[state.sessions,sid],[state.dayx,doc.date||curDay]],()=>{dropSet(doc,id,i);if(!reopenIfEmpty(sid))lsSave()},()=>dayBack(sid));if(!doc.done)changed();else{lsSave();render()}return}
     else if(a==="dsv"){const st=e&&e.unit==="秒"?5:1;x.v=Math.max(st,setCap((+x.v||0)+(+b.dataset.d)*st,e&&e.unit,x.v))}
     else{x.d=!x.d;if(x.d)x.o=maxOrdOf(doc)+1;else if(x.o){const o=x.o;delete x.o;Object.values(doc.sets).forEach(r=>r.forEach(y=>{if(y.o>o)y.o--}))}}
     if(reopenIfEmpty(sid)){changed();return}

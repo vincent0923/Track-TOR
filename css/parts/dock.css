@@ -23,7 +23,7 @@
   background:var(--dock-bg);background-size:var(--dock-bg-size);background-blend-mode:var(--dock-bg-blend);
   border:var(--dock-border);border-radius:var(--dock-radius);box-shadow:var(--dock-shadow)}
 .dock button{position:relative;z-index:1;height:48px;white-space:nowrap;min-width:56px;padding:0 16px;border-radius:var(--dock-key-radius);display:flex;align-items:center;justify-content:center;gap:8px;
-  color:var(--dock-ink);text-shadow:var(--dock-emb);font-size:15px;font-weight:700;transition:color .5s var(--ease)}
+  color:var(--dock-ink);text-shadow:var(--dock-emb);font-size:15px;font-weight:700;transition:color .35s var(--ease)}
 .dock button svg{width:21px;height:21px;flex:none}
 .dock button span{display:none}
 .dock button[aria-selected="true"]{color:var(--dock-ink-on);text-shadow:var(--dock-emb-on);filter:var(--dock-on-filter)}

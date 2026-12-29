@@ -13,7 +13,22 @@ function waitKey(b,fn){if(!b)return Promise.resolve().then(fn);if(b.classList.co
   return Promise.resolve().then(fn).catch(e=>{console.error(e)}).finally(()=>{b.classList.remove("wait","waitw","waitrel");b.removeAttribute("aria-busy")})}
 document.addEventListener("click",e=>{const w=e.target.closest&&e.target.closest(".wait");if(w){e.stopImmediatePropagation();e.preventDefault()}},true);
 function okTick(){iconPop(typeof ICON!=="undefined"?ICON.check:"✓");if(typeof SFX!=="undefined")SFX.ok()}
-function toast(t){const el=document.getElementById("toast");if(!el)return;el.classList.remove("ok","leave");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2200)}
+/* a line of words stays as long as it takes to read: 1.5 s, and 0.2 s for each Chinese character (0.06 s for others) */
+const toastMs=t=>{const zh=(t.match(/[\u3400-\u9fff]/g)||[]).length;return Math.min(10000,Math.max(3000,1500+zh*200+(t.length-zh)*60))};
+function toast(t,ms){const el=document.getElementById("toast");if(!el)return;clearInterval(undoT);el.classList.remove("ok","leave","act");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>{clearInterval(undoT);el.classList.remove("on","act")},ms||toastMs(t))}
+/* something deleted can be brought back for 6 s from the line that says so. docs: what the deleting changes, as
+   [holder, key] pairs (a session, a day, a list in the settings); act does it; back() redraws after a return. The key
+   goes as soon as anything else changes the same records, so a return never takes a newer change with it. An object
+   comes back in place: the focus page holds on to the session it is drawing */
+let undoT=0;
+function undoable(say,docs,act,back){const take=()=>docs.map(([o,k])=>o[k]===undefined?null:JSON.stringify(o[k])),was=take();act();const now=JSON.stringify(take());if(now===JSON.stringify(was))return;undoToast(say,()=>{
+    docs.forEach(([o,k],i)=>{if(was[i]==null){delete o[k];return}const v=JSON.parse(was[i]),c=o[k];
+      if(c&&typeof c==="object"&&!Array.isArray(c)&&!Array.isArray(v)){Object.keys(c).forEach(x=>delete c[x]);Object.assign(c,v)}else o[k]=v});
+    lsSave();if(back)back()},()=>JSON.stringify(take())===now)}
+function undoToast(say,fn,ok){toast(say,6000);const el=document.getElementById("toast"),b=document.createElement("button");b.type="button";b.setAttribute("aria-label",T("撤销","Undo"));b.innerHTML=ICON.undo;
+  const off=()=>{clearInterval(undoT);clearTimeout(toastT);el.classList.remove("on","act")};
+  b.addEventListener("click",e=>{e.stopPropagation();const g=!ok||ok();off();if(!g)return;if(typeof SFX!=="undefined")SFX.tap();fn()});
+  el.classList.add("act");el.appendChild(b);if(ok)undoT=setInterval(()=>{if(!ok())off()},250)}
 /* v1.02a kept extras by date: move each day into the session done that day, else the latest one before it, else the
    next one (the same as js/train.js, so data opened here first is migrated, not dropped) */
 function moveDatedExtras(byDate){
@@ -195,8 +210,8 @@ function openRecord(key,date,done){
     m.remove();renderAll();if(done)done();okTick()});
   /* a day already logged can be deleted outright (a hold, as it loses a record); weight also drops the synced reading */
   holdBind(delBtn,()=>{const date=dateEl.value||today(),r=state.metrics[date];if(!r)return;
-    if(gm){if(r.gm){delete r.gm[gm];if(!Object.keys(r.gm).length)delete r.gm}}else{delete r[key];if(key==="weight")delete r.weightC}
-    if(Object.keys(r).every(k=>k==="date"))delete state.metrics[date];lsSave();m.remove();renderAll();if(done)done();okTick()});
+    undoable(T("删掉了 ","Deleted ")+dayLabel(date)+T(" 的"," · ")+def.name,[[state.metrics,date]],()=>{if(gm){if(r.gm){delete r.gm[gm];if(!Object.keys(r.gm).length)delete r.gm}}else{delete r[key];if(key==="weight")delete r.weightC}
+    if(Object.keys(r).every(k=>k==="date"))delete state.metrics[date];lsSave()},()=>{renderAll();if(done)done()});m.remove();renderAll();if(done)done()});
   check();valEl.focus();
 }
 

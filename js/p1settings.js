@@ -21,9 +21,9 @@ window.srcHead=srcHead;window.srcKeys=srcKeys;window.srcBind=srcBind;
 function flipMove(root,sel,key,render){const before=new Map();root.querySelectorAll(sel).forEach(e=>before.set(e.getAttribute(key),e.getBoundingClientRect()));render();
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   root.querySelectorAll(sel).forEach(e=>{const r0=before.get(e.getAttribute(key)),r=e.getBoundingClientRect();
-    if(!r0){e.animate([{opacity:0,transform:"scale(.97)"},{opacity:1,transform:"none"}],{duration:500,easing:"ease-out"});return}
+    if(!r0){e.animate([{opacity:0,transform:"scale(.97)"},{opacity:1,transform:"none"}],{duration:350,easing:"ease-out"});return}
     const dx=r0.left-r.left,dy=r0.top-r.top;if(Math.abs(dx)<1&&Math.abs(dy)<1)return;
-    e.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:500,easing:Motion.CURVE})})}
+    e.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:350,easing:Motion.CURVE})})}
 window.flipMove=flipMove;
 window.PASTE_ICON=PASTE_ICON;window.clipRead=clipRead;window.clipCopy=clipCopy;
 /* a box for a key or a link (data-sel) selects all it holds when tapped, so whatever is pasted replaces it */
@@ -249,7 +249,7 @@ const AI_FMT=()=>T(`请帮我把每天吃的东西记到一张 Google 表格里�
 6. For a note, use its own row with "Notes: …" in the Food column and the number cells empty.
 7. No total rows needed; if you add one, write "Total" in the Food column.
 8. Share the sheet so anyone with the link can view it.`);
-function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<textarea id="aif" readonly rows="12" class="u-f13 u-lh15">'+esc(AI_FMT())+'</textarea>',
+function openAiFmt(){const S=sheet(T("记账 AI 的格式","Format for your food-logging AI"),'<textarea id="aif" readonly aria-label="'+T("记账 AI 的格式","Format for your food-logging AI")+'" rows="12" class="u-f13 u-lh15">'+esc(AI_FMT())+'</textarea>',
     '<button type="button" data-top data-cp aria-label="'+T("复制","Copy")+'">'+ICON.copy+'</button>',infoHtml("aifmt"));
   S.q("[data-cp]").addEventListener("click",async()=>{try{if(!await clipCopy(AI_FMT()))throw 0;okTick();SFX.tap()}catch(e){const t=S.q("#aif");t.focus();t.select();toast(T("复制不了，请长按选择","Can't copy; long-press to select"))}})}
 /* Data sources: where the health numbers come from, in one place: COROS, Strava and, in the app, Health Connect.

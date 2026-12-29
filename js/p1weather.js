@@ -111,7 +111,7 @@ function wxEggIn(d){const e=WX.egg;return !!e&&Math.hypot(d.x-e.x,d.y-e.y)<18}
 function wxEggWin(){const e=WX.egg;if(!e)return;const s=state.settings;s.eggs=(s.eggs||[]).concat(today()).slice(-400);lsSave();
   e.b.classList.add("win");if(typeof buzz==="function")buzz("done");
   setTimeout(()=>{if(typeof celebrate==="function")celebrate(6,1,{t:"+500 G",s:T("找到了彩蛋","Easter egg found")})},350);wxEggEnd(1200)}
-function wxEggEnd(ms){const e=WX.egg;if(!e)return;WX.egg=null;if(e.d)e.d.egg=0;setTimeout(()=>{e.b.classList.remove("on");setTimeout(()=>e.b.remove(),500)},ms||0)}
+function wxEggEnd(ms){const e=WX.egg;if(!e)return;WX.egg=null;if(e.d)e.d.egg=0;setTimeout(()=>{e.b.classList.remove("on");setTimeout(()=>e.b.remove(),450)},ms||0)}
 /* a closed smooth path through the bead's outline; running beads stretch into a teardrop behind them */
 function wxPath(g,d,run){const n=d.k.length;const pts=d.k.map((k,i)=>{const a=i/n*Math.PI*2;let x=Math.cos(a)*d.r*k,y=Math.sin(a)*d.r*k;
     if(y>0)y*=1.1;else y*=run?1.7:.92;if(run&&y<0)x*=1+y/(d.r*3.2);return [x,y]});

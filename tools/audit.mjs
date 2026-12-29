@@ -1,11 +1,11 @@
 /* shared by tools/devices.mjs and tools/extreme.mjs: the phone's font size, and the look for text that is cut, out of its
    box, off the screen or over other text. Both functions run in the page */
-/* the phone's font size, as the web view applies it: every font size in the styles (and, after each screen is drawn,
-   in style attributes) times f; sizes set in em or % follow their parent, which already grew */
-export const growFonts=([f,sheets])=>{if(f===1)return;const walk=rules=>{for(const r of rules){if(r.cssRules)walk(r.cssRules);const st=r.style;if(!st)continue;const v=st.getPropertyValue("font-size");
-    if(v&&!/^[\d.]+(em|%)$/.test(v.trim())&&!/inherit|initial|unset/.test(v))st.setProperty("font-size","calc(("+v+") * "+f+")",st.getPropertyPriority("font-size"))}};
-  if(sheets)for(const s of document.styleSheets){try{walk(s.cssRules)}catch(e){}}
-  for(const e of document.querySelectorAll("[style*=font-size]")){if(e.dataset.fz)continue;const v=e.style.fontSize;if(v&&!/em|%/.test(v)){e.style.fontSize="calc(("+v+") * "+f+")";e.dataset.fz=1}}};
+/* the phone's font size, as the web view applies it: what each element ends up with, times f, whichever way the styles
+   say it (a shorthand, a var, an em). Run after each screen is drawn; what an earlier run put on is taken off first */
+export const growFonts=([f])=>{if(f===1)return;textBig(f);
+  for(const e of document.querySelectorAll("[data-fz]")){if(e.dataset.fz)e.style.fontSize=e.dataset.fz;else e.style.removeProperty("font-size");delete e.dataset.fz}
+  const L=[...document.body.querySelectorAll("*")].filter(e=>e.style&&!e.closest("svg")).map(e=>[e,parseFloat(getComputedStyle(e).fontSize)]);
+  for(const [e,v] of L){e.dataset.fz=e.style.fontSize;e.style.setProperty("font-size",v*f+"px","important")}};
 
 /* what breaks: run in the page, returns a list of problems */
 export const audit=()=>{const out=[],W=innerWidth,seen=new Set();

@@ -132,7 +132,7 @@ function openMerge(){let own,sug,open="",B=[],name=null,d=null;
     ms.forEach(m=>{if(inB(m.id))return;if(m.lib){B=B.filter(x=>!x.lib);B.unshift(m)}else B.push(m)});name=null;paint();
     const rs=ms.map(m=>box.querySelector('[data-m="'+CSS.escape(m.id)+'"]')),hit=()=>{rs.forEach(r=>{r.classList.remove("air");r.classList.add("bwland")});if(S.m.isConnected)SFX.land()};rs[rs.length-1].scrollIntoView({block:"nearest"});
     if(!from||still())return hit();rs.forEach(r=>r.classList.add("air"));const g=from.el,to=rs[0].getBoundingClientRect();g.className="bwghost card";g.style.width=from.r.width+"px";g.style.transformOrigin="0 0";document.body.appendChild(g);
-    const at=(x,y,s)=>"translate("+x+"px,"+y+"px) scale("+s+")",fin=()=>{g.remove();hit()};g.animate([{transform:at(from.r.left,from.r.top,1)},{transform:at(to.left,to.top,.96)}],{duration:500,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).finished.then(fin,fin)};
+    const at=(x,y,s)=>"translate("+x+"px,"+y+"px) scale("+s+")",fin=()=>{g.remove();hit()};g.animate([{transform:at(from.r.left,from.r.top,1)},{transform:at(to.left,to.top,.96)}],{duration:350,easing:"cubic-bezier(.5,0,.2,1)",fill:"forwards"}).finished.then(fin,fin)};
   const of=t=>t.dataset.g!=null?sug[+t.dataset.g]:[find(t.dataset.t)],out=i=>{B=B.filter(m=>m.id!==i);name=null;paint();SFX.off()},copyOf=el=>({r:el.getBoundingClientRect(),el:el.cloneNode(true)});
   /* dragging, as on the training days' page: sideways, or any way by the six dots; out of the bowl to the left takes it out */
   const stop=()=>{if(!d)return;if(d.g)d.g.remove();d.t.classList.remove("lift");bowl.classList.remove("over");d=null},over=()=>{const r=bowl.getBoundingClientRect();return d.x>r.left&&d.y<r.bottom+40};

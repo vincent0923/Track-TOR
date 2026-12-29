@@ -6,6 +6,30 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.29a] — 2026-12-29
+
+### 新增 / Added
+- **撤销**：删掉一组、一个动作、一天的饮食、一条体重、一个模板，或重置一次训练以后，提示条上有撤销键，点了和原来一样。
+  **Undo**: after deleting a set, a move, a day of food, a weight or a template, or resetting a session, the message at the bottom has an undo key that puts everything back.
+- **整理卡片**：设定 › 外观 里能直接进入，不用再长按卡片。
+  **Arrange cards**: Settings › Look opens it, no long press needed.
+- **大字**：跟着手机的字体大小，最大到 200%（之前 130%）。
+  **Large text**: follows the phone's font size up to 200% (was 130%).
+
+### 改动 / Changed
+- 动画变短：小反应 0.2 秒，移动和展开 0.35 秒。
+  Shorter animations: 0.2 s for small responses, 0.35 s for things that move or open.
+- 换了天数的卡、翻开的训练卡不再自己变回去，换到别的页再回来才恢复。提示条的字越多，留得越久。
+  Cards switched to another range or day stay that way until you leave the page. Longer messages stay longer.
+- 键盘和读屏能打开图表。
+  Charts can be opened from a keyboard or a screen reader.
+
+### 修复 / Fixed
+- 大图里的「最低」「最高」现在是真的记录，不再把 0 和目标算进去。
+  Lowest and highest in the charts are real records; 0 and the goal no longer count.
+- 缺口在各处写法一致；蔬菜和每日缺口不再是同一个颜色。
+  The deficit is written the same way everywhere; vegetables and the daily deficit no longer share a colour.
+
 ## [v2.28a] — 2026-12-27
 
 ### 新增 / Added

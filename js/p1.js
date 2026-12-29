@@ -49,6 +49,7 @@ const ICON={info:'<i class="circ hdisc" aria-hidden="true"><svg viewBox="0 0 24 
   ai:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 4l1.9 5.1L18 11l-5.1 1.9L11 18l-1.9-5.1L4 11l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
   spark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>',
   share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>',
+  undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg>',
   reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 4.1A8 8 0 1 1 4.7 8.6"/><path d="M13.6 1.4 10.6 4.1l3 2.9"/></svg>',
   moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg>',
   /* add a move: the dumbbell, with a plus in its bottom-right corner (like a folder-plus), same weight as the keys around it */
@@ -201,11 +202,11 @@ function holdArm(el,e,fn){if(e.button>0)return;const key=holdIsKey(el)&&!matchMe
   if(key){const cs=getComputedStyle(el);f=document.createElement("i");f.className="hfill";f.setAttribute("aria-hidden","true");f.innerHTML="<i></i>";f.style.borderRadius=cs.borderRadius;if(cs.position==="static")el.style.position="relative";
     el.appendChild(f);void f.offsetWidth;f.classList.add("on")}
   else if(!matchMedia("(prefers-reduced-motion: reduce)").matches){el.classList.remove("hpress");void el.offsetWidth;el.classList.add("hpress")}
-  const x=e.clientX,y=e.clientY,drop=()=>{el.classList.remove("hpress");if(f){const g=f;g.classList.remove("on");setTimeout(()=>g.remove(),500)}};
+  const x=e.clientX,y=e.clientY,drop=()=>{el.classList.remove("hpress");if(f){const g=f;g.classList.remove("on");setTimeout(()=>g.remove(),220)}};
   const off=()=>["pointermove","pointerup","pointercancel"].forEach(k=>removeEventListener(k,cancel,true));
   const cancel=ev=>{if(ev.type!=="pointermove"||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(tm);off();drop()}};
   ["pointermove","pointerup","pointercancel"].forEach(k=>addEventListener(k,cancel,true));
-  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),500)}holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz("hold");fn()},HOLD_MS)}
+  const tm=setTimeout(()=>{off();el.classList.remove("hpress");if(f){f.classList.add("full");setTimeout(()=>f.remove(),350)}holdAt=Date.now();if(typeof SFX!=="undefined")SFX.tap();buzz("hold");fn()},HOLD_MS)}
 function holdBind(el,fn){if(!el||el._hb)return;el._hb=1;el.addEventListener("contextmenu",e=>e.preventDefault());el.addEventListener("pointerdown",e=>holdArm(el,e,fn))}
 const holdOpen=holdBind;
 /* data-hold keys: the hold fires a click of its own (detail 0, like a keyboard's); a finger's tap only nudges the key */
@@ -258,7 +259,7 @@ const ICON_FLIP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
      left leaning: every way out of the gesture springs it back */
   const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const lean=(c,deg)=>{if(RM()||c._flip)return;c.style.transition="transform .22s var(--ease)";c.style.transform="perspective(1100px) rotateY("+deg+"deg)";c._lean=1};
-  const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .5s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},520)};
+  const back=c=>{if(!c||!c._lean||c._flip)return;c._lean=0;c.style.transition="transform .35s var(--spring)";c.style.transform="";setTimeout(()=>{if(!c._flip&&!c._lean){c.style.transition="";c.style.transform=""}},470)};
   addEventListener("touchstart",e=>{if(st)back(st.card);st=null;if(e.touches.length!==1||arrEdit||tileEdit)return;const t=e.target;
     if(t.closest(".goals4 .ring,input,textarea,select,a,.bricks,.feelbar,.fstack[data-fs]:not([data-fs=hero])")||(t.closest("button")&&!t.closest(".goals4")))return;
     /* only the flip cards themselves: a swipe on any other card (the stats tiles under the goals) turns nothing */
@@ -339,13 +340,10 @@ function heroFlip(to){const host=fsHost("hero"),sc=host&&host.querySelector(".fs
     nn.style.transition="none";nn.style.transform="perspective(1100px) rotateY("+(-90*D)+"deg)";void nn.offsetWidth;
     nn.style.transition="transform .5s var(--spring)";nn.style.transform="";F.t=setTimeout(()=>{nn.style.transition="";nn.style.transform=""},520)};
   if(calm)turn();else setTimeout(turn,180);
-  heroBackLater()}
-/* 15 s without a touch while another card is on top: back to the session being done */
-let heroBackT=0;
-function heroBackLater(){clearTimeout(heroBackT);heroBackT=setTimeout(()=>{const deck=heroDeck(),c=heroCurOf(deck);
-  if(c<0||c===heroI%deck.length||!fsHost("hero")||(typeof run!=="undefined"&&run)||document.hidden||!$("#v-train")||$("#v-train").hidden||document.querySelector("#sheet.on")){if(c>=0&&c!==heroI%deck.length)heroBackLater();return}
-  heroFlip(c)},15000)}
-addEventListener("pointerdown",()=>{if(heroBackT)heroBackLater()},{capture:true,passive:true});
+  }
+/* a card turned to another view stays there while the page is open; going to another page puts it back
+   (the session being done, the usual number of days) */
+function viewsBack(){heroI=null;heroSid=null;gapR=GAP_DEF;Object.keys(cycN).forEach(k=>delete cycN[k]);VDV++}
 /* a session left unfinished past the next 4 am after its first tick (so morning and evening of one day stay one
    session, a late night running past midnight isn't cut, and the next morning starts fresh) was never started:
    the sets done go to the extra practice of the day they were done (that day's finished session, or dayx), and the
@@ -415,7 +413,7 @@ function planNote(lines){const old=$(".plannote");if(old)old.remove();const all=
     +(k==="up"?T('下次加点强度','Next time: a step up'):k==="hold"?T('下次缓一缓，稳住','Next time: easing off'):T('下次换了练法','Next time: mixed up'))+'</b>'
     +'<small>'+lines.map(L=>L.lab).join(' · ')+'</small></div>'
     +'<span class="pn-c n">'+(up?'<em class="u">↑'+up+'</em>':'')+(dn?'<em class="d">↓'+dn+'</em>':'')+'</span>';
-  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),500)};n.addEventListener("click",bye);setTimeout(bye,4500)}
+  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add("on"));const bye=()=>{n.classList.remove("on");setTimeout(()=>n.remove(),400)};n.addEventListener("click",bye);setTimeout(bye,4500)}
 /* the day's training as a picture (what people post): drawn on a canvas in the skin's colours, previewed, then saved or shared */
 /* a name cut to the width it has on a canvas, with … (a long move name in a share picture) */
 function fitTxt(c,s,font,w){c.save();c.font=font;s=HANT?s2t(s):s;if(c.measureText(s).width>w){while(s.length>1&&c.measureText(s+"…").width>w)s=s.slice(0,-1);s+="…"}c.restore();return s}
@@ -449,7 +447,7 @@ function dietCard(g){const all=dietDays(),keys=all.slice(g*7,g*7+7);
   if(!keys.length)return '<section class="card"><p class="u-mb4 eyebrow">'+T('归档','Archive')+'</p><p class="empty">'+T('还没有以前的饮食记录','No earlier food logs yet')+'</p></section>';
   const md=d=>(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate();
   return '<section class="card"><div class="u-mb4 u-mh34 row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><span class="u-f12 u-w6 muted">'+md(keys[keys.length-1])+' – '+md(keys[0])+'</span>'+(g?'<button class="u-ml8 fsreset" data-act="dietnow" aria-label="'+T('回到最近','Back to the latest')+'">'+ICON.reset+'</button>':'')+'</div><div class="dl"><p class="dh"><span class="dt"></span><span class="di">'+T('摄入','Intake')+'</span><span>'+T('盈缺','Balance')+'</span></p>'+keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);
-      return '<button data-pshow data-act="day" data-d="'+d+'"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>'}).join("")
+      return '<button data-pshow data-act="day" data-d="'+d+'"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"":"+")+fmt(Math.abs(g))+'</span>':'')+'<svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>'}).join("")
     /* a card with fewer than seven days keeps the height of a full one (blank rows), so the panel doesn't jump */
     +'<span class="dlpad" aria-hidden="true">x</span>'.repeat(Math.max(0,7-keys.length))+'</div></section>'}
 /* the archive on the page is a small card: the three latest days at a glance; a tap opens the whole stack in a
@@ -457,7 +455,7 @@ function dietCard(g){const all=dietDays(),keys=all.slice(g*7,g*7+7);
 function archCardHtml(){const keys=dietDays().slice(0,3),md=d=>(dateObj(d).getMonth()+1)+'.'+dateObj(d).getDate();
   if(!keys.length)return dietCard(0);
   return '<section class="card archc" data-act="archopen" role="button" tabindex="0" aria-label="'+T('打开归档','Open the archive')+'"><div class="row"><p class="eyebrow sp">'+T('归档','Archive')+'</p><svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></div><div class="dl"><p class="dh"><span class="dt"></span><span class="di">'+T('摄入','Intake')+'</span><span>'+T('盈缺','Balance')+'</span></p>'
-    +keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);return '<div class="dr"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"−":"+")+fmt(Math.abs(g))+'</span>':'')+'</div>'}).join("")+'</div></section>'}
+    +keys.map(d=>{const a=intakeOf(d),g=dietGapOf(d);return '<div class="dr"><span class="dt">'+dayLabel(d)+'</span><span class="di n">'+(a!=null?fmt(a)+' kcal':'–')+'</span>'+(g!=null?'<span class="pill '+(g>=0?"good":"bad")+'">'+(g>=0?"":"+")+fmt(Math.abs(g))+'</span>':'')+'</div>'}).join("")+'</div></section>'}
 function archSheet(){panelBack=archSheet;openSheet('<div class="sh-h"><h3>'+T('归档','Archive')+gestHtml(0,dietDays().length>7)+'</h3>'+(dietDays().length?PSHARE():'')+'</div><div class="archsh">'+dietListHtml()+'</div>');
   if($('#sheet .fstack[data-fs="diet"]'))fsBind("diet",DIET_FS)}
 function dietListHtml(){const n=Math.ceil(dietDays().length/7);if(dietGrp>=n)dietGrp=Math.max(0,n-1);return fsWrap("diet",dietCard(dietGrp),n-1)}
@@ -474,7 +472,7 @@ function openProtein(){const t=today(),rec=proteinRec(t),w=weightAtDate(t),own=+
    one's daily target (settings.pg for protein, settings.dg[k] for the rest; blank follows the default where there is one).
    The last one is the day's calorie gap (burn less intake) against a daily deficit goal (settings.gd, kcal): a fixed
    intake makes no sense when the burn moves with each day's exercise; a surplus shows with a + in red */
-const RING=[{k:"p",zh:"蛋白质",en:"Protein",u:"g",c:"var(--sleep)"},{k:"c",zh:"碳水",en:"Carbs",u:"g",c:"var(--third)"},{k:"f",zh:"脂肪",en:"Fat",u:"g",c:"var(--pull)"},{k:"veg",zh:"蔬菜",en:"Veg",u:"g",c:"var(--good)"},{k:"kcal",zh:"缺口",en:"Gap",u:"kcal",c:"var(--good)"}];
+const RING=[{k:"p",zh:"蛋白质",en:"Protein",u:"g",c:"var(--sleep)"},{k:"c",zh:"碳水",en:"Carbs",u:"g",c:"var(--third)"},{k:"f",zh:"脂肪",en:"Fat",u:"g",c:"var(--pull)"},{k:"veg",zh:"蔬菜",en:"Veg",u:"g",c:"var(--good)"},{k:"kcal",zh:"缺口",en:"Gap",u:"kcal",c:"#FFB020"}];
 let ringHeld=0;
 function ringK(){let k="p";try{k=localStorage.getItem(PK+"ring")||"p"}catch(e){}return RING.some(r=>r.k===k)?k:"p"}
 function ringDef(k,t){if(k==="p")return proteinRec(t);if(k==="veg")return 400;return null}
@@ -515,7 +513,7 @@ function dragSort(box,sel,o){let d=null,raf=0;const sc=()=>d.sc;
     if(!ot||ot===d.t||!box.contains(ot))return;const before=o.before(ot,d.px,d.py),ref=before?ot:ot.nextSibling;if(ref===d.t||ref===d.t.nextSibling&&!before)return;
     const sib=[...box.querySelectorAll(sel)].filter(x=>x!==d.t),r0=new Map(sib.map(x=>[x,x.getBoundingClientRect()])),a=d.t.getBoundingClientRect();
     box.insertBefore(d.t,ref);const b=d.t.getBoundingClientRect();d.x+=b.left-a.left;d.y+=b.top-a.top;put();buzz("step");
-    sib.forEach(x=>{const p=r0.get(x),q=x.getBoundingClientRect(),dx=p.left-q.left,dy=p.top-q.top;if(dx||dy)x.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:500,easing:Motion.CURVE})})};
+    sib.forEach(x=>{const p=r0.get(x),q=x.getBoundingClientRect(),dx=p.left-q.left,dy=p.top-q.top;if(dx||dy)x.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:350,easing:Motion.CURVE})})};
   const loop=()=>{raf=0;if(!d)return;const s=sc(),win=s===document.scrollingElement,R=win?{top:0,bottom:innerHeight}:s.getBoundingClientRect(),dock=$(".dock"),bot=Math.min(R.bottom,dock?dock.getBoundingClientRect().top:R.bottom),E=80;
     let v=0;if(d.py<R.top+E)v=-Math.min(1,(R.top+E-d.py)/E);else if(d.py>bot-E)v=Math.min(1,(d.py-(bot-E))/E);
     if(v){const b0=s.scrollTop;s.scrollTop+=v*v*Math.sign(v)*18;const dd=s.scrollTop-b0;if(dd){d.y-=dd;d.dirty=1}}
@@ -537,17 +535,17 @@ function cardsMove(v,change,o){o=o||{};const calm=matchMedia("(prefers-reduced-m
     mid=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},key=e=>e.dataset.k||"goals",was=new Map(list().map(e=>[key(e),mid(e)])),ed=!!v.querySelector(".tx"),wait=o.wait||0;
   change();v.querySelectorAll("circle.rv").forEach(c=>{c.style.transition="none";c.style.strokeDashoffset=c.dataset.off});let fresh=null;
   list().forEach(e=>{const a=was.get(key(e));
-    if(!a){fresh=fresh||e;e.animate([Object.assign({opacity:0},calm?{}:{scale:".8"}),Object.assign({opacity:1},calm?{}:{scale:"1"})],{duration:500,delay:wait+(calm?0:160),easing:Motion.CURVE,fill:"backwards"});return}
-    const b=mid(e),dx=a[0]-b[0],dy=a[1]-b[1];if(!calm&&(Math.abs(dx)>1||Math.abs(dy)>1))e.animate([{translate:dx+"px "+dy+"px"},{translate:"0px 0px"}],{duration:500,delay:wait,easing:Motion.CURVE,fill:"backwards"})});
-  if(!ed&&!calm)v.querySelectorAll(".tx,.grip,.tilebar button").forEach(e=>e.animate([{scale:"0"},{scale:"1"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"}));
+    if(!a){fresh=fresh||e;e.animate([Object.assign({opacity:0},calm?{}:{scale:".8"}),Object.assign({opacity:1},calm?{}:{scale:"1"})],{duration:350,delay:wait+(calm?0:160),easing:Motion.CURVE,fill:"backwards"});return}
+    const b=mid(e),dx=a[0]-b[0],dy=a[1]-b[1];if(!calm&&(Math.abs(dx)>1||Math.abs(dy)>1))e.animate([{translate:dx+"px "+dy+"px"},{translate:"0px 0px"}],{duration:350,delay:wait,easing:Motion.CURVE,fill:"backwards"})});
+  if(!ed&&!calm)v.querySelectorAll(".tx,.grip,.tilebar button").forEach(e=>e.animate([{scale:"0"},{scale:"1"}],{duration:350,easing:"cubic-bezier(.22,1,.36,1)"}));
   if(fresh&&o.see){const q=fresh.getBoundingClientRect(),dk=$(".dock");if(q.top<60||q.bottom>(dk?dk.getBoundingClientRect().top:innerHeight))fresh.scrollIntoView({block:"center",behavior:calm?"auto":"smooth"})}}
 /* a card closed: it shrinks away towards its − key while the others close up; add: the + key's html, put in the bar when it's the first */
 function cardOff(el,save,add){const v=el.closest(".view")||el.parentElement.parentElement,box=el.parentElement,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,w=el.offsetWidth,h=el.offsetHeight,
     r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;save();
   cardsMove(v,()=>{el.classList.add("goner");el.removeAttribute("data-k");box.style.position="relative";Object.assign(el.style,{position:"absolute",gridArea:"auto",margin:"0",left:"0",top:"0",width:w+"px",height:h+"px",pointerEvents:"none",transformOrigin:"0 0"})});
   const q=box.getBoundingClientRect();el.style.left=x-w/2-q.left-box.clientLeft+"px";el.style.top=y-h/2-q.top-box.clientTop+"px";
-  const a=el.animate([Object.assign({opacity:1},calm?{}:{scale:"1"}),Object.assign({opacity:0},calm?{}:{scale:".7"})],{duration:500,easing:"ease-out",fill:"forwards"});a.onfinish=a.oncancel=()=>el.remove();
-  const bar=v.querySelector(".tilebar");if(bar&&!bar.querySelector("[data-act=tadd],[data-act=arradd]")){bar.insertAdjacentHTML("afterbegin",add);if(!calm)bar.firstElementChild.animate([{scale:"0"},{scale:"1"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})}}
+  const a=el.animate([Object.assign({opacity:1},calm?{}:{scale:"1"}),Object.assign({opacity:0},calm?{}:{scale:".7"})],{duration:350,easing:"ease-out",fill:"forwards"});a.onfinish=a.oncancel=()=>el.remove();
+  const bar=v.querySelector(".tilebar");if(bar&&!bar.querySelector("[data-act=tadd],[data-act=arradd]")){bar.insertAdjacentHTML("afterbegin",add);if(!calm)bar.firstElementChild.animate([{scale:"0"},{scale:"1"}],{duration:350,easing:"cubic-bezier(.22,1,.36,1)"})}}
 const arrAddKey=id=>'<button class="fsreset" data-act="arradd" data-arr="'+id+'" aria-label="'+T('加回卡片','Add a card back')+'">'+ICON.plus+'</button>',tileAddKey=()=>'<button class="fsreset" data-act="tadd" aria-label="'+T('加回图表','Add a chart back')+'">'+ICON.plus+'</button>';
 const arrDraw=(id,o)=>cardsMove($(ARR[id].view),ARR[id].render,o),progDraw=o=>cardsMove($("#v-prog"),renderProgView,o);
 function arrBind(id){const box=$(ARR[id].view+" .dtiles");if(!box)return;box.addEventListener("contextmenu",e=>e.preventDefault());
@@ -564,7 +562,7 @@ function renderDietView(){const v=$("#v-diet"),t=today();
   const y=ymdAdd(t,-1),yg=dietGapOf(y);
   let hero='<section class="card"><div class="u-ai-s row"><div class="sp dtoday" data-act="day" data-d="'+t+'" role="button" tabindex="0" aria-label="'+T('今天的饮食','Today\'s food')+'">';
   if(gap!=null)hero+='<p class="eyebrow">'+T('今天 · ','Today · ')+(gap>=0?T("缺口","deficit"):T("盈余","surplus"))+'</p><div class="big" style="color:'+(gap>=0?"var(--good)":"var(--bad)")+'">'+fmt(Math.abs(gap))+'<small>kcal</small></div><p class="u-f12 u-mt4 muted">'+T('摄入 ','In ')+fmt(tin)+T(' · 消耗 ',' · burn ')+fmt(tb)+'</p>';
-  else if(tin!=null)hero+='<p class="eyebrow">'+T('今天 · 摄入','Today · intake')+'</p><div class="big">'+fmt(tin)+'<small>kcal</small></div><p class="u-f12 u-mt4 muted">'+T('消耗等手表同步','Burn waits for the watch')+(yg!=null?T(' · 昨天缺口 ',' · yesterday ')+fmt(yg):'')+'</p>';
+  else if(tin!=null)hero+='<p class="eyebrow">'+T('今天 · 摄入','Today · intake')+'</p><div class="big">'+fmt(tin)+'<small>kcal</small></div><p class="u-f12 u-mt4 muted">'+T('消耗等手表同步','Burn waits for the watch')+(yg!=null?T(yg>=0?' · 昨天缺口 ':' · 昨天盈余 ',yg>=0?' · yesterday\'s deficit ':' · yesterday\'s surplus ')+fmt(Math.abs(yg)):'')+'</p>';
   else hero+='<p class="eyebrow">'+T('今天','Today')+'</p><div class="u-f28 big">'+T('还没记','Nothing yet')+'</div><p class="u-f12 u-mt4 muted">'+(yg!=null?T('昨天'+(yg>=0?'缺口 ':'盈余 '),'Yesterday '+(yg>=0?'deficit ':'surplus '))+fmt(Math.abs(yg))+' kcal':T('点这里记一笔','Tap here to log'))+'</p>';
   hero+='</div>'+ringHtml(t)+'</div>';
   /* today's food under it: the first clear, then fading out from the second (CSS .tfood.long) */
@@ -580,7 +578,7 @@ function renderDietView(){const v=$("#v-diet"),t=today();
 const GAP_RANGES=[3,7,14,30,60,90,0];
 /* the range starts at 14 days; one picked by tapping holds while you look, and 20 seconds after the last tap it
    goes back to 14 by itself */
-const GAP_DEF=14;let gapR=GAP_DEF,gapBack=0;
+const GAP_DEF=14;let gapR=GAP_DEF;
 function gapData(){const t=today(),to=ymdAdd(t,-1),first=Object.keys(state.diet).sort()[0];
   const from=gapR?ymdAdd(to,-(gapR-1)):(first&&first<=to?first:to),days=[];for(let d=from;d<=to;d=ymdAdd(d,1))days.push(d);
   const gaps=days.map(dietGapOf),known=gaps.filter(g=>g!=null),sum=known.reduce((a,g)=>a+g,0);return {from,to,days,gaps,known,sum}}
@@ -646,7 +644,7 @@ function mainCardHtml(){const R=MAIN_VIEWS[mainView],u=mainUnit(),M=METRICS[0],d
     /* many days: one column per week, its best */
     if(cols.length>30){const w={};cols.forEach(c=>{const k=wkMon(c.d);if(!w[k]||c.v>w[k].v)w[k]={d:k,v:c.v}});cols=Object.values(w).sort((a,b)=>a.d<b.d?-1:1)}
     const mx=Math.max(...cols.map(c=>c.v)),unit=brickUnit(mx),bi=cols.map(c=>c.v).lastIndexOf(mx);
-    body='<div class="mbody" data-act="metric" data-k="pull" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+bricksHtml(cols.map((c,k)=>({...brickN(c.v,unit),bare:1,c:k===bi?"var(--push)":"var(--pull)",t:dayLabel(c.d)+' · '+f(c.v)+' '+u})))+'</div>'+foot(dayLabel(cols[0].d),unit,dayLabel(cols[cols.length-1].d))}
+    body='<div class="mbody" data-act="metric" data-k="pull" role="button" tabindex="0" aria-label="'+T('打开图表','Open the chart')+'">'+bricksHtml(cols.map((c,k)=>({...brickN(c.v,unit),bare:1,c:k===bi?"var(--push)":"var(--pull)",t:dayLabel(c.d)+' · '+f(c.v)+' '+u})))+'</div>'+foot(dayLabel(cols[0].d),unit,dayLabel(cols[cols.length-1].d))}
 /* only two places answer a finger: the head (title, figure, line under it) switches the view, the bricks open
    the chart; the card's padding, the gap between them and the dates under the bricks do nothing */
   return '<section class="card mcard"><span class="bkread n" aria-live="polite"></span><div class="mview" data-act="mainv" role="button" tabindex="0" aria-label="'+T('换视图','Change the view')+'">'+head+'</div>'+body+'</section>'}
@@ -657,7 +655,7 @@ function gapCardHtml(){const {from,to,days,gaps}=gapData();
   if(days.length>31){cols=[];for(let i=0;i<days.length;i+=7){const ch=gaps.slice(i,i+7).filter(g=>g!=null);cols.push({g:ch.length?ch.reduce((a,b)=>a+b,0)/ch.length:null,l:""})}}
   const cm=Math.max(300,...cols.filter(c=>c.g!=null).map(c=>Math.abs(c.g)));
   return '<section class="card gapcard" id="gapCard">'+gapHeadHtml()
-    +'<div class="gchart" data-act="metric" data-k="dgap" data-r="'+(gapR&&gapR<7?7:gapR)+'" role="button" aria-label="'+T('热量盈缺','Calorie balance')+'">'+bricksHtml(cols.map(c=>({n:c.g==null?0:Math.max(1,Math.round(Math.abs(c.g)/cm*8)),c:c.g==null?"":(x=>c.pm?"color-mix(in srgb,"+x+" 50%,var(--card))":x)(c.g>=0?"var(--good)":"var(--bad)"),l:c.l})),true)+'</div>'
+    +'<div class="gchart" data-act="metric" data-k="dgap" data-r="'+(gapR&&gapR<7?7:gapR)+'" role="button" tabindex="0" aria-label="'+T('热量盈缺','Calorie balance')+'">'+bricksHtml(cols.map(c=>({n:c.g==null?0:Math.max(1,Math.round(Math.abs(c.g)/cm*8)),c:c.g==null?"":(x=>c.pm?"color-mix(in srgb,"+x+" 50%,var(--card))":x)(c.g>=0?"var(--good)":"var(--bad)"),l:c.l})),true)+'</div>'
     +(days.length?'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(from)+'</span><span class="sp"></span><span>'+dayLabel(to)+'</span></div>':'')
     +'</section>'}
 /* the head of the gap card: the period, the total and its fat (7700 kcal a kg, from the
@@ -669,7 +667,7 @@ function gapHeadHtml(){const {from,to,days,known,sum}=gapData(),R=gapR;
     +(known.length?'<span class="pill gpill '+(sum>=0?"good":"bad")+'">'+(Math.abs(sum)/7700).toFixed(2)+T(' kg 脂肪',' kg fat')+'</span>':'')+'</div>'}
 /* tap the head of the gap card to step through 7, 14, 30 days and since the first log (the figure turns over like a
    split-flap board); the bricks open the calorie balance panel over the same period */
-function gapSet(r){gapR=r;clearTimeout(gapBack);if(r!==GAP_DEF)gapBack=setTimeout(()=>{gapR=GAP_DEF;flipSwap($("#gapCard"),gapCardHtml,gapBind)},20000)}
+function gapSet(r){gapR=r}
 /* a window longer than the log goes back is skipped: 60 and 90 days only come once the first log is that old
    (the default 14 and all time are always there) */
 function gapOk(r){if(!r||r<=GAP_DEF)return true;const first=Object.keys(state.diet).sort()[0];return !!first&&dnum(today())-dnum(first)>=r}
@@ -874,7 +872,7 @@ const METRICS=[
   /* worked out from the food log and the weight, not logged: each day's deficit (a surplus below zero), drawn as its
      7-day average over the days as dots; the days to the
      weight goal and to the body-fat goal at the last 7 days' average deficit; the body-fat change from that fat loss over the real weight (a change only) */
-  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",zero:1,up:1,pts:()=>avg7(gapSeries()),raw:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const d=gapSeries().filter(q=>q.x>=p[0].x);if(!d.length)return null;const t=d.reduce((a,q)=>a+q.y,0),av=Math.round(t/d.length),pc=Math.round(d.filter(q=>q.y>0).length/d.length*100);return {side:'<div class="big'+(pc>=50?' good':'')+'">'+pc+'<small>%</small></div><span>'+T('日子里处于减脂状态','of days in a deficit')+'</span>',big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'',foot:gapStat(t>=0?T('日均减脂','Fat a day'):T('日均增脂','Fat a day'),arrV(-av/7.7,0,'g'))+gapStat(t>=0?T('总缺口','Total deficit'):T('总盈余','Total surplus'),fmt(Math.abs(Math.round(t)))+'<small>kcal</small>')+gapStat(t>=0?T('总减脂','Total fat'):T('总增脂','Total fat'),arrV(-t/7700,2,'kg'))}},
+  {k:"dgap",name:T("热量盈缺","Calorie balance"),unit:"kcal",c:"#FFB020",zero:1,up:1,pts:()=>avg7(gapSeries()),raw:()=>gapSeries(),dec:0,val:l=>gapV(l.y),head:p=>{if(!p.length)return null;const d=gapSeries().filter(q=>q.x>=p[0].x);if(!d.length)return null;const t=d.reduce((a,q)=>a+q.y,0),av=Math.round(t/d.length),pc=Math.round(d.filter(q=>q.y>0).length/d.length*100);return {side:'<div class="big'+(pc>=50?' good':'')+'">'+pc+'<small>%</small></div><span>'+T('的日子在减脂','of days in a deficit')+'</span>',big:gapV(av)+'<small>'+T('kcal/日','kcal/day')+'</small>',delta:'',foot:gapStat(t>=0?T('日均减脂','Fat a day'):T('日均增脂','Fat a day'),arrV(-av/7.7,0,'g'))+gapStat(t>=0?T('总缺口','Total deficit'):T('总盈余','Total surplus'),fmt(Math.abs(Math.round(t)))+'<small>kcal</small>')+gapStat(t>=0?T('总减脂','Total fat'):T('总增脂','Total fat'),arrV(-t/7700,2,'kg'))}},
    /* a finger on a day: its fat, and what was eaten and burned */
    at:(p,a)=>({lab:dayLabel(p.date)+(a?T(' · 7 日均 ',' · 7-day avg ')+fmt(Math.round(a.y)):''),foot:gapStat(p.y>=0?T('减脂','Fat'):T('增脂','Fat'),arrV(-p.y/7.7,0,'g'))+gapStat(T('摄入','Intake'),fmt(Math.round(intakeOf(p.date)||0))+'<small>kcal</small>')+gapStat(T('消耗','Burn'),fmt(Math.round(burnOfDate(p.date)||0))+'<small>kcal</small>')}),delta:()=>{const a=gapAvg7();return a==null?"":'<span class="td" style="color:'+(a>=0?"var(--good)":"var(--bad)")+'">'+T("7 日均 ","7-day avg ")+signK(a)+' '+T('kcal/日','kcal/day')+'</span>'}},
   {k:"prot",why:"prot",name:T("蛋白质","Protein"),unit:"g",c:"var(--sleep)",up:1,pts:()=>protSeries(),dec:0,goal:()=>proteinNeed(today()),goalAt:d=>proteinNeed(d),head:p=>{if(!p.length)return null;const av=Math.round(p.reduce((a,q)=>a+q.y,0)/p.length),g=Math.round(proteinNeed(today())||0),
@@ -929,7 +927,7 @@ const CYC={
     per:1,val:n=>{const a=avgDays(n,proteinOf);return a==null?'–':'<small class="lead">'+T('日均','Daily')+'</small>'+fmt(Math.round(a))+'<small>g</small>'}},
   freq:{ns:[7,14,30,60,90],def:30,first:()=>trainDays()[0],lab:n=>T('过去 '+n+' 日','Last '+n+' days'),
     per:1,val:n=>{const w=trainCount(n)/n*7;return '<small class="lead">'+T('每周','Weekly')+'</small>'+(+w.toFixed(1))+'<small>'+T('练','sessions')+'</small>'}}};
-const cycN={},cycBack={};
+const cycN={};
 /* "all" (0) when the data goes back further than the longest period it fills (53 days of data: 3, 7, 14, 30 and all) */
 function cycOk(k,n){const c=CYC[k];if(n===c.ns[0])return true;const f=c.first();if(!f)return false;const span=dnum(today())-dnum(f)+1;return n?span>=n:span>Math.max(...c.ns.filter(x=>x&&x<=span))}
 function cycDef(k){const c=CYC[k];let n=c.def;while(n!==c.ns[0]&&!cycOk(k,n))n=c.ns[c.ns.indexOf(n)-1];return n}
@@ -938,11 +936,11 @@ function cycCur(k){return k in cycN?cycN[k]:cycDef(k)}
    as its 7-day average */
 function cycChart(m,n){const c=CYC[m.k];
   /* the calorie balance: instead of a line, how much of the period was spent in a deficit */
-  if(c.pct){const p=gapPctN(n);return p==null?'':'<span class="tchart tpct" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'"><span class="tv'+(p>=50?' good':'')+'">'+p+'<small>'+T('% 时间在减脂','% of days in a deficit')+'</small></span></span>'}
+  if(c.pct){const p=gapPctN(n);return p==null?'':'<span class="tchart tpct" data-act="metric" data-k="'+m.k+'" role="button" tabindex="0" aria-label="'+T('打开图表','Open the chart')+'"><span class="tv'+(p>=50?' good':'')+'">'+p+'<small>'+T('% 时间在减脂','% of days in a deficit')+'</small></span></span>'}
   if(!c.spark)return '';const t=dnum(today()),pts=m.pts().filter(p=>!n||p.x>=t-n);if(pts.length<2)return '';
   const g=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(g>0?[g]:[]),lo=Math.min(...ys),hi=Math.max(...ys),W=150,H=44,pad=4,gy=g>0?pad+(1-(g-lo)/((hi-lo)||1))*(H-2*pad):null;
   let svg=lineSvg(pts,W,H,m.c,"spark",pad,[lo,hi],0,!!m.raw);if(gy!=null)svg=svg.replace('</svg>','<path d="M0 '+gy.toFixed(1)+'H'+W+'" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>');
-  return '<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+svg+'</span>'}
+  return '<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" tabindex="0" aria-label="'+T('打开图表','Open the chart')+'">'+svg+'</span>'}
 /* each number's icon in front of its label, in the label's grey (line icons like the rest of the app; no colour code) */
 const MI_P={pull:'<path d="M3 4h18"/><path d="M8 4v3l2.5 3M16 4v3l-2.5 3"/><circle cx="12" cy="9.5" r="1.8"/><path d="M12 11.5v5M9.5 21l2.5-4.5 2.5 4.5"/>',
   wt:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 10.5a5 5 0 0 1 7 0"/><path d="M12 10.5l1.3-1.8"/>',
@@ -959,9 +957,9 @@ const MI_P={pull:'<path d="M3 4h18"/><path d="M8 4v3l2.5 3M16 4v3l-2.5 3"/><circ
   wtfat:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9a5 5 0 0 1 7 0"/><path d="M12 11.8s2.3 2.4 2.3 4a2.3 2.3 0 0 1-4.6 0c0-1.6 2.3-4 2.3-4z"/>'};
 function mIco(k,c){const p=MI_P[k];return p?'<i class="mi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></i>':'<i style="background:'+c+'"></i>'}
 function cycHead(m){const c=CYC[m.k],n=cycCur(m.k);return '<span class="tl">'+mIco(m.k,m.c)+m.name+(c.per?'</span><span class="tper">'+c.lab(n):' · '+c.lab(n))+'</span><span class="tv">'+c.val(n)+'</span>'+(c.sub?c.sub(n):'')}
-function cycStep(k){const c=CYC[k];let i=c.ns.indexOf(cycCur(k));do i=(i+1)%c.ns.length;while(!cycOk(k,c.ns[i]));cycN[k]=c.ns[i];clearTimeout(cycBack[k]);
+function cycStep(k){const c=CYC[k];let i=c.ns.indexOf(cycCur(k));do i=(i+1)%c.ns.length;while(!cycOk(k,c.ns[i]));cycN[k]=c.ns[i];
   const put=()=>{const m=METRICS.find(x=>x.k===k),h=$('.tile[data-k="'+k+'"] .dgh');if(!h)return;h.innerHTML=cycHead(m);const ch=h.parentNode.querySelector('.tchart'),nw=cycChart(m,cycCur(k));if(ch)ch.outerHTML=nw||'';else if(nw)h.insertAdjacentHTML('afterend',nw)};put();
-  if(cycN[k]!==cycDef(k))cycBack[k]=setTimeout(()=>{delete cycN[k];put()},15000);else delete cycN[k]}
+  if(cycN[k]===cycDef(k))delete cycN[k]}
 function protSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const v=proteinOf(d);return v==null?null:{date:d,x:dnum(d),y:Math.round(v)}}).filter(Boolean)}
 function gapSeries(){return Object.keys(state.diet).sort().filter(d=>d<today()).map(d=>{const g=dietGapOf(d);return g==null?null:{date:d,x:dnum(d),y:Math.round(g)}}).filter(Boolean)}
 /* the countdown tile, two estimates on two grounds: days to the goal weight from the weight's own trend (a straight line
@@ -1090,7 +1088,7 @@ let goalView={};try{goalView=JSON.parse(localStorage.getItem(PK+"gview")||"{}")|
 function goalStep(b){let vs;try{vs=JSON.parse(b.dataset.gvs||"[]")}catch(e){return}if(vs.length<2)return;const k=b.dataset.gk,i=((goalView[k]||0)+1)%vs.length;
   goalView[k]=i;try{localStorage.setItem(PK+"gview",JSON.stringify(goalView))}catch(e){}SFX.tap();
   const w=b.querySelector(".gtx");if(!w)return;w.querySelector(".gn").textContent=vs[i][0];w.querySelector(".gv").innerHTML=vs[i][1];
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)w.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})}
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)w.animate([{opacity:0,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* the average daily deficit over the last 7 days with a food log (yesterday back; null with none logged) */
 function gapAvg7(){const to=ymdAdd(today(),-1),k=[];for(let i=6;i>=0;i--){const g=dietGapOf(ymdAdd(to,-i));if(g!=null)k.push(g)}
   return k.length?Math.round(k.reduce((a,b)=>a+b,0)/k.length):null}
@@ -1134,7 +1132,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
   const tiles=shown.map(m=>{if(m.k==="pull")return '<div class="tile wide tstack" data-k="pull">'+mainCardHtml()+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="pull" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</div>';if(m.k==="bf")return '<button class="tile plain eta" data-act="bfs" data-k="bf">'+bfHtml(m)+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="bf" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</button>';if(m.k==="eta")return '<button class="tile plain eta" data-act="eta" data-k="eta">'+etaHtml(m)+(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="eta" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</button>';const all=m.pts(),pts=m.all?all:recent(m.ma?maOf(all,maW(m,30)):all,30),last=all[all.length-1];
     /* only the chart opens the full chart; a tile with no chart yet opens on a tap anywhere */
     const ch=pts.length>1,tag=ch||m.plain?'div':'button';
-    if(CYC[m.k]){const op=!m.plain;return '<'+(op?'button':'div')+' class="tile cyc"'+(op?' data-act="metric"':'')+' data-k="'+m.k+'"><span class="dgh" data-act="cyc" data-k="'+m.k+'" role="button" aria-label="'+T('换天数','Change the period')+'">'+cycHead(m)+'</span>'+cycChart(m,cycCur(m.k))
+    if(CYC[m.k]){const op=!m.plain;return '<'+(op?'button':'div')+' class="tile cyc"'+(op?' data-act="metric"':'')+' data-k="'+m.k+'"><span class="dgh" data-act="cyc" data-k="'+m.k+'" role="button" tabindex="0" aria-label="'+T('换天数','Change the period')+'">'+cycHead(m)+'</span>'+cycChart(m,cycCur(m.k))
       +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</'+(op?'button':'div')+'>'}
     return '<'+tag+' class="tile'+(m.wide?" wide":"")+(m.plain?" plain":"")+'"'+(ch||m.plain?'':' data-act="metric"')+' data-k="'+m.k+'">'+(m.per
         /* weight and waist: the name, the period on its own line, what the figure is in small type before it, then the change */
@@ -1143,7 +1141,7 @@ function renderProgView(){const v=$("#v-prog"),{shown,hidden}=tileList();
         :'<span class="tl">'+mIco(m.k,m.c)+m.name+(m.sub?' · '+m.sub:'')+'</span>'
       +'<span class="tv'+(m.k==="dgap"&&last&&last.y<0?' sur':'')+'">'+(last?(m.val?m.val(last):last.y.toFixed(m.dec))+'<small>'+m.unit+'</small>':'–')+'</span>'
       +(m.plain?'':m.ma?maTrend(m,30,0):m.delta?m.delta(all):last?deltaOf(m,all):'<span class="td muted">'+T('还没有数据','No data yet')+'</span>'))
-      +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark",0,0,0,m.ma||m.raw)+'</span>':'')
+      +(ch?'<span class="tchart" data-act="metric" data-k="'+m.k+'" role="button" tabindex="0" aria-label="'+T('打开图表','Open the chart')+'">'+lineSvg(pts,m.wide?320:150,m.wide?64:44,m.c,"spark",0,0,0,m.ma||m.raw)+'</span>':'')
       +(tileEdit?GRIP+'<span class="tx" data-act="thide" data-k="'+m.k+'" role="button" aria-label="'+T('关掉','Close')+'">'+DOCK_MINUS+'</span>':'')+'</'+tag+'>'}).join("");
   v.innerHTML=goalsHtml()+'<div class="bento'+(tileEdit?' editing':'')+'">'+tiles+'</div>'
     +(tileEdit?'<div class="tilebar">'+(hidden.length?tileAddKey():'')+'<button class="fsreset" data-act="tdone" aria-label="'+T('完成','Done')+'">'+SAVE_ICON+'</button></div>':'');
@@ -1157,7 +1155,7 @@ function cardHold(e,box){for(let n=e.target;n&&n!==box;n=n.parentElement)if(n._h
    menu) is kept off the cards, and a cancel it sends when it takes the touch for a scroll doesn't count: only a finger that moved or
    lifted. The listeners are on the way down (capture), where the bricks can't keep a move from them */
 function arrangeHold(e,fire,el){if(e.button>0)return;const x=e.clientX,y=e.clientY;let press=null;
-  const up=()=>{if(!press)return;const s=getComputedStyle(el).scale;press.cancel();press=null;if(s!=="none"&&s!=="1")el.animate([{scale:s},{scale:"1"}],{duration:500,easing:"ease-out"})};
+  const up=()=>{if(!press)return;const s=getComputedStyle(el).scale;press.cancel();press=null;if(s!=="none"&&s!=="1")el.animate([{scale:s},{scale:"1"}],{duration:200,easing:"ease-out"})};
   if(el&&!matchMedia("(prefers-reduced-motion: reduce)").matches)press=el.animate([{scale:"1"},{scale:".95"}],{delay:250,duration:HOLD_LONG_MS-250,easing:"ease-in-out",fill:"forwards"});
   let tm=setTimeout(()=>{tm=0;off();holdAt=Date.now();buzz("hold");SFX.tap();fsEatClick();up();fire()},HOLD_LONG_MS);
   const far=(cx,cy)=>Math.hypot(cx-x,cy-y)>14;
@@ -1199,6 +1197,8 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
     /* a target that changes by the day (protein: it follows the weight then) is drawn as a dashed line under the data */
     const gl=m.goalAt&&ax.length>1?Array.from({length:ax[ax.length-1].x-ax[0].x+1},(_,i)=>[ax[0].x+i,m.goalAt(ymdAdd(ax[0].date,i))]).filter(q=>q[1]>0):[];
     const gv=m.goal?m.goal():null,ys=pts.map(p=>p.y).concat(gl.map(q=>q[1])).concat(raw?raw.map(p=>p.y):[]).concat(gv>0?[gv]:[]).concat(m.zero?[0]:[]),lo=ys.length?Math.min(...ys):0,hi=ys.length?Math.max(...ys):0,yOf=v=>(pad+(1-(v-lo)/((hi-lo)||1))*(H-2*pad))/H*100;
+    /* the lowest and highest record: lo and hi above are the chart's edges, which take in 0 and the goal */
+    const rs=(raw||pts).map(p=>p.y),rlo=rs.length?Math.min(...rs):0,rhi=rs.length?Math.max(...rs):0;
     const px0=ax.length?ax[0].x:0,px1=ax.length?ax[ax.length-1].x:1,xOf=x=>(x-px0)/((px1-px0)||1)*100,dots=raw?raw.filter(p=>p.x>=px0&&p.x<=px1).map(p=>'<i class="mraw'+(m.ma?' faint':'')+'" style="left:'+xOf(p.x).toFixed(2)+'%;top:'+yOf(p.y).toFixed(2)+'%;--c:'+(m.zero?(p.y>=0?'var(--good)':'var(--bad)'):m.c)+'"></i>').join(""):'';
     const ticks=ax.length>1?[hi,m.zero?0:(hi+lo)/2,lo].filter(v=>!(gv>0&&Math.abs(yOf(v)-yOf(gv))<11)).map(v=>'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(v).toFixed(2)+'%"><b>'+(m.k==='bf'?mVal(m,{y:v}):(+v).toFixed(m.dec))+'</b></span>').join("")+(gv>0?'<span class="mtick"'+(PRIV_BODY.includes(k)?' data-priv=""':'')+' style="top:'+yOf(gv).toFixed(2)+'%"><b>'+T('目标 ','Goal ')+fmt(Math.round(gv))+'</b></span>':''):'';
     const syncB='<button class="mini msyncb" data-act="msync" aria-label="'+T('从高驰同步','Sync from COROS')+'">'+ICON.sync+'</button>',headB=(m.sync||m.rec==="sync"?syncB:'')+PSHARE(),recBtn=(GOAL_M[k]?GSET():'')+(m.rec&&m.rec!=="sync"?'<button class="mini" data-act="go" data-to="'+m.rec+'" aria-label="'+T('记一笔','Log')+'">'+ICON.plus+'</button>':'');
@@ -1207,9 +1207,9 @@ function metricSheet(k){const m=METRICS.find(x=>x.k===k);
       chgTxt=chg==null?'–':Math.abs(chg)<.05?T('持平','Flat'):(chg<0?'↓':'↑')+Math.abs(chg).toFixed(m.dec)+' '+m.unit;
     panelBack=()=>metricSheet(k);$("#sheetBody").innerHTML='<div class="sh-h"><h3>'+m.name+'</h3>'+headB+'</div>'
       +'<div class="mhead'+(hf&&hf.side?' hasside':'')+'" data-act="mrange" role="button" tabindex="0" aria-label="'+T('换时间范围','Change the period')+'">'+(hf&&hf.side?'<div class="mside" id="mSide">'+hf.side+'</div>':'')+'<p class="eyebrow" id="mLab">'+lab+'</p><div class="big" id="mBig"'+pv(esc(chgTxt))+'>'+(hf?hf.big:(last?mVal(m,last):"–")+'<small>'+m.unit+'</small>')+'</div><div class="row u-ai-c"><div id="mDelta">'+(hf?hf.delta:m.ma?maTrend(m,chartRange,1):m.delta?m.delta(all):last?deltaOf(m,all,chartRange):'')+'</div>'+(m.why?'<button class="hwhy info" data-act="theory" aria-expanded="false" aria-label="'+T('说明','About')+'">'+ICON.info+'</button>':'')+'</div>'+(hf&&hf.foot?'<div class="mftl" id="mFoot">'+hf.foot+'</div>':'')+'</div>'+(m.why?whyHtml(m.why):'')
-      +(ax.length>1?'<div class="chart mchart'+(m.zero?' bare':'')+'" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+lo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+hi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+goalOn(lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1],m.ma||m.raw,m.zero),gl,W,H,pad,lo,hi,px0,px1)+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
+      +(ax.length>1?'<div class="chart mchart'+(m.zero?' bare':'')+'" id="chart" role="img" aria-label="'+esc(m.name+": "+(+ax[0].y).toFixed(m.dec)+" → "+(+ax[ax.length-1].y).toFixed(m.dec)+" "+m.unit+" · "+T("最低","low")+" "+(+rlo).toFixed(m.dec)+" · "+T("最高","high")+" "+(+rhi).toFixed(m.dec))+'">'+((k==="wt"||k==="hrv"||k==="rhr")&&typeof cycWindows==="function"?cycWindows().map(([a,b])=>[Math.max(px0,dnum(a)),Math.min(px1,dnum(b)+1)]).filter(([a,b])=>b>a).map(([a,b])=>'<i class="cycband" aria-hidden="true" style="left:'+xOf(a).toFixed(2)+'%;width:'+(xOf(b)-xOf(a)).toFixed(2)+'%"></i>').join(""):'')+ticks+goalOn(lineSvg(pts,W,H,m.c,"",pad,[lo,hi],[px0,px1],m.ma||m.raw,m.zero),gl,W,H,pad,lo,hi,px0,px1)+dots+'<i class="mcur" aria-hidden="true"></i><i class="mdot" aria-hidden="true" style="--c:'+m.c+'"></i></div>'
         +'<div class="u-f12 u-w6 u-mt4 row muted"><span>'+dayLabel(ax[0].date)+'</span><span class="sp"></span><span>'+dayLabel(ax[ax.length-1].date)+'</span></div>'
-        +'<div class="row mfoot"><span class="pill"'+pv("")+'>'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:lo}):lo.toFixed(m.dec))+'</span><span class="pill"'+pv("")+'>'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:hi}):hi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
+        +'<div class="row mfoot"><span class="pill"'+pv("")+'>'+T('最低 ','Low ')+(m.k==='bf'?mVal(m,{y:rlo}):rlo.toFixed(m.dec))+'</span><span class="pill"'+pv("")+'>'+T('最高 ','High ')+(m.k==='bf'?mVal(m,{y:rhi}):rhi.toFixed(m.dec))+'</span><span class="pill">'+ax.length+T(' 个记录',' records')+'</span><span class="sp"></span>'+recBtn+'</div>'
         :'<p class="empty">'+T('这段时间不够两个记录','Fewer than two records in this period')+'</p><div class="row mfoot"><span class="sp"></span>'+recBtn+'</div>');
     p1SyncUI();const ch=$("#chart");if(ch)scrubber(ch,pts,m,{lab,last,hf,yOf,xr:[px0,px1],raw:raw&&raw.filter(p=>p.x>=px0&&p.x<=px1)})};
   openSheet("");draw();metricSheet.redraw=draw;metricSheet.m=m}
@@ -1265,7 +1265,7 @@ function thView(id){const th=THEMES.find(t=>t.id===id);if(!th)return;const ps=th
     if(Math.abs(dx)<=6){rest();if(e.type==="pointerup")go(-1);return}
     if(Math.abs(dx)>60||(fast&&Math.abs(dx)>20))go(dx<0?-1:1);else rest()};
   box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);
-  const close=()=>{m.classList.remove("on");setTimeout(()=>m.remove(),500)};m.addEventListener("click",e=>{if(e.target===m)close()});paint()}
+  const close=()=>{m.classList.remove("on");setTimeout(()=>m.remove(),350)};m.addEventListener("click",e=>{if(e.target===m)close()});paint()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-thv]");if(b){e.stopPropagation();thView(b.dataset.thv)}},true);
 /* the blind box: 100 G for something you don't have yet (a theme, or a cover style for the music player and Cover
    Flow), picked at random, shown on a scratch card. The cover styles can only be had this way */
@@ -1370,18 +1370,18 @@ function dimShot(){const P=IN_APP&&window.Capacitor&&window.Capacitor.Plugins.Bg
       let el=document.getElementById("dimShot");if(!el){el=document.createElement("div");el.id="dimShot";el.setAttribute("aria-hidden","true");document.body.appendChild(el)}
       el.style.backgroundImage="url("+url+")";el.style.backgroundSize=W0+"px "+H0+"px";
       /* it fades in over the sharp page, and only then is the page itself put away */
-      de.classList.add("presnap");const a=el.animate([{opacity:0},{opacity:1}],{duration:Motion.calm()?1:500,easing:"ease-out"});a.onfinish=()=>{if(n!==DIM_N)return;de.classList.remove("presnap");de.classList.add("snap")}};im.src=url}).catch(bad)}
+      de.classList.add("presnap");const a=el.animate([{opacity:0},{opacity:1}],{duration:Motion.calm()?1:200,easing:"ease-out"});a.onfinish=()=>{if(n!==DIM_N)return;de.classList.remove("presnap");de.classList.add("snap")}};im.src=url}).catch(bad)}
 /* closing: the page is there again at once, sharp, and the blurred picture over it fades away */
 function dimShotOff(){const n=++DIM_N,de=document.documentElement,el=document.getElementById("dimShot"),on=el&&(de.classList.contains("snap")||de.classList.contains("presnap"));
   const o=on?+getComputedStyle(el).opacity:0,end=()=>{if(n!==DIM_N)return;de.classList.remove("unsnap","shot");if(el)el.style.backgroundImage=""};
   if(on)de.classList.add("unsnap");de.classList.remove("snap","presnap");if(!on||Motion.calm()||!el.animate){end();return}
-  el.getAnimations().forEach(a=>a.cancel());const a=el.animate([{opacity:o},{opacity:0}],{duration:500,easing:"ease-out",fill:"both"});a.onfinish=()=>{end();a.cancel()}}
+  el.getAnimations().forEach(a=>a.cancel());const a=el.animate([{opacity:o},{opacity:0}],{duration:200,easing:"ease-out",fill:"both"});a.onfinish=()=>{end();a.cancel()}}
 if(typeof MutationObserver==="function"){const mo=new MutationObserver(sheetDim);const go=()=>{mo.observe(document.body,{childList:true});const sh=document.getElementById("sheet");if(sh)mo.observe(sh,{attributes:true,attributeFilter:["class"]});sheetDim()};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
 /* a panel opening rises with a soft note; going one level in (a different title) slides in from the right, going back
    (SHEET_BACK, set by closeSheet) from the left, with the letter-box notes; a panel redrawn in place doesn't move */
 let SHEET_BACK=0;
 function sheetSlide(dir){const b=$("#sheetBody");SFX[dir>0?"open":"back"]();
-  if(Motion.calm())Motion.fade(b);else b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})}
+  if(Motion.calm())Motion.fade(b);else b.animate([{transform:"translateX("+dir*32+"px)",opacity:0},{transform:"none",opacity:1}],{duration:350,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* page: a full page of Settings (js/pages.js) instead of a drawer; drawn again while it shows, it stays where it was scrolled to */
 function openSheet(html,page){if(!page&&PG.on)pgReset();const sh=$("#sheet"),b=$("#sheetBody");
   if(page){const y=!PG.next&&pgEl()===sh?b.scrollTop:0;SHEET_UP=null;sh.classList.add("pg");b.innerHTML=html;pgHead(true);sh.classList.add("on");document.body.style.overflow="hidden";CUR_SHEET=null;b.scrollTop=y;pgShow(sh);return}
@@ -1405,7 +1405,7 @@ function closeSheet(hard){const sh=$("#sheet");if(PG.on){if(hard)pgReset();else 
     sw.d=Math.max(0,dx);sw.b.style.transform="translateX("+sw.d+"px)";sw.b.style.opacity=String(1-Math.min(sw.d/400,.5))},{passive:true});
   const end=()=>{if(!sw)return;const s=sw;sw=null;if(!s.on)return;s.b.style.transform=s.b.style.opacity="";fsEatClick();
     if(s.d>80&&SHEET_UP){closeSheet();return}
-    if(!RM())s.b.animate([{transform:"translateX("+s.d+"px)"},{transform:"none"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})};
+    if(!RM())s.b.animate([{transform:"translateX("+s.d+"px)"},{transform:"none"}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"})};
   document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end)})();
 /* an i (or "the grounds") opens its words: they grow in, never jump, with a light click */
 function infoFlip(btn,box){if(!btn||!box)return;const o=box.hidden;growBox(box,()=>{box.hidden=!o});btn.setAttribute("aria-expanded",String(o));SFX.tap()}
@@ -1414,28 +1414,28 @@ if(typeof MutationObserver==="function"){const mk=n=>n.nodeType===1&&n.classList
   const mo=new MutationObserver(rs=>{let up=0,dn=0;rs.forEach(r=>{r.addedNodes.forEach(n=>{if(mk(n))up=1});r.removedNodes.forEach(n=>{if(mk(n))dn=1})});
     if(up)SFX.up();else if(dn)SFX.down()});
   const go=()=>mo.observe(document.body,{childList:true});if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}
-/* change what a box holds (or whether it shows) and let its height follow in half a second instead of jumping */
+/* change what a box holds (or whether it shows) and let its height follow in 0.35 s instead of jumping */
 function growBox(box,fn){const P=box.closest(".mask .sheet,#sheet .panel");
   /* in a panel the panel itself follows (smoothPanel): the box only fades in */
-  if(P&&P._smooth&&!P.closest(".pg")){const was=box.hidden;fn();if(was&&!box.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)box.animate([{opacity:0},{opacity:1}],{duration:500,easing:"ease-out"});return}
+  if(P&&P._smooth&&!P.closest(".pg")){const was=box.hidden;fn();if(was&&!box.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches)box.animate([{opacity:0},{opacity:1}],{duration:350,easing:"ease-out"});return}
   const h0=box.hidden?0:box.offsetHeight;fn();const shut=box.hidden;box.hidden=false;const h1=shut?0:box.offsetHeight;
   if(Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches){box.hidden=shut;return}
   const mt=parseFloat(getComputedStyle(box).marginTop)||0;
-  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:500,easing:Motion.CURVE});
+  box.style.overflow="hidden";const a=box.animate([{height:h0+"px",marginTop:(h0?mt:0)+"px",opacity:h0?1:0},{height:h1+"px",marginTop:(h1?mt:0)+"px",opacity:h1?1:0}],{duration:350,easing:Motion.CURVE});
   a.onfinish=a.oncancel=()=>{box.style.overflow="";box.hidden=shut}}
-/* a box whose content was just replaced (h0: its height before): its height follows from there in half a second, and what's under it moves along */
+/* a box whose content was just replaced (h0: its height before): its height follows from there in 0.35 s, and what's under it moves along */
 function growFrom(el,h0){const h1=el.offsetHeight;if(!h0||Math.abs(h1-h0)<2||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   /* clipped at the bottom only, so a card stack's peeking cards and shadows at the sides stay */
-  el.style.clipPath="inset(-60px -60px -8px -60px)";const a=el.animate([{height:h0+"px"},{height:h1+"px"}],{duration:500,easing:Motion.CURVE});a.onfinish=a.oncancel=()=>{el.style.clipPath=""}}
+  el.style.clipPath="inset(-60px -60px -8px -60px)";const a=el.animate([{height:h0+"px"},{height:h1+"px"}],{duration:350,easing:Motion.CURVE});a.onfinish=a.oncancel=()=>{el.style.clipPath=""}}
 /* panels never jump: whenever what's in one changes its height (a row opens, a list arrives, another panel takes its
-   place), its height follows in half a second; panels sit on the bottom, so everything in them moves together. Both kinds: the
+   place), its height follows in 0.35 s; panels sit on the bottom, so everything in them moves together. Both kinds: the
    app's sheet (#sheet .panel, not while it slides in) and every settings panel (.mask .sheet, js/p1settings.js) */
 function smoothPanel(P,live){if(!P||P._smooth||typeof MutationObserver!=="function")return;P._smooth=1;
   const rm=matchMedia("(prefers-reduced-motion: reduce)");let last=P._h=P.getBoundingClientRect().height,anim=null;
   const h=()=>P.getBoundingClientRect().height;
   new MutationObserver(()=>{const from=anim?h():last;if(anim){anim.cancel();anim=null}const to=h();last=P._h=to;
     if(!live()||rm.matches||!from||Math.abs(to-from)<2)return;
-    const a=anim=P.animate([{height:from+"px"},{height:to+"px"}],{duration:500,easing:Motion.CURVE});a.onfinish=()=>{if(anim===a)anim=null}})
+    const a=anim=P.animate([{height:from+"px"},{height:to+"px"}],{duration:350,easing:Motion.CURVE});a.onfinish=()=>{if(anim===a)anim=null}})
     .observe(P,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","class","open"]});
   if(typeof ResizeObserver==="function")new ResizeObserver(()=>{if(!anim)last=P._h=h()}).observe(P)}
 (function(){const P=document.querySelector("#sheet .panel");if(!P)return;const SH=P.parentNode;let upAt=0;
@@ -1583,6 +1583,7 @@ function meSheet(){
       (fixed?'':menu("modemenu",T('明暗','Light and dark'),optVal(MODES().find(x=>x[0]===modeNow())[1])))
       +menu("langmenu",T('语言','Language'),'<span translate="no">'+optVal(LANGS.find(x=>x[0]===langNow())[1])+'</span>')
       +menu("shop",T('主题','Themes'),optVal(T(th.zh,th.en)))+menu("iconmenu",T('App 图标','App icon'),optVal(ic[1]?T(ic[1],ic[2]):""))
+      +'<button class="opt" data-act="arrgo"><span class="sp">'+T('整理卡片','Arrange cards')+'</span>'+ICON.right+'</button>'
       +menu("fxmenu",T('圆角与特效','Corners & effects'))+(IN_APP?setSw('data-act="full"',fullOn(),T('全屏','Full screen')):''))
     +setGrp(T('声音与触感','Sound & touch'),menu("sndmenu",T('音效','Sound effects'),lv("snd",SV))+menu("hapmenu",T('触感','Haptics'),lv("hap",LV)))
     +setGrp(T('数据','Data'),menu("dietmenu",T("饮食记账","Food log"),V.diet)+row("sources",T("数据来源","Data sources"),V.sources)+row("music",T("音乐","Music"),V.music))
@@ -1618,7 +1619,7 @@ function paintHeader(v){const d=new Date();$("#today").textContent=LANG==="en"?[
    page slides across the screen. main moves, on the phone's compositor */
 const pageMain=document.querySelector("main");
 function pageStep(dir){if(!dir||!pageMain.animate)return;pageMain.getAnimations().forEach(a=>a.cancel());if(Motion.calm()){Motion.fade(pageMain);return}
-  pageMain.animate([{transform:"translate3d("+dir*40+"px,0,0)",opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"})}
+  pageMain.animate([{transform:"translate3d("+dir*40+"px,0,0)",opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"})}
 /* the dock's highlight runs on springs, one for each of its two edges (like tg-music's liquid pill): the edge in front
    is stiff and arrives first, the one behind is soft and catches up, so on the move the highlight stretches into a drop
    and gathers back as it lands (taller when squeezed, flatter when stretched). In the liquid-glass theme (html.lqt,
@@ -1650,8 +1651,10 @@ const PCS=(()=>{const d=document.querySelector(".dock"),pc=d.querySelector(".pc"
 function placePc(anim){if(dockDrag.on)return;const b=document.querySelector('.dock [aria-selected="true"]');if(b)PCS.to(b.offsetLeft-6,b.offsetWidth,!anim)}
 let cur="train";
 /* with the calendar folded on the training page there is room: the mini player grows into a big card */
+/* a keyboard, a switch or a screen reader on something that acts as a key without being a <button>: Enter and space tap it */
+document.addEventListener("keydown",e=>{const t=e.target;if(e.defaultPrevented||(e.key!=="Enter"&&e.key!==" ")||!t.matches||!t.matches("[role=button][tabindex]:not(button)"))return;e.preventDefault();t.click()});
 function miniSize(){document.body.classList.toggle("mini-big",cur==="train"&&!monthOpen)}
-function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}const at=k=>dockTabs().findIndex(b=>b.dataset.v===k),dir=anim===true?Math.sign(at(v)-at(cur)):anim||0;cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>{const on=x.id==="v-"+v;x.classList.toggle("on",on);x.style.animation=anim?"none":""});/* anim: it steps in from its side (pageStep; ±1 says which), so it has no rise of its own */
+function show(v,anim,keep){if(!(dockEd&&dockEd.on)){dockApply();if(!dockOk(v))v=dockFirst()}if(v!==cur)viewsBack();const at=k=>dockTabs().findIndex(b=>b.dataset.v===k),dir=anim===true?Math.sign(at(v)-at(cur)):anim||0;cur=v;dustApply();miniSize();document.querySelectorAll(".view").forEach(x=>{const on=x.id==="v-"+v;x.classList.toggle("on",on);x.style.animation=anim?"none":""});/* anim: it steps in from its side (pageStep; ±1 says which), so it has no rise of its own */
   document.querySelectorAll(".dock button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
   if(!(VPRE[v]===VDV&&VPRE.cur!==v))VIEWS[v]();VPRE[v]=VDV;VPRE.cur=v;paintHeader(v);pageStep(dir);requestAnimationFrame(()=>placePc(anim));
   try{localStorage.setItem(PK+"tab",v)}catch(e){}if(!keep)scrollTo({top:0});viewsAhead()}
@@ -1756,7 +1759,7 @@ function dockCancel(){const o=JSON.parse(dockEd.snap||"null");if(o)state.setting
 function dockEdClick(e){if(dockEd.moved){dockEd.moved=false;return}
   if(e.target.closest(".dk-done")){SFX.tap();dockEdit(false);return}
   const k=e.target.closest(".dk-b"),b=k&&k.closest("[data-v]");if(!b)return;const c=dockCfg(),v=b.dataset.v,i=c.off.indexOf(v);
-  if(i>=0)c.off.splice(i,1);else if(c.off.length>=2){buzz("no");b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:500});return}
+  if(i>=0)c.off.splice(i,1);else if(c.off.length>=2){buzz("no");b.animate([{transform:"translateX(0)"},{transform:"translateX(-4px)"},{transform:"translateX(4px)"},{transform:"translateX(0)"}],{duration:200});return}
   else c.off.push(v);SFX.tap();dockSave(c);dockApply()}
 (()=>{const d=document.querySelector(".dock");let g=null;
   d.addEventListener("contextmenu",e=>e.preventDefault());
@@ -1768,7 +1771,7 @@ function dockEdClick(e){if(dockEd.moved){dockEd.moved=false;return}
       nb=dx>0?all[i+1]:all[i-1];
     if(nb){const c=nb.offsetLeft+nb.offsetWidth/2;if(dx>0?mid>c:mid<c){const r0=new Map(all.map(x=>[x,x.getBoundingClientRect()]));
       d.insertBefore(g.b,dx>0?nb.nextSibling:nb);const a=r0.get(g.b),nr=g.b.getBoundingClientRect();g.x0+=nr.left-a.left;dx=e.clientX-g.x0;buzz("step");
-      all.forEach(x=>{if(x===g.b)return;const p=r0.get(x),k=p.left-x.getBoundingClientRect().left;if(k)x.animate([{transform:"translateX("+k+"px)"},{transform:"none"}],{duration:500,easing:Motion.CURVE})})}}
+      all.forEach(x=>{if(x===g.b)return;const p=r0.get(x),k=p.left-x.getBoundingClientRect().left;if(k)x.animate([{transform:"translateX("+k+"px)"},{transform:"none"}],{duration:350,easing:Motion.CURVE})})}}
     g.b.style.transform="translateX("+dx+"px) scale(1.08)"});
   const end=e=>{if(!g||e.pointerId!==g.id)return;const o=g;g=null;if(!o.on)return;o.b.classList.remove("drag");o.b.style.transform="";dockEd.moved=true;setTimeout(()=>{dockEd.moved=false},350);
     const c=dockCfg();c.order=[...d.querySelectorAll("[data-v]")].map(x=>x.dataset.v);dockSave(c)};
@@ -1829,10 +1832,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="calsel"){calSel=calSel===b.dataset.d?null:b.dataset.d;SFX.tap();fsRender("cal")}
   else if(a==="start"){const sid=b.dataset.sid,go=()=>(typeof readyStart==="function"?readyStart:startRun)(sid);if(engStarted(state.sessions[sid]))go();else askDay(BYID[sid].kind,go)}
   else if(a==="hask"){SFX.tap();askDay(b.dataset.k)}
-  else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{p1ResetSession(sid);lsSave();SFX.tap();renderTrainView();toast(LAB(p)+T(' 回到没练的样子',' is back to not done'))},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
+  else if(a==="hreset"){const sid=b.dataset.sid,p=BYID[sid];holdDone(b,()=>{const d0=state.sessions[sid]&&state.sessions[sid].date||today();undoable(LAB(p)+T(' 回到没练的样子',' is back to not done'),[[state.sessions,sid],[state.dayx,d0]],()=>{p1ResetSession(sid);lsSave()},()=>{const doc=state.sessions[sid];if(doc.ex)registerPlanned({[sid]:doc});engPlanAll();lsSave();renderAll()});SFX.tap();renderTrainView()},T('再点一次，重置「'+LAB(p)+'」','Tap again to reset '+LAB(p)))}
   else if(a==="fsnext"){if(b.dataset.fs==="hero"){heroFlip();return}const o=FS[b.dataset.fs];if(o)fsGo(b.dataset.fs,o.peekDir||1)}
   else if(a==="hflip"){heroFlip()}
-  else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;const w=c.querySelector(".exwrap>div"),h0=w?w.offsetHeight:0;c.classList.toggle("open",heroOpen);if(w&&!Motion.calm()){const h1=w.offsetHeight;if(h1!==h0)w.animate([{minHeight:"0px",maxHeight:h0+"px"},{minHeight:"0px",maxHeight:h1+"px"}],{duration:500,easing:Motion.CURVE})}const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
+  else if(a==="hopen"){const c=b.closest(".hcard");if(!c)return;heroOpen=!heroOpen;const w=c.querySelector(".exwrap>div"),h0=w?w.offsetHeight:0;c.classList.toggle("open",heroOpen);if(w&&!Motion.calm()){const h1=w.offsetHeight;if(h1!==h0)w.animate([{minHeight:"0px",maxHeight:h0+"px"},{minHeight:"0px",maxHeight:h1+"px"}],{duration:350,easing:Motion.CURVE})}const m=c.querySelector(".hbot");if(m)m.setAttribute("aria-expanded",heroOpen);SFX.tap()}
   else if(a==="pshare"){SFX.tap();waitKey(b,()=>sharePanel())}
   else if(a==="cshare"){SFX.tap();const c=b.closest(".goalcard");if(c)waitKey(b,()=>sharePanel(c,T("目标","Goals")))}
   else if(a==="theory"){infoFlip(b,document.querySelector("#sheet .theory"))}
@@ -1874,6 +1877,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   else if(a==="arrhide"){e.stopPropagation();const id=b.dataset.arr;SFX.tap();cardOff(b.closest(".dtile"),()=>{const c=arrCfg(id);if(!c.hidden.includes(b.dataset.k))c.hidden.push(b.dataset.k);arrSave(id,c)},arrAddKey(id))}
   else if(a==="arradd"){const id=b.dataset.arr,{hidden}=arrList(id);openSheet('<div class="sh-h"><h3>'+T('加回卡片','Add a card back')+'</h3></div><div class="setlist">'+hidden.map(m=>'<button class="opt" data-act="arrshow" data-arr="'+id+'" data-k="'+m.k+'"><span class="sp">'+T(m.zh,m.en)+'</span>'+ICON.plus+'</button>').join("")+'</div>')}
   else if(a==="arrshow"){const id=b.dataset.arr,c=arrCfg(id);c.hidden=c.hidden.filter(k=>k!==b.dataset.k);arrSave(id,c);closeSheet();arrDraw(id,{wait:160,see:1})}
+  else if(a==="arrgo"){closeSheet(true);SFX.tap();scrollTo({top:0});if(cur==="prog"){tileEdit=true;tileSnap=JSON.stringify(state.settings.tiles||null);progDraw()}
+    else{arrEdit=cur;arrSnap=JSON.stringify(state.settings[ARR[cur].key]||null);arrDraw(cur)}}
   else if(a==="arrdone"){const id=arrEdit;arrEdit=null;SFX.tap();if(id)arrDraw(id)}
   /* only the ring itself (circle and inside) opens anything; a tap on the words under it steps what they show */
   else if(a==="goal"){/* a ring opens the very panel its figure's card opens (logging and setting the goals are keys in there) */if(b.querySelector(".ring")&&!e.target.closest(".ring")){if(e.target.closest(".gtx"))goalStep(b);return}const mk={pullups:"pull",waist:"waist",weight:"wt"}[b.dataset.rec];if(!b.dataset.gk){bridge("goals");return}if(tileEdit)return;SFX.tap();

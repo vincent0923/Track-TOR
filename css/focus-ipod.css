@@ -28,10 +28,10 @@
 .ip-info h2{font-size:17px;line-height:1.2;font-weight:700;color:#1B1B1C;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;letter-spacing:-.01em}
 .ip-info p{font-size:13px;line-height:1.3;color:#5A5D62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ip-prog{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;padding:14px 12px 12px;font-size:12px;color:#3A3D42}
-.ip-prog .n{letter-spacing:0;min-width:34px}.ip-prog #ipR{text-align:right}.ip-prog small{font-size:10px;margin-left:1px;color:#7A7D82}
+.ip-prog .n{letter-spacing:0;min-width:34px}.ip-prog #ipR{text-align:right}.ip-prog small{font-size:11px;margin-left:1px;color:#7A7D82}
 .ip-prog.over #ipR{color:#1E63CC;font-weight:700}
 .ip-trk{position:relative;height:9px;border-radius:2px;overflow:hidden;background:linear-gradient(180deg,#F6F6F6 0%,#E4E4E4 100%);box-shadow:inset 0 0 0 1px #C5C8CC}
-.ip-trk i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#8CC0FF 0%,#4D93F2 48%,#2F7BEA 52%,#3F8AF0 100%);box-shadow:inset 0 0 0 1px rgba(20,80,180,.35);transition:width .5s var(--ease)}
+.ip-trk i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#8CC0FF 0%,#4D93F2 48%,#2F7BEA 52%,#3F8AF0 100%);box-shadow:inset 0 0 0 1px rgba(20,80,180,.35);transition:width .2s var(--ease)}
 /* a move in reps: a hairline (1px, pale) between reps (--reps of them, up to 30), drawn over the bar and its fill */
 .ip-trk.seg::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100% / var(--reps) - 1px),rgba(255,255,255,.7) calc(100% / var(--reps) - 1px),rgba(255,255,255,.7) calc(100% / var(--reps)))}
@@ -157,7 +157,7 @@ html:root[data-ipod] .btn:active{--btn-press-filter:brightness(.92)}
 .ip3d.tilting .ip-sheen::before{transition:none}
 
 /* iPod: holding the centre button fills a check under the set being done (js ipHoldBind, 1.2 s) */
-.ip-hold{position:absolute;z-index:3;width:7.5cqw;height:7.5cqw;margin-left:-3.75cqw;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .5s,transform .5s var(--spring)}
+.ip-hold{position:absolute;z-index:3;width:7.5cqw;height:7.5cqw;margin-left:-3.75cqw;pointer-events:none;opacity:0;transform:scale(.6);transition:opacity .2s,transform .35s var(--spring)}
 .ip-hold.on{opacity:1;transform:none}.ip-hold.bye{opacity:0;transform:scale(.8)}
 .ip-hold svg{width:100%;height:100%;overflow:visible;fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
 .ip-hold .bg{stroke:rgba(0,0,0,.14)}

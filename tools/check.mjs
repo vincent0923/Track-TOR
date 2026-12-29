@@ -3,7 +3,7 @@
    2. parses every js file for syntax errors, and checks css/p1.css keeps to the size scale (tools/scale.mjs)
    3. opens the app in a headless browser (Playwright) with made-up data (tools/demo.cjs), goes through the three pages,
       today's day sheet, a training session in the focus page and the full music player, and fails on any page error.
-   4. opens it again on a 320-wide phone with the font at 130% and on an opened foldable (tools/devices.mjs --quick), and
+   4. opens it again on a 320-wide phone with the font at 130%, a 384-wide one at 200% and an opened foldable (tools/devices.mjs --quick), and
       fails on text cut off, lines drawn over each other or a page wider than the screen.
    5. goes through every theme, light and dark, and fails on a word or icon too close to the colour painted behind it
       (tools/contrast.mjs --quick).

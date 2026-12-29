@@ -46,7 +46,7 @@ html.split.infocus .fside{position:fixed;top:0;bottom:0;left:50%;right:0;z-index
   background:linear-gradient(var(--wall-veil,transparent),var(--wall-veil,transparent)),var(--wall-img,none) center/cover no-repeat,var(--glow,none) var(--bg)}
 html.split.infocus .fside .sp-full{width:min(440px,100%);gap:16px}
 html.split.infocus .fside .sp-art{width:min(100%,52dvh)}
-html.split.infocus .fside .sp-meta b{font-size:20px}
+html.split.infocus .fside .sp-meta b{font-size:calc(20px*var(--tm,1))}
 html.split.infocus .fside .sp-time{margin-top:-12px}
 html.split.infocus .mini-pl{display:none}
 

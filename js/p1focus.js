@@ -155,7 +155,11 @@ function tickSet(v){const a=run.sets[run.ex],ci=curSet();if(ci<0)return;if(!(+(v
   renderFocus(true)}
 /* a set can go: hold its chip (done or not), or bring its number down to 0, where the big button turns into ×.
    Nothing is ever kept at 0; a move left with no sets counts as skipped (the engine eases it next time) */
-function dropRunSet(i){const arr=run.sets[run.ex],x=arr[i];if(!x)return;
+/* a set or move taken out (or started over) can be brought back while the session is still going */
+function runUndo(say,act){const r=run,ex=run.ex,stk=run.stk;undoable(say,[[state.sessions,run.sid]],act,()=>{if(run!==r||run.finished)return;
+    registerPlanned({[run.sid]:run.doc});run.p=BYID[run.sid];run.sets=run.p.ex.map(x=>run.doc.sets[x.id]||(run.doc.sets[x.id]=[]));run.ex=Math.min(ex,run.sets.length-1);run.stk=stk;run.askFeel=null;run.setsX=null;run.cfPrev=null;renderFocus()})}
+function dropRunSet(i){if(!run.sets[run.ex][i])return;runUndo(T("删掉了第 "+(i+1)+" 组","Set "+(i+1)+" deleted"),()=>dropRunSetNow(i))}
+function dropRunSetNow(i){const arr=run.sets[run.ex],x=arr[i];if(!x)return;
   if(x.o){const o=x.o;Object.values(run.doc.sets).forEach(a2=>a2.forEach(y=>{if(y.o>o)y.o--}))}
   arr.splice(i,1);run.doc.edited=true;run.setsX=null;lsSave();SFX.off();
   if(!x.d&&arr.length&&arr.every(y=>y.d)){SFX.ex();const nx=run.sets.findIndex(y=>y.some(z=>!z.d));if(nx>=0)run.ex=nx}
@@ -177,19 +181,20 @@ function chipMenu(ch,keys,pick,noLift){const r=ch.getBoundingClientRect(),m=docu
   m.innerHTML='<div class="smenu'+(up?" up":"")+'" role="menu" style="left:'+x+'px;'+(up?'bottom:'+(innerHeight-r.top+8):'top:'+(r.bottom+8))+'px;transform-origin:'+(r.left+r.width/2-x)+'px '+(up?'100%':'0')+'">'
     +keys.map(k=>'<button role="menuitem" data-sm="'+k[0]+'"'+(k[3]?' class="bad"':'')+' aria-label="'+k[2]+'">'+k[1]+'</button>').join('')+'</div>';
   if(!noLift)m.appendChild(lift);document.body.appendChild(m);requestAnimationFrame(()=>m.classList.add("on"));
-  const close=()=>{m.classList.remove("on");m.classList.add("off");setTimeout(()=>m.remove(),500)};
+  const close=()=>{m.classList.remove("on");m.classList.add("off");setTimeout(()=>m.remove(),220)};
   m.addEventListener("click",e=>{const b=e.target.closest("[data-sm]");close();if(b)pick(b.dataset.sm)})}
 function setMenu(ch,i){chipMenu(ch,[["reset",ICON.reset,T('重设这组','Reset set')],["drop",ICON.trash,T('删掉这组','Drop set'),1]],sm=>{if(!run)return;
     if(sm==="drop"){dropRunSet(i);return}
-    const x=run.sets[run.ex][i],e0=run.p.ex[run.ex];if(!x)return;
+    const x=run.sets[run.ex][i],e0=run.p.ex[run.ex];if(!x)return;runUndo(T("重设了第 "+(i+1)+" 组","Set "+(i+1)+" reset"),()=>{
     if(x.o){const o=x.o;delete x.o;Object.values(run.doc.sets).forEach(a=>a.forEach(y=>{if(y.o>o)y.o--}))}
-    x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();renderFocus(true)})}
+    x.d=false;x.v=e0.target;run.doc.edited=true;lsSave();SFX.tap();renderFocus(true)})})}
 /* a move's record held (each focus style binds its own records): a menu of three keys, start the move over (its
    planned sets and reps, every tick cleared), edit it (a new name, or another move in the same place), or drop it with its sets
    (at least one move stays). The hold is the care. The record isn't lifted: its style draws it in place */
 function moveMenu(el,k){if(!run||run.finished||run.askFeel!=null||!run.p.ex[k])return;
   chipMenu(el,[["reset",ICON.reset,T('重来这个动作','Start this move over')],["edit",ICON.pen,T('编辑动作','Edit the move')],["drop",ICON.trash,T('删掉这个动作','Drop this move'),1]],sm=>{
-    if(sm==="drop")dropRunMove(k);else if(sm==="reset")restartRunMove(k);
+    const n=T(run.p.ex[k].name,run.p.ex[k].en||run.p.ex[k].name);
+    if(sm==="drop")runUndo(T("删掉了「"+n+"」","Deleted "+n),()=>dropRunMove(k));else if(sm==="reset")runUndo(T("「"+n+"」重来了",n+" started over"),()=>restartRunMove(k));
     else if(sm==="edit"&&typeof movePick==="function"){const r=run;movePick(new Set(run.p.ex.map(e=>e.id)),mv=>{if(run===r&&!run.finished)swapRunMove(k,mv)},T('编辑动作','Edit the move'),undefined,run.p.ex[k],()=>{if(run===r)renderFocus()})}},1)}
 /* a move whose sets or numbers differ from what the engine suggested (each kind shows a reset key for it) */
 function exChanged(i){const e=run.p.ex[i],a=run.sets[i];if(!e||!a)return false;const dn=a.filter(x=>x.d).length;
@@ -231,7 +236,7 @@ function setsHold(){document.querySelectorAll(".fs-track i[data-i]").forEach(ch=
    being done comes back; nothing is undone (a hold opens the set's menu to reset or drop it) */
 let peekT=0;
 function peekSet(i,b){if(Date.now()-(run.held||0)<800)return;const x=run.sets[run.ex][i];if(!x||!x.d)return;SFX.tap();
-  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;if(b&&!RM)b.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)"});
+  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;if(b&&!RM)b.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:350,easing:"cubic-bezier(.22,1,.36,1)"});
   const v=document.getElementById("fVal");if(!v)return;if(v._v==null)v._v=v.textContent;clearTimeout(peekT);
   v.textContent=x.v;v.style.color="var(--muted)";v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop");
   peekT=setTimeout(()=>{if(!v.isConnected)return;v.textContent=v._v;v._v=null;v.style.color="";v.classList.remove("pop");void v.offsetWidth;v.classList.add("pop")},1600)}

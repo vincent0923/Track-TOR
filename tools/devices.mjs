@@ -1,7 +1,7 @@
-/* Many phones, one run: node tools/devices.mjs <folder> [theme]     (tools/check.mjs runs it with --quick: the two hardest
+/* Many phones, one run: node tools/devices.mjs <folder> [theme]     (tools/check.mjs runs it with --quick: the three hardest
    phones only, no pictures; ONLY=small-320-f130,vivo-384 runs just those phones)
    Opens the app (made-up data, tools/demo.cjs) as a row of phones: small old Androids to big ones, a foldable opened,
-   a tablet, and the phone's own "font size" at its smallest and at 130% (the app's web view follows it up to 130%,
+   a tablet, and the phone's own "font size" at its smallest, at 130% and at 200% (the app's web view follows it up to 200%,
    MainActivity.textZoom). On each it
    goes through the three pages, the charts, every settings panel, the music player and the focus page (SCREENS), and
    looks for what breaks on screens nobody
@@ -44,10 +44,12 @@ const PHONES=[
   {id:"a-360-f130",n:"安卓 360 · 字体 130%",w:360,h:780,dpr:3,f:1.3},
   {id:"vivo-384-f130",n:"vivo 384 · 字体 130%",w:384,h:832,dpr:3,f:1.3},
   {id:"max-430-f130",n:"430 · 字体 130%",w:430,h:932,dpr:3,f:1.3},
+  {id:"a-360-f200",n:"安卓 360 · 字体 200%",w:360,h:780,dpr:3,f:2},
+  {id:"vivo-384-f200",n:"vivo 384 · 字体 200%",w:384,h:832,dpr:3,f:2},
   {id:"a-360-f085",n:"安卓 360 · 字体 85%",w:360,h:780,dpr:3,f:.85}];
 
 if(process.env.ONLY)PHONES.splice(0,PHONES.length,...PHONES.filter(p=>process.env.ONLY.split(",").includes(p.id)));
-if(QUICK)PHONES.splice(0,PHONES.length,...PHONES.filter(p=>p.id==="small-320-f130"||p.id==="fold-673"));
+if(QUICK)PHONES.splice(0,PHONES.length,...PHONES.filter(p=>p.id==="small-320-f130"||p.id==="fold-673"||p.id==="vivo-384-f200"));
 const TYPES={".html":"text/html",".js":"text/javascript",".mjs":"text/javascript",".css":"text/css",".json":"application/json",".webp":"image/webp",".png":"image/png",".jpg":"image/jpeg",".svg":"image/svg+xml",".woff2":"font/woff2",".webmanifest":"application/manifest+json"};
 const server=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split("?")[0]);if(u.endsWith("/"))u+="index.html";const p=path.join(ROOT,u.replace(/^\/+/,""));
   if(!p.startsWith(ROOT)||!fs.existsSync(p)||fs.statSync(p).isDirectory()){r.writeHead(404);r.end();return}

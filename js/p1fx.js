@@ -43,7 +43,7 @@ const CHEER=(function(){let el=null,cur=null,tm=0;const q=[];
     const ic=typeof ICON==="undefined"?"":w.big?ICON.trophy:ICON.check||"";
     el.innerHTML=(ic?'<i aria-hidden="true">'+ic+'</i>':'')+'<span><b>'+esc(w.t)+'</b>'+(w.s?'<small>'+esc(w.s)+'</small>':'')+'</span>';
     el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(tm);
-    tm=setTimeout(()=>{el.classList.remove("on");cur=null;if(q.length)setTimeout(()=>{if(!cur&&q.length)show(q.shift())},500)},w.big?4500:2600)}
+    tm=setTimeout(()=>{el.classList.remove("on");cur=null;if(q.length)setTimeout(()=>{if(!cur&&q.length)show(q.shift())},380)},w.big?4500:2600)}
   return w=>{if(!w)return;if(typeof w==="string")w={t:w};if(cur&&cur.big){const l=q[q.length-1];if(!w.big&&l&&!l.big)q[q.length-1]=w;else q.push(w);return}show(w)}})();
 function cheer(why){CHEER(why)}
 function celebrate(n,big,why){if(why)CHEER(why);if(fxCalm())return;const t=typeof themeFx==="function"&&themeFx();if(t){themedCelebrate(t,n||0,big||0);return}FW.add(n||0,big||0)}

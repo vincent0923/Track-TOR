@@ -461,10 +461,12 @@ function openDietEntryModal(initDate){
     m.querySelectorAll("[data-ddel]").forEach(b=>{
       b.addEventListener("click", ()=>{
         const row = b.closest(".item-row");
-        if(row && row.dataset.src === "sheet" && row.dataset.sk && !formState.skip.includes(row.dataset.sk)) formState.skip.push(row.dataset.sk);
+        const skip = formState.skip.slice(), at = +b.dataset.ddel;
+        if(row && row.dataset.src === "sheet" && row.dataset.sk && !skip.includes(row.dataset.sk)) formState.skip.push(row.dataset.sk);
         syncFormFromDOM();
-        formState.items.splice(+b.dataset.ddel, 1);
+        const gone = formState.items.splice(at, 1)[0];
         renderModal();
+        if(gone) undoToast(T("删掉了", "Deleted") + (gone.name ? T("「" + gone.name + "」", " " + gone.name) : T("一行", " a row")), ()=>{ if(!m.isConnected) return; syncFormFromDOM(); formState.items.splice(at, 0, gone); formState.skip = skip; renderModal(); }, ()=>m.isConnected);
       });
     });
     m.querySelectorAll("#fdWeight,#fdActive,#fdExpendOverride").forEach(inp=>{
@@ -476,8 +478,7 @@ function openDietEntryModal(initDate){
     const delBtn = m.querySelector("#ddelDayBtn");
     if(delBtn){
       delBtn.addEventListener("click", ()=>{
-        delete state.diet[curDate];
-        lsSave();
+        undoable(T("删掉了 ","Deleted ")+dayLabel(curDate)+T(" 的饮食","'s food"), [[state.diet, curDate]], ()=>{ delete state.diet[curDate]; lsSave(); }, renderAll);
         renderAll();
         closeIt();
       });

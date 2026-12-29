@@ -73,15 +73,43 @@ t("旧错","目标有进步：信箱里有一封信",async()=>{const o=await ope
   yes(await o.pg.evaluate(()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]").some(m=>m.k==="goal")),"没有写信")});
 t("旧错","只能单击的键按久了，照样算单击",async()=>{const o=await open(b,srv.url,hist());await o.hold('[data-act="hopen"].hchev',800);await o.wait(500);eq(await o.pg.evaluate(()=>document.querySelector(".hchev").getAttribute("aria-expanded")),"true","训练卡展开")});
 /* half a second for all that moves by itself: read from the style sheets as the browser has them, and caught as panels, pages and cards move.
-   Left out: a touch's own reaction (up to .13s), loops, and the parts of something longer (the dust wiped off, .4s after 1.1s), and the blur behind a panel in a browser, too costly to draw for longer */
-t("旧错","动画没有短过 0.5 秒的",async()=>{const o=await open(b,srv.url,hist());const bad=await o.pg.evaluate(async()=>{const out=new Set(),sec=v=>v.split(",").map(x=>parseFloat(x)*(/ms$/.test(x.trim())?.001:1)),short=x=>x>.13&&x<.499;
-    const walk=rs=>{for(const r of rs){if(r.style&&r.selectorText&&!/#dust/.test(r.selectorText)&&!/filter/.test(r.style.transitionProperty)){sec(r.style.transitionDuration||"0s").forEach(x=>short(x)&&out.add(r.selectorText+" "+x+"s"));
+   Left out: a touch's own reaction (up to .13s), loops, and the parts of something longer (the dust wiped off, .4s after 1.1s) */
+t("旧错","动画只有两档：0.2 秒和 0.35 秒",async()=>{const o=await open(b,srv.url,hist());const bad=await o.pg.evaluate(async()=>{const out=new Set(),sec=v=>v.split(",").map(x=>parseFloat(x)*(/ms$/.test(x.trim())?.001:1)),short=x=>x>.13&&x<.499&&x!==.2&&x!==.35;
+    const walk=rs=>{for(const r of rs){if(r.style&&r.selectorText&&!/#dust/.test(r.selectorText)){sec(r.style.transitionDuration||"0s").forEach(x=>short(x)&&out.add(r.selectorText+" "+x+"s"));
       if(!/infinite/.test(r.style.animationIterationCount))sec(r.style.animationDuration||"0s").forEach(x=>short(x)&&out.add(r.selectorText+" "+x+"s"))}if(r.cssRules)walk(r.cssRules)}};
     for(const s of document.styleSheets)walk(s.cssRules);
-    const an=Element.prototype.animate;Element.prototype.animate=function(k,o){const d=typeof o==="number"?o:o&&o.duration;if(d>130&&d<499)out.add("js "+(this.className||this.tagName)+" "+d+"ms");return an.call(this,k,o)};
+    const an=Element.prototype.animate;Element.prototype.animate=function(k,o){const d=typeof o==="number"?o:o&&o.duration;if(d>130&&d<499&&d!==200&&d!==350)out.add("js "+(this.className||this.tagName)+" "+d+"ms");return an.call(this,k,o)};
     const z=ms=>new Promise(f=>setTimeout(f,ms));for(const v of ["prog","diet","train","prog"]){show(v);await z(250)}
     document.querySelector('.tile[data-k=wt] .tchart').click();await z(700);closeSheet();await z(700);document.querySelector('[data-act=mainv]').click();await z(700);
-    pgOpen(()=>coinSheet(true));await z(700);pgBack();await z(700);tileEdit=true;renderProgView();await z(600);document.querySelector(".tile .tx").click();await z(700);editCancel();await z(700);return [...out]});eq(bad,[],"太短的")});
+    pgOpen(()=>coinSheet(true));await z(700);pgBack();await z(700);tileEdit=true;renderProgView();await z(600);document.querySelector(".tile .tx").click();await z(700);editCancel();await z(700);return [...out]});eq(bad,[],"不在两档里的")});
+/* the day before had 2550 out and 2371 in: 179 is the smallest of the week, though the chart starts at 0 */
+t("旧错","大图的最低、最高是真的记录，不是坐标轴和目标",async()=>{const d=hist();d.diet["2026-12-23"].items[0].kcal=1571;d.metrics["2026-12-20"].waist=84;d.metrics["2026-12-26"].waist=83;d.settings.z=78;const o=await open(b,srv.url,d),g=k=>o.pg.evaluate(k=>{metricSheet(k);return [...document.querySelectorAll("#sheet .mfoot .pill")].slice(0,2).map(e=>e.innerText.replace(/[^\d.]/g,""))},k);
+  eq(await g("dgap"),["179","550"],"热量盈缺");eq(await g("waist"),["83.0","84.0"],"腰围");eq(await g("wt"),["70.0","70.0"],"体重")});
+t("旧错","缺口到处写法一样：缺的不带负号，超的带加号",async()=>{const d=hist();d.diet["2026-12-25"].items[0].kcal=2000;const o=await open(b,srv.url,d);await o.pg.evaluate(()=>show("diet"));
+  eq(await o.pg.evaluate(()=>[...document.querySelectorAll(".archc .dr .pill")].map(e=>e.innerText.trim())),["550","+250","550"])});
+t("旧错","每种记账目标的颜色都不一样",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(()=>{dietSheet();const c=[...document.querySelectorAll("#sheet .kd")].map(e=>getComputedStyle(e).backgroundColor);return [c.length,new Set(c).size]}),[5,5])});
+t("旧错","删掉的都能撤销，撤销后和原来一模一样",async()=>{const d=hist();d.settings.tpls=[];d.dayx={"2026-12-23":{date:"2026-12-23",xs:[{id:"cm1",name:"俯卧撑。",unit:"个",sets:[{v:8,d:true},{v:7,d:true}]}]}};const o=await open(b,srv.url,d),pg=o.pg;
+  const rec=()=>pg.evaluate(()=>{const c=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(a=>[a,v[a]])):v),p=pack();return c([p.s,p.m,p.d,p.dx,p.g])});
+  const undo=async(what,go)=>{const was=await rec();await go();await o.wait(120);yes(await rec()!==was,what+"：没删掉");yes(await pg.evaluate(()=>{const b=document.querySelector("#toast.on button");if(b)b.click();return !!b}),what+"：没有撤销键");await o.wait(120);eq(await rec(),was,what)};
+  await undo("训练里的一组",async()=>{await pg.evaluate(()=>{p1OpenDay("2026-12-21");document.querySelector("[data-act=dedit]").click();document.querySelector("[data-act=ddel]").click()})});
+  await undo("整次训练",async()=>{await pg.evaluate(()=>{p1OpenDay("2026-12-21");document.querySelector("[data-act=dedit]").click();document.querySelector("[data-act=dreset]").click()})});
+  await undo("加练的一组",async()=>{await pg.evaluate(()=>p1OpenDay("2026-12-23"));await o.wait(300);await o.hold(".xchip",700);await o.wait(300);await pg.evaluate(()=>document.querySelector("[data-sm=drop]").click())});
+  await undo("一天的饮食",async()=>{await pg.evaluate(()=>{closeSheet(true);openDietEntryModal("2026-12-24");document.querySelector("#ddelDayBtn").click()})});
+  await undo("体重",async()=>{await pg.evaluate(()=>openRecord("weight","2026-12-24"));await o.wait(400);await o.hold("[data-recdel]",700)});
+  /* a template: the days that follow it follow it again */
+  await pg.evaluate(()=>{state.settings.plan.days[0].tpl="T1";state.settings.tpls=[{id:"T1",d:0,zh:"甲",en:"A",ex:[{id:"pullup",name:"引体向上",en:"引体向上",unit:"个",sets:3,target:8}]}];lsSave()});
+  await undo("模板",async()=>{await pg.evaluate(()=>TPL.edit(state.settings.tpls[0]));await o.wait(400);await pg.evaluate(()=>document.querySelector("[data-tdel]").click())});
+  /* in a session: a set, then a whole move; what was done stays done */
+  await pg.evaluate(()=>{const d=heroDeck()[0];startRun(d.sid||d.p.sid);tickSet()});await o.wait(300);
+  await undo("专注页的一组",()=>pg.evaluate(()=>dropRunSet(0)));await undo("专注页的动作",()=>pg.evaluate(()=>runUndo("x",()=>dropRunMove(0))));
+  eq(await pg.evaluate(()=>[run.doc===state.sessions[run.sid],run.sets.every((a,i)=>a===run.doc.sets[run.p.ex[i].id])]),[true,true],"撤销以后接着练，记得进去");
+  /* something else done meanwhile: the key goes, so nothing newer is lost */
+  await pg.evaluate(()=>{dropRunSet(1);tickSet()});await o.wait(500);eq(await pg.evaluate(()=>!!document.querySelector("#toast.on button")),false,"又打了勾以后，撤销键该收起来")});
+t("旧错","提示条按字数留，长的看得完",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(()=>[toastMs("好了"),toastMs("一二三四五六七八九十一二三四五六七八九十")]),[3000,5500])});
+t("旧错","换了天数的卡不会自己变回去，换页回来才变回",async()=>{const o=await open(b,srv.url,hist());await o.pg.evaluate(()=>{const s=setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms>=15000?50:ms,...a);show("diet");gapNext()});const r=()=>o.pg.evaluate(()=>gapR);const n=await r();yes(n!==14,"没换");await o.wait(400);eq(await r(),n,"过一会儿");await o.pg.evaluate(()=>{show("prog");show("diet")});eq(await r(),14,"换页回来")});
+t("旧错","设定里能进整理卡片",async()=>{const o=await open(b,srv.url,hist());for(const v of ["prog","diet","train"]){await o.pg.evaluate(v=>{show(v);meSheet()},v);await o.wait(400);await o.pg.evaluate(()=>document.querySelector("[data-act=arrgo]").click());await o.wait(500);eq(await o.pg.evaluate(()=>{const r=[!!(tileEdit||arrEdit),!!document.querySelector(".view.on .editing,.view:not([hidden]) .editing"),!!document.querySelector("#sheet.on")];editCancel();return r}),[true,true,false],v);await o.wait(300)}});
+t("旧错","像键的都选得到，回车能按",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(()=>{const L=[];for(const v of ["prog","diet","train"]){show(v);L.push(...[...document.querySelectorAll("#v-"+v+" [role=button]:not(button)")].filter(e=>e.tabIndex<0).map(e=>e.className))}return L}),[]);
+  await o.pg.evaluate(()=>{show("diet");document.querySelector(".gchart").focus()});await o.pg.keyboard.press("Enter");await o.wait(300);yes(await o.pg.evaluate(()=>!!document.querySelector("#sheet.on")),"回车没打开图表")});
 /* a finger rests a second on each part of a card in turn: every one starts the arranging, and nothing in the cards answers after */
 t("旧错","长按卡片哪里都能进入整理，进去后里面点不了",async()=>{const o=await open(b,srv.url,hist()),bad=[];
   const spots={prog:['.goalcard .eyebrow','.tile[data-k=pull] .tl','.tile[data-k=pull] .tv','.tile[data-k=pull] .bkf','.tile[data-k=pull] .bricks','.tile[data-k=wt] .tl','.tile[data-k=wt] .tv','.tile[data-k=wt] .tchart'],diet:['.dtoday','.dtile[data-k=gap] .bricks','.dtile[data-k=gap] .big','.dtile[data-k=arch]'],train:['.dtile[data-k=hero] .big,.dtile[data-k=hero] h2','.dtile[data-k=cal] .dd']};

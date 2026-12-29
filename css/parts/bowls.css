@@ -13,7 +13,7 @@
 .bwk{justify-self:end;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}
 .bwk svg{width:22px;height:22px}
 .bwk:active{scale:.92}
-.bwsv{color:var(--muted);transition:color .5s}
+.bwsv{color:var(--muted);transition:color .2s}
 .bwsv:is(.on,.go){color:var(--ac-text)}
 .bwgrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;user-select:none;-webkit-user-select:none}
 .bwlib,.bwbowls{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
@@ -24,7 +24,7 @@
 .bwlib{padding:8px 0}
 /* room for the picked bowl's glow, which the scroller would cut off */
 .mask .bwcol .bwbowls{margin:0 -12px 32px 0;padding:8px 12px 8px 32px}
-.bwsc{position:absolute;z-index:2;bottom:-12px;left:calc(50% - 6px);width:44px;height:44px;display:grid;place-items:center;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.bwsc{position:absolute;z-index:2;bottom:-12px;left:calc(50% - 6px);width:44px;height:44px;display:grid;place-items:center;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
 .bwsc.up{bottom:auto;top:-8px}
 .bwsc.on{opacity:1;visibility:visible}
 .bwsc svg{width:24px;height:24px}
@@ -35,7 +35,7 @@
 .bwi{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:color-mix(in srgb,var(--pc) 28%,var(--card))}
 .bwh{display:flex;align-items:center;gap:8px;padding:0 8px;width:100%;min-height:44px;font-size:15px;font-weight:700;text-align:left;color:var(--ink)}
 .bwh svg{flex:none;width:20px;height:20px}
-.bwh>svg:last-child{width:16px;height:16px;color:var(--muted);transition:transform .5s var(--ease)}
+.bwh>svg:last-child{width:16px;height:16px;color:var(--muted);transition:transform .2s var(--ease)}
 .bwh[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
 .bwts{display:grid;padding-left:12px}
 .bwts>*{border-top:1px solid var(--line)}
@@ -65,7 +65,7 @@
 .bwbowls{display:flex;flex-direction:column;gap:8px;scroll-snap-type:y mandatory;scroll-padding:28px 0 16px}
 .bwbowls:is(.drag,.mv){scroll-snap-type:none}
 .bowl{scroll-snap-align:start}
-.bowl{flex:0 0 calc((100% - 16px) / 3);min-height:132px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px 12px 24px 24px;transition:border-color .5s,box-shadow .5s,scale .5s var(--spring)}
+.bowl{flex:0 0 calc((100% - 16px) / 3);min-height:132px;box-sizing:border-box;position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px 12px 24px 24px;transition:border-color .2s,box-shadow .2s,scale .2s var(--spring)}
 .bowl.mt{border:1px dashed color-mix(in srgb,var(--ink) 24%,transparent)}
 .bowl.mt.sel{border-style:solid}
 .bowl.sel{border-color:var(--kc);box-shadow:0 0 0 1px var(--kc),0 0 12px color-mix(in srgb,var(--kc) 40%,transparent)}
@@ -127,7 +127,7 @@
 .hask b{position:absolute;right:4px;top:4px;min-width:16px;height:16px;border-radius:999px;background:var(--ac);color:var(--on-ac,#fff);font-size:12px;line-height:16px;text-align:center}
 .f-num{position:relative}
 /* a short screen has no spare room under the number: the pill gets its own */
-@media(max-height:700px){.f-num:has(.fkg){margin-bottom:48px}.f-num:has(.fkg) b{font-size:56px!important}}
+@media(max-height:700px){.f-num:has(.fkg){margin-bottom:48px}.f-num:has(.fkg) b{font-size:calc(56px*var(--tl,1))!important}}
 .fkg{position:absolute;left:50%;top:calc(100% + 4px);translate:-50% 0;min-width:64px;min-height:44px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:700;color:var(--ink);background:var(--sub);white-space:nowrap}
 /* the move picker's rows, plain inside a part's card too */
 .mask .bwts .mp-rw{gap:0;margin:0}
