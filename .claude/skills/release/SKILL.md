@@ -10,6 +10,7 @@ description: 发版和出安装包（薄gc、mFlow）。用户说「出包」「
 - 只改了样式或主题（`css/` 下任何文件：主题、共用样式、零件、主题登记表 `css/themes/registry.json`，加主题、删主题、改庆祝也算）：推到 `main` 就行，App 会自己换上新样式（`js/themeota.js`），不用出包、不升版本号。主题用的新图片（贴图、缩略图）App 会读网上那份，也不用出包；改了 `js/` 或 `index.html` 的功能要出包。升了版本号以后，旧版本的 App 不再收样式更新，要装新包。
 - 只改了 MD 碟（加、删、换图、改标签颜色：`img/mdflow/` 和 `js/mddiscs.js` 的名单 `MD_SHELLS`）：推到 `main` 就行，App 和小组件自己下载换上（`js/mdota.js`、`MdDiscs.kt`），不升版本号、不出包；改选碟的算法要出包。
 - 只改了 i 的文字（`js/infodata.js`）：同样推到 `main` 就行，App 打开几秒后自己换上（`js/info.js`），不升版本号、不出包；新加的 i 要代码去显示，那部分照常出包。
+- 只改了高驰怎么问、怎么读（`js/corosmap.js`，每次改都把里面的 `n` 加一）：推到 `main` 就行，App 打开几秒后、或某一项读不到时自己换上，不升版本号、不出包，不看版本号（旧包也收得到）；改 `js/corosask.js` 的读法要出包，读法不兼容时把 `schema` 加一。
 - 版本号三处同步：`index.html` 里的 `#ver`，`README.md` 中英文各一处。`CHANGELOG.md` 加一条，中英双语。产品有变化时同步 `docs/PRODUCT.md`。
 
 ## 出包

@@ -9,10 +9,13 @@ const hcOn=()=>{try{return localStorage.getItem(HC_K)==="1"}catch(e){return fals
 const NAMES={weightC:["体重","weight"],steps:["步数","steps"],active:["活动热量","active calories"],sleepH:["睡眠","sleep"],rhr:["静息心率","resting HR"],hrv:["HRV","HRV"]};
 let busy=false;
 async function hcFill(only){if(!hcOn()||busy)return "";busy=true;
-  try{const r=await HC.read({days:30});const got={};
-    Object.entries(r.days||{}).forEach(([d,v])=>{const m=state.metrics[d]||{},patch={};
-      Object.entries(v).forEach(([k,x])=>{if(x==null||m[k]!=null||only&&!only.includes(k)||(k==="weightC"&&m.weight!=null))return;patch[k]=x;got[k]=(got[k]||0)+1});
-      if(Object.keys(patch).length)setMetric(d,patch)});
+  /* what it wrote itself (tracktor-hcf: day → kind → number) it may write again: today's steps and calories go on growing */
+  try{const r=await HC.read({days:30});const got={},old=(()=>{try{return JSON.parse(localStorage.getItem("tracktor-hcf")||"{}")||{}}catch(e){return {}}})(),mine={};
+    Object.entries(r.days||{}).forEach(([d,v])=>{const m=state.metrics[d]||{},patch={},own=old[d]||{},keep={};
+      Object.entries(v).forEach(([k,x])=>{const ours=own[k]!=null&&own[k]===m[k];if(ours)keep[k]=m[k];
+        if(x==null||m[k]!=null&&!ours||only&&!only.includes(k)||(k==="weightC"&&m.weight!=null))return;keep[k]=x;if(m[k]!==x){patch[k]=x;got[k]=(got[k]||0)+1}});
+      if(Object.keys(keep).length)mine[d]=keep;if(Object.keys(patch).length)setMetric(d,patch)});
+    try{localStorage.setItem("tracktor-hcf",JSON.stringify(mine))}catch(e){}
     if(!Object.keys(got).length)return "";
     lsSave();renderAll();
     return T("Health Connect 补了 ","Health Connect filled ")+Object.entries(got).map(([k,n])=>T(NAMES[k][0]+" "+n+" 日",NAMES[k][1]+" "+n+" days")).join(T("、",", "))}
@@ -61,7 +64,11 @@ window.appIcon=id=>{try{window.Capacitor.Plugins.BgNative.icon({id})}catch(e){}}
 if(window.p1Reg)p1Reg("hc",()=>{const S=p1Sheet("Health Connect","",'<span></span>'),box=document.createElement("div");S.q(".form-body").appendChild(box);
   const draw=async()=>{let s={available:false,granted:0};try{s=await HC.status()}catch(e){}
     const on=hcOn()&&s.granted,about=infoHtml("hc");
-    if(on){box.innerHTML=srcHead(BRAND.hc,"Health Connect",SRC_ON(),about)+srcKeys([["data-hcsync",ICON.sync,T("现在读一次","Read now"),1],["data-hc data-hold",ICON.unlink,T("断开","Disconnect")]]);srcBind({q:x=>box.querySelector(x)});
+    if(on){box.innerHTML=srcHead(BRAND.hc,"Health Connect",SRC_ON(),about)+srcKeys([["data-hcsync",ICON.sync,T("现在读一次","Read now"),1],["data-hc data-hold",ICON.unlink,T("断开","Disconnect")]])
+        /* what Health Connect really has, by its last day: whether it can stand in for COROS shows here */
+        +'<div class="setlist u-mt12" data-hchas></div>';srcBind({q:x=>box.querySelector(x)});
+      HC.read({days:30}).then(r=>{const h=box.querySelector("[data-hchas]"),ds=Object.keys(r.days||{}).sort();if(h)h.innerHTML=Object.keys(NAMES).map(k=>{const l=ds.filter(d=>r.days[d][k]!=null).pop();
+        return '<div class="row'+(l?'':' muted')+'"><span class="sp">'+T(...NAMES[k])+'</span><b class="n">'+(l?dayLabel(l):T("没有","None"))+'</b></div>'}).join("")}).catch(()=>{});
       const hs=box.querySelector("[data-hcsync]");hs.addEventListener("click",()=>waitKey(hs,async()=>{SFX.tap();toast(await hcFill()||T("没有要补的数据","Nothing to fill in"))}))}
     else box.innerHTML='<p class="calc-msg">'
       +(!s.available?T("这台手机还没有 Health Connect（安卓 14 起是系统自带的，更早的要从应用商店装）。","This phone doesn't have Health Connect yet (built in from Android 14; install it from the store on older phones).")

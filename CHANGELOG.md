@@ -6,6 +6,30 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.30a] — 2026-12-31
+
+### 新增 / Added
+- **高驰改了读取方式也不用重装**：App 会自己换上新的读法。
+  **COROS changes no longer need a new install**: the App picks up the new way to read it by itself.
+- **停了会告诉你**：某一项好几天没同步进来、别的还正常，信箱里会有一封信。
+  **You're told when something stops**: if one kind of data hasn't come in for days while the rest has, a letter says so.
+- Health Connect 面板列出每一项最近读到哪一天；它补的当天步数和热量会跟着更新。
+  The Health Connect panel lists the last day of each kind of data; the steps and calories it fills in for today keep updating.
+
+### 改动 / Changed
+- 大图写清数字是哪天的、几日平均，涨跌写均线的开头和结尾。
+  Charts say which day or how many days' average a figure is, and trends give the line's start and end.
+- 大图的同步键只同步那一项；不够两个记录的时间范围自动跳过。
+  A chart's sync key syncs only that chart; periods with fewer than two records are skipped.
+- 所有 i 都在面板或卡片的右下角。
+  Every i is at the bottom right of its panel or card.
+
+### 修复 / Fixed
+- 静息心率从 12 月中起同步不进来；当天的 HRV 有时被记成 60；骑行功率读不到。
+  Resting HR had stopped syncing in mid-December; today's HRV was sometimes saved as 60; ride power couldn't be read.
+- 高驰的一项读不到时，别的不再跟着停。
+  One kind of COROS data failing no longer stops the others.
+
 ## [v2.29a] — 2026-12-29
 
 ### 新增 / Added

@@ -5,6 +5,7 @@
    version with the bug still in: its check must fail there).
    A new bug: write its check first, see it fail, then fix it. An expected value here is changed only when the rule itself
    was changed on purpose, never to make a failing check pass. Exit code 1 when anything is wrong. */
+import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {launch,serve,open} from "./page.mjs";
@@ -130,6 +131,20 @@ t("旧错","大图的同步键只同步那一项，静息心率读得进来",asy
   eq(await o.pg.evaluate(()=>["27","26","25","24"].map(d=>{const m=state.metrics["2026-12-"+d];return m&&m.rhr!=null?m.rhr:null})),[51,52,null,54],"没有静息心率的那天不拿平均心率顶替");
   eq(await go("hrv"),["querySleepHrv"],"HRV 问了什么");eq(await o.pg.evaluate(()=>[state.metrics["2026-12-27"].hrv,(state.metrics["2026-12-26"]||{}).hrv==null]),[71,true],"「Last 60 days」不是 HRV");
   eq(await go("wt"),["queryUserInfo"],"体重问了什么")});
+t("旧错","高驰改了查询名：读到新写法就恢复，不用装新包；坏的写法不收",async()=>{const o=await open(b,srv.url,hist());await o.pg.evaluate(COROS_FAKE);
+  const src=fs.readFileSync(new URL("../js/corosmap.js",import.meta.url),"utf8"),cur=JSON.parse(src.slice(src.indexOf("{"),src.lastIndexOf("}")+1)),next=JSON.parse(JSON.stringify(cur));next.n=99;next.q.rhr=[{tool:"gone",args:{},get:{rhr:{re:"x(1)"}}},{tool:"restingNew",args:{a:"$from"},day:"(\\d{4})/(\\d{2})/(\\d{2})",need:"rhr",get:{rhr:{re:"= (\\d+)"}}}];
+  let serve=next;await o.pg.route("**/Track-TOR/js/corosmap.js*",r=>r.fulfill({body:"/* x */ window.COROS_BUILT="+JSON.stringify(serve)+";",headers:{"access-control-allow-origin":"*"}}));
+  const run=()=>o.pg.evaluate(async()=>{const C=window.Capacitor,was=mcp.callTool;window.Capacitor={isNativePlatform:()=>true};mcp.callTool=async(s,t,a)=>{if(t==="restingNew")return {content:[{type:"text",text:"2026/12/27 = 49\n2026/12/26 = 48"}]};const e=new Error("x");e.code="mcp_error";throw e};
+    const ok=await syncOne("rhr");mcp.callTool=was;window.Capacitor=C;return [ok,(state.metrics["2026-12-27"]||{}).rhr||null,corosMap.get().n]});
+  eq(await run(),[true,49,99]);
+  eq(await o.pg.evaluate(async t=>{const B=JSON.parse(t),x=JSON.parse(t);x.q.hrv[0].day="(";const y=JSON.parse(t);delete y.q.sleep;return [B,x,y].map(corosMap.good)},JSON.stringify(cur)),[true,false,false],"写法文件")});
+t("旧错","一项读不到，别的照样进来；停了几天写一封信，没戴表睡觉不写",async()=>{const d=hist();const put=(n,v)=>{const x=new Date(Date.UTC(2026,11,27-n)).toISOString().slice(0,10);d.metrics[x]=Object.assign(d.metrics[x]||{date:x},v)};
+  for(let i=0;i<30;i++)put(i,{active:300,steps:5000,sleep:80,sleepH:7,hrv:50,...(i>=9?{rhr:52}:{})});
+  const o=await open(b,srv.url,d);const L=()=>o.pg.evaluate(()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]").filter(m=>m.k==="cstop").map(m=>m.w+m.d));
+  await o.pg.evaluate(()=>{corosStall({});corosStall({})});eq(await L(),["rhr2026-12-18"],"静息心率停了九天");
+  await o.pg.evaluate(async()=>{const id=JSON.parse(localStorage.getItem("tracktor-p1-inbox")).find(m=>m.k==="cstop").id;inboxOpen();document.querySelector('[data-letter="'+id+'"]').click();await new Promise(r=>setTimeout(r,500))});yes(/静息心率/.test(await text(o.pg,"#sheet .lbody")),"信打不开");
+  await o.pg.evaluate(()=>{localStorage.removeItem("tracktor-p1-inbox");Object.values(state.metrics).forEach(m=>{if(m.date>"2026-12-18"){delete m.sleep;delete m.sleepH;delete m.hrv;delete m.rhr}});corosStall({})});eq(await L(),[],"几晚没戴表");
+  await o.pg.evaluate(COROS_FAKE);const r=await o.pg.evaluate(async()=>{await doSync();return [Object.keys(syncBad).sort(),state.metrics["2026-12-27"].rhr,state.metrics["2026-12-27"].hrv]});eq(r,[["active","sleep"],51,71],"睡眠读不到时")});
 t("旧错","换时间范围不会停在不够两个记录的一段",async()=>{const d=hist();for(let i=0;i<60;i++){const x=new Date(Date.UTC(2026,11,10-i)).toISOString().slice(0,10);d.metrics[x]=Object.assign(d.metrics[x]||{date:x},{rhr:50+i%5})}
   const o=await open(b,srv.url,d);eq(await o.pg.evaluate(()=>{const bad=[];chartRange=7;metricSheet("rhr");for(let i=0;i<M_RANGES.length+1;i++){if(!document.querySelector("#sheet #chart"))bad.push(chartRange);document.querySelector("#sheet .mhead").click()}return bad}),[])});
 t("旧错","i 都在面板或卡片的右下角",async()=>{const o=await open(b,srv.url,hist()),bad=[];

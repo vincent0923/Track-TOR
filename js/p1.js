@@ -1824,7 +1824,8 @@ async function p1SyncRun(quiet){
   try{await syncFood();
     if(mcp)await doSync();
     if(typeof stravaOn==="function"&&stravaOn()){const m=await stravaSync();if(m&&/没同步成|didn't sync/.test(m))syncMsg(m)}
-    if(typeof hcOn==="function"&&hcOn()){const m=await hcFill();if(m)syncMsg(m)}}
+    if(typeof hcOn==="function"&&hcOn()){const m=await hcFill();if(m)syncMsg(m)}
+    if(mcp)corosStall(syncBad)}
   finally{try{localStorage.setItem(SYNCAT,String(Date.now()))}catch(e){}p1Syncing=false;window.P1Quiet=false;p1SyncUI();renderAll()}}
 /* the open day drawn again with what came in, where it was */
 function dayRedraw(){const b=$("#sheet").classList.contains("on")&&$('#sheetBody [data-act="daysync"]');if(!b)return;

@@ -6,35 +6,22 @@ function lastSync(){try{return localStorage.getItem(SYNC_K)||""}catch(e){return 
 function syncUI(){if(typeof p1SyncUI==="function")p1SyncUI()}
 function syncMsg(t){if(!window.P1Quiet)toast(t)}
 function ymdOffset(days){const d=new Date();d.setDate(d.getDate()+days);return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())}
-function parseSleep(text){
-  /* tolerant like HRV: replies may arrive JSON-encoded with literal "\n", so don't rely on line breaks. A date followed by a time belongs to a sleep window, not a record header */
-  const out=[];const re=/(20\d{2}-\d{2}-\d{2})(?!\s+\d{1,2}:\d{2})/g;const hits=[];let m;
-  while((m=re.exec(text)))hits.push({i:m.index,d:m[1]});
-  hits.forEach((h,k)=>{const seg=text.slice(h.i,k+1<hits.length?hits[k+1].i:text.length);
-    const s=/sleep\s*score:\s*(-?\d+)/i.exec(seg);if(!s||+s[1]<=0)return; /* 0 = not scored yet, -1 = no score */
-    const t=/daily\s*sleep:\s*(?:(\d+)h\s*)?(\d+)\s*min/i.exec(seg);
-    out.push({date:h.d,sleep:+s[1],sleepH:t?+((+(t[1]||0))+(+t[2])/60).toFixed(2):null})});
-  return out;
-}
-/* HRV replies are parsed tolerantly: dated text lines or JSON */
+/* a reply's text; what is asked and how it is read: js/corosmap.js, js/corosask.js */
 function toText(r){let t=typeof r.payload==="string"?r.payload:"";
   if(!t&&r.content)t=r.content.filter(b=>b.type==="text").map(b=>b.text).join("\n");
   if(!t&&r.payload)t=JSON.stringify(r.payload);return t||""}
-function normDate(d){d=String(d);const m=/^(20\d{2})-?(\d{2})-?(\d{2})/.exec(d);return m?m[1]+"-"+m[2]+"-"+m[3]:null}
-/* the daily averages only: the reply's title ("HRV Assessment — Last 60 days") and the night's raw points after them also hold numbers */
-function parseHrv(text){
-  const cut=text.search(/HRV Time Series/i);if(cut>0)text=text.slice(0,cut);text=text.replace(/HRV Assessment[^\n\\]*?Last \d+ days?/ig,"");
-  const out={};const re=/(20\d{2}-\d{2}-\d{2}|\b20\d{6}\b)/g;const hits=[];let m;
-  while((m=re.exec(text)))hits.push({i:m.index,d:normDate(m[1])});
-  hits.forEach((h,k)=>{const seg=text.slice(h.i,k+1<hits.length?hits[k+1].i:text.length);
-    const v=/(?:avg\s*)?(?:hrv|rmssd)[^0-9\n]{0,30}?(\d{1,3}(?:\.\d+)?)/i.exec(seg)||/(?:average|avg|mean|value)[^0-9\n]{0,20}?(\d{1,3}(?:\.\d+)?)\s*ms/i.exec(seg);
-    if(h.d&&v){const n=+v[1];if(n>=5&&n<=300&&out[h.d]==null)out[h.d]=Math.round(n)}});
-  return Object.keys(out).sort().map(d=>({date:d,hrv:out[d]}));
-}
 const ymdOf=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
-async function hrvRange(from,to){const r=await mcp.callTool("COROS","querySleepHrv",{startDate:from,endDate:to});const t=toText(r);return {text:t,rows:parseHrv(t)}}
+const askRange=k=>(from,to)=>corosAsk(k,{from,to});
+/* one kind of number, saved day by day: kind, its names, days asked for, and save(row). What went wrong goes to syncBad (kind → text);
+   nothing back counts as wrong only when this kind did come in during those days, or when it was asked for by itself */
+let syncBad={},syncAlone=false;
+async function syncKind(k,zh,en,days,save){delete syncBad[k];
+  try{const rows=await askRange(k)(ymdOffset(1-days),ymdOffset(0));
+    if(!rows.length){const l=series(k).pop();if(syncAlone||l&&dnum(today())-l.x<59)syncBad[k]=T("没有读到"+zh,"No "+en+" came back");return false}
+    rows.forEach(save);lsSave();return true}
+  catch(e){if(!e||e.code!=="mcp_error")throw e;syncBad[k]=T(zh+"读取失败","Couldn't read "+en);return false}}
 /* older history, 60 days per request, going back from the earliest night on record until COROS returns an empty stretch; runs once per kind */
-async function backfill(flag,first,fetchRange,saveRow,has,what){
+async function backfill(flag,first,fetchRange,saveRow,has){
   let done=false;try{done=localStorage.getItem(LS+flag)==="done"}catch(e){}
   if(done)return null;
   let end=new Date(first?first.date+"T12:00":Date.now());end.setDate(end.getDate()-1);
@@ -50,55 +37,19 @@ async function backfill(flag,first,fetchRange,saveRow,has,what){
   }
   return added?{added,earliest}:null;
 }
-async function sleepRange(f,t){const r=await mcp.callTool("COROS","querySleepOverview",{startDate:f,endDate:t});return parseSleep(toText(r))}
-/* resting heart rate: "Test RHR" of each day in the daily health data. A day without one says "No data": the day's
-   average heart rate beside it must not stand in */
-function parseRhr(text){const out=[];const re=/---\s*(\d{4})(\d{2})(\d{2})\s*---([\s\S]*?)(?=---\s*\d{8}\s*---|$)/g;let m;
-  while((m=re.exec(text))){const v=/Test RHR:\s*(\d{2,3})\b/i.exec(m[4]);if(v&&+v[1]>=25&&+v[1]<=150)out.push({date:m[1]+"-"+m[2]+"-"+m[3],rhr:+v[1]})}
-  return out.sort((a,b)=>a.date<b.date?-1:1)}
-async function rhrRange(from,to){const t=toText(await mcp.callTool("COROS","queryDailyHealthData",{metrics:"heartRate",startDate:from,endDate:to}));return {text:t,rows:parseRhr(t)}}
 async function syncRhr(){
-  try{
-    /* the first sync asks for 400 days of history, later syncs for the last 60 */
-    let first=true;try{first=localStorage.getItem(LS+"-rhrbf2")!=="done"}catch(e){}
-    const {rows}=await rhrRange(ymdOffset(first?-399:-59),ymdOffset(0));
-    if(!rows.length){
-      return T("；静息心率读到了数据但格式未识别。","; resting HR came back in an unrecognised format.");
-    }
-    let n=0;for(const x of rows){const m=state.metrics[x.date];if(!(m&&m.rhr===x.rhr)){setMetric(x.date,{rhr:x.rhr});n++}}
-    if(n)lsSave();
-    try{localStorage.setItem(LS+"-rhrbf2","done")}catch(e){}
-    const l=rows[rows.length-1];
-    return T("；静息心率 "+rows.length+" 日（更新 "+n+" 日），最早 "+md(rows[0].date)+"，最近 "+md(l.date)+"："+l.rhr+" bpm","; resting HR "+rows.length+" days ("+n+" updated), earliest "+md(rows[0].date)+", latest "+md(l.date)+": "+l.rhr+" bpm");
-  }catch(e){return T("；静息心率读取失败（"+((e&&e.code)||"未知原因")+"）","; resting HR read failed ("+((e&&e.code)||"unknown")+")")}
+  /* the first sync asks for 400 days of history, later syncs for the last 60 */
+  let first=true;try{first=localStorage.getItem(LS+"-rhrbf2")!=="done"}catch(e){}
+  if(await syncKind("rhr","静息心率","resting HR",first?400:60,x=>{const m=state.metrics[x.date];if(!(m&&m.rhr===x.rhr))setMetric(x.date,{rhr:x.rhr})}))try{localStorage.setItem(LS+"-rhrbf2","done")}catch(e){}
 }
 async function syncHrv(){
-  try{
-    const {rows}=await hrvRange(ymdOffset(-59),ymdOffset(0));
-    if(!rows.length){
-      return T("；HRV 读到了数据但格式未识别。","; HRV data came back in an unrecognised format.");
-    }
-    for(const x of rows)setMetric(x.date,{hrv:x.hrv});
-    lsSave();
-    const l=rows[rows.length-1];
-    const bf=await backfill("-hrvbf",series("hrv")[0],async(f,t)=>(await hrvRange(f,t)).rows,x=>setMetric(x.date,{hrv:x.hrv}),x=>state.metrics[x.date]&&state.metrics[x.date].hrv!=null,"HRV");
-    const back=bf?T("，回填 "+bf.added+" 晚（最早 "+bf.earliest+"）",", backfilled "+bf.added+" nights (earliest "+bf.earliest+")"):"";
-    return T("；HRV "+rows.length+" 晚，最近 "+md(l.date)+"："+l.hrv+" ms","; HRV "+rows.length+" nights, latest "+md(l.date)+": "+l.hrv+" ms")+back;
-  }catch(e){return T("；HRV 读取失败（"+((e&&e.code)||"未知原因")+"）","; HRV read failed ("+((e&&e.code)||"unknown")+")")}
+  const save=x=>setMetric(x.date,{hrv:x.hrv});
+  if(await syncKind("hrv","HRV","HRV",60,save))await backfill("-hrvbf",series("hrv")[0],askRange("hrv"),save,x=>state.metrics[x.date]&&state.metrics[x.date].hrv!=null);
 }
-/* workout list → [{date, kcal, sport, id}] */
-/* the reply can arrive JSON-encoded, with literal "\n" instead of line breaks; so records are found by their
-   headers ("12. Walk — 2026-11-05") rather than by splitting on line breaks */
-function parseSportRecords(text){
-  const t = String(text).replace(/\\n/g, "\n"), out = [], heads = [];
-  const re = /(?:^|\n)\s*\d+\.\s[^\n—]*—\s*(\d{4}-\d{2}-\d{2})/g; let m;
-  while((m = re.exec(t))) heads.push({ i: m.index, date: m[1] });
-  heads.forEach((h, n)=>{
-    const blk = t.slice(h.i, n + 1 < heads.length ? heads[n + 1].i : t.length);
-    const k = /Calories:\s*([\d,]+)\s*kcal/i.exec(blk), s = /SportType:\s*(\d+)/i.exec(blk), id = /LabelId:\s*(\d+)/i.exec(blk);
-    if(k) out.push({ date: h.date, kcal: +k[1].replace(/,/g,""), sport: s ? +s[1] : 0, id: id ? id[1] : "" });
-  });
-  return out;
+/* sleep scores for the last 60 nights, plus any older history not yet saved */
+async function syncSleep(){
+  const save=x=>setMetric(x.date,{sleep:x.sleep,sleepH:x.sleepH});
+  if(await syncKind("sleep","睡眠","sleep",60,save))await backfill("-sleepbf",series("sleep")[0],askRange("sleep"),save,x=>state.metrics[x.date]&&state.metrics[x.date].sleep!=null);
 }
 const BIKE_TYPES = [200,201,202,203,204,205,299], PM_K = LS + "-pm";
 /* low-intensity workouts: walk, hike (the same walking under another name; COROS files it with running), yoga, custom
@@ -109,21 +60,22 @@ async function rideHasPower(r){
   let pm = {}; try{ pm = JSON.parse(localStorage.getItem(PM_K) || "{}") || {}; }catch(e){}
   if(r.id && r.id in pm) return pm[r.id] === 1;
   let yes = false;
-  try{ const m = /Average Power:\s*(\d+(?:\.\d+)?)\s*W/i.exec(toText(await mcp.callTool("COROS","queryActivitySummary",{ labelId: r.id, sportType: r.sport }))); yes = !!(m && +m[1] > 0); }
+  try{ const [m] = await corosAsk("power",{ id: r.id, sport: r.sport }); yes = !!(m && m.watts > 0); }
   catch(e){ return false; }                  /* unknown: counted like any workout, and asked again next time */
   if(r.id){ pm[r.id] = yes ? 1 : 0; try{ localStorage.setItem(PM_K, JSON.stringify(pm)); }catch(e){} }
   return yes;
 }
 /* the last 60 days of watch calories and steps, plus how much of each day was logged workouts (ex) and
-   rides with a power meter (exP), which the diet page turns into burn; "" when nothing came */
+   rides with a power meter (exP), which the diet page turns into burn */
 async function syncCalories(){
   try{
-    const rows = parseDailyHealthText(toText(await mcp.callTool("COROS","queryDailyHealthData",{days:60})));
+    const rows = {}; delete syncBad.active;
+    for(const x of await corosAsk("daily")) rows[x.date] = { active: x.active, steps: x.steps };
     const dates = Object.keys(rows);
-    if(!dates.length) return "";
+    if(!dates.length){ const l = series("active").pop(); if(l && dnum(today()) - l.x < 59) syncBad.active = T("没有读到活动热量","No active calories came back"); return; }
     let split = null;                         /* null = workouts couldn't be read; those days keep their old split */
     try{
-      const recs = parseSportRecords(toText(await mcp.callTool("COROS","querySportRecords",{ startDate: ymdOffset(-59), endDate: ymdOffset(0), limit: 500 })));
+      const recs = await corosAsk("sport",{ from: ymdOffset(-59), to: ymdOffset(0) });
       split = {};
       for(const r of recs){
         const s = split[r.date] || (split[r.date] = { ex:0, exP:0, exL:0 });
@@ -143,62 +95,44 @@ async function syncCalories(){
     }
     lsSave();
     renderAll();
-    return T("；已同步 "+dates.length+" 日活动热量", "; synced "+dates.length+" days of activity calories");
-  }catch(e){}
-  return "";
-}
-/* sleep scores for the last 60 nights, plus any older history not yet saved */
-async function syncSleep(){
-  const r=await mcp.callTool("COROS","querySleepOverview",{startDate:ymdOffset(-59),endDate:ymdOffset(0)});
-  const text=toText(r);
-  const rows=parseSleep(text);
-  if(!rows.length)return T("COROS 返回了数据，但没有读到睡眠评分（开头：","COROS replied but no sleep scores were found (starts: ")+text.slice(0,120)+T("）。",").");
-  for(const x of rows)setMetric(x.date,{sleep:x.sleep,sleepH:x.sleepH});
-  lsSave();
-  const sbf=await backfill("-sleepbf",series("sleep")[0],sleepRange,x=>setMetric(x.date,{sleep:x.sleep,sleepH:x.sleepH}),x=>state.metrics[x.date]&&state.metrics[x.date].sleep!=null,T("睡眠","sleep"));
-  return T("已同步 "+rows.length+" 晚睡眠，最近一晚 "+md(rows[rows.length-1].date)+"："+rows[rows.length-1].sleep+" 分","Synced "+rows.length+" nights; latest "+md(rows[rows.length-1].date)+": "+rows[rows.length-1].sleep)
-    +(sbf?T("，回填 "+sbf.added+" 晚（最早 "+sbf.earliest+"）",", backfilled "+sbf.added+" nights (earliest "+sbf.earliest+")"):"");
+  }catch(e){ if(!e || e.code !== "mcp_error") throw e; syncBad.active = T("活动热量读取失败","Couldn't read active calories"); }
 }
 /* the sync key on a chart pulls only that chart's data; true when it came */
-const CHART_SYNC={sleep:()=>syncSleep(),hrv:()=>syncHrv(),rhr:()=>syncRhr(),wt:async()=>takeWeight(toText(await mcp.callTool("COROS","queryUserInfo",{})))};
-const SYNC_BAD=/失败|未识别|没有读到|failed|unrecognised|no sleep|no COROS/i;
-async function syncOne(k){syncing=true;syncUI();
-  try{const msg=(await CHART_SYNC[k]()).replace(/^[；;]\s*/,""),bad=SYNC_BAD.test(msg);lsSave();renderAll();if(bad)syncMsg(msg);sfx(bad?"syncfail":"syncok");return !bad}
+const CHART_SYNC={sleep:()=>syncSleep(),hrv:()=>syncHrv(),rhr:()=>syncRhr(),wt:async()=>{delete syncBad.weight;takeWeight((await corosAsk("user"))[0])}};
+const sayBad=()=>Object.values(syncBad).join(T("；","; "));
+async function syncOne(k){syncing=true;syncAlone=true;syncBad={};syncUI();
+  try{await CHART_SYNC[k]();lsSave();renderAll();const bad=sayBad();if(bad)syncMsg(bad);sfx(bad?"syncfail":"syncok");return !bad}
   catch(err){sfx("syncfail");
     if(err&&err.code==="needs_reauth"){syncMsg(T("高驰授权已失效，请重新授权。","COROS authorization expired — please authorize again."));promptCorosToken()}
     else syncMsg(T("同步失败（"+((err&&err.code)||"未知原因")+"），稍后再试。","Sync failed ("+((err&&err.code)||"unknown")+"), try again later."));
     return false}
-  finally{syncing=false;syncUI()}}
+  finally{syncing=false;syncAlone=false;syncUI()}}
 window.syncOne=syncOne;
 /* the weight in the COROS profile, logged for today when it changed */
-function takeWeight(ut){const wm=/Weight:\s*([\d.]+)\s*kg/i.exec(ut);if(!wm)return T("；没有读到 COROS 体重","; no COROS weight found");
-  const w=+(+wm[1]).toFixed(1), td=today();
+function takeWeight(u){if(!u||!(u.weight>0)){if(syncAlone)syncBad.weight=T("没有读到高驰的体重","No weight came back from COROS");return}
+  const w=+u.weight.toFixed(1),td=today(),now=state.metrics[td];
   const prev=Object.values(state.metrics).filter(m=>m.weightC!=null&&m.date<td).sort((a,b)=>a.date<b.date?1:-1)[0];
-  if(prev&&prev.weightC===w&&!(state.metrics[td]&&state.metrics[td].weightC!=null))return T("；COROS 体重仍是 "+w+" kg，和 "+md(prev.date)+" 相同，未重复记录","; COROS weight still "+w+" kg, same as "+md(prev.date)+", not logged again");
-  saveMetric(td,{weightC:w});const hasM=state.metrics[td]&&state.metrics[td].weight!=null;
-  return T("；COROS 体重 "+w+" kg 记入 "+md(td)+(hasM?"（当天有手动体重，以手动为准）":""),"; COROS weight "+w+" kg logged for "+md(td)+(hasM?" (manual entry for that day takes priority)":""))}
+  if(prev&&prev.weightC===w&&!(now&&now.weightC!=null))return;
+  saveMetric(td,{weightC:w})}
 async function doSync(){
   syncing=true;syncUI();
   try{
-    let msg="";
-    if(syncOn("sleep"))msg+=await syncSleep();
-    if(syncOn("hrv"))msg+=await syncHrv();
-    if(syncOn("rhr"))msg+=await syncRhr();
-    msg=msg.replace(/^[；;]\s*/,"");
-    msg+=await syncCalories();
+    /* each kind by itself: one that can't be read doesn't keep the others from coming in */
+    syncBad={};
+    if(syncOn("sleep"))await syncSleep();
+    if(syncOn("hrv"))await syncHrv();
+    if(syncOn("rhr"))await syncRhr();
+    await syncCalories();
     try{
-      const u=await mcp.callTool("COROS","queryUserInfo",{});
-      const ut=toText(u);
-      const hm=/Height:\s*([\d.]+)\s*cm/i.exec(ut);
-      if(hm){const hv=+hm[1];state.settings.hC=hv;if(state.settings.hSrc!=="manual")state.settings.h=hv;saveSettings()}
+      const [u]=await corosAsk("user");
+      if(u&&u.height){state.settings.hC=u.height;if(state.settings.hSrc!=="manual")state.settings.h=u.height;saveSettings()}
       /* birthday and sex only fill empty fields, so anything the user typed stays */
-      const bm=/Birthday:\s*(\d{4}-\d{2}-\d{2})/i.exec(ut), gm=/Gender:\s*(male|female)/i.exec(ut);
-      if(bm&&!state.settings.b)state.settings.b=bm[1].slice(0,7);
-      if(gm&&!state.settings.sex)state.settings.sex=gm[1].toLowerCase()==="female"?"f":"m";
-      if(bm||gm){saveSettings();renderAll()}
-      if(syncOn("weight"))msg+=takeWeight(ut);
-    }catch(e2){msg+=T("；体重读取失败（"+((e2&&e2.code)||"未知原因")+"）","; weight read failed ("+((e2&&e2.code)||"unknown")+")")}
-    lsSave();renderAll();if(/失败|未识别|failed|unrecognised/.test(msg))syncMsg(msg.split(/[；;]/).filter(x=>/失败|未识别|failed|unrecognised/.test(x)).join(T("；","; ")).trim());sfx("syncok");
+      if(u&&u.birthday&&!state.settings.b)state.settings.b=u.birthday.slice(0,7);
+      if(u&&u.gender&&!state.settings.sex)state.settings.sex=u.gender.toLowerCase()==="female"?"f":"m";
+      if(u&&(u.birthday||u.gender)){saveSettings();renderAll()}
+      if(syncOn("weight"))takeWeight(u);
+    }catch(e2){if(!e2||e2.code!=="mcp_error")throw e2;syncBad.weight=T("体重读取失败","Couldn't read weight")}
+    lsSave();renderAll();const bad=sayBad();if(bad)syncMsg(bad);sfx("syncok");
     try{const d=new Date();localStorage.setItem(SYNC_K,today()+" "+pad(d.getHours())+":"+pad(d.getMinutes()))}catch(e){}
   }catch(e){
     sfx("syncfail");
@@ -581,28 +515,12 @@ async function callCorosDirectBrowser(toolName, args){
     const err = new Error("needs_reauth"); err.code = "needs_reauth"; throw err;
   }
   const rpc = parseMcpResponseText(callResp.headers.get("content-type") || "", raw);
-  if(!callResp.ok || rpc.error || !rpc.result){
-    const err = new Error((rpc.error && rpc.error.message) || "mcp call failed");
+  /* a query COROS no longer has may come back as a "result" marked isError */
+  if(!callResp.ok || rpc.error || !rpc.result || rpc.result.isError){
+    const err = new Error((rpc.error && rpc.error.message) || (rpc.result && toText(rpc.result)) || "mcp call failed");
     err.code = "mcp_error";
     throw err;
   }
   return rpc.result;
 }
 
-function parseDailyHealthText(text){
-  const out = {};
-  const re = /---\s*(\d{4})(\d{2})(\d{2})\s*---([\s\S]*?)(?=---\s*\d{8}\s*---|$)/g;
-  let m;
-  while((m = re.exec(text))){
-    const body = m[4];
-    const cal = body.match(/Calories:\s*([\d,]+)\s*kcal/i);
-    const st = body.match(/Steps:\s*([\d,]+)/i);
-    if(cal){
-      out[`${m[1]}-${m[2]}-${m[3]}`] = {
-        active: +cal[1].replace(/,/g,""),
-        steps: st ? +st[1].replace(/,/g,"") : null
-      };
-    }
-  }
-  return out;
-}

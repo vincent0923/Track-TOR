@@ -52,7 +52,7 @@ docs/catalog/  docs/design/       零件库；给设计师的底稿和说明
 - `js/p1data.js`（图表数据、下一次训练、记录面板、G、音效）
 - `js/p1fx.js`（烟花、彩带、目标 2% 庆祝）
 - `js/p1stack.js`（毛玻璃 swipe stack：`fsWrap`/`fsBind`/`fsGo`）
-- `js/coros.js`（高驰）
+- `js/coros.js`（高驰）；问什么、怎么读在 `js/corosmap.js`（数据，空中更新），由 `js/corosask.js` 执行：见 `docs/modules/diet-sync.md`
 - `js/strava.js`：见 `docs/modules/diet-sync.md`
 - `js/engine.js`（训练引擎和计划预设；`engEnOf(id)` 给只存了中文的动作找英文名，加练的两种名字用 `p1XZh`/`p1XEn`）
 - `js/p1.js`（界面；页面左右划换 tab 的手势在 `show` 后面，排除会自己横划的元素，卡堆顶卡上下 24px 算页面（`fsEdge`，`js/p1stack.js`），`main`/`.wrap`/`body` 的空白也算（`bare`）；横着划起来以后才查是不是横向滚动区（`scroller`）；`viewsAhead` 在空闲时一次画好一个旁边的 tab（手指按着或松开 0.9 秒内不画，`VTOUCH`）（`VPRE`/`VDV`，`lsSave`/`renderAll` 让它们过期），`show` 遇到画好的就不再画；没显示的 `.view` 是 `content-visibility:hidden`）
