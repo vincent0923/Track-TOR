@@ -6,5 +6,6 @@
 - 记饮食面板里「体重、消耗和备注」那一段（`#fdMore`）界面上藏起来了（`hidden`），代码和数据都还在，以后可能放回来。
 - 高驰的查询名和回复写法会不打招呼就变，所以写成数据：`js/corosmap.js` 每种数据一条（睡眠、HRV、静息心率、每天的热量步数、运动、功率、资料），写工具名、参数、按日切段的正则、取数的正则和上下限，可以列几种问法依次试。`js/corosask.js` 的 `corosAsk(种类, {from,to})` 照它问、照它读；App 打开几秒后、回到前台隔一小时、或某一项读不到时，去网页版读最新的一份（`tracktor-p1-cmap`，`n` 大的赢，正则编不过或缺一种的整份不收），读到就再问一次。
 - 每一项各读各的，一项读不到不挡别的；错在哪记在 `syncBad`，手动同步时弹出来。`corosStall`（每次同步完）发现某一项停了 4 日以上而同伴还在更新，或这次问不到而且已经停了 2 日，写一封 `cstop` 信，一次停只写一封；睡眠、HRV、静息心率只互相比（几晚没戴表会一起停，不算坏）。
+- 「告诉开发者」（`corosTellRow`，`js/corosask.js`）：`corosReport` 写内容，`BgNative.mail` 打开邮件 App（没有就复制）；收信地址是 `js/corosmap.js` 的 `mail`，跟读法一起空中更新，留空就由用户自己填；每一项最后一次出错的原话存在 `tracktor-p1-cerr`（去掉像邮箱、账号、令牌的部分）。
 - Health Connect 补高驰没有的天；它自己写过的数记在 `tracktor-hcf`（日 → 种类 → 数），之后还能更新（当天的步数会涨），别处来的数不动。面板里列出每一项最近读到哪一天。
 - `js/strava.js`（Strava：用户自己的 Client ID 和 Secret（`tracktor-strava-cid`/`-sec`，不进备份），App 里授权跳回 `bgc://localhost/strava`（`js/app.js` 接 `appUrlOpen`，`BgNative.open` 打开授权页），最近 60 天的运动每条只读一次存在 `tracktor-strava-acts`，连着高驰时高驰手表记的跳过，按天汇总进 `sv`）

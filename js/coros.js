@@ -11,7 +11,7 @@ function toText(r){let t=typeof r.payload==="string"?r.payload:"";
   if(!t&&r.content)t=r.content.filter(b=>b.type==="text").map(b=>b.text).join("\n");
   if(!t&&r.payload)t=JSON.stringify(r.payload);return t||""}
 const ymdOf=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
-const askRange=k=>(from,to)=>corosAsk(k,{from,to});
+const askRange=(k,old)=>(from,to)=>corosAsk(k,{from,to,old});
 /* one kind of number, saved day by day: kind, its names, days asked for, and save(row). What went wrong goes to syncBad (kind → text);
    nothing back counts as wrong only when this kind did come in during those days, or when it was asked for by itself */
 let syncBad={},syncAlone=false;
@@ -44,12 +44,12 @@ async function syncRhr(){
 }
 async function syncHrv(){
   const save=x=>setMetric(x.date,{hrv:x.hrv});
-  if(await syncKind("hrv","HRV","HRV",60,save))await backfill("-hrvbf",series("hrv")[0],askRange("hrv"),save,x=>state.metrics[x.date]&&state.metrics[x.date].hrv!=null);
+  if(await syncKind("hrv","HRV","HRV",60,save))await backfill("-hrvbf",series("hrv")[0],askRange("hrv",1),save,x=>state.metrics[x.date]&&state.metrics[x.date].hrv!=null);
 }
 /* sleep scores for the last 60 nights, plus any older history not yet saved */
 async function syncSleep(){
   const save=x=>setMetric(x.date,{sleep:x.sleep,sleepH:x.sleepH});
-  if(await syncKind("sleep","睡眠","sleep",60,save))await backfill("-sleepbf",series("sleep")[0],askRange("sleep"),save,x=>state.metrics[x.date]&&state.metrics[x.date].sleep!=null);
+  if(await syncKind("sleep","睡眠","sleep",60,save))await backfill("-sleepbf",series("sleep")[0],askRange("sleep",1),save,x=>state.metrics[x.date]&&state.metrics[x.date].sleep!=null);
 }
 const BIKE_TYPES = [200,201,202,203,204,205,299], PM_K = LS + "-pm";
 /* low-intensity workouts: walk, hike (the same walking under another name; COROS files it with running), yoga, custom

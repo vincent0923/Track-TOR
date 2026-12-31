@@ -6,6 +6,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.31a] — 2026-12-31
+
+### 新增 / Added
+- **告诉开发者**：「没有同步进来」的信里和高驰页面里多一个键，点一下打开你的邮件 App，内容已经写好，由你按发送。只写哪一项停了、最后一次是哪天、高驰返回的错误、App 版本和手机型号，不写健康数据和账号。
+  **Tell the developer**: a key in the "stopped syncing" letter and on the COROS page opens your mail app with the message written, for you to send. It says what stopped, since when, COROS's error, the App version and the phone model; no health figures and no account.
+
 ## [v2.30a] — 2026-12-31
 
 ### 新增 / Added

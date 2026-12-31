@@ -223,6 +223,15 @@ public class BgNativePlugin extends Plugin {
             try { getActivity().startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); call.resolve(); }
             catch (Exception e2) { call.reject(String.valueOf(e2.getMessage())); } }
     }
+    /* a mail, written and left for the user to send in their own mail app ("Tell the developer", js/corosask.js) */
+    @PluginMethod
+    public void mail(PluginCall call) {
+        String to = call.getString("to", "");
+        if (!to.isEmpty() && !to.matches("[\\w.+-]+@[\\w.-]+")) { call.reject("bad address"); return; }
+        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("mailto:" + to
+            + "?subject=" + android.net.Uri.encode(call.getString("subject", "")) + "&body=" + android.net.Uri.encode(call.getString("body", ""))));
+        try { getActivity().startActivity(i); call.resolve(); } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
     /* a picture from the app's own files (www/…) into the phone's photos, Pictures/薄g: something to upload where a
        site insists on an image (Strava's API app icon) */
     @PluginMethod

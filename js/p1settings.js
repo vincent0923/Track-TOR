@@ -264,7 +264,7 @@ function openSources(){const hc=IN_APP&&OPEN.hc,hcOn=(()=>{try{return localStora
 /* COROS: connect, or sync now and sign out (two taps; with or without what it synced) */
 function openCoros(){if(!readCorosToken()){promptCorosToken();return}
   const S=sheet(T("高驰","COROS"),srcHead(BRAND.co,T("高驰","COROS"),SRC_ON(),infoHtml("coros"))
-    +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\" data-hold",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\" data-hold",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]])+syncSwHtml(),'<span></span>');srcBind(S);syncSwBind(S);
+    +srcKeys([["data-cosync",ICON.sync,T("现在同步","Sync now"),1],["data-co=\"keep\" data-hold",ICON.unlink,T("断开，保留数据","Disconnect, keep data")],["data-co=\"wipe\" data-hold",ICON.trash,T("断开并清除同步的数据","Disconnect and delete synced data")]])+syncSwHtml()+corosTellRow(),'<span></span>');srcBind(S);syncSwBind(S);
   S.q("[data-cosync]").addEventListener("click",()=>{S.close();p1Sync()});
   S.m.querySelectorAll("[data-co]").forEach(c=>c.addEventListener("click",()=>{const wipe=c.dataset.co==="wipe";
     holdDone(c,()=>{corosLogout(wipe);S.close();renderAll();toast(wipe?T("已登出高驰，同步来的数据清掉了","Signed out of COROS; synced data deleted"):T("已登出高驰，数据都保留","Signed out of COROS; all data stays"))},
