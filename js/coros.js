@@ -21,7 +21,9 @@ function toText(r){let t=typeof r.payload==="string"?r.payload:"";
   if(!t&&r.content)t=r.content.filter(b=>b.type==="text").map(b=>b.text).join("\n");
   if(!t&&r.payload)t=JSON.stringify(r.payload);return t||""}
 function normDate(d){d=String(d);const m=/^(20\d{2})-?(\d{2})-?(\d{2})/.exec(d);return m?m[1]+"-"+m[2]+"-"+m[3]:null}
+/* the daily averages only: the reply's title ("HRV Assessment — Last 60 days") and the night's raw points after them also hold numbers */
 function parseHrv(text){
+  const cut=text.search(/HRV Time Series/i);if(cut>0)text=text.slice(0,cut);text=text.replace(/HRV Assessment[^\n\\]*?Last \d+ days?/ig,"");
   const out={};const re=/(20\d{2}-\d{2}-\d{2}|\b20\d{6}\b)/g;const hits=[];let m;
   while((m=re.exec(text)))hits.push({i:m.index,d:normDate(m[1])});
   hits.forEach((h,k)=>{const seg=text.slice(h.i,k+1<hits.length?hits[k+1].i:text.length);
@@ -49,19 +51,15 @@ async function backfill(flag,first,fetchRange,saveRow,has,what){
   return added?{added,earliest}:null;
 }
 async function sleepRange(f,t){const r=await mcp.callTool("COROS","querySleepOverview",{startDate:f,endDate:t});return parseSleep(toText(r))}
-/* resting heart rate: same approach as HRV — schema-driven arguments, tolerant parsing, raw sample kept if unrecognised */
-function parseRhr(text){
-  const out={};const re=/(20\d{2}-\d{2}-\d{2}|\b20\d{6}\b)/g;const hits=[];let m;
-  while((m=re.exec(text)))hits.push({i:m.index,d:normDate(m[1])});
-  hits.forEach((h,k)=>{const seg=text.slice(h.i,k+1<hits.length?hits[k+1].i:text.length);
-    const v=/(?:resting\s*(?:heart\s*rate|hr)|rhr)[^0-9\n]{0,30}?(\d{2,3}(?:\.\d+)?)/i.exec(seg)||/(\d{2,3})\s*bpm/i.exec(seg);
-    if(h.d&&v){const n=+v[1];if(n>=25&&n<=150&&out[h.d]==null)out[h.d]=Math.round(n)}});
-  return Object.keys(out).sort().map(d=>({date:d,rhr:out[d]}));
-}
-async function rhrRange(from,to){const r=await mcp.callTool("COROS","queryRestingHeartRate",{days:Math.max(1,Math.round((Date.now()-new Date(from.slice(0,4)+"-"+from.slice(4,6)+"-"+from.slice(6,8)+"T12:00"))/864e5)+1)});const t=toText(r);return {text:t,rows:parseRhr(t)}}
+/* resting heart rate: "Test RHR" of each day in the daily health data. A day without one says "No data": the day's
+   average heart rate beside it must not stand in */
+function parseRhr(text){const out=[];const re=/---\s*(\d{4})(\d{2})(\d{2})\s*---([\s\S]*?)(?=---\s*\d{8}\s*---|$)/g;let m;
+  while((m=re.exec(text))){const v=/Test RHR:\s*(\d{2,3})\b/i.exec(m[4]);if(v&&+v[1]>=25&&+v[1]<=150)out.push({date:m[1]+"-"+m[2]+"-"+m[3],rhr:+v[1]})}
+  return out.sort((a,b)=>a.date<b.date?-1:1)}
+async function rhrRange(from,to){const t=toText(await mcp.callTool("COROS","queryDailyHealthData",{metrics:"heartRate",startDate:from,endDate:to}));return {text:t,rows:parseRhr(t)}}
 async function syncRhr(){
   try{
-    /* resting HR only takes "days": the first sync asks for 400 days of history, later syncs for the last 60 */
+    /* the first sync asks for 400 days of history, later syncs for the last 60 */
     let first=true;try{first=localStorage.getItem(LS+"-rhrbf2")!=="done"}catch(e){}
     const {rows}=await rhrRange(ymdOffset(first?-399:-59),ymdOffset(0));
     if(!rows.length){
@@ -111,7 +109,7 @@ async function rideHasPower(r){
   let pm = {}; try{ pm = JSON.parse(localStorage.getItem(PM_K) || "{}") || {}; }catch(e){}
   if(r.id && r.id in pm) return pm[r.id] === 1;
   let yes = false;
-  try{ const m = /Average Power:\s*(\d+(?:\.\d+)?)\s*W/i.exec(toText(await mcp.callTool("COROS","getActivityDetail",{ labelId: r.id, sportType: r.sport }))); yes = !!(m && +m[1] > 0); }
+  try{ const m = /Average Power:\s*(\d+(?:\.\d+)?)\s*W/i.exec(toText(await mcp.callTool("COROS","queryActivitySummary",{ labelId: r.id, sportType: r.sport }))); yes = !!(m && +m[1] > 0); }
   catch(e){ return false; }                  /* unknown: counted like any workout, and asked again next time */
   if(r.id){ pm[r.id] = yes ? 1 : 0; try{ localStorage.setItem(PM_K, JSON.stringify(pm)); }catch(e){} }
   return yes;
@@ -161,25 +159,24 @@ async function syncSleep(){
   return T("已同步 "+rows.length+" 晚睡眠，最近一晚 "+md(rows[rows.length-1].date)+"："+rows[rows.length-1].sleep+" 分","Synced "+rows.length+" nights; latest "+md(rows[rows.length-1].date)+": "+rows[rows.length-1].sleep)
     +(sbf?T("，回填 "+sbf.added+" 晚（最早 "+sbf.earliest+"）",", backfilled "+sbf.added+" nights (earliest "+sbf.earliest+")"):"");
 }
-/* the sync button on a chart pulls only that chart's data */
-const CHART_SYNC={sleep:()=>syncSleep(),hrv:()=>syncHrv(),rhr:()=>syncRhr()};
-document.addEventListener("click",e=>{
-  const b=e.target.closest("[data-csync]");if(!b||b.dataset.lamp==="busy"||syncing)return;
-  if(!mcp){promptCorosToken();return}
-  lampRun(b,async()=>{
-    syncing=true;syncUI();
-    try{
-      const msg=(await CHART_SYNC[b.dataset.csync]()).replace(/^[；;]\s*/,"");
-      const bad=/失败|未识别|没有读到|failed|unrecognised|no sleep/i.test(msg);
-      lsSave();renderAll();if(bad)syncMsg(msg);sfx(bad?"syncfail":"syncok");return !bad;
-    }catch(err){
-      sfx("syncfail");
-      if(err&&err.code==="needs_reauth"){syncMsg(T("高驰授权已失效，请重新授权。","COROS authorization expired — please authorize again."));promptCorosToken()}
-      else syncMsg(T("同步失败（"+((err&&err.code)||"未知原因")+"），稍后再试。","Sync failed ("+((err&&err.code)||"unknown")+"), try again later."));
-      return false;
-    }finally{syncing=false;syncUI()}
-  });
-});
+/* the sync key on a chart pulls only that chart's data; true when it came */
+const CHART_SYNC={sleep:()=>syncSleep(),hrv:()=>syncHrv(),rhr:()=>syncRhr(),wt:async()=>takeWeight(toText(await mcp.callTool("COROS","queryUserInfo",{})))};
+const SYNC_BAD=/失败|未识别|没有读到|failed|unrecognised|no sleep|no COROS/i;
+async function syncOne(k){syncing=true;syncUI();
+  try{const msg=(await CHART_SYNC[k]()).replace(/^[；;]\s*/,""),bad=SYNC_BAD.test(msg);lsSave();renderAll();if(bad)syncMsg(msg);sfx(bad?"syncfail":"syncok");return !bad}
+  catch(err){sfx("syncfail");
+    if(err&&err.code==="needs_reauth"){syncMsg(T("高驰授权已失效，请重新授权。","COROS authorization expired — please authorize again."));promptCorosToken()}
+    else syncMsg(T("同步失败（"+((err&&err.code)||"未知原因")+"），稍后再试。","Sync failed ("+((err&&err.code)||"unknown")+"), try again later."));
+    return false}
+  finally{syncing=false;syncUI()}}
+window.syncOne=syncOne;
+/* the weight in the COROS profile, logged for today when it changed */
+function takeWeight(ut){const wm=/Weight:\s*([\d.]+)\s*kg/i.exec(ut);if(!wm)return T("；没有读到 COROS 体重","; no COROS weight found");
+  const w=+(+wm[1]).toFixed(1), td=today();
+  const prev=Object.values(state.metrics).filter(m=>m.weightC!=null&&m.date<td).sort((a,b)=>a.date<b.date?1:-1)[0];
+  if(prev&&prev.weightC===w&&!(state.metrics[td]&&state.metrics[td].weightC!=null))return T("；COROS 体重仍是 "+w+" kg，和 "+md(prev.date)+" 相同，未重复记录","; COROS weight still "+w+" kg, same as "+md(prev.date)+", not logged again");
+  saveMetric(td,{weightC:w});const hasM=state.metrics[td]&&state.metrics[td].weight!=null;
+  return T("；COROS 体重 "+w+" kg 记入 "+md(td)+(hasM?"（当天有手动体重，以手动为准）":""),"; COROS weight "+w+" kg logged for "+md(td)+(hasM?" (manual entry for that day takes priority)":""))}
 async function doSync(){
   syncing=true;syncUI();
   try{
@@ -199,15 +196,9 @@ async function doSync(){
       if(bm&&!state.settings.b)state.settings.b=bm[1].slice(0,7);
       if(gm&&!state.settings.sex)state.settings.sex=gm[1].toLowerCase()==="female"?"f":"m";
       if(bm||gm){saveSettings();renderAll()}
-      const wm=/Weight:\s*([\d.]+)\s*kg/i.exec(ut);
-      if(syncOn("weight")&&wm){
-        const w=+(+wm[1]).toFixed(1), td=today();
-        const prev=Object.values(state.metrics).filter(m=>m.weightC!=null&&m.date<td).sort((a,b)=>a.date<b.date?1:-1)[0];
-        if(prev&&prev.weightC===w&&!(state.metrics[td]&&state.metrics[td].weightC!=null)){msg+=T("；COROS 体重仍是 "+w+" kg，和 "+md(prev.date)+" 相同，未重复记录","; COROS weight still "+w+" kg, same as "+md(prev.date)+", not logged again")}
-        else{saveMetric(td,{weightC:w});const hasM=state.metrics[td]&&state.metrics[td].weight!=null;msg+=T("；COROS 体重 "+w+" kg 记入 "+md(td)+(hasM?"（当天有手动体重，以手动为准）":""),"; COROS weight "+w+" kg logged for "+md(td)+(hasM?" (manual entry for that day takes priority)":""))}
-      }else if(syncOn("weight"))msg+=T("；没有读到 COROS 体重","; no COROS weight found");
+      if(syncOn("weight"))msg+=takeWeight(ut);
     }catch(e2){msg+=T("；体重读取失败（"+((e2&&e2.code)||"未知原因")+"）","; weight read failed ("+((e2&&e2.code)||"unknown")+")")}
-    lsSave();renderAll();if(/失败|couldn't/.test(msg))syncMsg(msg);sfx("syncok");
+    lsSave();renderAll();if(/失败|未识别|failed|unrecognised/.test(msg))syncMsg(msg.split(/[；;]/).filter(x=>/失败|未识别|failed|unrecognised/.test(x)).join(T("；","; ")).trim());sfx("syncok");
     try{const d=new Date();localStorage.setItem(SYNC_K,today()+" "+pad(d.getHours())+":"+pad(d.getMinutes()))}catch(e){}
   }catch(e){
     sfx("syncfail");

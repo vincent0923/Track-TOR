@@ -11,9 +11,10 @@ async function clipCopy(t){try{await navigator.clipboard.writeText(t);return tru
 /* a connected data source's panel (COROS, Strava, Health Connect): its mark, name and state in one line with the
    "i" for the explanation, then its actions as round icon keys (srcKeys: [attr, icon, label, accent]) */
 const SRC_ON=()=>'<i class="dot-on" aria-label="'+T("已连接","Connected")+'"></i>';window.SRC_ON=SRC_ON;
-function srcHead(mark,name,state,about){return '<div class="srchead">'+mark+'<span class="sp"><b>'+esc(name)+'</b><span class="muted">'+state+'</span></span><button class="hwhy info" type="button" data-srci aria-expanded="false" aria-label="'+T("说明","About")+'">'+ICON.info+'</button></div><p class="calc-msg theory" data-srcabout hidden>'+about+'</p>'}
+function srcHead(mark,name,state,about){return '<div class="srchead">'+mark+'<span class="sp"><b>'+esc(name)+'</b><span class="muted">'+state+'</span></span></div><div class="calc-msg theory" data-srcabout hidden>'+about+'</div>'}
 function srcKeys(keys){return '<div class="srckeys">'+keys.map(([a,ic,l,ac])=>'<button class="srckey'+(ac?' ac':'')+'" type="button" '+a+' aria-label="'+esc(l)+'" title="'+esc(l)+'">'+ic+'</button>').join("")+'</div>'}
-function srcBind(S){const b=S.q("[data-srci]"),p=S.q("[data-srcabout]");if(b&&p)b.addEventListener("click",()=>infoFlip(b,p))}
+/* its i and the text go to the end of the panel: bottom right */
+function srcBind(S){const p=S.q("[data-srcabout]");if(!p)return;const h=p.parentElement;h.insertAdjacentHTML("beforeend",INFO_FOOT("data-srci",T("说明","About")));h.append(p);const b=S.q("[data-srci]");b.addEventListener("click",()=>infoFlip(b,p))}
 window.srcHead=srcHead;window.srcKeys=srcKeys;window.srcBind=srcBind;
 /* a list that reorders moves its rows, never jumps (FLIP): each row's place is noted, the list is redrawn, and each
    row slides from where it was to where it is on the panels' curve; new rows fade in. Rows are matched by an
@@ -41,8 +42,8 @@ function saveUp(m){const t=m.querySelector(".sheet>.row [data-top]");if(t){const
 window.saveUp=saveUp;
 /* about: the panel's explanation, if it has one; it waits behind an "i" next to the close key */
 function sheet(title,body,actions,about){const m=document.createElement("div");m.className="mask";
-  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span>'+(about?'<button class="hwhy info" type="button" data-shi aria-expanded="false" aria-label="'+T("说明","About")+'">'+ICON.info+'</button>':'')+'<button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
-    +'<div class="form-body">'+(about?'<div class="calc-msg theory" data-shabout hidden>'+about+'</div>':'')+body+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
+  m.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><h3><span>'+esc(title)+'</span>'+'<button class="mini" type="button" data-x aria-label="'+T("关闭","Close")+'">'+CLOSE_ICON+'</button></h3>'
+    +'<div class="form-body">'+body+(about?INFO_FOOT("data-shi",T("说明","About"))+'<div class="calc-msg theory" data-shabout hidden>'+about+'</div>':'')+'</div><div class="u-jc-e u-g8 row">'+(actions||'<button class="btn recsave" type="button" data-ok aria-label="'+T("保存","Save")+'">'+SAVE+'</button>')+'</div></div>';
   /* closing a panel opened from a settings menu goes back to that menu */
   document.body.appendChild(m);const close=()=>{if(m.classList.contains("pg")){pgClose(m);return}m.remove();if(typeof P1_BACK==="function"&&!document.querySelector("body>.mask:not(.pg)")){const f=P1_BACK;P1_BACK=null;f()}};
   saveUp(m);if(pgWant())pgMask(m);else if(m.querySelector("[data-ok]"))m.querySelector("[data-x]").addEventListener("click",close);else sheetPull(m,close);

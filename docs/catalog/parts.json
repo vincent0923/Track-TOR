@@ -215,6 +215,8 @@
    "kd",
    "hchev",
    "hwhy",
+   "hinfo",
+   "bwinfo",
    "lockline",
    "planlead",
    "info",
@@ -516,6 +518,7 @@
   "zh": "数据大图",
   "own": [
    "mhead",
+   "tdn",
    "mtick",
    "mcur",
    "mdot",

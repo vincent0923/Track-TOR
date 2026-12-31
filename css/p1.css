@@ -525,6 +525,7 @@ canvas.fw{position:fixed;inset:0;width:100vw;height:100dvh;z-index:55;pointer-ev
 .mini.more[aria-expanded="true"] svg{transform:rotate(180deg)}
 .hwhy[aria-expanded="true"] .hdisc svg{color:var(--ac)}
 .big small.lead{margin:0 4px 0 0}
+.td .kd{display:inline-block;width:8px;height:8px;margin-right:4px;vertical-align:1px}.td .tdn{display:block}
 .theory{display:grid;gap:8px;padding:16px;border-radius:16px;background:var(--sub);margin-bottom:12px;font-size:13px;line-height:1.55}
 .theory b{display:block;font-weight:700;margin-bottom:2px}
 /* how the engine thinks, drawn (js/engflow.js) */
@@ -1296,7 +1297,7 @@ label:has(>select),.field:has(select){cursor:pointer}
 .mchart.est{touch-action:auto}.mchart.est svg{height:clamp(72px,calc(34dvh - 170px),150px)}
 /* two lines: a gutter each side holds that side's figures, clear of the lines */
 .mchart.two svg{width:calc(100% - 80px);margin:0 40px}.mchart.two .mtick{left:40px;right:40px}.mchart.two .mtick b{left:-40px;top:-6px}.mchart.two .mtick.r b{left:auto;right:-40px;padding:1px 0 1px 4px}.mchart.two .mtick.r{border:0}.mchart.two+.row{padding:0 40px}
-@media(max-height:760px){.msec{margin:12px 0}}.mfoot>.hwhy{margin-left:-12px}
+@media(max-height:760px){.msec{margin:12px 0}}.mfoot>.hwhy{margin:0 -12px 0 auto}.hcard .hinfo{position:absolute;right:4px;bottom:0}
 .axn{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}.axn>span{display:inline-flex;align-items:center;gap:4px}.axn>span:last-child:not(:first-child){flex-direction:row-reverse}.axn i:not(.arw){width:8px;height:8px;border-radius:50%;flex:none}
 .mchart:not(.est){touch-action:none;-webkit-user-select:none;user-select:none}
 .mchart .mtick{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--line);pointer-events:none}
