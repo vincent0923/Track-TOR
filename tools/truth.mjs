@@ -79,6 +79,11 @@ t("旧错","目标超过了，圆环写 125%、200%，不停在 100%",async()=>{
     const K="tracktor-p1-goalnext";out.push(!!(JSON.parse(localStorage.getItem(K)||"{}").pullups));
     for(const p of [5.5,.1]){state.settings.p=p;renderAll();out.push(rd()[0])}return out});
   eq(r,[["125%",0],0,"138%",[[124,136]],true,"200%","999%"],"超过后照实写、环是满的、以前就超过的不补庆祝、再进步写信、仍会请人换目标")});
+t("旧错","引体大图：↑ 从几到几、共几个，总数和小卡一样",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(async()=>{const bad=[];show("prog");
+    for(const [r,v] of [[7,0],[14,1],[30,2],[60,3],[0,4]]){mainView=v;const d=document.createElement("div");d.innerHTML=mainCardHtml();const card=(d.querySelector(".td").textContent.match(/共 [\d,]+ 个/)||[""])[0];
+      chartRange=r;metricSheet("pull");if(chartRange!==r)continue;const t=document.querySelector("#mDelta").textContent.trim(),p=recent(mainSeries(),r),a=p[0].y,z=p[p.length-1].y,want=(z>a?"↑ "+a+" 到 "+z+" 个 · ":z<a?"↓ "+a+" 到 "+z+" 个 · ":"")+card;if(!card||t!==want)bad.push(r+"："+t+" / 应该是 "+want)}return bad}),[],"每个时间范围")});
+t("旧错","大图里时间范围只写一次",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(()=>{const bad=[];let n=0;for(const m of METRICS.filter(m=>!m.plain&&m.pts().length>1))for(const r of [30,0]){chartRange=r;try{metricSheet(m.k)}catch(e){continue}const h=document.querySelector("#sheet .mhead"),L=document.querySelector("#mLab");if(!h||!L)continue;n++;
+    const d=(L.textContent.match(/\d+/)||[""])[0],rest=[...h.children].filter(x=>x!==L&&x.id!=="mSide").map(x=>x.textContent).join(" ");if(d&&new RegExp("(^|\\D)"+d+" ?日").test(rest))bad.push(m.k+"："+rest)}return [bad,n>3]}),[[],true])});
 t("旧错","只能单击的键按久了，照样算单击",async()=>{const o=await open(b,srv.url,hist());await o.hold('[data-act="hopen"].hchev',800);await o.wait(500);eq(await o.pg.evaluate(()=>document.querySelector(".hchev").getAttribute("aria-expanded")),"true","训练卡展开")});
 /* half a second for all that moves by itself: read from the style sheets as the browser has them, and caught as panels, pages and cards move.
    Left out: a touch's own reaction (up to .13s), loops, and the parts of something longer (the dust wiped off, .4s after 1.1s) */
