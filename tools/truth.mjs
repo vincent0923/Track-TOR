@@ -150,6 +150,15 @@ t("旧错","「告诉开发者」写清哪一项停了，不带健康数据、�
     const one=corosReport("rhr"),all=corosReport();inboxAdd({id:"cstop:t",k:"cstop",w:"rhr",d:"2026-12-18"});inboxOpen();document.querySelector('[data-letter="cstop:t"]').click();await new Promise(r=>setTimeout(r,500));return {one,all,key:!!document.querySelector('#sheet [data-ctell="rhr"]')}});
   yes(r.key,"信里没有键");yes(/静息心率/.test(r.one.subject)&&/最后一次 2026-12-18/.test(r.one.body)&&/Unknown tool/.test(r.one.body)&&/v\d/.test(r.one.body),"内容："+r.one.body);
   for(const x of [r.one.body,r.all.body])yes(!/example|482629|tokenabc|\b57\b|\b63\b|\b83\b/.test(x),"带了不该带的："+x);yes(/睡眠/.test(r.all.body)&&/HRV/.test(r.all.body),"全部："+r.all.body)});
+t("旧错","MD 碟四角没有照片的白底，贴纸位只有五种",async()=>{const o=await open(b,srv.url,{metrics:{}});
+  const r=await o.pg.evaluate(async()=>{const bad=[],ids=Object.keys(MD_SHELLS),c=document.createElement("canvas");c.width=c.height=768;const g=c.getContext("2d",{willReadFrequently:true});
+    for(const id of ids){const im=new Image();im.src="img/mdflow/"+id+".webp";await im.decode();g.clearRect(0,0,768,768);g.drawImage(im,0,0);const d=g.getImageData(0,0,768,768).data;let n=0;
+      /* down each corner's diagonal: white right at the edge, and clearly darker a little further in */
+      for(const [u,v] of [[0,0],[1,0],[0,1],[1,1]]){const px=k=>{const i=((v?767-k:k)*768+(u?767-k:k))*4;return d[i+3]<250?-1:Math.min(d[i],d[i+1],d[i+2])};let k=0;while(k<60&&px(k)<0)k++;
+        if(px(k+1)>244&&Math.min(...[4,6,8,10,12,14,16,18].map(j=>px(k+j)))<232)n++}
+      if(n>1)bad.push(id)}
+    return {bad,n:ids.length,at:[...new Set(Object.values(MD_SHELLS).map(x=>x.at||""))]}});
+  yes(r.n>100,"碟数："+r.n);yes(!r.bad.length,"有白底："+r.bad.join("、"));yes(r.at.length<=5,"贴纸位有 "+r.at.length+" 种")});
 t("旧错","换时间范围不会停在不够两个记录的一段",async()=>{const d=hist();for(let i=0;i<60;i++){const x=new Date(Date.UTC(2026,11,10-i)).toISOString().slice(0,10);d.metrics[x]=Object.assign(d.metrics[x]||{date:x},{rhr:50+i%5})}
   const o=await open(b,srv.url,d);eq(await o.pg.evaluate(()=>{const bad=[];chartRange=7;metricSheet("rhr");for(let i=0;i<M_RANGES.length+1;i++){if(!document.querySelector("#sheet #chart"))bad.push(chartRange);document.querySelector("#sheet .mhead").click()}return bad}),[])});
 t("旧错","i 都在面板或卡片的右下角",async()=>{const o=await open(b,srv.url,hist()),bad=[];
