@@ -204,6 +204,10 @@ t("旧错","在底栏上左右划会换页",async()=>{const o=await open(b,srv.u
 t("旧错","按住打完最后一个勾，松手不会误点到练完页的键",async()=>{const d=hist();d.settings.plan.days=[DAY([E("squat","深蹲",1,15)])];const o=await open(b,srv.url,d);await o.pg.evaluate(()=>{delete state.settings.nx;startRun(heroDeck()[0].p.sid);run.sets.forEach((a,i)=>a.forEach((x,j)=>{x.d=!(i===0&&j===0)}));renderFocus()});await o.wait(600);
   await o.hold(".tickb[data-tick]",900);await o.wait(1500);yes(await o.pg.evaluate(()=>!!run&&!!run.finished&&document.querySelector("#focus").classList.contains("on")),"练完页一出来就关掉了")});
 t("旧错","同一首歌每次配到同一张碟",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(()=>{const k=mdInks(MD_SHELLS.mint),f={pal:k,lab:k[0].q},ids=Object.keys(MD_SHELLS);const a=[ids,ids.slice().reverse()].map(l=>mdPickDisc(l,f,"歌|人"));return a[0]===a[1]&&ids.includes(a[0])}),true)});
+t("旧错","每张 MD 碟都抽得到，没有一张老出现",async()=>{const o=await open(b,srv.url,hist()),C=JSON.parse(fs.readFileSync(new URL("mdcovers.json",import.meta.url),"utf8"));
+  const r=await o.pg.evaluate(C=>{const ids=Object.keys(MD_SHELLS),n=Object.fromEntries(ids.map(i=>[i,0]));let all=0;C.forEach((c,k)=>{const f={pal:c.slice(0,-1).map(v=>({q:v.slice(0,3),w:v[3]})),lab:c[c.length-1]};for(let s=0;s<8;s++){n[mdPickDisc(ids,f,"歌"+k+"|"+s)]++;all++}});
+    const l=ids.map(i=>[i,n[i]/all*ids.length]).sort((a,b)=>a[1]-b[1]);return {never:l.filter(x=>x[1]<.1).map(x=>x[0]),low:l.filter(x=>x[1]<.5).length,top:l[l.length-1]}},C);
+  yes(!r.never.length,"几乎抽不到："+r.never.join("、"));yes(r.low<=3,r.low+" 张的机会不到平均的一半");yes(r.top[1]<4,r.top[0]+" 出现太多："+r.top[1].toFixed(1)+" 倍")});
 t("旧错","设定里的每一页都打得开、退得回",async()=>{const o=await open(b,srv.url,hist());for(const k of ["plan","profile","goals","sources","coros","table","aifmt","backup","report","merge"]){await o.pg.evaluate(()=>{meSheet()});await o.pg.evaluate(k=>p1Open(k),k);await o.wait(250);
     yes(await o.pg.evaluate(()=>PG.on),k+" 没打开");await o.pg.evaluate(()=>pgReset());await o.wait(80)}});
 

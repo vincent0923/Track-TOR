@@ -55,13 +55,14 @@ def label(pal):
     c = np.array(max(pal, key=tell)[:3], float); c = c.mean() + (c - c.mean()) * .8; return "#%02X%02X%02X" % tuple(int(round(v)) for v in np.clip(c * 34 / max(1, c @ [.299, .587, .114]), 0, 90))
 
 def put(at): return f'"at": "{at}", ' if at else ""
+def keep(i, body): had = re.search(rf'"{i}": {{[^}}]*"luck": ([\d.]+)', body); return f'"luck": {had[1]}, ' if had else ""
 
 def main():
     js = open(JS, encoding="utf-8").read()
     head, body = js.split("const MD_SHELLS = {\n"); body, tail = body.split("\n};", 1); rows = []
     for i in re.findall(r'^  "([\w-]+)"', body, re.M):
         at = re.search(rf'"{i}": {{[^}}]*"at": "([\d ]+)"', body); at = at and at[1]; pal = measure(i, at); had = re.search(rf'"{i}": {{"label": "(#\w+)"', body); lb = had[1] if had else label(pal)
-        rows.append(f'  "{i}": {{"label": "{lb}", {put(at)}"pal": {json.dumps(pal)}}}'); print(f"{i:16s}{lb} {pal}")
+        rows.append(f'  "{i}": {{"label": "{lb}", {put(at)}{keep(i, body)}"pal": {json.dumps(pal)}}}'); print(f"{i:16s}{lb} {pal}")
     open(JS, "w", encoding="utf-8").write(head + "const MD_SHELLS = {\n" + ",\n".join(rows) + "\n};" + tail)
 
 main()

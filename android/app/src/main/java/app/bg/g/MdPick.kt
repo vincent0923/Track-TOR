@@ -13,11 +13,14 @@ object MdPick {
 
     @Volatile private var shells: Map<String, List<Ink>>? = null
     private fun list(ctx: Context): Map<String, List<Ink>> = shells ?: runCatching {
-        (MdDiscs.kept(ctx)?.let { "const MD_SHELLS = {${it.list}\n};" } ?: ctx.assets.open("public/js/mddiscs.js").use { it.readBytes().toString(Charsets.UTF_8) }).also { js -> places = spots(js) }.let(::parse) }.getOrDefault(emptyMap()).also { if (it.isNotEmpty()) shells = it }
+        (MdDiscs.kept(ctx)?.let { "const MD_SHELLS = {${it.list}\n};" } ?: ctx.assets.open("public/js/mddiscs.js").use { it.readBytes().toString(Charsets.UTF_8) }).also { js -> places = spots(js); lucks = luck(js) }.let(::parse) }.getOrDefault(emptyMap()).also { if (it.isNotEmpty()) shells = it }
     /* where each disc's label goes, in parts of the disc: left, top, width, height ("at" in the list; css/mdflow.css has the usual place too) */
     private val AT = floatArrayOf(.067f, .128f, .503f, .782f)
     @Volatile private var places: Map<String, FloatArray> = emptyMap()
     fun at(id: String): FloatArray = places[id] ?: AT
+    /* how readily each disc is drawn ("luck" in the list; 1 when not given) */
+    @Volatile private var lucks: Map<String, Double> = emptyMap()
+    fun luck(js: String) = Regex("\"([\\w-]+)\": \\{[^}]*\"luck\": ([\\d.]+)").findAll(js).associate { it.groupValues[1] to it.groupValues[2].toDouble() }
     /* the list was swapped (MdDiscs): read it again */
     fun reset() { shells = null }
     private fun spots(js: String) = Regex("\"([\\w-]+)\": \\{[^}]*\"at\": \"(\\d+) (\\d+) (\\d+) (\\d+)\"").findAll(js)
@@ -35,7 +38,7 @@ object MdPick {
     fun forSong(ctx: Context, said: String?, art: Bitmap?, seed: String): String { val all = list(ctx)
         if (said != null && said in all) return said
         if (all.isEmpty()) return "bronze"
-        return art?.let { a -> runCatching { pick(all, feat(pixels(a)), seed) }.getOrNull() } ?: oneOf(all.keys, seed) }
+        return art?.let { a -> runCatching { pick(all, feat(pixels(a)), seed, lucks) }.getOrNull() } ?: oneOf(all.keys, seed) }
 
     /* 128 × 128, halved on the way down so a big cover isn't read from a few stray pixels */
     private fun pixels(art: Bitmap): IntArray { var b = if (art.config == Bitmap.Config.HARDWARE) art.copy(Bitmap.Config.ARGB_8888, false) else art
@@ -57,8 +60,8 @@ object MdPick {
     /* which of the labels' wear a song has (1 to 3), as on the page */
     fun wear(seed: String) = 1 + ((hash(seed).toLong() and 0xFFFFFFFFL) % 3).toInt()
     private fun hash(s: String): Int { var h = -2128831035; for (c in s) h = (h xor c.code) * 16777619; return h }
-    fun oneOf(ids: Collection<String>, seed: String): String { var best = ids.first(); var bh = -1L
-        for (id in ids) { var h = hash("$seed#$id"); h = (h xor (h ushr 15)) * 0x2c1b3c6d; h = h xor (h ushr 13); val u = h.toLong() and 0xFFFFFFFFL
+    fun oneOf(ids: Collection<String>, seed: String, luck: Map<String, Double> = emptyMap()): String { var best = ids.first(); var bh = Double.NEGATIVE_INFINITY
+        for (id in ids) { var h = hash("$seed#$id"); h = (h xor (h ushr 15)) * 0x2c1b3c6d; h = h xor (h ushr 13); val u = Math.log(((h.toLong() and 0xFFFFFFFFL) + 1) / 4294967296.0) / (luck[id] ?: 1.0)
             if (u > bh || (u == bh && id < best)) { bh = u; best = id } }
         return best }
 
@@ -104,9 +107,9 @@ object MdPick {
                 val hit = Math.exp(-(d * d) / (.17 * .17)); all += p.w; sum += p.w * hit; if (count) { val v = vivid(p.q); val s = p.w / (1 + 2 * v); more += hit * (.25 + .75 * v); stray += s * s * v * (1 - hit) } }
             return if (all > 0) sum / all else 0.0 }
         return (found(disc, cover, true) + found(cover, disc, false)) / 2 + .1 * maxOf(0.0, minOf(3.0, more) - 1) - .8 * (1 - .9 * (cover.maxOfOrNull { vivid(it.q) } ?: 0.0)) * stray }
-    fun pick(all: Map<String, List<Ink>>, f: Feat, seed: String): String {
+    fun pick(all: Map<String, List<Ink>>, f: Feat, seed: String, luck: Map<String, Double>): String {
         val like = all.mapValues { alike(it.value, f.pal) }; val top = like.values.max()
-        if (top >= .5) return oneOf(like.filterValues { it >= top - .14 }.keys, seed)
+        if (top >= .5) return oneOf(like.filter { (id, v) -> v == top || (v >= .3 && v >= top - .25 - .03 * Math.log(luck[id] ?: 1.0)) }.keys, seed, luck)
         val far = all.mapValues { far(it.value[0].q, f.lab) }; val min = far.values.min()
-        return oneOf(far.filterValues { it <= min + .14 }.keys, seed) }
+        return oneOf(far.filterValues { it <= min + .14 }.keys, seed, luck) }
 }
