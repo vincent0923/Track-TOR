@@ -64,6 +64,8 @@ const msSave=()=>{try{localStorage.setItem(MS_KEY,JSON.stringify(MS))}catch(e){}
 /* o: {cur, start, tg, u} — the figures the letter and the words quote */
 function milestone(k,pct,name,o){const step=Math.floor(pct/2)*2;o=o||{};
   if(MS[k]==null){MS[k]=step;MS["@"+k]=o.raw;msSave();return}
+  /* steps used to stop at 100: a goal already past it when this came is noted quietly, once */
+  if(!MS["+"+k]){MS["+"+k]=1;if(MS[k]===100&&step>100&&MS["@"+k]===o.raw)MS[k]=step;msSave()}
   /* a goal set anew counts from where it stands now */
   if(o.raw!=null&&MS["@"+k]!==o.raw){const had=MS["@"+k]!=null;MS["@"+k]=o.raw;if(had||MS[k]>=100&&step<100)MS[k]=step;msSave()}
   /* the first seconds after opening: synced figures may still be moving, so the newest one waits and is shown then */

@@ -72,6 +72,13 @@ t("旧错","合并动作：记录一组不少，拆开后和原来一样",async(
 t("旧错","目标有进步：信箱里有一封信",async()=>{const o=await open(b,srv.url,hist(),{"tracktor-milestones":JSON.stringify({})});
   await o.pg.evaluate(()=>show("prog"));await o.wait(5000);await o.pg.evaluate(()=>{state.dayx["2026-12-27"]={date:"2026-12-27",xs:[{id:"pullup",name:"引体向上",unit:"个",sets:[{v:11,d:true}]}]};lsSave();renderAll()});await o.wait(3500);
   yes(await o.pg.evaluate(()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]").some(m=>m.k==="goal")),"没有写信")});
+t("旧错","目标超过了，圆环写 125%、200%，不停在 100%",async()=>{const d=hist();d.settings.p=8;const o=await open(b,srv.url,d,{"tracktor-milestones":JSON.stringify({pullups:100,"@pullups":"8"})});
+  const r=await o.pg.evaluate(async()=>{const out=[],rd=()=>{const e=document.querySelector('[data-gk="pullups"] .ring');return [e.querySelector("b").textContent,+e.querySelector(".rv").dataset.off]};show("prog");out.push(rd());await new Promise(r=>setTimeout(r,4600));
+    const box=()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]");out.push(box().filter(m=>m.k==="goal"&&m.gk==="pullups").length);
+    state.dayx["2026-12-27"]={date:"2026-12-27",xs:[{id:"pullup",name:"引体向上",unit:"个",sets:[{v:11,d:true}]}]};lsSave();renderAll();out.push(rd()[0]);out.push(box().filter(m=>m.k==="goal"&&m.gk==="pullups").map(m=>[m.from,m.to]));
+    const K="tracktor-p1-goalnext";out.push(!!(JSON.parse(localStorage.getItem(K)||"{}").pullups));
+    for(const p of [5.5,.1]){state.settings.p=p;renderAll();out.push(rd()[0])}return out});
+  eq(r,[["125%",0],0,"138%",[[124,136]],true,"200%","999%"],"超过后照实写、环是满的、以前就超过的不补庆祝、再进步写信、仍会请人换目标")});
 t("旧错","只能单击的键按久了，照样算单击",async()=>{const o=await open(b,srv.url,hist());await o.hold('[data-act="hopen"].hchev',800);await o.wait(500);eq(await o.pg.evaluate(()=>document.querySelector(".hchev").getAttribute("aria-expanded")),"true","训练卡展开")});
 /* half a second for all that moves by itself: read from the style sheets as the browser has them, and caught as panels, pages and cards move.
    Left out: a touch's own reaction (up to .13s), loops, and the parts of something longer (the dust wiped off, .4s after 1.1s) */

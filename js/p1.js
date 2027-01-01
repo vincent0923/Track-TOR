@@ -1121,7 +1121,8 @@ function goalsHtml(){const st=state.settings,gap=gapAllTime();
   G[2].vs=[[G[2].n,now(G[2])],[G[2].n,chg(G[2])]].concat(hm&&G[2].cur!=null?[["BMI",(G[2].cur/hm/hm).toFixed(1)]]:[]);
   G[3].vs=st.fatv==="pct"?[[T("体脂率","Body fat"),fpc],[T("减脂","Fat loss"),fkg]]:[[T("减脂","Fat loss"),fkg],[T("体脂率","Body fat"),fpc]];
   return '<section class="'+(GS.length?'dark ':'card ')+'goalcard"><div class="row ghead"><p class="eyebrow sp">'+T('目标','Goals')+'</p>'+(GS.length?'<button class="gshare" type="button" data-act="cshare" aria-label="'+T('分享成图片','Share as a picture')+'">'+ICON.share+'</button>':'')+'</div>'+(GS.length?'<div class="goals4" style="grid-template-columns:repeat('+GS.length+',minmax(0,1fr))">':'<div class="u-gc1 goals4"><button data-act="goal" class="mini gnone" type="button" aria-label="'+T('设目标','Set goals')+'">'+ICON.plus+'</button>')+GS.map(g=>{
-    const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(1,(g.cur-g.start)/(g.tg-g.start))):0;
+    const pct=g.tg&&g.cur!=null&&g.start!=null&&g.start!==g.tg?Math.max(0,Math.min(9.99,(g.cur-g.start)/(g.tg-g.start))):0;
+    /* past the goal the figure goes on (110%, 200%; 999% at most, three digits fit the ring), the ring itself stays full */
     if(g.tg&&g.cur!=null){milestone(g.k,pct*100,g.n,{cur:g.cur,start:g.start,tg:g.tg,u:g.u,raw:g.raw});if(typeof goalSeen==="function")goalSeen(g,pct>=1)}
     const vi=Math.min(goalView[g.k]||0,g.vs.length-1),v=g.vs[vi];
     return '<button data-pshow data-act="goal" data-gk="'+g.k+'" data-gvs="'+esc(JSON.stringify(g.vs))+'"'+(g.rec?' data-rec="'+g.rec+'"':'')+'><span class="ring">'+ringSvg(66,7,pct,g.c,"var(--track)")+'<span class="rl"><b class="u-f15 u-w8 n">'+(g.tg?Math.round(pct*100)+"%":"–")+'</b></span></span>'

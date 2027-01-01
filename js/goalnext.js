@@ -48,5 +48,5 @@ const live=m=>{const g=seen[m.gk];return g&&g.hit&&g.raw===m.raw&&!(L[m.gk]||{})
 window.INBOX_KINDS.gnext={icon:()=>ICON.target||ICON.trophy,title:m=>goalName(m)+T("达标了，换个新目标？"," goal reached. A new one?"),
   preview:m=>m.cur+" "+m.u+T(" · 目标 "," · goal ")+m.tg+" "+m.u,
   body:m=>'<p>'+T("你定的"+goalName(m)+"目标已经做到了，恭喜！","You've reached the "+goalName(m).toLowerCase()+" goal you set. Well done!")+'</p>'+facts(m)
-    +'<p>'+T("目标做到了，圆环就停在 100%，后面的进步看不出来。看看要不要换一个，想先稳住也很好。","Once a goal is reached its ring stays at 100% and further progress doesn't show. See if you'd like a new one; holding steady is fine too.")+'</p>'+(live(m)?picks(live(m)):nowRow(m.gk,m.raw))};
+    +'<p>'+T("圆环上的数字超过 100%，就是在说这个目标已经偏低了。看看要不要换一个，想先稳住也很好。","A ring past 100% means the goal is now on the low side. See if you'd like a new one; holding steady is fine too.")+'</p>'+(live(m)?picks(live(m)):nowRow(m.gk,m.raw))};
 })();
