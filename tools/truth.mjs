@@ -224,6 +224,11 @@ t("旧错","减少动态效果：没有东西移动，只淡入淡出",async()=>
 t("旧错","播放变暂停、修改变保存：图标淡入，不硬切",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),on=e=>!!e&&e.getAnimations().length>0;SP.demo=false;SP.free=true;SP.st={title:"S",artist:"A",dur:2e5,pos:1e3,playing:true,vol:50};SP.at=Date.now();spPaint();await w(400);SP.st.playing=false;spPaint();const a=on(document.querySelector('#mini [data-sp="toggle"] svg'));
     p1OpenDay("2026-12-21");await w(400);document.querySelector('[data-act="dedit"]').click();return [a,on(document.querySelector('[data-act="dedit"] svg'))]}),[true,true])});
 
+t("旧错","手选歌词的列表里，每一条都有歌词、都选得上",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(async()=>{
+    /* You're In My Sight by kuroki., 2:25, on 2027-01-01: NetEase lists it, its words are empty; the others don't have it */
+    const c=(id,get)=>({id,name:"You're In My Sight",artists:[{name:"kuroki."}],duration:145573,get});
+    LY_SRC.length=0;LY_SRC.push({id:"netease",cov:"zh",s:async()=>[c(3330279844,async()=>lyrLrc("")),c(2,async()=>{throw new Error("x")}),c(3,async()=>lyrLrc("[00:01.00]a\n[00:02.00]b\n[00:03.00]c"))]});
+    const l=await lyrCands({title:"You're In My Sight",artist:"kuroki.",dur:145573});return [l.map(x=>x.id),(await l[l.length-1].get()).lines.length]}),[[3],3],"空歌词和连不上的不列出来")});
 t("旧错","歌名带「温柔版」这类字，也找得到那一版的歌词",async()=>{const o=await open(b,srv.url,hist());eq(await o.pg.evaluate(async()=>{
     /* what the servers really answered on 2026-12-28 for 情非得已 - 温柔版 by 赵乃吉, 2:55 */
     const L=t=>({sync:1,lines:[1,2,3].map(i=>({t:i*1000,w:t+i}))}),c=(id,name,d,r)=>({id,name,artists:[{name:"赵乃吉"}],duration:d,get:async()=>r}),plain={sync:0,lines:[{t:0,w:"x"}]},asked=[];

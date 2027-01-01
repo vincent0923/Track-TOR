@@ -501,13 +501,16 @@ const LY_PICK_K=PK+"lypick";
 function lyPicks(){try{return JSON.parse(localStorage.getItem(LY_PICK_K))||{}}catch(e){return {}}}
 function lyPickSet(key,r){const m=lyPicks();delete m[key];if(r)m[key]=r;const ks=Object.keys(m);ks.slice(0,Math.max(0,ks.length-60)).forEach(k=>delete m[k]);try{localStorage.setItem(LY_PICK_K,JSON.stringify(m))}catch(e){}}
 /* every song a lyric server lists for the one playing, best fitting first (only ones whose name is related), for
-   choosing by hand when the one found was another artist's song of the same name */
+   choosing by hand when the one found was another artist's song of the same name. A server also lists songs it has no
+   words for: each one's lyrics are fetched first, and only those with any are listed, so every row can be chosen */
 async function lyrCands(s){const title=lyrClean(s.title),artist=lyrArtist(s.artist),dur=s.dur,seen=new Set();LY.wantA=s.artist;
   const srcs=LY_SRC.filter(x=>x.id!=="ovh"&&(!x.app||IN_APP));
   const run=async(t,a)=>[].concat(...await Promise.all(srcs.map(async x=>{try{return (await x.s(t,a,dur)).map(c=>Object.assign(c,{src:x.id}))}catch(e){return []}})));
   const full=lyrFull(s.title);let all=[].concat(...await Promise.all([run(title,artist)].concat(full?[run(full,artist)]:[])));if(artist&&all.length<6)all=all.concat(await run(title,""));
-  return all.filter(c=>{const k=c.src+"|"+c.id;if(seen.has(k))return false;seen.add(k);return true}).map(c=>{const a=lyrFit(c,title,artist,dur),b=full?lyrFit(c,full,artist,dur):a;return [b.sc>a.sc?b:a,c]}).filter(x=>x[0].t)
-    .sort((a,b)=>b[0].sc-a[0].sc).slice(0,12).map(x=>x[1])}
+  const top=all.filter(c=>{const k=c.src+"|"+c.id;if(seen.has(k))return false;seen.add(k);return true}).map(c=>{const a=lyrFit(c,title,artist,dur),b=full?lyrFit(c,full,artist,dur):a;return [b.sc>a.sc?b:a,c]}).filter(x=>x[0].t)
+    .sort((a,b)=>b[0].sc-a[0].sc).slice(0,16).map(x=>x[1]);
+  const got=await Promise.all(top.map(async c=>{try{const r=await c.get();return r&&(r.lines.length||r.inst)?r:null}catch(e){return null}}));
+  return top.map((c,i)=>got[i]&&Object.assign(c,{get:async()=>got[i]})).filter(Boolean).slice(0,12)}
 function lyrLoad(s,key){if(!LY.cache.get(key)){const pk=lyPicks()[key];if(pk&&Array.isArray(pk.lines)){LY.cache.set(key,pk);return}}if(s.lyr&&!LY.cache.get(key)){const r=lyrLrc(s.lyr);if(r){r.src="player";LY.cache.set(key,r);return}}if(LY.cache.has(key)&&!(LY.cache.get(key)===null&&Date.now()-(LY.missAt[key]||0)>180000))return;LY.cache.set(key,undefined);
   /* in the App, what the lyrics over other apps already have for the song comes first (js/widget.js wLyKnown), so both show the same */
   (window.wLyKnown?wLyKnown(key):Promise.resolve(null)).then(k=>k||lyrFetch(s.title,s.artist,s.dur)).then(r=>{LY.cache.set(key,r);if(!r)LY.missAt[key]=Date.now();LY.key="";if(SP.st&&(SP.st.title+"|"+SP.st.artist)===key)lyrPaint()})}

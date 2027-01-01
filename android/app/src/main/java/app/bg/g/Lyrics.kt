@@ -130,7 +130,8 @@ object Lyrics {
             return Res(ls, id, c.id, c.name, c.artists.filter { it.isNotEmpty() }.joinToString(" / ")) }
         return null }
 
-    /* everything the servers list for a song whose name is related, best fitting first (at most 12) */
+    /* everything the servers list for a song whose name is related, best fitting first (at most 12). A server also lists
+       songs it has no words for: each one's lyrics are fetched here, and only those with timed words are given (as the page's lyrCands) */
     fun cands(title0: String, artist0: String, dur: Long): List<Cand> {
         val title = clean(title0); val artist = mainArtist(artist0)
         val full = full(title0)
@@ -139,9 +140,12 @@ object Lyrics {
             return out.filterNotNull().flatten() }
         var all = run(title, artist); if (full.isNotEmpty()) all = run(full, artist) + all; if (artist.isNotEmpty() && all.size < 6) all = all + run(title, "")
         val seen = HashSet<String>()
-        return all.filter { seen.add(it.src + "|" + it.id) }.map { c -> val f = fit(c, title, artist, artist0, dur)
+        val top = all.filter { seen.add(it.src + "|" + it.id) }.map { c -> val f = fit(c, title, artist, artist0, dur)
                 (if (full.isEmpty()) f else fit(c, full, artist, artist0, dur).let { if (it.sc > f.sc) it else f }) to c }.filter { it.first.t > 0 }
-            .sortedByDescending { it.first.sc }.take(12).map { it.second } }
+            .sortedByDescending { it.first.sc }.take(16).map { it.second }
+        val got = arrayOfNulls<List<Pair<Long, String>>>(top.size)
+        top.mapIndexed { i, c -> Thread { got[i] = runCatching { c.get() }.getOrNull() }.apply { start() } }.forEach { it.join() }
+        return top.mapIndexedNotNull { i, c -> got[i]?.takeIf { it.size > 2 }?.let { ls -> Cand(c.src, c.id, c.name, c.artists, c.dur, c.pref) { ls } } }.take(12) }
 
     /* ---- picks by hand, by song (title|artist) ---- */
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("bgw", Context.MODE_PRIVATE)
