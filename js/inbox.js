@@ -4,7 +4,7 @@
    the newest 30 for 60 days) and written out when opened, so it follows the language.
    Kinds: "stale" — a session left half done was put away at 4 am (js/p1.js heroCloseStale); "plan" — the engine
    changed days not yet trained (js/engine.js engPlanAll): for each day, each move's old and new sets × target and why;
-   "week" — last week in numbers, "few" — a move stuck at 5 reps or fewer (js/weekly.js); "goal" — a goal ring moved up a 2% step (js/p1fx.js milestone); "gnext" — a goal reached 12 hours ago and still not answered (js/goalnext.js); "upd" — a new App to install (js/appupdate.js). */
+   "week" — last week in numbers, "few" — a move stuck at 5 reps or fewer (js/weekly.js); "goal" — a goal ring moved up a 2% step (js/p1fx.js milestone); "gnext" — a goal reached 12 hours ago and still not answered (js/goalnext.js). */
 (function(){
 const KEY="tracktor-p1-inbox",KEEP=100,DAYS=400;
 const load=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}};
@@ -65,8 +65,6 @@ function render(){const l=list();
 function open(){openId=null;render()}
 function read(id){const l=load(),m=l.find(x=>x.id===id);if(m&&!m.r){m.r=1;save(l);paint()}}
 window.inboxAdd=m=>{const l=load();if(l.some(x=>x.id===m.id))return;l.push(Object.assign({t:Date.now()},m));save(l.sort((a,b)=>b.t-a.t).slice(0,KEEP));paint()};
-/* letters that no longer need opening */
-window.inboxRead=f=>{const l=load(),x=l.filter(m=>!m.r&&f(m));if(!x.length)return;x.forEach(m=>m.r=1);save(l);paint()};
 window.inboxOpen=open;window.inboxCount=()=>list().length;window.inboxUnread=unread;window.INBOX_ICON=ENV;
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-letter],[data-inday]");if(!t)return;
   if(t.dataset.inday){const d=t.dataset.inday;closeSheet(true);p1OpenDay(d);return}

@@ -1694,8 +1694,6 @@ img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
 /* the inbox (js/inbox.js): the number unread on the person key; a list of letters, each opened on its own page */
 #meBtn{position:relative;overflow:visible}
 .ibadge{position:absolute;top:-4px;right:-4px;z-index:1;min-width:1.5em;padding:1px 4px;border-radius:999px;background:var(--ac);color:var(--on-ac);font-size:12px;font-weight:700;line-height:1.35;text-align:center;font-style:normal}
-/* the version number at the foot of Settings: in the App a key (js/appupdate.js) */
-.verrow{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:8px;padding:0;border:0;background:none;font:inherit;font-size:12px;text-align:center}
 .ibadge.in{position:static;margin-right:4px}
 .inbox{display:flex;flex-direction:column}
 /* a row of the list: the envelope, the title with its date, one grey line of what it says; hairlines between */
