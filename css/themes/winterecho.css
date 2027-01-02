@@ -1,0 +1,160 @@
+:root[data-theme="winterecho"] .top .tr{gap:16px}
+/* braun */
+:root[data-theme="winterecho"]{--bg:#9BB4DA;--glow:none;--card:#F3F8FF;--line:rgba(31,42,64,.08);--lit:inset 0 2px 1px #fff;--sub:#E7ECF3;--seg:#E7ECF3;--dark:#2D3E62;--dark-solid:#2D3E62;--dark-line:#000;--track:#D5DAE1;--ink:#1F2A40;--muted:#566480;--ac:#8B1E2F;--on-ac:#FCEEE2;--ac-soft:rgba(139,30,47,.13);--ac-text:#8B1E2F;--st1:rgba(139,30,47,.22);--st2:rgba(139,30,47,.58);--push:#8B1E2F;--pull:#5B6F94;--third:#B98A5E;--kpush:var(--push);--kpull:var(--pull);--kthird:var(--third);--good:#5B6F94;--bad:#A32A3A;--sleep:#6C7A9C;--chassis:linear-gradient(170deg,#F9FEFF 0%,#EEF3FA 65%,#E3E8EF 100%);--bowl:linear-gradient(180deg,#D5DAE1 0%,#E9EEF5 48%,#F9FEFF 100%);--well-sh:inset 0 4px 7px rgba(0,0,0,.15),inset 0 -3px 6px rgba(255,255,255,.9),0 1px 0 #fff;--dot:radial-gradient(circle at 35% 35%,#9F323F 0%,#7D0D24 75%,#660012 100%);--shadow:0 6px 0 #BDC2C9,0 20px 36px rgba(86,105,131,.22),inset 0 2px 1px #fff,inset 0 -3px 6px rgba(0,0,0,.08);color-scheme:light}
+:root[data-theme="winterecho"] .card,:root[data-theme="winterecho"] .tile,:root[data-theme="winterecho"] .hero.dark{background:var(--chassis);border:0;border-radius:24px;box-shadow:var(--shadow);color:var(--ink)}
+:root[data-theme="winterecho"] .dark:not(.hero){background:#2D3E62;border:0;box-shadow:inset 0 3px 6px rgba(0,0,0,.85)}
+:root[data-theme="winterecho"] .tile:active{transform:translateY(4px);box-shadow:0 2px 0 #BDC2C9,inset 0 2px 1px #fff}
+:root[data-theme="winterecho"] .hgo{background:var(--dot);color:var(--on-ac);border-radius:12px;box-shadow:0 3px 0 #660012,0 8px 14px rgba(41,0,0,.3),inset 0 1px 1px rgba(255,255,255,.45);transition:transform .1s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
+:root[data-theme="winterecho"] .btn{--btn-bg:var(--dot);--btn-bg-size:initial;--btn-ink:var(--on-ac);--btn-radius:12px;--btn-shadow:0 3px 0 #660012,0 8px 14px rgba(41,0,0,.3),inset 0 1px 1px rgba(255,255,255,.45);--btn-press-shadow:initial;--btn-move:transform .1s cubic-bezier(.34,1.56,.64,1),box-shadow .1s}
+:root[data-theme="winterecho"] .hgo:active{transform:translateY(2px);box-shadow:0 1px 0 #660012,inset 0 2px 4px rgba(0,0,0,.25)}
+:root[data-theme="winterecho"] .btn:active{--btn-press:translateY(2px);--btn-press-shadow:0 1px 0 #660012,inset 0 2px 4px rgba(0,0,0,.25)}
+:root[data-theme="winterecho"] .btn.ghost{--btn-bg:linear-gradient(180deg,#F9FEFF 0%,#E7ECF3 100%);--btn-bg-size:initial;--btn-ink:var(--ink);--btn-shadow:0 3px 5px rgba(0,0,0,.25),inset 0 1.5px 1px #fff,inset 0 -2px 2px rgba(0,0,0,.1);--btn-press-shadow:initial}
+:root[data-theme="winterecho"] .fsreset{background:radial-gradient(circle at 45% 65%,#F2E0CF 0%,#D9C8B7 65%,#C0AE9E 100%);border:0;color:#3A2A26;box-shadow:0 0 0 3px #2D3E62,0 0 0 4px rgba(255,255,255,.7),0 8px 14px rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.18),inset 0 -3px 5px #fff}
+:root[data-theme="winterecho"] .circ{--circ-bg:radial-gradient(circle at 45% 65%,#F2E0CF 0%,#D9C8B7 65%,#C0AE9E 100%);--circ-bg-size:initial;--circ-border:0;--circ-ink:#3A2A26;--circ-shadow:0 0 0 3px #2D3E62,0 0 0 4px rgba(255,255,255,.7),0 8px 14px rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.18),inset 0 -3px 5px #fff;--circ-press-shadow:initial}
+:root[data-theme="winterecho"] .mini{--mini-bg:radial-gradient(circle at 45% 65%,#F2E0CF 0%,#D9C8B7 65%,#C0AE9E 100%);--mini-bg-size:initial;--mini-border:0;--mini-ink:var(--ink);--mini-shadow:0 0 0 3px #2D3E62,0 0 0 4px rgba(255,255,255,.7),0 8px 14px rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.18),inset 0 -3px 5px #fff;--mini-press-shadow:initial}
+:root[data-theme="winterecho"] .fsreset:active{transform:scale(.94);box-shadow:0 0 0 3px #2D3E62,0 3px 5px rgba(0,0,0,.25),inset 0 4px 8px rgba(0,0,0,.28)}
+:root[data-theme="winterecho"] .circ:active{--circ-press:scale(.94);--circ-press-shadow:0 0 0 3px #2D3E62,0 3px 5px rgba(0,0,0,.25),inset 0 4px 8px rgba(0,0,0,.28)}
+:root[data-theme="winterecho"] .mini:active{--mini-press:scale(.94);--mini-press-shadow:0 0 0 3px #2D3E62,0 3px 5px rgba(0,0,0,.25),inset 0 4px 8px rgba(0,0,0,.28)}
+:root[data-theme="winterecho"] .opt,:root[data-theme="winterecho"] .seg,:root[data-theme="winterecho"] .calpill,:root[data-theme="winterecho"] .thc,:root[data-theme="winterecho"] .preset{background:var(--bowl);box-shadow:var(--well-sh);border-color:transparent}
+:root[data-theme="winterecho"] .opt[aria-pressed="true"],:root[data-theme="winterecho"] .preset.on,:root[data-theme="winterecho"] .thc.on{background:linear-gradient(180deg,#F9FEFF 0%,#E7ECF3 100%);color:var(--ink);border-color:transparent;box-shadow:0 3px 5px rgba(0,0,0,.3),inset 0 1.5px 1px #fff,inset 0 -2px 2px rgba(0,0,0,.1)}
+:root[data-theme="winterecho"] .opt[aria-pressed="true"]::before,:root[data-theme="winterecho"] .preset.on::after,:root[data-theme="winterecho"] .thc.on::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot);box-shadow:0 2px 4px rgba(41,0,0,.45);flex:none;order:9}
+:root[data-theme="winterecho"] .preset.on::after{position:absolute;top:14px;right:14px}
+:root[data-theme="winterecho"] .preset.on{position:relative}
+:root[data-theme="winterecho"] .seg button[aria-pressed="true"]{background:linear-gradient(180deg,#F9FEFF 0%,#E7ECF3 100%);color:var(--ink);border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,.3),inset 0 1.5px 1px #fff}
+:root[data-theme="winterecho"] .seg{border-radius:12px}
+:root[data-theme="winterecho"] .opt[aria-checked="true"] .sw{background:#8B1E2F}
+:root[data-theme="winterecho"] .dock{--dock-bg:var(--grain),#2D3E62;--dock-bg-size:200px 200px,auto;--dock-bg-blend:soft-light,normal;--dock-border:0;--dock-radius:24px;--dock-shadow:inset 0 3px 6px rgba(0,0,0,.85);--dock-ink:#D3DCEB;--dock-ink-on:#FCEEE2;--dock-ink-on-icon:var(--on-ac);--dock-emb:none;--dock-key-radius:12px;--dock-pc-bg:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);--dock-pc-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);--dock-pc-radius:16px;--dock-pc-shadow:inset 0 2px 4px rgba(67,0,0,.28),inset 0 -2px 3px rgba(242,125,131,.35),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="winterecho"] .cal .dd b{border-radius:8px}
+:root[data-theme="winterecho"] .cal .dd.trn b{background:linear-gradient(180deg,#F9FEFF 0%,#E7ECF3 100%);color:var(--kc);box-shadow:0 2px 3px rgba(0,0,0,.28),inset 0 1px 1px #fff,inset 0 -2px 0 var(--kc)}
+:root[data-theme="winterecho"] .cal .dd.today b{background:var(--dot);color:var(--on-ac);border-radius:50%;box-shadow:0 2px 4px rgba(41,0,0,.45),inset 0 1px 1px rgba(255,255,255,.45)}
+:root[data-theme="winterecho"] .sheet .panel,:root[data-theme="winterecho"] .mask .sheet{background:var(--chassis);box-shadow:0 -6px 0 #BDC2C9,inset 0 2px 1px #fff}
+:root[data-theme="winterecho"] .mask input,:root[data-theme="winterecho"] .mask select,:root[data-theme="winterecho"] .mask textarea{background:var(--bowl);box-shadow:var(--well-sh)}
+:root[data-theme="winterecho"] .fs-peek i,:root[data-theme="winterecho"] .fstack[data-fs="hero"] .fs-peek i{background:#E3E8EF;border:0;box-shadow:0 6px 0 #BDC2C9}
+:root[data-theme="winterecho"] .fstack>.fs-top,:root[data-theme="winterecho"] .fstack[data-fs="hero"]>.fs-top{box-shadow:var(--shadow)}
+:root[data-theme="winterecho"] .toast{background:#2D3E62;color:#F9FEFF;border:0;border-radius:12px;box-shadow:0 3px 0 rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.3)}
+:root[data-theme="winterecho"] .pill.ac{background:#1F2A40;color:#F9FEFF}
+:root[data-theme="winterecho"] :is(.top .circ){width:40px;height:40px}
+:root[data-theme="winterecho"] #meBtn{--circ-bg:radial-gradient(circle at 45% 65%,#6A7FA4 0%,#5B6F94 65%,#3A4D70 100%);--circ-bg-size:initial;--circ-ink:#F6EEDF;--circ-shadow:0 0 0 3px #2D3E62,0 0 0 4px rgba(255,255,255,.7),0 8px 14px rgba(0,0,0,.25),inset 0 3px 6px rgba(0,0,0,.35),inset 0 -3px 5px rgba(197,220,255,.45);--circ-press-shadow:initial}
+:root[data-theme="winterecho"]{--grain:url(../../img/tex-0.webp);--spec:radial-gradient(130% 85% at var(--lx) var(--ly),rgba(255,255,255,calc(.75*var(--rt))),rgba(255,255,255,calc(.18*var(--rt))) 40%,rgba(255,255,255,calc(0*var(--rt))) 64%);--mat:linear-gradient(172deg,#F9FEFF 0%,#EDF2F9 62%,#E1E6ED 100%);--shadow:0 6px 0 #C1C5CC,0 7px 2px -1px rgba(93,78,64,.35),0 16px 22px -8px rgba(93,78,64,.28),0 36px 48px -22px rgba(93,78,64,.35),inset 0 1.5px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.06),inset 0 -14px 22px -14px rgba(142,146,153,.16)}
+:root[data-theme="winterecho"] body{background-image:radial-gradient(100% 55% at 40% -8%,rgba(255,255,255,.55),rgba(255,255,255,0) 65%),radial-gradient(140% 90% at 50% 118%,rgba(86,105,131,.22),rgba(86,105,131,0) 60%),var(--grain);background-size:100% 100%,100% 100%,200px 200px;background-blend-mode:normal,normal,soft-light;background-attachment:scroll}
+:root[data-theme="winterecho"] .card,:root[data-theme="winterecho"] .tile,:root[data-theme="winterecho"] .hero.dark,:root[data-theme="winterecho"] .sheet .panel,:root[data-theme="winterecho"] .mask .sheet{background:var(--spec),var(--grain),var(--mat);background-size:100% 100%,200px 200px,100% 100%;background-blend-mode:normal,soft-light,normal}
+:root[data-theme="winterecho"] .dark:not(.hero){background:radial-gradient(120% 80% at var(--lx) var(--ly),rgba(255,255,255,.08),rgba(255,255,255,0) 55%),var(--grain),#2D3E62;background-size:100% 100%,200px 200px,auto;background-blend-mode:normal,soft-light,normal}
+:root[data-theme="winterecho"] .hgo{background:radial-gradient(80% 70% at calc(var(--lx) - 10%) 20%,rgba(255,255,255,.4),rgba(255,255,255,0) 60%),var(--dot)}
+:root[data-theme="winterecho"] .btn{--btn-bg:radial-gradient(80% 70% at calc(var(--lx) - 10%) 20%,rgba(255,255,255,.4),rgba(255,255,255,0) 60%),var(--dot);--btn-bg-size:initial}
+:root[data-theme="winterecho"] .glowring{display:none}
+/* braun */
+:root[data-theme="winterecho"]{--num:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--disp:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--body:"Inter Tight",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
+:root[data-theme="winterecho"] h1,:root[data-theme="winterecho"] .hero h2,:root[data-theme="winterecho"] .big,:root[data-theme="winterecho"] .tile .tv,:root[data-theme="winterecho"] .f-num b{font-weight:600;letter-spacing:-.035em}
+:root[data-theme="winterecho"] .f-num b{font-weight:300;letter-spacing:-.06em}
+:root[data-theme="winterecho"] .opt .sw{width:52px;height:28px;border-radius:4px;background:linear-gradient(#0000 10px,#2D3E62 10px,#2D3E62 18px,#0000 18px);box-shadow:none}
+:root[data-theme="winterecho"] .opt .sw::after{top:1px;left:2px;width:18px;height:26px;border-radius:4px;background:linear-gradient(90deg,#F7E5D4 0%,#E9D7C6 46%,#C4B2A2 54%,#AB9A8A 100%);box-shadow:0 6px 9px rgba(0,0,0,.35),0 2px 3px rgba(0,0,0,.25),inset 0 1px 1px #fff}
+:root[data-theme="winterecho"] .opt[aria-checked="true"] .sw{background:linear-gradient(#0000 10px,#2D3E62 10px,#2D3E62 18px,#0000 18px);box-shadow:none}
+:root[data-theme="winterecho"] .opt[aria-checked="true"] .sw::after{transform:translateX(30px);background:linear-gradient(90deg,#F7E5D4 0%,#E9D7C6 46%,#C4B2A2 54%,#AB9A8A 100%),#fff;box-shadow:0 6px 9px rgba(0,0,0,.35),inset 0 1px 1px #fff,inset 0 0 0 0 #0000}
+:root[data-theme="winterecho"] .opt[aria-checked="true"] .sw::before{content:"";position:absolute;top:-6px;right:9px;width:6px;height:6px;border-radius:50%;background:var(--dot);box-shadow:0 1px 2px rgba(41,0,0,.45)}
+:root[data-theme="winterecho"] .seg,:root[data-theme="winterecho"] .mask .mode-tabs{background:#2D3E62;border-radius:8px;padding:4px;gap:4px;box-shadow:inset 0 3px 6px rgba(0,0,0,.85)}
+:root[data-theme="winterecho"] .seg button,:root[data-theme="winterecho"] .mask .mode-tabs button{border-radius:4px;background:linear-gradient(180deg,#F9FEFF 0%,#E7ECF3 100%);color:var(--ink);box-shadow:0 2px 3px rgba(0,0,0,.45),inset 0 1.5px 1px #fff}
+:root[data-theme="winterecho"] .seg button[aria-pressed="true"],:root[data-theme="winterecho"] .mask .mode-tabs button.active{background:radial-gradient(4px 4px at 50% 78%,#8B1E2F 0 3px,rgba(0,0,0,0) 3.5px),linear-gradient(180deg,#EEF3FA 0%,#E4E9F0 100%);color:var(--ink);transform:translateY(1px);box-shadow:inset 0 2px 3px rgba(0,0,0,.2)}
+:root[data-theme="winterecho"] .bks i{border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.25)}
+:root.glass[data-theme="winterecho"][data-mode="light"]{--gl-dock:#2D3E62;--gl-mp:#EFF4FB}
+/* Cream Enamel: the accent keys are set into the enamel like its round keys, a dish rather than a dome: the top lip
+   casts a shadow inside, the far wall catches the light, and a pale lip runs along the bottom edge */
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b):where(:not(.circ,.mini,.btn)){
+  background:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);
+  border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);color:var(--on-ac);text-shadow:0 1px 0 rgba(242,125,131,.45);
+  box-shadow:inset 0 2px 4px rgba(67,0,0,.28),inset 0 -2px 3px rgba(242,125,131,.35),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur,.cal .dd.today b,.dd.today b):where(.btn){--btn-bg:radial-gradient(120% 90% at 50% 62%,color-mix(in srgb,var(--g-btn) 78%,#fff) 0%,var(--g-btn) 55%,color-mix(in srgb,var(--g-btn) 88%,#000) 100%);--btn-bg-size:initial;--btn-border:1px solid color-mix(in srgb,var(--g-btn) 62%,#000);--btn-ink:var(--on-ac);--btn-emb:0 1px 0 rgba(242,125,131,.45);--btn-shadow:inset 0 2px 4px rgba(67,0,0,.28),inset 0 -2px 3px rgba(242,125,131,.35),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12);--btn-press-shadow:initial}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur):active:where(:not(.circ,.mini,.btn)){transform:scale(.97);box-shadow:inset 0 4px 8px rgba(67,0,0,.55),0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.btn:not(.ghost),.hgo,.pill.ac,.f-sets i.cur):active:where(.btn){--btn-press:scale(.97);--btn-press-shadow:inset 0 4px 8px rgba(67,0,0,.55),0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="winterecho"] .f-sets i.dn svg{color:var(--ac-text)}
+/* Cream Enamel, panels and keys: only two kinds of panel, flat (cards, sheets, the player) and sunk (the dark board,
+   wells, the dock's slot), with no glass sheen; no glossy or square keys: every key is a round or pill-shaped dish
+   with the theme's own enamel shading (the orange and green dishes above, the ringed round keys) */
+:root[data-theme="winterecho"][data-gloss][data-gloss] body{text-shadow:none}
+/* the grain the dock shows, on every panel: a mid-grey version of the texture, so on the light enamel it reads as
+   both darker and lighter specks the way the light specks read on the black dock */
+:root[data-theme="winterecho"]{--grain-c:url(../../img/tex-grain.webp)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.card,.tile,.hero.dark,.sheet .panel,.mask .sheet,.mini-pl):where(:not(.mini-pl)){background:var(--grain-c),var(--mat);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal;border:1px solid rgba(31,42,64,.1);box-shadow:none}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.card,.tile,.hero.dark,.sheet .panel,.mask .sheet,.mini-pl):where(.mini-pl){--mp-bg:var(--grain-c),var(--mat);--mp-bg-size:200px 200px,100% 100%;--mp-bg-blend:soft-light,normal;--mp-border:1px solid rgba(31,42,64,.1);--mp-shadow:none}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .tile:active{transform:none;box-shadow:none}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .dark:not(.hero){background:var(--grain),#2D3E62;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;border:0;box-shadow:inset 0 3px 6px rgba(0,0,0,.85)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.fs-peek i,.fstack[data-fs="hero"] .fs-peek i){background:#E9EEF5;border:1px solid rgba(31,42,64,.1);box-shadow:none}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.fstack>.fs-top,.fstack[data-fs="hero"]>.fs-top){box-shadow:none}
+/* sunk panels: the food today card, the small stat tiles and the music player sit in the enamel like the calendar's day strip */
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.btn,.hgo,.pill,.f-sets i):where(:not(.circ,.mini,.btn)){border-radius:999px}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.btn,.hgo,.pill,.f-sets i):where(.btn){--btn-radius:999px}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)):where(:not(.circ,.mini,.btn)){background:radial-gradient(120% 90% at 50% 62%,#F5E3D2 0%,#E8D6C5 55%,#DDCBBA 100%);color:#3A2A26;border:1px solid #B3A292;text-shadow:none;box-shadow:inset 0 2px 4px rgba(93,78,64,.22),inset 0 -2px 3px rgba(255,255,255,.4),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)):where(.circ){--circ-bg:radial-gradient(120% 90% at 50% 62%,#F5E3D2 0%,#E8D6C5 55%,#DDCBBA 100%);--circ-bg-size:initial;--circ-ink:#3A2A26;--circ-border:1px solid #B3A292;--circ-emb:none;--circ-shadow:inset 0 2px 4px rgba(93,78,64,.22),inset 0 -2px 3px rgba(255,255,255,.4),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12);--circ-press-shadow:initial}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)):where(.mini){--mini-bg:radial-gradient(120% 90% at 50% 62%,#F5E3D2 0%,#E8D6C5 55%,#DDCBBA 100%);--mini-bg-size:initial;--mini-ink:#3A2A26;--mini-border:1px solid #B3A292;--mini-emb:none;--mini-shadow:inset 0 2px 4px rgba(93,78,64,.22),inset 0 -2px 3px rgba(255,255,255,.4),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12);--mini-press-shadow:initial}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.modesw,.f-sets i:not(.cur):not(.dn):not(.add)):where(.btn){--btn-bg:radial-gradient(120% 90% at 50% 62%,#F5E3D2 0%,#E8D6C5 55%,#DDCBBA 100%);--btn-bg-size:initial;--btn-ink:#3A2A26;--btn-border:1px solid #B3A292;--btn-emb:none;--btn-shadow:inset 0 2px 4px rgba(93,78,64,.22),inset 0 -2px 3px rgba(255,255,255,.4),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12);--btn-press-shadow:initial}
+:root[data-theme="winterecho"][data-gloss][data-gloss] #meBtn{--circ-bg:radial-gradient(120% 90% at 50% 62%,#788DB3 0%,#5B6F94 55%,#4A5D81 100%);--circ-bg-size:initial;--circ-ink:#F6EEDF;--circ-border:1px solid #3A4D70;--circ-shadow:inset 0 3px 5px rgba(26,43,75,.55),inset 0 -2px 3px rgba(197,220,255,.45),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12);--circ-press-shadow:initial}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active:where(:not(.circ,.mini,.btn)){transform:scale(.96);box-shadow:inset 0 4px 8px rgba(93,78,64,.45),0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active:where(.circ){--circ-press:scale(.96);--circ-press-shadow:inset 0 4px 8px rgba(93,78,64,.45),0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active:where(.mini){--mini-press:scale(.96);--mini-press-shadow:inset 0 4px 8px rgba(93,78,64,.45),0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.circ,.mini,.fsreset,.btn.ghost,.f-sets i:not(.cur):not(.dn):not(.add),#meBtn):active:where(.btn){--btn-press:scale(.96);--btn-press-shadow:inset 0 4px 8px rgba(93,78,64,.45),0 1px 0 rgba(255,255,255,.4)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.badge){background:var(--bowl);border:0;box-shadow:var(--well-sh)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .opt{border-radius:999px}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:var(--bowl);box-shadow:var(--well-sh),inset 0 0 0 2px #7D0D24}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .cal .dd b{border-radius:50%}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .cal .dd.trn b{background:linear-gradient(180deg,#D8DDE4 0%,#E7ECF3 45%,#F7FCFF 100%);color:var(--ink);box-shadow:inset 0 3px 5px rgba(0,0,0,.2),inset 0 -2px 3px #fff,inset 0 0 0 2px var(--kc)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .seg{--sg-r:999px;--sg-bg:var(--bowl);--sg-line:transparent;--sg-sh:var(--well-sh);--sg-ts:none;}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.seg.seg.seg,.mask .mode-tabs.mode-tabs.mode-tabs){padding:4px;gap:4px}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.seg.seg.seg button,.mask .mode-tabs.mode-tabs.mode-tabs button){border-radius:999px;border-left:0}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.seg.seg.seg button[aria-pressed="true"],.mask .mode-tabs.mode-tabs.mode-tabs button.active){background:var(--ac-soft);color:var(--ac-text);box-shadow:none}
+/* the switch: a sunk track and a round enamel knob */
+:root[data-theme="winterecho"][data-gloss][data-gloss] .opt .sw{width:52px;height:30px;border-radius:999px;padding:0;border:0;background:var(--bowl);box-shadow:var(--well-sh)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw{background:radial-gradient(120% 90% at 50% 62%,#8C1F30 0%,#7D0D24 55%,#70001A 100%);box-shadow:inset 0 2px 4px rgba(67,0,0,.28),inset 0 -2px 3px rgba(242,125,131,.35)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .opt .sw::after{top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:radial-gradient(120% 90% at 50% 62%,#F5E3D2 0%,#E8D6C5 55%,#DDCBBA 100%);border:1px solid #B3A292;box-shadow:inset 0 2px 4px rgba(93,78,64,.3),inset 0 -2px 3px rgba(255,255,255,.4)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .opt[aria-checked="true"] .sw::after{transform:translateX(22px)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .opt .sw::before{content:none}
+:root[data-theme="winterecho"] .tickb{background:radial-gradient(circle closest-side,#F2DFCE 0%,#D8C6B5 66%,#C0AF9F 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#857565 0deg 3deg,#CDBCAB 3deg 6deg,#655647 6deg 9deg);color:#1F2A40;box-shadow:0 16px 24px rgba(0,0,0,.32),0 4px 6px rgba(0,0,0,.25),inset 0 2px 3px rgba(255,255,255,.7);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+:root[data-theme="winterecho"] .tickb:active{transform:rotate(30deg) scale(.96)}
+:root[data-theme="winterecho"] .tickb.done{background:radial-gradient(circle closest-side,#9F323F 0%,#7D0D24 66%,#660012 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(#857565 0deg 3deg,#CDBCAB 3deg 6deg,#655647 6deg 9deg);color:var(--on-ac)}
+:root[data-theme="winterecho"] .tickb{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.85),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#F2DFCE 0%,#D8C6B5 66%,#C0AF9F 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#857565 0deg 3deg,#D6C5B4 3deg 6deg,#655647 6deg 9deg)}
+:root[data-theme="winterecho"] .tickb.done{background:radial-gradient(55% 45% at calc(var(--lx) - 8%) calc(var(--ly) + 2%),rgba(255,255,255,.5),rgba(255,255,255,0) 60%),radial-gradient(circle closest-side,#9F323F 0%,#7D0D24 66%,#660012 74%,rgba(0,0,0,0) 76%),repeating-conic-gradient(from var(--rot),#857565 0deg 3deg,#D6C5B4 3deg 6deg,#655647 6deg 9deg)}
+/* Cream Enamel: the tick is a wide green dish set into the enamel, the colour of its portrait key */
+:root[data-theme="winterecho"][data-gloss][data-gloss] .tickb:not(.done){--ac:#AFC4E2;--ac-soft:rgba(91,111,148,.22);--on-ac:#1F2A40;border:1px solid #8A9EBB;background:radial-gradient(120% 90% at 50% 62%,#CFE5FF 0%,#AFC4E2 55%,#9CB0CE 100%);color:#1F2A40;
+  box-shadow:inset 0 4px 8px rgba(26,43,75,.35),inset 0 -3px 6px rgba(197,220,255,.2),0 1px 0 rgba(255,255,255,.4),0 -1px 0 rgba(0,0,0,.12)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .tickb:not(.done):active{transform:scale(.96);box-shadow:inset 0 9px 16px rgba(26,43,75,.7),0 1px 0 rgba(255,255,255,.4)}
+/* Cream Enamel is matte: the records cast no reflection */
+:root[data-theme="winterecho"] .cflow .cf-card.cf-card{-webkit-box-reflect:none}
+:root[data-theme="winterecho"] .cflow .cf-rw{display:none}
+:root[data-theme="winterecho"] .calpill{background:var(--grain-c),var(--bowl);background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal}
+/* the page: oat a shade deeper, so the grain shows; the words straight on it a shade darker to match */
+:root[data-theme="winterecho"][data-gloss][data-gloss]{--bg:#9BB4DA}
+:root[data-theme="winterecho"][data-gloss][data-gloss] body{background-color:#9BB4DA}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.top,.top *){--muted:#3C4A67}
+/* the black sunken panels, all in the dock's grained black with light words: the training card, the goal card (above),
+   the calorie bricks' well and the whole focus page */
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.hero.dark,.card .bricks,.focus){background:var(--grain),#2D3E62;background-size:200px 200px,auto;background-blend-mode:soft-light,normal;
+  --ink:#F7F3EE;--muted:#D3DCEB;--line:rgba(255,255,255,.08);--sub:rgba(255,255,255,.07);--track:rgba(255,255,255,.14);--bowl:rgba(255,255,255,.06);color:var(--ink)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.hero.dark,.card .bricks){border:0;box-shadow:inset 0 3px 6px rgba(0,0,0,.85)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .hero.dark{border-radius:24px}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .card .bricks{--good:#E8D6C5;--bad:#FFC6C2}
+/* the cream keys on the black focus page keep their dark words */
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.focus button:not(.tickb):not(.f-time):not(.btn:not(.ghost)),.focus .fs-track i:not(.cur):not(.add):not(.dn)){--ink:#3A2A26;--muted:#3A2A26;color:var(--ink)}
+/* the cream keys on the black training card (reset, template) keep their dark words */
+:root[data-theme="winterecho"][data-gloss][data-gloss] .hero.dark :is(.mini,.fsreset,.btn.ghost){--ink:#3A2A26;--muted:#3A2A26;color:#3A2A26}
+/* the only sunken panels are the black ones (and the day's training pill below); rows, fields and the segmented track lie flat */
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.opt,.thc,.preset,.xitem,.badge,.mask input,.mask select,.mask textarea){background:var(--sub);border:0;box-shadow:none}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.opt[aria-pressed="true"],.thc.on,.preset.on){background:var(--sub);box-shadow:inset 0 0 0 2px #7D0D24}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .seg{--sg-bg:var(--sub);--sg-sh:none}
+/* the day's training pill stays sunken, tinted with that day's training colour (two kinds: one into the other) */
+:root[data-theme="winterecho"][data-gloss][data-gloss] .calpill:not([style*="muted"]){background:var(--grain-c),linear-gradient(90deg,color-mix(in srgb,var(--kc) 30%,#E7ECF3),color-mix(in srgb,var(--kc2,var(--kc)) 30%,#E7ECF3));background-size:200px 200px,100% 100%;background-blend-mode:soft-light,normal}
+/* text colours on the card raised to 4.5:1 (same hue, moved toward black or white just enough) */
+:root[data-theme="winterecho"][data-mode="light"][data-mode]{--muted:#566480;--bad:#A32A3A}
+/* the i on the dark training and goal cards: a disc of the card's own black with a light i, so it melts into the
+   card as it does in every other theme (not the light key of the page) */
+:root[data-theme="winterecho"] .dark .hdisc.circ:not(#x){--circ-bg:radial-gradient(circle at 45% 40%,#58698D 0%,#2D3E62 100%);--circ-bg-size:initial;--circ-border:0;--circ-ink:#F7F3EE;--circ-shadow:0 0 0 1px rgba(255,255,255,.06);--circ-emb:none}
+/* the light cards on the dark focus page (the finish page's list, a record before its cover is drawn) bring their own dark words */
+:root[data-theme="winterecho"][data-gloss][data-gloss] .focus :is(.fbrief.fbrief,.cf-card:not(.art)){--ink:#1F2A40;--muted:#566480;color:var(--ink)}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .focus .fs-track i.dn,:root[data-theme="winterecho"][data-gloss][data-gloss] .focus .fs-track i.dn svg{color:#F4BFC0}
+/* corners picked by hand: the raised part of a segmented key bends with its bar */
+:root[data-theme="winterecho"][data-cr] :is(.seg.seg.seg,.mask .mode-tabs) button{border-radius:max(4px,calc(var(--cr2) - 4px))!important}
+
+:root[data-theme="winterecho"][data-gloss][data-gloss]{--push:#8B1E2F;--pull:#5B6F94;--third:#B98A5E;--good:#3F5E86;--bad:#A32A3A;--g-emb:none}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .top{--ink:#1F2A40;color:#1F2A40}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .top *{--ink:#1F2A40}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .top :is(button,.circ,.mini,.modesw),:root[data-theme="winterecho"][data-gloss][data-gloss] .top :is(button,.circ,.mini,.modesw) *{--ink:#3A2A26;--muted:#3A2A26}
+:root[data-theme="winterecho"][data-gloss][data-gloss] :is(.hero.dark,.goalcard.dark,.card .bricks,.focus){--push:#E9A3A6;--pull:#AFC4E2;--kpush:#E9A3A6;--kpull:#AFC4E2;--third:#B98A5E;--kthird:#B98A5E;--ac-text:#E9A3A6;--good:#E8D6C5;--bad:#FFC6C2}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .goalcard.dark{--ink:#F7F3EE;--muted:#D3DCEB;--track:rgba(255,255,255,.14);--sleep:#E9A3A6;--ac:#E8D6C5;color:#F7F3EE}
+:root[data-theme="winterecho"][data-gloss][data-gloss] .mcard .bkf{--pull:#AFC4E2}
