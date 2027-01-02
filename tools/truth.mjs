@@ -286,6 +286,28 @@ t("全程","旧版进度文件还读得进来",async()=>{const o=await open(b,sr
 t("全程","记一顿饭，饮食页和统计页都跟着变",async()=>{const o=await open(b,srv.url,hist());await o.pg.evaluate(()=>{state.diet["2026-12-27"]={items:[{name:"鸡胸",p:40,c:0,f:5,veg:0,kcal:205}]};lsSave();renderAll();show("diet")});await o.wait(400);
   const r=await text(o.pg,".dtoday")+" "+await text(o.pg,"#protRing");yes(/40/.test(r),"蛋白质 40 没显示："+r);eq(await o.pg.evaluate(()=>[intakeOf("2026-12-27"),gapAllTime().s]),[205,3850],"今天还没过完，不算进累计")});
 
+/* inside the App (a stand-in for the phone's side), with a newer package on the web */
+const inApp=async(build,job)=>{const o=await open(b,srv.url,hist());let up={code:11090,ver:"v2.40a",size:20300000,sha:"ab".repeat(32),url:"https://example.com/a.apk",zh:["加了<b>新东西</b>"],en:["Something new"]};
+  await o.ctx.route(/\/app\.json/,r=>r.fulfill({json:up,headers:{"Access-Control-Allow-Origin":"*"}}));
+  await o.pg.addInitScript(n=>{const no=new Proxy({},{get:(t,k)=>k==="then"?undefined:()=>Promise.reject(new Error("none"))});window.asked=[];window.hear=null;
+    window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>"android",Plugins:new Proxy({App:{getInfo:async()=>({build:String(n),version:"v"}),addListener:()=>Promise.resolve({remove(){}})},
+      AppUpdate:{addListener:(k,f)=>{window.hear=f},install:a=>{window.asked.push(a);return new Promise((y,n)=>{window.fin=y;window.bad=n})}}},{get:(t,k)=>t[k]||no})}},build);
+  await o.pg.reload();await o.wait(1200);await o.pg.evaluate(()=>appUpdate.check());await job(o,x=>up=x);return o};
+const upLetters=pg=>pg.evaluate(()=>JSON.parse(localStorage.getItem("tracktor-p1-inbox")||"[]").filter(m=>m.k==="upd").map(m=>[m.code,+!!m.r]));
+t("全程","有新版本：来一封信，点版本号就下载安装，装好后不再提醒",()=>inApp(11080,async(o,set)=>{const {pg}=o;
+  await pg.evaluate(()=>appUpdate.check());eq(await upLetters(pg),[[11090,0]],"只来一封没读的信");
+  await pg.evaluate(()=>pgOpen(meSheet));await o.wait(700);yes(/可更新/.test(await text(pg,".verrow")),"版本号旁没有「可更新」："+await text(pg,".verrow"));
+  await o.tap(".verrow");await o.wait(300);eq(await pg.evaluate(()=>asked),[{url:"https://example.com/a.apk",sha:"ab".repeat(32),code:11090}],"点版本号要下载这一个包");
+  await pg.evaluate(()=>hear({pct:43}));yes(/43%/.test(await text(pg,".verrow")),"看不到下载到哪了");await o.tap(".verrow");await o.wait(200);eq(await pg.evaluate(()=>asked.length),1,"下载时再点，不许重来");
+  await pg.evaluate(()=>bad(new Error("net")));await o.wait(200);yes(/没下载成/.test(await text(pg,"#toast"))&&/可更新/.test(await text(pg,".verrow")),"没下载成，要说出来、能再点");
+  await pg.evaluate(()=>document.querySelector('[data-act="inbox"]').click());await o.wait(600);await pg.evaluate(()=>document.querySelector('[data-letter^="upd"]').click());await o.wait(600);
+  const l=await text(pg,".lbody");yes(l.includes("加了<b>新东西</b>")&&l.includes("20.3 MB"),"信里写的："+l);await pg.evaluate(()=>document.querySelector("[data-upgo]").click());eq(await pg.evaluate(()=>asked.length),2,"信里的键也能下载");
+  /* a newer one still: the letter about the older counts as read; a broken list changes nothing */
+  await pg.evaluate(()=>fin());set({code:11095,ver:"v2.41a",size:1,sha:"cd".repeat(32),url:"https://example.com/b.apk"});await pg.evaluate(()=>appUpdate.check());eq((await upLetters(pg)).sort((a,b)=>a[0]-b[0]),[[11090,1],[11095,0]],"更新的又来了");
+  set({code:"99999",ver:"x",url:"http://x",sha:""});eq(await pg.evaluate(()=>appUpdate.check()),false,"写坏的不认")}));
+t("全程","已经是最新版本：不来信，点版本号告诉你",()=>inApp(11090,async o=>{eq(await upLetters(o.pg),[]);await o.pg.evaluate(()=>pgOpen(meSheet));await o.wait(700);yes(!/更新/.test(await text(o.pg,".verrow")),"不该写可更新");
+  await o.tap(".verrow");await o.wait(900);yes(/已经是最新版本/.test(await text(o.pg,"#toast")),"点版本号没有回答");eq(await o.pg.evaluate(()=>asked.length),0)}));
+
 const res=[];let next=0;const list=T.filter(x=>(x.part+x.name).includes(ONLY));
 await Promise.all([0,1,2,3].map(async()=>{while(next<list.length){const i=next++,x=list[i];let e="";try{await x.fn()}catch(er){e=er.message.split("\n")[0]}res[i]=e}}));
 await b.close();srv.close();let bad=0;list.forEach((x,i)=>{if(res[i])bad++;console.log((res[i]?"✗ ":"✓ ")+x.part+" · "+x.name+(res[i]?"\n    "+res[i]:""))});

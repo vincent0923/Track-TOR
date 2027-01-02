@@ -34,6 +34,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(MediaPlugin.class);
         registerPlugin(GDrivePlugin.class);
         registerPlugin(WidgetPlugin.class);
+        registerPlugin(AppUpdatePlugin.class);
         full = getSharedPreferences("bg", MODE_PRIVATE).getBoolean("full", false);
         super.onCreate(savedInstanceState);
         /* the page keeps clear of the status bar, the navigation bar, a camera cut-out and the keyboard: the window

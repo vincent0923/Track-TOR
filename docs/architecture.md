@@ -79,6 +79,7 @@ docs/catalog/  docs/design/       零件库；给设计师的底稿和说明
 - `js/early.js`（最早跑的一小段：图标、manifest、mFlow 标记）
 - `js/engflow.js`（引擎旁边那个 i 打开的图解）
 - `js/fpsmeter.js`（帧率小胶囊；见 `docs/modules/performance.md`）
+- `js/appupdate.js`（App 内升级：查新版、写信、版本号旁的「可更新」、下载安装；见 `docs/modules/app.md`）
 - `js/goalnext.js`（目标做到了，请用户换新目标）
 - `js/info.js`、`js/infodata.js`（所有 i 的显示和文字；见 `docs/modules/ui.md`）
 - `js/ipod-art.js`（iPod 机身照片；见 `docs/modules/focus.md`）

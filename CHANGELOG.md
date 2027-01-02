@@ -6,6 +6,12 @@ Everything that changed, version by version. Format based on [Keep a Changelog](
 
 ---
 
+## [v2.32a] — 2027-01-02
+
+### 新增 / Added
+- **App 自己更新**：有新版本时信箱里会来一封信，写着改了什么；设定最下面的版本号旁边出现「可更新」。点版本号或信里的键就下载，核对无误后交给手机安装，记录不动。没有新版本时点版本号，会查一次并告诉你。
+  **Updates inside the App**: a new version arrives as a letter saying what changed, and "Update" shows beside the version number at the foot of Settings. Tap either to download it; once checked, the phone installs it and your records stay as they are. With nothing new, tapping the version number checks and tells you.
+
 ## [v2.31a] — 2026-12-31
 
 ### 新增 / Added
